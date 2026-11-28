@@ -183,7 +183,10 @@ async function idle(page, id) { const before = await snap(page); await start(pag
     await page.clock.runFor(4000);
     check('pinballIdle', await pinball(page, 'idle'), (r) => r.score === 24 && !r.recorded);
     await page.clock.runFor(4000);
-    check('pinballFlap', await pinball(page, 'flap'), (r) => r.recorded && r.score > 24);
+    // フリッパーの 連打は ピンボール本来の 遊び方(記録して 点が 入る)。ボールの 動きは CI の 速さで かわり、まれに 1こも 当たらずに 落ちる
+    // (2026-11-28 の main で Chromium・WebKit 1回ずつ 24点)。3回まで ためして、点が 入る 回が あれば よい(記録される ことは 毎回 たしかめる)
+    { let fr = null; for (let k = 0; k < 3; k++) { fr = await pinball(page, 'flap'); assert.ok(fr.recorded, `${engine} pinballFlap recorded: ${JSON.stringify(fr)}`); if (fr.score > 24) break; await page.clock.runFor(4000); }
+      check('pinballFlap', fr, (r) => r.recorded && r.score > 24); }
     await page.clock.runFor(4000);
     check('skiStartOnly', await skiStartOnly(page), (r) => r.score <= 25 && !r.recorded);
     await page.clock.runFor(4000);
