@@ -5,9 +5,9 @@
 const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
 export const SKY_W = 200, SKY_H = 300;
 // to: lowest the sky can reach (0–1). box: the window at home. open:false where sky only shows
-// through gaps in a canopy, so there is no skyline to follow. peaks:true where white may be snow.
+// through gaps in a canopy, so there is no skyline to follow (soft: clouds there are fainter). peaks:true where white may be snow.
 export const SKY = Object.freeze({
-  forest:{to:.32, open:false}, river_lake:{to:.16}, countryside:{to:.2}, mountain:{to:.3, peaks:true},
+  forest:{to:.32, open:false, soft:.6}, river_lake:{to:.16}, countryside:{to:.2}, mountain:{to:.3, peaks:true},
   city:{to:.3}, snow:{to:.22, peaks:true}, sea:{to:.244, level:true}, desert:{to:.238, level:true},
   memory_lake:{to:.19}, home:{to:.24, from:.118, box:[.275, .565]}
 });
@@ -76,14 +76,18 @@ export function findSky(data, region) {
     let sum = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) sum += hard[(y + dy) * W + x + dx];
     mask[y * W + x] = Math.min(hard[y * W + x] + 96, sum / 9);
   }
-  // Under a canopy, the same sky reaching a pixel further beneath the leaf edges (clouds.mjs).
-  let wide = null;
+  // Under a canopy only a wide opening counts as sky for clouds. The small gaps between leaves
+  // keep their painted blue: cloud seen through them in scraps looks wrong.
   if (sky.open === false) {
-    wide = Uint8ClampedArray.from(mask);
-    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
-      let best = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) best = Math.max(best, mask[(y + dy) * W + x + dx]);
-      wide[y * W + x] = best;
+    const blue = Uint8Array.from(mask, v => v > 0 ? 1 : 0), R = 6, area = (2 * R + 1) ** 2;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      if (!blue[y * W + x]) continue;
+      let n = 0;
+      for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { const xx = x + dx, yy = y + dy; if (yy < 0 || (xx >= 0 && xx < W && yy < H && blue[yy * W + xx])) n++; }
+      const open = clamp((n / area - .72) / .2);
+      mask[y * W + x] = Math.round(255 * open * open * (3 - 2 * open));
     }
   }
+  const wide = null;
   return {line, mask, wide};
 }

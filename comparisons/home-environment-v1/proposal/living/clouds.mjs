@@ -107,7 +107,7 @@ export function paintClouds(ctx, day, region, time, seconds, cover, doc, look = 
   if (fresh) { put(ctx, work); return; }
   drawn = {key, day, at:seconds, cover, bright, thick, size};
   const [lit, shade] = cloudTone(time, bright), glow = GLOW[time], out = pixels.data, mask = found.mask, out2 = widePixels.data, mask2 = found.wide;
-  const [x0, x1] = sky.box || [0, 1], top = (sky.from || 0), span = sky.to - top, dense = opacity(look), dark = 1 - bright;
+  const [x0, x1] = sky.box || [0, 1], top = (sky.from || 0), span = sky.to - top, dense = opacity(look) * (sky.soft || 1), dark = 1 - bright;
   const rows = Math.ceil(sky.to * H) + 1, ix0 = Math.floor(x0 * W), ix1 = Math.ceil(x1 * W);
   out.fill(0); if (mask2) out2.fill(0);
   for (let j = Math.floor(top * H); j < rows; j++) {

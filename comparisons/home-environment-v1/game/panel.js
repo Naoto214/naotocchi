@@ -47,7 +47,7 @@
     panel.append(tint, subtle);
     live('wind', [['','風：自動で変化'],['0.22','風：無風に近い'],['0.6','風：弱い'],['1','風：普通'],['1.45','風：強い']]);
     // Faces of the one two-layer sky; empty lets it drift by itself.
-    const looks = {clear:{cover:.03, bright:1, thick:.6, size:1}, cumulus:{cover:.44, bright:1, thick:1, size:1.35}, thin:{cover:.62, bright:1, thick:.25, size:1.25},
+    const looks = {clear:{cover:0, bright:1, thick:.6, size:1}, cumulus:{cover:.44, bright:1, thick:1, size:1.35}, thin:{cover:.62, bright:1, thick:.25, size:1.25},
       high:{cover:.92, bright:.95, thick:.55, size:1.25}, broken:{cover:.6, bright:.8, thick:.9, size:1}, white:{cover:1, bright:.62, thick:1, size:1.05},
       bluegrey:{cover:.9, bright:.38, thick:.9, size:1.1}, dark:{cover:1, bright:.05, thick:1, size:1.2}};
     const look = document.createElement('select');

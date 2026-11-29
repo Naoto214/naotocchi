@@ -33,7 +33,8 @@ const AMOUNTS = [['auto','自動で変化'],['small','小'],['medium','中（承
 const TINTS = [['none','原画の色'],['wide','A 現在のD案'],['full','B 遠景まで強化＋春の花・冬の霜']];
 // Faces of the one two-layer sky. Each pins {cover, bright, thick, size}; 'auto' lets them drift.
 const LOOKS = [['auto','自動（自然に変化）'],
-  ['clear','快晴',{cover:.03, bright:1, thick:.6, size:1}],
+  ['clear','快晴（雲なし）',{cover:0, bright:1, thick:.6, size:1}],
+  ['wisp','ごく薄い雲が少し',{cover:.08, bright:1, thick:.3, size:1.1}],
   ['few','白い雲が少し',{cover:.2, bright:1, thick:.75, size:.9}],
   ['cumulus','大きな綿雲',{cover:.44, bright:1, thick:1, size:1.35}],
   ['thin','薄く広がる雲',{cover:.62, bright:1, thick:.25, size:1.25}],
@@ -66,7 +67,9 @@ const PRESETS_OLD = [
   ['とかい・夜','city','summer','sunny','night'],['おうち・昼','home','summer','sunny','day']
 ];
 const PRESETS = [
-  ['晴れ・快晴','countryside','summer','sunny','day','clear'],['晴れ・大きな綿雲','countryside','summer','sunny','day','cumulus'],
+  ['いなか・快晴（雲なし）','countryside','summer','sunny','day','clear'],['いなか・晴れ（少し雲）','countryside','summer','sunny','day','few'],
+  ['森・快晴','forest','summer','sunny','day','clear'],['森・薄曇り','forest','summer','cloudy','day','thin'],['森・曇り','forest','summer','cloudy','day','white'],
+['晴れ・大きな綿雲','countryside','summer','sunny','day','cumulus'],
   ['晴れ・薄雲','sea','summer','sunny','day','thin'],['明るい高曇り','countryside','summer','cloudy','day','high'],
   ['暗めの曇り','river_lake','summer','cloudy','day','dark'],['雲間から光','countryside','summer','cloudy','day','break'],
   ['明るい雨（通り雨）','countryside','summer','rain','day','broken'],['白っぽい雨雲','sea','summer','rain','day','white'],
@@ -75,7 +78,7 @@ const PRESETS = [
   ['静かな雪空','city','winter','snow','day','bluegrey'],['夜の雪雲','countryside','winter','snow','night','white'],
   ['朝の雲','sea','summer','sunny','morning','cumulus'],['夕焼けの雲','sea','summer','sunny','evening','broken'],
   ['夕方・いなか','countryside','autumn','cloudy','evening','broken'],['夜・雲間の星','desert','summer','cloudy','night','broken'],
-  ['おうちの窓','home','summer','cloudy','day','broken'],['森（葉の間の空）','forest','summer','cloudy','day','white'],
+  ['おうちの窓','home','summer','cloudy','day','broken'],
   ['都会','city','summer','cloudy','day','broken'],['きおくのみずうみ','memory_lake','summer','sunny','day','cumulus'],
   ['おまかせ（12倍速で変化）','countryside','summer','cloudy','day','auto','12']
 ];
