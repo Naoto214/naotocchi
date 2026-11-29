@@ -1,0 +1,207 @@
+<title>ミニゲーム100 最終監査</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
+<style>
+/* Layout: 1カラム(最大820px)。まとめの数字 → 5つの段階 → 100本の一覧(さがす・しぼる・ひらく)→ 維持した項目・残る課題・テスト・確からしさ */
+:root {
+  --bg: #f3f6f8; --panel: #ffffff; --ink: #1c2430; --muted: #5a6676; --line: #d9e1e8;
+  --accent: #2a6f97; --accent-soft: #e3eef5; --good: #2e7d5b; --good-soft: #e2f2ea; --warn: #9a6a12; --warn-soft: #f6ecd6; --bad: #b4472f; --bad-soft: #f8e5df;
+  --display: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Sans", system-ui, sans-serif;
+  --body: "Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #111820; --panel: #18212b; --ink: #e5ecf2; --muted: #9fb0c0; --line: #2a3644;
+  --accent: #79b8de; --accent-soft: #1b3142; --good: #74cfa3; --good-soft: #163327; --warn: #e2b45a; --warn-soft: #332914; --bad: #f29a84; --bad-soft: #3a211b; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #111820; --panel: #18212b; --ink: #e5ecf2; --muted: #9fb0c0; --line: #2a3644;
+  --accent: #79b8de; --accent-soft: #1b3142; --good: #74cfa3; --good-soft: #163327; --warn: #e2b45a; --warn-soft: #332914; --bad: #f29a84; --bad-soft: #3a211b; color-scheme: dark; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.75 var(--body); }
+.wrap { max-width: 820px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 56px; display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 800; text-wrap: balance; margin: 0; line-height: 1.35; }
+h1 { font-size: 1.6rem; } h2 { font-size: 1.15rem; } h3 { font-size: .98rem; }
+p { margin: 0; } ul { margin: 0; padding-left: 1.2em; }
+.eyebrow { font-size: .78rem; letter-spacing: .06em; color: var(--muted); }
+.lead { color: var(--muted); max-width: 62ch; }
+section { display: grid; gap: 12px; min-width: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-size: .74rem; border-radius: 999px; padding: 1px 10px; border: 1px solid var(--line); background: var(--panel); white-space: nowrap; }
+.chip.fact { border-color: var(--good); color: var(--good); } .chip.sim { border-color: var(--accent); color: var(--accent); } .chip.opinion { border-color: var(--warn); color: var(--warn); } .chip.todo { border-color: var(--bad); color: var(--bad); }
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.metric { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; gap: 4px; min-width: 0; }
+.metric .label { font-size: .8rem; color: var(--muted); }
+.metric .val { font-family: var(--display); font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.metric .val .from { color: var(--muted); font-size: 1rem; } .metric .val .to { color: var(--good); }
+.metric .note { font-size: .74rem; color: var(--muted); }
+.steps { display: grid; gap: 8px; counter-reset: step; }
+.step { display: grid; grid-template-columns: 7.5rem 1fr; gap: 4px 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.step:first-child { border-top: 0; }
+.step b { font-family: var(--display); } .step .pr { font-size: .78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+@media (max-width: 520px) { .step { grid-template-columns: 1fr; } }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tools input { font: inherit; font-size: .9rem; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); min-width: 0; flex: 1 1 180px; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg button { font: inherit; font-size: .82rem; border-radius: 999px; padding: 4px 12px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--panel); font-weight: 700; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.count { font-size: .82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.list { display: grid; gap: 6px; }
+details.game { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+details.game > summary { list-style: none; cursor: pointer; padding: 10px 12px; display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: start; }
+details.game > summary::-webkit-details-marker { display: none; }
+.gname { font-weight: 700; } .gmeta { font-size: .76rem; color: var(--muted); }
+.badges { display: flex; flex-wrap: wrap; gap: 4px; grid-column: 1 / -1; }
+.b { font-size: .7rem; border-radius: 6px; padding: 0 7px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+.b.ok { background: var(--good-soft); color: var(--good); } .b.part { background: var(--warn-soft); color: var(--warn); } .b.calc { background: var(--line); color: var(--muted); }
+.stat { text-align: right; font-size: .76rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gbody { padding: 0 12px 12px; display: grid; gap: 8px; font-size: .86rem; min-width: 0; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .8rem; font-variant-numeric: tabular-nums; }
+th, td { border-top: 1px solid var(--line); padding: 5px 8px; text-align: left; vertical-align: top; }
+th { color: var(--muted); font-weight: 400; white-space: nowrap; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: grid; gap: 8px; min-width: 0; }
+.panel li + li { margin-top: 4px; }
+.small { font-size: .82rem; color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) { details.game[open] .gbody { animation: rise .18s ease-out; } @keyframes rise { from { transform: translateY(-3px); } to { transform: none; } } }
+</style>
+
+<div class="wrap">
+  <header style="display:grid;gap:8px">
+    <div class="eyebrow">なおとっち・ミニゲーム100種 横断監査・改善プロジェクト(2026-11-24 → 2026-11-28)</div>
+    <h1>ミニゲーム100 最終監査</h1>
+    <p class="lead">最初の横断監査(2026-11-24)と、Phase 5 完了時点(2026-11-28)を、全100本についてくらべます。連打・放置で得をしない、上手に遊べば100点にとどく、はじめてでも楽しめる、の3つを目標にしました。</p>
+    <div class="legend" aria-label="確からしさの区別">
+      <span class="chip fact">事実 = 自動テスト・実ブラウザ・コード</span>
+      <span class="chip sim">推定 = 自動プレイ・計算</span>
+      <span class="chip opinion">評価 = 主観</span>
+      <span class="chip todo">未検証 = 人の実機が必要</span>
+    </div>
+  </header>
+
+  <section aria-labelledby="h-sum">
+    <h2 id="h-sum">最初の監査 → Phase 5 完了</h2>
+    <div class="metrics">
+      <div class="metric"><span class="label">100点にとどかないゲーム</span><span class="val"><span class="from">17本 →</span> <span class="to">0本</span></span><span class="note">式の上限【事実】。現実の到達は一覧の「100点」を参照</span></div>
+      <div class="metric"><span class="label">1回だけさわって記録される</span><span class="val"><span class="from">64本 →</span> <span class="to">0本</span></span><span class="note">自動プレイ(1回タップして放置)【推定】</span></div>
+      <div class="metric"><span class="label">単純な連打で記録される</span><span class="val"><span class="from">81本 →</span> <span class="to">49本</span></span><span class="note">連打が遊びそのもののゲームは残す【推定】</span></div>
+      <div class="metric"><span class="label">連打で大成功(70点以上)</span><span class="val"><span class="from">10本 →</span> <span class="to">1本</span></span><span class="note">のこる1本はすごろく(運)【推定】</span></div>
+      <div class="metric"><span class="label">放置すると終わらない</span><span class="val"><span class="from">7本 →</span> <span class="to">0本</span></span><span class="note">考える2本は5分で終わる【事実】</span></div>
+      <div class="metric"><span class="label">参加度メーターがあるゲーム</span><span class="val"><span class="from">約30本 →</span> <span class="to">100本</span></span><span class="note">放置・すぐ失敗のくり返しは記録しない【事実】</span></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-steps">
+    <h2 id="h-steps">5つの段階と共通ルール</h2>
+    <div class="panel steps" id="steps"></div>
+    <p class="small">変更したゲームは、重複をのぞいて <b id="uniq"></b> 本です。C案(失敗しても育成ペナルティなし)と参加度の共通ルールは全100本にかかります。</p>
+  </section>
+
+  <section aria-labelledby="h-list">
+    <h2 id="h-list">100本の一覧</h2>
+    <div class="tools">
+      <input id="q" type="search" placeholder="ゲームの名前でさがす" aria-label="ゲームの名前でさがす">
+    </div>
+    <div class="seg" id="filter" role="group" aria-label="しぼりこみ">
+      <button type="button" data-f="all" aria-pressed="true">すべて</button>
+      <button type="button" data-f="changed" aria-pressed="false">変更したゲーム</button>
+      <button type="button" data-f="p5" aria-pressed="false">Phase 5</button>
+      <button type="button" data-f="ok" aria-pressed="false">100点を実測で確認</button>
+      <button type="button" data-f="calc" aria-pressed="false">100点は式だけ</button>
+      <button type="button" data-f="kept" aria-pressed="false">変更なし</button>
+    </div>
+    <div class="count" id="count" role="status"></div>
+    <div class="list" id="list"></div>
+    <p class="small">右上の数字は、でたらめ操作の自動プレイの平均点(最初 → 最終)です。ひらくと、最初の監査の指摘・連打と1回タップの結果・参加度の種類が見られます。自動プレイは人の遊び方の代わりではなく、同じ入力をしたときの点のめやすです。</p>
+  </section>
+
+  <section aria-labelledby="h-kept">
+    <h2 id="h-kept">意図して変えなかったもの</h2>
+    <div class="panel"><ul>
+      <li><b>連打が遊びそのもののゲーム</b>(りくじょう・ピンボールのフリッパー): 連打で点が入るのは本来の遊び方。</li>
+      <li><b>運の強いゲーム</b>(すごろく・ブラックジャック・ヨット・しんかいフィッシング): 運も個性。すごろくの連打で78点が出るのは運。</li>
+      <li><b>へんしんメーターの効率の差</b>(ブラックジャック・ローグライク・フロッガー・短いゲーム): ご指示どおり許容。新しい制限は足していません。</li>
+      <li><b>盤上の対戦の「25秒おきに1手」</b>: 新しい制限は足さず、時間切れの判定(優勢・互角・劣勢)と、相手の番を数えない持ち時間で対応。</li>
+      <li><b>れんさパズル・パイプつなぎ・せんなぞり・リングフライト</b>: 自動プレイで、ふつうに遊ぶ人が30点以上、上手なら100点にとどくことを確認。</li>
+      <li><b>ソリティアの解けない配り</b>: クロンダイク本来の性質(約7割が解ける)。台に上げた枚数で点が入る。</li>
+    </ul></div>
+  </section>
+
+  <section aria-labelledby="h-left">
+    <h2 id="h-left">残っている課題</h2>
+    <div class="panel"><ul>
+      <li><b>人の実機での確認</b>【未検証】: ハーフパイプの光るポンプ(小さな子にも)、ジェンガ・ドミノのタップ、ゆきだるまの見え方、ソリティアの長い列、放置の案内。</li>
+      <li><b>100点が式だけのゲーム</b>【未検証】: 一覧の「式で到達(実測なし)」。自動プレイの作りやすいゲームから確認しました。</li>
+      <li><b>まれにしか100点にならないゲーム</b>【評価】: ブロックくずし(30秒でステージ1の9割ノーミス)・3Dダンジョン(迷路しだい)・フルーツ斬り・ハンググライダー。個性として残す範囲と判断。</li>
+      <li><b>ハーフパイプの押しっぱなし</b>: Phase 4 の57点から10点に下がった(押しっぱなしでは加速しない)。光とヒントで押し方がわかる。</li>
+    </ul></div>
+  </section>
+
+  <section aria-labelledby="h-tests">
+    <h2 id="h-tests">回帰防止に追加した自動テスト</h2>
+    <div class="panel scroll"><table>
+      <thead><tr><th>テスト</th><th>たしかめること</th></tr></thead>
+      <tbody>
+        <tr><td>minigame-scoring-p1 / p2 / p3(と各 browser)</td><td>Phase 1〜3 の採点・連打・放置・解答可能性(ピクロス1通り・上海の救済など)</td></tr>
+        <tr><td>minigame-failure-penalty(と browser)</td><td>C案: 失敗しても育成ペナルティなし</td></tr>
+        <tr><td>minigame-participation(と browser)</td><td>全100本に参加度メーター。1回だけ・すぐ失敗は記録しない</td></tr>
+        <tr><td>minigame-phase4(と browser)</td><td>100点にとどく式・ボクセル・時間・みじかめ・盤上の持ち時間</td></tr>
+        <tr><td>minigame-phase5(と browser)</td><td>放置の目安・ハーフパイプの反応時間・スマホの押しやすさ・結果のひとこと・ピンボールのボールが止まらない</td></tr>
+        <tr><td>minigame-phase2-timers</td><td>みじかめ・手番のゲーム・残り時間の表示</td></tr>
+      </tbody>
+    </table></div>
+    <p class="small">Chromium と WebKit(iPhone の Safari と同じエンジン)の実ブラウザテストは GitHub Actions で毎回うごきます。</p>
+  </section>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const ROWS = /*__DATA__*/[];
+  const STEPS = [
+    ['Phase 1', '#593', '重大な不具合3件(上海の詰み・スライドパズルの解けない盤・たまころがし迷路の採点)', 'P1'],
+    ['Phase 2', '#595', '達成ゼロで30点以上になる・放置で点が出るゲームの採点と参加判定', 'P2'],
+    ['C案', '#596', '失敗しても育成(おとろえ・いのち)にペナルティをつけない。全100本', ''],
+    ['Phase 3', '#597', '連打・押しっぱなしで高得点になる13種18本', 'P3'],
+    ['参加度', '#598', '全100本に参加度メーター。1回だけ・すぐ失敗のくり返しは記録しない', 'PART'],
+    ['Phase 4', '#601', '100点にとどかない17本・ボクセル・難易度と時間・みじかめ・盤上の時間切れ', 'P4'],
+    ['Phase 5', '#602', '放置の目安・ハーフパイプ・スマホの押しやすさ・結果のひとこと・100点の実測・ピンボール', 'P5'],
+  ];
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const count = (k) => ROWS.filter((r) => r.phases.includes(k)).length;
+  const label = {P1: 'Phase 1', P2: 'Phase 2', P3: 'Phase 3', PART: '参加度', P4: 'Phase 4', P5: 'Phase 5'};
+  $('steps').innerHTML = STEPS.map(([n, pr, d, k]) => `<div class="step"><div><b>${n}</b><div class="pr">${pr}${k ? ' ・ ' + count(label[k]) + '本' : ' ・ 全100本'}</div></div><div>${esc(d)}</div></div>`).join('');
+  $('uniq').textContent = ROWS.filter((r) => r.phases.length).length;
+  const sim = (v) => v ? `${v.avg}点・記録${v.rec}/${v.n}` : '—';
+  const realBadge = ([k, t]) => `<span class="b ${k}">100点: ${k === 'ok' ? '実測で確認' : k === 'part' ? 'まれ・一部' : '式のみ'}</span>`;
+  function card(r) {
+    const iss = [r.issues.big ? `重大${r.issues.big}` : '', r.issues.rec ? `改善推奨${r.issues.rec}` : '', r.issues.minor ? `軽微${r.issues.minor}` : ''].filter(Boolean).join('・') || 'なし';
+    return `<details class="game"><summary>
+      <div><div class="gname">${esc(r.name)}</div><div class="gmeta">${esc(r.genre)}${r.play ? ' ・ 約' + r.play + '秒' : ''} ・ ${esc(r.id)}</div></div>
+      <div class="stat">でたらめ<br>${r.init.random ? r.init.random.avg : '—'} → ${r.fin.random ? r.fin.random.avg : '—'}点</div>
+      <div class="badges">${r.phases.map((p) => `<span class="b">${p}</span>`).join('')}${realBadge(r.real)}${r.hundredInit ? '' : '<span class="b part">最初は100点にとどかない式</span>'}</div>
+    </summary><div class="gbody">
+      <div><b>最初の監査の指摘</b>(${iss})</div>
+      ${r.issueTexts.length ? `<ul>${r.issueTexts.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
+      <div><b>100点</b>: ${esc(r.real[1])}${r.hundredInit ? '' : `(最初: ${esc(r.hundredNote)})`}</div>
+      <div><b>参加度</b>: ${esc(r.kind)} ・ <b>運</b>: ${esc(r.luck || '—')}</div>
+      <div class="scroll"><table><thead><tr><th>自動プレイ</th><th>最初</th><th>最終</th></tr></thead><tbody>
+        <tr><td>1回だけタップ</td><td>${sim(r.init.tap1)}</td><td>${sim(r.fin.tap1)}</td></tr>
+        <tr><td>でたらめ</td><td>${sim(r.init.random)}</td><td>${sim(r.fin.random)}</td></tr>
+        <tr><td>単純な連打</td><td>${sim(r.init.mash)}</td><td>${sim(r.fin.mash)}</td></tr>
+      </tbody></table></div>
+    </div></details>`;
+  }
+  let f = 'all', q = '';
+  try { const s = sessionStorage.getItem('fa-filter'); if (s) f = s; } catch (e) {}
+  function render() {
+    for (const b of document.querySelectorAll('#filter button')) b.setAttribute('aria-pressed', String(b.dataset.f === f));
+    const sel = ROWS.filter((r) => (!q || r.name.includes(q) || r.id.includes(q)) && (f === 'all' || (f === 'changed' && r.phases.length) || (f === 'p5' && r.phases.includes('Phase 5')) || (f === 'ok' && r.real[0] === 'ok') || (f === 'calc' && r.real[0] === 'calc') || (f === 'kept' && !r.phases.length)));
+    $('count').textContent = `${sel.length}本`;
+    $('list').innerHTML = sel.map(card).join('');
+  }
+  $('filter').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; f = b.dataset.f; try { sessionStorage.setItem('fa-filter', f); } catch (err) {} render(); });
+  $('q').addEventListener('input', (e) => { q = e.target.value.trim(); render(); });
+  render();
+})();
+</script>

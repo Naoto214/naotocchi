@@ -51,8 +51,8 @@
 },
 "after": {
 "avg": 42,
-"recorded": 2,
-"coins": 30.0
+"recorded": 0,
+"coins": 0.0
 }
 },
 {
@@ -443,6 +443,62 @@
 },
 "after": {
 "avg": 10,
+"recorded": 0,
+"coins": 0.0
+}
+},
+{
+"id": "pinball-physics",
+"bot": "idle",
+"before": {
+"avg": 24,
+"recorded": 0,
+"coins": 0.0
+},
+"after": {
+"avg": 24,
+"recorded": 0,
+"coins": 0.0
+}
+},
+{
+"id": "pinball-physics",
+"bot": "mash",
+"before": {
+"avg": 24,
+"recorded": 4,
+"coins": 0.0
+},
+"after": {
+"avg": 24,
+"recorded": 4,
+"coins": 0.0
+}
+},
+{
+"id": "pinball-physics",
+"bot": "random",
+"before": {
+"avg": 33,
+"recorded": 4,
+"coins": 7.5
+},
+"after": {
+"avg": 58,
+"recorded": 4,
+"coins": 37.5
+}
+},
+{
+"id": "pinball-physics",
+"bot": "tap1",
+"before": {
+"avg": 24,
+"recorded": 0,
+"coins": 0.0
+},
+"after": {
+"avg": 24,
 "recorded": 0,
 "coins": 0.0
 }
