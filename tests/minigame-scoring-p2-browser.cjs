@@ -183,7 +183,16 @@ async function idle(page, id) { const before = await snap(page); await start(pag
     await page.clock.runFor(4000);
     check('pinballIdle', await pinball(page, 'idle'), (r) => r.score === 24 && !r.recorded);
     await page.clock.runFor(4000);
-    check('pinballFlap', await pinball(page, 'flap'), (r) => r.recorded && r.score > 24);
+    // 2026-11-28: main の CI で まれに 24点(フリッパーに 1回も 当たらない)に なった。しらべると 原因は 2つ:
+    //  (1) ゲーム本体の 不具合: レーンの 上の ふた(水平)に もどった ボールが のって 止まる(ハーネスでも 30シード中 1つで 再現)。
+    //      Phase 5 で ふたを 右上がりに し、上の ほうで 止まったら 台を ゆらす。止まらない ことは tests/minigame-phase5-test.cjs が
+    //      40シード きまった 乱数で たしかめる(ここで 見のがしても そちらで 落ちる)
+    //  (2) 遊び方そのものの ゆらぎ: 目をつぶった 連打は まれに 1回も 当たらない(ハーネス 40シード中 1つ)。実ページでは
+    //      ホーム画面の アニメーションも おなじ Math.random を 使うので、きまった 乱数でも ボールの 道すじが 毎回 すこし かわる。
+    // そこで ここでは 3回まで ためし、1回でも 点が 入れば よい。3回とも 記録される こと(参加度)は 毎回 たしかめる
+    { let fr = null; const tries = [];
+      for (let k = 0; k < 3; k++) { fr = await pinball(page, 'flap'); tries.push(fr.score); assert.ok(fr.recorded, `${engine} pinballFlap recorded: ${JSON.stringify(fr)}`); if (fr.score > 24) break; await page.clock.runFor(4000); }
+      check('pinballFlap', {...fr, tries}, (r) => r.recorded && r.score > 24); }
     await page.clock.runFor(4000);
     check('skiStartOnly', await skiStartOnly(page), (r) => r.score <= 25 && !r.recorded);
     await page.clock.runFor(4000);
