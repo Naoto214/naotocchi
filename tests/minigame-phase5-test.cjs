@@ -96,3 +96,23 @@ test('結果の ひとこと: 90点いじょう・70点いじょう・30点い�
   for (const m of F) assert.doesNotMatch(m, /だめ|へた|ダメ|失敗/, `せめない ことば: ${m}`);
   assert.ok([...F].includes('今回はここまで!'));
 });
+
+test('ピンボール: ボールが どこかに 止まった ままに ならない(40シード・フリッパー連打)。まえは レーンの 上の ふたに のって 止まり、1回も 当たらず 24点に なる 回が あった', () => {
+  const scores = [];
+  for (const seed of seeds(40)) {
+    let lastPos = null, still = 0, maxStill = 0;
+    const bot = (r, t) => {
+      const ball = (r.frame || []).filter((e) => e[0] === 'arc' && e[1][2] > 6 && e[1][2] < 8).pop();
+      if (ball) { const p = ball[1].slice(0, 2).map(Math.round).join(','); if (p === lastPos) { still += 50; maxStill = Math.max(maxStill, still); } else still = 0; lastPos = p; }
+      const c = r.q('#pbCanvas'); if (t < 1000) return; const ph = t % 600;
+      if (ph === 0) { r.down(c, 75, 300, 11); r.down(c, 225, 300, 12); } if (ph === 250) { r.up(c, 75, 300, 11); r.up(c, 225, 300, 12); }
+      const L = r.q('#pbLaunch'); if (L && !L.disabled && t % 1200 === 0) r.down(L, 0, 0, 5); if (L && t % 1200 === 700) r.up(L, 0, 0, 5);
+    };
+    const res = play('pinball-physics', {seed, bot, step: 50, limitMs: 200000});
+    scores.push(res.score);
+    // 発射まちの レーン(ボールが 止まって 見える)は 10びょうで 自動発射。フィールドで 3びょう いじょう 止まった ままには ならない
+    assert.ok(maxStill <= 11000, `seed ${seed}: ボールが ${maxStill}ms 止まった`);
+  }
+  // 目をつぶって 連打すると、まれに 1回も ボールに 当たらない(バンパーだけで 点が 入っても 24まで・Phase 2 の きまり)。止まる 不具合とは べつ
+  assert.ok(scores.filter((s) => s <= 24).length <= 2, `フリッパー連打で 点が 入る ${scores}`);
+});

@@ -1,9 +1,14 @@
 {
   "index.html": {
     "before": "c9432f2b62b2c95a36338f8166627abe8feb97d3",
-    "after": "769f4ff8570ecfc92088b6d86ed2aaf01ee14005",
+    "after": "4d8c60e2de2318612dbb2f95708a3c24e2d7fc80",
     "size": 73100,
     "reverse": [
+      [
+        70755,
+        70805,
+        "  <script src=\"games.js?v=87f322ffcd40\"></script>\n"
+      ],
       [
         72427,
         72478,
@@ -63,9 +68,19 @@
   },
   "tools/pages/allowlist.json": {
     "before": "f1b1fb9cf575c6305fac17fb25dcf80a59d13c31",
-    "after": "326b873e0e19f6b84170a2345deb0e313ac7ce80",
+    "after": "83d5a5499ac550b2ba20ac9f24d503b99427e89f",
     "size": 296644,
     "reverse": [
+      [
+        267630,
+        267716,
+        "    \"index.html\": \"8453f25ebe8f57a7795ae276aef3f87dda43a8a59714b47736cad97121d91840\",\n"
+      ],
+      [
+        265226,
+        265310,
+        "    \"games.js\": \"87f322ffcd40d8ca7e4c45ce0112c3fcb3f9c08c0e8cd73b9f6df37fe225eb74\",\n"
+      ],
       [
         281809,
         281894,
@@ -184,9 +199,39 @@
   },
   "games.js": {
     "before": "a93847e0d6ce254074270b01583caad8c54f1928",
-    "after": "34d11723168e1446c81f36e74e89301393441cff",
-    "size": 1043253,
+    "after": "b22e973661651f7b555953b50fa6983bcf1d8698",
+    "size": 1044302,
     "reverse": [
+      [
+        173139,
+        173493,
+        "        const result=clear?clamp(74+balls*8+Math.min(10,(score-GOAL)/50),74,100):clamp(20+score/GOAL*52,20,flipHits>0?70:24);\n"
+      ],
+      [
+        167718,
+        168229,
+        ""
+      ],
+      [
+        164368,
+        164527,
+        "        if(w.one==='above'&&by>w.y1)return;\n"
+      ],
+      [
+        164091,
+        164250,
+        "      function resetBall(){bx=95;by=113;vx=0;vy=0;inLane=true;launched=false;charge=0;launchBtn.disabled=false;waitSince=performance.now();}\n"
+      ],
+      [
+        160566,
+        160795,
+        "        {x1:LANE_X,y1:LANE_GATE_Y,x2:100,y2:LANE_GATE_Y,one:'above'},\n"
+      ],
+      [
+        159653,
+        159761,
+        "      let flipHits=0,lastFlipHit=0,waitSince=performance.now();const meter=mgPlayMeter();\n"
+      ],
       [
         950277,
         950468,

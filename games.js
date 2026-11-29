@@ -2006,7 +2006,7 @@
       // Phase 2(2026-11-25 承認・軽い調整): フリッパーの 連打は ピンボールらしい 遊び方として そのまま。
       // ・フリッパーで 1回も ボールを 打たなかった(発射だけ・放置)ときは 24点まで
       // ・発射しないまま 10びょう たつと 自動で 発射する(放置しても 終わる)
-      let flipHits=0,lastFlipHit=0,waitSince=performance.now();const meter=mgPlayMeter();
+      let flipHits=0,lastFlipHit=0,waitSince=performance.now(),stuckT=0,nudges=0;const meter=mgPlayMeter();
       let bx=95,by=113,vx=0,vy=0,inLane=true,charging=false,charge=0,chargeDir=1;
       let flashMsg='',flashUntil=0,shake=0,lastKick=0;
       const flippers=[
@@ -2019,7 +2019,7 @@
       const walls=[
         {x1:0,y1:22,x2:22,y2:0},{x1:70,y1:0,x2:100,y2:21},
         {x1:LANE_X,y1:LANE_GATE_Y,x2:LANE_X,y2:FH+10},
-        {x1:LANE_X,y1:LANE_GATE_Y,x2:100,y2:LANE_GATE_Y,one:'above'},
+        {x1:LANE_X,y1:LANE_GATE_Y,x2:100,y2:LANE_GATE_Y-4,one:'above'}, // Phase 5: レーンの 上の ふたを 右上がりに(まえは 水平で、上から もどった ボールが ふたの 上に のって 止まった)
         {x1:0,y1:66,x2:25,y2:105},{x1:LANE_X,y1:66,x2:65,y2:105},
         {x1:9.6,y1:81,x2:24,y2:90,kick:true},{x1:24,y1:90,x2:17.3,y2:93},
         {x1:80.4,y1:81,x2:66,y2:90,kick:true},{x1:66,y1:90,x2:72.7,y2:93},
@@ -2055,10 +2055,10 @@
         launchBtn.disabled=true;
         say(power>0.85?'フルパワー!':'はっしゃ!');
       }
-      function resetBall(){bx=95;by=113;vx=0;vy=0;inLane=true;launched=false;charge=0;launchBtn.disabled=false;waitSince=performance.now();}
+      function resetBall(){bx=95;by=113;vx=0;vy=0;inLane=true;launched=false;charge=0;launchBtn.disabled=false;waitSince=performance.now();stuckT=0;nudges=0;}
       function addScore(n,msg){score+=n;sfx(n>=100?'coin':'tick');if(msg)say(msg);}
       function collideSegment(w){
-        if(w.one==='above'&&by>w.y1)return;
+        if(w.one==='above'&&by>w.y1+(w.y2-w.y1)*clamp((bx-w.x1)/(w.x2-w.x1),0,1))return; // ふたの 線より 下(レーンの 中)からは 通りぬける
         const dx=w.x2-w.x1,dy=w.y2-w.y1,len2=dx*dx+dy*dy||1;
         let t=((bx-w.x1)*dx+(by-w.y1)*dy)/len2;t=clamp(t,0,1);
         const cx=w.x1+dx*t,cy=w.y1+dy*t;let nx=bx-cx,ny=by-cy;const d=Math.hypot(nx,ny);
@@ -2102,6 +2102,8 @@
           if(inLane&&by<LANE_GATE_Y-BR){inLane=false;say('フィールドへ!');}
         }
         for(const s of stars){if(s.cool>0)s.cool-=dt;if(!s.lit&&s.cool<=0&&Math.hypot(bx-s.x,by-s.y)<3.6+BR){s.lit=true;s.cool=1;addScore(50,'★ターゲット!+50');if(stars.every(q=>q.lit)){addScore(200,'★★ダブルボーナス!+200');setTimeout(()=>stars.forEach(q=>{q.lit=false;}),400);}}}
+        // Phase 5: ボールが どこかに ひっかかって 2びょう 止まったら、台を 軽く ゆらす(本物の ピンボールの「ゆらし」)
+        if(!inLane&&by<60&&nudges<3&&Math.hypot(vx,vy)<6){stuckT+=dt;if(stuckT>2){stuckT=0;nudges++;vx+=(bx>FW/2?-1:1)*(18+Math.random()*10);vy-=20;shake=4;say('台を ゆらした');}}else stuckT=0; // 上の ほう(フリッパーより 上)で だけ・1球 3回まで(フリッパーの 上で とめて ねらうのは ふつうの 遊び方)
         if(by>FH+BR*2){balls--;shake=6;if(balls<=0){finish(false);return;}say('ボールを落とした…残り'+balls,1400);resetBall();}
       }
       function draw(now){
@@ -2150,7 +2152,7 @@
         container.querySelectorAll('button').forEach(b=>b.disabled=true);
         hint.textContent=clear?'🎉目標得点を達成!'+score+'点':'おわり!'+score+'点';
         draw(performance.now());
-        const result=clear?clamp(74+balls*8+Math.min(10,(score-GOAL)/50),74,100):clamp(20+score/GOAL*52,20,flipHits>0?70:24);
+        const result=clear&&flipHits>0?clamp(74+balls*8+Math.min(10,(score-GOAL)/50),74,100):clamp(20+score/GOAL*52,20,flipHits>0?70:24); // Phase 5: フリッパーで 1回も 打たずに(バンパーだけで)目標に とどいても 24まで(Phase 2 の きまり。ボールが 止まらなく なって 放置でも とどく ことが あった)
         setTimeout(()=>onComplete(Math.round(result),null,meter.done()),750);
       }
       draw(performance.now());

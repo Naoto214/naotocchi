@@ -118,7 +118,10 @@ test('ピンボール: 放置でも 自動で 発射して 終わる(24点・記
 test('ピンボール: フリッパーで 打てば(連打も)これまでどおりの 点', () => {
   const flap = (r, t) => { pbLaunch(r, t); if (t % 600 === 0) { r.down(r.q('#pbLeft'), 0, 0, 3); r.down(r.q('#pbRight'), 0, 0, 4); } if (t % 600 === 250) { r.up(r.q('#pbLeft'), 0, 0, 3); r.up(r.q('#pbRight'), 0, 0, 4); } };
   const got = [7919, 15838, 23757, 31676].map((seed) => play('pinball-physics', seed, flap).score);
-  assert.deepEqual(got, [91, 90, 70, 100]); // Phase 2 まえ(d92b3010)で 同じ 操作をした ときと おなじ
+  // Phase 5(2026-11-28): レーンの 上の ふたを 右上がりに した(ボールが のって 止まる 不具合の 修正)ので、ボールの 道すじが かわり 点も かわった
+  // (まえは Phase 2 まえ(d92b3010)と おなじ [91, 90, 70, 100])。ここでは「フリッパーで 打てば ちゃんと 点が 入る」ことを みる
+  assert.ok(got.every((x) => x > 24), `${got}`);
+  assert.ok(got.reduce((a, b) => a + b, 0) / got.length >= 70, `平均 ${got}`);
 });
 
 // ---------------- スキージャンプ ----------------
