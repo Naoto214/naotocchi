@@ -148,6 +148,8 @@ export function cloudsUnder(ctx, x, y, w, h) {
   if (!placed) return;
   ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); placed(ctx); ctx.restore();
 }
+// The sky found for a painting: {line, mask}, or null.
+export const skyFound = (day, region, doc) => SKY[region] && day ? skyOf(day, region, doc) : null;
 // The row (0–1 of the painting's height) where the sky ends above a point, for other painters.
 export function skylineAt(day, region, doc, x) {
   const found = SKY[region] && day ? skyOf(day, region, doc) : null;

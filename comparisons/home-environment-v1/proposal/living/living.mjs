@@ -9,7 +9,8 @@ import {drawMountainJungleDesert} from './mountain-jungle-desert.mjs';
 import {drawDeepseaStars} from './deepsea-stars.mjs';
 import {paintMaximum, MAXIMUM_STRENGTH} from './maximum.mjs';
 import {paintFinal, paintSway, paintFoliage, FINAL_EFFECTS, daylightOf} from './final.mjs';
-import {paintClouds, cloudsUnder, cloudVeil, SKY} from './clouds.mjs';
+import {paintClouds, cloudsUnder, cloudVeil, skyFound, SKY} from './clouds.mjs';
+import {canClear, clearSkyBand} from './clearsky.mjs';
 
 const painters = {
   sea:drawSeaE, forest:drawForestE,
@@ -65,10 +66,17 @@ export function paintLiving(ctx, rect, fade, seconds, env, reduced, {maximum = f
         ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = g; ctx.fillRect(0, 0, 1000, 1500); ctx.restore();
       }
     }
+    const source = typeof daySource === 'function' ? daySource(scene.region) : daySource;
+    const day = look && SKY[scene.region] ? (/-day\.webp(?:\?|$)/.test(shown.src || '') ? shown : source ? daylightOf(scene.region + '#sky', shown, doc, source) : null) : null;
+    // A truly clear sky: as the added cloud thins to nothing, the clouds painted into the
+    // picture fade out too, leaving open blue. They return as cloud comes back.
+    const clear = clouds && look && day && canClear(scene.region, scene.time) ? 1 - Math.min(1, look.cover / .1) : 0;
+    if (clear > .01) {
+      const found = skyFound(day, scene.region, doc), band = found && clearSkyBand(shown, scene.region, found.line, doc);
+      if (band) { ctx.save(); ctx.globalAlpha = clear * clear * (3 - 2 * clear); ctx.drawImage(band.canvas, 0, 0, band.width, band.rows, 0, 0, 1000, band.rows * 1500 / band.height); ctx.restore(); }
+    }
     // Clouds go on first, so trees, hills and roofs stay in front of them.
     if (cover > 0) {
-      const source = typeof daySource === 'function' ? daySource(scene.region) : daySource;
-      const day = /-day\.webp(?:\?|$)/.test(shown.src || '') ? shown : source ? daylightOf(scene.region + '#sky', shown, doc, source) : null;
       if (day) {
         paintClouds(ctx, day, scene.region, scene.time, seconds, cover, doc, look);
         // Stars and shooting stars are hidden where cloud lies over them, and show in the gaps.

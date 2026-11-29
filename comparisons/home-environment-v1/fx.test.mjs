@@ -745,6 +745,25 @@ test('one two-layer sky, many faces: cover, brightness, thickness, size and grou
   assert.ok(thinSum < thickSum * .8);
 });
 
+test('clear sky: painted cloud fades to the blue of its own row; hills, leaves and other hours are untouched', async () => {
+  const {canClear, clearPaintedClouds} = await import('./proposal/living/clearsky.mjs');
+  const {SKY_W} = await import('./proposal/living/skyline.mjs');
+  assert.deepEqual(['countryside','sea','desert','home','forest','mountain','snow','river_lake','memory_lake','city','jungle'].map(r => canClear(r, 'day')), [true, true, true, true, false, false, false, false, false, false, false]);
+  for (const time of ['morning','evening','night']) assert.equal(canClear('countryside', time), false);
+  // 200 × 120 of a 200 × 600 painting: blue sky darkening upward, a white cloud with a grey
+  // underside, a green bough, and a ridge from row 80.
+  const W = 200, rows = 120, H = 600, data = new Uint8ClampedArray(W * rows * 4), line = new Float32Array(SKY_W).fill(80 / H * 300);
+  const sky = y => [70 + y / 4, 140 + y / 4, 235];
+  for (let y = 0; y < rows; y++) for (let x = 0; x < W; x++) {
+    const c = y >= 80 ? [60, 120, 70] : x < 20 && y < 30 ? [70, 150, 60] : x > 60 && x < 120 && y > 20 && y < 40 ? (y > 34 ? [190, 196, 210] : [250, 250, 252]) : sky(y);
+    data.set([...c, 255], 4 * (y * W + x));
+  }
+  const before = Uint8ClampedArray.from(data), at = (x, y) => [...data.slice(4 * (y * W + x), 4 * (y * W + x) + 3)];
+  assert.ok(clearPaintedClouds(data, W, rows, H, 'countryside', line) > 500);
+  for (const [x, y] of [[90, 28], [90, 37]]) { const [r, g, b] = at(x, y), want = sky(y); assert.ok(Math.abs(r - want[0]) < 12 && Math.abs(g - want[1]) < 12 && Math.abs(b - want[2]) < 12, `${x},${y} ${r},${g},${b}`); }
+  for (const [x, y] of [[10, 10], [150, 10], [150, 60], [100, 100]]) assert.deepEqual(at(x, y), [...before.slice(4 * (y * W + x), 4 * (y * W + x) + 3)], `${x},${y}`);
+});
+
 test('season art: a dedicated painting is used when listed, and recolouring otherwise', async () => {
   const {seasonArt, loadSeasonArt, SEASON_ART} = await import('./proposal/home-season-art.mjs');
   assert.equal(seasonArt('forest', 'day', 'autumn'), null); // none yet: every scene is recoloured
