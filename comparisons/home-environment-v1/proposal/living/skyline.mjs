@@ -11,6 +11,21 @@ export const SKY = Object.freeze({
   city:{to:.3}, snow:{to:.22, peaks:true}, sea:{to:.244, level:true}, desert:{to:.238, level:true},
   memory_lake:{to:.19}, home:{to:.24, from:.118, box:[.275, .565]}
 });
+// Where the far hills are painted in the sky's own blue, the ridge is traced by hand (painting
+// units, 1000 × 1500): above it is sky, and nothing is drawn or changed below it.
+export const RIDGE = Object.freeze({
+  countryside:[[0,180],[100,170],[165,160],[200,152],[230,150],[250,152],[280,158],[300,160],[320,153],[350,148],[375,150],[400,150],[420,140],[445,130],
+    [470,120],[490,115],[503,112],[520,118],[545,128],[570,133],[600,138],[620,142],[650,150],[680,157],[692,160],
+    [700,150],[720,135],[745,112],[760,108],[800,92],[830,82],[850,76],[900,72],[950,66],[1000,58]]
+});
+// The traced ridge at a column of the working grid, in rows; null where none is traced.
+export function ridgeRow(region, x) {
+  const ridge = RIDGE[region];
+  if (!ridge) return null;
+  const u = x / SKY_W * 1000; let k = 1; while (k < ridge.length - 1 && ridge[k][0] < u) k++;
+  const [ax, ay] = ridge[k - 1], [bx, by] = ridge[k];
+  return (ay + (by - ay) * clamp((u - ax) / (bx - ax))) / 1500 * SKY_H;
+}
 const blueSky = (r, g, b) => b > g * 1.22 && b > r * 1.5 && b > 120;
 // Painted cloud: bright, and white to pale blue-grey (never warmer than neutral).
 const pale = (r, g, b) => (r + g + b) / 3 > 186 && b >= g - 6 && b >= r - 6 && Math.max(r, g, b) - Math.min(r, g, b) < 110;
@@ -58,6 +73,8 @@ export function findSky(data, region) {
       near.sort((a, b) => a - b);
       line[x] = inside(x) ? Math.min(closed[x], near[near.length >> 1] + 9) : raw[x];
     }
+    // A traced ridge is exact: clouds never reach past it onto the far hills.
+    if (RIDGE[region]) for (let x = 0; x < W; x++) line[x] = ridgeRow(region, x) - 1;
     // Over open water the sky ends at the level horizon, all the way across.
     if (sky.level) line.fill(cap);
     // Round off the steps the passes leave.

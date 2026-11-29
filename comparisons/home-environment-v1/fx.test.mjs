@@ -668,7 +668,7 @@ test('clouds: only over open sky, shaped not flat, more under grey weather, meas
     const c = y < 12 && x > 40 && x < 90 ? [240, 244, 250] : y < ridge ? [85, 155, 239] : y < 52 ? ((x + y) % 2 ? [70, 120, 190] : [120, 175, 235]) : [90, 160, 70];
     data.set([...c, 255], k);
   }
-  const {line, mask} = findSky(data, 'countryside');
+  const {line, mask} = findSky(data, 'city'); // a region whose skyline is found, not traced
   let gap = 0;
   for (let x = 6; x < SKY_W - 6; x++) { const ridge = 30 + 8 * Math.sin(x / 9); assert.ok(line[x] <= ridge + 3, `${x} ${line[x]} ${ridge}`); gap += ridge - line[x]; }
   assert.ok(gap / (SKY_W - 12) < 12, String(gap)); // and it stays close to the ridge
@@ -748,7 +748,7 @@ test('one two-layer sky, many faces: cover, brightness, thickness, size and grou
 test('clear sky: painted cloud fades to the blue of its own row; hills, leaves and other hours are untouched', async () => {
   const {canClear, clearPaintedClouds} = await import('./proposal/living/clearsky.mjs');
   const {SKY_W} = await import('./proposal/living/skyline.mjs');
-  assert.deepEqual(['countryside','sea','desert','home','forest','mountain','snow','river_lake','memory_lake','city','jungle'].map(r => canClear(r, 'day')), [true, true, true, true, false, false, false, false, false, false, false]);
+  assert.deepEqual(['countryside','sea','desert','home','forest','mountain','snow','river_lake','memory_lake','city','jungle'].map(r => canClear(r, 'day')), [true, true, true, false, false, false, false, false, false, false, false]);
   for (const time of ['morning','evening','night']) assert.equal(canClear('countryside', time), false);
   // 200 × 120 of a 200 × 600 painting: blue sky darkening upward, a white cloud with a grey
   // underside, a green bough, and a ridge from row 80.
@@ -759,7 +759,7 @@ test('clear sky: painted cloud fades to the blue of its own row; hills, leaves a
     data.set([...c, 255], 4 * (y * W + x));
   }
   const before = Uint8ClampedArray.from(data), at = (x, y) => [...data.slice(4 * (y * W + x), 4 * (y * W + x) + 3)];
-  assert.ok(clearPaintedClouds(data, W, rows, H, 'countryside', line) > 500);
+  assert.ok(clearPaintedClouds(data, W, rows, H, 'sea', line) > 500);
   for (const [x, y] of [[90, 28], [90, 37]]) { const [r, g, b] = at(x, y), want = sky(y); assert.ok(Math.abs(r - want[0]) < 12 && Math.abs(g - want[1]) < 12 && Math.abs(b - want[2]) < 12, `${x},${y} ${r},${g},${b}`); }
   for (const [x, y] of [[10, 10], [150, 10], [150, 60], [100, 100]]) assert.deepEqual(at(x, y), [...before.slice(4 * (y * W + x), 4 * (y * W + x) + 3)], `${x},${y}`);
 });
@@ -778,6 +778,23 @@ test('a clear sky leaves nothing of the cloud layer: no cloud drawn, no star hid
     assert.equal(sky.cover, 0); assert.equal(sky.light, 1);
   }
   assert.equal(createClimate(9).sky(40, {weather:'sunny'}, {sky:{cover:0, bright:1, thick:.6, size:1}}).light, 1);
+});
+
+test('traced ridge: where far hills are sky-blue the skyline is exact, for clouds and for clearing alike', async () => {
+  const {findSky, ridgeRow, RIDGE, SKY_W, SKY_H} = await import('./proposal/living/skyline.mjs');
+  assert.deepEqual(Object.keys(RIDGE), ['countryside']);
+  // A painting that is sky-blue everywhere: only the traced ridge can stop the clouds.
+  const data = new Uint8ClampedArray(SKY_W * SKY_H * 4);
+  for (let k = 0; k < data.length; k += 4) data.set([85, 155, 239, 255], k);
+  const {line, mask} = findSky(data, 'countryside');
+  for (let x = 2; x < SKY_W - 2; x++) {
+    const ridge = ridgeRow('countryside', x);
+    assert.ok(Math.abs(line[x] - ridge) < 3, `${x} ${line[x]} ${ridge}`);
+    assert.equal(mask[Math.ceil(ridge + 3) * SKY_W + x], 0);     // nothing below the ridge
+    assert.ok(mask[Math.floor(ridge - 9) * SKY_W + x] > 200);    // open sky above it
+  }
+  // The peak stands higher than the valleys either side.
+  assert.ok(ridgeRow('countryside', 100) < ridgeRow('countryside', 60) && ridgeRow('countryside', 100) < ridgeRow('countryside', 138));
 });
 
 test('season art: a dedicated painting is used when listed, and recolouring otherwise', async () => {
