@@ -15,11 +15,21 @@ export const canClear = (region, time) => CLEARABLE.has(region) && time === 'day
 // line: the skyline from findSky (SKY_W columns, in rows of SKY_H). Returns how many pixels changed.
 export function clearPaintedClouds(data, width, rows, height, region, line) {
   const sky = SKY[region], [x0, x1] = sky.box || [0, 1], top = Math.round((sky.from || 0) * height);
-  const end = x => line[Math.min(SKY_W - 1, Math.floor(x / width * SKY_W))] / SKY_H * height;
+  // The skyline per pixel column. Where a bough crosses the very top no skyline was found: such
+  // columns take their neighbours' (leaves are spared by colour anyway).
+  const raw = Float32Array.from({length:width}, (_, x) => line[Math.min(SKY_W - 1, Math.floor(x / width * SKY_W))] / SKY_H * height);
+  const xa = Math.floor(x0 * width), xb = Math.min(width, Math.ceil(x1 * width));
+  for (let x = xa, good = -1; x < xb; x++) { if (raw[x] > top + 8) good = raw[x]; else if (good >= 0) raw[x] = good; }
+  for (let x = xb - 1, good = -1; x >= xa; x--) { if (raw[x] > top + 8) good = raw[x]; else if (good >= 0) raw[x] = good; }
+  const end = x => raw[x];
+  // Well inside the sky: above the lowest skyline nearby. Only there is everything made sky.
+  const inner = new Float32Array(width);
+  for (let x = xa; x < xb; x++) { let low = raw[x]; for (let d = -36; d <= 36; d += 4) { const xx = x + d; if (xx >= xa && xx < xb) low = Math.min(low, raw[xx]); } inner[x] = low - 8; }
   const open = (r, g, b) => !(g > b + 12 && g > r);            // not foliage
   const blue = (r, g, b) => b > g * 1.22 && b > r * 1.5 && b > 120;   // open, saturated sky
   const depth = (r, b) => (b - r) / Math.max(1, b);                  // how blue: high for sky, low for cloud
-  const tone = new Float32Array(rows * 4);                      // r, g, b and blueness of clear sky per row
+  const blueness = new Float32Array(rows);
+  const tone = new Float32Array(rows * 4);                      // r, g, b and brightness of clear sky per row
   for (let y = top; y < rows; y++) {
     const seen = [];
     for (let x = Math.floor(x0 * width); x < x1 * width; x += 2) {
@@ -33,7 +43,7 @@ export function clearPaintedClouds(data, width, rows, height, region, line) {
     const to = Math.max(8, Math.floor(seen.length * .5));
     let r = 0, g = 0, b = 0, n = 0;
     for (let i = 0; i < to; i++) { r += seen[i][1]; g += seen[i][2]; b += seen[i][3]; n++; }
-    tone.set([r / n, g / n, b / n, depth(r / n, b / n)], y * 4);
+    tone.set([r / n, g / n, b / n, .3 * r / n + .59 * g / n + .11 * b / n], y * 4); blueness[y] = depth(r / n, b / n);
   }
   // Rows with nothing measured borrow from the nearest row that has; then all are evened out.
   let last = -1;
@@ -41,16 +51,29 @@ export function clearPaintedClouds(data, width, rows, height, region, line) {
   if (last < 0) return 0;
   const even = Float32Array.from(tone), reach = 10;
   for (let y = top; y < rows; y++) for (let c = 0; c < 4; c++) { let s = 0, n = 0; for (let d = -reach; d <= reach; d++) { const j = y + d; if (j >= top && j < rows) { s += tone[j * 4 + c]; n++; } } even[y * 4 + c] = s / n; }
+  for (let y = top + 1; y < rows; y++) if (!blueness[y]) blueness[y] = blueness[y - 1];
+  for (let y = rows - 2; y >= top; y--) if (!blueness[y]) blueness[y] = blueness[y + 1];
   let changed = 0;
   for (let y = top; y < rows; y++) {
-    const sr = even[y * 4], sg = even[y * 4 + 1], sb = even[y * 4 + 2], sl = even[y * 4 + 3];
-    for (let x = Math.floor(x0 * width); x < x1 * width; x++) {
-      const edge = clamp((end(x) - y) / 12);
-      if (edge <= 0) continue;
+    const sr = even[y * 4], sg = even[y * 4 + 1], sb = even[y * 4 + 2], sl = even[y * 4 + 3], sd = blueness[y];
+    for (let x = xa; x < xb; x++) {
+      const below = y - end(x);
+      if (below > 34) continue;
       const k = 4 * (y * width + x), r = data[k], g = data[k + 1], b = data[k + 2];
-      if (!open(r, g, b)) continue;
-      // Cloud, lit or shaded, is less blue than the sky behind it.
-      const t = smooth((sl - depth(r, b) - .04) / Math.max(.08, sl * .35)) * edge;
+      let t;
+      if (!open(r, g, b)) {
+        // A leaf edge painted against white cloud carries a pale fringe: ease that back as well.
+        t = below < 0 ? smooth((b - 150) / 60) * smooth((Math.min(r, g, b) - 140) / 50) * .85 : 0;
+      } else {
+        // Painted cloud, lit or shaded, is less blue than the sky behind it.
+        const pale = smooth((sd - depth(r, b) - .04) / Math.max(.08, sd * .35));
+        // Well inside the sky everything becomes the row's clear blue, so no outline or shadow
+        // of a cloud is left; only what is clearly darker (a bird, a twig) stays.
+        const deep = clamp((inner[x] - y) / 10), all = 1 - smooth((sl - (.3 * r + .59 * g + .11 * b) - 14) / 22);
+        // Near the skyline only what is clearly cloud goes, so far hills keep their own blue;
+        // just past it, only what is nearly white (cloud lying behind a ridge).
+        t = below < 0 ? Math.max(deep * all, pale) : smooth((.24 - depth(r, b)) / .1) * clamp((34 - below) / 12);
+      }
       if (t <= 0) continue;
       data[k] = r + (sr - r) * t; data[k + 1] = g + (sg - g) * t; data[k + 2] = b + (sb - b) * t; changed++;
     }
@@ -64,7 +87,7 @@ export function clearSkyBand(image, region, line, doc) {
   if (bands.has(image)) return bands.get(image);
   let band = null;
   try {
-    const width = image.naturalWidth || image.width, height = image.naturalHeight || image.height, rows = Math.ceil(SKY[region].to * height) + 14;
+    const width = image.naturalWidth || image.width, height = image.naturalHeight || image.height, rows = Math.min(height, Math.ceil(SKY[region].to * height) + 36);
     const canvas = canvasOf(doc, width, rows), c = canvas.getContext('2d', {willReadFrequently:true});
     c.drawImage(image, 0, 0, width, rows, 0, 0, width, rows);
     const pixels = c.getImageData(0, 0, width, rows);

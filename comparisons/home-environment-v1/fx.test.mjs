@@ -764,6 +764,22 @@ test('clear sky: painted cloud fades to the blue of its own row; hills, leaves a
   for (const [x, y] of [[10, 10], [150, 10], [150, 60], [100, 100]]) assert.deepEqual(at(x, y), [...before.slice(4 * (y * W + x), 4 * (y * W + x) + 3)], `${x},${y}`);
 });
 
+test('a clear sky leaves nothing of the cloud layer: no cloud drawn, no star hidden, no light taken from the ground', async () => {
+  const {paintClouds, cloudVeil, cloudsUnder} = await import('./proposal/living/clouds.mjs');
+  const {createClimate} = await import('./proposal/home-climate.mjs');
+  let calls = 0;
+  const ctx = new Proxy({}, {get:() => () => { calls++; }}), day = {width:8, height:8};
+  for (const cover of [0, .01, .02]) { paintClouds(ctx, day, 'countryside', 'day', 5, cover, null, {bright:1, thick:1, size:1}); cloudsUnder(ctx, 0, 0, 100, 100); }
+  assert.equal(calls, 0);
+  assert.equal(cloudVeil('countryside', 500, 100, 5, 0, {thick:1}), 0);
+  // With no cloud the ground is exactly as painted, whatever the other values are doing.
+  for (let seed = 1; seed < 30; seed++) for (const weather of ['sunny','cloudy']) for (let t = 0; t < 3000; t += 100) {
+    const sky = createClimate(seed * 131).sky(t, {weather}, {measured:{cloudCover:0}});
+    assert.equal(sky.cover, 0); assert.equal(sky.light, 1);
+  }
+  assert.equal(createClimate(9).sky(40, {weather:'sunny'}, {sky:{cover:0, bright:1, thick:.6, size:1}}).light, 1);
+});
+
 test('season art: a dedicated painting is used when listed, and recolouring otherwise', async () => {
   const {seasonArt, loadSeasonArt, SEASON_ART} = await import('./proposal/home-season-art.mjs');
   assert.equal(seasonArt('forest', 'day', 'autumn'), null); // none yet: every scene is recoloured
