@@ -1,0 +1,2602 @@
+{
+"road-themed": {
+"idle": {
+"avg": 26,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 26,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 32,
+"rec": 2,
+"n": 2,
+"coins": 15.0
+},
+"mash": {
+"avg": 26,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+}
+},
+"crane-game-3d": {
+"idle": {
+"avg": 14,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 0,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 54,
+"rec": 2,
+"n": 2,
+"coins": 30.0
+},
+"mash": {
+"avg": 20,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+}
+},
+"archery-3d": {
+"idle": {
+"avg": 8,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 8,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 8,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 8,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"p3-space": {
+"idle": {
+"avg": 24,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 24,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 20,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 24,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+}
+},
+"rhythm-highway-3d": {
+"idle": {
+"avg": 8,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 8,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 15,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 8,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+}
+},
+"real-fishing": {
+"idle": {
+"avg": 18,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 18,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 18,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 18,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+}
+},
+"street-fight": {
+"idle": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 19,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 19,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+}
+},
+"grand-prix-3d": {
+"idle": {
+"avg": 15,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 15,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 15,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 15,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+}
+},
+"reversi-6": {
+"idle": {
+"avg": 40,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 40,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 37,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 40,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"snake-classic": {
+"idle": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"catapult-castle": {
+"idle": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 10,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 10,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+}
+},
+"ski-jump": {
+"idle": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 22,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 28,
+"rec": 2,
+"n": 2,
+"coins": 15.0
+},
+"mash": {
+"avg": 22,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+}
+},
+"gomoku-9": {
+"idle": {
+"avg": 40,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 40,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 40,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 40,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"darts-board": {
+"idle": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 37,
+"rec": 2,
+"n": 2,
+"coins": 30.0
+},
+"mash": {
+"avg": 38,
+"rec": 2,
+"n": 2,
+"coins": 30.0
+}
+},
+"pipe-connect": {
+"idle": {
+"avg": 12,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 12,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 12,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 12,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+}
+},
+"sushi-belt": {
+"idle": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 12,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"doodle-jump": {
+"idle": {
+"avg": 22,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 22,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 24,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 22,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"checkers-6": {
+"idle": {
+"avg": 40,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 40,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 40,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 40,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"sudoku-mini": {
+"idle": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"missile-command": {
+"idle": {
+"avg": 5,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 5,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 5,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 5,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+}
+},
+"lunar-lander": {
+"idle": {
+"avg": 6,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 6,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 6,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 6,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+}
+},
+"sugoroku-race": {
+"idle": {
+"avg": 14,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 44,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 54,
+"rec": 2,
+"n": 2,
+"coins": 30.0
+},
+"mash": {
+"avg": 47,
+"rec": 2,
+"n": 2,
+"coins": 30.0
+}
+},
+"stack-acorn": {
+"idle": {
+"avg": 8,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 15,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 56,
+"rec": 2,
+"n": 2,
+"coins": 30.0
+},
+"mash": {
+"avg": 29,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"fishing-deepsea": {
+"idle": {
+"avg": 18,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 18,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 18,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 18,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+}
+},
+"stack-sakura": {
+"idle": {
+"avg": 8,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 15,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 56,
+"rec": 2,
+"n": 2,
+"coins": 30.0
+},
+"mash": {
+"avg": 29,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"stack-themed": {
+"idle": {
+"avg": 8,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 15,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 47,
+"rec": 2,
+"n": 2,
+"coins": 30.0
+},
+"mash": {
+"avg": 29,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"pinball-physics": {
+"idle": {
+"avg": 24,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 24,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 58,
+"rec": 4,
+"n": 4,
+"coins": 37.5
+},
+"mash": {
+"avg": 24,
+"rec": 4,
+"n": 4,
+"coins": 0.0
+}
+},
+"breakout-classic": {
+"idle": {
+"avg": 19,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 19,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 19,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 19,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+}
+},
+"p3-drive": {
+"idle": {
+"avg": 32,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 32,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 24,
+"rec": 2,
+"n": 2,
+"coins": 15.0
+},
+"mash": {
+"avg": 32,
+"rec": 2,
+"n": 2,
+"coins": 15.0
+}
+},
+"tilt-maze-3d": {
+"idle": {
+"avg": 15,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 15,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 17,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 15,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"basketball-3d": {
+"idle": {
+"avg": 18,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 18,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 30,
+"rec": 2,
+"n": 2,
+"coins": 15.0
+},
+"mash": {
+"avg": 18,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"free-kick-3d": {
+"idle": {
+"avg": 12,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 12,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 34,
+"rec": 2,
+"n": 2,
+"coins": 15.0
+},
+"mash": {
+"avg": 12,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"sky-shooter": {
+"idle": {
+"avg": 26,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 26,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 54,
+"rec": 2,
+"n": 2,
+"coins": 30.0
+},
+"mash": {
+"avg": 26,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+}
+},
+"billiards-6": {
+"idle": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 10,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"baseball-batting": {
+"idle": {
+"avg": 12,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 12,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 12,
+"rec": 1,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 12,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+}
+},
+"connect-four": {
+"idle": {
+"avg": 40,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 40,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 31,
+"rec": 2,
+"n": 2,
+"coins": 15.0
+},
+"mash": {
+"avg": 32,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"air-hockey": {
+"idle": {
+"avg": 40,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 40,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 40,
+"rec": 2,
+"n": 2,
+"coins": 30.0
+},
+"mash": {
+"avg": 40,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"tank-battle": {
+"idle": {
+"avg": 12,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 12,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 16,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 39,
+"rec": 2,
+"n": 2,
+"coins": 30.0
+}
+},
+"hang-glider-3d": {
+"idle": {
+"avg": 17,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 17,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 28,
+"rec": 2,
+"n": 2,
+"coins": 15.0
+},
+"mash": {
+"avg": 17,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"fruit-slice": {
+"idle": {
+"avg": 22,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 22,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 23,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 22,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+}
+},
+"asteroids-classic": {
+"idle": {
+"avg": 14,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 14,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 14,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 41,
+"rec": 2,
+"n": 2,
+"coins": 15.0
+}
+},
+"curling-ice": {
+"idle": {
+"avg": 40,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 40,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 34,
+"rec": 2,
+"n": 2,
+"coins": 30.0
+},
+"mash": {
+"avg": 40,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"memory-cards": {
+"idle": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 10,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"mancala-kalah": {
+"idle": {
+"avg": 40,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 40,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 51,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 40,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"area-claim": {
+"idle": {
+"avg": 6,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 6,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 6,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 6,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"shanghai-tiles": {
+"idle": {
+"avg": 6,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 6,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 5,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 5,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"takoyaki-grill": {
+"idle": {
+"avg": 5,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 5,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 5,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 5,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+}
+},
+"downhill-mountain": {
+"idle": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 24,
+"rec": 2,
+"n": 2,
+"coins": 15.0
+},
+"mash": {
+"avg": 10,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+}
+},
+"fishing-river": {
+"idle": {
+"avg": 18,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 18,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 32,
+"rec": 2,
+"n": 2,
+"coins": 15.0
+},
+"mash": {
+"avg": 18,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+}
+},
+"ring-flight-summer": {
+"idle": {
+"avg": 22,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 22,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 10,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 22,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"stack-snowman": {
+"idle": {
+"avg": 8,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 15,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 56,
+"rec": 2,
+"n": 2,
+"coins": 30.0
+},
+"mash": {
+"avg": 29,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"haunted-house-3d": {
+"idle": {
+"avg": 24,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 24,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 24,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 24,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"dragDecorate-cake": {
+"idle": {
+"avg": 0,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 0,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 0,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 0,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"fp-dungeon": {
+"idle": {
+"avg": 18,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 18,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 18,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 18,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"space-gunner-3d": {
+"idle": {
+"avg": 12,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 12,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 12,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 36,
+"rec": 2,
+"n": 2,
+"coins": 15.0
+}
+},
+"pingpong-3d": {
+"idle": {
+"avg": 12,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 12,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 12,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 18,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+}
+},
+"tower-defense": {
+"idle": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 42,
+"rec": 2,
+"n": 2,
+"coins": 30.0
+},
+"mash": {
+"avg": 12,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+}
+},
+"jump-quest": {
+"idle": {
+"avg": 13,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 13,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 14,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 13,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+}
+},
+"animal-shogi": {
+"idle": {
+"avg": 40,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 40,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 40,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 40,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"ring-flight-3d": {
+"idle": {
+"avg": 22,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 22,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 10,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 22,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"puzzle-2048": {
+"idle": {
+"avg": 16,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 16,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 16,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 16,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"submarine-3d": {
+"idle": {
+"avg": 30,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 30,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 23,
+"rec": 2,
+"n": 2,
+"coins": 15.0
+},
+"mash": {
+"avg": 30,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"tennis-rally": {
+"idle": {
+"avg": 15,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 15,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 15,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 40,
+"rec": 2,
+"n": 2,
+"coins": 30.0
+}
+},
+"bomber-maze": {
+"idle": {
+"avg": 12,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 12,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 12,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 12,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"track-field": {
+"idle": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 60,
+"rec": 2,
+"n": 2,
+"coins": 30.0
+}
+},
+"yacht-dice": {
+"idle": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 14,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 0,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"jenga-tower": {
+"idle": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 22,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"halfpipe-skate": {
+"idle": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 10,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 10,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+}
+},
+"plane-landing": {
+"idle": {
+"avg": 49,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 49,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 30,
+"rec": 2,
+"n": 2,
+"coins": 15.0
+},
+"mash": {
+"avg": 49,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"solitaire-klondike": {
+"idle": {
+"avg": 8,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 8,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 8,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 12,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+}
+},
+"beach-volley": {
+"idle": {
+"avg": 5,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 5,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 5,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 5,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+}
+},
+"road-city": {
+"idle": {
+"avg": 32,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 32,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 24,
+"rec": 2,
+"n": 2,
+"coins": 15.0
+},
+"mash": {
+"avg": 32,
+"rec": 2,
+"n": 2,
+"coins": 15.0
+}
+},
+"downhill-snow": {
+"idle": {
+"avg": 40,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 40,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 28,
+"rec": 2,
+"n": 2,
+"coins": 15.0
+},
+"mash": {
+"avg": 57,
+"rec": 2,
+"n": 2,
+"coins": 30.0
+}
+},
+"road-jungle": {
+"idle": {
+"avg": 32,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 32,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 24,
+"rec": 2,
+"n": 2,
+"coins": 15.0
+},
+"mash": {
+"avg": 32,
+"rec": 2,
+"n": 2,
+"coins": 15.0
+}
+},
+"stack-leaves": {
+"idle": {
+"avg": 8,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 15,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 56,
+"rec": 2,
+"n": 2,
+"coins": 30.0
+},
+"mash": {
+"avg": 29,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"falling-block-puzzle": {
+"idle": {
+"avg": 16,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 16,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 16,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 15,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+}
+},
+"bowling-3d": {
+"idle": {
+"avg": 14,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 14,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 44,
+"rec": 2,
+"n": 2,
+"coins": 30.0
+},
+"mash": {
+"avg": 14,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"dragDecorate-bento": {
+"idle": {
+"avg": 0,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 0,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 0,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 0,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"race-3d": {
+"idle": {
+"avg": 14,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 14,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 22,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 14,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+}
+},
+"mini-golf-physics": {
+"idle": {
+"avg": 17,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 17,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 17,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 17,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"chain-puzzle": {
+"idle": {
+"avg": 12,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 12,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 12,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 12,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"roguelike-dungeon": {
+"idle": {
+"avg": 12,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 12,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 14,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 12,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+}
+},
+"push-puzzle": {
+"idle": {
+"avg": 12,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 0,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 12,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 12,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"minesweeper-8": {
+"idle": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 10,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+}
+},
+"bubble-shooter": {
+"idle": {
+"avg": 20,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 20,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 56,
+"rec": 2,
+"n": 2,
+"coins": 30.0
+},
+"mash": {
+"avg": 23,
+"rec": 1,
+"n": 2,
+"coins": 15.0
+}
+},
+"frogger-road": {
+"idle": {
+"avg": 12,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 12,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 13,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 15,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+}
+},
+"match-3": {
+"idle": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 32,
+"rec": 2,
+"n": 2,
+"coins": 15.0
+},
+"mash": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"picross-5": {
+"idle": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 10,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"blackjack-21": {
+"idle": {
+"avg": 50,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 42,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 48,
+"rec": 2,
+"n": 2,
+"coins": 30.0
+},
+"mash": {
+"avg": 22,
+"rec": 2,
+"n": 2,
+"coins": 15.0
+}
+},
+"voxel-mine": {
+"idle": {
+"avg": 19,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 19,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 32,
+"rec": 2,
+"n": 2,
+"coins": 30.0
+},
+"mash": {
+"avg": 19,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"lights-out": {
+"idle": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 10,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 10,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+}
+},
+"line-trace": {
+"idle": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 10,
+"rec": 1,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"domino-run": {
+"idle": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 10,
+"rec": 1,
+"n": 2,
+"coins": 0.0
+}
+},
+"dot-eater": {
+"idle": {
+"avg": 5,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 5,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 6,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 5,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"hit-blow": {
+"idle": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 10,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"slide-puzzle": {
+"idle": {
+"avg": 14,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 14,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 14,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+},
+"mash": {
+"avg": 14,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"stack-harvest": {
+"idle": {
+"avg": 8,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 15,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 56,
+"rec": 2,
+"n": 2,
+"coins": 30.0
+},
+"mash": {
+"avg": 29,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+},
+"fishing-sea": {
+"idle": {
+"avg": 18,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 18,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 42,
+"rec": 2,
+"n": 2,
+"coins": 15.0
+},
+"mash": {
+"avg": 18,
+"rec": 2,
+"n": 2,
+"coins": 0.0
+}
+},
+"road-desert": {
+"idle": {
+"avg": 32,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 32,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 24,
+"rec": 2,
+"n": 2,
+"coins": 15.0
+},
+"mash": {
+"avg": 32,
+"rec": 2,
+"n": 2,
+"coins": 15.0
+}
+},
+"curling-winter": {
+"idle": {
+"avg": 40,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"tap1": {
+"avg": 40,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+},
+"random": {
+"avg": 34,
+"rec": 2,
+"n": 2,
+"coins": 30.0
+},
+"mash": {
+"avg": 40,
+"rec": 0,
+"n": 2,
+"coins": 0.0
+}
+}
+}

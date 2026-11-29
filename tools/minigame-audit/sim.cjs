@@ -113,7 +113,8 @@ function playOnce(id, bot, seed, {difficulty = 'normal', length = 'normal', limi
   let box = null, raw = null, detail = null, endedAt = null, err = null;
   const preexisting = new Set(globalThis.__mgListened || []);
   h.__fresh = {has: (n) => !preexisting.has(n)};
-  const before = {money: s.lifetime.money, count: s.minigameCount};
+  const before = {money: s.lifetime.money, count: s.minigameCount, happiness: s.happiness, transform: s.transformMeter || 0, growth: (s.growth || 0) + (s.sodachi || 0) * 100};
+  s.happiness = 50; s.transformMeter = 0; s.transformOptions = null; before.happiness = 50; before.transform = 0;
   try {
     h.api.startMinigame({id, start(c, done) {
       box = c;
@@ -126,7 +127,8 @@ function playOnce(id, bot, seed, {difficulty = 'normal', length = 'normal', limi
     for (; raw === null && tNow < limitMs; tNow += 50) { step(h, tNow, box); h.advance(50); }
   } catch (e) { err = String(e && e.message || e).slice(0, 200); }
   const recorded = s.minigameCount - before.count;
-  return {id, bot, seed, raw: raw === null ? null : Math.round(raw * 100) / 100, endedMs: raw === null ? null : endedAt, recorded: recorded > 0, coins: s.lifetime.money - before.money, detail, err, timedOut: raw === null && !err};
+  const meter = !detail ? 'none' : Number.isFinite(detail.maxGap) ? 'turnGap' : Number.isFinite(detail.cover) ? 'cover' : Number.isFinite(detail.acts) ? 'acts' : Number.isFinite(detail.inputs) ? 'inputs' : 'other';
+  return {id, bot, seed, meter, happy: s.happiness - before.happiness, transform: s.transformOptions ? 100 : (s.transformMeter || 0) - before.transform, growth: Math.round(((s.growth || 0) + (s.sodachi || 0) * 100) - before.growth), raw: raw === null ? null : Math.round(raw * 100) / 100, endedMs: raw === null ? null : endedAt, recorded: recorded > 0, coins: s.lifetime.money - before.money, detail, err, timedOut: raw === null && !err};
 }
 
 function main() {

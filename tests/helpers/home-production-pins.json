@@ -1,9 +1,54 @@
 {
   "index.html": {
     "before": "c9432f2b62b2c95a36338f8166627abe8feb97d3",
-    "after": "126bab365db02a911f592bc983fa699cd22f2d56",
-    "size": 73040,
+    "after": "4d8c60e2de2318612dbb2f95708a3c24e2d7fc80",
+    "size": 73100,
     "reverse": [
+      [
+        70755,
+        70805,
+        "  <script src=\"games.js?v=87f322ffcd40\"></script>\n"
+      ],
+      [
+        72427,
+        72478,
+        "  <script src=\"script.js?v=c655a196a39a\"></script>\n"
+      ],
+      [
+        70755,
+        70805,
+        "  <script src=\"games.js?v=299435c8bb7b\"></script>\n"
+      ],
+      [
+        70755,
+        70805,
+        "  <script src=\"games.js?v=c6f078be7c4b\"></script>\n"
+      ],
+      [
+        72427,
+        72478,
+        "  <script src=\"script.js?v=f1ea16206e71\"></script>\n"
+      ],
+      [
+        70755,
+        70805,
+        "  <script src=\"games.js?v=2ad139f5d541\"></script>\n"
+      ],
+      [
+        72293,
+        72604,
+        "  <script src=\"home-production-model.js?v=812fad81ddc5\"></script>\n  <script src=\"home-production-diorama.js?v=ecac051a6f90\"></script>\n  <script src=\"script.js?v=958e4c160582\"></script>\n  <script src=\"home-production-touch.js?v=df9353d84de4\"></script>\n"
+      ],
+      [
+        71609,
+        71665,
+        "  <script src=\"item-system.js?v=faff6498c4c9\"></script>\n"
+      ],
+      [
+        71054,
+        71110,
+        "  <script src=\"care-status.js?v=240e5d1c060f\"></script>\n"
+      ],
       [
         70755,
         70805,
@@ -15,86 +60,116 @@
         ""
       ],
       [
-        72257,
-        72298,
-        "home-production-diorama.js?v=ecac051a6f90"
-      ],
-      [
-        72191,
-        72230,
-        "home-production-model.js?v=812fad81ddc5"
+        6912,
+        6985,
+        "<link rel=\"stylesheet\" href=\"home-production-layout.css?v=0d1b0a12508f\">\n"
       ]
     ]
   },
   "tools/pages/allowlist.json": {
     "before": "f1b1fb9cf575c6305fac17fb25dcf80a59d13c31",
-    "after": "a9887ad9155701e6b21a23cf9dacee937445c353",
-    "size": 296524,
+    "after": "83d5a5499ac550b2ba20ac9f24d503b99427e89f",
+    "size": 296644,
     "reverse": [
       [
-        267510,
-        267596,
-        "    \"index.html\": \"1338e2678e2019165513b904efcc384e0231e2e92bb56b0ed71c4f949eb4e78c\",\n"
+        267630,
+        267716,
+        "    \"index.html\": \"8453f25ebe8f57a7795ae276aef3f87dda43a8a59714b47736cad97121d91840\",\n"
       ],
       [
-        265200,
-        265284,
-        "    \"games.js\": \"4642cb6e6de070aaaae79dcb7f653ac61a80e669682a7d5f1139e10e8562d2a6\",\n"
+        265226,
+        265310,
+        "    \"games.js\": \"87f322ffcd40d8ca7e4c45ce0112c3fcb3f9c08c0e8cd73b9f6df37fe225eb74\",\n"
       ],
       [
-        267529,
-        267593,
-        "d144940ba40c365bd295d0873c4c17eeaeee7d66c19f3343228a9674ddb6abfd"
+        281809,
+        281894,
+        "    \"script.js\": \"c655a196a39a416be9e9dde1733585d876876e50d404057ab451764890c4346c\",\n"
       ],
       [
-        294254,
-        294385,
-        "    \"home-ground-expansion.mjs\": "
+        267630,
+        267716,
+        "    \"index.html\": \"fcab3e4e0fac6328f0ab92d8dcfe491db968b1955b581072b4c2bfbaeaf19a26\",\n"
+      ],
+      [
+        265226,
+        265310,
+        "    \"games.js\": \"299435c8bb7b5efb7195c2a97160fd00658d64102b3bba5518202bf4e968afdf\",\n"
+      ],
+      [
+        267630,
+        267716,
+        "    \"index.html\": \"f703a7e17bf523307c9a6e0be76e7e2b8656eed9f968a41c69c9a3a0376bd262\",\n"
+      ],
+      [
+        265226,
+        265310,
+        "    \"games.js\": \"c6f078be7c4b28f6adee8d3082fed361365b84e57bc2a5b2d921c56ac47e0301\",\n"
+      ],
+      [
+        281809,
+        281894,
+        "    \"script.js\": \"f1ea16206e71609ec2f47a4307772568252a407ead0e340da5d42aaaa82a5650\",\n"
+      ],
+      [
+        267630,
+        267716,
+        "    \"index.html\": \"1093f16cab31b11e5b035c766e3e16c617cff4c177ffb6dbe5bc9b102fda8412\",\n"
+      ],
+      [
+        265226,
+        265310,
+        "    \"games.js\": \"2ad139f5d5414b852d2d1b7768f12f3987ce4c832697e1ab9534289bdeb5bdd0\",\n"
+      ],
+      [
+        294374,
+        294683,
+        "    \"home-ground-expansion.mjs\": \"886c97b278c4c2fee73455cbb130827a3e4b2e7828a9719d6cc6c88c7b3fe906\",\n    \"home-visible-ground-navigation.mjs\": \"47d394909efd22698dc697883efab1dc5f5142842d03615283d43d2f9490093b\",\n"
+      ],
+      [
+        291841,
+        291942,
+        "    \"home-route-navigation.mjs\": \"9459d7632eb786f8415839e102ddd422829804423f0b9e674bae44424eef678e\",\n"
+      ],
+      [
+        281809,
+        281894,
+        "    \"script.js\": \"958e4c16058264dc22ad23ad6c74f78ffc55c8351635f3591cb4f53878601807\",\n"
+      ],
+      [
+        268090,
+        268180,
+        "    \"item-system.js\": \"faff6498c4c936f4c6f781e92e5f1dad016c7aaa31a380e6b7230a2755a7aba3\",\n"
+      ],
+      [
+        267630,
+        267716,
+        "    \"index.html\": \"76cd45be9c8bccfa81f96a04a52caa54c9fae9159436a83fca1a0fe42bd72cc7\",\n"
+      ],
+      [
+        265967,
+        266979,
+        "    \"home-production-diorama.js\": \"ecac051a6f903dab5ee2f266d70b879686e15a035fbcefd1e6a84fa5a2db783a\",\n    \"home-production-egg.mjs\": \"95b0eb7a4986281f61fa9eb3beae933db2cd8ef3ae162031a5c401fab39bddf5\",\n    \"home-production-layout.css\": \"0d1b0a12508f0194bbcf62c222be6768242073d0b51a8fed52d8d4a9e81a41fd\",\n    \"home-production-manifest.mjs\": \"8c9c44d8adecc52051a7ce9b9e542c6f98da58971e81b6adb77c2543bf2303f3\",\n    \"home-production-model.js\": \"812fad81ddc5f157ad57bd71930dd925af4c91e680ba927d56346e838dec8856\",\n    \"home-production-touch.js\": \"df9353d84de426e6f71fdd3b9230d31eac2bc8107d801e13ed5eac7d398d8f42\",\n    \"home-production-transform.mjs\": \"e4ab3a2d221e2efa2baee71092738767d9e1e33d46d04147e32b5b2f57c06214\",\n    \"home-production-world.mjs\": \"d824c818c676353898afb052b43f8e88db9a14a7add55c3986af0104dbdc9ca6\",\n    \"home-recovered-navigation.mjs\": \"9a7e25d9fbe9598f66f04139fc534b70cf847a289c53b908d5dc69e3eb62578d\",\n"
+      ],
+      [
+        265226,
+        265409,
+        "    \"games.js\": \"4642cb6e6de070aaaae79dcb7f653ac61a80e669682a7d5f1139e10e8562d2a6\",\n    \"home-art-navigation.mjs\": \"b08b767e0984c662aae5bd2e98dfc1463923950b7c41ded9af7ee4a26f8668be\",\n"
+      ],
+      [
+        260596,
+        260686,
+        "    \"care-status.js\": \"240e5d1c060fb02de61b7ff9716e757cea3b0f6bac0542d23372665139d686e2\",\n"
+      ],
+      [
+        175007,
+        175033,
+        ""
       ],
       [
         174736,
         174766,
         ""
-      ],
-      [
-        266351,
-        266415,
-        "812fad81ddc5f157ad57bd71930dd925af4c91e680ba927d56346e838dec8856"
-      ],
-      [
-        265286,
-        265350,
-        "b08b767e0984c662aae5bd2e98dfc1463923950b7c41ded9af7ee4a26f8668be"
-      ],
-      [
-        266762,
-        266826,
-        "9a7e25d9fbe9598f66f04139fc534b70cf847a289c53b908d5dc69e3eb62578d"
-      ],
-      [
-        294368,
-        294432,
-        "47d394909efd22698dc697883efab1dc5f5142842d03615283d43d2f9490093b"
-      ],
-      [
-        266657,
-        266721,
-        "d824c818c676353898afb052b43f8e88db9a14a7add55c3986af0104dbdc9ca6"
-      ],
-      [
-        291725,
-        291789,
-        "9459d7632eb786f8415839e102ddd422829804423f0b9e674bae44424eef678e"
-      ],
-      [
-        267499,
-        267563,
-        "76cd45be9c8bccfa81f96a04a52caa54c9fae9159436a83fca1a0fe42bd72cc7"
-      ],
-      [
-        265946,
-        266010,
-        "ecac051a6f903dab5ee2f266d70b879686e15a035fbcefd1e6a84fa5a2db783a"
       ]
     ]
   },
@@ -124,9 +199,1949 @@
   },
   "games.js": {
     "before": "a93847e0d6ce254074270b01583caad8c54f1928",
-    "after": "66fe58747d88f6a38da2c6531c97997acdfa95ec",
-    "size": 991957,
+    "after": "b22e973661651f7b555953b50fa6983bcf1d8698",
+    "size": 1044302,
     "reverse": [
+      [
+        173139,
+        173493,
+        "        const result=clear?clamp(74+balls*8+Math.min(10,(score-GOAL)/50),74,100):clamp(20+score/GOAL*52,20,flipHits>0?70:24);\n"
+      ],
+      [
+        167718,
+        168229,
+        ""
+      ],
+      [
+        164368,
+        164527,
+        "        if(w.one==='above'&&by>w.y1)return;\n"
+      ],
+      [
+        164091,
+        164250,
+        "      function resetBall(){bx=95;by=113;vx=0;vy=0;inLane=true;launched=false;charge=0;launchBtn.disabled=false;waitSince=performance.now();}\n"
+      ],
+      [
+        160566,
+        160795,
+        "        {x1:LANE_X,y1:LANE_GATE_Y,x2:100,y2:LANE_GATE_Y,one:'above'},\n"
+      ],
+      [
+        159653,
+        159761,
+        "      let flipHits=0,lastFlipHit=0,waitSince=performance.now();const meter=mgPlayMeter();\n"
+      ],
+      [
+        950277,
+        950468,
+        "            for (let k = 0; k < col.length; k++) { const c = col[k]; drawCard(colX(i), y, c, sel && sel.from === 'tab' && sel.idx === i && k >= sel.pos); y += c.up ? FAN : FAN_DOWN; }\n"
+      ],
+      [
+        946613,
+        946795,
+        "          for (let k = 0; k < col.length; k++) { const h = k === col.length - 1 ? CH : (col[k].up ? FAN : FAN_DOWN); if (y >= yy && y < yy + h) { pos = k; break; } yy += h; }\n"
+      ],
+      [
+        941251,
+        941632,
+        ""
+      ],
+      [
+        940459,
+        940651,
+        "        const { ctx, W, H } = createMgCanvas(canvas, 300);\n"
+      ],
+      [
+        858136,
+        859105,
+        "        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!running || phase !== 'build') return; const p = mgPointerPos(canvas, e); let best = -1, bd = 22; path.forEach((d, i) => { const dist = Math.hypot(d.x - p.x, d.y - p.y); if (dist < bd) { bd = dist; best = i; } }); if (best < 0) return; const d = path[best]; if (d.present) { if (d.placed) { d.present = false; d.placed = false; spare++; hud(); } else say('そこにはもうある', 600); return; } if (spare <= 0) { say('手持ちがない!', 800); return; } d.present = true; d.placed = true; spare--; meter.act(); sfx('pop'); hud(); });\n"
+      ],
+      [
+        849297,
+        849822,
+        "          const cue = down && Math.abs(v) > 0.05; if (cue !== cueOn) { cueOn = cue; if (pumpBtn) pumpBtn.style.boxShadow = cue ? '0 0 0 3px #ffd34d, 0 0 14px rgba(255,211,77,.9)' : ''; }\n          let acc = -slope * G * 0.45; if (pump) acc += -Math.sign(s) * (down ? HP_PUMP_DOWN : HP_PUMP_UP); acc -= v * 0.09; v += acc * dt; s += v * dt * 0.42;\n"
+      ],
+      [
+        848585,
+        849095,
+        ""
+      ],
+      [
+        848454,
+        848494,
+        ""
+      ],
+      [
+        846600,
+        846866,
+        "        bindHeldButton(container.querySelector('#hpPump'), (vv) => { pump = vv; if (vv) meter.act(); });\n"
+      ],
+      [
+        845379,
+        845787,
+        "          <div class=\"mg-hint\" id=\"hpHint\">下り坂で「ポンプ」を長押しすると加速（ボタンが光っているあいだが下り坂）。勢いがつくと、ふちから飛び出す。空中で「トリック」をおすと1回転（何度もおせる）。着地までに回りきらないと転倒!</div>\n"
+      ],
+      [
+        843598,
+        844786,
+        ""
+      ],
+      [
+        843170,
+        843345,
+        "        const HP_PUMP_UP = 2.6, HP_SCORE_DIV = 7, meter = mgPlayMeter();\n"
+      ],
+      [
+        804925,
+        805294,
+        "        const BW = 34, BH = 16, CX = W / 2, BASE_Y = H - 30;\n"
+      ],
+      [
+        766945,
+        767454,
+        ""
+      ],
+      [
+        722761,
+        723274,
+        ""
+      ],
+      [
+        694546,
+        695055,
+        ""
+      ],
+      [
+        659115,
+        659628,
+        ""
+      ],
+      [
+        571947,
+        572460,
+        ""
+      ],
+      [
+        555850,
+        556306,
+        "          const tierScore = best >= 512 ? 100 : best >= 256 ? 88 : best >= 128 ? 70 : best >= 64 ? 40 : best >= 32 ? 28 : 16; // Phase 4: 128 で 大成功・512 で 100(でたらめの 64 いかは そのまま)\n          const finalScore = clamp(Math.round(tierScore + Math.min(10, score / 300)), 10, 100);\n"
+      ],
+      [
+        312048,
+        312205,
+        ""
+      ],
+      [
+        111606,
+        112158,
+        ""
+      ],
+      [
+        82623,
+        82917,
+        "          const final = all ? 100 : clamp(Math.round(10 + score / 5 + cleared * 15 + (cleared ? lives * 5 : 0)), 10, 100); // Phase 4: 30びょうでは 3ステージ全部は とどかない。ステージ1を ノーミスで クリアすれば 100\n"
+      ],
+      [
+        46079,
+        46201,
+        ""
+      ],
+      [
+        39882,
+        40736,
+        "        function block(x, y, w, color, emoji, rot = 0) { ctx.save(); ctx.translate(x + w / 2, y - camY + BLOCK_H / 2); ctx.rotate(rot); ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(-w / 2 + 3, -BLOCK_H / 2 + 4, w, BLOCK_H); const g = ctx.createLinearGradient(0, -BLOCK_H / 2, 0, BLOCK_H / 2); g.addColorStop(0, color); g.addColorStop(1, mgShade(color, 0.72)); ctx.fillStyle = g; mgRoundRect(ctx, -w / 2, -BLOCK_H / 2, w, BLOCK_H, 4); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(-w / 2 + 3, -BLOCK_H / 2 + 2, w - 6, 3); if (emoji && w > 18) { ctx.font = `${Math.round(BLOCK_H * 0.7)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; if (!drawStackBlockArt(ctx, emoji, Math.round(BLOCK_H * 0.7))) ctx.fillText(emoji, 0, 1); } ctx.restore(); }\n"
+      ],
+      [
+        33155,
+        33223,
+        "  function makeStackGame({ title, blockEmoji, palette }) {\n"
+      ],
+      [
+        10340,
+        11849,
+        ""
+      ],
+      [
+        1022925,
+        1023169,
+        "          const score = clamp(Math.round(6 + perfect * 9 + good * 3.6 - bad * 2), 5, 100);\n"
+      ],
+      [
+        991924,
+        992096,
+        "          const score = clamp(Math.round(10 + me * 12 + (won ? 22 : 0) - cpu * 2 + Math.min(8, bestRally)), 5, 100);\n"
+      ],
+      [
+        979223,
+        979440,
+        "          const score = clamp(Math.round(won ? 84 + Math.min(16, remainS / 6) - shuffles * 2 : 6 + pairs / totalPairs * 70 - shuffles * 2), 5, 100);\n"
+      ],
+      [
+        951696,
+        951949,
+        "          const score = clamp(Math.round(solved ? 100 - Math.max(0, guesses.length - 3) * 9 : Math.min(25, 10 + bestTry)), 5, 100);\n"
+      ],
+      [
+        943562,
+        943728,
+        "        const DURATION_MS = mgDuration(50000);\n"
+      ],
+      [
+        942580,
+        942748,
+        "          const score = clamp(Math.round(won ? 90 + Math.min(10, remainS / 12) : 8 + n * 1.6), 5, 100);\n"
+      ],
+      [
+        930835,
+        931069,
+        "        const DURATION_MS = mgDuration(90000);\n"
+      ],
+      [
+        906350,
+        906706,
+        "          const score = clamp(Math.round(eatenRatio * 95 + eatenGhosts * 5 + (cleared ? 18 : 0) + Math.max(0, lives) * 3), 5, 100);\n"
+      ],
+      [
+        883769,
+        883908,
+        "            const pSoft = Math.round(clamp((3.2 - soft) / 2.6, 0, 1) * 35);\n"
+      ],
+      [
+        874607,
+        874883,
+        "        function loop(now) { if (!running) return; if (turn === 1 && aiAt && now >= aiAt) { aiAt = 0; aiMove(); if (!running) return; } render(now); if (now - startTime > TIME_LIMIT_MS) { pits = finishBoard(pits); end(true); return; } rafId = requestAnimationFrame(loop); }\n"
+      ],
+      [
+        867085,
+        867305,
+        "        mgTimerHud(container, TIME_LIMIT_MS, () => TIME_LIMIT_MS - (performance.now() - startTime), () => running);\n"
+      ],
+      [
+        841527,
+        842076,
+        "          let acc = -slope * G * 0.45; if (pump) acc += -Math.sign(s) * (down ? 4.6 : HP_PUMP_UP); acc -= v * 0.09; v += acc * dt; s += v * dt * 0.42;\n"
+      ],
+      [
+        840383,
+        840613,
+        "          if (air) { air.vy -= G * dt; air.x += air.vx * dt; air.y += air.vy * dt; air.rot += (air.spinTarget - air.rot) * Math.min(1, dt * 6); air.t += dt;\n"
+      ],
+      [
+        839664,
+        839743,
+        ""
+      ],
+      [
+        838605,
+        838930,
+        "          <div class=\"mg-hint\" id=\"hpHint\">下り坂で「ポンプ」を長押しすると加速。勢いがつくと、ふちから飛び出す。空中で「トリック」をおすと1回転（何度もおせる）。着地までに回りきらないと転倒!</div>\n"
+      ],
+      [
+        837759,
+        838012,
+        ""
+      ],
+      [
+        835612,
+        836140,
+        "          const el = (performance.now() - startTime) / 1000; const eff = clamp(1 - Math.max(0, tries - PAIRS) / (PAIRS * 1.6), 0, 1);\n          const score = matched >= PAIRS ? clamp(Math.round(42 + eff * 50 + Math.max(0, 60 - el) * 0.13), 42, 100) : clamp(Math.round(10 + matched * 7), 10, 45);\n"
+      ],
+      [
+        827993,
+        828319,
+        "        function loop(now) { if (!running) return; if (turn === AI && aiAt && now >= aiAt && !chain) { aiAt = 0; aiMove(); if (!running) return; } render(now); if (now - startTime > TIME_LIMIT_MS) { end(count(ME) > count(AI) ? ME : count(ME) < count(AI) ? AI : 0, 'timeUp'); return; } rafId = requestAnimationFrame(loop); }\n"
+      ],
+      [
+        819999,
+        820220,
+        "        mgTimerHud(container, TIME_LIMIT_MS, () => TIME_LIMIT_MS - (performance.now() - startTime), () => running);\n"
+      ],
+      [
+        817591,
+        817725,
+        "          const score = clamp(Math.round(10 + avg * 0.9), 10, 100);\n"
+      ],
+      [
+        784326,
+        784517,
+        "        const STONES = stoneCount || 3, TIME_LIMIT_MS = mgDuration(45000);\n"
+      ],
+      [
+        738707,
+        738959,
+        "          const final = clamp(Math.round(10 + score / 2 + depthMax * 0.8 + (reason ? 0 : hp * 2)), 10, 100);\n"
+      ],
+      [
+        700707,
+        700988,
+        ""
+      ],
+      [
+        643211,
+        643354,
+        "          const decided = me > ai ? clamp(70 + (me - ai) * 8, 70, 100) : me === ai ? 50 : clamp(15 + me * 9, 15, 48);\n"
+      ],
+      [
+        632457,
+        632612,
+        "          const score = cleared ? clamp(78 + lives * 7, 78, 100) : clamp(Math.round(12 + killed * 9), 12, 70);\n"
+      ],
+      [
+        619260,
+        620095,
+        "          const score = mgVersusOutcome({ result: w === ME ? 'win' : w === AI ? 'lose' : 'draw', by: timeUp ? 'timeout' : 'decisive', score: decided });\n          say(w === ME ? '🏆 5つならんだ!かち!' : w === AI ? 'まけ…あいてが5つならべた' : timeUp ? '時間切れ。勝負つかず' : '盤がうまって引き分け', 2600);\n"
+      ],
+      [
+        618635,
+        618889,
+        "        function loop(now) { if (!running) return; if (turn === AI && aiAt && now >= aiAt) { aiAt = 0; aiMove(); if (!running) return; } render(now); if (now - startTime > TIME_LIMIT_MS) { end(0, true); return; } rafId = requestAnimationFrame(loop); }\n"
+      ],
+      [
+        612561,
+        612782,
+        "        mgTimerHud(container, TIME_LIMIT_MS, () => TIME_LIMIT_MS - (performance.now() - startTime), () => running);\n"
+      ],
+      [
+        593602,
+        593891,
+        "          o2 -= dt * lerp(4.5, 6.5, difficulty); if (o2 <= 0) { o2 = 0; finish('酸素がなくなった…'); return; }\n"
+      ],
+      [
+        588556,
+        588700,
+        "          const decided = me > ai ? clamp(70 + (me - ai) * 7, 70, 100) : me === ai ? 50 : clamp(15 + me * 8, 15, 48);\n"
+      ],
+      [
+        554442,
+        554661,
+        "        const COLS = 9, ROWS = 12, DURATION_MS = mgDuration(28000), GOAL_N = 3;\n"
+      ],
+      [
+        553378,
+        553591,
+        "          const tierScore = best >= 1024 ? 100 : best >= 512 ? 86 : best >= 256 ? 70 : best >= 128 ? 54 : best >= 64 ? 40 : best >= 32 ? 28 : 16;\n"
+      ],
+      [
+        544256,
+        545145,
+        "          const score = mgVersusOutcome({ result: w === ME ? 'win' : w === AI ? 'lose' : 'draw', by: timeUp ? 'timeout' : 'decisive', score: decided });\n          say(w === ME ? '🏆 4つそろった!かち!' : w === AI ? 'まけ…あいてがそろえた' : timeUp ? '時間切れ。勝負つかず' : '盤がうまって引き分け', 2600);\n"
+      ],
+      [
+        543631,
+        543885,
+        "        function loop(now) { if (!running) return; if (turn === AI && aiAt && now >= aiAt) { aiAt = 0; aiMove(); if (!running) return; } render(now); if (now - startTime > TIME_LIMIT_MS) { end(0, true); return; } rafId = requestAnimationFrame(loop); }\n"
+      ],
+      [
+        536773,
+        536994,
+        "        mgTimerHud(container, TIME_LIMIT_MS, () => TIME_LIMIT_MS - (performance.now() - startTime), () => running);\n"
+      ],
+      [
+        534907,
+        535100,
+        "          const score = cleared ? clamp(75 + (SHOTS - shots) * 6, 75, 100) : clamp(Math.round(10 + killed * 11), 10, 70);\n"
+      ],
+      [
+        474562,
+        474805,
+        "          const score = win ? clamp(Math.round(72 + Math.max(0, 60 - el) * 0.4), 72, 100) : clamp(Math.round(10 + (own / rest) * 45), 10, 55);\n"
+      ],
+      [
+        462443,
+        462697,
+        "        function loop(now) { if (!running) return; if (turn === AI && aiAt && now >= aiAt) { aiAt = 0; aiMove(); if (!running) return; } render(now); if (now - startTime > TIME_LIMIT_MS) { end(0, true); return; } rafId = requestAnimationFrame(loop); }\n"
+      ],
+      [
+        451313,
+        451534,
+        "        mgTimerHud(container, TIME_LIMIT_MS, () => TIME_LIMIT_MS - (performance.now() - startTime), () => running);\n"
+      ],
+      [
+        435775,
+        436007,
+        "        function loop(now) { if (!running) return; if (turn === AI && aiAt && now >= aiAt) { aiAt = 0; aiMove(); } render(now); if (now - startTime > TIME_LIMIT_MS) { finish(true); return; } rafId = requestAnimationFrame(loop); }\n"
+      ],
+      [
+        430087,
+        430308,
+        "        mgTimerHud(container, TIME_LIMIT_MS, () => TIME_LIMIT_MS - (performance.now() - startTime), () => running);\n"
+      ],
+      [
+        385376,
+        385607,
+        "          if (!boss && elapsed >= BOSS_AT && !bossDead) { boss = { x: W + 40, y: H / 2, hp: 70 + difficulty * 40, maxHp: 70 + difficulty * 40, t: 0, fire: 0, r: 26 }; say('⚠️ボス出現!', 1600); }\n"
+      ],
+      [
+        380007,
+        380262,
+        "        const DURATION_MS = mgDuration(27000), BOSS_AT = 15000;\n"
+      ],
+      [
+        370189,
+        370792,
+        "        for (let i = 0; i < 6; i++) { let dir = Math.random() < 0.5 ? -1 : 1; if (dir === gpPrev && gpRun >= 2) dir = -dir; gpRun = dir === gpPrev ? gpRun + 1 : 1; gpPrev = dir; road.addRoad(10, 14 + Math.floor(Math.random() * 8), 10, dir * (2 + Math.random() * 2), (Math.random() - 0.5) * 50); if (i % 2) road.addRoad(6, 8, 6, 0, (Math.random() - 0.5) * 30); }\n"
+      ],
+      [
+        325970,
+        326155,
+        "          const score = clamp(Math.round((win ? 50 : 16) + me.hp * 0.3 + Math.min(12, hits) - Math.min(15, taken)), 10, 100);\n"
+      ],
+      [
+        226307,
+        226603,
+        "          if (win) { score = clamp(100 - falls * 12 - Math.max(0, elapsed - 18) * 1.5, 55, 100); say('🎉ゴール!' + (falls === 0 ? 'ノーミス!' : '')); }\n"
+      ],
+      [
+        202632,
+        203136,
+        "          if (win) { score = clamp(62 + remRatio * 34 - hits * 5 - Math.min(12, offroadTime * 2), 55, 100); say('🏁ゴール!' + (hits === 0 ? 'ノーミス!' : 'ぶつかった回数：' + hits)); }\n"
+      ],
+      [
+        179453,
+        179740,
+        "          if (result === 'escaped') { score = clamp(100 - Math.max(0, elapsedSec - 25) * 1.4, 70, 100); say('🚪脱出成功!'); }\n"
+      ],
+      [
+        170723,
+        170989,
+        ""
+      ],
+      [
+        170639,
+        170639,
+        "        const COLS = 11, ROWS = 9;\n        const map = generateMaze(COLS, ROWS, 5);\n"
+      ],
+      [
+        115396,
+        115650,
+        "          if (escaped) { score = clamp(52 + taken * 12 + remRatio * 16 - trapHits * 4, 40, 100); say(taken >= 3 ? '🏆完全脱出!' : '🚪脱出!宝箱' + taken + '/3'); }\n"
+      ],
+      [
+        108648,
+        108950,
+        ""
+      ],
+      [
+        108564,
+        108564,
+        "        const COLS = 11, ROWS = 9;\n        const map = generateMaze(COLS, ROWS, 3);\n"
+      ],
+      [
+        80904,
+        81154,
+        "          const final = all ? clamp(85 + lives * 5, 85, 100) : clamp(Math.round(10 + score / 7 + cleared * 12), 10, 80);\n"
+      ],
+      [
+        58560,
+        58697,
+        "          const score = clamp(Math.round(14 + pinsDown * 2.9 + strikes * 12 + spares * 5), 12, 100);\n"
+      ],
+      [
+        11738,
+        13518,
+        ""
+      ],
+      [
+        6474,
+        6797,
+        "  const MG_TURN_BASED = new Set(['reversi-6', 'animal-shogi', 'connect-four', 'gomoku-9', 'checkers-6', 'mancala-kalah', 'curling-ice', 'curling-winter', 'sugoroku-race', 'solitaire-klondike', 'hit-blow', 'slide-puzzle', 'sudoku-mini', 'picross-5', 'push-puzzle', 'roguelike-dungeon']);\n"
+      ],
+      [
+        1014652,
+        1014785,
+        "          setTimeout(() => onComplete(score), 650);\n"
+      ],
+      [
+        1010104,
+        1010423,
+        "        canvas.addEventListener('pointerdown', (e) => { if (!running) return; e.preventDefault(); const p = mgPointerPos(canvas, e); const now = performance.now(); if (now < startTime) return; for (const h of holes) { if (Math.hypot(p.x - h.cx, p.y - h.cy) < CELL * 0.48) { tapHole(h, now); break; } } });\n"
+      ],
+      [
+        1007119,
+        1007214,
+        "        const startTime = performance.now() + MG_ACTION_START_GRACE_MS;\n"
+      ],
+      [
+        994358,
+        994479,
+        "          setTimeout(() => onComplete(score), 650);\n"
+      ],
+      [
+        989669,
+        989793,
+        "          board[blank] = board[idx]; board[idx] = N * N - 1; blank = idx; moves++; hud(); showPreview = false;\n"
+      ],
+      [
+        984752,
+        984822,
+        "        const startTime = performance.now();\n"
+      ],
+      [
+        983785,
+        983906,
+        "          setTimeout(() => onComplete(score), 650);\n"
+      ],
+      [
+        974112,
+        974303,
+        "        bindHeldButton(container.querySelector('#bvAttack'), (v) => { held.a = v; if (v) { attackAt = performance.now(); if (!P.jumping) { P.jumping = true; P.vy = -300; } } });\n"
+      ],
+      [
+        973099,
+        973385,
+        "        const { pad } = mgPad(container, { mode: 'vector', axis: 'x', sticky: true, onVector: (x) => { held.l = x < -0.4; held.r = x > 0.4; } }, `<button class=\"mg-tap-btn primary mg-hold-btn\" id=\"bvAttack\" data-key=\"action\">🏐アタック</button>`);\n"
+      ],
+      [
+        972301,
+        972397,
+        "        const startTime = performance.now();\n"
+      ],
+      [
+        971133,
+        971264,
+        "          setTimeout(() => onComplete(score), 650);\n"
+      ],
+      [
+        967817,
+        967840,
+        ""
+      ],
+      [
+        956622,
+        956692,
+        "        const startTime = performance.now();\n"
+      ],
+      [
+        955221,
+        955346,
+        "          setTimeout(() => onComplete(score), 650);\n"
+      ],
+      [
+        946243,
+        946349,
+        "        bindHeldButton(container.querySelector('#llThrust'), (v) => { held.t = v; });\n"
+      ],
+      [
+        945339,
+        945624,
+        "        const { pad } = mgPad(container, { mode: 'vector', axis: 'x', holdMs: 150, onVector: (x) => { held.l = x < -0.4; held.r = x > 0.4; } }, `<button class=\"mg-tap-btn primary mg-hold-btn\" id=\"llThrust\" data-key=\"action\">🔥ふんしゃ</button>`);\n"
+      ],
+      [
+        944607,
+        944703,
+        "        const startTime = performance.now();\n"
+      ],
+      [
+        934742,
+        934869,
+        "          setTimeout(() => onComplete(score), 650);\n"
+      ],
+      [
+        927616,
+        927668,
+        "        function draw() {\n"
+      ],
+      [
+        926516,
+        926576,
+        "        function moveTo(target) {\n"
+      ],
+      [
+        923406,
+        923476,
+        "        const startTime = performance.now();\n"
+      ],
+      [
+        922305,
+        922438,
+        "          setTimeout(() => onComplete(score), 650);\n"
+      ],
+      [
+        913529,
+        913921,
+        "        canvas.addEventListener('pointermove', (e) => { if (!swipe || e.pointerId !== swipe.id) return; const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y; if (Math.hypot(dx, dy) < MG_SWIPE_MIN * 0.6) return; held = { l: dx < -Math.abs(dy), r: dx > Math.abs(dy), u: dy < -Math.abs(dx), d: dy > Math.abs(dx) }; swipe.x = e.clientX; swipe.y = e.clientY; swipe.moved = true; });\n"
+      ],
+      [
+        911801,
+        912035,
+        "        const { pad } = mgPad(container, { mode: 'vector', sticky: true, dominant: true, onVector: (x, y) => { held = { l: x < -0.4, r: x > 0.4, u: y < -0.4, d: y > 0.4 }; } }, '');\n"
+      ],
+      [
+        911053,
+        911176,
+        "        const startTime = performance.now() + MG_ACTION_START_GRACE_MS;\n"
+      ],
+      [
+        909902,
+        910026,
+        "          setTimeout(() => onComplete(score), 650);\n"
+      ],
+      [
+        903330,
+        903476,
+        "        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); const p = mgPointerPos(canvas, e); fireAt(p.x, p.y); });\n"
+      ],
+      [
+        900038,
+        900133,
+        "        const startTime = performance.now() + MG_ACTION_START_GRACE_MS;\n"
+      ],
+      [
+        899022,
+        899157,
+        "          setTimeout(() => onComplete(score), 650);\n"
+      ],
+      [
+        889301,
+        889442,
+        "        function turnTo(dx, dy) { player.want = [dx, dy]; }\n"
+      ],
+      [
+        886650,
+        886745,
+        "        const startTime = performance.now() + MG_ACTION_START_GRACE_MS;\n"
+      ],
+      [
+        857789,
+        857914,
+        "          setTimeout(() => onComplete(score), 650);\n"
+      ],
+      [
+        853790,
+        853813,
+        ""
+      ],
+      [
+        848802,
+        848872,
+        "        const startTime = performance.now();\n"
+      ],
+      [
+        829675,
+        829801,
+        "          setTimeout(() => onComplete(score), 650);\n"
+      ],
+      [
+        826058,
+        826154,
+        "          c.flipAt = performance.now(); c.faceUp = true; open.push(c); sfx('pop');\n"
+      ],
+      [
+        824092,
+        824162,
+        "        const startTime = performance.now();\n"
+      ],
+      [
+        811545,
+        811667,
+        "          setTimeout(() => onComplete(score), 650);\n"
+      ],
+      [
+        806501,
+        806935,
+        "        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!running || doneAt) return; try { canvas.setPointerCapture(e.pointerId); } catch (err) {} const p = mgPointerPos(canvas, e); if (Math.hypot(p.x - pts[0][0], p.y - pts[0][1]) > 30) { say('●のスタートからはじめて', 800); return; } drawing = { id: e.pointerId }; trail = []; covered = pts.map(() => false); addPoint(p.x, p.y); });\n"
+      ],
+      [
+        804686,
+        804756,
+        "        const startTime = performance.now();\n"
+      ],
+      [
+        767688,
+        767813,
+        "          setTimeout(() => onComplete(score), 650);\n"
+      ],
+      [
+        764771,
+        765396,
+        "        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!running || solvedAt) return; const p = mgPointerPos(canvas, e); const x = Math.floor((p.x - PAD) / CELL), y = Math.floor((p.y - PAD) / CELL); if (x < 0 || y < 0 || x >= N || y >= N) return; press(x, y, true); moves++; totalMoves++; hud(); if (grid.every((r) => r.every((v) => !v))) { solvedAt = performance.now(); solved++; say(moves <= par ? '✨最少手数でクリア!' : `クリア!${moves}手`, 1500); setTimeout(() => { if (!running) return; round++; if (round >= ROUNDS) { finish(); return; } gen(); hud(); }, 1600); } });\n"
+      ],
+      [
+        762651,
+        762721,
+        "        const startTime = performance.now();\n"
+      ],
+      [
+        761252,
+        761376,
+        "          setTimeout(() => onComplete(score), 650);\n"
+      ],
+      [
+        757727,
+        757921,
+        "          const pts = cat.f(dice); used[cat.id] = pts; total += pts; sfx(pts >= 25 ? 'coin' : pts ? 'pop' : 'bad'); say(pts ? `${cat.name} +${pts}!` : `${cat.name} 0点…`, 1300);\n"
+      ],
+      [
+        756541,
+        756968,
+        "        function roll() { if (!running || rolls >= 3 || rolling) return; rolls++; rolling = 1; sfx('whoosh'); rollAnim = dice.map((v, i) => (heldD[i] ? null : { at: performance.now() })); setTimeout(() => { if (!running) return; dice = dice.map((v, i) => (heldD[i] ? v : 1 + Math.floor(Math.random() * 6))); rolling = 0; rollAnim = []; hud(); if (rolls >= 3) say('役を選んで記録!', 1200); }, 450); hud(); }\n"
+      ],
+      [
+        753224,
+        753303,
+        "        const TURNS = 5;\n"
+      ],
+      [
+        733003,
+        733127,
+        "          setTimeout(() => onComplete(final), 650);\n"
+      ],
+      [
+        724670,
+        725405,
+        "        let swipe = null; canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); swipe = { x: e.clientX, y: e.clientY, id: e.pointerId }; }); canvas.addEventListener('pointermove', (e) => { if (!swipe || e.pointerId !== swipe.id) return; const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y; if (Math.hypot(dx, dy) < MG_SWIPE_MIN) return; held = { up: false, down: false, left: false, right: false }; if (Math.abs(dx) > Math.abs(dy)) held[dx > 0 ? 'right' : 'left'] = true; else held[dy > 0 ? 'down' : 'up'] = true; swipe.tap = true; setTimeout(() => { held = { up: false, down: false, left: false, right: false }; }, 450); swipe = null; }); canvas.addEventListener('pointerup', () => { swipe = null; });\n"
+      ],
+      [
+        723091,
+        723360,
+        "        const { pad } = mgPad(container, { mode: 'vector', sticky: true, dominant: true, onVector: (x, y) => { held.left = x < -0.4; held.right = x > 0.4; held.up = y < -0.4; held.down = y > 0.4; } }, '');\n"
+      ],
+      [
+        722255,
+        722378,
+        "        const startTime = performance.now() + MG_ACTION_START_GRACE_MS;\n"
+      ],
+      [
+        721193,
+        721322,
+        "          setTimeout(() => onComplete(score), 650);\n"
+      ],
+      [
+        713610,
+        713842,
+        "        bindHeldButton(jumpBtn, (v) => { if (!running || event !== 'jump') return; if (v) { if (jumpPhase === 'run') { holdStart = performance.now(); jumpPhase = 'hold'; } } else if (jumpPhase === 'hold') doJump(); });\n"
+      ],
+      [
+        712872,
+        713243,
+        "        const run = (k) => { if (!running || performance.now() < startTime + 3000) return; if (event === 'jump' && jumpPhase !== 'run') return; if (k === lastKey) { speed = Math.max(0, speed - 0.3); return; } lastKey = k; taps++; sfx('tick'); speed = Math.min(lerp(9.5, 11.5, 1 - difficulty * 0.4), speed + lerp(1.4, 1.1, difficulty)); };\n"
+      ],
+      [
+        711352,
+        711426,
+        "        const startTime = performance.now() + 900;\n"
+      ],
+      [
+        700313,
+        700438,
+        "          setTimeout(() => onComplete(score), 650);\n"
+      ],
+      [
+        696667,
+        697339,
+        "        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!running || flow) return; const p = mgPointerPos(canvas, e); const x = Math.floor((p.x - PAD) / CELL), y = Math.floor((p.y - PAD) / CELL); if (x < 0 || y < 0 || x >= N || y >= N) return; grid[y][x] = rotate(grid[y][x]); rot[y][x] = performance.now(); taps++; sfx('tick'); hud(); const r = check(); if (r) { wet = r; flow = { at: performance.now(), cells: r.size }; solved++; sfx('coin'); say('💧つながった!', 1500); setTimeout(() => { if (!running) return; round++; if (round >= ROUNDS) { finish(); return; } gen(); hud(); say('つぎのパイプ!', 900); }, 1800); } });\n"
+      ],
+      [
+        692562,
+        692632,
+        "        const startTime = performance.now();\n"
+      ],
+      [
+        683050,
+        683214,
+        "          setTimeout(() => onComplete(score), 650);\n"
+      ],
+      [
+        677369,
+        677552,
+        "            const cx = Math.floor(player.x), cy = Math.floor(player.y); for (const b of bombs) if (b.walk && (b.cx !== cx || b.cy !== cy)) b.walk = false;\n"
+      ],
+      [
+        675721,
+        676104,
+        "        function placeBomb() { if (!running || !player.alive || performance.now() < startTime) return; const cx = Math.floor(player.x), cy = Math.floor(player.y); if (bombs.filter((b) => b.mine).length >= player.maxBombs || bombs.some((b) => b.cx === cx && b.cy === cy)) return; bombs.push({ cx, cy, t: 2.0, range: player.range, mine: true, walk: true }); }\n"
+      ],
+      [
+        672959,
+        673306,
+        "        const { pad } = mgPad(container, { mode: 'vector', sticky: true, dominant: true, onVector: (x, y) => { held.left = x < -0.4; held.right = x > 0.4; held.up = y < -0.4; held.down = y > 0.4; } }, `<button class=\"mg-tap-btn primary\" id=\"bmBomb\" data-key=\"action\">💣</button>`);\n"
+      ],
+      [
+        671840,
+        672263,
+        "        const startTime = performance.now() + MG_ACTION_START_GRACE_MS;\n"
+      ],
+      [
+        648123,
+        648248,
+        "          setTimeout(() => onComplete(score), 650);\n"
+      ],
+      [
+        643048,
+        643671,
+        "        function fill(x, y) { if (solvedAt || cells[y][x] === 1) return; if (puzzle.rows[y][x] !== '1') { mistakes++; marks[y][x] = true; sfx('bad'); say('✕そこはぬらない', 700); hud(); return; } cells[y][x] = 1; marks[y][x] = false; sfx('tick'); if (isSolved()) { solvedAt = performance.now(); solved++; say(`${puzzle.emoji} ${puzzle.name}!正解`, 1600); setTimeout(() => { if (!running) return; round++; if (round >= ROUNDS) { finish(); return; } load(); hud(); }, 1700); } }\n        function toggleMark(x, y) { if (solvedAt || cells[y][x] === 1) return; marks[y][x] = !marks[y][x]; }\n"
+      ],
+      [
+        640514,
+        640584,
+        "        const startTime = performance.now();\n"
+      ],
+      [
+        627157,
+        627282,
+        "          setTimeout(() => onComplete(score), 650);\n"
+      ],
+      [
+        617849,
+        618086,
+        "        bindHeldButton(container.querySelector('#tkFire'), (v) => { fireHeld = v; if (v) fire(player, true); });\n        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); fire(player, true); });\n"
+      ],
+      [
+        616446,
+        616805,
+        "        const { pad } = mgPad(container, { mode: 'vector', sticky: true, dominant: true, onVector: (x, y) => { held.left = x < -0.4; held.right = x > 0.4; held.up = y < -0.4; held.down = y > 0.4; } }, `<button class=\"mg-tap-btn mg-hold-btn primary\" id=\"tkFire\" data-key=\"action\">🔥</button>`);\n"
+      ],
+      [
+        615656,
+        615779,
+        "        const startTime = performance.now() + MG_ACTION_START_GRACE_MS;\n"
+      ],
+      [
+        606020,
+        606144,
+        "          setTimeout(() => onComplete(final), 650);\n"
+      ],
+      [
+        601286,
+        601390,
+        "          if (b[0] < 0 || b[1] < 0 || b[0] >= N || b[1] >= N || busy) return; busy = true;\n"
+      ],
+      [
+        597461,
+        597529,
+        "        const startTime = performance.now();\n"
+      ],
+      [
+        561708,
+        561848,
+        "          setTimeout(() => onComplete(score), 650);\n"
+      ],
+      [
+        553058,
+        553146,
+        "          if (fy < maxRow) { maxRow = fy; }\n"
+      ],
+      [
+        552420,
+        552490,
+        ""
+      ],
+      [
+        550111,
+        550335,
+        "        const startTime = performance.now() + MG_ACTION_START_GRACE_MS;\n"
+      ],
+      [
+        531289,
+        531414,
+        "          setTimeout(() => onComplete(score), 650);\n"
+      ],
+      [
+        521267,
+        521576,
+        "        canvas.addEventListener('pointerup', (e) => { if (!aiming || e.pointerId !== aiming.id) return; const v = launchVec(); aiming = null; if (!v || !running) return; sfx('whoosh'); proj = { x: SLING.x, y: SLING.y, vx: v.vx, vy: v.vy, born: performance.now(), trail: [] }; shots++; hud(); });\n"
+      ],
+      [
+        518191,
+        518261,
+        "        const startTime = performance.now();\n"
+      ],
+      [
+        491621,
+        491744,
+        "          setTimeout(() => onComplete(score), 650);\n"
+      ],
+      [
+        483751,
+        483907,
+        "        function doSwing() { if (!running || swing || !ball || ball.done) return; swing = { at: performance.now(), x: batX }; sfx('whoosh'); }\n"
+      ],
+      [
+        482504,
+        482649,
+        "        const endDrag = (e) => { if (!drag || (e && e.pointerId !== drag.id)) return; if (!drag.moved) doSwing(); drag = null; };\n"
+      ],
+      [
+        481871,
+        482008,
+        "        container.querySelector('#bbSwing').addEventListener('pointerdown', (e) => { e.preventDefault(); doSwing(); });\n"
+      ],
+      [
+        480446,
+        480516,
+        "        const startTime = performance.now();\n"
+      ],
+      [
+        479185,
+        479321,
+        "          setTimeout(() => onComplete(score), 650);\n"
+      ],
+      [
+        473577,
+        473771,
+        "        function turnTo(dx, dy) { if (nextDir[0] === -dx && nextDir[1] === -dy) return; if (nextDir[0] === dx && nextDir[1] === dy && !queued) return; queued = [dx, dy]; }\n"
+      ],
+      [
+        472141,
+        472374,
+        "        const startTime = performance.now() + MG_ACTION_START_GRACE_MS;\n"
+      ],
+      [
+        445288,
+        445415,
+        "          setTimeout(() => onComplete(score), 650);\n"
+      ],
+      [
+        437300,
+        437445,
+        "          sfx('whoosh'); cue.vx = dx / len * power; cue.vy = dy / len * power; moving = true; shots++; lastShotPocketed = 0; hud();\n"
+      ],
+      [
+        434506,
+        434576,
+        "        const startTime = performance.now();\n"
+      ],
+      [
+        402161,
+        402304,
+        "          setTimeout(() => onComplete(score), 650);\n"
+      ],
+      [
+        393575,
+        393895,
+        "        bindHeldButton(container.querySelector('#jqJump'), (v) => { jumpHeld = v; if (v) jumpQueued = true; });\n        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); jumpHeld = true; jumpQueued = true; try { canvas.setPointerCapture(e.pointerId); } catch (err) {} });\n"
+      ],
+      [
+        392850,
+        393140,
+        "        const { pad } = mgPad(container, { mode: 'vector', axis: 'x', sticky: true, onVector: (x) => { leftHeld = x < -0.4; rightHeld = x > 0.4; } }, `<button class=\"mg-tap-btn mg-hold-btn primary\" id=\"jqJump\" data-key=\"action\">ジャンプ</button>`);\n"
+      ],
+      [
+        392115,
+        392238,
+        "        const startTime = performance.now() + MG_ACTION_START_GRACE_MS;\n"
+      ],
+      [
+        363334,
+        363478,
+        "          setTimeout(() => onComplete(score), 650);\n"
+      ],
+      [
+        358757,
+        358952,
+        "        container.querySelector('#rgWait').addEventListener('pointerdown', (e) => { e.preventDefault(); if (running && !dead) { hp = Math.min(maxHp, hp + 1); hud(); endTurn(); } });\n"
+      ],
+      [
+        355946,
+        355991,
+        ""
+      ],
+      [
+        351954,
+        352059,
+        "        const startTime = performance.now(), TIME_LIMIT_MS = mgDuration(90000);\n"
+      ],
+      [
+        336370,
+        336494,
+        "          setTimeout(() => onComplete(score), 650);\n"
+      ],
+      [
+        327617,
+        327715,
+        "          kick++; noEl.textContent = Math.min(KICKS, kick) + '/' + KICKS + '本目';\n"
+      ],
+      [
+        324900,
+        324970,
+        "        const startTime = performance.now();\n"
+      ],
+      [
+        306988,
+        307114,
+        "          setTimeout(() => onComplete(result), 650);\n"
+      ],
+      [
+        297989,
+        298094,
+        "        function hardDrop() { if (!piece || phase !== 'fall') return; while (stepDown()); }\n"
+      ],
+      [
+        297457,
+        297828,
+        "        function move(dx) { if (!piece || phase !== 'fall') return; const q = { ...piece, x: piece.x + dx }; if (fits(q)) piece = q; }\n        function rotate() { if (!piece || phase !== 'fall') return; for (const kick of [0, -1, 1]) { const q = { ...piece, rot: (piece.rot + 1) % 4, x: piece.x + kick }; if (fits(q)) { piece = q; return; } } }\n"
+      ],
+      [
+        295303,
+        295398,
+        "        const startTime = performance.now() + MG_ACTION_START_GRACE_MS;\n"
+      ],
+      [
+        293638,
+        293759,
+        "          setTimeout(() => onComplete(score), 650);\n"
+      ],
+      [
+        285400,
+        285921,
+        "        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); pid = e.pointerId; const p = mgPointerPos(canvas, e); const u = unproject(p.x, p.y); px = clamp(u.x, -1.1, 1.1); py = clamp(u.y, 0.05, 0.9); try { canvas.setPointerCapture(e.pointerId); } catch (err) {} });\n        canvas.addEventListener('pointermove', (e) => { if (pid !== e.pointerId) return; const p = mgPointerPos(canvas, e); const u = unproject(p.x, p.y); px = clamp(u.x, -1.1, 1.1); py = clamp(u.y, 0.05, 0.9); });\n"
+      ],
+      [
+        283992,
+        284057,
+        ""
+      ],
+      [
+        282680,
+        282803,
+        "          setTimeout(() => onComplete(score), 650);\n"
+      ],
+      [
+        274961,
+        275006,
+        "          shots++; updateHud();\n"
+      ],
+      [
+        271616,
+        271713,
+        "        const startTime = performance.now() + MG_ACTION_START_GRACE_MS;\n"
+      ],
+      [
+        269008,
+        269152,
+        "          setTimeout(() => onComplete(Math.round(score)), 900);\n"
+      ],
+      [
+        256437,
+        256939,
+        "        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); if (phase === 'wait') strike(); else if (phase === 'ready' && !charging) { charging = true; charge = 0; } else if (phase === 'fight') reeling = true; try { canvas.setPointerCapture(e.pointerId); } catch (err) {} });\n        const canvasUp = () => { if (phase === 'ready' && charging) { charging = false; cast(); } if (phase === 'fight') reeling = false; };\n"
+      ],
+      [
+        256136,
+        256425,
+        "          if (phase === 'ready') { if (v) { charging = true; charge = 0; } else if (charging) { charging = false; cast(); } }\n          else if (phase === 'wait') { if (v) strike(); }\n          else if (phase === 'fight') reeling = v;\n"
+      ],
+      [
+        253180,
+        253250,
+        "        const startTime = performance.now();\n"
+      ],
+      [
+        250958,
+        251104,
+        "          setTimeout(() => onComplete(Math.round(score)), 900);\n"
+      ],
+      [
+        242115,
+        242257,
+        "          moving = true; strokes++; totalStrokes++; sfx('hit'); strokesEl.textContent = '打数' + strokes; lastRest = [bx, by];\n"
+      ],
+      [
+        239198,
+        239268,
+        "        const startTime = performance.now();\n"
+      ],
+      [
+        236784,
+        236920,
+        "          setTimeout(() => onComplete(Math.round(score)), 850);\n"
+      ],
+      [
+        227266,
+        227507,
+        "        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); const p = mgPointerPos(canvas, e); drag = { id: e.pointerId, x: p.x, y: p.y, moved: 0 }; try { canvas.setPointerCapture(e.pointerId); } catch (err) {} });\n"
+      ],
+      [
+        227112,
+        227241,
+        "        container.querySelector('#sgFire').addEventListener('pointerdown', (e) => { e.preventDefault(); fire(); });\n"
+      ],
+      [
+        226410,
+        226732,
+        "        const { pad } = mgPad(container, { mode: 'delta', glide: { speed: 200 }, onDelta: (dx, dy) => { cx = clamp(cx + dx * 1.15, 10, W - 10); cy = clamp(cy + dy * 1.15, 10, H - 10); } }, `<button class=\"mg-tap-btn primary\" id=\"sgFire\" data-key=\"action\">うつ!</button>`);\n"
+      ],
+      [
+        225665,
+        225788,
+        "        const startTime = performance.now() + MG_ACTION_START_GRACE_MS;\n"
+      ],
+      [
+        200398,
+        200528,
+        "          setTimeout(() => onComplete(Math.round(score)), 800);\n"
+      ],
+      [
+        194911,
+        195262,
+        "        bindHeldButton(container.querySelector('#rcAccel'), (v) => { accelHeld = v; });\n        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); try { canvas.setPointerCapture(e.pointerId); } catch (err) {} touchAccel = true; touchSteer = clamp((mgPointerPos(canvas, e).nx - 0.5) * 2.6, -1, 1); });\n"
+      ],
+      [
+        191853,
+        192143,
+        "        const { pad } = mgPad(container, { mode: 'vector', axis: 'x', holdMs: 150, onVector: (x) => { leftHeld = x < -0.4; rightHeld = x > 0.4; } }, `<button class=\"mg-tap-btn mg-hold-btn primary\" id=\"rcAccel\" data-key=\"action\">アクセル</button>`);\n"
+      ],
+      [
+        191139,
+        191262,
+        "        const startTime = performance.now() + MG_ACTION_START_GRACE_MS;\n"
+      ],
+      [
+        177533,
+        177690,
+        "          setTimeout(() => onComplete(Math.round(score)), 900);\n"
+      ],
+      [
+        174146,
+        174236,
+        "            const mv = controls.move() * SPEED * dt;\n"
+      ],
+      [
+        169222,
+        169345,
+        "        const startTime = performance.now() + MG_ACTION_START_GRACE_MS;\n"
+      ],
+      [
+        153540,
+        153669,
+        "          setTimeout(() => onComplete(score), 650);\n"
+      ],
+      [
+        143805,
+        144470,
+        "        bindHeldButton(btn, (v) => { if (!running) return; held = v; if (!v) onRelease(); else if (phase === 'idle') { phase = 'x'; btn.textContent = 'はなすととまる'; } else if (phase === 'depth') { phase = 'z'; btn.textContent = 'はなすととまる'; } });\n        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!running || btn.disabled) return; held = true; if (phase === 'idle') { phase = 'x'; btn.textContent = 'はなすととまる'; } else if (phase === 'depth') { phase = 'z'; btn.textContent = 'はなすととまる'; } try { canvas.setPointerCapture(e.pointerId); } catch (err) {} });\n"
+      ],
+      [
+        141893,
+        141998,
+        "        const startTime = performance.now(), TIME_LIMIT_MS = mgDuration(45000);\n"
+      ],
+      [
+        133890,
+        134029,
+        "        draw(); setTimeout(() => onComplete(Math.round(result)), 800);\n"
+      ],
+      [
+        131010,
+        131056,
+        "        nextAttempt = now + 500;\n"
+      ],
+      [
+        130168,
+        130246,
+        ""
+      ],
+      [
+        127083,
+        127178,
+        "      const startTime = performance.now() + MG_ACTION_START_GRACE_MS;\n"
+      ],
+      [
+        113593,
+        113740,
+        "          setTimeout(() => onComplete(Math.round(score)), 800);\n"
+      ],
+      [
+        110685,
+        110775,
+        "            const mv = controls.move() * SPEED * dt;\n"
+      ],
+      [
+        108063,
+        108186,
+        "        const startTime = performance.now() + MG_ACTION_START_GRACE_MS;\n"
+      ],
+      [
+        92119,
+        92203,
+        "            const correct = target.dataset.key === itemEl.dataset.key;\n"
+      ],
+      [
+        91762,
+        91840,
+        "          onComplete(score);\n"
+      ],
+      [
+        89826,
+        90025,
+        "        const TIME_LIMIT_MS = mgDuration(11000), placeAt = performance.now() + PREVIEW_MS; // つめる 時間は 見本が きえてから\n"
+      ],
+      [
+        79350,
+        79483,
+        "          setTimeout(() => onComplete(final), 650);\n"
+      ],
+      [
+        70654,
+        70891,
+        "        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); try { canvas.setPointerCapture(e.pointerId); } catch (err) {} const p = mgPointerPos(canvas, e); drag = { id: e.pointerId, x: p.x, px: paddle.x }; });\n"
+      ],
+      [
+        69821,
+        70046,
+        "        const { pad } = mgPad(container, { mode: 'delta', axis: 'x', glide: { speed: 240 }, onDelta: (dx) => { paddle.x = clamp(paddle.x + dx * 1.15, paddle.w / 2, W - paddle.w / 2); } }, '');\n"
+      ],
+      [
+        68875,
+        68940,
+        ""
+      ],
+      [
+        57018,
+        57145,
+        "          setTimeout(() => onComplete(score), 650);\n"
+      ],
+      [
+        46650,
+        46710,
+        "        function throwBall(power, aim, hook) {\n"
+      ],
+      [
+        43623,
+        43693,
+        "        const startTime = performance.now();\n"
+      ],
+      [
+        10160,
+        10452,
+        ""
+      ],
+      [
+        8974,
+        9180,
+        "        return cover ? { acts, spans: wins.size, cover: Math.round(Math.min(1, wins.size / n) * 100) / 100 } : { acts };\n"
+      ],
+      [
+        8573,
+        8753,
+        "      done({ decided = false } = {}) {\n"
+      ],
+      [
+        8020,
+        8299,
+        "  function mgPlayMeter({ cover = true, turnGap = false } = {}) {\n"
+      ],
+      [
+        841223,
+        841349,
+        "          setTimeout(() => onComplete(score), 650);\n"
+      ],
+      [
+        840753,
+        841078,
+        "          const score = clamp(Math.round(10 + cleared * 42 + (cleared >= ROUNDS ? 6 : 0)), 10, 100);\n"
+      ],
+      [
+        837537,
+        838082,
+        "          for (let i = 0; i < path.length; i++) { const d = path[i]; if (!d.fallen || !d.present) continue; d.tilt = Math.min(1, d.tilt + dt * 6); const nxt = path[i + 1]; if (d.tilt > 0.55 && nxt && !nxt.fallen) { if (nxt.present) { sfx('tick'); nxt.fallen = now; fallen++; if (i + 1 === path.length - 1) { phase = 'done'; cleared++; say('🔔ゴール!ぜんぶたおれた!', 1500); setTimeout(next, 1700); return; } } else { phase = 'done'; say('💦途中で止まった…', 1500); setTimeout(next, 1700); return; } } }\n"
+      ],
+      [
+        836527,
+        837463,
+        "        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!running || phase !== 'build') return; const p = mgPointerPos(canvas, e); let best = -1, bd = 22; path.forEach((d, i) => { const dist = Math.hypot(d.x - p.x, d.y - p.y); if (dist < bd) { bd = dist; best = i; } }); if (best < 0) return; const d = path[best]; if (d.present) { if (d.placed) { d.present = false; d.placed = false; spare++; hud(); } else say('そこにはもうある', 600); return; } if (spare <= 0) { say('手持ちがない!', 800); return; } d.present = true; d.placed = true; spare--; sfx('pop'); hud(); });\n        pushBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!running || phase !== 'build') return; phase = 'run'; sfx('whoosh'); pushAt = performance.now(); path[0].fallen = performance.now(); fallen = 1; hud(); say('👉パタパタ…', 1000); });\n"
+      ],
+      [
+        833448,
+        833682,
+        "        let running = true, rafId = null, last = null, round = 0, path = [], slots = [], spare = 0, phase = 'build', fallen = 0, msg = '', msgUntil = 0, cleared = 0, pushAt = 0;\n"
+      ],
+      [
+        832685,
+        832786,
+        "          setTimeout(() => onComplete(final), 650);\n"
+      ],
+      [
+        832494,
+        832585,
+        "          const final = clamp(Math.round(10 + score / 4 - bails * 3), 10, 100);\n"
+      ],
+      [
+        828062,
+        828213,
+        "          let acc = -slope * G * 0.45; if (pump && down) acc += -Math.sign(s) * 4.6; acc -= v * 0.09; v += acc * dt; s += v * dt * 0.42;\n"
+      ],
+      [
+        827380,
+        827849,
+        "              s = dir > 0 ? 1 : -1; if (ok) { const gain = spins * spins * 20 + (spins ? 10 : 0); if (spins) { tricks++; combo++; sfx('coin'); score += gain * Math.min(3, combo); say(`✨ ${spins}回転成功!+${gain * Math.min(3, combo)}`, 900); hud(); } v = -dir * Math.max(3.2, Math.abs(v0) * 0.95); }\n              else { bails++; combo = 0; v = 0; s = dir * 0.95; say('💫転倒…', 1000); }\n"
+      ],
+      [
+        826762,
+        826956,
+        "        function trick() { if (!running || !air) return; air.spins++; sfx('whoosh'); air.spinTarget += Math.PI * 2 * (air.dir > 0 ? 1 : -1); say(`🌀 ${air.spins}回転!`, 500); }\n"
+      ],
+      [
+        826351,
+        826456,
+        "        bindHeldButton(container.querySelector('#hpPump'), (vv) => { pump = vv; });\n"
+      ],
+      [
+        824198,
+        824960,
+        "        let running = true, rafId = null, last = null, s = -0.6, v = 0, pump = false, air = null, score = 0, tricks = 0, bails = 0, msg = '', msgUntil = 0, combo = 0, trickBtn, lastLand = '';\n"
+      ],
+      [
+        793593,
+        794026,
+        "            for (let r = 0; r < rows.length; r++) { const y = BASE_Y - (r + 1) * BH; const sx = sway * (r / rows.length); rows[r].forEach((v, i) => { if (!v) return; if (anim && anim.from[0] === CX + (i - 1) * BW && anim.from[1] === y) return; drawBlock(CX + (i - 1) * BW + sx, y); }); }\n"
+      ],
+      [
+        790943,
+        791072,
+        "          if (topRow.length >= 3) { rows.push(topRow); topRow = []; }\n"
+      ],
+      [
+        790389,
+        790563,
+        ""
+      ],
+      [
+        787689,
+        788631,
+        "        for (let r = 0; r < ROWS; r++) rows.push([true, true, true]);\n"
+      ],
+      [
+        746757,
+        746858,
+        "          setTimeout(() => onComplete(final), 650);\n"
+      ],
+      [
+        742072,
+        743000,
+        "          for (const b of bullets) { b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt; wrap(b); }\n          for (const b of bullets) { if (b.life <= 0) continue; for (const r of rocks) { if (r.dead || Math.hypot(r.x - b.x, r.y - b.y) > r.r) continue; b.life = 0; r.dead = true; destroyed++; sfx('hit'); score += r.size === 3 ? 20 : r.size === 2 ? 50 : 100; burst(r.x, r.y, 8, '#bbb'); if (r.size > 1) { spawnRock(r.size - 1, r.x, r.y); spawnRock(r.size - 1, r.x, r.y); } hud(); break; } }\n"
+      ],
+      [
+        740640,
+        740952,
+        "        function fire() { if (!running || fireCd > 0 || performance.now() < startTime) return; fireCd = 0.28; bullets.push({ x: ship.x + Math.cos(ship.a) * 12, y: ship.y + Math.sin(ship.a) * 12, vx: Math.cos(ship.a) * 330 + ship.vx * 0.3, vy: Math.sin(ship.a) * 330 + ship.vy * 0.3, life: 0.9 }); }\n"
+      ],
+      [
+        738846,
+        739162,
+        "        const { pad } = mgPad(container, { mode: 'vector', sticky: true, onDelta: (dx) => { ship.a += dx * 0.014; }, onVector: (x, y) => { held.thrust = y < -0.4; } }, `<button class=\"mg-tap-btn primary\" id=\"asFire\" data-key=\"action\">🔥</button>`);\n"
+      ],
+      [
+        737781,
+        737818,
+        ""
+      ],
+      [
+        704511,
+        704612,
+        "          setTimeout(() => onComplete(final), 650);\n"
+      ],
+      [
+        698456,
+        698967,
+        "            sfx('whoosh'); sliced++; combo++; comboAt = now; const gain = 10 * combo; score += gain; const ang = Math.atan2(by - ay, bx - ax);\n"
+      ],
+      [
+        696889,
+        697198,
+        "        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); try { canvas.setPointerCapture(e.pointerId); } catch (err) {} const p = mgPointerPos(canvas, e); ptr = { id: e.pointerId, x: p.x, y: p.y }; trail = [{ x: p.x, y: p.y, t: performance.now() }]; combo = 0; });\n"
+      ],
+      [
+        695387,
+        695443,
+        ""
+      ],
+      [
+        657122,
+        657249,
+        "          const r = Math.random(); const x = (Math.random() - 0.5) * 2.2;\n"
+      ],
+      [
+        656528,
+        657095,
+        ""
+      ],
+      [
+        653097,
+        653198,
+        "          setTimeout(() => onComplete(score), 650);\n"
+      ],
+      [
+        647998,
+        649048,
+        "        function update(dt, now) { if (aim) { holdT += dt; amp = Math.min(26, holdT * holdT * lerp(9, 14, difficulty)); wob.x = Math.sin(now / 90) * amp * 0.6 + Math.sin(now / 37) * amp * 0.25; wob.y = Math.cos(now / 73) * amp * 0.6 + Math.sin(now / 51) * amp * 0.25; drift.x += (Math.random() - 0.5) * dt * 40 * holdT; drift.y += (Math.random() - 0.5) * dt * 40 * holdT; } else { wob.x *= 0.8; wob.y *= 0.8; } }\n"
+      ],
+      [
+        647149,
+        647845,
+        "        function throwDart(tx, ty) { const spread = lerp(3, 6, difficulty); const fx = tx + (Math.random() - 0.5) * spread, fy = ty + (Math.random() - 0.5) * spread; flying = { fx, fy, born: performance.now() }; sfx('whoosh'); setTimeout(() => { if (!running) return; const r = scoreAt(fx, fy); sfx(r.pts >= 50 ? 'coin' : r.pts > 0 ? 'hit' : 'bad'); darts.push({ x: fx, y: fy, pts: r.pts }); total += r.pts; best = Math.max(best, r.pts); thrown++; flying = null; say(r.label, 1100); hud(); if (thrown >= DARTS) setTimeout(finish, 1300); }, 320); }\n"
+      ],
+      [
+        646129,
+        646416,
+        "        canvas.addEventListener('pointerup', (e) => { if (!aim || e.pointerId !== aim.id) return; const tx = aim.x + wob.x + drift.x, ty = aim.y + wob.y + drift.y; aim = null; throwDart(tx, ty); });\n"
+      ],
+      [
+        645558,
+        645964,
+        "        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!running || flying || thrown >= DARTS) return; try { canvas.setPointerCapture(e.pointerId); } catch (err) {} const p = mgPointerPos(canvas, e); aim = { id: e.pointerId, x: p.x, y: p.y, ox: p.x, oy: p.y }; holdT = 0; amp = 0; drift = { x: 0, y: 0 }; });\n"
+      ],
+      [
+        644556,
+        644872,
+        "          <div class=\"mg-hint\" id=\"dtHint\">画面をおさえてねらいを動かし、はなすと投げる。おさえている間は手がゆれるので、早めにはなすのがコツ。真ん中のブルは50点!</div>`;\n"
+      ],
+      [
+        643970,
+        644009,
+        ""
+      ],
+      [
+        372745,
+        372846,
+        "          setTimeout(() => onComplete(score), 650);\n"
+      ],
+      [
+        366214,
+        366791,
+        "        bindHeldButton(container.querySelector('#gpAccel'), (v) => { accelHeld = v; });\n        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); try { canvas.setPointerCapture(e.pointerId); } catch (err) {} touchAccel = true; touchSteer = clamp((mgPointerPos(canvas, e).nx - 0.5) * 2.6, -1, 1); });\n        canvas.addEventListener('pointermove', (e) => { if (!touchAccel) return; touchSteer = clamp((mgPointerPos(canvas, e).nx - 0.5) * 2.6, -1, 1); });\n"
+      ],
+      [
+        363455,
+        364201,
+        "        for (let i = 0; i < 6; i++) { const dir = i % 2 ? -1 : 1; road.addRoad(10, 14 + Math.floor(Math.random() * 8), 10, dir * (2 + Math.random() * 2), (Math.random() - 0.5) * 50); if (i % 2) road.addRoad(6, 8, 6, 0, (Math.random() - 0.5) * 30); }\n"
+      ],
+      [
+        362602,
+        362894,
+        "        const { pad } = mgPad(container, { mode: 'vector', axis: 'x', holdMs: 150, onVector: (x) => { leftHeld = x < -0.4; rightHeld = x > 0.4; } }, `<button class=\"mg-tap-btn mg-hold-btn primary\" id=\"gpAccel\" data-key=\"action\">アクセル</button>`);\n"
+      ],
+      [
+        361614,
+        361860,
+        "        const startTime = performance.now() + MG_ACTION_START_GRACE_MS + 1500;\n"
+      ],
+      [
+        320236,
+        320337,
+        "          setTimeout(() => onComplete(score), 650);\n"
+      ],
+      [
+        318682,
+        318978,
+        "            if (me.state === 'idle' && me.stun <= 0 && !me.guard) { const mv = (rightHeld ? 1 : 0) - (leftHeld ? 1 : 0); if (mv) { me.x = clamp(me.x + mv * 0.42 * dt, 0.08, 0.92); } }\n"
+      ],
+      [
+        312519,
+        312666,
+        "          if (threatened && Math.random() < lerp(0.55, 0.85, difficulty)) { ai.guard = true; ai.guardUntil = now + 420; return; }\n"
+      ],
+      [
+        311493,
+        312264,
+        ""
+      ],
+      [
+        307976,
+        308879,
+        "          f.state = 'windup'; f.move = kind; f.stateUntil = now + MOVES[kind].windup; f.hitDone = false; if (f === me) sfx('whoosh');\n"
+      ],
+      [
+        307291,
+        307343,
+        ""
+      ],
+      [
+        306718,
+        306863,
+        "        bindHeldButton(container.querySelector('#sfGuard'), (v) => { me.guard = v; });\n"
+      ],
+      [
+        209098,
+        209360,
+        "          hint.textContent = `結果：PERFECT ${perfect}／GOOD ${good}／MISS ${miss}／最大コンボ${maxCombo}`;\n          setTimeout(() => onComplete(score), 650);\n"
+      ],
+      [
+        208414,
+        209011,
+        "          const pts = perfect * 3 + good * 2;\n"
+      ],
+      [
+        203190,
+        203368,
+        "          if (!best) { setJudge('…', '#aab'); sfx('tick'); return; }\n          best.n.hit = true; combo++; maxCombo = Math.max(maxCombo, combo);\n"
+      ],
+      [
+        201097,
+        201237,
+        "        let perfect = 0, good = 0, miss = 0, combo = 0, maxCombo = 0, running = true, rafId = null;\n"
+      ],
+      [
+        87065,
+        87197,
+        "              finish(100);\n"
+      ],
+      [
+        86237,
+        86462,
+        ""
+      ],
+      [
+        85762,
+        85840,
+        "          onComplete(score);\n"
+      ],
+      [
+        83917,
+        84139,
+        ""
+      ],
+      [
+        82148,
+        82824,
+        ""
+      ],
+      [
+        66712,
+        66813,
+        "          setTimeout(() => onComplete(score), 650);\n"
+      ],
+      [
+        62540,
+        62660,
+        "              const sx = bx + wind * 26 / Math.max(0.2, draw); // かぜで ながされる ぶんも 見せる\n"
+      ],
+      [
+        59778,
+        59812,
+        "          arrowNo++;\n"
+      ],
+      [
+        59528,
+        59621,
+        "          const landX = sx + wind * 26 * (1 / draw) + (Math.random() - 0.5) * shake;\n"
+      ],
+      [
+        58221,
+        58630,
+        ""
+      ],
+      [
+        56939,
+        56978,
+        ""
+      ],
+      [
+        40491,
+        40592,
+        "          setTimeout(() => onComplete(score), 650);\n"
+      ],
+      [
+        34735,
+        34927,
+        "          falling = null; hud(); swing.w = blocks[blocks.length - 1].w; swing.speed = lerp(120, 170, difficulty) + blocks.length * 4; bestH = Math.max(bestH, blocks.length - 1);\n"
+      ],
+      [
+        32621,
+        32897,
+        "        function drop() { if (!running || falling || over || performance.now() < startTime) return; falling = { x: swing.x, w: swing.w, y: topY() - BLOCK_H * 3.2 - camY * 0 - 60, vy: 0, color: colors[blocks.length % colors.length] }; falling.y = camTop() + 26; }\n"
+      ],
+      [
+        31452,
+        32565,
+        "        swing.w = BASE_W; { const lo = 4, hi = W - 4 - BASE_W, mid = (W - BASE_W) / 2, MIN_OFF = Math.min(16, (hi - lo) / 2); const side = Math.random() < 0.5 ? -1 : 1, off = MIN_OFF + Math.random() * Math.max(0, (hi - lo) / 2 - MIN_OFF); swing.x = clamp(mid + side * off, lo, hi); swing.dir = Math.random() < 0.5 ? -1 : 1; }\n"
+      ],
+      [
+        29696,
+        29791,
+        "        const startTime = performance.now() + MG_ACTION_START_GRACE_MS;\n"
+      ],
+      [
+        987093,
+        987165,
+        "          setTimeout(() => onComplete(score), 650);\n"
+      ],
+      [
+        986619,
+        986950,
+        "          const score = clamp(Math.round((rank === 1 ? 72 : rank === 2 ? 46 : 26) + coins * 1.5 + players[0].pos / LEN * 6), 5, 100);\n"
+      ],
+      [
+        980018,
+        980197,
+        "        rollBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!running || phase !== 'rolling' || players[turn].cpu) return; stopRoll(dieFace); });\n"
+      ],
+      [
+        979572,
+        979741,
+        ""
+      ],
+      [
+        925119,
+        925211,
+        "          setTimeout(() => onComplete(score), 650);\n"
+      ],
+      [
+        924681,
+        925082,
+        "          const last = guesses[guesses.length - 1];\n          const score = clamp(Math.round(solved ? 100 - Math.max(0, guesses.length - 3) * 9 : 18 + (last ? last.hit * 6 + last.blow * 2 : 0)), 5, 100);\n"
+      ],
+      [
+        920356,
+        920487,
+        "          const r = judge(cur); guesses.push({ g: cur.slice(), ...r }); cur = []; sfx(r.hit ? 'hit' : 'tick'); hud();\n"
+      ],
+      [
+        917245,
+        917437,
+        ""
+      ],
+      [
+        786482,
+        786554,
+        "          setTimeout(() => onComplete(score), 650);\n"
+      ],
+      [
+        786031,
+        786345,
+        "          const score = clamp(Math.round(10 + pulled * 8 + (collapsing ? 0 : 12)), 10, 100);\n"
+      ],
+      [
+        780588,
+        780653,
+        "          rows[r][i] = false; pulled++; sfx('pop');\n"
+      ],
+      [
+        777412,
+        777584,
+        ""
+      ],
+      [
+        728497,
+        728569,
+        "          setTimeout(() => onComplete(final), 650);\n"
+      ],
+      [
+        722872,
+        723589,
+        "          if (o) { o.done = true; combo++; sfx('coin'); const gain = 10 + combo * 2; score += gain; popups.push({ x: best.x, y: LANES[best.lane].y - 20, t: `+${gain}`, born: performance.now(), color: '#fff' }); if (order.every((q) => q.done)) { served++; const fast = performance.now() - orderStart < 6000; const bonus = fast ? 25 : 10; score += bonus; say(fast ? `⚡はやい!注文完了+${bonus}` : `✅注文完了+${bonus}`, 1000); newOrder(); } hud(); }\n          else { wrong++; combo = 0; score = Math.max(0, score - 8); sfx('bad'); say('❌ちがうお皿', 700); popups.push({ x: best.x, y: LANES[best.lane].y - 20, t: '-8', born: performance.now(), color: '#ff6b6b' }); hud(); }\n"
+      ],
+      [
+        719854,
+        720090,
+        "        const startTime = performance.now() + MG_ACTION_START_GRACE_MS;\n"
+      ],
+      [
+        678478,
+        678550,
+        "          setTimeout(() => onComplete(score), 650);\n"
+      ],
+      [
+        677825,
+        678268,
+        "          const score = clamp(Math.round(50 + (chips - START) * 0.5), 15, 100);\n"
+      ],
+      [
+        674162,
+        674594,
+        "        hitBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); if (phase !== 'play' || !running) return; sfx('pop'); me.push(draw()); const v = value(me); if (v > 21) { settle(`💦バースト(${v})…まけ`, -1); } else if (v === 21) stand(false); });\n        standBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); if (phase !== 'play' || !running) return; stand(false); });\n"
+      ],
+      [
+        673153,
+        673333,
+        ""
+      ],
+      [
+        628581,
+        628898,
+        "    { name: 'ほし', emoji: '⭐', rows: ['00100', '11111', '01110', '01110', '10001'] },\n"
+      ],
+      [
+        564315,
+        564387,
+        "          setTimeout(() => onComplete(score), 650);\n"
+      ],
+      [
+        563737,
+        564186,
+        "          const score = clamp(Math.round(10 + total * 0.26), 10, 100);\n"
+      ],
+      [
+        557661,
+        557793,
+        "              sfx(crashed ? 'bad' : telemark ? 'coin' : 'hit'); if (crashed) dist *= 0.55;\n"
+      ],
+      [
+        556753,
+        556858,
+        "            if (x > RAMP_END + 2.5) { takeoff(); vy = 0.5; say('飛び出しがおそい!', 900); }\n"
+      ],
+      [
+        556089,
+        556396,
+        "        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!running) return; held = true; if (phase === 'ready') { startRun(); btn.textContent = 'とぶ!'; } else if (phase === 'run') { takeoff(); } else if (phase === 'fly') tapAt = performance.now(); });\n"
+      ],
+      [
+        555875,
+        556077,
+        "          if (phase === 'ready') { startRun(); btn.textContent = 'とぶ!'; } else if (phase === 'run') { takeoff(); } else if (phase === 'fly') { tapAt = performance.now(); }\n"
+      ],
+      [
+        555016,
+        555399,
+        "        function takeoff() {\n          if (phase !== 'run') return; const late = x - RAMP_END; // >0 は はしを こえてから\n"
+      ],
+      [
+        552652,
+        552877,
+        ""
+      ],
+      [
+        538953,
+        539030,
+        "          setTimeout(() => onComplete(finalScore), 650);\n"
+      ],
+      [
+        538406,
+        538606,
+        ""
+      ],
+      [
+        534555,
+        534712,
+        "          score += gained; moves++; sfx(gained >= 128 ? 'coin' : gained ? 'pop' : 'tick'); anims = moved; animStart = performance.now(); hud();\n"
+      ],
+      [
+        533091,
+        533244,
+        ""
+      ],
+      [
+        492595,
+        493038,
+        "          const score = clamp(Math.round(15 + rings * 5.5 + rate * 20 + coins * 2), 15, 100);\n"
+      ],
+      [
+        460771,
+        461273,
+        "          const score = win ? clamp(Math.round(72 + Math.max(0, 60 - el) * 0.4), 72, 100) : clamp(Math.round(10 + (revealed / total) * 45), 10, 55);\n"
+      ],
+      [
+        454587,
+        454729,
+        ""
+      ],
+      [
+        451256,
+        451478,
+        "        let running = true, rafId = null, flagMode = false, placed = false, revealed = 0, msg = '', msgUntil = 0, boom = null, pressTimer = null, pressCell = null, pressPointer = null, longPressed = false;\n"
+      ],
+      [
+        415476,
+        415577,
+        "          setTimeout(() => onComplete(score, undefined, {inputs:mainInputs}), 650);\n"
+      ],
+      [
+        414639,
+        415324,
+        "          // 手数ボーナスは 3案の 最短手数の 合計(parTotal)の 1.5ばいまで 満点。もどした 手も 歩いた 手として かぞえる\n          const score = clamp(Math.round(15 + solved * 25 + Math.max(0, 15 - Math.max(0, totalMoves - parTotal * 1.5) * 0.5)), 10, 100);\n"
+      ],
+      [
+        408588,
+        409332,
+        "        undoBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!running || levelDone) return; if (!practice) mainInputs++; const s = history.pop(); if (!s) { say('これ以上もどせないよ', 700); return; } sfx('close'); grid = s.grid; px = s.px; py = s.py; moves = s.moves; anim = null; movesEl.textContent = '手' + moves; if (!pushPuzzleStuck(grid, isGoal)) pushPuzzleSuggestUndo(undoBtn, false); });\n        container.querySelector('#pzReset').addEventListener('pointerdown', (e) => { e.preventDefault(); if (!running || levelDone) return; if (!practice) mainInputs++; load(false); say('はじめの形にもどしたよ(時間はそのまま)', 1200); });\n"
+      ],
+      [
+        407437,
+        407965,
+        "          if (solvedAll()) { levelDone = true; pushPuzzleSuggestUndo(undoBtn, false); if (practice) { say('できた！箱はうしろから押す。本番にもどって挑戦しよう。', 6000); return; } doneAt = performance.now(); solved++; say(lvIdx + 1 < 3 ? '✅クリア!次の問題' : '🏆ぜんぶクリア!', 1400); setTimeout(() => { if (!running) return; lvIdx++; if (lvIdx >= 3) { finish(); return; } load(true); }, 1200); return; }\n"
+      ],
+      [
+        407222,
+        407260,
+        ""
+      ],
+      [
+        405651,
+        405749,
+        "            levelStart = performance.now(); pausedMs = 0; doneAt = 0;\n"
+      ],
+      [
+        402173,
+        402649,
+        ""
+      ],
+      [
+        401875,
+        401875,
+        "        const parTotal = levels.reduce((n, { lv }) => n + lv.par, 0);\n"
+      ],
+      [
+        379403,
+        379844,
+        "          const result = clamp(Math.round(14 + Math.min(44, kills * 3.0) + (bossDead ? 34 : 0) + ship.lives * 6), 10, 100);\n"
+      ],
+      [
+        342648,
+        342743,
+        "          setTimeout(() => onComplete(score), 650);\n"
+      ],
+      [
+        341225,
+        342611,
+        "          const score = win ? clamp(Math.round(62 + lives * 3.8), 60, 100) : clamp(Math.round(12 + wave * 9 + kills * 0.4), 10, 55);\n          say(win ? `🏆守りきった!❤️${lives}のこし` : `お城が落ちた…ウェーブ${wave}まで`, 2400);\n"
+      ],
+      [
+        340875,
+        340971,
+        "          if (now - startTime > TIME_LIMIT_MS) { finish(lives > 0); return; }\n"
+      ],
+      [
+        336731,
+        336915,
+        "            for (const e of hitList) { e.hp -= dmg; if (tt.slow) e.slow = 1.2; if (e.hp <= 0 && !e.dead) { e.dead = true; kills++; gold += e.gold; hud(); sfx('tick'); } }\n"
+      ],
+      [
+        335512,
+        335716,
+        "            if (e.d >= PATH.length - 1) { e.dead = true; lives -= e.boss ? 3 : 1; hud(); sfx('bad'); say('敵が通りぬけた!❤️-1', 900); if (lives <= 0) { finish(false); return; } }\n"
+      ],
+      [
+        334843,
+        335287,
+        "            if (!spawnQueue.length && !enemies.length) { waveActive = false; if (wave >= WAVES) { finish(true); return; } gold += 25; hud(); say(`ウェーブ${wave}クリア!💰+25`, 1400); nextWaveAt = now + 5000; }\n"
+      ],
+      [
+        333574,
+        333648,
+        "          wave++; waveActive = true; hud();\n"
+      ],
+      [
+        333258,
+        333538,
+        "        function upgrade(t) { const c = upgradeCost(t); if (t.level >= 3) { say('もう最強!', 700); return; } if (gold < c) { say('お金が足りない…', 800); return; } gold -= c; t.level++; sfx('levelup'); hud(); say(`⬆️ Lv${t.level}に強化!`, 800); }\n"
+      ],
+      [
+        333027,
+        333192,
+        "          gold -= tt.cost; towers.push({ cx, cy, type: selType, level: 1, cd: 0 }); sfx('pop'); hud(); say(`${tt.emoji} ${tt.name}を建てた!`, 700);\n"
+      ],
+      [
+        332072,
+        332220,
+        "        nextBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!waveActive && wave < WAVES) startWave(true); });\n"
+      ],
+      [
+        329592,
+        329993,
+        "        let towers = [], enemies = [], shots = [], booms = [], spawnQueue = [], spawnTimer = 0, waveActive = false, nextWaveAt = 0, kills = 0;\n"
+      ],
+      [
+        163392,
+        163596,
+        "        const result=clear?clamp(74+balls*8+Math.min(10,(score-GOAL)/50),74,100):clamp(20+score/GOAL*52,20,70);\n        setTimeout(()=>onComplete(Math.round(result)),750);\n"
+      ],
+      [
+        162526,
+        162661,
+        ""
+      ],
+      [
+        156360,
+        156477,
+        ""
+      ],
+      [
+        154988,
+        155129,
+        "      function resetBall(){bx=95;by=113;vx=0;vy=0;inLane=true;launched=false;charge=0;launchBtn.disabled=false;}\n"
+      ],
+      [
+        154054,
+        154298,
+        "      canvas.addEventListener('pointerdown',(e)=>{e.preventDefault();const p=mgPointerPos(canvas,e);const side=p.nx<0.5?0:1;touches.set(e.pointerId,side);flippers[side].held=true;try{canvas.setPointerCapture(e.pointerId);}catch(err){}});\n"
+      ],
+      [
+        153231,
+        153885,
+        "      bindHeldButton(container.querySelector('#pbLeft'),(v)=>{flippers[0].held=v;});\n      bindHeldButton(container.querySelector('#pbRight'),(v)=>{flippers[1].held=v;});\n      bindHeldButton(launchBtn,(v)=>{if(!running)return;if(v){if(inLane&&!launched){charging=true;charge=0;chargeDir=1;}}else if(charging){charging=false;launch();}});\n"
+      ],
+      [
+        150365,
+        150817,
+        ""
+      ],
+      [
+        135567,
+        136083,
+        "      function finish(){if(done)return;done=true;cancelAnimationFrame(rafId);hint.textContent='おわり!'+lines+'ライン消した';const result=clamp(35+lines*11+Math.min(25,score/70),30,100);const play=meter.done();setTimeout(()=>onComplete(Math.round(result),null,play),650);}\n"
+      ],
+      [
+        132966,
+        133140,
+        "      function lock(){sfx('pop');for(let r=0;r<piece.length;r++)for(let q=0;q<piece[r].length;q++)if(piece[r][q]&&py+r>=0)board[py+r][px+q]=1;clearLines();spawn();}\n"
+      ],
+      [
+        131026,
+        131100,
+        "      let piece=null,px=2,py=0,lines=0,score=0,done=false,rafId;\n"
+      ],
+      [
+        121912,
+        122601,
+        "          if (win) { score = clamp(45 + gateRatio * 35 + Math.min(20, jumpsOk * 5) - hits * 6, 30, 100); say('🏁ゴール!ゲート' + gates + '/' + gatesTotal); }\n          else { score = clamp(10 + progress * 40 + gateRatio * 10, 10, 55); say('タイムアップ…' + Math.round(progress * 100) + '%まですべった'); }\n"
+      ],
+      [
+        115427,
+        115542,
+        ""
+      ],
+      [
+        115291,
+        115291,
+        "          meter.act();\n"
+      ],
+      [
+        8760,
+        9720,
+        ""
+      ],
+      [
+        960020,
+        960343,
+        "        }\n        const isSolved = () => board.every((v, i) => v === i);\n        if (isSolved()) { const a = board[0]; board[0] = board[1]; board[1] = a; }\n"
+      ],
+      [
+        959459,
+        959594,
+        "        for (let k = 0; k < SHUF; k++) {\n"
+      ],
+      [
+        959089,
+        959395,
+        "        // ただしい てじゅんで シャッフル(かならず とける)\n"
+      ],
+      [
+        937286,
+        937881,
+        "          sel = null; shuffles++;\n          say(auto ? '🔀取れる牌がなくなったので、まぜた' : '🔀まぜた(解ききれるならび)', 1200);\n"
+      ],
+      [
+        936753,
+        937177,
+        "          const positions = alive.map((t) => ({ layer: t.layer, x: t.x, y: t.y }));\n"
+      ],
+      [
+        933772,
+        936624,
+        ""
+      ],
+      [
+        210286,
+        210373,
+        "          if (!isWall(cx, cy) && d0[cy][cx] >= 0) bestD = Math.min(bestD, Math.abs(cx - goal.x) + Math.abs(cy - goal.y));\n"
+      ],
+      [
+        204603,
+        204995,
+        ""
+      ],
       [
         409376,
         409396,
@@ -221,6 +2236,426 @@
         387909,
         395625,
         "  const PUSH_PUZZLE_LEVELS = [\n    ['#######', '#..#..#', '#.$...#', '#..#$.#', '#.@..##', '#..##.#', '#######'].map((r) => r.replace(/\\./g, ' ')),\n    ['#######', '#.....#', '#.#$#.#', '#.$@$.#', '#.#$#.#', '#.....#', '#######'].map((r) => r.replace(/\\./g, ' ')),\n    ['#######', '#....##', '#.#.$.#', '#..$#.#', '##.@..#', '#.....#', '#######'].map((r) => r.replace(/\\./g, ' ')),\n    ['#######', '#.....#', '#..$..#', '#.$@$.#', '#..$..#', '#.....#', '#######'].map((r) => r.replace(/\\./g, ' ')),\n  ];\n  const PUSH_PUZZLE_GOALS = [\n    [[1, 1], [1, 4]], [[1, 1], [1, 5], [5, 1], [5, 5]], [[1, 1], [5, 5]], [[1, 1], [1, 5], [5, 1], [5, 5]],\n  ];\n"
+      ]
+    ]
+  },
+  "script.js": {
+    "before": "70112eac0365045f7ff701229028ddf5debe4cae",
+    "after": "d6058517a9f2602eae39d6d09fda4fac19ec3a3f",
+    "size": 1207630,
+    "reverse": [
+      [
+        1051259,
+        1051279,
+        "      : score >= 50\n"
+      ],
+      [
+        1050494,
+        1051059,
+        "    const pools = score >= 80\n"
+      ],
+      [
+        1067250,
+        1067338,
+        "    if (mgNotParticipated(game, play)) { retireMinigame(MG_IDLE_MESSAGE); return; }\n"
+      ],
+      [
+        1066298,
+        1066707,
+        ""
+      ],
+      [
+        1065922,
+        1066256,
+        "    if (play && Number.isFinite(play.acts)) return play.acts > 0 && (!Number.isFinite(play.cover) || (play.cover >= MG_IDLE_COVER && (play.cover >= 1 || !(play.spans < 2))));\n"
+      ],
+      [
+        1064985,
+        1065760,
+        ""
+      ],
+      [
+        1063677,
+        1064180,
+        ""
+      ],
+      [
+        1190921,
+        1191063,
+        "    state.hunger = clamp(cap(state.hunger, 0.25 * factor), 0, 100);\n    state.happiness = clamp(cap(state.happiness, 0.25 * factor), 0, 100);\n"
+      ],
+      [
+        1146191,
+        1146267,
+        ""
+      ],
+      [
+        1139556,
+        1139599,
+        "    if (state.isSleeping) { setActionComment(randomBlockedMessage('sleepingTravel'));saveState();render();return false; }\n"
+      ],
+      [
+        1137350,
+        1137393,
+        "    if (state.isSleeping) { setActionComment(randomBlockedMessage('sleepingTravel')); render(); return; }\n"
+      ],
+      [
+        1120882,
+        1120925,
+        "    if (state.isSleeping) {\n      setActionComment(randomBlockedMessage('sleepingCourt'));\n      return;\n    }\n"
+      ],
+      [
+        1114932,
+        1115217,
+        "      state.happiness = clamp(state.happiness - 5, 0, 100);\n      applyDecline(6);\n    } else {\n      state.happiness = clamp(state.happiness + 5, 0, 100);\n      applyGrowth(1.5); applyDecline(-2);\n"
+      ],
+      [
+        1114658,
+        1114701,
+        "    if (state.isSleeping) {\n      setActionComment(randomBlockedMessage('sleepingPet'));\n      return;\n    }\n"
+      ],
+      [
+        1110158,
+        1110196,
+        "    applyGrowth(4); applyDecline(-5);\n"
+      ],
+      [
+        1108446,
+        1108511,
+        ""
+      ],
+      [
+        1107040,
+        1107139,
+        "    state.energy = clamp(state.energy - Math.max(1, Math.round(12 * envModifiers().play)), 0, 100);\n"
+      ],
+      [
+        1104004,
+        1104042,
+        "    applyGrowth(4); applyDecline(-4);\n"
+      ],
+      [
+        1102746,
+        1102882,
+        "    if (state.isSleeping) {\n      setActionComment(randomBlockedMessage('sleepingFeed'));\n      return;\n    }\n    const overfed = state.hunger >= 80;\n    state.hunger = clamp(state.hunger + 25, 0, 100);\n"
+      ],
+      [
+        1101697,
+        1102119,
+        ""
+      ],
+      [
+        1071094,
+        1071094,
+        "    } else {\n      applyDecline(8);\n      raiseDeathMeter(2);\n"
+      ],
+      [
+        1070552,
+        1070969,
+        ""
+      ],
+      [
+        1070267,
+        1070340,
+        "    const energyCost = Math.max(1, Math.round(12 * envModifiers().play));\n"
+      ],
+      [
+        940895,
+        940938,
+        "    if (state.isSleeping) { setActionComment(randomBlockedMessage('sleepingTravel')); saveState(); render(); return false; }\n"
+      ],
+      [
+        875457,
+        875602,
+        "            if (m.happiness) state.happiness = clamp(state.happiness + m.happiness, 0, 100);\n"
+      ],
+      [
+        874843,
+        874892,
+        "    const delay = 150000 + Math.random() * 150000;\n"
+      ],
+      [
+        819063,
+        819111,
+        "      && !state.isSleeping && !gameActive && !state.transformOptions\n"
+      ],
+      [
+        683220,
+        683640,
+        ""
+      ],
+      [
+        681970,
+        682015,
+        "        applyGrowth(0.1, { silent: true });\n"
+      ],
+      [
+        676865,
+        676939,
+        "      // 「死亡」メーターは びょうき・ていけんこう・ミニゲーム大失敗・\n"
+      ],
+      [
+        676530,
+        676820,
+        "        } else {\n"
+      ],
+      [
+        675612,
+        675716,
+        "      state.health = clamp(state.health + healthDelta, 0, 100);\n"
+      ],
+      [
+        674682,
+        675020,
+        ""
+      ],
+      [
+        674522,
+        674522,
+        "        recordSicknessCure();\n"
+      ],
+      [
+        673618,
+        673656,
+        "        const sicknessChance = 0.03;\n"
+      ],
+      [
+        672890,
+        673304,
+        "      const neglected = state.poopCount >= 3 || state.health < 40 || state.hunger < 20 || state.happiness < 20;\n      const infantGrace = currentAge() < 3 && state.poopCount < MAX_POOP;\n"
+      ],
+      [
+        672208,
+        672273,
+        "        state.happiness = clamp(state.happiness - 2, 0, 100);\n"
+      ],
+      [
+        671395,
+        671957,
+        "      // 3.5%/tick = やく 1.5分に 1こ(以前 8% = 40秒に 1こ で そうじが おいつかなかった)\n      if (Math.random() < 0.035 && state.poopCount < MAX_POOP) {\n        state.poopCount += 1;\n"
+      ],
+      [
+        670847,
+        671212,
+        "        // おきている あいだの 基本の げんしょうスピード(0.32/tick)\n        // は、「あそぶ」でミニゲームを たくさん あそべる ように、満腹・機嫌\n        // よりも すこし ゆっくりめに おさえてある\n        state.energy = clamp(state.energy - 0.32 * energyDecayMultiplier() * legendFactor, 0, 100);\n"
+      ],
+      [
+        670118,
+        670633,
+        ""
+      ],
+      [
+        669834,
+        669893,
+        "      if (isEquipped('ribbon') && state.happiness <= ITEM_AUTO_CARE_DANGER) {\n"
+      ],
+      [
+        669324,
+        669662,
+        "      // 0.35/tick: 100→30 が やく 10分。「つねに お世話しないと」に ならず、\n      // ほのぼの ながめて いられる はやさ(以前 0.6 = やく 6分)\n      state.hunger = clamp(state.hunger - 0.35 * sleepFactor * legendFactor * envMod.hunger, 0, 100);\n      state.happiness = clamp(state.happiness - 0.35 * sleepFactor * legendFactor * envMod.happy, 0, 100);\n      if (isEquipped('bowtie') && state.hunger <= ITEM_AUTO_CARE_DANGER) {\n"
+      ],
+      [
+        668734,
+        669083,
+        "      // 満腹・機嫌の 基本の げんしょうスピード(0.6/tick)は、なにも せずに\n      // 基本がめんで しばらく ながめていても あわてなくて いい よう、\n      // 余裕を もたせた 大きさに おさえてある(以前は 1/tick で、放置3分\n      // ほどで お世話ぎれの 状態に なってしまっていた)\n"
+      ],
+      [
+        668226,
+        668315,
+        "      const sleepFactor = state.isSleeping ? 0.4 : 1;\n"
+      ],
+      [
+        667618,
+        667944,
+        "    if (state.recentActionTicks > 0) state.recentActionTicks -= 1;\n"
+      ],
+      [
+        648483,
+        648873,
+        "        state.dyingTicks = DYING_GRACE_TICKS;\n        setMessage('なおとっちの様子がおかしい…早くおせわをしてあげて!');\n        emotePet('sad');\n      } else if (state.dyingTicks > 0) {\n        state.dyingTicks -= 1;\n"
+      ],
+      [
+        648043,
+        648318,
+        "  const DYING_GRACE_TICKS = 40; // 2分\n  function updateDyingWarning() {\n"
+      ],
+      [
+        607327,
+        607500,
+        "  const RECENT_ACTION_TICKS = 20; // 60秒\n  function markCared() { state.recentActionTicks = RECENT_ACTION_TICKS; }\n"
+      ],
+      [
+        576948,
+        576991,
+        ""
+      ],
+      [
+        560602,
+        560602,
+        "    if (state.isSleeping) return 'ねている…おきてからさそおう';\n"
+      ],
+      [
+        515207,
+        515350,
+        "      c.bond = clamp((c.bond ?? 100) - COMPANION_BOND_DECAY_PER_TICK * bondDecayFactor, 0, 100);\n"
+      ],
+      [
+        513298,
+        513461,
+        "    p.affection = clamp((p.affection ?? 100) - PARTNER_AFFECTION_DECAY_PER_TICK * mismatchFactor, 0, 100);\n"
+      ],
+      [
+        508869,
+        509714,
+        ""
+      ],
+      [
+        418681,
+        418719,
+        "  const AFFECTION_SPAM_THRESHOLD = 3;\n"
+      ],
+      [
+        159643,
+        160215,
+        "    { id: 'sick-cured-30', emoji: '🏥', label: 'めいいのたまご(じょうきゅう)', desc: 'びょうきを15かいなおした', tier: 'hard1', condition: (l) => l.sicknessCured >= 15 },\n    { id: 'age-100', emoji: '🎊', label: 'ひゃくさいばんざい', desc: '100さいになった', tier: 'hard1', condition: (l) => l.maxAgeReached >= 100 },\n    { id: 'medicine-30', emoji: '🩹', label: 'かんびょうのきろく', desc: 'ひとつの人生で、くすりを10回あげた', tier: 'hard1', condition: (l, s) => s.actionCounts.medicine >= 10 },\n"
+      ],
+      [
+        155689,
+        155881,
+        "    { id: 'clean-50', emoji: '🧹', label: 'ピカピカ20かい', desc: 'ひとつの人生で、そうじを20回した', tier: 'normal', condition: (l, s) => s.actionCounts.clean >= 20 },\n"
+      ],
+      [
+        151482,
+        152189,
+        "    { id: 'sick-cured-10', emoji: '💊', label: 'めいいのたまご', desc: 'びょうきを5かいなおした', tier: 'easy2', condition: (l) => l.sicknessCured >= 5 },\n    { id: 'age-25', emoji: '🌼', label: 'すくすくせいちょう', desc: '25さいになった', tier: 'easy2', condition: (l) => l.maxAgeReached >= 25 },\n    { id: 'dex-25', emoji: '📗', label: 'ずかんのはじまり', desc: 'ずかんを25しゅるいうめた', tier: 'easy2', condition: (l, s) => dexFoundCount(s) >= 25 },\n    { id: 'feed-100', emoji: '🍚', label: 'ごはんだいすき', desc: 'ひとつの人生で、ごはんを30回あげた', tier: 'easy2', condition: (l, s) => s.actionCounts.feed >= 30 },\n"
+      ],
+      [
+        69469,
+        69588,
+        "      if (line === 'phoenix') return (state.sicknessCuredThisLife || 0) >= (eased ? 3 : 5);\n"
+      ],
+      [
+        10390,
+        10425,
+        "  const RELATION_DECAY_YEARS = 28;\n"
+      ]
+    ]
+  },
+  "care-status.js": {
+    "before": "7c9fcb3695b6c92ff0f711d90f43b38ebb120122",
+    "after": "9afcdf447e102847883204166d0d3b2573fe4d5f",
+    "size": 12208,
+    "reverse": [
+      [
+        8396,
+        8443,
+        "    if (numeric(state, 'poopCount', 0) >= 2) {\n"
+      ],
+      [
+        8033,
+        8105,
+        "      if (!petAvailable) {\n"
+      ],
+      [
+        7072,
+        7247,
+        "        return notice('hunger', 'warning', 'おなかがすいている', '起きてから、ごはんをあげよう', 'hunger', 'sleepBtn', 'droop');\n"
+      ],
+      [
+        4957,
+        5004,
+        "    if (numeric(state, 'poopCount', 0) >= 2) {\n"
+      ],
+      [
+        4128,
+        4339,
+        "      if (petAvailable) return { action: 'playWithBtn', detail: lifeRecovery ? 'じゃれて、ごきげんを60以上にしよう' : 'やさしくじゃれよう' };\n"
+      ],
+      [
+        3336,
+        3460,
+        "      return { action: 'sleepBtn', detail: lifeRecovery ? '起きて、おなかを60以上にしよう' : '起きて、ごはんをあげよう' };\n"
+      ]
+    ]
+  },
+  "item-system.js": {
+    "before": "3ad716bb6b2c683797d169e22d4f9873ba3f0323",
+    "after": "d29f92ab673d9f58bf88667a4376ffc7bccb3a1b",
+    "size": 24966,
+    "reverse": [
+      [
+        2995,
+        3217,
+        "    \"desc\": \"なかまのきずなが25以下になると、自動で100にもどる。\",\n    \"guard\": \"通常時の自然減は軽くしない。危険域に入った時だけ発動し、じゃれる回数・加入・シール・実績は増やさない。\"\n"
+      ],
+      [
+        2598,
+        2892,
+        "    \"desc\": \"こいびとのなかよし度が25以下になると、自動で100にもどる。\",\n    \"guard\": \"通常時の自然減は軽くしない。危険域に入った時だけ発動し、交際成立・仲直り・結婚は自動化しない。手紙の思い出表示は残す。\"\n"
+      ],
+      [
+        1798,
+        2206,
+        "    \"price\": 3000,\n    \"kind\": \"equipment\",\n    \"desc\": \"病気になると、自動で治してくれる。\",\n    \"guard\": \"病気の予防ではなく発病後の自動治療。手動治療回数・実績等を増やさない。\"\n"
+      ],
+      [
+        1490,
+        1754,
+        "    \"price\": 3000,\n    \"kind\": \"equipment\",\n    \"desc\": \"ごきげんが下がると、自動で満タンにする。\",\n    \"guard\": \"ごきげん25以下で100。専用リアクションは維持し、手動のじゃれる回数・実績等を増やさない。\"\n"
+      ],
+      [
+        1226,
+        1436,
+        "    \"price\": 3000,\n    \"kind\": \"equipment\",\n    \"desc\": \"おなかがへると、自動で満タンにする。\",\n    \"guard\": \"おなか25以下で100。手動の食事回数・実績等を増やさない。\"\n"
+      ],
+      [
+        787,
+        1169,
+        "    \"price\": 3000,\n    \"kind\": \"equipment\",\n    \"desc\": \"ねると、すぐにげんきが満タンになる。\",\n    \"guard\": \"睡眠後の時間限定バフは付けない。通常の睡眠状態・睡眠回数・十分に寝た時の成長判定は維持する。\"\n"
+      ]
+    ]
+  },
+  "tests/care-status-test.cjs": {
+    "before": "4a696bd19ef208749a40a4e4f8f41637217a9306",
+    "after": "b5975d4bcaae03349fefd6319961006d8bccba3a",
+    "size": 13379,
+    "reverse": [
+      [
+        10785,
+        10816,
+        "    growing({ poopCount: 2 }),\n"
+      ],
+      [
+        9083,
+        9152,
+        "    ['dirt', { poopCount: 2 }, 'poop', 'info', 'clean', 'cleanBtn'],\n"
+      ],
+      [
+        6521,
+        6593,
+        "    ['dirt can be removed', { poopCount: 2 }, 'cleanBtn', /そうじ/],\n"
+      ],
+      [
+        5886,
+        6117,
+        "    ['sleeping must end before food', { hunger: 40, isSleeping: true }, 'sleepBtn', /起きて.*ごはん/],\n"
+      ]
+    ]
+  },
+  "tests/item-inventory-test.cjs": {
+    "before": "f55a64f1fc5996d6ba966726f1dd3101f2770f79",
+    "after": "c4600c41dd74b984779668620a345e0cda3197c9",
+    "size": 6799,
+    "reverse": [
+      [
+        3920,
+        4610,
+        "  sleepboost1:'ねると、すぐにげんきが満タンになる。',\n  bowtie:'おなかがへると、自動で満タンにする。',\n  ribbon:'ごきげんが下がると、自動で満タンにする。',\n  scarf:'病気になると、自動で治してくれる。',\n  travel1:'たびで、おなかとげんきが減らなくなる。',\n  partner1:'こいびとのなかよし度が25以下になると、自動で100にもどる。',\n  bond1:'なかまのきずなが25以下になると、自動で100にもどる。',\n"
+      ],
+      [
+        3543,
+        3741,
+        "  poop1:1000,sleepboost1:3000,bowtie:3000,ribbon:3000,scarf:3000,\n"
       ]
     ]
   }

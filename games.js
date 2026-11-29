@@ -75,7 +75,7 @@
   // 時間ぎれが ふえるだけ なので、mgDuration の ×0.7 を かけない(きめるのは ここ 1か所)。
   // 盤上の 対戦・カーリング・すごろく・ひとりで かんがえる パズル・ローグライク(てきは こちらが うごいた ときだけ うごく)。
   // 時間そのものが あそびの 一部の もの(マインスイーパー・上海・神経衰弱・ライツアウト など)は ×0.7 の まま
-  const MG_TURN_BASED = new Set(['reversi-6', 'animal-shogi', 'connect-four', 'gomoku-9', 'checkers-6', 'mancala-kalah', 'curling-ice', 'curling-winter', 'sugoroku-race', 'solitaire-klondike', 'hit-blow', 'slide-puzzle', 'sudoku-mini', 'picross-5', 'push-puzzle', 'roguelike-dungeon']);
+  const MG_TURN_BASED = new Set(['reversi-6', 'animal-shogi', 'connect-four', 'gomoku-9', 'checkers-6', 'mancala-kalah', 'curling-ice', 'curling-winter', 'billiards-6', 'mini-golf-physics', 'sugoroku-race', 'solitaire-klondike', 'hit-blow', 'slide-puzzle', 'sudoku-mini', 'picross-5', 'push-puzzle', 'roguelike-dungeon']);
   function mg(id, game) {
     game.id = id;
     const start = game.start, turn = MG_TURN_BASED.has(id);
@@ -90,18 +90,53 @@
   // 盤上の 対戦 6本は { turnGap: true }: 合法手を 指した ときだけ act() し、開始〜最初の 手・手と 手の 間・
   // 最後の 手〜おわり の いちばん ながい 間(maxGap)と、決着したか(done({ decided }))を わたす(長考を 放置と みなさない)
   const MG_PLAY_WINDOW_MS = 4000;
-  function mgPlayMeter({ cover = true, turnGap = false } = {}) {
+  // minSpans: 何も 達成せずに おわった 回に もとめる 区切りの 数(ふつう 2 = 4びょう いじょう。すぐ やられて しまう ゲームは 3 = 8びょう いじょう)
+  function mgPlayMeter({ cover = true, turnGap = false, minSpans = 2 } = {}) {
     const t0 = performance.now(), wins = new Set(); let acts = 0, last = t0, maxGap = 0;
     return {
       act() { const now = performance.now(); acts++; wins.add(Math.floor(Math.max(0, now - t0) / MG_PLAY_WINDOW_MS)); maxGap = Math.max(maxGap, now - last); last = now; },
-      done({ decided = false } = {}) {
+      // achieved: 最初の 小さな 目標を 達成した(script.js の mgParticipated: すぐ おわっても 参加)
+      done({ decided = false, achieved = false } = {}) {
         const now = performance.now();
         if (turnGap) return { acts, maxGap: Math.round(Math.max(maxGap, now - last)), decided: !!decided };
         const n = Math.max(1, Math.ceil((now - t0) / MG_PLAY_WINDOW_MS));
-        return cover ? { acts, spans: wins.size, cover: Math.round(Math.min(1, wins.size / n) * 100) / 100 } : { acts };
+        return cover ? { acts, spans: wins.size, cover: Math.round(Math.min(1, wins.size / n) * 100) / 100, achieved: !!achieved, ...(minSpans !== 2 ? { minSpans } : {}) } : { acts, achieved: !!achieved };
       },
     };
   }
+  // Phase 2(2026-11-25): 考える ゲーム(そうこばん・2048・ヒット&ブロー・ブラックジャック・ジェンガ・すごろく・タワーディフェンス など)の 参加判定。
+  // 操作の ない 時間が ながくても「じっくり 考えている」ので 放置とは みなさない(4びょう区切りの 割合は 見ない)。
+  // かぞえるのは 盤面・状態が かわった「意味の ある 操作」だけ(かべに ぶつかる・ちがう 牌を さわる などは act しない)。
+  // done(): 意味の ある 操作が min 回 いじょう、または 目標を 1つでも 達成(achieved)なら 参加。それ未満は 参加なし(記録しない)
+  function mgThinkMeter(min = 2) {
+    let acts = 0;
+    return {
+      act() { acts++; },
+      get acts() { return acts; },
+      done({ achieved = false } = {}) { return { acts: (achieved || acts >= min) ? Math.max(1, acts) : 0 }; },
+    };
+  }
+  // 長く 押す・なぞりつづける 操作は ms ごとに 1回だけ 数える(参加度。1回の 操作で 何十回も 数えない)
+  // Phase 5(2026-11-28): 放置すると おわらなかった ゲームの 目安。さわらない まま hintMs たつと やさしく 案内し、endMs たつと おわる。
+  // 操作が なければ 参加度で「記録しない」(途中で やめた ときと おなじ あつかい)。考える ゲームは 長め(短い 無操作では おわらない)
+  function mgIdleGuard(container, { hintMs, endMs, onHint, onEnd, alive }) {
+    let lastAct = performance.now(), hinted = false;
+    const poke = () => { lastAct = performance.now(); hinted = false; };
+    container.addEventListener('pointerdown', poke, true);
+    const onKey = () => { if (alive()) poke(); };
+    document.addEventListener('keydown', onKey, true);
+    const tick = () => {
+      if (!alive()) { document.removeEventListener('keydown', onKey, true); return; }
+      const idle = performance.now() - lastAct;
+      if (idle >= endMs) { document.removeEventListener('keydown', onKey, true); onEnd(); return; }
+      if (idle >= hintMs && !hinted) { hinted = true; onHint(); }
+      setTimeout(tick, 500);
+    };
+    setTimeout(tick, 500);
+  }
+  const MG_IDLE_ACTION = { hintMs: 10000, endMs: 30000, hint: '👆さわって あそぼう!(さわらないと しばらくして おわるよ)', end: '💤また こんど あそぼう' };
+  const MG_IDLE_THINK = { hintMs: 60000, endMs: 300000, hint: '🤔ゆっくり かんがえてね。おわりにするときは「やめる」', end: '💤また こんど あそぼう' };
+  function mgActEvery(meter, ms = 400) { let at = -1e9; return () => { const t = performance.now(); if (t - at >= ms) { at = t; meter.act(); } }; }
   // T1 対戦の 共通の 点数帯: 決着(decisive) > 判定(judgement: 時間切れで 優劣あり) > 時間切れ・未決着(timeout)。
   // score は「その局面で 決着した とき」の その ゲームの 点。決着なら そのまま(じょうずな 人の 点を さげない)。
   // 時間切れの 点は おなじ 局面で 決着した ときの 点を こえない(Math.min)。margin は 優勢の 大きさ 0〜1
@@ -115,6 +150,25 @@
   }
   // T3: てばんせいの 時計。時間ぎれは「てばんの くぎり」(石や こまが とまって、つぎの 手を まつ とき)でだけ 見る。
   // up() を よぶ 場所(くぎり)は ゲームが きめる。うごいて いる とちゅうでは よばない
+  // Phase 4(2026-11-28): 盤上の 対戦の「じぶんの 持ち時間」。あいての 番(考える 間・こまが うごく 間)は 時間に 数えない。
+  // まじめに 1手ずつ 考えている 人が、あいての 時間の せいで 時間切れに ならないように。tick(now) は じぶんの 使った 時間を かえす
+  // Phase 4(2026-11-28): ならべる ゲーム(コネクトフォー・五目ならべ)の 時間切れの 優劣。K こ ならぶ 窓の うち、片方の 石だけが 入っている 窓を
+  // 石の 数の 2乗で 足しあわせ、差の わりあいで 優勢(win)・互角(draw)・劣勢(lose)を きめる。margin 0〜1 は 優勢の 大きさ
+  function mgLineLead(board, K, me, ai) {
+    const R = board.length, C = board[0].length, sum = { [me]: 0, [ai]: 0 };
+    for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]]) for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+      const er = r + dr * (K - 1), ec = c + dc * (K - 1); if (er < 0 || er >= R || ec < 0 || ec >= C) continue;
+      let a = 0, b = 0; for (let k = 0; k < K; k++) { const v = board[r + dr * k][c + dc * k]; if (v === me) a++; else if (v === ai) b++; }
+      if (a && !b && a >= 2) sum[me] += a * a; else if (b && !a && b >= 2) sum[ai] += b * b;
+    }
+    const lead = (sum[me] - sum[ai]) / Math.max(8, sum[me] + sum[ai]);
+    return { result: lead > 0.15 ? 'win' : lead < -0.15 ? 'lose' : 'draw', margin: clamp((Math.abs(lead) - 0.15) / 0.5, 0, 1) };
+  }
+  function mgMyClock(isMine) {
+    let last = performance.now(), used = 0;
+    const tick = (now = performance.now()) => { if (isMine()) used += Math.max(0, now - last); last = Math.max(last, now); return used; };
+    return { tick, remain: (limitMs) => limitMs - tick() };
+  }
   function mgTurnClock(limitMs, startAt) {
     return { limitMs, remain: (now) => limitMs - (now - startAt), up: (now) => now - startAt > limitMs };
   }
@@ -339,14 +393,14 @@
   // --- スタックタワー(canvas 作りなおし): ゆれる クレーンから ブロックを おとし、
   //     したの ブロックと かさねる。はみでた ぶぶんは きりおとされて ほそくなる。
   //     ぴったり(パーフェクト)なら はばが すこし もどる。カメラは たかさに あわせて うえへ ---
-  function makeStackGame({ title, blockEmoji, palette }) {
+  function makeStackGame({ title, blockEmoji, palette, outline }) {
     return {
       start(container, onComplete) {
         const difficulty = ageDifficulty();
         const DURATION_MS = mgDuration(25000), BLOCK_H = 22;
         const colors = palette || ['#f6a5c0', '#a5d8f6', '#c8f6a5', '#f6e2a5', '#d3a5f6', '#a5f6d8', '#f6c8a5'];
         let running = true, rafId = null, last = null, blocks = [], swing = { x: 0, w: 0, dir: 1, speed: lerp(120, 170, difficulty) }, falling = null, camY = 0, perfects = 0, combo = 0, msg = '', msgUntil = 0, parts = [], scraps = [], over = false, bestH = 0, shake = 0;
-        const startTime = performance.now() + MG_ACTION_START_GRACE_MS;
+        const startTime = performance.now() + MG_ACTION_START_GRACE_MS, meter = mgPlayMeter();
         container.innerHTML = `
           <div class="mg-header"><span id="stTimer">残り：${Math.round(DURATION_MS / 1000)}秒</span><span id="stScore">だん0／✨ 0</span></div>
           <div class="mg-title">${title}</div>
@@ -362,9 +416,18 @@
         blocks.push({ x: (W - BASE_W) / 2, w: BASE_W, y: GROUND - BLOCK_H, color: colors[0], wob: 0 });
         // ゆれの はじめの いちと むきは 毎回 らんすう。ただし まんなか(ぴったり)から MIN_OFF 以上 はなして、
         // 開始 ちょくごに おすだけで パーフェクトに ならないように する
-        swing.w = BASE_W; { const lo = 4, hi = W - 4 - BASE_W, mid = (W - BASE_W) / 2, MIN_OFF = Math.min(16, (hi - lo) / 2); const side = Math.random() < 0.5 ? -1 : 1, off = MIN_OFF + Math.random() * Math.max(0, (hi - lo) / 2 - MIN_OFF); swing.x = clamp(mid + side * off, lo, hi); swing.dir = Math.random() < 0.5 ? -1 : 1; }
+        // Phase 3(2026-11-26): 1だんごとに ゆれを はしから やりなおす(つまれた ブロックの 真上から はじめない)。
+        // まえは 着地した 位置から ゆれが つづいたので、着地 ちょくごに 押すだけで ほぼ 真上に 重なり、連打で パーフェクトが つづいて 100点に なった
+        function resetSwing() {
+          const top = blocks[blocks.length - 1], w = swing.w, lo = 4, hi = Math.max(lo, W - 4 - w), mid = clamp(top.x + (top.w - w) / 2, lo, hi);
+          const room = Math.max(mid - lo, hi - mid), MIN_OFF = Math.min(Math.max(16, (hi - lo) * 0.3), room);
+          const sides = [-1, 1].filter((d) => (d < 0 ? mid - lo : hi - mid) >= MIN_OFF); const side = sides.length ? sides[Math.floor(Math.random() * sides.length)] : (mid - lo > hi - mid ? -1 : 1);
+          const far = side < 0 ? mid - lo : hi - mid; const off = MIN_OFF + Math.random() * Math.max(0, far - MIN_OFF);
+          swing.x = clamp(mid + side * off, lo, hi); swing.dir = Math.random() < 0.5 ? -1 : 1;
+        }
+        swing.w = BASE_W; resetSwing();
         const topY = () => blocks[blocks.length - 1].y;
-        function drop() { if (!running || falling || over || performance.now() < startTime) return; falling = { x: swing.x, w: swing.w, y: topY() - BLOCK_H * 3.2 - camY * 0 - 60, vy: 0, color: colors[blocks.length % colors.length] }; falling.y = camTop() + 26; }
+        function drop() { if (!running || falling || over || performance.now() < startTime) return; meter.act(); falling = { x: swing.x, w: swing.w, y: topY() - BLOCK_H * 3.2 - camY * 0 - 60, vy: 0, color: colors[blocks.length % colors.length] }; falling.y = camTop() + 26; }
         const camTop = () => topY() - H * 0.62 + 40; // カメラの うえはし(ワールド座標)
         container.querySelector('#stDrop').addEventListener('pointerdown', (e) => { e.preventDefault(); drop(); });
         canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); drop(); });
@@ -374,7 +437,7 @@
           const off = Math.abs((falling.x + falling.w / 2) - (top.x + top.w / 2));
           if (off < 5) { sfx('coin'); perfects++; combo++; const nw = Math.min(BASE_W, top.w + 6); blocks.push({ x: top.x + (top.w - nw) / 2, w: nw, y: top.y - BLOCK_H, color: falling.color, wob: 0, perfect: true }); say(combo > 1 ? `✨パーフェクト×${combo}!` : '✨パーフェクト!', 700); for (let i = 0; i < 10; i++) parts.push({ x: top.x + top.w / 2 + (Math.random() - 0.5) * nw, y: top.y - BLOCK_H, vx: (Math.random() - 0.5) * 120, vy: -40 - Math.random() * 80, life: 0.6, color: '#fff' }); }
           else { sfx('pop'); combo = 0; if (falling.x < L) scraps.push({ x: falling.x, w: L - falling.x, y: top.y - BLOCK_H, vy: 20, vx: -40, rot: 0, color: falling.color }); if (falling.x + falling.w > R) scraps.push({ x: R, w: falling.x + falling.w - R, y: top.y - BLOCK_H, vy: 20, vx: 40, rot: 0, color: falling.color }); blocks.push({ x: L, w: overlap, y: top.y - BLOCK_H, color: falling.color, wob: 0 }); if (overlap < 22) say('ほそい…!', 600); }
-          falling = null; hud(); swing.w = blocks[blocks.length - 1].w; swing.speed = lerp(120, 170, difficulty) + blocks.length * 4; bestH = Math.max(bestH, blocks.length - 1);
+          falling = null; hud(); swing.w = blocks[blocks.length - 1].w; swing.speed = lerp(120, 170, difficulty) + blocks.length * 4; bestH = Math.max(bestH, blocks.length - 1); resetSwing();
         }
         function update(dt, now) {
           const tw = topY(); camY += ((camTop()) - camY) * Math.min(1, dt * 5);
@@ -384,7 +447,7 @@
           for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt; p.life -= dt; } parts = parts.filter((p) => p.life > 0);
           for (const b of blocks) b.wob *= 0.9; if (shake > 0) shake -= dt * 30;
         }
-        function block(x, y, w, color, emoji, rot = 0) { ctx.save(); ctx.translate(x + w / 2, y - camY + BLOCK_H / 2); ctx.rotate(rot); ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(-w / 2 + 3, -BLOCK_H / 2 + 4, w, BLOCK_H); const g = ctx.createLinearGradient(0, -BLOCK_H / 2, 0, BLOCK_H / 2); g.addColorStop(0, color); g.addColorStop(1, mgShade(color, 0.72)); ctx.fillStyle = g; mgRoundRect(ctx, -w / 2, -BLOCK_H / 2, w, BLOCK_H, 4); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(-w / 2 + 3, -BLOCK_H / 2 + 2, w - 6, 3); if (emoji && w > 18) { ctx.font = `${Math.round(BLOCK_H * 0.7)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; if (!drawStackBlockArt(ctx, emoji, Math.round(BLOCK_H * 0.7))) ctx.fillText(emoji, 0, 1); } ctx.restore(); }
+        function block(x, y, w, color, emoji, rot = 0) { ctx.save(); ctx.translate(x + w / 2, y - camY + BLOCK_H / 2); ctx.rotate(rot); ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(-w / 2 + 3, -BLOCK_H / 2 + 4, w, BLOCK_H); const g = ctx.createLinearGradient(0, -BLOCK_H / 2, 0, BLOCK_H / 2); g.addColorStop(0, color); g.addColorStop(1, mgShade(color, 0.72)); ctx.fillStyle = g; mgRoundRect(ctx, -w / 2, -BLOCK_H / 2, w, BLOCK_H, 4); if (outline) { ctx.strokeStyle = outline; ctx.lineWidth = 1.5; ctx.stroke(); } ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(-w / 2 + 3, -BLOCK_H / 2 + 2, w - 6, 3); if (emoji && w > 18) { ctx.font = `${Math.round(BLOCK_H * 0.7)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; if (!drawStackBlockArt(ctx, emoji, Math.round(BLOCK_H * 0.7))) ctx.fillText(emoji, 0, 1); } ctx.restore(); }
         function render(now) {
           if (!ctx) return;
           ctx.save(); if (shake > 0) shakeTranslate(ctx, (Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
@@ -418,7 +481,8 @@
           if (!running) return; running = false; cancelAnimationFrame(rafId); container.querySelectorAll('button').forEach((b) => { b.disabled = true; });
           const n = blocks.length - 1; const score = clamp(Math.round(8 + n * 7 + perfects * 4), 8, 100);
           say(over ? `${n}だんつんだ!` : `⏰ ${n}だんつんだ!✨${perfects}`, 2600); render(performance.now());
-          setTimeout(() => onComplete(score), 650);
+          const play = meter.done();
+          setTimeout(() => onComplete(score, null, play), 650);
         }
         hud();
         rafId = requestAnimationFrame(frame);
@@ -441,6 +505,7 @@
       title: 'ゆきだるまタワー!丸く重ねよう',
       blockEmoji: '⚪',
       palette: ['#ffffff', '#f0f8ff', '#e6f2ff', '#f5fbff', '#ffffff', '#eef7ff', '#f8fcff'],
+      outline: 'rgba(40,70,120,.6)', // Phase 5: 白い 雪玉が 空や 雲に とけこまない ように ふちどり
     })),
   ];
 
@@ -458,7 +523,7 @@
         let ball = null, thrown = false, running = true, rafId = null, last = null, msg = '', msgUntil = 0, startX = 0, settleAt = 0;
         let drag = null, leftHeld = false, rightHeld = false;
         const GIVE_UP_MS = 50000;
-        const startTime = performance.now();
+        const startTime = performance.now(), meter = mgThinkMeter(2);
         const pins = [];
         function rackPins() {
           pins.length = 0;
@@ -494,7 +559,7 @@
           throwBall(power, aim, hook);
         };
         canvas.addEventListener('pointerup', release); canvas.addEventListener('pointercancel', release);
-        function throwBall(power, aim, hook) {
+        function throwBall(power, aim, hook) { meter.act();
           sfx('whoosh');
           thrown = true;
           const speed = 26 * power;
@@ -622,10 +687,11 @@
         function finish() {
           if (!running) return; running = false; cancelAnimationFrame(rafId);
           container.querySelectorAll('button').forEach((b) => { b.disabled = true; });
-          const score = clamp(Math.round(14 + pinsDown * 2.9 + strikes * 12 + spares * 5), 12, 100);
+          const score = clamp(Math.round(14 + pinsDown * 2.9 + strikes * 14 + spares * 5), 12, 100); // Phase 4: 2ストライクで 100
           say(`結果：${pinsDown}本${strikes ? '／ストライク' + strikes : ''}${spares ? '／スペア' + spares : ''}`, 2000);
           render(performance.now());
-          setTimeout(() => onComplete(score), 650);
+          const play = meter.done({ achieved: pinsDown > 0 });
+          setTimeout(() => onComplete(score, null, play), 650);
         }
         rackPins();
         rafId = requestAnimationFrame(loop);
@@ -642,6 +708,7 @@
         const ARROWS = 5;
         let arrowNo = 0, total = 0, running = true, rafId = null, last = null, msg = '', msgUntil = 0, holdSince = 0;
         let wind = 0, dist = 1, aim = null, flying = null, hits = [], results = [];
+        const meter = mgThinkMeter(2);
         const GIVE_UP_MS = 55000;
         const startTime = performance.now();
         container.innerHTML = `
@@ -660,6 +727,9 @@
           hits = [];
         }
         const targetR = () => W * 0.3 / dist;
+        // Phase 3(2026-11-26): 風で ながされる はば 26→AR_WIND_PX。照準の まるは 風の ぶんも 入れて 見せて いる ので、照準を 的に あわせれば これまでどおり 当たる。
+        // まえは 風が よわく、まっすぐ いっぱいに 引いて はなす だけで(ねらわず・風を 見ずに)平均97点に なった
+        const AR_WIND_PX = 150;
         canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); if (flying || !running || arrowNo >= ARROWS) return; const p = mgPointerPos(canvas, e); aim = { id: e.pointerId, ox: p.x, oy: p.y, x: p.x, y: p.y }; holdSince = performance.now(); try { canvas.setPointerCapture(e.pointerId); } catch (err) {} });
         canvas.addEventListener('pointermove', (e) => { if (!aim || e.pointerId !== aim.id) return; const p = mgPointerPos(canvas, e); aim.x = p.x; aim.y = p.y; });
         const release = (e) => {
@@ -669,10 +739,10 @@
           const draw = clamp(len / 110, 0.2, 1);
           const { sx, sy } = sightPoint(dx, dy, len, draw);
           const shake = shakeAmount();
-          const landX = sx + wind * 26 * (1 / draw) + (Math.random() - 0.5) * shake;
+          const landX = sx + wind * AR_WIND_PX * (1 / draw) + (Math.random() - 0.5) * shake;
           const landY = sy + (Math.random() - 0.5) * shake;
           sfx('whoosh'); flying = { t: 0, fromX: W / 2, fromY: H + 10, toX: landX, toY: landY };
-          arrowNo++;
+          arrowNo++; meter.act();
         };
         canvas.addEventListener('pointerup', release); canvas.addEventListener('pointercancel', release);
         function shakeAmount() { const held = (performance.now() - holdSince) / 1000; return lerp(3, 6, difficulty) + Math.max(0, held - 2.5) * 5; }
@@ -699,7 +769,7 @@
             const dx = aim.ox - aim.x, dy = aim.oy - aim.y, len = Math.hypot(dx, dy), draw = clamp(len / 110, 0, 1);
             if (len > 4) {
               const { sx: bx, sy } = sightPoint(dx, dy, len, Math.max(0.2, draw));
-              const sx = bx + wind * 26 / Math.max(0.2, draw); // かぜで ながされる ぶんも 見せる
+              const sx = bx + wind * AR_WIND_PX / Math.max(0.2, draw); // かぜで ながされる ぶんも 見せる
               const sh = shakeAmount() * 0.4; const jx = Math.sin(now / 90) * sh, jy = Math.cos(now / 70) * sh;
               ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(sx + jx, sy + jy, 10, 0, Math.PI * 2); ctx.stroke();
               ctx.beginPath(); ctx.moveTo(sx + jx - 16, sy + jy); ctx.lineTo(sx + jx + 16, sy + jy); ctx.moveTo(sx + jx, sy + jy - 16); ctx.lineTo(sx + jx, sy + jy + 16); ctx.stroke();
@@ -745,7 +815,8 @@
           const score = clamp(Math.round(total / (ARROWS * 10) * 100), 8, 100);
           say(`結果：${total}点／${ARROWS * 10}`, 2000);
           render(performance.now());
-          setTimeout(() => onComplete(score), 650);
+          const play = meter.done();
+          setTimeout(() => onComplete(score, null, play), 650);
         }
         newRound();
         rafId = requestAnimationFrame(loop);
@@ -766,6 +837,7 @@
         const DURATION_MS = mgDuration(30000), COLS = 8;
         let running = true, rafId = null, last = null, stage = 0, lives = 3, score = 0, bricks = [], balls = [], items = [], parts = [], paddle = { x: 0, w: 64, tw: 64, wideUntil: 0 }, slowUntil = 0, msg = '', msgUntil = 0, drag = null, serveAt = 0, leftHeld = false, rightHeld = false, cleared = 0, hitsTotal = 0;
         const startTime = performance.now() + MG_ACTION_START_GRACE_MS;
+        const meter = mgPlayMeter(), stroke = mgActEvery(meter);
         container.innerHTML = `
           <div class="mg-header"><span id="bkStage">ステージ1/3</span><span id="bkScore">❤️❤️❤️／0点</span>${mgTimerSpan(DURATION_MS)}</div>
           <div class="mg-title">${title}</div>
@@ -774,14 +846,14 @@
           `;
         mgTimerHud(container, DURATION_MS, () => DURATION_MS - (performance.now() - startTime), () => running);
         const canvas = container.querySelector('#bkCanvas');
-        const { pad } = mgPad(container, { mode: 'delta', axis: 'x', glide: { speed: 240 }, onDelta: (dx) => { paddle.x = clamp(paddle.x + dx * 1.15, paddle.w / 2, W - paddle.w / 2); } }, '');
+        const { pad } = mgPad(container, { mode: 'delta', axis: 'x', glide: { speed: 240 }, onDelta: (dx) => { paddle.x = clamp(paddle.x + dx * 1.15, paddle.w / 2, W - paddle.w / 2); if (Math.abs(dx) > 1) stroke(); } }, '');
         const { ctx, W, H } = createMgCanvas(canvas, (w) => Math.round(w * 1.25));
         const BW = (W - 12) / COLS, BH = 14, PY = H - 22, BR = 5;
         const stageEl = container.querySelector('#bkStage'), scoreEl = container.querySelector('#bkScore'), hint = container.querySelector('#bkHint');
         const say = (t, ms = 900) => { msg = t; msgUntil = performance.now() + ms; hint.textContent = t; };
         const hud = () => { stageEl.textContent = `ステージ${Math.min(3, stage + 1)}/3`; scoreEl.textContent = `${'❤️'.repeat(Math.max(0, lives))}／${score}点`; };
         paddle.x = W / 2;
-        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); try { canvas.setPointerCapture(e.pointerId); } catch (err) {} const p = mgPointerPos(canvas, e); drag = { id: e.pointerId, x: p.x, px: paddle.x }; });
+        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); try { canvas.setPointerCapture(e.pointerId); } catch (err) {} const p = mgPointerPos(canvas, e); drag = { id: e.pointerId, x: p.x, px: paddle.x }; stroke(); });
         canvas.addEventListener('pointermove', (e) => { if (!drag || e.pointerId !== drag.id) return; const p = mgPointerPos(canvas, e); paddle.x = clamp(drag.px + (p.x - drag.x) * 1.15, paddle.w / 2, W - paddle.w / 2); });
         const endDrag = () => { drag = null; }; canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
         const COLORS = ['#ff595e', '#ff924c', '#ffca3a', '#8ac926', '#1982c4', '#6a4c93'];
@@ -836,9 +908,10 @@
         }
         function finish(all) {
           if (!running) return; running = false; cancelAnimationFrame(rafId); container.querySelectorAll('button').forEach((b) => { b.disabled = true; });
-          const final = all ? clamp(85 + lives * 5, 85, 100) : clamp(Math.round(10 + score / 7 + cleared * 12), 10, 80);
+          const final = all ? 100 : clamp(Math.round(10 + score / 3.5 + cleared * 15 + lives * 3), 10, 100); // Phase 5: 実測(よみの よい ボットでも 30びょうで ステージ1の 3〜9わり)に あわせる。ステージ1の 9わり ノーミス = 100、ふつう(180点)で 70
           say(all ? '🏆全ステージクリア!' : lives <= 0 ? `ゲームオーバー…${score}点` : `⏰タイムアップ${score}点`, 2600); render(performance.now());
-          setTimeout(() => onComplete(final), 650);
+          const play = meter.done({ achieved: score > 0 || !!all });
+          setTimeout(() => onComplete(final, null, play), 650);
         }
         hud();
         rafId = requestAnimationFrame(frame);
@@ -925,6 +998,13 @@
     return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
   }
 
+  // Phase 3(2026-11-26・ご判断ずみ): つくる ゲーム(ケーキ・ドミノ)の 完成の 点。完成すれば 76点いじょう(60コイン)、
+  // はやさ(使った 時間)と ていねいさで 100点まで。はやさは 時間の 35% いないで 満点、85% いじょう かかっても 76点。
+  // used: 使った 時間の わりあい(0〜1)、neat: ていねいさ(0〜1。はかれない ゲームは null で はやさ だけ)
+  function mgCraftScore(used, neat = null) {
+    const speed = clamp((0.85 - used) / 0.5, 0, 1), q = neat === null ? speed : speed * 0.6 + clamp(neat, 0, 1) * 0.4;
+    return clamp(Math.round(76 + 24 * q), 76, 100);
+  }
   // --- 1. ケーキデコレーション(しじされた いちへ ドラッグして おく) ---
   // トッピングを ゆびで つまんで、ケーキ上の しじされた いちへ ドラッグする
   // はじめての「ほんものの ドラッグ&ドロップ」ミニゲーム。1かいに 1しゅるい
@@ -943,6 +1023,8 @@
         let placedCount = 0;
         let finished = false;
         let timer;
+        const neat = []; // おいた 位置の ていねいさ(まんなか 1 〜 はし 0)
+        const meter = mgThinkMeter(1); // 1こ おけば 参加(ドラッグしても おけなかった ときは 数えない)
         container.innerHTML = `
           <div class="mg-header"><span id="mgScore">${placedCount}/${ROUNDS_DEF.length}</span>${mgTimerSpan(TIME_LIMIT_MS)}</div>
           <div class="mg-title">${title}</div>
@@ -973,7 +1055,7 @@
           if (finished) return;
           finished = true;
           clearTimeout(timer);
-          onComplete(score);
+          onComplete(score, null, meter.done({ achieved: placedCount > 0 }));
         }
 
         items.forEach((itemEl) => {
@@ -983,6 +1065,7 @@
             if (!round || itemEl.dataset.key !== round.key) return false;
             const target = targets.find((t) => t.dataset.key === round.key);
             if (!target || !isPointInsideEl(target, x, y)) return false;
+            meter.act(); { const r = target.getBoundingClientRect(), rad = Math.max(1, Math.min(r.width, r.height) / 2); neat.push(clamp(1 - Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2)) / rad, 0, 1)); }
             itemEl.classList.add('placed');
             itemEl.style.opacity = '0';
             itemEl.style.pointerEvents = 'none';
@@ -994,7 +1077,7 @@
             roundIndex += 1;
             if (placedCount >= ROUNDS_DEF.length) {
               hintEl.innerHTML = '最後の1つを置いて、ケーキができた!'+foodIconHTML('cake','🎂');
-              finish(100);
+              finish(mgCraftScore((performance.now() - startTime) / TIME_LIMIT_MS, neat.reduce((a, b) => a + b, 0) / neat.length));
             } else {
               updateHint();
             }
@@ -1028,7 +1111,7 @@
           { key: 'broccoli', emoji: '🥦' },
         ].map((it, i) => ({ ...it, left: SLOTS[i][0], top: SLOTS[i][1] }));
         const PREVIEW_MS = 2200;
-        const TIME_LIMIT_MS = mgDuration(11000), placeAt = performance.now() + PREVIEW_MS; // つめる 時間は 見本が きえてから
+        const TIME_LIMIT_MS = mgDuration(11000), placeAt = performance.now() + PREVIEW_MS; const meter = mgThinkMeter(1); // 1こ つめれば 参加 // つめる 時間は 見本が きえてから
         let placedCount = 0;
         let finished = false;
         let timer;
@@ -1058,7 +1141,7 @@
           finished = true;
           clearTimeout(timer);
           clearTimeout(timer2);
-          onComplete(score);
+          onComplete(score, null, meter.done({ achieved: placedCount > 0 }));
         }
 
         items.forEach((itemEl) => {
@@ -1066,7 +1149,7 @@
             if (finished) return true;
             const target = targets.find((t) => !t.classList.contains('filled') && isPointInsideEl(t, x, y));
             if (!target) return false;
-            const correct = target.dataset.key === itemEl.dataset.key;
+            const correct = target.dataset.key === itemEl.dataset.key; meter.act();
             target.classList.add('filled', correct ? 'correct' : 'wrong'); sfx(correct ? 'pop' : 'bad');
             const food = ITEMS_DEF.find(it => it.key === itemEl.dataset.key);
             target.innerHTML = foodIconHTML(food.key,food.emoji);
@@ -1333,9 +1416,10 @@
     return {
       start(container, onComplete) {
         const difficulty = ageDifficulty();
-        const COLS = 11, ROWS = 9;
-        const map = generateMaze(COLS, ROWS, 3);
         const DURATION_MS = mgDuration(Math.round(lerp(28000, 24000, difficulty)));
+        // Phase 4(2026-11-28):「みじかめ」(約17〜20びょう)では 迷路を 11×9→11×7 に(まえは 宝箱3つ+脱出の 最短ルートが 制限に ほぼ ひとしかった)
+        const COLS = 11, ROWS = DURATION_MS < 22000 ? 7 : 9;
+        const map = generateMaze(COLS, ROWS, 3);
         const SPEED = 2.4, TURN = 2.5;
         const start = { x: 1, y: 1 };
         const d0 = mazeBfs(map, start.x, start.y);
@@ -1353,12 +1437,15 @@
         for (const c of floorCells) {
           if (traps.length >= 2) break;
           if ([exit, ...chests, ...traps].some((p) => Math.abs(p.x - c.x) + Math.abs(p.y - c.y) < 3)) continue;
+          // Phase 5(2026-11-28): おとしあなは「ここしか 通れない」道には 置かない(ふさぐと 宝箱・出口が 遠く なる マスは さける)。
+          // まえは 1本道に おとしあなが あると 2回 通る ことに なり、上手でも 時間内に まわりきれない 迷路が あった
+          { const m = map.map((row) => Array.from(row)); m[c.y][c.x] = '#'; const d = mazeBfs(m, start.x, start.y); if ([exit, ...chests].some((p) => d[p.y][p.x] < 0 || d[p.y][p.x] > d0[p.y][p.x] + 2)) continue; }
           traps.push({ x: c.x, y: c.y, cool: 0 });
         }
         const torches = floorCells.filter((c) => ![exit, ...chests, ...traps].some((p) => p.x === c.x && p.y === c.y)).slice(0, 5);
         let px = start.x + 0.5, py = start.y + 0.5, ang = facingOpenDir(map, start.x, start.y);
         let taken = 0, trapHits = 0, running = true, rafId = null, last = null, msg = '', msgUntil = 0, penaltyMs = 0, shake = 0;
-        const startTime = performance.now() + MG_ACTION_START_GRACE_MS;
+        const startTime = performance.now() + MG_ACTION_START_GRACE_MS, meter = mgPlayMeter(), stroke = mgActEvery(meter);
         const seen = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
         container.innerHTML = `
           <div class="mg-header"><span id="mgDTimer">残り：${Math.ceil(DURATION_MS / 1000)}秒</span><span id="mgDTreasure">宝箱0/3</span></div>
@@ -1388,7 +1475,7 @@
           const dt = Math.min(0.05, (now - last) / 1000); last = now;
           if (now >= startTime) {
             ang += controls.turn() * TURN * dt + controls.consumeDragTurn();
-            const mv = controls.move() * SPEED * dt;
+            const mv = controls.move() * SPEED * dt; if (mv || controls.turn()) stroke();
             if (mv !== 0) [px, py] = rcMove(map, px, py, Math.cos(ang) * mv, Math.sin(ang) * mv);
             markSeen(seen, map, px, py);
             const cx = Math.floor(px), cy = Math.floor(py);
@@ -1422,10 +1509,11 @@
           const elapsed = Math.max(0, performance.now() - startTime) + penaltyMs;
           const remRatio = clamp(1 - elapsed / DURATION_MS, 0, 1);
           let score;
-          if (escaped) { score = clamp(52 + taken * 12 + remRatio * 16 - trapHits * 4, 40, 100); say(taken >= 3 ? '🏆完全脱出!' : '🚪脱出!宝箱' + taken + '/3'); }
+          if (escaped) { score = clamp(52 + taken * 12 + Math.min(1, remRatio / 0.4) * 16 - trapHits * 4, 40, 100); /* Phase 4: のこり4わりで 時間ボーナス満点 */ say(taken >= 3 ? '🏆完全脱出!' : '🚪脱出!宝箱' + taken + '/3'); }
           else { score = clamp(18 + taken * 9, 15, 45); say('時間切れ…宝箱' + taken + '/3'); }
           if (ctx) { view.render(map, px, py, ang, sprites(performance.now())); view.drawMessage(hint.textContent); }
-          setTimeout(() => onComplete(Math.round(score)), 800);
+          const play = meter.done({ achieved: escaped || taken > 0 });
+          setTimeout(() => onComplete(Math.round(score), null, play), 800);
         }
         markSeen(seen, map, px, py);
         rafId = requestAnimationFrame(frame);
@@ -1500,9 +1588,9 @@
         const timerEl = container.querySelector('#dhTimer'), scoreEl = container.querySelector('#dhScore'), hint = container.querySelector('#dhHint'), jumpBtn = container.querySelector('#dhJump');
         let leftHeld = false, rightHeld = false;
         function jump() {
-          meter.act();
           const now = performance.now();
           if (!running || now < startTime || now < airborneUntil || now < tumbleUntil) return;
+          meter.act(); // 参加判定は 実際に 跳んだ ときだけ(空中での 連打は かぞえない)
           airborneUntil = now + 760; sfx('jump');
           jumpBtn.disabled = true; setTimeout(() => { if (running) jumpBtn.disabled = false; }, 760);
         }
@@ -1580,8 +1668,10 @@
           const progress = clamp((position + PLAYER_Z) / (FINISH_INDEX * SEG_LEN), 0, 1);
           const gateRatio = gatesTotal ? gates / gatesTotal : 0.5;
           let score;
-          if (win) { score = clamp(45 + gateRatio * 35 + Math.min(20, jumpsOk * 5) - hits * 6, 30, 100); say('🏁ゴール!ゲート' + gates + '/' + gatesTotal); }
-          else { score = clamp(10 + progress * 40 + gateRatio * 10, 10, 55); say('タイムアップ…' + Math.round(progress * 100) + '%まですべった'); }
+          // Phase 2: ゲートを 1つも 通らなかった ときは、ゴールしても 挑戦の 評価(15〜25点、30点未満)。1つ いじょう 通れば これまでの 式
+          if (win && gates === 0) { score = clamp(15 + Math.min(10, jumpsOk * 2), 15, 25); say('🏁ゴール!つぎはゲート🚩をねらおう'); }
+          else if (win) { score = clamp(45 + gateRatio * 35 + Math.min(20, jumpsOk * 5) - hits * 6, 30, 100); say('🏁ゴール!ゲート' + gates + '/' + gatesTotal); }
+          else { score = clamp(10 + progress * 40 + gateRatio * 10, 10, gates > 0 ? 55 : 25); say('タイムアップ…' + Math.round(progress * 100) + '%まですべった'); }
           render(performance.now());
           const play = meter.done();
           setTimeout(() => onComplete(Math.round(score), null, play), 800);
@@ -1595,7 +1685,7 @@
   function makeRockClimbGame() {
     return { start(container, onComplete) {
       const STEPS = 10, duration = mgDuration(24000);
-      const startTime = performance.now() + MG_ACTION_START_GRACE_MS;
+      const startTime = performance.now() + MG_ACTION_START_GRACE_MS, meter = mgThinkMeter(2);
       const difficulty = ageDifficulty();
       let row = 0, lane = 1, selected = 1, grip = 3, checkpoint = 0, checkpointLane = 1;
       let misses = 0, running = true, nextAttempt = startTime, rafId = null;
@@ -1634,6 +1724,7 @@
         right.disabled = !running || selected >= Math.min(2, lane + 1);
       }
       function choose(delta) {
+        if (running) meter.act(); // 岩を えらぶ のも 遊びの 一部
         if (!running) return;
         selected = clamp(selected + delta, Math.max(0, lane - 1), Math.min(2, lane + 1)); hud();
       }
@@ -1646,7 +1737,7 @@
       container.querySelector('#climbGo').addEventListener('pointerdown', e => {
         e.preventDefault(); const now = performance.now();
         if (!running || now < nextAttempt || now - startTime >= duration) return;
-        nextAttempt = now + 500;
+        nextAttempt = now + 500; meter.act();
         const b = band(), p = needle(now);
         if (p >= b.left && p <= b.left + b.width) {
           row++; lane = selected; sfx('tick');
@@ -1691,7 +1782,8 @@
         hud(); container.querySelectorAll('button').forEach(button => { button.disabled = true; });
         hint.textContent = win ? '山頂に着いた!岩の道をのぼりきった。' : `今日は${row}段まで。次はもっと上へ!`;
         const result = win ? clamp(100 - misses * 4, 60, 100) : clamp(10 + row / STEPS * 65 - misses * 2, 10, 70);
-        draw(); setTimeout(() => onComplete(Math.round(result)), 800);
+        const play = meter.done({ achieved: row > 0 });
+        draw(); setTimeout(() => onComplete(Math.round(result), null, play), 800);
       }
       function frame(now) {
         if (!running) return;
@@ -1721,7 +1813,7 @@
         [[1,0],[1,0],[1,1]],
         [[0,1,1],[1,1,0]],
       ];
-      let piece=null,px=2,py=0,lines=0,score=0,done=false,rafId;
+      let piece=null,px=2,py=0,lines=0,score=0,done=false,rafId,placed=0;
       const startTime=performance.now()+MG_ACTION_START_GRACE_MS,DURATION_MS=mgDuration(28000),meter=mgPlayMeter();let lastDrop=startTime;
       container.innerHTML=`
         <div class="mg-header"><span id="fbTimer">残り：${Math.ceil(DURATION_MS/1000)}秒</span><span id="fbScore">ライン0／0点</span></div>
@@ -1735,7 +1827,7 @@
       function spawn(){piece=cloneShape(SHAPES[Math.floor(Math.random()*SHAPES.length)]);px=Math.floor((W-piece[0].length)/2);py=0;if(collides(piece,px,py)){finish();return;}render();}
       function collides(shape,x,y){for(let r=0;r<shape.length;r++)for(let q=0;q<shape[r].length;q++)if(shape[r][q]){const bx=x+q,by=y+r;if(bx<0||bx>=W||by>=H||by>=0&&board[by][bx])return true;}return false;}
       function rotateShape(shape){const h=shape.length,w=shape[0].length;return Array.from({length:w},(_,x)=>Array.from({length:h},(_,y)=>shape[h-1-y][x]));}
-      function lock(){sfx('pop');for(let r=0;r<piece.length;r++)for(let q=0;q<piece[r].length;q++)if(piece[r][q]&&py+r>=0)board[py+r][px+q]=1;clearLines();spawn();}
+      function lock(){sfx('pop');placed++;for(let r=0;r<piece.length;r++)for(let q=0;q<piece[r].length;q++)if(piece[r][q]&&py+r>=0)board[py+r][px+q]=1;clearLines();spawn();}
       function clearLines(){let cleared=0;for(let y=H-1;y>=0;y--){if(board[y].every(Boolean)){board.splice(y,1);board.unshift(Array(W).fill(0));cleared++;y++;}}if(cleared){sfx(cleared>=3?'levelup':'coin');lines+=cleared;score+=cleared===1?100:cleared===2?260:cleared===3?480:800;hint.textContent=cleared>=3?'✨まとめ消し!':'ラインを消した!';scoreEl.textContent='ライン'+lines+'／'+score+'点';}}
       function render(){const cells=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){let on=board[y][x];if(piece){const ry=y-py,rx=x-px;if(ry>=0&&ry<piece.length&&rx>=0&&rx<piece[0].length&&piece[ry][rx])on=2;}cells.push('<span class="'+(on===2?'active':on===1?'fixed':'')+'"></span>');}boardEl.innerHTML=cells.join('');}
       function move(dx){if(done||!piece)return;meter.act();if(!collides(piece,px+dx,py)){px+=dx;render();}}
@@ -1749,7 +1841,8 @@
       boardEl.onpointerup=e=>{if(!swipeStart)return;const dx=e.clientX-swipeStart.x,dy=e.clientY-swipeStart.y;swipeStart=null;if(Math.max(Math.abs(dx),Math.abs(dy))<MG_SWIPE_MIN){rotate();return;}if(Math.abs(dx)>Math.abs(dy))move(dx<0?-1:1);else if(dy>0)hardDrop();};
       boardEl.onpointercancel=()=>{swipeStart=null;};
       function frame(now){if(done)return;if(now<startTime){rafId=requestAnimationFrame(frame);return;}const rem=Math.max(0,DURATION_MS-(now-startTime));timer.textContent='残り：'+Math.ceil(rem/1000)+'秒';const interval=Math.max(240,620-lines*18);if(now-lastDrop>interval){lastDrop=now;softDrop();}if(rem<=0){finish();return;}rafId=requestAnimationFrame(frame);}
-      function finish(){if(done)return;done=true;cancelAnimationFrame(rafId);hint.textContent='おわり!'+lines+'ライン消した';const result=clamp(35+lines*11+Math.min(25,score/70),30,100);const play=meter.done();setTimeout(()=>onComplete(Math.round(result),null,play),650);}
+      function finish(){if(done)return;done=true;cancelAnimationFrame(rafId);hint.textContent='おわり!'+lines+'ライン消した';// Phase 2: 1ライン いじょう 消せば これまでと おなじ 式(46点〜)。0ラインの ときは 挑戦の 評価として 12+置いた ブロックの 数(〜25点、30点未満)
+        const result=lines>0?clamp(35+lines*11+Math.min(25,score/70),30,100):clamp(12+placed,12,25);const play=meter.done();setTimeout(()=>onComplete(Math.round(result),null,play),650);}
       spawn();rafId=requestAnimationFrame(frame);
     }};
   }
@@ -1773,7 +1866,7 @@
           { emoji: '🍬', name: 'あめ', x: -1.0, z: 1.3, size: 0.32, value: 20, grip: 1.0 },
         ];
         let tries = TRIES, phase = 'idle', claw = { x: -1.4, z: 0.7, y: 2.6, open: 1, sway: 0 }, held = false, carrying = null, gripPower = 0, slipTimer = 0, won = [], running = true, rafId = null, last = null, msg = '', msgUntil = 0, fallers = [];
-        const startTime = performance.now(), TIME_LIMIT_MS = mgDuration(45000);
+        const startTime = performance.now(), TIME_LIMIT_MS = mgDuration(45000), meter = mgThinkMeter(2);
         container.innerHTML = `
           <div class="mg-header"><span id="crTries">🪙 ×${TRIES}</span><span id="crScore">景品0こ／0点</span>${mgTimerSpan(TIME_LIMIT_MS)}</div>
           <div class="mg-title">UFOキャッチャー!アームで景品をつかもう</div>
@@ -1793,8 +1886,8 @@
           else if (p === 'depth') { btn.textContent = '▲おくにうごかす(ながおし)'; btn.disabled = false; }
           else { btn.disabled = true; }
         }
-        bindHeldButton(btn, (v) => { if (!running) return; held = v; if (!v) onRelease(); else if (phase === 'idle') { phase = 'x'; btn.textContent = 'はなすととまる'; } else if (phase === 'depth') { phase = 'z'; btn.textContent = 'はなすととまる'; } });
-        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!running || btn.disabled) return; held = true; if (phase === 'idle') { phase = 'x'; btn.textContent = 'はなすととまる'; } else if (phase === 'depth') { phase = 'z'; btn.textContent = 'はなすととまる'; } try { canvas.setPointerCapture(e.pointerId); } catch (err) {} });
+        bindHeldButton(btn, (v) => { if (!running) return; held = v; if (v) meter.act(); if (!v) onRelease(); else if (phase === 'idle') { phase = 'x'; btn.textContent = 'はなすととまる'; } else if (phase === 'depth') { phase = 'z'; btn.textContent = 'はなすととまる'; } });
+        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!running || btn.disabled) return; held = true; meter.act(); if (phase === 'idle') { phase = 'x'; btn.textContent = 'はなすととまる'; } else if (phase === 'depth') { phase = 'z'; btn.textContent = 'はなすととまる'; } try { canvas.setPointerCapture(e.pointerId); } catch (err) {} });
         const cUp = () => { if (!held) return; held = false; onRelease(); };
         canvas.addEventListener('pointerup', cUp); canvas.addEventListener('pointercancel', cUp);
         function onRelease() {
@@ -1888,7 +1981,8 @@
           const score = won.length ? clamp(Math.round(40 + pts * 0.7 + tries * 5), 40, 100) : clamp(Math.round(14 + (TRIES - tries) * 2), 10, 25);
           say(won.length ? `結果：${won.map((p) => p.emoji).join('')} ${pts}点` : '景品0こ。アームだけ帰ってきた…', 2200);
           render(performance.now());
-          setTimeout(() => onComplete(score), 650);
+          const play = meter.done({ achieved: won.length > 0 });
+          setTimeout(() => onComplete(score, null, play), 650);
         }
         setPhase('idle');
         rafId = requestAnimationFrame(frame);
@@ -1909,6 +2003,10 @@
       const FW=100,FH=122,BR=2.2,G=78,MAX_V=175;
       const LANE_X=90,LANE_GATE_Y=28;
       let balls=3,score=0,running=true,rafId=null,last=null,startTime=null,launched=false;
+      // Phase 2(2026-11-25 承認・軽い調整): フリッパーの 連打は ピンボールらしい 遊び方として そのまま。
+      // ・フリッパーで 1回も ボールを 打たなかった(発射だけ・放置)ときは 24点まで
+      // ・発射しないまま 10びょう たつと 自動で 発射する(放置しても 終わる)
+      let flipHits=0,lastFlipHit=0,waitSince=performance.now(),stuckT=0,nudges=0;const meter=mgPlayMeter();
       let bx=95,by=113,vx=0,vy=0,inLane=true,charging=false,charge=0,chargeDir=1;
       let flashMsg='',flashUntil=0,shake=0,lastKick=0;
       const flippers=[
@@ -1921,7 +2019,7 @@
       const walls=[
         {x1:0,y1:22,x2:22,y2:0},{x1:70,y1:0,x2:100,y2:21},
         {x1:LANE_X,y1:LANE_GATE_Y,x2:LANE_X,y2:FH+10},
-        {x1:LANE_X,y1:LANE_GATE_Y,x2:100,y2:LANE_GATE_Y,one:'above'},
+        {x1:LANE_X,y1:LANE_GATE_Y,x2:100,y2:LANE_GATE_Y-4,one:'above'}, // Phase 5: レーンの 上の ふたを 右上がりに(まえは 水平で、上から もどった ボールが ふたの 上に のって 止まった)
         {x1:0,y1:66,x2:25,y2:105},{x1:LANE_X,y1:66,x2:65,y2:105},
         {x1:9.6,y1:81,x2:24,y2:90,kick:true},{x1:24,y1:90,x2:17.3,y2:93},
         {x1:80.4,y1:81,x2:66,y2:90,kick:true},{x1:66,y1:90,x2:72.7,y2:93},
@@ -1938,12 +2036,14 @@
       const timer=container.querySelector('#pbTimer'),scoreEl=container.querySelector('#pbScore'),hint=container.querySelector('#pbHint');
       const launchBtn=container.querySelector('#pbLaunch');
       const say=(msg,ms=900)=>{flashMsg=msg;flashUntil=performance.now()+ms;hint.textContent=msg;};
-      bindHeldButton(container.querySelector('#pbLeft'),(v)=>{flippers[0].held=v;});
-      bindHeldButton(container.querySelector('#pbRight'),(v)=>{flippers[1].held=v;});
-      bindHeldButton(launchBtn,(v)=>{if(!running)return;if(v){if(inLane&&!launched){charging=true;charge=0;chargeDir=1;}}else if(charging){charging=false;launch();}});
+      // Phase 2: フリッパーを おした 時こくを おぼえる(上げっぱなしの フリッパーに 当たっただけ では「打った」に しない)
+      const setFlip=(i,v)=>{if(v&&!flippers[i].held)flippers[i].pressAt=performance.now();flippers[i].held=v;};
+      bindHeldButton(container.querySelector('#pbLeft'),(v)=>{setFlip(0,v);if(v)meter.act();});
+      bindHeldButton(container.querySelector('#pbRight'),(v)=>{setFlip(1,v);if(v)meter.act();});
+      bindHeldButton(launchBtn,(v)=>{if(!running)return;if(v){if(inLane&&!launched){charging=true;charge=0;chargeDir=1;}}else if(charging){charging=false;meter.act();launch();}});
       // フィールドを タッチ: 左はんぶん=左フリッパー、右はんぶん=右フリッパー(おしている あいだ)
       const touches=new Map();
-      canvas.addEventListener('pointerdown',(e)=>{e.preventDefault();const p=mgPointerPos(canvas,e);const side=p.nx<0.5?0:1;touches.set(e.pointerId,side);flippers[side].held=true;try{canvas.setPointerCapture(e.pointerId);}catch(err){}});
+      canvas.addEventListener('pointerdown',(e)=>{e.preventDefault();const p=mgPointerPos(canvas,e);const side=p.nx<0.5?0:1;touches.set(e.pointerId,side);setFlip(side,true);meter.act();try{canvas.setPointerCapture(e.pointerId);}catch(err){}});
       const endTouch=(e)=>{const side=touches.get(e.pointerId);if(side===undefined)return;touches.delete(e.pointerId);if(![...touches.values()].includes(side))flippers[side].held=false;};
       canvas.addEventListener('pointerup',endTouch);canvas.addEventListener('pointercancel',endTouch);
       function launch(){
@@ -1955,10 +2055,10 @@
         launchBtn.disabled=true;
         say(power>0.85?'フルパワー!':'はっしゃ!');
       }
-      function resetBall(){bx=95;by=113;vx=0;vy=0;inLane=true;launched=false;charge=0;launchBtn.disabled=false;}
+      function resetBall(){bx=95;by=113;vx=0;vy=0;inLane=true;launched=false;charge=0;launchBtn.disabled=false;waitSince=performance.now();stuckT=0;nudges=0;}
       function addScore(n,msg){score+=n;sfx(n>=100?'coin':'tick');if(msg)say(msg);}
       function collideSegment(w){
-        if(w.one==='above'&&by>w.y1)return;
+        if(w.one==='above'&&by>w.y1+(w.y2-w.y1)*clamp((bx-w.x1)/(w.x2-w.x1),0,1))return; // ふたの 線より 下(レーンの 中)からは 通りぬける
         const dx=w.x2-w.x1,dy=w.y2-w.y1,len2=dx*dx+dy*dy||1;
         let t=((bx-w.x1)*dx+(by-w.y1)*dy)/len2;t=clamp(t,0,1);
         const cx=w.x1+dx*t,cy=w.y1+dy*t;let nx=bx-cx,ny=by-cy;const d=Math.hypot(nx,ny);
@@ -1976,6 +2076,7 @@
         let t=((bx-f.px)*dx+(by-f.py)*dy)/len2;t=clamp(t,0,1);
         const cx=f.px+dx*t,cy=f.py+dy*t;let nx=bx-cx,ny=by-cy;const d=Math.hypot(nx,ny);
         const R=BR+1.5;if(d>=R||d===0)return;
+        if(f.held){const t=performance.now();if(t-(f.pressAt||0)<600&&t-lastFlipHit>200){flipHits++;lastFlipHit=t;}}
         nx/=d;ny/=d;bx=cx+nx*R;by=cy+ny*R;
         // フリッパー表面の そくど(かいてん × はんけい)
         const rx=cx-f.px,ry=cy-f.py,wz=f.left?f.w:-f.w;
@@ -2001,6 +2102,8 @@
           if(inLane&&by<LANE_GATE_Y-BR){inLane=false;say('フィールドへ!');}
         }
         for(const s of stars){if(s.cool>0)s.cool-=dt;if(!s.lit&&s.cool<=0&&Math.hypot(bx-s.x,by-s.y)<3.6+BR){s.lit=true;s.cool=1;addScore(50,'★ターゲット!+50');if(stars.every(q=>q.lit)){addScore(200,'★★ダブルボーナス!+200');setTimeout(()=>stars.forEach(q=>{q.lit=false;}),400);}}}
+        // Phase 5: ボールが どこかに ひっかかって 2びょう 止まったら、台を 軽く ゆらす(本物の ピンボールの「ゆらし」)
+        if(!inLane&&by<60&&nudges<3&&Math.hypot(vx,vy)<6){stuckT+=dt;if(stuckT>2){stuckT=0;nudges++;vx+=(bx>FW/2?-1:1)*(18+Math.random()*10);vy-=20;shake=4;say('台を ゆらした');}}else stuckT=0; // 上の ほう(フリッパーより 上)で だけ・1球 3回まで(フリッパーの 上で とめて ねらうのは ふつうの 遊び方)
         if(by>FH+BR*2){balls--;shake=6;if(balls<=0){finish(false);return;}say('ボールを落とした…残り'+balls,1400);resetBall();}
       }
       function draw(now){
@@ -2035,6 +2138,7 @@
         if(!running)return;
         if(last===null)last=now;const dt=Math.min(0.033,(now-last)/1000);last=now;
         if(charging)charge=Math.min(1,charge+dt/0.9);
+        if(inLane&&!launched&&!charging&&now-waitSince>10000){charge=0.6;launch();hint.textContent='じどうで はっしゃした';}
         step(dt);
         if(!running)return;
         scoreEl.textContent=score+'／'+GOAL+'点／'+'●'.repeat(Math.max(0,balls));
@@ -2048,8 +2152,8 @@
         container.querySelectorAll('button').forEach(b=>b.disabled=true);
         hint.textContent=clear?'🎉目標得点を達成!'+score+'点':'おわり!'+score+'点';
         draw(performance.now());
-        const result=clear?clamp(74+balls*8+Math.min(10,(score-GOAL)/50),74,100):clamp(20+score/GOAL*52,20,70);
-        setTimeout(()=>onComplete(Math.round(result)),750);
+        const result=clear&&flipHits>0?clamp(74+balls*8+Math.min(10,(score-GOAL)/50),74,100):clamp(20+score/GOAL*52,20,flipHits>0?70:24); // Phase 5: フリッパーで 1回も 打たずに(バンパーだけで)目標に とどいても 24まで(Phase 2 の きまり。ボールが 止まらなく なって 放置でも とどく ことが あった)
+        setTimeout(()=>onComplete(Math.round(result),null,meter.done()),750);
       }
       draw(performance.now());
       rafId=requestAnimationFrame(frame);
@@ -2061,9 +2165,10 @@
     return {
       start(container, onComplete) {
         const difficulty = ageDifficulty();
-        const COLS = 11, ROWS = 9;
-        const map = generateMaze(COLS, ROWS, 5);
         const DURATION_MS = mgDuration(Math.round(lerp(30000, 26000, difficulty)));
+        // Phase 4(2026-11-28):「みじかめ」では 迷路を 11×9→11×7 に(まえは 最短ルートでも 制限に ほぼ とどかなかった)
+        const COLS = 11, ROWS = DURATION_MS < 24000 ? 7 : 9;
+        const map = generateMaze(COLS, ROWS, 5);
         const SPEED = 2.4, TURN = 2.5;
         const GHOST_WANDER = 0.8, GHOST_HUNT = lerp(1.45, 1.85, difficulty);
         const start = { x: 1, y: 1 };
@@ -2074,7 +2179,7 @@
         let px = start.x + 0.5, py = start.y + 0.5, ang = facingOpenDir(map, start.x, start.y);
         let gx = exit.x + 0.5, gy = exit.y + 0.5, gPath = [], gRepath = 0, gTarget = null;
         let hasKey = false, running = true, rafId = null, last = null, msg = '', msgUntil = 0, shake = 0, nearMs = 0;
-        const startTime = performance.now() + MG_ACTION_START_GRACE_MS;
+        const startTime = performance.now() + MG_ACTION_START_GRACE_MS, meter = mgPlayMeter(), stroke = mgActEvery(meter);
         const seen = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
         const decor = [];
         for (let y = 1; y < ROWS - 1; y++) for (let x = 1; x < COLS - 1; x++) {
@@ -2146,7 +2251,7 @@
           let ghostDist = Math.hypot(gx - px, gy - py);
           if (now >= startTime) {
             ang += controls.turn() * TURN * dt + controls.consumeDragTurn();
-            const mv = controls.move() * SPEED * dt;
+            const mv = controls.move() * SPEED * dt; if (mv || controls.turn()) stroke();
             if (mv !== 0) [px, py] = rcMove(map, px, py, Math.cos(ang) * mv, Math.sin(ang) * mv);
             markSeen(seen, map, px, py);
             ghostStep(dt, now);
@@ -2186,11 +2291,12 @@
           container.querySelectorAll('button').forEach((b) => { b.disabled = true; });
           const elapsedSec = Math.max(0, performance.now() - startTime) / 1000;
           let score;
-          if (result === 'escaped') { score = clamp(100 - Math.max(0, elapsedSec - 25) * 1.4, 70, 100); say('🚪脱出成功!'); }
+          if (result === 'escaped') { score = clamp(100 - Math.max(0, elapsedSec - 25 * DURATION_MS / S.mgDuration(Math.round(lerp(30000, 26000, difficulty)), { turn: true })) * 1.4, 70, 100); /* Phase 4: 25びょうの めやすも 制限に あわせる */ say('🚪脱出成功!'); }
           else if (result === 'caught') { score = hasKey ? 34 : 22; say('👻つかまった…'); shake = 8; }
           else { score = hasKey ? 40 : 25; say('時間切れ…屋敷に閉じこめられた'); }
           if (ctx) { view.render(map, px, py, ang, sprites(performance.now()), { vignette: result === 'escaped' ? 'rgba(20,60,20,.6)' : 'rgba(80,0,20,.8)' }); view.drawMessage(hint.textContent); }
-          setTimeout(() => onComplete(Math.round(score)), 900);
+          const play = meter.done({ achieved: hasKey || result === 'escaped' });
+          setTimeout(() => onComplete(Math.round(score), null, play), 900);
         }
         markSeen(seen, map, px, py);
         rafId = requestAnimationFrame(frame);
@@ -2383,7 +2489,7 @@
         const CENTRIFUGAL = 0.26;
         let position = 0, speed = 0, playerX = 0, steer = 0, steerTarget = 0, accelHeld = false, touchAccel = false, touchSteer = null;
         let hits = 0, offroadTime = 0, running = true, rafId = null, last = null, flash = 0, msg = '', msgUntil = 0;
-        const startTime = performance.now() + MG_ACTION_START_GRACE_MS;
+        const startTime = performance.now() + MG_ACTION_START_GRACE_MS, meter = mgPlayMeter(), stroke = mgActEvery(meter);
         container.innerHTML = `
           <div class="mg-header"><span id="rcTimer">残り：${Math.ceil(TIME_LIMIT_MS / 1000)}秒</span><span id="rcSpeed">0 km/h</span></div>
           <div class="mg-title">${title}</div>
@@ -2391,7 +2497,7 @@
           <div class="mg-hint" id="rcHint">アクセルを押しっぱなしで加速。カーブでは外にふられるので、画面下のパッドを左右になぞっておさえよう。</div>
           `;
         const canvas = container.querySelector('#rcCanvas');
-        const { pad } = mgPad(container, { mode: 'vector', axis: 'x', holdMs: 150, onVector: (x) => { leftHeld = x < -0.4; rightHeld = x > 0.4; } }, `<button class="mg-tap-btn mg-hold-btn primary" id="rcAccel" data-key="action">アクセル</button>`);
+        const { pad } = mgPad(container, { mode: 'vector', axis: 'x', holdMs: 150, onVector: (x) => { leftHeld = x < -0.4; rightHeld = x > 0.4; if (leftHeld || rightHeld) stroke(); } }, `<button class="mg-tap-btn mg-hold-btn primary" id="rcAccel" data-key="action">アクセル</button>`);
         const { ctx, W, H } = createMgCanvas(canvas, 215, { grow: true, maxGrow: 1.8 });
         const road = createPseudoRoad(ctx, W, H, { colors: (dark) => (dark ? { grass: ground[0], rumble: rumble[0], road: roadColors[0], lane: '#fff8c8' } : { grass: ground[1], rumble: rumble[1], road: roadColors[1] }) });
         const { SEG_LEN, PLAYER_Z, segments } = road;
@@ -2423,8 +2529,8 @@
         }
         const timerEl = container.querySelector('#rcTimer'), speedEl = container.querySelector('#rcSpeed'), hint = container.querySelector('#rcHint');
         let leftHeld = false, rightHeld = false;
-        bindHeldButton(container.querySelector('#rcAccel'), (v) => { accelHeld = v; });
-        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); try { canvas.setPointerCapture(e.pointerId); } catch (err) {} touchAccel = true; touchSteer = clamp((mgPointerPos(canvas, e).nx - 0.5) * 2.6, -1, 1); });
+        bindHeldButton(container.querySelector('#rcAccel'), (v) => { accelHeld = v; if (v) meter.act(); });
+        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); try { canvas.setPointerCapture(e.pointerId); } catch (err) {} touchAccel = true; meter.act(); touchSteer = clamp((mgPointerPos(canvas, e).nx - 0.5) * 2.6, -1, 1); });
         canvas.addEventListener('pointermove', (e) => { if (!touchAccel) return; touchSteer = clamp((mgPointerPos(canvas, e).nx - 0.5) * 2.6, -1, 1); });
         const endTouch = () => { touchAccel = false; touchSteer = null; };
         canvas.addEventListener('pointerup', endTouch); canvas.addEventListener('pointercancel', endTouch);
@@ -2492,10 +2598,11 @@
           const remRatio = clamp(1 - (performance.now() - startTime) / TIME_LIMIT_MS, 0, 1);
           const progress = clamp((position + PLAYER_Z) / (FINISH_INDEX * SEG_LEN), 0, 1);
           let score;
-          if (win) { score = clamp(62 + remRatio * 34 - hits * 5 - Math.min(12, offroadTime * 2), 55, 100); say('🏁ゴール!' + (hits === 0 ? 'ノーミス!' : 'ぶつかった回数：' + hits)); }
+          if (win) { const parRem = clamp(1 - (FINISH_INDEX / 36 + 1.5) * 1150 / TIME_LIMIT_MS, 0.05, 1); /* Phase 4: いちばん はやい 走り(最高速)の 1.15ばいで ゴールすれば 時間ボーナス満点。まえは 0びょうで ゴールしないと 100 に とどかなかった */ score = clamp(62 + Math.min(1, remRatio / parRem) * 34 - hits * 5 - Math.min(12, offroadTime * 2), 55, 100); say('🏁ゴール!' + (hits === 0 ? 'ノーミス!' : 'ぶつかった回数：' + hits)); }
           else { score = clamp(14 + progress * 44, 14, 58); say('タイムアップ…' + Math.round(progress * 100) + '%まで走った'); }
           render(performance.now());
-          setTimeout(() => onComplete(Math.round(score)), 800);
+          const play = meter.done({ achieved: win });
+          setTimeout(() => onComplete(Math.round(score), null, play), 800);
         }
         rafId = requestAnimationFrame(frame);
       },
@@ -2529,7 +2636,7 @@
           if (onBeat && Math.random() < lerp(0.04, 0.22, difficulty)) notes.push({ t, lane: (lane + 1 + Math.floor(Math.random() * 2)) % 3, hit: false, missed: false, emoji: noteEmojis[(lane + 1) % 3] });
         }
         const total = notes.length;
-        let perfect = 0, good = 0, miss = 0, combo = 0, maxCombo = 0, running = true, rafId = null;
+        let perfect = 0, good = 0, miss = 0, blank = 0, combo = 0, maxCombo = 0, running = true, rafId = null; const meter = mgPlayMeter();
         let judge = '', judgeUntil = 0, judgeColor = '#fff';
         const laneFlash = [0, 0, 0];
         const startTime = performance.now() + MG_ACTION_START_GRACE_MS;
@@ -2553,8 +2660,8 @@
           laneFlash[lane] = 1;
           let best = null;
           for (const n of notes) { if (n.hit || n.missed || n.lane !== lane) continue; const d = Math.abs(n.t - now); if (d <= 170 && (!best || d < best.d)) best = { n, d }; }
-          if (!best) { setJudge('…', '#aab'); sfx('tick'); return; }
-          best.n.hit = true; combo++; maxCombo = Math.max(maxCombo, combo);
+          if (!best) { blank++; setJudge('おてつき', '#aab'); sfx('tick'); return; }
+          best.n.hit = true; meter.act(); combo++; maxCombo = Math.max(maxCombo, combo);
           if (best.d <= 60) { perfect++; sfx('coin'); setJudge('PERFECT!', '#ffe36e'); effects.push({ lane, born: now, color: '#ffe36e' }); }
           else { good++; sfx('pop'); setJudge('GOOD', '#8ef0ff'); effects.push({ lane, born: now, color: '#8ef0ff' }); }
           updateHud();
@@ -2610,10 +2717,15 @@
         function finish() {
           if (!running) return; running = false; cancelAnimationFrame(rafId);
           container.querySelectorAll('button').forEach((b) => { b.disabled = true; });
-          const pts = perfect * 3 + good * 2;
+          // Phase 3(2026-11-26): ノーツが ない ところを 押した「おてつき」が ノーツの 数の 半分を こえたら、こえた 1回ごとに 0.5点 ひく。
+          // まえは 3レーンを 同時に 連打すると、判定の はば(±170ms)で ほぼ すべての ノーツに あたって 70〜80点に なった。
+          // ふつうに 遊んで ときどき 早押し・空振り する くらいは ひかない
+          const extra = Math.max(0, blank - Math.ceil(total * 0.5));
+          const pts = Math.max(0, perfect * 3 + good * 2 - extra * 0.5);
           const score = clamp(Math.round(pts / Math.max(1, total * 3) * 100), 8, 100);
-          hint.textContent = `結果：PERFECT ${perfect}／GOOD ${good}／MISS ${miss}／最大コンボ${maxCombo}`;
-          setTimeout(() => onComplete(score), 650);
+          hint.textContent = `結果：PERFECT ${perfect}／GOOD ${good}／MISS ${miss}${blank ? `／おてつき ${blank}` : ''}／最大コンボ${maxCombo}`;
+          const play = meter.done();
+          setTimeout(() => onComplete(score, null, play), 650);
         }
         updateHud();
         rafId = requestAnimationFrame(frame);
@@ -2639,6 +2751,9 @@
         const start = { x: 1, y: 1 };
         const d0 = mazeBfs(map, 1, 1);
         const goal = pickFarCell(map, [d0], [start]);
+        // 進み具合(失敗した ときの 点)は「ゴールまでの 道のり」で はかる。スタートでは dG = d0[goal] なので 0、ゴールで 1。
+        // 以前は 更新だけ マンハッタン距離で、スタートに いるだけで 進み具合が 約半分(=30点台)に なっていた(監査 2026-11-24 P1)
+        const dG = mazeBfs(map, goal.x, goal.y);
         const holes = [];
         const floor = [];
         for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) if (map[y][x] === '.' && d0[y][x] >= 3) floor.push({ x, y });
@@ -2698,7 +2813,7 @@
           for (let i = 0; i < sub; i++) { bx += vx * dt / sub; collide(); by += vy * dt / sub; collide(); }
           const cx = Math.floor(bx / CELL), cy = Math.floor(by / CELL);
           for (const h of holes) if (Math.hypot(bx - (h.x + 0.5) * CELL, by - (h.y + 0.5) * CELL) < CELL * 0.24) { lives--; falls++; sfx('bad'); livesEl.textContent = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(3 - Math.max(0, lives)); falling = 0.7; say(lives > 0 ? '🕳️穴に落ちた!スタートにもどる' : '🕳️おちてしまった…'); if (lives <= 0) { finish(false); } return; }
-          if (!isWall(cx, cy) && d0[cy][cx] >= 0) bestD = Math.min(bestD, Math.abs(cx - goal.x) + Math.abs(cy - goal.y));
+          if (!isWall(cx, cy) && dG[cy][cx] >= 0) bestD = Math.min(bestD, dG[cy][cx]);
           if (Math.hypot(bx - (goal.x + 0.5) * CELL, by - (goal.y + 0.5) * CELL) < CELL * 0.36) finish(true);
         }
         function render(now) {
@@ -2747,7 +2862,7 @@
           container.querySelectorAll('button').forEach((b) => { b.disabled = true; });
           const elapsed = Math.max(0, performance.now() - startTime) / 1000;
           let score;
-          if (win) { score = clamp(100 - falls * 12 - Math.max(0, elapsed - 18) * 1.5, 55, 100); say('🎉ゴール!' + (falls === 0 ? 'ノーミス!' : '')); }
+          if (win) { score = clamp(100 - falls * 12 - Math.max(0, elapsed - DURATION_MS / 1000 * 0.75) * 1.5, 55, 100); /* Phase 4: 18びょうの めやすは 制限の 7わり5ぶ に(みじかめでも おなじ きびしさ) */ say('🎉ゴール!' + (falls === 0 ? 'ノーミス!' : '')); }
           else { const prog = 1 - bestD / Math.max(1, d0[goal.y][goal.x]); score = clamp(15 + prog * 30, 15, 45); say(lives <= 0 ? 'ボールがなくなった…' : '時間切れ…'); }
           render(performance.now());
           const play = meter.done();
@@ -2774,7 +2889,7 @@
         const SPAWN_MS = lerp(1200, 780, difficulty), APPROACH = lerp(1.15, 1.7, difficulty);
         let shields = 3, kills = 0, shots = 0, running = true, rafId = null, last = null, lastSpawn = 0, lastShot = -1, shake = 0, redFlash = 0;
         let enemies = [], particles = [], lasers = [], bolts = [];
-        const startTime = performance.now() + MG_ACTION_START_GRACE_MS;
+        const startTime = performance.now() + MG_ACTION_START_GRACE_MS, meter = mgPlayMeter(), stroke = mgActEvery(meter);
         container.innerHTML = `
           <div class="mg-header"><span id="sgTimer">残り：${Math.ceil(DURATION_MS / 1000)}秒</span><span id="sgScore">🛡️🛡️🛡️／撃破0</span></div>
           <div class="mg-title">${title}</div>
@@ -2782,15 +2897,15 @@
           <div class="mg-hint" id="sgHint">下のパッドかゲーム画面をなぞってねらいを合わせ、画面をタップするか「うつ!」で発射。赤くなった敵は攻撃直前!</div>
           `;
         const canvas = container.querySelector('#sgCanvas');
-        const { pad } = mgPad(container, { mode: 'delta', glide: { speed: 200 }, onDelta: (dx, dy) => { cx = clamp(cx + dx * 1.15, 10, W - 10); cy = clamp(cy + dy * 1.15, 10, H - 10); } }, `<button class="mg-tap-btn primary" id="sgFire" data-key="action">うつ!</button>`);
+        const { pad } = mgPad(container, { mode: 'delta', glide: { speed: 200 }, onDelta: (dx, dy) => { cx = clamp(cx + dx * 1.15, 10, W - 10); cy = clamp(cy + dy * 1.15, 10, H - 10); if (Math.abs(dx) + Math.abs(dy) > 1) stroke(); } }, `<button class="mg-tap-btn primary" id="sgFire" data-key="action">うつ!</button>`);
         const { ctx, W, H } = createMgCanvas(canvas, 225, { grow: true, maxGrow: 1.7 });
         const timerEl = container.querySelector('#sgTimer'), scoreEl = container.querySelector('#sgScore'), hint = container.querySelector('#sgHint');
         const F = W * 0.55;
         let cx = W / 2, cy = H / 2;
         const held = { left: false, right: false, up: false, down: false };
-        container.querySelector('#sgFire').addEventListener('pointerdown', (e) => { e.preventDefault(); fire(); });
+        container.querySelector('#sgFire').addEventListener('pointerdown', (e) => { e.preventDefault(); meter.act(); fire(); });
         let drag = null;
-        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); const p = mgPointerPos(canvas, e); drag = { id: e.pointerId, x: p.x, y: p.y, moved: 0 }; try { canvas.setPointerCapture(e.pointerId); } catch (err) {} });
+        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); const p = mgPointerPos(canvas, e); drag = { id: e.pointerId, x: p.x, y: p.y, moved: 0 }; stroke(); try { canvas.setPointerCapture(e.pointerId); } catch (err) {} });
         canvas.addEventListener('pointermove', (e) => { if (!drag || e.pointerId !== drag.id) return; const p = mgPointerPos(canvas, e); cx = clamp(cx + (p.x - drag.x) * 1.15, 10, W - 10); cy = clamp(cy + (p.y - drag.y) * 1.15, 10, H - 10); drag.moved += Math.abs(p.x - drag.x) + Math.abs(p.y - drag.y); drag.x = p.x; drag.y = p.y; });
         const endDrag = (e) => { if (!drag || e.pointerId !== drag.id) return; if (drag.moved < 8) fire(); drag = null; };
         canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
@@ -2898,7 +3013,8 @@
           const score = shields <= 0 ? clamp(12 + kills * 4, 12, 48) : clamp(30 + kills * 6.5 + shields * 7 + accuracy * 10, 15, 100);
           hint.textContent = shields <= 0 ? 'シールドが破れた…撃破' + kills + 'き' : '生き残った!撃破' + kills + '機／命中率' + Math.round(accuracy * 100) + '%';
           render(performance.now());
-          setTimeout(() => onComplete(Math.round(score)), 850);
+          const play = meter.done({ achieved: kills > 0 });
+          setTimeout(() => onComplete(Math.round(score), null, play), 850);
         }
         updateHud();
         rafId = requestAnimationFrame(frame);
@@ -2929,7 +3045,7 @@
         const TIME_LIMIT_MS = mgDuration(40000), MAX_STROKES = 6;
         let holeIdx = 0, strokes = 0, totalStrokes = 0, running = true, rafId = null, last = null, msg = '', msgUntil = 0;
         let bx = 0, by = 0, vx = 0, vy = 0, lastRest = [0, 0], moving = false, sunk = false, sinkAnim = 0, aim = null, splash = 0, holeLocked = false;
-        const startTime = performance.now();
+        const startTime = performance.now(), meter = mgThinkMeter(2);
         container.innerHTML = `
           <div class="mg-header"><span id="gfHole">HOLE 1/3／PAR ${holes[0].par}</span><span id="gfStrokes">打数0</span>${mgTimerSpan(TIME_LIMIT_MS)}</div>
           <div class="mg-title">${title}</div>
@@ -2960,7 +3076,7 @@
           if (len < 10 * S) { say('もっとひっぱろう', 800); return; }
           const power = clamp(len / (95 * S), 0.12, 1);
           vx = dx / len * power * 560 * S; vy = dy / len * power * 560 * S;
-          moving = true; strokes++; totalStrokes++; sfx('hit'); strokesEl.textContent = '打数' + strokes; lastRest = [bx, by];
+          moving = true; strokes++; totalStrokes++; meter.act(); sfx('hit'); strokesEl.textContent = '打数' + strokes; lastRest = [bx, by];
         };
         canvas.addEventListener('pointerup', release); canvas.addEventListener('pointercancel', release);
         function inCircle(c) { return Math.hypot(bx - c[0] * S, by - c[1] * S) < c[2] * S; }
@@ -3046,7 +3162,8 @@
           const score = clamp(100 - Math.max(0, over) * 9 + Math.min(0, over) * -4, 15, 100);
           say(over <= 0 ? `🏆 ${counted}打数(パー${playedPar})すばらしい!` : `${counted}打数(パー${playedPar}) +${over}`, 2000);
           render(performance.now());
-          setTimeout(() => onComplete(Math.round(score)), 900);
+          const play = meter.done({ achieved: holeIdx > 0 || sunk });
+          setTimeout(() => onComplete(Math.round(score), null, play), 900);
         }
         loadHole();
         rafId = requestAnimationFrame(frame);
@@ -3075,7 +3192,7 @@
         let phase = 'ready', running = true, rafId = null, last = null, charge = 0, charging = false, msg = '', msgUntil = 0;
         let lureX = 0, lureY = 0, lureVx = 0, lureVy = 0, targetDepth = 0, castDist = 0;
         let hooked = null, biteUntil = 0, nibbleUntil = 0, tension = 0, lineLen = 0, reeling = false, dashUntil = 0, slackMs = 0, caught = [], escaped = 0;
-        const startTime = performance.now();
+        const startTime = performance.now(), meter = mgThinkMeter(2);
         container.innerHTML = `
           <div class="mg-header"><span id="rfTimer">残り：${Math.ceil(DURATION_MS / 1000)}秒</span><span id="rfScore">つった：0ひき／0点</span></div>
           <div class="mg-title">${title}</div>
@@ -3109,12 +3226,12 @@
         }
         bindHeldButton(mainBtn, (v) => {
           if (!running) return;
-          if (phase === 'ready') { if (v) { charging = true; charge = 0; } else if (charging) { charging = false; cast(); } }
-          else if (phase === 'wait') { if (v) strike(); }
-          else if (phase === 'fight') reeling = v;
+          if (phase === 'ready') { if (v) { charging = true; charge = 0; } else if (charging) { charging = false; meter.act(); cast(); } }
+          else if (phase === 'wait') { if (v) { meter.act(); strike(); } }
+          else if (phase === 'fight') { reeling = v; if (v) meter.act(); }
         });
-        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); if (phase === 'wait') strike(); else if (phase === 'ready' && !charging) { charging = true; charge = 0; } else if (phase === 'fight') reeling = true; try { canvas.setPointerCapture(e.pointerId); } catch (err) {} });
-        const canvasUp = () => { if (phase === 'ready' && charging) { charging = false; cast(); } if (phase === 'fight') reeling = false; };
+        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); if (phase === 'wait' || phase === 'fight') meter.act(); if (phase === 'wait') strike(); else if (phase === 'ready' && !charging) { charging = true; charge = 0; } else if (phase === 'fight') reeling = true; try { canvas.setPointerCapture(e.pointerId); } catch (err) {} });
+        const canvasUp = () => { if (phase === 'ready' && charging) { charging = false; meter.act(); cast(); } if (phase === 'fight') reeling = false; };
         canvas.addEventListener('pointerup', canvasUp); canvas.addEventListener('pointercancel', canvasUp);
         function cast() {
           if (charge < 0.1) { say('もっと長くためよう', 900); return; }
@@ -3262,7 +3379,8 @@
           const score = clamp(18 + pts * 1.2 - escaped * 4, 10, 100);
           say(caught.length ? `おわり!${caught.length}ひき／${pts}点` : '今日は0ひき。うきだけ眺めていた', 2000);
           render(performance.now());
-          setTimeout(() => onComplete(Math.round(score)), 900);
+          const play = meter.done({ achieved: caught.length > 0 });
+          setTimeout(() => onComplete(Math.round(score), null, play), 900);
         }
         setPhase('ready');
         rafId = requestAnimationFrame(frame);
@@ -3301,7 +3419,7 @@
         const BALL0 = { x: 0, y: 1.2, z: 0.6 }, SHOT_NEAR = 3.2, SHOT_FAR = 10.4;
         let hoopX = 0, hoopVx = 0, made = 0, shots = 0, streak = 0, best = 0, running = true, rafId = null, last = null, msg = '', msgUntil = 0;
         let ball = null, drag = null, net = 0, rimFlash = 0, sway = lerp(0, 0.5, difficulty);
-        const startTime = performance.now() + MG_ACTION_START_GRACE_MS;
+        const startTime = performance.now() + MG_ACTION_START_GRACE_MS, meter = mgThinkMeter(2);
         container.innerHTML = `
           <div class="mg-header"><span id="bkTimer">残り：${Math.ceil(DURATION_MS / 1000)}秒</span><span id="bkScore">🏀 0／0</span></div>
           <div class="mg-title">${title}</div>
@@ -3335,7 +3453,7 @@
           if (dy < 30) { say('もうすこし長く、上へはらってね', 900); return; }
           const shot = shotFrom(dx, dy, dt);
           ball = { x: BALL0.x, y: BALL0.y, z: BALL0.z, vx: shot.vx, vy: shot.vy, vz: shot.vz, scored: false, done: false, rimHits: 0 }; sfx('whoosh');
-          shots++; updateHud();
+          shots++; meter.act(); updateHud();
         };
         canvas.addEventListener('pointerup', release); canvas.addEventListener('pointercancel', release);
         function updateHud() { scoreEl.textContent = `🏀 ${made}／${shots}` + (streak >= 2 ? `／🔥${streak}連続` : ''); }
@@ -3406,7 +3524,8 @@
           const score = clamp(Math.round(18 + made * 11 + acc * 20 + best * 3), 12, 100);
           say(`結果：${made}本成功／${shots}本／最大${best}連続`, 2000);
           render(performance.now());
-          setTimeout(() => onComplete(score), 650);
+          const play = meter.done({ achieved: made > 0 });
+          setTimeout(() => onComplete(score, null, play), 650);
         }
         updateHud();
         rafId = requestAnimationFrame(loop);
@@ -3427,6 +3546,7 @@
         let me = 0, ai = 0, rally = 0, bestRally = 0, running = true, rafId = null, last = null, msg = '', msgUntil = 0, serveAt = 0, server = 'me';
         let ball = null, px = 0, py = 0.25, prevPx = 0, prevPy = 0.25, pvx = 0, aiX = 0, aiY = 0.25, hitFlash = 0;
         const startTime = performance.now() + MG_ACTION_START_GRACE_MS;
+        const meter = mgPlayMeter(), stroke = mgActEvery(meter);
         container.innerHTML = `
           <div class="mg-header"><span id="ppScore">じぶん0 - 0あいて</span><span id="ppRally">ラリー0</span>${mgTimerSpan(TIME_LIMIT_MS)}</div>
           <div class="mg-title">${title}</div>
@@ -3441,8 +3561,8 @@
         function project(x, y, z) { const dz = z - CAM_Z; const s = F / dz; return { x: W / 2 + x * s, y: HOR + (CAM_Y - y) * s, s }; }
         function unproject(sx, sy) { const s = F / (0 - CAM_Z); return { x: (sx - W / 2) / s, y: CAM_Y - (sy - HOR) / s }; }
         let pid = null;
-        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); pid = e.pointerId; const p = mgPointerPos(canvas, e); const u = unproject(p.x, p.y); px = clamp(u.x, -1.1, 1.1); py = clamp(u.y, 0.05, 0.9); try { canvas.setPointerCapture(e.pointerId); } catch (err) {} });
-        canvas.addEventListener('pointermove', (e) => { if (pid !== e.pointerId) return; const p = mgPointerPos(canvas, e); const u = unproject(p.x, p.y); px = clamp(u.x, -1.1, 1.1); py = clamp(u.y, 0.05, 0.9); });
+        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); pid = e.pointerId; meter.act(); const p = mgPointerPos(canvas, e); const u = unproject(p.x, p.y); px = clamp(u.x, -1.1, 1.1); py = clamp(u.y, 0.05, 0.9); try { canvas.setPointerCapture(e.pointerId); } catch (err) {} });
+        canvas.addEventListener('pointermove', (e) => { if (pid !== e.pointerId) return; const p = mgPointerPos(canvas, e); const u = unproject(p.x, p.y); px = clamp(u.x, -1.1, 1.1); py = clamp(u.y, 0.05, 0.9); stroke(); });
         const up = (e) => { if (pid === e.pointerId) pid = null; };
         canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
         function serve(who) {
@@ -3533,7 +3653,8 @@
           const score = mgVersusOutcome({ result: won ? 'win' : me < ai ? 'lose' : 'draw', by: me < WIN && ai < WIN ? 'judgement' : 'decisive', score: decided, margin: (me - ai) / WIN });
           say(won ? `🏆 ${me}-${ai}で勝った!最大ラリー${bestRally}` : `${me}-${ai}で負けた…最大ラリー${bestRally}`, 2200);
           render(performance.now());
-          setTimeout(() => onComplete(score), 650);
+          const play = meter.done({ achieved: me > 0 });
+          setTimeout(() => onComplete(score, null, play), 650);
         }
         serveAt = performance.now() + MG_ACTION_START_GRACE_MS + 600;
         rafId = requestAnimationFrame(loop);
@@ -3557,7 +3678,7 @@
         const DURATION_MS = mgDuration(Math.round(lerp(32000, 27000, difficulty)));
         const board = Array.from({ length: ROWS }, () => Array(COLS).fill(-1));
         let piece = null, nextPair = [rnd(), rnd()], popped = 0, chains = 0, maxChain = 0, score = 0, running = true, rafId = null, last = null, dropAcc = 0, phase = 'fall', phaseUntil = 0, popping = [], chainNow = 0, msg = '', msgUntil = 0, softHeld = false, gameOver = false;
-        const startTime = performance.now() + MG_ACTION_START_GRACE_MS;
+        const startTime = performance.now() + MG_ACTION_START_GRACE_MS, meter = mgPlayMeter();
         function rnd() { return Math.floor(Math.random() * COLORS); }
         container.innerHTML = `
           <div class="mg-header"><span id="cpTimer">残り：${Math.ceil(DURATION_MS / 1000)}秒</span><span id="cpScore">0点／最大0れんさ</span></div>
@@ -3578,10 +3699,10 @@
         }
         function cells(p) { const d = [[0, -1], [1, 0], [0, 1], [-1, 0]][p.rot]; return [{ x: p.x, y: p.y, c: p.a }, { x: p.x + d[0], y: p.y + d[1], c: p.b }]; }
         function fits(p) { return cells(p).every((c) => c.x >= 0 && c.x < COLS && c.y < ROWS && (c.y < 0 || board[c.y][c.x] === -1)); }
-        function move(dx) { if (!piece || phase !== 'fall') return; const q = { ...piece, x: piece.x + dx }; if (fits(q)) piece = q; }
-        function rotate() { if (!piece || phase !== 'fall') return; for (const kick of [0, -1, 1]) { const q = { ...piece, rot: (piece.rot + 1) % 4, x: piece.x + kick }; if (fits(q)) { piece = q; return; } } }
+        function move(dx) { if (!piece || phase !== 'fall') return; meter.act(); const q = { ...piece, x: piece.x + dx }; if (fits(q)) piece = q; }
+        function rotate() { if (!piece || phase !== 'fall') return; meter.act(); for (const kick of [0, -1, 1]) { const q = { ...piece, rot: (piece.rot + 1) % 4, x: piece.x + kick }; if (fits(q)) { piece = q; return; } } }
         function stepDown() { if (!piece) return false; const q = { ...piece, y: piece.y + 1 }; if (fits(q)) { piece = q; return true; } lock(); return false; }
-        function hardDrop() { if (!piece || phase !== 'fall') return; while (stepDown()); }
+        function hardDrop() { if (!piece || phase !== 'fall') return; meter.act(); while (stepDown()); }
         function lock() {
           for (const c of cells(piece)) if (c.y >= 0) board[c.y][c.x] = c.c;
           piece = null; chainNow = 0; applyGravity(); phase = 'settle'; phaseUntil = performance.now() + 120;
@@ -3668,10 +3789,12 @@
         function finish() {
           if (!running) return; running = false; cancelAnimationFrame(rafId);
           container.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+          maxChain = Math.max(maxChain, chainNow); // Phase 5: 時間切れの 瞬間に つづいていた れんさも 数える(まえは 9点 ぬけた)
           const result = clamp(Math.round(12 + popped * 1 + maxChain * 9 + Math.min(20, score / 60)), 10, 100);
           say(gameOver ? 'つみあがった…' + popped + 'こ消した' : 'おわり!' + popped + 'こ消した／最大' + maxChain + 'れんさ', 2200);
           render(performance.now());
-          setTimeout(() => onComplete(result), 650);
+          const play = meter.done({ achieved: popped > 0 });
+          setTimeout(() => onComplete(result, null, play), 650);
         }
         rafId = requestAnimationFrame(frame);
       },
@@ -3701,10 +3824,11 @@
         const { ctx, W, H } = createMgCanvas(canvas, 230, { grow: true, maxGrow: 1.6 });
         const timerEl = container.querySelector('#sfTimer'), hint = container.querySelector('#sfHint');
         const say = (t, ms = 1000) => { msg = t; msgUntil = performance.now() + ms; hint.textContent = t; };
-        bindHeldButton(container.querySelector('#sfGuard'), (v) => { me.guard = v; });
+        bindHeldButton(container.querySelector('#sfGuard'), (v) => { me.guard = v; if (v) { me.same = 0; me.readable = false; meter.act(); } });
         container.querySelector('#sfPunch').addEventListener('pointerdown', (e) => { e.preventDefault(); attack(me, ai, 'punch'); });
         container.querySelector('#sfKick').addEventListener('pointerdown', (e) => { e.preventDefault(); attack(me, ai, 'kick'); });
         canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); const p = mgPointerPos(canvas, e); attack(me, ai, p.ny < 0.5 ? 'punch' : 'kick'); });
+        const SF_READ_N = 6, meter = mgPlayMeter();
         const MOVES = { punch: { windup: 120, active: 110, recover: 180, range: 0.17, dmg: 7, push: 0.02 }, kick: { windup: 260, active: 140, recover: 320, range: 0.23, dmg: 13, push: 0.07 } };
         function attack(f, target, kind) {
           const now = performance.now();
@@ -3712,7 +3836,13 @@
           // れんだ たいさく: まえの こうげきの すぐあと(350ms いない)に つぎを 出すと
           // 「あせり」で いりょくが おち、すきも 大きく なる
           f.rushed = now - (f.lastAttackEnd || 0) < 350;
-          f.state = 'windup'; f.move = kind; f.stateUntil = now + MOVES[kind].windup; f.hitDone = false; if (f === me) sfx('whoosh');
+          // Phase 3(2026-11-26): うごかず・ガードせずに おなじ わざだけを SF_READ_N 回 つづけると、AI が「ワンパターン」を 見切る
+          // (わざの 前は とどかない ところで まち、出したら ガード、すかったら 反撃)。いどう・ガード・ちがう わざで もとに もどる。
+          // まえは キックを 0.75〜0.9秒ごとに 押す だけで 勝てた(平均70〜86点)
+          if (f === me) { if (me.lastKind !== kind) me.same = 0; me.lastKind = kind; me.same = (me.same || 0) + 1;
+            me.readable = me.same >= SF_READ_N;
+            if (me.readable && !me.wasRead) say('👀 ワンパターンを見切られた!', 900); me.wasRead = me.readable; }
+          f.state = 'windup'; f.move = kind; f.stateUntil = now + MOVES[kind].windup; f.hitDone = false; if (f === me) { sfx('whoosh'); meter.act(); }
         }
         function updateFighter(f, target, dt, now) {
           if (f.stun > 0) { f.stun -= dt; if (f.stun <= 0) f.state = 'idle'; return; }
@@ -3744,12 +3874,20 @@
         }
         function aiThink(dt, now) {
           if (ai.stun > 0 || ai.state !== 'idle') return;
+          // 見切った リズムの わざは、考える 間を おかず すぐ ガード(この あと justBlocked で 反撃)。
+          // 出す 前は わざの とどかない ところで まち、すかった あと(もどりの すき)に ふみこんで 反撃する
+          if (me.readable) {
+            const d = Math.abs(me.x - ai.x), toward = me.x < ai.x ? -1 : 1; ai.face = toward;
+            if (me.state === 'windup' && d < 0.34) { ai.guard = true; ai.guardUntil = now + 420; return; }
+            if (me.state === 'recover') { if (d > 0.2) ai.x = clamp(ai.x + toward * 1.6 * dt * 4, 0.08, 0.92); else attack(ai, me, 'punch'); return; }
+            if (d < 0.32) { ai.x = clamp(ai.x - toward * 0.9 * dt * 4, 0.08, 0.92); return; }
+          }
           ai.think -= dt; if (ai.think > 0) return;
           ai.think = 0.12 + Math.random() * 0.2;
           const dist = Math.abs(me.x - ai.x);
           ai.face = me.x < ai.x ? -1 : 1;
           const threatened = me.state === 'windup' && dist < 0.3;
-          if (threatened && Math.random() < lerp(0.55, 0.85, difficulty)) { ai.guard = true; ai.guardUntil = now + 420; return; }
+          if (threatened && (me.readable || Math.random() < lerp(0.55, 0.85, difficulty))) { ai.guard = true; ai.guardUntil = now + 420; return; }
           ai.guard = false;
           // ガードした 直後は はんげき(あいての すきに あわせる)
           if (ai.justBlocked && dist < 0.3) { ai.justBlocked = false; attack(ai, me, Math.random() < 0.5 ? 'punch' : 'kick'); return; }
@@ -3814,7 +3952,7 @@
           if (last === null) last = now;
           const dt = Math.min(0.05, (now - last) / 1000); last = now;
           if (now >= startTime && !ko) {
-            if (me.state === 'idle' && me.stun <= 0 && !me.guard) { const mv = (rightHeld ? 1 : 0) - (leftHeld ? 1 : 0); if (mv) { me.x = clamp(me.x + mv * 0.42 * dt, 0.08, 0.92); } }
+            if (me.state === 'idle' && me.stun <= 0 && !me.guard) { const mv = (rightHeld ? 1 : 0) - (leftHeld ? 1 : 0); if (mv) { me.x = clamp(me.x + mv * 0.42 * dt, 0.08, 0.92); me.same = 0; me.readable = false; if (!me.movedAt || now - me.movedAt > 500) { me.movedAt = now; meter.act(); } } }
             me.face = ai.x >= me.x ? 1 : -1;
             if (ai.guard && now > (ai.guardUntil || 0)) ai.guard = false;
             aiThink(dt, now);
@@ -3831,10 +3969,11 @@
           if (!running) return; running = false; cancelAnimationFrame(rafId);
           container.querySelectorAll('button').forEach((b) => { b.disabled = true; });
           const win = ko === 'win';
-          const score = clamp(Math.round((win ? 50 : 16) + me.hp * 0.3 + Math.min(12, hits) - Math.min(15, taken)), 10, 100);
+          const score = clamp(Math.round((win ? 50 : 16) + me.hp * (win ? 0.38 : 0.3) + Math.min(12, hits) - Math.min(15, taken)), 10, 100); // Phase 4: ノーダメージ勝ちで 100
           say(win ? `🏆勝った!残りHP：${me.hp}` : `負けた…相手の残りHP：${ai.hp}`, 2200);
           render(performance.now());
-          setTimeout(() => onComplete(score), 650);
+          const play = meter.done();
+          setTimeout(() => onComplete(score, null, play), 650);
         }
         rafId = requestAnimationFrame(frame);
       },
@@ -3857,7 +3996,7 @@
         const GOAL_Z = 15, GOAL_HW = 3.66, GOAL_H = 2.44, WALL_Z = 8, BALL_R = 0.11;
         let kick = 0, goals = 0, running = true, rafId = null, last = null, msg = '', msgUntil = 0, ball = null, drag = null, net = 0, results = [];
         let wallX = 0, keeper = { x: 0, tx: 0, dive: 0, react: 0 };
-        const startTime = performance.now();
+        const startTime = performance.now(), meter = mgThinkMeter(2);
         container.innerHTML = `
           <div class="mg-header"><span id="fkNo">1/${KICKS}本目</span><span id="fkScore">⚽ 0</span></div>
           <div class="mg-title">${title}</div>
@@ -3884,7 +4023,7 @@
           const curve = clamp(((b.x - mid.x) - (mid.x - a.x)) / 50, -1, 1);
           const aim = clamp(dx / dy, -0.7, 0.7);
           sfx('whoosh'); ball = { x: 0, y: BALL_R, z: 0, vx: aim * 9 * power, vy: 4.2 + power * 4.6 * (1 - Math.abs(aim) * 0.3), vz: 14 + power * 12, curve: curve * 7, done: false, result: null };
-          kick++; noEl.textContent = Math.min(KICKS, kick) + '/' + KICKS + '本目';
+          kick++; meter.act(); noEl.textContent = Math.min(KICKS, kick) + '/' + KICKS + '本目';
           keeper.tx = keeper.x; keeper.timer = 0;
         };
         canvas.addEventListener('pointerup', release); canvas.addEventListener('pointercancel', release);
@@ -3969,7 +4108,8 @@
           const score = clamp(Math.round(12 + goals * 22 + (goals === KICKS ? 10 : 0)), 10, 100);
           say(`結果：${goals}／${KICKS}ゴール`, 2000);
           render(performance.now());
-          setTimeout(() => onComplete(score), 650);
+          const play = meter.done({ achieved: goals > 0 });
+          setTimeout(() => onComplete(score, null, play), 650);
         }
         setup();
         rafId = requestAnimationFrame(loop);
@@ -3990,7 +4130,9 @@
         const TOWER_TYPES = { arrow: { name: 'ゆみ', emoji: '🏹', cost: 40, range: 1.9, rate: 0.55, dmg: 3, splash: 0 }, bomb: { name: 'ばくだん', emoji: '💣', cost: 70, range: 1.6, rate: 1.4, dmg: 6, splash: 0.9 }, ice: { name: 'こおり', emoji: '❄️', cost: 55, range: 1.7, rate: 0.9, dmg: 1.5, splash: 0, slow: 0.5 } };
         const WAVES = 4;
         let gold = 90, lives = 10, wave = 0, running = true, rafId = null, last = null, msg = '', msgUntil = 0, selType = 'arrow', selected = null;
-        let towers = [], enemies = [], shots = [], booms = [], spawnQueue = [], spawnTimer = 0, waveActive = false, nextWaveAt = 0, kills = 0;
+        let towers = [], enemies = [], shots = [], booms = [], spawnQueue = [], spawnTimer = 0, waveActive = false, nextWaveAt = 0, kills = 0, cleared = 0, waveKills = 0, waveLeaks = 0;
+        // Phase 2: 参加判定は 考える ゲーム用(建てる・強化・つぎのウェーブ を 2回 いじょう)。ためらう 時間は 放置と みなさない
+        const meter = mgThinkMeter(2);
         const startTime = performance.now(), TIME_LIMIT_MS = mgDuration(90000);
         container.innerHTML = `
           <div class="mg-header"><span id="tdWave">ウェーブ0/${WAVES}</span><span id="tdStat">💰 90／❤️ 10</span>${mgTimerSpan(TIME_LIMIT_MS)}</div>
@@ -4008,7 +4150,7 @@
         const say = (t, ms = 1300) => { msg = t; msgUntil = performance.now() + ms; hint.textContent = t; };
         const hud = () => { statEl.textContent = `💰 ${gold}／❤️ ${lives}`; waveEl.textContent = `ウェーブ${wave}/${WAVES}`; for (const k in btns) btns[k].classList.toggle('sel', selType === k); };
         for (const k in btns) btns[k].addEventListener('pointerdown', (e) => { e.preventDefault(); selType = k; selected = null; hud(); });
-        nextBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!waveActive && wave < WAVES) startWave(true); });
+        nextBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!waveActive && wave < WAVES) { meter.act(); startWave(true); } });
         canvas.addEventListener('pointerdown', (e) => {
           e.preventDefault(); if (!running) return;
           const p = mgPointerPos(canvas, e); const cx = Math.floor(p.x / CELL), cy = Math.floor(p.y / CELL);
@@ -4019,12 +4161,12 @@
           if (pathSet.has(cx + ',' + cy)) { say('道の上には建てられない', 800); return; }
           const tt = TOWER_TYPES[selType];
           if (gold < tt.cost) { say('お金が足りない…', 800); return; }
-          gold -= tt.cost; towers.push({ cx, cy, type: selType, level: 1, cd: 0 }); sfx('pop'); hud(); say(`${tt.emoji} ${tt.name}を建てた!`, 700);
+          gold -= tt.cost; towers.push({ cx, cy, type: selType, level: 1, cd: 0 }); meter.act(); sfx('pop'); hud(); say(`${tt.emoji} ${tt.name}を建てた!`, 700);
         });
         const upgradeCost = (t) => 30 + t.level * 25;
-        function upgrade(t) { const c = upgradeCost(t); if (t.level >= 3) { say('もう最強!', 700); return; } if (gold < c) { say('お金が足りない…', 800); return; } gold -= c; t.level++; sfx('levelup'); hud(); say(`⬆️ Lv${t.level}に強化!`, 800); }
+        function upgrade(t) { const c = upgradeCost(t); if (t.level >= 3) { say('もう最強!', 700); return; } if (gold < c) { say('お金が足りない…', 800); return; } gold -= c; t.level++; meter.act(); sfx('levelup'); hud(); say(`⬆️ Lv${t.level}に強化!`, 800); }
         function startWave(early) {
-          wave++; waveActive = true; hud();
+          wave++; waveActive = true; waveKills = 0; waveLeaks = 0; hud();
           if (early && wave > 1) { gold += 15; say(`早めのウェーブ!ボーナス💰15`, 1000); }
           const count = 6 + wave * 3, boss = wave === WAVES;
           spawnQueue = [];
@@ -4040,12 +4182,13 @@
           if (waveActive) {
             spawnTimer -= dt;
             if (spawnQueue.length && spawnTimer <= 0) { const e = spawnQueue.shift(); enemies.push({ ...e, maxHp: e.hp, d: 0, slow: 0 }); spawnTimer = e.boss ? 1.2 : 0.75; }
-            if (!spawnQueue.length && !enemies.length) { waveActive = false; if (wave >= WAVES) { finish(true); return; } gold += 25; hud(); say(`ウェーブ${wave}クリア!💰+25`, 1400); nextWaveAt = now + 5000; }
+            // Phase 2: たおした ウェーブ = 通りぬけた 敵より たおした 敵が 多い ウェーブ(放置で 全部 通りぬけた ウェーブは かぞえない)
+            if (!spawnQueue.length && !enemies.length) { waveActive = false; if (waveKills > waveLeaks) cleared++; if (wave >= WAVES) { finish('clear'); return; } gold += 25; hud(); say(`ウェーブ${wave}クリア!💰+25`, 1400); nextWaveAt = now + 5000; }
           } else if (wave < WAVES && now > nextWaveAt) startWave(false);
           for (const e of enemies) {
             const sp = e.speed * (e.slow > 0 ? 0.5 : 1); if (e.slow > 0) e.slow -= dt;
             e.d += sp * dt;
-            if (e.d >= PATH.length - 1) { e.dead = true; lives -= e.boss ? 3 : 1; hud(); sfx('bad'); say('敵が通りぬけた!❤️-1', 900); if (lives <= 0) { finish(false); return; } }
+            if (e.d >= PATH.length - 1) { e.dead = true; waveLeaks++; lives -= e.boss ? 3 : 1; hud(); sfx('bad'); say('敵が通りぬけた!❤️-1', 900); if (lives <= 0) { finish('fall'); return; } }
           }
           enemies = enemies.filter((e) => !e.dead);
           for (const t of towers) {
@@ -4060,7 +4203,7 @@
             const dmg = tt.dmg * (1 + (t.level - 1) * 0.6);
             const hitList = tt.splash ? enemies.filter((e) => { const q = posAlong(e.d); return Math.hypot(q.x - p.x, q.y - p.y) <= tt.splash * CELL; }) : [target];
             if (tt.splash) booms.push({ x: p.x, y: p.y, born: now });
-            for (const e of hitList) { e.hp -= dmg; if (tt.slow) e.slow = 1.2; if (e.hp <= 0 && !e.dead) { e.dead = true; kills++; gold += e.gold; hud(); sfx('tick'); } }
+            for (const e of hitList) { e.hp -= dmg; if (tt.slow) e.slow = 1.2; if (e.hp <= 0 && !e.dead) { e.dead = true; kills++; waveKills++; gold += e.gold; hud(); sfx('tick'); } }
             enemies = enemies.filter((e) => !e.dead);
           }
           shots = shots.filter((s) => now - s.born < 120); booms = booms.filter((b) => now - b.born < 300);
@@ -4099,16 +4242,24 @@
           update(dt, now);
           if (!running) return;
           render(now);
-          if (now - startTime > TIME_LIMIT_MS) { finish(lives > 0); return; }
+          if (now - startTime > TIME_LIMIT_MS) { finish(lives > 0 ? 'hold' : 'fall'); return; }
           rafId = requestAnimationFrame(frame);
         }
         function finish(win) {
           if (!running) return; running = false; cancelAnimationFrame(rafId);
           container.querySelectorAll('button').forEach((b) => { b.disabled = true; });
-          const score = win ? clamp(Math.round(62 + lives * 3.8), 60, 100) : clamp(Math.round(12 + wave * 9 + kills * 0.4), 10, 55);
-          say(win ? `🏆守りきった!❤️${lives}のこし` : `お城が落ちた…ウェーブ${wave}まで`, 2400);
+          // Phase 2(2026-11-25 承認): 全ウェーブを たおした(clear)・時間まで 持ちこたえた(hold)・お城が 落ちた(fall) を 区別する。
+          //  clear: これまでどおり 62 + のこりライフ×3.8(60〜100)
+          //  hold : 時間まで 持ちこたえた ことも 達成として、たおした ウェーブと のこりライフで 30〜90
+          //         (自然な ペースだと 90びょうで 3ウェーブ+とちゅう に なることが ある。❤️10・3ウェーブなら 82点。全ウェーブ撃破より 下)
+          //  fall : ウェーブを 1つ いじょう たおしていれば 30〜55(これまでと ほぼ おなじ)。1つも たおせずに 落ちたら 10〜25
+          const kind = win === true ? 'clear' : win === false ? 'fall' : win;
+          const score = kind === 'clear' ? clamp(Math.round(62 + lives * 3.8), 60, 100)
+            : kind === 'hold' ? clamp(Math.round(30 + cleared * 9 + lives * 2.5), 30, 90)
+            : cleared > 0 ? clamp(Math.round(26 + cleared * 8 + kills * 0.3), 30, 55) : clamp(Math.round(10 + kills * 0.6), 10, 25);
+          say(kind === 'clear' ? `🏆ぜんぶのウェーブをたおした!❤️${lives}のこし` : kind === 'hold' ? `⏰守りきった!ウェーブ${cleared}/${WAVES}をたおした` : `お城が落ちた…ウェーブ${wave}まで`, 2400);
           render(performance.now());
-          setTimeout(() => onComplete(score), 650);
+          setTimeout(() => onComplete(score, null, meter.done({ achieved: kills > 0 })), 650);
         }
         nextWaveAt = startTime + 8000;
         hud();
@@ -4126,7 +4277,7 @@
         const difficulty = ageDifficulty();
         const COLS = 11, ROWS = 11, FLOORS = 2;
         let floor = 1, map, seen, px, py, hp = 20, maxHp = 20, atk = 3, gold = 0, kills = 0, enemies = [], items = [], stairs, running = true, rafId = null, msg = '', msgUntil = 0, anim = [], log = [], turn = 0, potions = 0, dead = false;
-        const startTime = performance.now(), TIME_LIMIT_MS = mgDuration(90000);
+        const startTime = performance.now(), TIME_LIMIT_MS = mgDuration(90000), meter = mgThinkMeter(3);
         container.innerHTML = `
           <div class="mg-header"><span id="rgFloor">B1F</span><span id="rgStat">❤️ 20/20／⚔️ 3／💰 0</span>${mgTimerSpan(TIME_LIMIT_MS)}</div>
           <div class="mg-title">${title}</div>
@@ -4164,6 +4315,7 @@
         function reveal() { for (let y = py - 2; y <= py + 2; y++) for (let x = px - 2; x <= px + 2; x++) if (y >= 0 && x >= 0 && y < ROWS && x < COLS && Math.abs(x - px) + Math.abs(y - py) <= 3) seen[y][x] = true; }
         const free = (x, y) => x >= 0 && y >= 0 && x < COLS && y < ROWS && map[y][x] === '.';
         function tryMove(dx, dy) {
+          if (running && !dead) meter.act();
           if (!running || dead) return;
           const nx = px + dx, ny = py + dy;
           const en = enemies.find((e) => e.x === nx && e.y === ny);
@@ -4193,7 +4345,7 @@
             if (best && best.d < dmap[e.y][e.x]) { e.x = best.x; e.y = best.y; }
           }
         }
-        container.querySelector('#rgWait').addEventListener('pointerdown', (e) => { e.preventDefault(); if (running && !dead) { hp = Math.min(maxHp, hp + 1); hud(); endTurn(); } });
+        container.querySelector('#rgWait').addEventListener('pointerdown', (e) => { e.preventDefault(); if (running && !dead) { meter.act(); hp = Math.min(maxHp, hp + 1); hud(); endTurn(); } });
         potionBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!running || dead || potions <= 0) return; potions--; hp = Math.min(maxHp, hp + 10); sfx('good'); hud(); say('🧪 HPが10回復', 900); });
         let swipe = null;
         canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); swipe = { x: e.clientX, y: e.clientY, id: e.pointerId }; try { canvas.setPointerCapture(e.pointerId); } catch (err) {} });
@@ -4230,7 +4382,8 @@
           const score = win ? clamp(Math.round(60 + hp * 1.2 + Math.min(20, gold * 0.3)), 60, 100) : clamp(Math.round(12 + (floor - 1) * 24 + kills * 3 + Math.min(10, gold * 0.2)), 10, 58);
           say(win ? `🏆ダンジョンをぬけた!💰${gold}たおした${kills}` : dead ? `たおれた…B${floor}Fで力つきた` : '時間切れ…', 2400);
           render(performance.now());
-          setTimeout(() => onComplete(score), 650);
+          const play = meter.done({ achieved: win || kills > 0 || floor > 1 });
+          setTimeout(() => onComplete(score, null, play), 650);
         }
         genFloor();
         rafId = requestAnimationFrame(loop);
@@ -4253,7 +4406,8 @@
         const rivalColors = ['#3a86ff', '#ffbe0b', '#8338ec', '#06d6a0', '#f4f1de'];
         let position = 0, speed = 0, playerX = 0, steer = 0, steerTarget = 0, accelHeld = false, touchAccel = false, touchSteer = null, lap = 1, boostUntil = 0, slipUntil = 0;
         let running = true, rafId = null, last = null, flash = 0, msg = '', msgUntil = 0, leftHeld = false, rightHeld = false, finished = false, finalRank = 0, hits = 0, lastHit = -1e9;
-        const startTime = performance.now() + MG_ACTION_START_GRACE_MS + 1500;
+        const startTime = performance.now() + MG_ACTION_START_GRACE_MS + 1500, meter = mgPlayMeter();
+        let steerActAt = 0; const steerAct = () => { const t = performance.now(); if (t - steerActAt > 400) { steerActAt = t; meter.act(); } };
         container.innerHTML = `
           <div class="mg-header"><span id="gpLap">LAP 1/${LAPS}</span><span id="gpPos">6位／6</span>${mgTimerSpan(TIME_LIMIT_MS)}</div>
           <div class="mg-title">${title}</div>
@@ -4262,13 +4416,18 @@
           `;
         mgTimerHud(container, TIME_LIMIT_MS, () => TIME_LIMIT_MS - (performance.now() - startTime), () => running);
         const canvas = container.querySelector('#gpCanvas');
-        const { pad } = mgPad(container, { mode: 'vector', axis: 'x', holdMs: 150, onVector: (x) => { leftHeld = x < -0.4; rightHeld = x > 0.4; } }, `<button class="mg-tap-btn mg-hold-btn primary" id="gpAccel" data-key="action">アクセル</button>`);
+        const { pad } = mgPad(container, { mode: 'vector', axis: 'x', holdMs: 150, onVector: (x) => { leftHeld = x < -0.4; rightHeld = x > 0.4; if (leftHeld || rightHeld) steerAct(); } }, `<button class="mg-tap-btn mg-hold-btn primary" id="gpAccel" data-key="action">アクセル</button>`);
         const { ctx, W, H } = createMgCanvas(canvas, 215, { grow: true, maxGrow: 1.8 });
         const road = createPseudoRoad(ctx, W, H, { roadWidth: 1300, colors: (dark) => (dark ? { grass: '#4f9f4a', rumble: '#f3f3f3', road: '#5c5c66', lane: '#fff8c8' } : { grass: '#5aae52', rumble: '#d8383c', road: '#63636d' }) });
         const { SEG_LEN, PLAYER_Z, segments } = road;
         const MAX_SPEED = SEG_LEN * 34, ACCEL = MAX_SPEED / 2.6, COAST = -MAX_SPEED / 4, OFF_DECEL = -MAX_SPEED / 1.4, OFF_LIMIT = MAX_SPEED / 3;
         road.addRoad(10, 20, 10, 0, 0);
-        for (let i = 0; i < 6; i++) { const dir = i % 2 ? -1 : 1; road.addRoad(10, 14 + Math.floor(Math.random() * 8), 10, dir * (2 + Math.random() * 2), (Math.random() - 0.5) * 50); if (i % 2) road.addRoad(6, 8, 6, 0, (Math.random() - 0.5) * 30); }
+        // Phase 3(2026-11-26): カーブの 向きは 毎回 ランダム(同じ 向きが 3つ つづかない)。まえは 右・左・右… と 交互で、
+        // カーブの 強さと 長さが 近い コースでは ハンドルを きらず アクセルだけでも 道から ほぼ 出ずに 優勝できた(12回に 3回 68〜94点)
+        let gpPrev = 0, gpRun = 0;
+        // Phase 4(2026-11-28):「みじかめ」(21びょう)では カーブを 6→4こ に して コースを みじかく(まえは 2周 できず 完走 できなかった)
+        const GP_SECT = TIME_LIMIT_MS < 25000 ? 4 : 6;
+        for (let i = 0; i < GP_SECT; i++) { let dir = Math.random() < 0.5 ? -1 : 1; if (dir === gpPrev && gpRun >= 2) dir = -dir; gpRun = dir === gpPrev ? gpRun + 1 : 1; gpPrev = dir; road.addRoad(10, 14 + Math.floor(Math.random() * 8), 10, dir * (2 + Math.random() * 2), (Math.random() - 0.5) * 50); if (i % 2) road.addRoad(6, 8, 6, 0, (Math.random() - 0.5) * 30); }
         road.addRoad(10, 16, 10, 0, -road.lastY() / SEG_LEN);
         const TRACK_LEN = road.trackLength();
         for (let n = 0; n < segments.length; n += 3) { if (Math.random() < 0.6) segments[n].sprites.push({ emoji: ['🌳', '🏁', '🌲', '📣'][Math.floor(Math.random() * 4)], offset: -1.5 - Math.random() * 1.4, size: 0.5 }); if (Math.random() < 0.6) segments[n].sprites.push({ emoji: ['🌳', '🎪', '🌲', '🏢'][Math.floor(Math.random() * 4)], offset: 1.5 + Math.random() * 1.4, size: 0.5 }); }
@@ -4279,9 +4438,9 @@
         for (const r of rivals) r.draw = (c, sx, sy, px) => drawRearCar(c, sx, sy, px, r.color, 0, false);
         const lapEl = container.querySelector('#gpLap'), posEl = container.querySelector('#gpPos'), hint = container.querySelector('#gpHint');
         const say = (t, ms = 1200) => { msg = t; msgUntil = performance.now() + ms; hint.textContent = t; };
-        bindHeldButton(container.querySelector('#gpAccel'), (v) => { accelHeld = v; });
-        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); try { canvas.setPointerCapture(e.pointerId); } catch (err) {} touchAccel = true; touchSteer = clamp((mgPointerPos(canvas, e).nx - 0.5) * 2.6, -1, 1); });
-        canvas.addEventListener('pointermove', (e) => { if (!touchAccel) return; touchSteer = clamp((mgPointerPos(canvas, e).nx - 0.5) * 2.6, -1, 1); });
+        bindHeldButton(container.querySelector('#gpAccel'), (v) => { accelHeld = v; if (v) meter.act(); });
+        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); try { canvas.setPointerCapture(e.pointerId); } catch (err) {} touchAccel = true; touchSteer = clamp((mgPointerPos(canvas, e).nx - 0.5) * 2.6, -1, 1); meter.act(); });
+        canvas.addEventListener('pointermove', (e) => { if (!touchAccel) return; const ns = clamp((mgPointerPos(canvas, e).nx - 0.5) * 2.6, -1, 1); if (Math.abs(ns - (touchSteer || 0)) > 0.05) steerAct(); touchSteer = ns; });
         const endTouch = () => { touchAccel = false; touchSteer = null; };
         canvas.addEventListener('pointerup', endTouch); canvas.addEventListener('pointercancel', endTouch);
         const progress = (z, l) => (l - 1) * TRACK_LEN + z;
@@ -4348,7 +4507,8 @@
           const score = clamp((finished ? table[finalRank - 1] : table[finalRank - 1] - 25) - Math.min(10, hits), 12, 100);
           say(finished ? (finalRank === 1 ? '🏆優勝!!' : `🏁 ${finalRank}位でゴール!`) : `タイムアップ…${finalRank}位`, 2400);
           render(performance.now());
-          setTimeout(() => onComplete(score), 650);
+          const play = meter.done();
+          setTimeout(() => onComplete(score, null, play), 650);
         }
         rafId = requestAnimationFrame(frame);
       },
@@ -4362,7 +4522,7 @@
     return {
       start(container, onComplete) {
         const difficulty = ageDifficulty();
-        const DURATION_MS = mgDuration(27000), BOSS_AT = 15000;
+        const DURATION_MS = mgDuration(27000), BOSS_AT = Math.min(15000, Math.round(DURATION_MS * 0.556)), BOSS_HP_K = Math.min(1, DURATION_MS / 27000); // Phase 4: ボスは 制限の 5わり6ぶで 出す(みじかめ でも たおす 時間が ある)
         let ship = { x: 40, y: 110, r: 9, lives: 3, inv: 0, power: 1, bombs: 2 }, bullets = [], enemies = [], eBullets = [], drops = [], particles = [], boss = null, kills = 0, score = 0, running = true, rafId = null, last = null, msg = '', msgUntil = 0, fireAcc = 0, spawnAcc = 0, wave = 0, shake = 0, bossDead = false;
         const held = { left: false, right: false, up: false, down: false };
         const startTime = performance.now() + MG_ACTION_START_GRACE_MS, meter = mgPlayMeter();
@@ -4402,7 +4562,7 @@
           fireAcc += dt; if (fireAcc > 0.17) { fireAcc = 0; bullets.push({ x: ship.x + 12, y: ship.y, vx: 320, vy: 0 }); if (ship.power >= 2) { bullets.push({ x: ship.x + 8, y: ship.y - 7, vx: 300, vy: -40 }); bullets.push({ x: ship.x + 8, y: ship.y + 7, vx: 300, vy: 40 }); } if (ship.power >= 3) bullets.push({ x: ship.x + 12, y: ship.y, vx: 380, vy: 0, big: true }); }
           const elapsed = now - startTime;
           if (!boss && elapsed < BOSS_AT) { spawnAcc += dt; if (spawnAcc > lerp(2.6, 1.9, difficulty) && enemies.length < 14) { spawnAcc = 0; spawnWave(now); } }
-          if (!boss && elapsed >= BOSS_AT && !bossDead) { boss = { x: W + 40, y: H / 2, hp: 70 + difficulty * 40, maxHp: 70 + difficulty * 40, t: 0, fire: 0, r: 26 }; say('⚠️ボス出現!', 1600); }
+          if (!boss && elapsed >= BOSS_AT && !bossDead) { boss = { x: W + 40, y: H / 2, hp: (70 + difficulty * 40) * BOSS_HP_K, maxHp: (70 + difficulty * 40) * BOSS_HP_K, t: 0, fire: 0, r: 26 }; say('⚠️ボス出現!', 1600); }
           for (const e of enemies) { e.t += dt; e.x -= (60 + wave * 4) * dt; if (e.kind === 'sine') e.y += Math.sin(e.t * 3) * 60 * dt; if (e.kind === 'dive' && e.x < W * 0.6) e.y += (ship.y - e.y) * dt * 1.2; e.shot -= dt; if (e.shot <= 0 && e.x < W) { e.shot = 1.8 + Math.random() * 1.2; const a = Math.atan2(ship.y - e.y, ship.x - e.x); eBullets.push({ x: e.x, y: e.y, vx: Math.cos(a) * 120, vy: Math.sin(a) * 120 }); } }
           enemies = enemies.filter((e) => e.x > -30);
           if (boss) { boss.t += dt; boss.x += (W - 50 - boss.x) * dt * 1.5; boss.y = H / 2 + Math.sin(boss.t * 1.1) * 60; boss.fire -= dt; if (boss.fire <= 0) { boss.fire = 0.9; for (let k = -2; k <= 2; k++) { const a = Math.PI + k * 0.25; eBullets.push({ x: boss.x - 20, y: boss.y, vx: Math.cos(a) * 130, vy: Math.sin(a) * 130 }); } } if (boss.hp <= 0) { bossDead = true; score += 200; shake = 12; for (let i = 0; i < 30; i++) particles.push({ x: boss.x, y: boss.y, vx: (Math.random() - 0.5) * 260, vy: (Math.random() - 0.5) * 260, born: now, color: '#ff5ea8' }); boss = null; say('🎆ボスをたおした!!', 2000); hud(); } }
@@ -4453,7 +4613,9 @@
         function finish() {
           if (!running) return; running = false; cancelAnimationFrame(rafId);
           container.querySelectorAll('button').forEach((b) => { b.disabled = true; });
-          const result = clamp(Math.round(14 + Math.min(44, kills * 3.0) + (bossDead ? 34 : 0) + ship.lives * 6), 10, 100);
+          // Phase 2: 弾は 自動で 出るので、よけずに すぐ 撃ち落とされても 撃破点が つく。開始 12びょう いないに 撃ち落とされた ときは 26点まで(30点未満)
+          const survived = (performance.now() - startTime) / 1000;
+          const result = clamp(Math.round(14 + Math.min(44, kills * 3.0) + (bossDead ? 34 : 0) + ship.lives * 6), 10, ship.lives <= 0 && survived < 12 ? 26 : 100);
           say(ship.lives <= 0 ? `打ち落とされた…撃破${kills}` : bossDead ? `🏆ボス撃破!撃破${kills} ❤️${ship.lives}` : `おわり!撃破${kills}`, 2200);
           render(performance.now());
           const play = meter.done();
@@ -4494,7 +4656,7 @@
         const GOAL_X = (LEN - 2) * T;
         const p = { x: T * 1.5, y: (ROWS - 3) * T, vx: 0, vy: 0, w: T * 0.7, h: T * 0.9, ground: false, coyote: 0, jumpHold: 0, lives: 3, inv: 0, face: 1 };
         let camX = 0, got = 0, stomps = 0, running = true, rafId = null, last = null, msg = '', msgUntil = 0, leftHeld = false, rightHeld = false, jumpHeld = false, jumpQueued = false, won = false, shake = 0;
-        const startTime = performance.now() + MG_ACTION_START_GRACE_MS;
+        const startTime = performance.now() + MG_ACTION_START_GRACE_MS, meter = mgPlayMeter(), stroke = mgActEvery(meter);
         container.innerHTML = `
           <div class="mg-header"><span id="jqTimer">残り：${Math.ceil(DURATION_MS / 1000)}秒</span><span id="jqScore">❤️❤️❤️／🪙 0</span></div>
           <div class="mg-title">${title}</div>
@@ -4502,13 +4664,13 @@
           <div class="mg-hint" id="jqHint">画面下のパッドを左右になぞって走り、ジャンプは長押しで高く。敵は上からふみ、とげは飛びこえて、🚩まで!</div>
           `;
         const canvas = container.querySelector('#jqCanvas');
-        const { pad } = mgPad(container, { mode: 'vector', axis: 'x', sticky: true, onVector: (x) => { leftHeld = x < -0.4; rightHeld = x > 0.4; } }, `<button class="mg-tap-btn mg-hold-btn primary" id="jqJump" data-key="action">ジャンプ</button>`);
+        const { pad } = mgPad(container, { mode: 'vector', axis: 'x', sticky: true, onVector: (x) => { leftHeld = x < -0.4; rightHeld = x > 0.4; if (leftHeld || rightHeld) stroke(); } }, `<button class="mg-tap-btn mg-hold-btn primary" id="jqJump" data-key="action">ジャンプ</button>`);
         const { ctx, W, H } = createMgCanvas(canvas, ROWS * T);
         const timerEl = container.querySelector('#jqTimer'), scoreEl = container.querySelector('#jqScore'), hint = container.querySelector('#jqHint');
         const say = (t, ms = 1100) => { msg = t; msgUntil = performance.now() + ms; hint.textContent = t; };
         const hud = () => { scoreEl.textContent = '❤️'.repeat(Math.max(0, p.lives)) + '／🪙 ' + got; };
-        bindHeldButton(container.querySelector('#jqJump'), (v) => { jumpHeld = v; if (v) jumpQueued = true; });
-        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); jumpHeld = true; jumpQueued = true; try { canvas.setPointerCapture(e.pointerId); } catch (err) {} });
+        bindHeldButton(container.querySelector('#jqJump'), (v) => { jumpHeld = v; if (v) { jumpQueued = true; meter.act(); } });
+        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); jumpHeld = true; jumpQueued = true; meter.act(); try { canvas.setPointerCapture(e.pointerId); } catch (err) {} });
         const cUp = () => { jumpHeld = false; };
         canvas.addEventListener('pointerup', cUp); canvas.addEventListener('pointercancel', cUp);
         const solid = (px, py) => { const cx = Math.floor(px / T), cy = Math.floor(py / T); if (cx < 0 || cx >= LEN) return true; if (cy >= ROWS) return false; if (cy < 0) return false; return map[cy][cx] === 1; };
@@ -4585,7 +4747,8 @@
           const score = win ? clamp(Math.round(62 + got * 2.5 + stomps * 3 + p.lives * 5), 60, 100) : clamp(Math.round(12 + prog * 40 + got * 1.5), 10, 58);
           say(win ? `🚩ゴール!🪙${got}ふんだ${stomps}` : p.lives <= 0 ? 'ライフがなくなった…' : '時間切れ…' + Math.round(prog * 100) + '%', 2200);
           render(performance.now());
-          setTimeout(() => onComplete(score), 650);
+          const play = meter.done({ achieved: win || got > 0 || stomps > 0 });
+          setTimeout(() => onComplete(score, null, play), 650);
         }
         hud();
         rafId = requestAnimationFrame(frame);
@@ -4713,10 +4876,13 @@
         const planId = PUSH_PUZZLE_PLANS[this.plan] ? this.plan : PUSH_PUZZLE_PLAN, plan = PUSH_PUZZLE_PLANS[planId], force = this.force || [];
         const levels = plan.levels.map((stage, i) => ({ lv: { ...pushPuzzlePick(planId, i, stage.boards, force[i]), tier: stage.tier }, timeMs: stage.timeMs, mirror: Math.random() < 0.5 }));
         const limits = levels.map(({ timeMs }) => mgDuration(timeMs)), maxLimit = Math.max(...limits);
-        const parTotal = levels.reduce((n, { lv }) => n + lv.par, 0);
         let lvIdx = 0, moves = 0, totalMoves = 0, solved = 0, running = true, rafId = null, grid, goals, px, py, history = [], msg = '', msgUntil = 0, anim = null, pushes = 0, levelDone = false, stuckSaid = false;
         let levelStart = performance.now(), doneAt = 0;
         let mainInputs = 0;
+        // Phase 2: 手数ボーナスは「解いた 問題」だけで 計算する(0問なら ボーナスなし)。参加判定は 考える ゲーム用(mgThinkMeter):
+        // じっくり 考える 時間は 放置と みなさず、盤面が かわった 操作(歩く・押す・もどす・やりなおし)を 3回 いじょう、または 1問 解けば 参加
+        let solvedMoves = 0, solvedPar = 0, levelMoveBase = 0;
+        const meter = mgThinkMeter(3);
         let practice = false, practiceAt = 0, pausedMs = 0, savedPlay = null;
         // この問題の 経過時間(練習中と、クリア後の 切りかえ中は すすめない)
         const elapsed = () => (doneAt || performance.now()) - levelStart - pausedMs - (practice ? performance.now() - practiceAt : 0);
@@ -4747,7 +4913,7 @@
           canvas.dataset.level = cur.lv.id + (cur.mirror ? 'm' : '');
           levelEl.textContent = practice ? 'れんしゅう・箱1こ' : `${lvIdx + 1}/3問目`; movesEl.textContent = '手0';
           if (fresh && !practice) {
-            levelStart = performance.now(); pausedMs = 0; doneAt = 0;
+            levelStart = performance.now(); pausedMs = 0; doneAt = 0; levelMoveBase = totalMoves;
             const boxes = grid.reduce((n, r) => n + r.filter((c) => c === '$').length, 0);
             hint.textContent = `${lvIdx + 1}問目・${cur.lv.tier}:箱${boxes}こを★へ。困ったら「もどす」`; // 盤面に かぶせず、下の 案内だけ
           }
@@ -4767,15 +4933,16 @@
           history.push(snap); if (history.length > 300) history.shift();
           anim = { fx: px, fy: py, born: performance.now() }; sfx('tick');
           px = nx; py = ny; moves++; totalMoves++; movesEl.textContent = '手' + moves;
+          if (!practice) meter.act();
           // クリアしたら つぎの 問題の load まで 入力(うごく・もどす・やりなおし・スワイプ)を とめる。1問を 1かいだけ かぞえる
-          if (solvedAll()) { levelDone = true; pushPuzzleSuggestUndo(undoBtn, false); if (practice) { say('できた！箱はうしろから押す。本番にもどって挑戦しよう。', 6000); return; } doneAt = performance.now(); solved++; say(lvIdx + 1 < 3 ? '✅クリア!次の問題' : '🏆ぜんぶクリア!', 1400); setTimeout(() => { if (!running) return; lvIdx++; if (lvIdx >= 3) { finish(); return; } load(true); }, 1200); return; }
+          if (solvedAll()) { levelDone = true; pushPuzzleSuggestUndo(undoBtn, false); if (practice) { say('できた！箱はうしろから押す。本番にもどって挑戦しよう。', 6000); return; } doneAt = performance.now(); solved++; solvedMoves += totalMoves - levelMoveBase; solvedPar += levels[lvIdx].lv.par; say(lvIdx + 1 < 3 ? '✅クリア!次の問題' : '🏆ぜんぶクリア!', 1400); setTimeout(() => { if (!running) return; lvIdx++; if (lvIdx >= 3) { finish(); return; } load(true); }, 1200); return; }
           // 救済: 箱が かどに はまる など、もう うごかせない かたちに なったら すぐ おしえる(「もどす」を ひからせる)
           if (pushed && pushPuzzleStuck(grid, isGoal)) { pushPuzzleSuggestUndo(undoBtn, true); say(stuckSaid ? 'もう一度「もどす」で戻ろう' : 'その箱はもう動かせないかも。「もどす」で1手戻ろう', 2600); stuckSaid = true; }
           else pushPuzzleSuggestUndo(undoBtn, false);
         }
         // もどす: 1手まえの 盤面と 手数に もどす(手数を ふやさない)。もどせない ときは そう いう
-        undoBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!running || levelDone) return; if (!practice) mainInputs++; const s = history.pop(); if (!s) { say('これ以上もどせないよ', 700); return; } sfx('close'); grid = s.grid; px = s.px; py = s.py; moves = s.moves; anim = null; movesEl.textContent = '手' + moves; if (!pushPuzzleStuck(grid, isGoal)) pushPuzzleSuggestUndo(undoBtn, false); });
-        container.querySelector('#pzReset').addEventListener('pointerdown', (e) => { e.preventDefault(); if (!running || levelDone) return; if (!practice) mainInputs++; load(false); say('はじめの形にもどしたよ(時間はそのまま)', 1200); });
+        undoBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!running || levelDone) return; if (!practice) mainInputs++; const s = history.pop(); if (!s) { say('これ以上もどせないよ', 700); return; } if (!practice) meter.act(); sfx('close'); grid = s.grid; px = s.px; py = s.py; moves = s.moves; anim = null; movesEl.textContent = '手' + moves; if (!pushPuzzleStuck(grid, isGoal)) pushPuzzleSuggestUndo(undoBtn, false); });
+        container.querySelector('#pzReset').addEventListener('pointerdown', (e) => { e.preventDefault(); if (!running || levelDone) return; if (!practice) { mainInputs++; if (moves > 0) meter.act(); } load(false); say('はじめの形にもどしたよ(時間はそのまま)', 1200); });
         const practiceButton = container.querySelector('#pzPractice');
         practiceButton.addEventListener('click', () => {
           if (!running || levelDone && !practice) return;
@@ -4829,11 +4996,14 @@
         function finish() {
           if (!running) return; running = false; cancelAnimationFrame(rafId);
           container.querySelectorAll('button').forEach((b) => { b.disabled = true; });
-          // 手数ボーナスは 3案の 最短手数の 合計(parTotal)の 1.5ばいまで 満点。もどした 手も 歩いた 手として かぞえる
-          const score = clamp(Math.round(15 + solved * 25 + Math.max(0, 15 - Math.max(0, totalMoves - parTotal * 1.5) * 0.5)), 10, 100);
+          // Phase 2(2026-11-25 承認): 手数ボーナス(最大15)は 解いた 問題だけで 計算する(解いた 問題の 最短手数の 合計の 1.5ばいまで 満点)。
+          // 0問の ときは ボーナスなし。挑戦の 評価として、いま 遊んでいる 問題で ★に のっている 箱 1こに つき +5(12〜25点、30点未満)
+          let score;
+          if (solved > 0) score = clamp(Math.round(15 + solved * 25 + Math.max(0, 15 - Math.max(0, solvedMoves - solvedPar * 1.5) * 0.5)), 10, 100);
+          else { const onGoal = practice ? 0 : goals.filter(([gy, gx]) => grid[gy][gx] === '$').length; score = clamp(12 + onGoal * 5, 12, 25); }
           say(solved >= 3 ? `🏆 3問クリア!${totalMoves}手` : `時間切れ…${solved}問クリア`, 2200);
           render(performance.now());
-          setTimeout(() => onComplete(score, undefined, {inputs:mainInputs}), 650);
+          setTimeout(() => onComplete(score, undefined, meter.done({ achieved: solved > 0 })), 650);
         }
         load(true);
         rafId = requestAnimationFrame(loop);
@@ -4857,7 +5027,8 @@
           <div class="mg-title">${title}</div>
           <div class="mg-canvas-wrap"><canvas class="mg-canvas" id="rvCanvas"></canvas></div>
           <div class="mg-hint" id="rvHint">光っているマスをタップ。相手の石をはさむと、全部自分の色に変わる。角を取ると強い!</div>`;
-        mgTimerHud(container, TIME_LIMIT_MS, () => TIME_LIMIT_MS - (performance.now() - startTime), () => running);
+        const myClock = mgMyClock(() => running && turn === ME); /* Phase 4: あいての 番は 時間に 数えない */
+        mgTimerHud(container, TIME_LIMIT_MS, () => myClock.remain(TIME_LIMIT_MS), () => running);
         const canvas = container.querySelector('#rvCanvas');
         const { ctx, W, H } = createMgCanvas(canvas, (w) => w);
         const CELL = W / N;
@@ -4915,7 +5086,7 @@
           flips = flips.filter((f) => now - f.born < 320);
           if (now < msgUntil) { ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(W / 2 - 90, H / 2 - 14, 180, 28); ctx.fillStyle = '#fff'; ctx.fillText(msg, W / 2, H / 2); }
         }
-        function loop(now) { if (!running) return; if (turn === AI && aiAt && now >= aiAt) { aiAt = 0; aiMove(); } render(now); if (now - startTime > TIME_LIMIT_MS) { finish(true); return; } rafId = requestAnimationFrame(loop); }
+        function loop(now) { if (!running) return; if (turn === AI && aiAt && now >= aiAt) { aiAt = 0; aiMove(); } render(now); if (myClock.tick(now) > TIME_LIMIT_MS) { finish(true); return; } rafId = requestAnimationFrame(loop); }
         // timeUp: 時間切れは 石の数で 判定(T1。決着の 点は かえない)
         function finish(timeUp) {
           if (!running) return; running = false; cancelAnimationFrame(rafId);
@@ -4947,7 +5118,7 @@
         const difficulty = ageDifficulty();
         const MAX_SHOTS = Math.round(lerp(14, 10, difficulty)), TIME_LIMIT_MS = mgDuration(40000);
         let running = true, rafId = null, last = null, shots = 0, pocketed = 0, aiming = null, moving = false, msg = '', msgUntil = 0, scratchPending = false, lastShotPocketed = 0;
-        const startTime = performance.now();
+        const startTime = performance.now(), meter = mgThinkMeter(2);
         container.innerHTML = `
           <div class="mg-header"><span id="blShots">残り${MAX_SHOTS}ショット</span><span id="blBalls">🎱 0/6</span>${mgTimerSpan(TIME_LIMIT_MS)}</div>
           <div class="mg-title">${title}</div>
@@ -4976,7 +5147,7 @@
           const dx = aiming.sx - aiming.x, dy = aiming.sy - aiming.y; const len = Math.hypot(dx, dy); aiming = null;
           if (len < 12 || !running) return;
           const power = clamp(len / 110, 0.12, 1) * 620;
-          sfx('whoosh'); cue.vx = dx / len * power; cue.vy = dy / len * power; moving = true; shots++; lastShotPocketed = 0; hud();
+          sfx('whoosh'); cue.vx = dx / len * power; cue.vy = dy / len * power; moving = true; shots++; meter.act(); lastShotPocketed = 0; hud();
         };
         canvas.addEventListener('pointerup', release); canvas.addEventListener('pointercancel', () => { aiming = null; });
         // ガイド: cue から dir へ のばして さいしょに あたる ボール/かべ
@@ -5060,7 +5231,8 @@
           const score = cleared ? clamp(70 + (MAX_SHOTS - shots) * 5, 70, 100) : clamp(10 + pocketed * 9, 10, 64);
           say(cleared ? '🏆ぜんぶポケット!' : `おわり…${pocketed}/6ポケット`, 2500);
           render(performance.now());
-          setTimeout(() => onComplete(score), 650);
+          const play = meter.done({ achieved: pocketed > 0 });
+          setTimeout(() => onComplete(score, null, play), 650);
         }
         hud();
         rafId = requestAnimationFrame(frame);
@@ -5096,7 +5268,8 @@
           <div class="mg-title">${title}</div>
           <div class="mg-canvas-wrap"><canvas class="mg-canvas" id="asCanvas"></canvas></div>
           <div class="mg-hint" id="asHint">こまをタップして、光ったマスへ。🦁を取るか、自分の🦁が一番奥まで行けば勝ち。取ったこまは、下の手持ちから打てる。</div>`;
-        mgTimerHud(container, TIME_LIMIT_MS, () => TIME_LIMIT_MS - (performance.now() - startTime), () => running);
+        const myClock = mgMyClock(() => running && turn === ME); /* Phase 4: あいての 番は 時間に 数えない */
+        mgTimerHud(container, TIME_LIMIT_MS, () => myClock.remain(TIME_LIMIT_MS), () => running);
         const canvas = container.querySelector('#asCanvas');
         const CELL = 58, HAND_H = 44;
         const { ctx, W, H } = createMgCanvas(canvas, HAND_H * 2 + CELL * ROWS + 16);
@@ -5210,7 +5383,7 @@
           if (anim) { const t = Math.min(1, (now - anim.born) / 220); const e = 1 - (1 - t) * (1 - t); drawPiece(anim.t, anim.o, anim.from[0] + (anim.to[0] - anim.from[0]) * e, anim.from[1] + (anim.to[1] - anim.from[1]) * e, CELL * 0.86 * (1 + 0.25 * Math.sin(t * Math.PI))); if (t >= 1) anim = null; }
           if (now < msgUntil) { ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(W / 2 - 90, H / 2 - 14, 180, 28); ctx.fillStyle = '#fff'; ctx.fillText(msg, W / 2, H / 2); }
         }
-        function loop(now) { if (!running) return; if (turn === AI && aiAt && now >= aiAt) { aiAt = 0; aiMove(); if (!running) return; } render(now); if (now - startTime > TIME_LIMIT_MS) { end(0, true); return; } rafId = requestAnimationFrame(loop); }
+        function loop(now) { if (!running) return; if (turn === AI && aiAt && now >= aiAt) { aiAt = 0; aiMove(); if (!running) return; } render(now); if (myClock.tick(now) > TIME_LIMIT_MS) { end(0, true); return; } rafId = requestAnimationFrame(loop); }
         // 時間切れは 🦁いがいの こまの ねうち(ばん+てもち)で 判定する(T1)
         function material(who) { let v = 0; for (const r of board) for (const p of r) if (p && p.o === who && p.t !== 'L') v += VALUE[p.t]; for (const t of hands[who]) v += VALUE[t]; return v; }
         function end(w, timeUp) {
@@ -5238,7 +5411,7 @@
       start(container, onComplete) {
         const difficulty = ageDifficulty();
         const N = 8, MINES = Math.round(lerp(8, 12, difficulty)), TIME_LIMIT_MS = mgDuration(60000);
-        let running = true, rafId = null, flagMode = false, placed = false, revealed = 0, msg = '', msgUntil = 0, boom = null, pressTimer = null, pressCell = null, pressPointer = null, longPressed = false;
+        let running = true, rafId = null, flagMode = false, placed = false, revealed = 0, firstOpen = -1, msg = '', msgUntil = 0, boom = null, pressTimer = null, pressCell = null, pressPointer = null, longPressed = false;
         const startTime = performance.now(), meter = mgPlayMeter();
         const mine = Array.from({ length: N }, () => Array(N).fill(false)), open = Array.from({ length: N }, () => Array(N).fill(false)), flag = Array.from({ length: N }, () => Array(N).fill(false)), num = Array.from({ length: N }, () => Array(N).fill(0));
         const openAt = Array.from({ length: N }, () => Array(N).fill(0));
@@ -5268,6 +5441,7 @@
           if (mine[y][x]) { boom = { x, y, at: performance.now() }; sfx('hit'); finish(false); return; }
           const stack = [[x, y]]; const t0 = performance.now(); let k = 0;
           while (stack.length) { const [cx, cy] = stack.pop(); if (open[cy][cx] || flag[cy][cx]) continue; open[cy][cx] = true; openAt[cy][cx] = t0 + k * 18; k++; revealed++; if (num[cy][cx] === 0) nb(cx, cy, (nx, ny) => { if (!open[ny][nx]) stack.push([nx, ny]); }); }
+          if (firstOpen < 0) firstOpen = revealed; // さいしょの 1手で 自動で ひらいた マス(だれでも ひらける ぶん)
           sfx('pop');
           if (revealed >= N * N - MINES) finish(true);
         }
@@ -5320,7 +5494,9 @@
         function finish(win) {
           if (!running) return; running = false; cancelAnimationFrame(rafId); clearTimeout(pressTimer);
           const el = (performance.now() - startTime) / 1000; const total = N * N - MINES;
-          const score = win ? clamp(Math.round(72 + Math.max(0, 60 - el) * 0.4), 72, 100) : clamp(Math.round(10 + (revealed / total) * 45), 10, 55);
+          // Phase 2: 負けた ときの 点は、さいしょの 1手で 自動で ひらいた マスを のぞいた「じぶんで ひらいた マス」の 割合で 決める(でたらめに 押しても 30点に なりにくい)
+          const own = Math.max(0, revealed - Math.max(0, firstOpen)), rest = Math.max(1, total - Math.max(0, firstOpen));
+          const score = win ? clamp(Math.round(72 + 28 * Math.min(1, Math.max(0, TIME_LIMIT_MS / 1000 - el) / (TIME_LIMIT_MS / 1000 * 0.6))), 72, 100) /* Phase 4: のこり6わりで 100 */ : clamp(Math.round(10 + (own / rest) * 45), 10, 55);
           say(win ? `🏆クリア!${Math.round(el)}秒` : boom ? '💥ばくだんをふんだ…' : '時間切れ…', 2600);
           flagBtn.disabled = true; render(performance.now());
           const play = meter.done();
@@ -5341,7 +5517,8 @@
         const difficulty = ageDifficulty();
         const N = 15, DURATION_MS = mgDuration(28000);
         let running = true, rafId = null, last = null, acc = 0, dir = [1, 0], nextDir = [1, 0], queued = null, snake = [[7, 7], [6, 7], [5, 7]], food = null, star = null, ate = 0, alive = true, msg = '', msgUntil = 0, tick = lerp(230, 190, difficulty), grow = 0, swipe = null, deathAt = 0;
-        const startTime = performance.now() + MG_ACTION_START_GRACE_MS;
+        const startTime = performance.now() + MG_ACTION_START_GRACE_MS, meter = mgPlayMeter({ minSpans: 3 });
+        let turns = 0; // 参加度: 8びょう未満でも、リンゴを 食べるか 向きを 3回 かえたら 参加
         container.innerHTML = `
           <div class="mg-header"><span id="snTimer">残り：${Math.round(DURATION_MS / 1000)}秒</span><span id="snScore">🍎 0／長さ3</span></div>
           <div class="mg-title">${title}</div>
@@ -5355,7 +5532,7 @@
         const timerEl = container.querySelector('#snTimer'), scoreEl = container.querySelector('#snScore'), hint = container.querySelector('#snHint');
         const say = (t, ms = 1000) => { msg = t; msgUntil = performance.now() + ms; hint.textContent = t; };
         const hud = () => { scoreEl.textContent = `🍎 ${ate}／長さ${snake.length}`; };
-        function turnTo(dx, dy) { if (nextDir[0] === -dx && nextDir[1] === -dy) return; if (nextDir[0] === dx && nextDir[1] === dy && !queued) return; queued = [dx, dy]; }
+        function turnTo(dx, dy) { if (nextDir[0] === -dx && nextDir[1] === -dy) return; if (nextDir[0] === dx && nextDir[1] === dy && !queued) return; queued = [dx, dy]; turns++; meter.act(); }
         canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); swipe = { x: e.clientX, y: e.clientY, id: e.pointerId }; try { canvas.setPointerCapture(e.pointerId); } catch (err) {} });
         canvas.addEventListener('pointermove', (e) => { if (!swipe || e.pointerId !== swipe.id) return; const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y; if (Math.hypot(dx, dy) < MG_SWIPE_MIN) return; if (Math.abs(dx) > Math.abs(dy)) turnTo(Math.sign(dx), 0); else turnTo(0, Math.sign(dy)); swipe = null; });
         const endSwipe = () => { swipe = null; }; canvas.addEventListener('pointerup', endSwipe); canvas.addEventListener('pointercancel', endSwipe);
@@ -5403,7 +5580,8 @@
           const score = clamp(Math.round(10 + ate * 11 + (alive ? 12 : 0)), 10, 100);
           say(alive ? `🎉タイムアップ!${ate}こ食べた` : `${ate}こ食べた!`, 2500);
           render(performance.now());
-          setTimeout(() => onComplete(score), 650);
+          const play = meter.done({ achieved: ate > 0 || turns >= 3 });
+          setTimeout(() => onComplete(score, null, play), 650);
         }
         hud();
         rafId = requestAnimationFrame(frame);
@@ -5424,7 +5602,7 @@
         const difficulty = ageDifficulty();
         const PITCHES = 6;
         let running = true, rafId = null, last = null, pitchNo = 0, bases = 0, hits = 0, hrs = 0, batX = 0, leftHeld = false, rightHeld = false, drag = null, ball = null, flying = null, swing = null, msg = '', msgUntil = 0, nextPitchAt = 0, results = [];
-        const startTime = performance.now();
+        const startTime = performance.now(), meter = mgThinkMeter(2);
         container.innerHTML = `
           <div class="mg-header"><span id="bbCount">1/${PITCHES}球目</span><span id="bbScore">🏟 0ベース</span></div>
           <div class="mg-title">${title}</div>
@@ -5437,10 +5615,10 @@
         const countEl = container.querySelector('#bbCount'), scoreEl = container.querySelector('#bbScore'), hint = container.querySelector('#bbHint');
         const say = (t, ms = 1200) => { msg = t; msgUntil = performance.now() + ms; hint.textContent = t; };
         const hud = () => { countEl.textContent = `${Math.min(PITCHES, pitchNo + 1)}/${PITCHES}球目`; scoreEl.textContent = `🏟 ${bases}ベース`; };
-        container.querySelector('#bbSwing').addEventListener('pointerdown', (e) => { e.preventDefault(); doSwing(); });
+        container.querySelector('#bbSwing').addEventListener('pointerdown', (e) => { e.preventDefault(); if (doSwing()) meter.act(); });
         canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); try { canvas.setPointerCapture(e.pointerId); } catch (err) {} const p = mgPointerPos(canvas, e); drag = { id: e.pointerId, x: p.x, bx: batX, moved: false }; });
         canvas.addEventListener('pointermove', (e) => { if (!drag || e.pointerId !== drag.id) return; const p = mgPointerPos(canvas, e); const dx = p.x - drag.x; if (Math.abs(dx) > 4) drag.moved = true; batX = clamp(drag.bx + dx / (W * 0.28), -1.3, 1.3); });
-        const endDrag = (e) => { if (!drag || (e && e.pointerId !== drag.id)) return; if (!drag.moved) doSwing(); drag = null; };
+        const endDrag = (e) => { if (!drag || (e && e.pointerId !== drag.id)) return; if (!drag.moved && doSwing()) meter.act(); drag = null; };
         canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', () => { drag = null; });
         // カメラ: ホームベース(z=0)の うしろから ピッチャー(z=1)を みる
         const HORIZON = H * 0.42, MOUND_Y = H * 0.5, PLATE_Y = H * 0.9;
@@ -5452,7 +5630,7 @@
           ball = { z: 1, x: tx - t.curve * 0.6, tx, y: 0.5 + Math.random() * 0.4, spd: t.spd, curve: t.curve, type: t.n, born: performance.now(), done: false };
           say(`${t.n}!`, 700);
         }
-        function doSwing() { if (!running || swing || !ball || ball.done) return; swing = { at: performance.now(), x: batX }; sfx('whoosh'); }
+        function doSwing() { if (!running || swing || !ball || ball.done) return; swing = { at: performance.now(), x: batX }; sfx('whoosh'); return true; }
         function judge() {
           // タイミング: たまが z=0.04(ベース)を とおる しゅんかん
           const timing = ball.z - 0.04; const dx = Math.abs(swing.x - ball.x);
@@ -5523,7 +5701,8 @@
           const score = clamp(Math.round(12 + bases * 7.3 + hrs * 5), 12, 100);
           say(`おわり!${hits}安打／${bases}ベース${hrs ? `／HR${hrs}本!` : ''}`, 2600);
           render(performance.now());
-          setTimeout(() => onComplete(score), 650);
+          const play = meter.done({ achieved: hits > 0 });
+          setTimeout(() => onComplete(score, null, play), 650);
         }
         hud();
         rafId = requestAnimationFrame(frame);
@@ -5632,7 +5811,9 @@
           if (!running) return; running = false; cancelAnimationFrame(rafId);
           container.querySelectorAll('button').forEach((b) => { b.disabled = true; });
           const total = rings + missed; const rate = total ? rings / total : 0;
-          const score = clamp(Math.round(15 + rings * 5.5 + rate * 20 + coins * 2), 15, 100);
+          // Phase 2: まっすぐ とんでいる だけでも 中央の リングを 4こ前後 くぐれる。6こ いじょう くぐったら これまでの 式、
+          // それより 少ない ときは 挑戦の 評価(10 + くぐった数×3 + コイン、25点まで)
+          const score = rings >= 6 ? clamp(Math.round(15 + rings * 5.5 + rate * 20 + coins * 2), 15, 100) : clamp(Math.round(10 + rings * 3 + coins), 10, 25);
           say(`🛬着陸!リング${rings}/${total}／コイン${coins}`, 2600);
           render(performance.now());
           const play = meter.done();
@@ -5799,7 +5980,7 @@
         const difficulty = ageDifficulty();
         const SHOTS = Math.round(lerp(6, 5, difficulty)), TIME_LIMIT_MS = mgDuration(30000), G = 520;
         let running = true, rafId = null, last = null, shots = 0, level = 0, killed = 0, totalTargets = 0, aiming = null, proj = null, blocks = [], msg = '', msgUntil = 0, settleTimer = 0, particles = [];
-        const startTime = performance.now();
+        const startTime = performance.now(), meter = mgThinkMeter(2);
         container.innerHTML = `
           <div class="mg-header"><span id="ctShots">残り${SHOTS}はつ</span><span id="ctTargets">👻 0/0</span>${mgTimerSpan(TIME_LIMIT_MS)}</div>
           <div class="mg-title">${title}</div>
@@ -5832,7 +6013,7 @@
         buildLevel(0);
         canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!running || proj) return; try { canvas.setPointerCapture(e.pointerId); } catch (err) {} const p = mgPointerPos(canvas, e); aiming = { id: e.pointerId, x: p.x, y: p.y }; });
         canvas.addEventListener('pointermove', (e) => { if (!aiming || e.pointerId !== aiming.id) return; const p = mgPointerPos(canvas, e); aiming.x = p.x; aiming.y = p.y; });
-        canvas.addEventListener('pointerup', (e) => { if (!aiming || e.pointerId !== aiming.id) return; const v = launchVec(); aiming = null; if (!v || !running) return; sfx('whoosh'); proj = { x: SLING.x, y: SLING.y, vx: v.vx, vy: v.vy, born: performance.now(), trail: [] }; shots++; hud(); });
+        canvas.addEventListener('pointerup', (e) => { if (!aiming || e.pointerId !== aiming.id) return; const v = launchVec(); aiming = null; if (!v || !running) return; meter.act(); sfx('whoosh'); proj = { x: SLING.x, y: SLING.y, vx: v.vx, vy: v.vy, born: performance.now(), trail: [] }; shots++; hud(); });
         canvas.addEventListener('pointercancel', () => { aiming = null; });
         function launchVec() { if (!aiming) return null; const dx = SLING.x - aiming.x, dy = SLING.y - aiming.y; const len = Math.hypot(dx, dy); if (len < 10) return null; const p = clamp(len / 95, 0.15, 1); return { vx: dx / len * p * 560, vy: dy / len * p * 560, p }; }
         function burst(x, y, color, n = 8) { for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, s = 60 + Math.random() * 120; particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 60, life: 0.6, color }); } }
@@ -5912,10 +6093,11 @@
         }
         function finish(cleared) {
           if (!running) return; running = false; cancelAnimationFrame(rafId);
-          const score = cleared ? clamp(75 + (SHOTS - shots) * 6, 75, 100) : clamp(Math.round(10 + killed * 11), 10, 70);
+          const score = cleared ? clamp(Math.round(75 + 25 * (SHOTS - shots) / Math.max(1, SHOTS - 2)), 75, 100) : clamp(Math.round(10 + killed * 11), 10, 70); // Phase 4: 2発で 全滅 = 100
           say(cleared ? '🏆ぜんぶたおした!' : `おわり…👻 ${killed}/${totalTargets}`, 2600);
           render(performance.now());
-          setTimeout(() => onComplete(score), 650);
+          const play = meter.done({ achieved: killed > 0 });
+          setTimeout(() => onComplete(score, null, play), 650);
         }
         rafId = requestAnimationFrame(frame);
       },
@@ -5937,7 +6119,8 @@
           <div class="mg-title">${title}</div>
           <div class="mg-canvas-wrap"><canvas class="mg-canvas" id="c4Canvas"></canvas></div>
           <div class="mg-hint" id="c4Hint">落としたい列をタップ。たて・横・ななめに4つならべたら勝ち。相手（🟡）の3つならびはふさごう。</div>`;
-        mgTimerHud(container, TIME_LIMIT_MS, () => TIME_LIMIT_MS - (performance.now() - startTime), () => running);
+        const myClock = mgMyClock(() => running && turn === ME); /* Phase 4: あいての 番は 時間に 数えない */
+        mgTimerHud(container, TIME_LIMIT_MS, () => myClock.remain(TIME_LIMIT_MS), () => running);
         const canvas = container.querySelector('#c4Canvas');
         const { ctx, W, H } = createMgCanvas(canvas, (w) => Math.round(w * (ROWS + 1) / COLS) + 6);
         const CELL = W / COLS, TOP = CELL;
@@ -5997,13 +6180,15 @@
           if (winLine) { ctx.strokeStyle = `rgba(255,255,255,${0.6 + 0.4 * Math.sin(now / 150)})`; ctx.lineWidth = 4; for (const [r, c] of winLine) { ctx.beginPath(); ctx.arc((c + 0.5) * CELL, TOP + (r + 0.5) * CELL, CELL * 0.42, 0, Math.PI * 2); ctx.stroke(); } }
           if (now < msgUntil) { ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(W / 2 - 90, H / 2 - 14, 180, 28); ctx.fillStyle = '#fff'; ctx.fillText(msg, W / 2, H / 2); }
         }
-        function loop(now) { if (!running) return; if (turn === AI && aiAt && now >= aiAt) { aiAt = 0; aiMove(); if (!running) return; } render(now); if (now - startTime > TIME_LIMIT_MS) { end(0, true); return; } rafId = requestAnimationFrame(loop); }
+        function loop(now) { if (!running) return; if (turn === AI && aiAt && now >= aiAt) { aiAt = 0; aiMove(); if (!running) return; } render(now); if (myClock.tick(now) > TIME_LIMIT_MS) { end(0, true); return; } rafId = requestAnimationFrame(loop); }
         // timeUp: 4つ そろわない まま 時間切れ = 未決着(T1)。盤が うまった 引き分けとは わける
         function end(w, timeUp) {
           if (!running) return; running = false; cancelAnimationFrame(rafId);
           const decided = w === ME ? clamp(100 - Math.max(0, moves - 14) * 2, 72, 100) : w === AI ? clamp(15 + moves, 15, 45) : 55;
-          const score = mgVersusOutcome({ result: w === ME ? 'win' : w === AI ? 'lose' : 'draw', by: timeUp ? 'timeout' : 'decisive', score: decided });
-          say(w === ME ? '🏆 4つそろった!かち!' : w === AI ? 'まけ…あいてがそろえた' : timeUp ? '時間切れ。勝負つかず' : '盤がうまって引き分け', 2600);
+          // Phase 4: 時間切れは 盤の 優劣で 判定(まえは 一律 40。リーチを 多く 作っていた 人も 40 だった)。互角は 40 の まま
+          const lead = timeUp ? mgLineLead(board, 4, ME, AI) : null;
+          const score = lead ? mgVersusOutcome({ result: lead.result, by: 'judgement', score: lead.result === 'lose' ? clamp(15 + moves, 15, 45) : 100, margin: lead.margin }) : mgVersusOutcome({ result: w === ME ? 'win' : w === AI ? 'lose' : 'draw', by: 'decisive', score: decided });
+          say(w === ME ? '🏆 4つそろった!かち!' : w === AI ? 'まけ…あいてがそろえた' : timeUp ? (lead.result === 'win' ? '⏰時間切れ。判定は あなたの ゆうせい!' : lead.result === 'lose' ? '⏰時間切れ。判定は あいての ゆうせい' : '⏰時間切れ。判定は ごかく') : '盤がうまって引き分け', 2600);
           turnEl.textContent = 'おわり'; render(performance.now());
           const play = meter.done({ decided: !timeUp });
           setTimeout(() => onComplete(score, null, play), 650);
@@ -6038,6 +6223,8 @@
         const pos = (r, c) => ({ x: PAD + c * (CELL + GAP), y: PAD + r * (CELL + GAP) });
         function spawn() { const empty = []; for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (!grid[r][c]) empty.push([r, c]); if (!empty.length) return; const [r, c] = empty[Math.floor(Math.random() * empty.length)]; grid[r][c] = Math.random() < 0.9 ? 2 : 4; spawnAt = { r, c, at: performance.now() }; }
         spawn(); spawn();
+        // Phase 2: 参加判定は 考える ゲーム用(盤が うごいた スワイプを 3回 いじょう)
+        const meter = mgThinkMeter(3);
         function slide(dr, dc) {
           if (anims.length && performance.now() - animStart < 120) return;
           const moved = []; const merged = Array.from({ length: N }, () => Array(N).fill(false)); let any = false; let gained = 0;
@@ -6052,7 +6239,7 @@
             grid[r][c] = 0;
           }
           if (!any) return;
-          score += gained; moves++; sfx(gained >= 128 ? 'coin' : gained ? 'pop' : 'tick'); anims = moved; animStart = performance.now(); hud();
+          score += gained; moves++; meter.act(); sfx(gained >= 128 ? 'coin' : gained ? 'pop' : 'tick'); anims = moved; animStart = performance.now(); hud();
           if (gained >= 128) say(`✨ ${gained}!`, 700);
           spawn();
           if (!canMove()) { over = true; say('動けなくなった…', 2000); setTimeout(() => finish(), 1500); }
@@ -6078,11 +6265,12 @@
         function finish() {
           if (!running) return; running = false; cancelAnimationFrame(rafId);
           container.querySelectorAll('button').forEach((b) => { b.disabled = true; });
-          const tierScore = best >= 1024 ? 100 : best >= 512 ? 86 : best >= 256 ? 70 : best >= 128 ? 54 : best >= 64 ? 40 : best >= 32 ? 28 : 16;
-          const finalScore = clamp(Math.round(tierScore + Math.min(10, score / 300)), 10, 100);
+          // Phase 2 で 検討した 結果、点数は 変えない(45びょうでは 上手な 人も 128 が 現実的な 上限で、128 を さげると 上手な 人の 点も さがるため)
+          const tierScore = best >= 512 ? 100 : best >= 256 ? 90 : best >= 128 ? 70 : best >= 64 ? 40 : best >= 32 ? 28 : 16; // Phase 4: 128 で 大成功・512 で 100(でたらめの 64 いかは そのまま)。Phase 5: 256 = 90(45びょうで 512 は 1びょう 5手 いじょう ひつようで 人には むり)
+          const finalScore = clamp(Math.round(tierScore + Math.min(10, score / 220)), 10, 100); // Phase 5: 256 と 合成2200点で 100
           say(`おわり!最大${best}、得点：${score}`, 2600);
           render(performance.now());
-          setTimeout(() => onComplete(finalScore), 650);
+          setTimeout(() => onComplete(finalScore, null, meter.done()), 650);
         }
         hud();
         rafId = requestAnimationFrame(frame);
@@ -6097,9 +6285,10 @@
     return {
       start(container, onComplete) {
         const difficulty = ageDifficulty();
-        const COLS = 9, ROWS = 12, DURATION_MS = mgDuration(28000), GOAL_N = 3;
+        const COLS = 9, ROWS = 12, DURATION_MS = mgDuration(28000), GOAL_N = DURATION_MS < 24000 ? 2 : 3; // Phase 4:「みじかめ」は 2つ ゴールで クリア(1回 あたりの 時間は ふつうと おなじ)
         let running = true, rafId = null, last = null, fx = 4, fy = ROWS - 1, fxf = 4, fyf = ROWS - 1, lives = 3, goals = 0, dead = 0, msg = '', msgUntil = 0, swipe = null, homes = [1, 4, 7], filled = [], ride = 0, hopAt = 0, maxRow = ROWS - 1, bestReached = 0;
-        const startTime = performance.now() + MG_ACTION_START_GRACE_MS;
+        const startTime = performance.now() + MG_ACTION_START_GRACE_MS, meter = mgPlayMeter({ minSpans: 3 });
+        let bestAdv = 0; // 参加度: 8びょう未満でも、1匹 帰すか 前へ 3マス 進んだら 参加
         container.innerHTML = `
           <div class="mg-header"><span id="frTimer">残り：${Math.round(DURATION_MS / 1000)}秒</span><span id="frScore">❤️❤️❤️／🏠 0/${GOAL_N}</span></div>
           <div class="mg-title">${title}</div>
@@ -6120,11 +6309,12 @@
         mk(1, 'log', 1.1 * sp, 2, 3, ['🪵']); mk(2, 'log', -1.5 * sp, 3, 2, ['🐢']); mk(3, 'log', 0.9 * sp, 2, 4, ['🪵']); mk(4, 'log', -1.2 * sp, 3, 2, ['🪵']);
         mk(6, 'car', -1.6 * sp, 2, 1, ['🚗']); mk(7, 'car', 1.2 * sp, 2, 1.6, ['🚚']); mk(8, 'car', -2.4 * sp, 1, 1, ['🏎️']); mk(9, 'car', 1.4 * sp, 3, 1, ['🚙', '🚕']); mk(10, 'car', -1.0 * sp, 2, 1.4, ['🚌']);
         function hop(dx, dy) {
+          if (running && performance.now() >= startTime) meter.act();
           if (!running || dead || performance.now() < startTime) return;
           const nx = clamp(fx + dx, 0, COLS - 1), ny = clamp(fy + dy, 0, ROWS - 1); if (nx === fx && ny === fy) return;
           fx = nx; fy = ny; hopAt = performance.now(); sfx('jump');
           if (fy === 0) { const slot = homes.find((h) => Math.abs(h - fx) <= 0.6 && !filled.includes(h)); if (slot != null) { filled.push(slot); goals++; sfx('coin'); say('🏠ゴール!', 1000); hud(); if (goals >= GOAL_N) { finish(); return; } reset(); } else { die('そこはおうちじゃない'); } }
-          if (fy < maxRow) { maxRow = fy; }
+          if (fy < maxRow) { maxRow = fy; } bestAdv = Math.max(bestAdv, ROWS - 1 - fy);
         }
         function reset() { fx = 4; fy = ROWS - 1; fxf = fx; fyf = fy; maxRow = ROWS - 1; }
         function die(reason) { if (dead) return; dead = performance.now(); lives--; say(`💫 ${reason}`, 1100); hud(); setTimeout(() => { if (!running) return; dead = 0; if (lives <= 0) { finish(); return; } reset(); }, 900); }
@@ -6211,7 +6401,8 @@
           const score = goals >= GOAL_N ? clamp(80 + lives * 7, 80, 100) : clamp(Math.round(12 + goals * 22 + prog * 12), 12, 75);
           say(goals >= GOAL_N ? '🏆全員おうちに帰った!' : lives <= 0 ? `ライフがなくなった…🏠 ${goals}` : `タイムアップ!🏠 ${goals}`, 2600);
           render(performance.now());
-          setTimeout(() => onComplete(score), 650);
+          const play = meter.done({ achieved: goals > 0 || bestAdv >= 3 });
+          setTimeout(() => onComplete(score, null, play), 650);
         }
         hud();
         rafId = requestAnimationFrame(frame);
@@ -6234,6 +6425,8 @@
         const JUMPS = 3, G = 9.8;
         let running = true, rafId = null, last = null, jump = 0, phase = 'ready', x = 0, y = 0, vx = 0, vy = 0, lean = 0, leanTarget = 0.5, held = false, dist = 0, total = 0, bestDist = 0, msg = '', msgUntil = 0, landedAt = 0, telemark = false, tapAt = -1e9, wind = 0, windT = 0, results = [], flightT = 0, crashed = false, camX = 0;
         const startTime = performance.now();
+        // Phase 2: 参加判定は 飛び出し・空中の 操作(とぶ・前かがみ・テレマーク)だけ かぞえる。スタートを 押すだけ では 参加に しない
+        const meter = mgThinkMeter(2);
         container.innerHTML = `
           <div class="mg-header"><span id="sjJump">1/${JUMPS}本目</span><span id="sjDist">合計0.0m</span></div>
           <div class="mg-title">${title}</div>
@@ -6244,6 +6437,9 @@
         const { ctx, W, H } = createMgCanvas(canvas, 235);
         const jumpEl = container.querySelector('#sjJump'), distEl = container.querySelector('#sjDist'), hint = container.querySelector('#sjHint'), btn = container.querySelector('#sjBtn');
         const say = (t, ms = 1200) => { msg = t; msgUntil = performance.now() + ms; hint.textContent = t; };
+        // Phase 5: 放置の 目安。放置で おわった 回は「途中で やめた」と おなじ(参加なし → 記録しない)
+        const mgDone0 = onComplete; let mgIdleOut = false; onComplete = (sc, m, p) => mgDone0(sc, m, mgIdleOut ? { acts: 0 } : p);
+        mgIdleGuard(container, { hintMs: MG_IDLE_ACTION.hintMs, endMs: MG_IDLE_ACTION.endMs, onHint: () => say(MG_IDLE_ACTION.hint, 4000), onEnd: () => { mgIdleOut = true; say(MG_IDLE_ACTION.end, 2000); finish(); }, alive: () => running });
         const hud = () => { jumpEl.textContent = `${Math.min(JUMPS, jump + 1)}/${JUMPS}本目`; distEl.textContent = `合計${total.toFixed(1)}m`; };
         // コース(m単位): 助走 0..40 くだり坂、台の端 x=40 y=0、着地斜面 y = -(x-40)*0.62 - 6 (x>44)
         const RAMP_END = 40, SCALE = 4.2;
@@ -6252,22 +6448,24 @@
         const hillY = (px) => { const d = px - RAMP_END; return d <= 0 ? 0 : -(0.62 * d + 2 * (1 - Math.exp(-d / 2))); };
         const groundY = (px) => (px <= RAMP_END ? rampY(px) : hillY(px));
         function startRun() { phase = 'run'; x = 0; y = rampY(0); vx = 0; vy = 0; lean = 0; telemark = false; crashed = false; flightT = 0; wind = (Math.random() - 0.5) * lerp(0.3, 0.8, difficulty); leanTarget = 0.5 + wind * 0.4; say('台のはしでタップ!', 1500); }
-        function takeoff() {
-          if (phase !== 'run') return; const late = x - RAMP_END; // >0 は はしを こえてから
+        // Phase 2: じぶんで 飛び出して(自動の おそい 飛び出し では なく)転ばずに 着地できた 本数。1本 いじょうが「最初の 目標」
+        let ownTakeoff = false, goodJumps = 0;
+        function takeoff(own = true) {
+          if (phase !== 'run') return; ownTakeoff = own; const late = x - RAMP_END; // >0 は はしを こえてから
           const err = Math.abs(late); const q = clamp(1 - err / 4, 0, 1);
           phase = 'fly'; sfx('jump'); vy = 2.2 + q * 4.2; vx = vx * (0.98 + q * 0.08); btn.textContent = 'まえかがみ(ながおし)'; say(q > 0.85 ? '🔥完ぺきな飛び出し!' : q > 0.5 ? 'いいタイミング' : 'すこしずれた…', 900);
           if (x < RAMP_END) { x = RAMP_END; y = 0; }
         }
         bindHeldButton(btn, (v) => {
           held = v; if (!v || !running) return;
-          if (phase === 'ready') { startRun(); btn.textContent = 'とぶ!'; } else if (phase === 'run') { takeoff(); } else if (phase === 'fly') { tapAt = performance.now(); }
+          if (phase === 'ready') { startRun(); btn.textContent = 'とぶ!'; } else if (phase === 'run') { meter.act(); takeoff(); } else if (phase === 'fly') { meter.act(); tapAt = performance.now(); }
         });
-        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!running) return; held = true; if (phase === 'ready') { startRun(); btn.textContent = 'とぶ!'; } else if (phase === 'run') { takeoff(); } else if (phase === 'fly') tapAt = performance.now(); });
+        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!running) return; held = true; if (phase === 'ready') { startRun(); btn.textContent = 'とぶ!'; } else if (phase === 'run') { meter.act(); takeoff(); } else if (phase === 'fly') { meter.act(); tapAt = performance.now(); } });
         const cUp = () => { held = false; }; canvas.addEventListener('pointerup', cUp); canvas.addEventListener('pointercancel', cUp);
         function update(dt, now) {
           if (phase === 'run') {
             const slope = (rampY(x + 0.1) - rampY(x)) / 0.1; vx += (G * -slope * 0.9 - vx * 0.02) * dt; vx = Math.max(vx, 0); x += vx * dt; y = rampY(x);
-            if (x > RAMP_END + 2.5) { takeoff(); vy = 0.5; say('飛び出しがおそい!', 900); }
+            if (x > RAMP_END + 2.5) { takeoff(false); vy = 0.5; say('飛び出しがおそい!', 900); }
           } else if (phase === 'fly') {
             flightT += dt; windT += dt; if (windT > 0.6) { windT = 0; leanTarget = clamp(0.5 + wind * 0.4 + (Math.random() - 0.5) * lerp(0.1, 0.3, difficulty), 0.1, 0.95); }
             lean += ((held ? 1 : 0) - lean) * Math.min(1, dt * 3.2);
@@ -6277,7 +6475,7 @@
             if (y <= hillY(x) + 0.01 && x > RAMP_END + 0.5) {
               phase = 'land'; landedAt = now; y = hillY(x); dist = Math.max(0, x - RAMP_END); telemark = now - tapAt < 260 && now - tapAt >= 0;
               crashed = Math.abs(lean - leanTarget) > 0.5 || flightT < 0.6;
-              sfx(crashed ? 'bad' : telemark ? 'coin' : 'hit'); if (crashed) dist *= 0.55;
+              sfx(crashed ? 'bad' : telemark ? 'coin' : 'hit'); if (crashed) dist *= 0.55; if (ownTakeoff && !crashed) goodJumps++;
               const gain = dist + (telemark && !crashed ? 3 : 0); total += gain; bestDist = Math.max(bestDist, gain); results.push(gain);
               say(crashed ? `💫転倒…${gain.toFixed(1)}m` : telemark ? `🏅テレマーク!${gain.toFixed(1)}m` : `${gain.toFixed(1)}m!`, 2000); hud();
               setTimeout(() => { if (!running) return; jump++; if (jump >= JUMPS) { finish(); return; } phase = 'ready'; hud(); btn.textContent = 'スタート'; say('つぎのジャンプ!ボタンでスタート', 1500); }, 2000);
@@ -6324,10 +6522,13 @@
         }
         function finish() {
           if (!running) return; running = false; cancelAnimationFrame(rafId); btn.disabled = true;
-          const score = clamp(Math.round(10 + total * 0.26), 10, 100);
+          // Phase 2: スタートを 押すだけでも 自動で 飛び出して 合計 100〜190m(以前は 35〜60点)。
+          // じぶんで 飛び出して 転ばずに 着地できた 本が 1本 いじょう あれば、これまでと おなじ 式。1本も ないときは 25点まで(30点未満)
+          const raw = Math.round(10 + total * 0.26);
+          const score = clamp(goodJumps > 0 ? raw : Math.min(25, raw), 10, 100);
           say(`おわり!合計${total.toFixed(1)}m(最長${bestDist.toFixed(1)}m)`, 2600);
           render(performance.now());
-          setTimeout(() => onComplete(score), 650);
+          setTimeout(() => onComplete(score, null, meter.done()), 650);
         }
         hud();
         rafId = requestAnimationFrame(frame);
@@ -6411,7 +6612,7 @@
         function finish() {
           if (!running) return; running = false; cancelAnimationFrame(rafId);
           const timeUp = me < WIN && ai < WIN;
-          const decided = me > ai ? clamp(70 + (me - ai) * 7, 70, 100) : me === ai ? 50 : clamp(15 + me * 8, 15, 48);
+          const decided = me > ai ? clamp(70 + (me - ai) * 7.5, 70, 100) : me === ai ? 50 : clamp(15 + me * 8, 15, 48); // Phase 4: 4-0 で 100
           const score = mgVersusOutcome({ result: me > ai ? 'win' : me < ai ? 'lose' : 'draw', by: timeUp ? 'judgement' : 'decisive', score: decided, margin: (me - ai) / WIN });
           say(timeUp ? (me > ai ? '時間切れ。点の差で判定かち' : me === ai ? '時間切れ。同点' : '時間切れ。判定まけ') : me > ai ? '🏆かち!' : '負け…次は勝とう', 2600);
           render(performance.now());
@@ -6464,7 +6665,7 @@
           if (kx || ky) { tx = clamp(tx + kx * dt * 2, -1, 1); ty = clamp(ty + ky * dt * 2, -1, 1); }
           px += (tx - px) * Math.min(1, dt * 5); py += (ty - py) * Math.min(1, dt * 5);
           speed = Math.min(speed + dt * 0.04, lerp(2.8, 3.6, difficulty)); depth += dt * 1.5;
-          o2 -= dt * lerp(4.5, 6.5, difficulty); if (o2 <= 0) { o2 = 0; finish('酸素がなくなった…'); return; }
+          o2 -= dt * lerp(4.5, 6.5, difficulty) * Math.max(1, 25000 / DURATION_MS); /* Phase 4:「みじかめ」でも 空気の あわを とりに いく 必要が ある(まえは みじかいほうが 有利) */ if (o2 <= 0) { o2 = 0; finish('酸素がなくなった…'); return; }
           for (const o of objs) { o.z -= speed * dt; if (o.kind === 'jelly') o.x += Math.sin(now / 600 + o.ph) * dt * 0.25; }
           spawnZ -= speed * dt; while (spawnZ < 6) spawn();
           if (invuln > 0) invuln -= dt;
@@ -6548,7 +6749,7 @@
         const N = 7, MOVES = Math.round(lerp(22, 16, difficulty)), DURATION_MS = mgDuration(32000);
         const KINDS = ['🍓', '🍋', '🍇', '🍏', '🫐', '🍊'].slice(0, Math.round(lerp(5, 6, difficulty)));
         let grid = [], running = true, rafId = null, last = null, moves = MOVES, score = 0, sel = null, swipe = null, anim = null, busy = false, msg = '', msgUntil = 0, combo = 0, pops = [], fall = [], idleAt = 0, hintPair = null;
-        const startTime = performance.now();
+        const startTime = performance.now(), meter = mgPlayMeter();
         container.innerHTML = `
           <div class="mg-header"><span id="m3Moves">残り${MOVES}手</span><span id="m3Score">0点</span>${mgTimerSpan(DURATION_MS)}</div>
           <div class="mg-title">${title}</div>
@@ -6576,7 +6777,7 @@
         canvas.addEventListener('pointerup', (e) => { if (!swipe || e.pointerId !== swipe.id) return; const cell = swipe.cell; swipe = null; if (busy) return; if (sel && Math.abs(sel[0] - cell[0]) + Math.abs(sel[1] - cell[1]) === 1) { trySwap(sel, cell); sel = null; } else if (sel && sel[0] === cell[0] && sel[1] === cell[1]) sel = null; else sel = cell; });
         canvas.addEventListener('pointercancel', () => { swipe = null; });
         function trySwap(a, b) {
-          if (b[0] < 0 || b[1] < 0 || b[0] >= N || b[1] >= N || busy) return; busy = true;
+          if (b[0] < 0 || b[1] < 0 || b[0] >= N || b[1] >= N || busy) return; busy = true; meter.act();
           const t = grid[a[0]][a[1]]; grid[a[0]][a[1]] = grid[b[0]][b[1]]; grid[b[0]][b[1]] = t;
           const ok = findMatches(grid).size > 0;
           anim = { a, b, born: performance.now() };
@@ -6611,7 +6812,8 @@
           if (!running) return; running = false; cancelAnimationFrame(rafId);
           const final = clamp(Math.round(10 + score / 17), 10, 100);
           say(`おわり!${score}点`, 2600); render(performance.now());
-          setTimeout(() => onComplete(final), 650);
+          const play = meter.done({ achieved: score > 0 });
+          setTimeout(() => onComplete(final, null, play), 650);
         }
         hud();
         rafId = requestAnimationFrame(frame);
@@ -6633,7 +6835,8 @@
           <div class="mg-title">${title}</div>
           <div class="mg-canvas-wrap"><canvas class="mg-canvas" id="gmCanvas"></canvas></div>
           <div class="mg-hint" id="gmHint">マスをタップすると仮置き。同じ場所をもう一度タップで決定。たて・横・ななめに5つならべたら勝ち。相手の3つ・4つならびはふさごう。</div>`;
-        mgTimerHud(container, TIME_LIMIT_MS, () => TIME_LIMIT_MS - (performance.now() - startTime), () => running);
+        const myClock = mgMyClock(() => running && turn === ME); /* Phase 4: あいての 番は 時間に 数えない */
+        mgTimerHud(container, TIME_LIMIT_MS, () => myClock.remain(TIME_LIMIT_MS), () => running);
         const canvas = container.querySelector('#gmCanvas');
         const { ctx, W, H } = createMgCanvas(canvas, (w) => w);
         const CELL = W / N;
@@ -6677,13 +6880,15 @@
           if (winLine) { ctx.strokeStyle = `rgba(230,57,70,${0.6 + 0.4 * Math.sin(now / 150)})`; ctx.lineWidth = 4; ctx.beginPath(); const a = winLine[0], b = winLine[winLine.length - 1]; ctx.moveTo((a[0] + 0.5) * CELL, (a[1] + 0.5) * CELL); ctx.lineTo((b[0] + 0.5) * CELL, (b[1] + 0.5) * CELL); ctx.stroke(); }
           if (now < msgUntil) { ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(W / 2 - 90, H / 2 - 14, 180, 28); ctx.fillStyle = '#fff'; ctx.fillText(msg, W / 2, H / 2); }
         }
-        function loop(now) { if (!running) return; if (turn === AI && aiAt && now >= aiAt) { aiAt = 0; aiMove(); if (!running) return; } render(now); if (now - startTime > TIME_LIMIT_MS) { end(0, true); return; } rafId = requestAnimationFrame(loop); }
+        function loop(now) { if (!running) return; if (turn === AI && aiAt && now >= aiAt) { aiAt = 0; aiMove(); if (!running) return; } render(now); if (myClock.tick(now) > TIME_LIMIT_MS) { end(0, true); return; } rafId = requestAnimationFrame(loop); }
         // timeUp: 5つ ならばない まま 時間切れ = 未決着(T1)。盤が うまった 引き分けとは わける
         function end(w, timeUp) {
           if (!running) return; running = false; cancelAnimationFrame(rafId);
           const decided = w === ME ? clamp(100 - Math.max(0, moves - 16) * 2, 72, 100) : w === AI ? clamp(15 + moves, 15, 45) : 55;
-          const score = mgVersusOutcome({ result: w === ME ? 'win' : w === AI ? 'lose' : 'draw', by: timeUp ? 'timeout' : 'decisive', score: decided });
-          say(w === ME ? '🏆 5つならんだ!かち!' : w === AI ? 'まけ…あいてが5つならべた' : timeUp ? '時間切れ。勝負つかず' : '盤がうまって引き分け', 2600);
+          // Phase 4: 時間切れは 盤の 優劣で 判定(まえは 一律 40)。互角は 40 の まま
+          const lead = timeUp ? mgLineLead(board, 5, ME, AI) : null;
+          const score = lead ? mgVersusOutcome({ result: lead.result, by: 'judgement', score: lead.result === 'lose' ? clamp(15 + moves, 15, 45) : 100, margin: lead.margin }) : mgVersusOutcome({ result: w === ME ? 'win' : w === AI ? 'lose' : 'draw', by: 'decisive', score: decided });
+          say(w === ME ? '🏆 5つならんだ!かち!' : w === AI ? 'まけ…あいてが5つならべた' : timeUp ? (lead.result === 'win' ? '⏰時間切れ。判定は あなたの ゆうせい!' : lead.result === 'lose' ? '⏰時間切れ。判定は あいての ゆうせい' : '⏰時間切れ。判定は ごかく') : '盤がうまって引き分け', 2600);
           turnEl.textContent = 'おわり'; render(performance.now());
           const play = meter.done({ decided: !timeUp });
           setTimeout(() => onComplete(score, null, play), 650);
@@ -6703,7 +6908,7 @@
         const difficulty = ageDifficulty();
         const N = 11, DURATION_MS = mgDuration(28000), TOTAL_ENEMIES = Math.round(lerp(4, 6, difficulty));
         let running = true, rafId = null, last = null, held = { up: false, down: false, left: false, right: false }, map = [], player, enemies = [], bullets = [], spawned = 0, killed = 0, lives = 3, msg = '', msgUntil = 0, fireCd = 0, spawnCd = 1.5, parts = [], invuln = 0;
-        const startTime = performance.now() + MG_ACTION_START_GRACE_MS;
+        const startTime = performance.now() + MG_ACTION_START_GRACE_MS, meter = mgPlayMeter(), stroke = mgActEvery(meter);
         container.innerHTML = `
           <div class="mg-header"><span id="tkTimer">残り：${Math.round(DURATION_MS / 1000)}秒</span><span id="tkScore">❤️❤️❤️／💥 0/${TOTAL_ENEMIES}</span></div>
           <div class="mg-title">${title}</div>
@@ -6711,7 +6916,7 @@
           <div class="mg-hint" id="tkHint">画面下のパッドをなぞった向きに動き、🔥で発射（画面タップでもOK）。向いている方へ弾が飛ぶ。レンガのかべは、こわして道を作れる。</div>
           `;
         const canvas = container.querySelector('#tkCanvas');
-        const { pad } = mgPad(container, { mode: 'vector', sticky: true, dominant: true, onVector: (x, y) => { held.left = x < -0.4; held.right = x > 0.4; held.up = y < -0.4; held.down = y > 0.4; } }, `<button class="mg-tap-btn mg-hold-btn primary" id="tkFire" data-key="action">🔥</button>`);
+        const { pad } = mgPad(container, { mode: 'vector', sticky: true, dominant: true, onVector: (x, y) => { held.left = x < -0.4; held.right = x > 0.4; held.up = y < -0.4; held.down = y > 0.4; if (held.left || held.right || held.up || held.down) stroke(); } }, `<button class="mg-tap-btn mg-hold-btn primary" id="tkFire" data-key="action">🔥</button>`);
         const { ctx, W, H } = createMgCanvas(canvas, (w) => w);
         const CELL = W / N;
         const timerEl = container.querySelector('#tkTimer'), scoreEl = container.querySelector('#tkScore'), hint = container.querySelector('#tkHint');
@@ -6723,8 +6928,8 @@
         player = { x: 5.5, y: N - 1.5, dir: 0, alive: true };
         const DIRV = [[0, -1], [1, 0], [0, 1], [-1, 0]];
         let fireHeld = false;
-        bindHeldButton(container.querySelector('#tkFire'), (v) => { fireHeld = v; if (v) fire(player, true); });
-        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); fire(player, true); });
+        bindHeldButton(container.querySelector('#tkFire'), (v) => { fireHeld = v; if (v) { stroke(); fire(player, true); } });
+        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); stroke(); fire(player, true); });
         const solid = (x, y) => { const cx = Math.floor(x), cy = Math.floor(y); if (cx < 0 || cy < 0 || cx >= N || cy >= N) return true; return map[cy][cx] > 0; };
         function canStand(x, y, r = 0.38) { return !solid(x - r, y - r) && !solid(x + r, y - r) && !solid(x - r, y + r) && !solid(x + r, y + r); }
         function tryMove(t, dx, dy, dt, spd) { const nx = t.x + dx * spd * dt, ny = t.y + dy * spd * dt; if (canStand(nx, ny) && !enemies.some((e) => e !== t && e.alive && Math.hypot(e.x - nx, e.y - ny) < 0.8) && !(t !== player && player.alive && Math.hypot(player.x - nx, player.y - ny) < 0.8)) { t.x = nx; t.y = ny; return true; } // マスに そろえて すりぬけ やすく
@@ -6783,10 +6988,11 @@
         function finish(cleared) {
           if (!running) return; running = false; cancelAnimationFrame(rafId);
           container.querySelectorAll('button').forEach((b) => { b.disabled = true; });
-          const score = cleared ? clamp(78 + lives * 7, 78, 100) : clamp(Math.round(12 + killed * 9), 12, 70);
+          const score = cleared ? clamp(79 + lives * 7, 79, 100) : clamp(Math.round(12 + killed * 9), 12, 70); // Phase 4: ノーダメージ全滅で 100
           say(cleared ? '🏆全員たおした!勝利!' : lives <= 0 ? `やられた…💥 ${killed}` : `タイムアップ!💥 ${killed}`, 2600);
           render(performance.now());
-          setTimeout(() => onComplete(score), 650);
+          const play = meter.done({ achieved: killed > 0 });
+          setTimeout(() => onComplete(score, null, play), 650);
         }
         hud();
         rafId = requestAnimationFrame(frame);
@@ -6876,7 +7082,7 @@
           container.querySelectorAll('button').forEach((b) => { b.disabled = true; });
           // 先に WIN ポイント = 決着。時間切れは ポイントの差で 判定(T1。決着の 点は かえない)
           const timeUp = me < WIN && ai < WIN;
-          const decided = me > ai ? clamp(70 + (me - ai) * 8, 70, 100) : me === ai ? 50 : clamp(15 + me * 9, 15, 48);
+          const decided = me > ai ? clamp(70 + (me - ai) * 10, 70, 100) : me === ai ? 50 : clamp(15 + me * 9, 15, 48); // Phase 4: 3-0 で 100
           const score = mgVersusOutcome({ result: me > ai ? 'win' : me < ai ? 'lose' : 'draw', by: timeUp ? 'judgement' : 'decisive', score: decided, margin: (me - ai) / WIN });
           say(timeUp ? (me > ai ? '時間切れ。ポイントの差で判定かち' : me === ai ? '時間切れ。同点' : '時間切れ。判定まけ') : me > ai ? '🏆ゲームセット!かち!' : '負け…次は勝とう', 2600);
           render(performance.now());
@@ -6902,7 +7108,8 @@
     { name: 'ねこ', emoji: '🐱', rows: ['10001', '11111', '10101', '11111', '01110'] },
     { name: 'かさ', emoji: '☂️', rows: ['01110', '11111', '00100', '00100', '01100'] },
     { name: 'カップ', emoji: '☕', rows: ['11110', '11111', '11111', '11110', '01100'] },
-    { name: 'ほし', emoji: '⭐', rows: ['00100', '11111', '01110', '01110', '10001'] },
+    // 解答可能性(2026-11-25): 以前の 絵は 手がかりを 満たす 塗り方が 3通り あり、手がかりどおりに 塗っても ミスに なることが あった。答えが 1通りの 絵に 差し替え
+    { name: 'ほし', emoji: '⭐', rows: ['00100', '01110', '11111', '01110', '01010'] },
     { name: 'ふね', emoji: '⛵', rows: ['00100', '01100', '01110', '11111', '01110'] },
     { name: 'かぎ', emoji: '🔑', rows: ['01100', '10010', '01100', '00100', '00110'] },
   ];
@@ -6913,7 +7120,7 @@
         const N = 5, ROUNDS = 3, TIME_LIMIT_MS = mgDuration(75000);
         const pool = PICROSS_PUZZLES.slice().sort(() => Math.random() - 0.5).slice(0, ROUNDS);
         let running = true, rafId = null, round = 0, puzzle, cells, marks, solved = 0, mistakes = 0, markMode = false, msg = '', msgUntil = 0, solvedAt = 0, pressTimer = null, pressCell = null, longPressed = false, drawing = null;
-        const startTime = performance.now();
+        const startTime = performance.now(), meter = mgThinkMeter(2);
         container.innerHTML = `
           <div class="mg-header"><span id="pcRound">1/${ROUNDS}問目</span><span id="pcMiss">ミス0</span>${mgTimerSpan(TIME_LIMIT_MS)}</div>
           <div class="mg-title">${title}</div>
@@ -6933,8 +7140,8 @@
         const rowClues = () => puzzle.rows.map(clues), colClues = () => Array.from({ length: N }, (_, c) => clues(puzzle.rows.map((r) => r[c]).join('')));
         const isSolved = () => puzzle.rows.every((r, y) => [...r].every((ch, x) => (ch === '1') === (cells[y][x] === 1)));
         const lineDone = (y, x) => { if (y != null) return [...puzzle.rows[y]].every((ch, xx) => (ch === '1') === (cells[y][xx] === 1)); return puzzle.rows.every((r, yy) => (r[x] === '1') === (cells[yy][x] === 1)); };
-        function fill(x, y) { if (solvedAt || cells[y][x] === 1) return; if (puzzle.rows[y][x] !== '1') { mistakes++; marks[y][x] = true; sfx('bad'); say('✕そこはぬらない', 700); hud(); return; } cells[y][x] = 1; marks[y][x] = false; sfx('tick'); if (isSolved()) { solvedAt = performance.now(); solved++; say(`${puzzle.emoji} ${puzzle.name}!正解`, 1600); setTimeout(() => { if (!running) return; round++; if (round >= ROUNDS) { finish(); return; } load(); hud(); }, 1700); } }
-        function toggleMark(x, y) { if (solvedAt || cells[y][x] === 1) return; marks[y][x] = !marks[y][x]; }
+        function fill(x, y) { if (solvedAt || cells[y][x] === 1) return; meter.act(); if (puzzle.rows[y][x] !== '1') { mistakes++; marks[y][x] = true; sfx('bad'); say('✕そこはぬらない', 700); hud(); return; } cells[y][x] = 1; marks[y][x] = false; sfx('tick'); if (isSolved()) { solvedAt = performance.now(); solved++; say(`${puzzle.emoji} ${puzzle.name}!正解`, 1600); setTimeout(() => { if (!running) return; round++; if (round >= ROUNDS) { finish(); return; } load(); hud(); }, 1700); } }
+        function toggleMark(x, y) { if (solvedAt || cells[y][x] === 1) return; meter.act(); marks[y][x] = !marks[y][x]; }
         const cellAt = (e) => { const p = mgPointerPos(canvas, e); const x = Math.floor((p.x - CLUE) / CELL), y = Math.floor((p.y - CLUE) / CELL); return x >= 0 && y >= 0 && x < N && y < N ? [x, y] : null; };
         canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!running) return; const c = cellAt(e); if (!c) return; pressCell = c; longPressed = false; drawing = { id: e.pointerId, cells: new Set([c.join(',')]) }; try { canvas.setPointerCapture(e.pointerId); } catch (err) {} clearTimeout(pressTimer); pressTimer = setTimeout(() => { longPressed = true; toggleMark(c[0], c[1]); }, 420); });
         canvas.addEventListener('pointermove', (e) => { if (!drawing || e.pointerId !== drawing.id || longPressed) return; const c = cellAt(e); if (!c) return; const k = c.join(','); if (drawing.cells.has(k)) return; if (drawing.cells.size === 1) { clearTimeout(pressTimer); const [fx, fy] = pressCell; if (markMode) toggleMark(fx, fy); else fill(fx, fy); } drawing.cells.add(k); if (markMode) toggleMark(c[0], c[1]); else fill(c[0], c[1]); });
@@ -6960,7 +7167,8 @@
           const score = clamp(Math.round(10 + solved * 28 - mistakes * 2 + (solved >= ROUNDS ? 6 : 0)), 10, 100);
           say(solved >= ROUNDS ? `🏆全問正解!ミス${mistakes}` : `おわり!${solved}問正解`, 2600);
           render(performance.now());
-          setTimeout(() => onComplete(score), 650);
+          const play = meter.done({ achieved: solved > 0 });
+          setTimeout(() => onComplete(score, null, play), 650);
         }
         hud();
         rafId = requestAnimationFrame(loop);
@@ -6976,23 +7184,27 @@
       start(container, onComplete) {
         const difficulty = ageDifficulty();
         const DARTS = 6;
+        const meter = mgThinkMeter(2);
         let running = true, rafId = null, last = null, thrown = 0, total = 0, aim = null, holdT = 0, amp = 0, darts = [], flying = null, msg = '', msgUntil = 0, best = 0, wob = { x: 0, y: 0 }, drift = { x: 0, y: 0 };
         const startTime = performance.now();
         container.innerHTML = `
           <div class="mg-header"><span id="dtLeft">残り${DARTS}本</span><span id="dtScore">0点</span></div>
           <div class="mg-title">${title}</div>
           <div class="mg-canvas-wrap"><canvas class="mg-canvas" id="dtCanvas"></canvas></div>
-          <div class="mg-hint" id="dtHint">画面をおさえてねらいを動かし、はなすと投げる。おさえている間は手がゆれるので、早めにはなすのがコツ。真ん中のブルは50点!</div>`;
+          <div class="mg-hint" id="dtHint">画面をおさえてねらいを動かし、はなすと投げる。おさえたすぐあとは手がふるえるので、「おちつき」ゲージがたまったらはなそう。ながくおさえすぎると、またゆれるよ。真ん中のブルは50点!</div>`;
         const canvas = container.querySelector('#dtCanvas');
         const { ctx, W, H } = createMgCanvas(canvas, (w) => Math.round(w * 1.05));
         const CX = W / 2, CY = H * 0.47, R = Math.min(W, H) * 0.42;
         const SECTORS = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
         const leftEl = container.querySelector('#dtLeft'), scoreEl = container.querySelector('#dtScore'), hint = container.querySelector('#dtHint');
         const say = (t, ms = 1200) => { msg = t; msgUntil = performance.now() + ms; hint.textContent = t; };
+        // Phase 5: 放置の 目安。放置で おわった 回は「途中で やめた」と おなじ(参加なし → 記録しない)
+        const mgDone0 = onComplete; let mgIdleOut = false; onComplete = (sc, m, p) => mgDone0(sc, m, mgIdleOut ? { acts: 0 } : p);
+        mgIdleGuard(container, { hintMs: MG_IDLE_ACTION.hintMs, endMs: MG_IDLE_ACTION.endMs, onHint: () => say(MG_IDLE_ACTION.hint, 4000), onEnd: () => { mgIdleOut = true; say(MG_IDLE_ACTION.end, 2000); finish(); }, alive: () => running });
         const hud = () => { leftEl.textContent = `残り${DARTS - thrown}本`; scoreEl.textContent = `${total}点`; };
-        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!running || flying || thrown >= DARTS) return; try { canvas.setPointerCapture(e.pointerId); } catch (err) {} const p = mgPointerPos(canvas, e); aim = { id: e.pointerId, x: p.x, y: p.y, ox: p.x, oy: p.y }; holdT = 0; amp = 0; drift = { x: 0, y: 0 }; });
+        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!running || flying || thrown >= DARTS) return; try { canvas.setPointerCapture(e.pointerId); } catch (err) {} const p = mgPointerPos(canvas, e); aim = { id: e.pointerId, x: p.x, y: p.y, ox: p.x, oy: p.y, at: performance.now() }; holdT = 0; drift = { x: 0, y: 0 }; wobPhase = Math.random() * 5000; shake(performance.now()); });
         canvas.addEventListener('pointermove', (e) => { if (!aim || e.pointerId !== aim.id) return; const p = mgPointerPos(canvas, e); aim.x = p.x; aim.y = p.y; });
-        canvas.addEventListener('pointerup', (e) => { if (!aim || e.pointerId !== aim.id) return; const tx = aim.x + wob.x + drift.x, ty = aim.y + wob.y + drift.y; aim = null; throwDart(tx, ty); });
+        canvas.addEventListener('pointerup', (e) => { if (!aim || e.pointerId !== aim.id) return; holdT = Math.max(holdT, (performance.now() - aim.at) / 1000); shake(performance.now()); const tx = aim.x + wob.x + drift.x, ty = aim.y + wob.y + drift.y; aim = null; throwDart(tx, ty); });
         canvas.addEventListener('pointercancel', () => { aim = null; });
         function scoreAt(x, y) {
           const dx = x - CX, dy = y - CY; const d = Math.hypot(dx, dy) / R; if (d > 1) return { pts: 0, label: 'はずれ' };
@@ -7000,9 +7212,13 @@
           let ang = Math.atan2(dx, -dy); if (ang < 0) ang += Math.PI * 2; const idx = Math.round(ang / (Math.PI * 2 / 20)) % 20; const n = SECTORS[idx];
           if (d > 0.92) return { pts: n * 2, label: `ダブル${n}! ${n * 2}` }; if (d > 0.56 && d < 0.64) return { pts: n * 3, label: `トリプル${n}!! ${n * 3}` }; return { pts: n, label: `${n}点` };
         }
-        function throwDart(tx, ty) { const spread = lerp(3, 6, difficulty); const fx = tx + (Math.random() - 0.5) * spread, fy = ty + (Math.random() - 0.5) * spread; flying = { fx, fy, born: performance.now() }; sfx('whoosh'); setTimeout(() => { if (!running) return; const r = scoreAt(fx, fy); sfx(r.pts >= 50 ? 'coin' : r.pts > 0 ? 'hit' : 'bad'); darts.push({ x: fx, y: fy, pts: r.pts }); total += r.pts; best = Math.max(best, r.pts); thrown++; flying = null; say(r.label, 1100); hud(); if (thrown >= DARTS) setTimeout(finish, 1300); }, 320); }
+        function throwDart(tx, ty) { const spread = lerp(3, 6, difficulty); const fx = tx + (Math.random() - 0.5) * spread, fy = ty + (Math.random() - 0.5) * spread; flying = { fx, fy, born: performance.now() }; sfx('whoosh'); setTimeout(() => { if (!running) return; const r = scoreAt(fx, fy); sfx(r.pts >= 50 ? 'coin' : r.pts > 0 ? 'hit' : 'bad'); darts.push({ x: fx, y: fy, pts: r.pts }); if (r.pts > 0) meter.act(); total += r.pts; /* 的に 当たった 投げだけ 数える(わざと 外へ 投げて すぐ おわらせる 回は 参加なし) */ best = Math.max(best, r.pts); thrown++; flying = null; say(r.label, 1100); hud(); if (thrown >= DARTS) setTimeout(finish, 1300); }, 320); }
         // amp は じっさいの ゆれ。「おちつき」ゲージと 照準円も この値を そのまま 読む(式を 2か所に 書かない)
-        function update(dt, now) { if (aim) { holdT += dt; amp = Math.min(26, holdT * holdT * lerp(9, 14, difficulty)); wob.x = Math.sin(now / 90) * amp * 0.6 + Math.sin(now / 37) * amp * 0.25; wob.y = Math.cos(now / 73) * amp * 0.6 + Math.sin(now / 51) * amp * 0.25; drift.x += (Math.random() - 0.5) * dt * 40 * holdT; drift.y += (Math.random() - 0.5) * dt * 40 * holdT; } else { wob.x *= 0.8; wob.y *= 0.8; } }
+        // Phase 3(2026-11-26): おさえた 直後は 手が ふるえて(DT_SETTLE_AMP)、DT_SETTLE_S 秒で おちつく。そのあと ながく おさえると また ゆれる。
+        // まえは 押して すぐ はなすと ゆれ 0 で、まんなかを たたく だけで 6本とも ブル(100点)に なった
+        const DT_SETTLE_AMP = R * 0.42, DT_SETTLE_S = 0.7; let wobPhase = 0; // ふるえの 大きさは 的の 大きさに あわせる。ゆれの 位相は なげる たびに ランダム
+        function shake(now) { amp = DT_SETTLE_AMP * Math.max(0, 1 - holdT / DT_SETTLE_S) + Math.min(26, holdT * holdT * lerp(9, 14, difficulty)); const k = now + wobPhase; wob.x = Math.sin(k / 90) * amp * 0.6 + Math.sin(k / 37) * amp * 0.25; wob.y = Math.cos(k / 73) * amp * 0.6 + Math.sin(k / 51) * amp * 0.25; }
+        function update(dt, now) { if (aim) { holdT += dt; shake(now); drift.x += (Math.random() - 0.5) * dt * 40 * holdT; drift.y += (Math.random() - 0.5) * dt * 40 * holdT; } else { wob.x *= 0.8; wob.y *= 0.8; } }
         function drawBoard() {
           ctx.fillStyle = '#3a2418'; ctx.beginPath(); ctx.arc(CX, CY, R * 1.12, 0, Math.PI * 2); ctx.fill();
           for (let i = 0; i < 20; i++) { const a0 = (i - 0.5) * Math.PI * 2 / 20 - Math.PI / 2, a1 = a0 + Math.PI * 2 / 20; const dark = i % 2 === 0;
@@ -7028,7 +7244,8 @@
           if (!running) return; running = false; cancelAnimationFrame(rafId);
           const score = clamp(Math.round(10 + total / 2.1), 10, 100);
           say(`おわり!合計${total}点(最高${best})`, 2600); render(performance.now());
-          setTimeout(() => onComplete(score), 650);
+          const play = meter.done();
+          setTimeout(() => onComplete(score, null, play), 650);
         }
         hud();
         rafId = requestAnimationFrame(frame);
@@ -7064,8 +7281,12 @@
         // カメラは グライダーの うしろ うえ。alt 0..1 で 地面との たかさ
         const HORIZON = H * 0.38;
         const proj = (x, y, z) => { const s = 1.0 / (z + 0.5); return { sx: W / 2 + x * W * 0.45 * s, sy: HORIZON + (0.9 - y) * H * 0.55 * s, s }; };
+        // Phase 3(2026-11-26): 上昇気流と 風船は、出てきた ときの 機体の 真正面(よこ HG_AWAY いない)には 置かない。
+        // まえは 半分の 気流が 正面に くるので、ハンドルを うごかさなくても(少し ゆらす だけでも)とびつづけて 平均62点に なった
+        const HG_AWAY = { thermal: 0.62, balloon: 0.4 };
+        function awayX(k) { for (let i = 0; i < 12; i++) { const x = (Math.random() - 0.5) * 2.2; if (Math.abs(x - px) >= HG_AWAY[k]) return x; } return px > 0 ? -1.05 : 1.05; }
         function spawn() {
-          const r = Math.random(); const x = (Math.random() - 0.5) * 2.2;
+          const r = Math.random(); const x = r < 0.62 ? awayX(r < 0.36 ? 'thermal' : 'balloon') : (Math.random() - 0.5) * 2.2;
           if (r < 0.36) objs.push({ kind: 'thermal', x, z: spawnZ, r: 0.55, hit: false });
           else if (r < 0.62) objs.push({ kind: 'balloon', x, y: 0.3 + Math.random() * 0.6, z: spawnZ, r: 0.16, hit: false });
           else if (r < 0.8) objs.push({ kind: 'tree', x: x * 1.4, z: spawnZ, r: 0.2 });
@@ -7159,7 +7380,9 @@
         const difficulty = ageDifficulty();
         const N = 11, DURATION_MS = mgDuration(30000), ENEMIES = Math.round(lerp(2, 3, difficulty));
         let running = true, rafId = null, last = null, held = { up: false, down: false, left: false, right: false }, map = [], items = [], bombs = [], fires = [], enemies = [], player = { x: 1.5, y: 1.5, spd: 3.2, range: 2, maxBombs: 1, alive: true }, lives = 2, killed = 0, msg = '', msgUntil = 0, invuln = 0, parts = [];
-        const startTime = performance.now() + MG_ACTION_START_GRACE_MS;
+        const startTime = performance.now() + MG_ACTION_START_GRACE_MS, meter = mgPlayMeter({ minSpans: 3 }), stroke = mgActEvery(meter);
+        // 参加度(2026-11-26 ご判断): 8びょう未満で 終わっても、ばくだんを 置いて 1マスいじょう 動いた 回は まじめな 挑戦として 参加(初心者を 不利に しない ことを 優先)
+        let bombsSet = 0; const visited = new Set();
         container.innerHTML = `
           <div class="mg-header"><span id="bmTimer">残り：${Math.round(DURATION_MS / 1000)}秒</span><span id="bmScore">❤️❤️／👾 0/${ENEMIES}</span></div>
           <div class="mg-title">${title}</div>
@@ -7167,7 +7390,7 @@
           <div class="mg-hint" id="bmHint">画面下のパッドをなぞった向きに動き、💣（画面タップでもOK）でばくだんを置く。2秒で十字に爆発!自分もまきこまれるので、はなれよう。レンガからあいてむが出る。</div>
           `;
         const canvas = container.querySelector('#bmCanvas');
-        const { pad } = mgPad(container, { mode: 'vector', sticky: true, dominant: true, onVector: (x, y) => { held.left = x < -0.4; held.right = x > 0.4; held.up = y < -0.4; held.down = y > 0.4; } }, `<button class="mg-tap-btn primary" id="bmBomb" data-key="action">💣</button>`);
+        const { pad } = mgPad(container, { mode: 'vector', sticky: true, dominant: true, onVector: (x, y) => { held.left = x < -0.4; held.right = x > 0.4; held.up = y < -0.4; held.down = y > 0.4; if (held.left || held.right || held.up || held.down) stroke(); } }, `<button class="mg-tap-btn primary" id="bmBomb" data-key="action">💣</button>`);
         const { ctx, W, H } = createMgCanvas(canvas, (w) => w);
         const CELL = W / N;
         const timerEl = container.querySelector('#bmTimer'), scoreEl = container.querySelector('#bmScore'), hint = container.querySelector('#bmHint');
@@ -7184,7 +7407,7 @@
         function canStand(x, y, r = 0.36) { for (const [dx, dy] of [[-r, -r], [r, -r], [-r, r], [r, r]]) if (solidAt(Math.floor(x + dx), Math.floor(y + dy))) return false; return true; }
         function move(t, dx, dy, dt) { const spd = t.spd; let nx = t.x + dx * spd * dt, ny = t.y + dy * spd * dt; if (canStand(nx, ny)) { t.x = nx; t.y = ny; return true; } // かどで ひっかからない ように マスの まんなかへ よせる
           const ax = Math.floor(t.x) + 0.5, ay = Math.floor(t.y) + 0.5; if (dx) { const ty2 = t.y + clamp(ay - t.y, -spd * dt, spd * dt); if (canStand(t.x, ty2)) t.y = ty2; } else { const tx2 = t.x + clamp(ax - t.x, -spd * dt, spd * dt); if (canStand(tx2, t.y)) t.x = tx2; } return false; }
-        function placeBomb() { if (!running || !player.alive || performance.now() < startTime) return; const cx = Math.floor(player.x), cy = Math.floor(player.y); if (bombs.filter((b) => b.mine).length >= player.maxBombs || bombs.some((b) => b.cx === cx && b.cy === cy)) return; bombs.push({ cx, cy, t: 2.0, range: player.range, mine: true, walk: true }); }
+        function placeBomb() { if (!running || !player.alive || performance.now() < startTime) return; meter.act(); const cx = Math.floor(player.x), cy = Math.floor(player.y); if (bombs.filter((b) => b.mine).length >= player.maxBombs || bombs.some((b) => b.cx === cx && b.cy === cy)) return; bombs.push({ cx, cy, t: 2.0, range: player.range, mine: true, walk: true }); bombsSet++; }
         function explode(b) {
           sfx('hit');
           const cells = [[b.cx, b.cy]];
@@ -7196,7 +7419,7 @@
         function update(dt, now) {
           if (invuln > 0) invuln -= dt;
           if (player.alive) { let dx = 0, dy = 0; if (held.up) dy = -1; else if (held.down) dy = 1; else if (held.left) dx = -1; else if (held.right) dx = 1; if (dx || dy) move(player, dx, dy, dt);
-            const cx = Math.floor(player.x), cy = Math.floor(player.y); for (const b of bombs) if (b.walk && (b.cx !== cx || b.cy !== cy)) b.walk = false;
+            const cx = Math.floor(player.x), cy = Math.floor(player.y); visited.add(cx + ',' + cy); for (const b of bombs) if (b.walk && (b.cx !== cx || b.cy !== cy)) b.walk = false;
             const it = items.findIndex((i) => i.x === cx && i.y === cy); if (it >= 0) { const k = items.splice(it, 1)[0].kind; if (k === 'range') { player.range = Math.min(5, player.range + 1); say('🔥範囲アップ!', 800); } else { player.spd = Math.min(5, player.spd + 0.6); say('👟スピードアップ!', 800); } } }
           for (const b of bombs) { b.t -= dt; if (b.t <= 0) { explode(b); b.dead = true; } } bombs = bombs.filter((b) => !b.dead);
           for (const f of fires) f.t -= dt; fires = fires.filter((f) => f.t > 0);
@@ -7235,7 +7458,8 @@
           const score = cleared ? clamp(80 + lives * 10, 80, 100) : clamp(Math.round(12 + killed * 14), 12, 70);
           say(cleared ? '🏆ぜんぶたおした!' : lives <= 0 ? `やられた…👾 ${killed}` : `タイムアップ!👾 ${killed}`, 2600);
           render(performance.now());
-          setTimeout(() => onComplete(score), 650);
+          const play = meter.done({ achieved: killed > 0 || (bombsSet > 0 && visited.size >= 2) });
+          setTimeout(() => onComplete(score, null, play), 650);
         }
         hud();
         rafId = requestAnimationFrame(frame);
@@ -7261,6 +7485,9 @@
         const handEl = container.querySelector('#bjHand'), chipsEl = container.querySelector('#bjChips'), hint = container.querySelector('#bjHint');
         const hitBtn = container.querySelector('#bjHit'), standBtn = container.querySelector('#bjStand'), nextBtn = container.querySelector('#bjNext');
         const say = (t, ms = 1500) => { msg = t; msgUntil = performance.now() + ms; hint.textContent = t; };
+        // Phase 5: 放置の 目安。放置で おわった 回は「途中で やめた」と おなじ(参加なし → 記録しない)
+        const mgDone0 = onComplete; let mgIdleOut = false; onComplete = (sc, m, p) => mgDone0(sc, m, mgIdleOut ? { acts: 0 } : p);
+        mgIdleGuard(container, { hintMs: MG_IDLE_THINK.hintMs, endMs: MG_IDLE_THINK.endMs, onHint: () => say(MG_IDLE_THINK.hint, 4000), onEnd: () => { mgIdleOut = true; say(MG_IDLE_THINK.end, 2000); finish(); }, alive: () => running });
         const hud = () => { handEl.textContent = `${Math.min(HANDS, hand + 1)}/${HANDS}ハンド`; chipsEl.textContent = `🪙 ${chips}`; hitBtn.disabled = phase !== 'play'; standBtn.disabled = phase !== 'play'; nextBtn.disabled = phase !== 'done'; };
         const SUITS = ['♠', '♥', '♦', '♣'];
         function newDeck() { deck = []; for (const s of SUITS) for (let r = 1; r <= 13; r++) deck.push({ s, r }); for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; } }
@@ -7268,6 +7495,8 @@
         const value = (cards) => { let v = 0, aces = 0; for (const c of cards) { if (c.r === 1) { aces++; v += 11; } else v += Math.min(10, c.r); } while (v > 21 && aces > 0) { v -= 10; aces--; } return v; };
         const label = (r) => (r === 1 ? 'A' : r === 11 ? 'J' : r === 12 ? 'Q' : r === 13 ? 'K' : String(r));
         function deal() { sfx('pop'); me = [draw(), draw()]; dealer = [draw(), draw()]; phase = 'play'; result = ''; hud(); say('ヒットかスタンド?', 1200); if (value(me) === 21) { stand(true); } }
+        // Phase 2: 参加判定は 考える ゲーム用(ヒット・スタンドなどで 1ハンド いじょう 勝負すれば 参加)
+        const meter = mgThinkMeter(1);
         function settle(text, mult) { sfx(mult > 0 ? 'coin' : mult < 0 ? 'bad' : 'tick'); chips += Math.round(BET * mult); result = text; phase = 'done'; hud(); say(text, 2200); }
         function stand(natural) {
           phase = 'dealer'; hud(); revealAt = performance.now();
@@ -7275,8 +7504,8 @@
             if (natural && dv !== 21) settle('🎉ブラックジャック!×1.5', 1.5); else if (dv > 21) settle('🎉ディーラーがバースト!かち', 1); else if (mv > dv) settle(`🎉 ${mv} vs ${dv}かち!`, 1); else if (mv === dv) settle(`引き分け${mv} vs ${dv}`, 0); else settle(`💦 ${mv} vs ${dv}まけ`, -1); };
           setTimeout(step, 600);
         }
-        hitBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); if (phase !== 'play' || !running) return; sfx('pop'); me.push(draw()); const v = value(me); if (v > 21) { settle(`💦バースト(${v})…まけ`, -1); } else if (v === 21) stand(false); });
-        standBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); if (phase !== 'play' || !running) return; stand(false); });
+        hitBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); if (phase !== 'play' || !running) return; meter.act(); sfx('pop'); me.push(draw()); const v = value(me); if (v > 21) { settle(`💦バースト(${v})…まけ`, -1); } else if (v === 21) stand(false); });
+        standBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); if (phase !== 'play' || !running) return; meter.act(); stand(false); });
         nextBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); if (phase !== 'done' || !running) return; hand++; if (hand >= HANDS || chips < BET) { finish(); return; } deal(); });
         function card(x, y, c, faceDown, scale = 1) {
           const w = 34 * scale, h = 48 * scale; const t = c ? clamp((performance.now() - c.born) / 220, 0, 1) : 1; const yy = y - (1 - t) * 30;
@@ -7299,9 +7528,12 @@
         function loop(now) { if (!running) return; render(now); rafId = requestAnimationFrame(loop); }
         function finish() {
           if (!running) return; running = false; cancelAnimationFrame(rafId); container.querySelectorAll('button').forEach((b) => { b.disabled = true; });
-          const score = clamp(Math.round(50 + (chips - START) * 0.5), 15, 100);
+          // Phase 2(2026-11-25 承認・軽い調整): 運の 要素は そのまま。勝ち越し・イーブンは これまでと まったく おなじ(50 + 差×0.5)。
+          // 負け越しだけ 5点 さげて 30点未満に: 1勝3敗(−40) 30 → 25、−20 40 → 35、全敗は これまでどおり 15
+          const net = chips - START;
+          const score = clamp(Math.round((net >= 0 ? 50 : 45) + net * 0.5), 15, 100);
           say(chips > START ? `🏆 🪙${chips}でおわり!+${chips - START}` : chips === START ? 'イーブンでおわり' : `🪙${chips}でおわり…${chips - START}`, 2600); render(performance.now());
-          setTimeout(() => onComplete(score), 650);
+          setTimeout(() => onComplete(score, null, meter.done()), 650);
         }
         newDeck(); deal();
         rafId = requestAnimationFrame(loop);
@@ -7317,7 +7549,7 @@
         const difficulty = ageDifficulty();
         const N = 6, ROUNDS = 2, DURATION_MS = mgDuration(50000);
         let running = true, rafId = null, round = 0, grid, src, dst, solved = 0, taps = 0, flow = null, msg = '', msgUntil = 0, wet = new Set(), rot = [];
-        const startTime = performance.now();
+        const startTime = performance.now(), meter = mgThinkMeter(2);
         container.innerHTML = `
           <div class="mg-header"><span id="ppRound">1/${ROUNDS}問目</span><span id="ppTaps">タップ0</span>${mgTimerSpan(DURATION_MS)}</div>
           <div class="mg-title">${title}</div>
@@ -7339,6 +7571,8 @@
           do { path = []; const seen = new Set(); let x = 0, y = Math.floor(Math.random() * N); src = y; seen.add(x + ',' + y); path.push([x, y]); let ok = false;
             while (path.length < 40) { const opts = []; for (const d of [1, 2, 4, 8]) { const [dx, dy] = DIR[d]; const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= N || ny >= N || seen.has(nx + ',' + ny)) continue; opts.push([nx, ny, d]); } if (!opts.length) break; const w = opts.map(([nx]) => (nx > x ? 1.6 : 1)); let r = Math.random() * w.reduce((a, b) => a + b, 0), k = 0; while (r > w[k]) { r -= w[k]; k++; } const [nx, ny] = opts[k]; x = nx; y = ny; seen.add(x + ',' + y); path.push([x, y]); if (x === N - 1 && path.length >= lerp(8, 12, difficulty)) { ok = true; break; } }
             if (ok) { dst = y; break; } tries++; } while (tries < 200);
+          // Phase 4(2026-11-28): 200回 つづけて だめな ときの 予備(まっすぐな みち)。実際には ほぼ おきないが、とけない 盤を 出さない
+          if (tries >= 200) { path = []; for (let x = 0; x < N; x++) path.push([x, src]); dst = src; }
           grid = Array.from({ length: N }, () => Array(N).fill(0));
           for (let i = 0; i < path.length; i++) { const [x, y] = path[i]; let m = 0; if (i > 0) { const [px, py] = path[i - 1]; for (const d of [1, 2, 4, 8]) { const [dx, dy] = DIR[d]; if (x + dx === px && y + dy === py) m |= d; } } else m |= 8; if (i < path.length - 1) { const [nx, ny] = path[i + 1]; for (const d of [1, 2, 4, 8]) { const [dx, dy] = DIR[d]; if (x + dx === nx && y + dy === ny) m |= d; } } else m |= 2; grid[y][x] = m; }
           for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (!grid[y][x]) grid[y][x] = [3, 5, 6, 9, 10, 12, 7, 11, 13, 14][Math.floor(Math.random() * 10)];
@@ -7352,7 +7586,7 @@
           wet = reach; return null;
         }
         gen(); hud();
-        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!running || flow) return; const p = mgPointerPos(canvas, e); const x = Math.floor((p.x - PAD) / CELL), y = Math.floor((p.y - PAD) / CELL); if (x < 0 || y < 0 || x >= N || y >= N) return; grid[y][x] = rotate(grid[y][x]); rot[y][x] = performance.now(); taps++; sfx('tick'); hud(); const r = check(); if (r) { wet = r; flow = { at: performance.now(), cells: r.size }; solved++; sfx('coin'); say('💧つながった!', 1500); setTimeout(() => { if (!running) return; round++; if (round >= ROUNDS) { finish(); return; } gen(); hud(); say('つぎのパイプ!', 900); }, 1800); } });
+        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!running || flow) return; const p = mgPointerPos(canvas, e); const x = Math.floor((p.x - PAD) / CELL), y = Math.floor((p.y - PAD) / CELL); if (x < 0 || y < 0 || x >= N || y >= N) return; grid[y][x] = rotate(grid[y][x]); rot[y][x] = performance.now(); meter.act(); taps++; sfx('tick'); hud(); const r = check(); if (r) { wet = r; flow = { at: performance.now(), cells: r.size }; solved++; sfx('coin'); say('💧つながった!', 1500); setTimeout(() => { if (!running) return; round++; if (round >= ROUNDS) { finish(); return; } gen(); hud(); say('つぎのパイプ!', 900); }, 1800); } });
         function drawPipe(x, y, m, isWet, ang) {
           const cx = PAD + (x + 0.5) * CELL, cy = PAD + (y + 0.5) * CELL; ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang);
           const w = CELL * 0.3; ctx.lineCap = 'butt'; ctx.lineWidth = w; ctx.strokeStyle = '#6b7280'; for (const d of [1, 2, 4, 8]) if (m & d) { const [dx, dy] = DIR[d]; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(dx * CELL / 2, dy * CELL / 2); ctx.stroke(); }
@@ -7375,7 +7609,8 @@
           if (!running) return; running = false; cancelAnimationFrame(rafId);
           const score = clamp(Math.round(12 + solved * 39 + (solved >= ROUNDS ? Math.max(0, 10 - Math.max(0, taps - 30) * 0.5) : 0)), 12, 100);
           say(solved >= ROUNDS ? `🏆ぜんぶつないだ!タップ${taps}` : `おわり!${solved}問つないだ`, 2600); render(performance.now());
-          setTimeout(() => onComplete(score), 650);
+          const play = meter.done({ achieved: solved > 0 });
+          setTimeout(() => onComplete(score, null, play), 650);
         }
         rafId = requestAnimationFrame(loop);
       },
@@ -7389,6 +7624,7 @@
       start(container, onComplete) {
         const difficulty = ageDifficulty();
         const DURATION_MS = mgDuration(24000), G = 520;
+        const FS_COMBO_MS = 450, meter = mgPlayMeter();
         let running = true, rafId = null, last = null, objs = [], halves = [], splashes = [], trail = [], sliced = 0, missed = 0, lives = 3, combo = 0, comboAt = 0, spawnCd = 0.6, msg = '', msgUntil = 0, ptr = null, score = 0;
         const startTime = performance.now() + MG_ACTION_START_GRACE_MS;
         const FRUITS = ['🍎', '🍊', '🍉', '🍌', '🍓', '🥝', '🍍'];
@@ -7402,14 +7638,17 @@
         const timerEl = container.querySelector('#fsTimer'), scoreEl = container.querySelector('#fsScore'), hint = container.querySelector('#fsHint');
         const say = (t, ms = 800) => { msg = t; msgUntil = performance.now() + ms; hint.textContent = t; };
         const hud = () => { scoreEl.textContent = `${'❤️'.repeat(Math.max(0, lives))}／${score}点`; };
-        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); try { canvas.setPointerCapture(e.pointerId); } catch (err) {} const p = mgPointerPos(canvas, e); ptr = { id: e.pointerId, x: p.x, y: p.y }; trail = [{ x: p.x, y: p.y, t: performance.now() }]; combo = 0; });
+        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); try { canvas.setPointerCapture(e.pointerId); } catch (err) {} const p = mgPointerPos(canvas, e); ptr = { id: e.pointerId, x: p.x, y: p.y }; trail = [{ x: p.x, y: p.y, t: performance.now() }]; combo = 0; if (running) meter.act(); });
         canvas.addEventListener('pointermove', (e) => { if (!ptr || e.pointerId !== ptr.id) return; const p = mgPointerPos(canvas, e); const now = performance.now(); const speed = Math.hypot(p.x - ptr.x, p.y - ptr.y); if (speed > 3) cut(ptr.x, ptr.y, p.x, p.y, now); ptr.x = p.x; ptr.y = p.y; trail.push({ x: p.x, y: p.y, t: now }); if (trail.length > 14) trail.shift(); });
         const endPtr = () => { ptr = null; }; canvas.addEventListener('pointerup', endPtr); canvas.addEventListener('pointercancel', endPtr);
         function segCircle(ax, ay, bx, by, cx, cy, r) { const dx = bx - ax, dy = by - ay; const l2 = dx * dx + dy * dy || 1; let t = ((cx - ax) * dx + (cy - ay) * dy) / l2; t = clamp(t, 0, 1); const px = ax + dx * t, py = ay + dy * t; return Math.hypot(px - cx, py - cy) < r; }
         function cut(ax, ay, bx, by, now) {
           for (const o of objs) { if (o.dead || !segCircle(ax, ay, bx, by, o.x, o.y, o.r)) continue; o.dead = true;
             if (o.bomb) { lives--; combo = 0; say('💥ばくだんを切った!', 1000); hud(); for (let i = 0; i < 16; i++) splashes.push({ x: o.x, y: o.y, vx: (Math.random() - 0.5) * 400, vy: (Math.random() - 0.5) * 400, life: 0.6, color: '#333' }); if (lives <= 0) { finish(); return; } continue; }
-            sfx('whoosh'); sliced++; combo++; comboAt = now; const gain = 10 * combo; score += gain; const ang = Math.atan2(by - ay, bx - ax);
+            // Phase 3(2026-11-26): コンボは「ひとふりで まとめて 斬った」ときだけ(前に 斬ってから FS_COMBO_MS いない)。
+            // まえは 指を はなさず なぞりつづけると コンボが おわらず、1こ +10・+20・+30… と ふえつづけた
+            if (now - comboAt > FS_COMBO_MS) combo = 0;
+            sfx('whoosh'); sliced++; combo++; comboAt = now; meter.act(); const gain = 10 * combo; score += gain; const ang = Math.atan2(by - ay, bx - ax);
             halves.push({ x: o.x, y: o.y, vx: o.vx + Math.cos(ang + Math.PI / 2) * 90, vy: o.vy - 40, emoji: o.emoji, ang, side: 1, rot: 0 }, { x: o.x, y: o.y, vx: o.vx - Math.cos(ang + Math.PI / 2) * 90, vy: o.vy - 40, emoji: o.emoji, ang, side: -1, rot: 0 });
             for (let i = 0; i < 10; i++) splashes.push({ x: o.x, y: o.y, vx: (Math.random() - 0.5) * 300, vy: (Math.random() - 0.7) * 300, life: 0.5, color: o.color });
             if (combo >= 2) say(`✨ ${combo}コンボ!+${gain}`, 700); hud(); }
@@ -7453,7 +7692,8 @@
           if (!running) return; running = false; cancelAnimationFrame(rafId);
           const final = clamp(Math.round(10 + score / 6 + lives * 4), 10, 100);
           say(lives <= 0 ? `💥ライフがなくなった…${sliced}こ切った` : `おわり!${sliced}こ切った／${score}点`, 2600); render(performance.now());
-          setTimeout(() => onComplete(final), 650);
+          const play = meter.done();
+          setTimeout(() => onComplete(final, null, play), 650);
         }
         hud();
         rafId = requestAnimationFrame(frame);
@@ -7473,7 +7713,7 @@
       start(container, onComplete) {
         const difficulty = ageDifficulty();
         let running = true, rafId = null, last = null, event = 'dash', x = 0, speed = 0, lastKey = 0, taps = 0, t100 = 0, dashDone = false, jumpPhase = 'run', jx = 0, jy = 0, jvx = 0, jvy = 0, holdStart = 0, jumpDist = 0, foul = false, msg = '', msgUntil = 0, countdown = 3, camX = 0, stride = 0, rivals = [], results = {};
-        const startTime = performance.now() + 900;
+        const startTime = performance.now() + 900, meter = mgPlayMeter();
         container.innerHTML = `
           <div class="mg-header"><span id="tfEvent">🏃 100m</span><span id="tfTime">0.00秒</span></div>
           <div class="mg-title">${title}</div>
@@ -7484,13 +7724,16 @@
         const { ctx, W, H } = createMgCanvas(canvas, 220);
         const eventEl = container.querySelector('#tfEvent'), timeEl = container.querySelector('#tfTime'), hint = container.querySelector('#tfHint'), jumpBtn = container.querySelector('#tfJump');
         const say = (t, ms = 1200) => { msg = t; msgUntil = performance.now() + ms; hint.textContent = t; };
+        // Phase 5: 放置の 目安。放置で おわった 回は「途中で やめた」と おなじ(参加なし → 記録しない)
+        const mgDone0 = onComplete; let mgIdleOut = false; onComplete = (sc, m, p) => mgDone0(sc, m, mgIdleOut ? { acts: 0 } : p);
+        mgIdleGuard(container, { hintMs: MG_IDLE_ACTION.hintMs, endMs: MG_IDLE_ACTION.endMs, onHint: () => say(MG_IDLE_ACTION.hint, 4000), onEnd: () => { mgIdleOut = true; say(MG_IDLE_ACTION.end, 2000); finish(); }, alive: () => running });
         const GROUND = H * 0.78, SCALE = 9; // px per m
         for (let i = 0; i < 3; i++) rivals.push({ x: 0, spd: lerp(6.2, 8.2, difficulty) * (0.92 + i * 0.05), emoji: ['🧑', '👩', '🧒'][i], lane: i });
-        const run = (k) => { if (!running || performance.now() < startTime + 3000) return; if (event === 'jump' && jumpPhase !== 'run') return; if (k === lastKey) { speed = Math.max(0, speed - 0.3); return; } lastKey = k; taps++; sfx('tick'); speed = Math.min(lerp(9.5, 11.5, 1 - difficulty * 0.4), speed + lerp(1.4, 1.1, difficulty)); };
+        const run = (k) => { if (!running || performance.now() < startTime + 3000) return; if (event === 'jump' && jumpPhase !== 'run') return; if (k !== lastKey) meter.act(); if (k === lastKey) { speed = Math.max(0, speed - 0.3); return; } lastKey = k; taps++; sfx('tick'); speed = Math.min(lerp(9.5, 11.5, 1 - difficulty * 0.4), speed + lerp(1.4, 1.1, difficulty)); };
         container.querySelector('#tfL').addEventListener('pointerdown', (e) => { e.preventDefault(); run(1); });
         container.querySelector('#tfR').addEventListener('pointerdown', (e) => { e.preventDefault(); run(2); });
         canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); const p = mgPointerPos(canvas, e); run(p.x < W / 2 ? 1 : 2); });
-        bindHeldButton(jumpBtn, (v) => { if (!running || event !== 'jump') return; if (v) { if (jumpPhase === 'run') { holdStart = performance.now(); jumpPhase = 'hold'; } } else if (jumpPhase === 'hold') doJump(); });
+        bindHeldButton(jumpBtn, (v) => { if (!running || event !== 'jump') return; if (v) { meter.act(); if (jumpPhase === 'run') { holdStart = performance.now(); jumpPhase = 'hold'; } } else if (jumpPhase === 'hold') doJump(); });
         function doJump() { const hold = clamp((performance.now() - holdStart) / 900, 0.1, 1); const ang = lerp(0.35, 1.2, hold); // 20°〜69°
           jumpPhase = 'fly'; foul = x > 60; sfx(foul ? 'bad' : 'jump'); const v = Math.max(3, speed) * 0.82; jvx = v * Math.cos(ang); jvy = v * Math.sin(ang); jx = x; jy = 0; say(foul ? '❌ファウル!ラインをこえた' : hold > 0.5 && hold < 0.8 ? '🔥いい角度!' : 'ジャンプ!', 900); }
         function update(dt, now) {
@@ -7540,7 +7783,8 @@
           const dashPts = results.dash ? clamp(60 - (results.dash - 11) * 6, 10, 60) : 5; const jumpPts = clamp((results.jump || 0) * 5.5, 0, 40);
           const score = clamp(Math.round(dashPts + jumpPts), 10, 100);
           say(`おわり!100m ${results.dash ? results.dash.toFixed(2) + '秒' : '-'}／はばとび${(results.jump || 0).toFixed(2)}m`, 2600); render(performance.now());
-          setTimeout(() => onComplete(score), 650);
+          const play = meter.done({ achieved: !!results.dash });
+          setTimeout(() => onComplete(score, null, play), 650);
         }
         rafId = requestAnimationFrame(frame);
       },
@@ -7556,7 +7800,7 @@
         const difficulty = ageDifficulty();
         const COLS = 9, ROWS = 60, DURATION_MS = mgDuration(28000);
         let running = true, rafId = null, last = null, held = { up: false, down: false, left: false, right: false }, map = [], px = 4, py = 0, dig = null, hp = 3, loot = { coal: 0, iron: 0, gold: 0, gem: 0 }, score = 0, camY = 0, msg = '', msgUntil = 0, invuln = 0, parts = [], depthMax = 0;
-        const startTime = performance.now() + MG_ACTION_START_GRACE_MS;
+        const startTime = performance.now() + MG_ACTION_START_GRACE_MS, meter = mgPlayMeter(), stroke = mgActEvery(meter);
         container.innerHTML = `
           <div class="mg-header"><span id="vmTimer">残り：${Math.round(DURATION_MS / 1000)}秒</span><span id="vmScore">❤️❤️❤️／0点</span></div>
           <div class="mg-title">${title}</div>
@@ -7564,7 +7808,7 @@
           <div class="mg-hint" id="vmHint">画面下のパッドをなぞった向きに1マスほる（ゆびをおさえたままだとほり続ける）。石は時間がかかる。⚫石炭→⛓鉄→🟡金→💎ダイヤは、深いほど多い。🔥マグマにさわるとダメージ!</div>
           `;
         const canvas = container.querySelector('#vmCanvas');
-        const { pad } = mgPad(container, { mode: 'vector', sticky: true, dominant: true, onVector: (x, y) => { held.left = x < -0.4; held.right = x > 0.4; held.up = y < -0.4; held.down = y > 0.4; } }, '');
+        const { pad } = mgPad(container, { mode: 'vector', sticky: true, dominant: true, onVector: (x, y) => { held.left = x < -0.4; held.right = x > 0.4; held.up = y < -0.4; held.down = y > 0.4; if (held.left || held.right || held.up || held.down) stroke(); } }, '');
         const { ctx, W, H } = createMgCanvas(canvas, 250, { grow: true, maxGrow: 1.8 });
         const CELL = W / COLS, VIEW_ROWS = Math.ceil(H / CELL) + 2;
         const timerEl = container.querySelector('#vmTimer'), scoreEl = container.querySelector('#vmScore'), hint = container.querySelector('#vmHint');
@@ -7574,7 +7818,7 @@
         const HARD = { 1: 0.28, 2: 0.7, 3: 0.5, 4: 0.8, 5: 0.9, 6: 1.1 }; const VAL = { 3: 5, 4: 12, 5: 25, 6: 60 }; const NAME = { 3: '⚫石炭', 4: '⛓てつ', 5: '🟡きん!', 6: '💎ダイヤ!!' };
         for (let y = 0; y < ROWS; y++) { map.push([]); for (let x = 0; x < COLS; x++) { let v; if (y === 0) v = 0; else { const d = y / ROWS; const r = Math.random(); if (r < 0.04 + d * 0.06 && y > 6) v = 7; else if (r < 0.06 + d * 0.1 && y > 14) v = 6; else if (r < 0.1 + d * 0.16 && y > 8) v = 5; else if (r < 0.18 + d * 0.15 && y > 3) v = 4; else if (r < 0.3) v = 3; else if (r < 0.3 + d * 0.5) v = 2; else v = 1; } map[y].push(v); } }
         map[1][4] = 1; map[0][4] = 0;
-        let swipe = null; canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); swipe = { x: e.clientX, y: e.clientY, id: e.pointerId }; }); canvas.addEventListener('pointermove', (e) => { if (!swipe || e.pointerId !== swipe.id) return; const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y; if (Math.hypot(dx, dy) < MG_SWIPE_MIN) return; held = { up: false, down: false, left: false, right: false }; if (Math.abs(dx) > Math.abs(dy)) held[dx > 0 ? 'right' : 'left'] = true; else held[dy > 0 ? 'down' : 'up'] = true; swipe.tap = true; setTimeout(() => { held = { up: false, down: false, left: false, right: false }; }, 450); swipe = null; }); canvas.addEventListener('pointerup', () => { swipe = null; });
+        let swipe = null; canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); swipe = { x: e.clientX, y: e.clientY, id: e.pointerId }; }); canvas.addEventListener('pointermove', (e) => { if (!swipe || e.pointerId !== swipe.id) return; const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y; if (Math.hypot(dx, dy) < MG_SWIPE_MIN) return; held = { up: false, down: false, left: false, right: false }; if (Math.abs(dx) > Math.abs(dy)) held[dx > 0 ? 'right' : 'left'] = true; else held[dy > 0 ? 'down' : 'up'] = true; meter.act(); swipe.tap = true; setTimeout(() => { held = { up: false, down: false, left: false, right: false }; }, 450); swipe = null; }); canvas.addEventListener('pointerup', () => { swipe = null; });
         function update(dt, now) {
           if (invuln > 0) invuln -= dt;
           // ゆびを はなしても、ほりかけ・うつりかけの 1マスは さいごまで つづける(フリック 1かい = 1マス)
@@ -7635,9 +7879,10 @@
         }
         function finish(reason) {
           if (!running) return; running = false; cancelAnimationFrame(rafId); container.querySelectorAll('button').forEach((b) => { b.disabled = true; });
-          const final = clamp(Math.round(10 + score / 2 + depthMax * 0.8 + (reason ? 0 : hp * 2)), 10, 100);
+          const final = clamp(Math.round(10 + score / 4 + depthMax * 0.3 + (reason ? 0 : hp * 3)), 10, 100); // Phase 4: まえは まっすぐ 掘るだけで いつも 100。鉱石の あつめかたと マグマを よける 分で 点が かわる
           say(reason ? `${reason} ${score}点` : `⛏️おわり!${score}点／深さ${depthMax}m`, 2600); render(performance.now());
-          setTimeout(() => onComplete(final), 650);
+          const play = meter.done({ achieved: score > 0 });
+          setTimeout(() => onComplete(final, null, play), 650);
         }
         hud();
         rafId = requestAnimationFrame(frame);
@@ -7655,7 +7900,8 @@
         const DURATION_MS = mgDuration(24000);
         const MENU = ['🍣', '🍤', '🍙', '🍮', '🥚', '🍵', '🐟', '🦑'];
         let running = true, rafId = null, last = null, plates = [], order = [], served = 0, wrong = 0, score = 0, combo = 0, spawnCd = 0.3, msg = '', msgUntil = 0, speed = lerp(70, 95, difficulty), popups = [], orderNo = 0, orderStart = 0;
-        const startTime = performance.now() + MG_ACTION_START_GRACE_MS;
+        // Phase 2: 参加判定(アクション用 mgPlayMeter)。お皿を とった 操作だけ かぞえる。採点式は そのまま
+        const startTime = performance.now() + MG_ACTION_START_GRACE_MS, meter = mgPlayMeter();
         container.innerHTML = `
           <div class="mg-header"><span id="sbTimer">残り：${Math.round(DURATION_MS / 1000)}秒</span><span id="sbScore">0点</span></div>
           <div class="mg-title">${title}</div>
@@ -7676,8 +7922,8 @@
           if (!best) return; best.taken = true; best.takenAt = performance.now();
           if (best.item === '🌶') { score = Math.max(0, score - 15); combo = 0; sfx('bad'); say('🌶わさび!からい〜', 900); popups.push({ x: best.x, y: LANES[best.lane].y - 20, t: 'からい!', born: performance.now(), color: '#ff6b6b' }); hud(); return; }
           const o = order.find((q) => !q.done && q.item === best.item);
-          if (o) { o.done = true; combo++; sfx('coin'); const gain = 10 + combo * 2; score += gain; popups.push({ x: best.x, y: LANES[best.lane].y - 20, t: `+${gain}`, born: performance.now(), color: '#fff' }); if (order.every((q) => q.done)) { served++; const fast = performance.now() - orderStart < 6000; const bonus = fast ? 25 : 10; score += bonus; say(fast ? `⚡はやい!注文完了+${bonus}` : `✅注文完了+${bonus}`, 1000); newOrder(); } hud(); }
-          else { wrong++; combo = 0; score = Math.max(0, score - 8); sfx('bad'); say('❌ちがうお皿', 700); popups.push({ x: best.x, y: LANES[best.lane].y - 20, t: '-8', born: performance.now(), color: '#ff6b6b' }); hud(); }
+          if (o) { o.done = true; meter.act(); combo++; sfx('coin'); const gain = 10 + combo * 2; score += gain; popups.push({ x: best.x, y: LANES[best.lane].y - 20, t: `+${gain}`, born: performance.now(), color: '#fff' }); if (order.every((q) => q.done)) { served++; const fast = performance.now() - orderStart < 6000; const bonus = fast ? 25 : 10; score += bonus; say(fast ? `⚡はやい!注文完了+${bonus}` : `✅注文完了+${bonus}`, 1000); newOrder(); } hud(); }
+          else { wrong++; combo = 0; meter.act(); score = Math.max(0, score - 8); sfx('bad'); say('❌ちがうお皿', 700); popups.push({ x: best.x, y: LANES[best.lane].y - 20, t: '-8', born: performance.now(), color: '#ff6b6b' }); hud(); }
         });
         function update(dt, now) {
           spawnCd -= dt; if (spawnCd <= 0) { spawn(); spawnCd = lerp(1.1, 0.8, difficulty) + Math.random() * 0.4; }
@@ -7722,7 +7968,7 @@
           if (!running) return; running = false; cancelAnimationFrame(rafId);
           const final = clamp(Math.round(10 + score / 2.6 + served * 4.5), 10, 100);
           say(`おわり!${served}件さばいた／${score}点`, 2600); render(performance.now());
-          setTimeout(() => onComplete(final), 650);
+          setTimeout(() => onComplete(final, null, meter.done()), 650);
         }
         hud();
         rafId = requestAnimationFrame(frame);
@@ -7742,6 +7988,7 @@
       start(container, onComplete) {
         const difficulty = ageDifficulty();
         const DURATION_MS = mgDuration(28000);
+        const meter = mgPlayMeter();
         let running = true, rafId = null, last = null, held = { left: false, right: false, thrust: false }, ship = { x: 0, y: 0, vx: 0, vy: 0, a: -Math.PI / 2 }, rocks = [], bullets = [], parts = [], lives = 3, score = 0, destroyed = 0, msg = '', msgUntil = 0, fireCd = 0, invuln = 2, wave = 1;
         const startTime = performance.now() + MG_ACTION_START_GRACE_MS;
         container.innerHTML = `
@@ -7751,7 +7998,7 @@
           <div class="mg-hint" id="asHint">画面下のパッドを左右になぞって回り、上になぞると進む。🔥か画面のタップで打つ。岩をわると、小さく速くなる。画面のはしはつながっている。</div>
           `;
         const canvas = container.querySelector('#asCanvas');
-        const { pad } = mgPad(container, { mode: 'vector', sticky: true, onDelta: (dx) => { ship.a += dx * 0.014; }, onVector: (x, y) => { held.thrust = y < -0.4; } }, `<button class="mg-tap-btn primary" id="asFire" data-key="action">🔥</button>`);
+        const { pad } = mgPad(container, { mode: 'vector', sticky: true, onDelta: (dx) => { ship.a += dx * 0.014; if (Math.abs(dx) > 2) meter.act(); }, onVector: (x, y) => { held.thrust = y < -0.4; if (held.thrust) meter.act(); } }, `<button class="mg-tap-btn primary" id="asFire" data-key="action">🔥</button>`);
         const { ctx, W, H } = createMgCanvas(canvas, (w) => w);
         ship.x = W / 2; ship.y = H / 2;
         const timerEl = container.querySelector('#asTimer'), scoreEl = container.querySelector('#asScore'), hint = container.querySelector('#asHint');
@@ -7763,7 +8010,7 @@
         function spawnRock(size, x, y) { const r = size === 3 ? 26 : size === 2 ? 16 : 9; const a = Math.random() * Math.PI * 2; const sp = lerp(30, 45, difficulty) * (4 - size) * 0.8 + 20; const pts = []; const n = 9; for (let i = 0; i < n; i++) pts.push(0.7 + Math.random() * 0.4); rocks.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r, size, pts, rot: 0, rs: (Math.random() - 0.5) * 2 }); }
         function spawnWave() { const n = 2 + wave; for (let i = 0; i < n; i++) { let x, y; do { x = Math.random() * W; y = Math.random() * H; } while (Math.hypot(x - ship.x, y - ship.y) < 90); spawnRock(3, x, y); } }
         spawnWave();
-        function fire() { if (!running || fireCd > 0 || performance.now() < startTime) return; fireCd = 0.28; bullets.push({ x: ship.x + Math.cos(ship.a) * 12, y: ship.y + Math.sin(ship.a) * 12, vx: Math.cos(ship.a) * 330 + ship.vx * 0.3, vy: Math.sin(ship.a) * 330 + ship.vy * 0.3, life: 0.9 }); }
+        function fire() { if (!running || fireCd > 0 || performance.now() < startTime) return; meter.act(); fireCd = 0.28; bullets.push({ x: ship.x + Math.cos(ship.a) * 12, y: ship.y + Math.sin(ship.a) * 12, vx: Math.cos(ship.a) * 330 + ship.vx * 0.3, vy: Math.sin(ship.a) * 330 + ship.vy * 0.3, life: 0.9 }); }
         function burst(x, y, n, color) { for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, s = 40 + Math.random() * 120; parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.6, color }); } }
         function update(dt, now) {
           if (fireCd > 0) fireCd -= dt; if (invuln > 0) invuln -= dt;
@@ -7772,8 +8019,10 @@
           const sp = Math.hypot(ship.vx, ship.vy); if (sp > 230) { ship.vx *= 230 / sp; ship.vy *= 230 / sp; } ship.vx *= Math.pow(0.5, dt); ship.vy *= Math.pow(0.5, dt);
           ship.x += ship.vx * dt; ship.y += ship.vy * dt; wrap(ship);
           for (const r of rocks) { r.x += r.vx * dt; r.y += r.vy * dt; r.rot += r.rs * dt; wrap(r); }
-          for (const b of bullets) { b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt; wrap(b); }
-          for (const b of bullets) { if (b.life <= 0) continue; for (const r of rocks) { if (r.dead || Math.hypot(r.x - b.x, r.y - b.y) > r.r) continue; b.life = 0; r.dead = true; destroyed++; sfx('hit'); score += r.size === 3 ? 20 : r.size === 2 ? 50 : 100; burst(r.x, r.y, 8, '#bbb'); if (r.size > 1) { spawnRock(r.size - 1, r.x, r.y); spawnRock(r.size - 1, r.x, r.y); } hud(); break; } }
+          // Phase 3(2026-11-26): 弾は 画面の はしで きえる(反対がわから 出てこない)。小さい 岩は 100→70点、中くらいは 50→45点。
+          // まえは その場で 撃ちつづける だけで、画面を 1周する 弾の 線に 岩が 入って 平均70点・運が よいと 100点に なった(ねらう 人は ほぼ かわらない)
+          for (const b of bullets) { b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt; if (b.x < -4 || b.x > W + 4 || b.y < -4 || b.y > H + 4) b.life = 0; }
+          for (const b of bullets) { if (b.life <= 0) continue; for (const r of rocks) { if (r.dead || Math.hypot(r.x - b.x, r.y - b.y) > r.r) continue; b.life = 0; r.dead = true; destroyed++; sfx('hit'); score += r.size === 3 ? 20 : r.size === 2 ? 45 : 70; burst(r.x, r.y, 8, '#bbb'); if (r.size > 1) { spawnRock(r.size - 1, r.x, r.y); spawnRock(r.size - 1, r.x, r.y); } hud(); break; } }
           bullets = bullets.filter((b) => b.life > 0); rocks = rocks.filter((r) => !r.dead);
           if (!rocks.length) { wave++; say(`🌊ウェーブ${wave}!`, 1200); spawnWave(); }
           if (invuln <= 0) for (const r of rocks) { if (Math.hypot(r.x - ship.x, r.y - ship.y) < r.r + 9) { lives--; invuln = 2; burst(ship.x, ship.y, 16, '#ff6b6b'); ship.x = W / 2; ship.y = H / 2; ship.vx = ship.vy = 0; say('💥ぶつかった!', 1000); hud(); if (lives <= 0) { finish(); return; } break; } }
@@ -7805,7 +8054,8 @@
           container.querySelectorAll('button').forEach((b) => { b.disabled = true; });
           const final = clamp(Math.round(8 + score / 11 + lives * 4), 8, 100);
           say(lives <= 0 ? `💥機体がこわれた…${score}点` : `おわり!${score}点／岩${destroyed}こ`, 2600); render(performance.now());
-          setTimeout(() => onComplete(final), 650);
+          const play = meter.done();
+          setTimeout(() => onComplete(final, null, play), 650);
         }
         hud();
         rafId = requestAnimationFrame(frame);
@@ -7818,7 +8068,7 @@
   function makeYachtDiceGame({ title }) {
     return {
       start(container, onComplete) {
-        const TURNS = 5;
+        const TURNS = 5, meter = mgThinkMeter(2); // ふる・役を えらぶ
         const CATS = [
           { id: 'ones', name: '1のめ', f: (d) => d.filter((v) => v === 1).length * 1 },
           { id: 'twos', name: '2のめ', f: (d) => d.filter((v) => v === 2).length * 2 },
@@ -7847,16 +8097,19 @@
         const { ctx, W, H } = createMgCanvas(canvas, 300);
         const turnEl = container.querySelector('#ydTurn'), scoreEl = container.querySelector('#ydScore'), hint = container.querySelector('#ydHint'), rollBtn = container.querySelector('#ydRoll');
         const say = (t, ms = 1200) => { msg = t; msgUntil = performance.now() + ms; hint.textContent = t; };
+        // Phase 5: 放置の 目安。放置で おわった 回は「途中で やめた」と おなじ(参加なし → 記録しない)
+        const mgDone0 = onComplete; let mgIdleOut = false; onComplete = (sc, m, p) => mgDone0(sc, m, mgIdleOut ? { acts: 0 } : p);
+        mgIdleGuard(container, { hintMs: MG_IDLE_THINK.hintMs, endMs: MG_IDLE_THINK.endMs, onHint: () => say(MG_IDLE_THINK.hint, 4000), onEnd: () => { mgIdleOut = true; say(MG_IDLE_THINK.end, 2000); finish(); }, alive: () => running });
         const hud = () => { turnEl.textContent = `${Math.min(TURNS, turn + 1)}/${TURNS}ターン`; scoreEl.textContent = `合計${total}`; rollBtn.textContent = rolls >= 3 ? 'やくをえらんで' : `🎲ふる(のこり${3 - rolls}かい)`; rollBtn.disabled = rolls >= 3; };
         const DICE_Y = 26, DS = 34, LIST_Y = 78, ROW = (H - LIST_Y - 4) / 7;
-        function roll() { if (!running || rolls >= 3 || rolling) return; rolls++; rolling = 1; sfx('whoosh'); rollAnim = dice.map((v, i) => (heldD[i] ? null : { at: performance.now() })); setTimeout(() => { if (!running) return; dice = dice.map((v, i) => (heldD[i] ? v : 1 + Math.floor(Math.random() * 6))); rolling = 0; rollAnim = []; hud(); if (rolls >= 3) say('役を選んで記録!', 1200); }, 450); hud(); }
+        function roll() { if (!running || rolls >= 3 || rolling) return; meter.act(); rolls++; rolling = 1; sfx('whoosh'); rollAnim = dice.map((v, i) => (heldD[i] ? null : { at: performance.now() })); setTimeout(() => { if (!running) return; dice = dice.map((v, i) => (heldD[i] ? v : 1 + Math.floor(Math.random() * 6))); rolling = 0; rollAnim = []; hud(); if (rolls >= 3) say('役を選んで記録!', 1200); }, 450); hud(); }
         rollBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); roll(); });
         canvas.addEventListener('pointerdown', (e) => {
           e.preventDefault(); if (!running || rolling) return; const p = mgPointerPos(canvas, e);
           if (p.y < LIST_Y) { const i = Math.floor((p.x - (W - 5 * (DS + 8)) / 2) / (DS + 8)); if (i >= 0 && i < 5 && rolls > 0) { heldD[i] = !heldD[i]; sfx('tick'); } return; }
           if (rolls === 0) { say('まずサイコロをふろう', 900); return; }
           const col = p.x < W / 2 ? 0 : 1, row = Math.floor((p.y - LIST_Y) / ROW); const idx = col * 7 + row; if (idx < 0 || idx >= CATS.length) return; const cat = CATS[idx]; if (used[cat.id] != null) { say('その役はもう使った', 800); return; }
-          const pts = cat.f(dice); used[cat.id] = pts; total += pts; sfx(pts >= 25 ? 'coin' : pts ? 'pop' : 'bad'); say(pts ? `${cat.name} +${pts}!` : `${cat.name} 0点…`, 1300);
+          const pts = cat.f(dice); used[cat.id] = pts; total += pts; meter.act(); sfx(pts >= 25 ? 'coin' : pts ? 'pop' : 'bad'); say(pts ? `${cat.name} +${pts}!` : `${cat.name} 0点…`, 1300);
           turn++; if (turn >= TURNS) { hud(); setTimeout(finish, 1200); return; }
           rolls = 0; heldD = [false, false, false, false, false]; hud();
         });
@@ -7882,7 +8135,8 @@
           if (!running) return; running = false; cancelAnimationFrame(rafId); rollBtn.disabled = true;
           const score = clamp(Math.round(10 + total * 0.66), 10, 100);
           say(`おわり!合計${total}点`, 2600); render(performance.now());
-          setTimeout(() => onComplete(score), 650);
+          const play = meter.done({ achieved: total > 0 });
+          setTimeout(() => onComplete(score, null, play), 650);
         }
         hud();
         rafId = requestAnimationFrame(loop);
@@ -7906,7 +8160,7 @@
         const difficulty = ageDifficulty();
         const N = 5, ROUNDS = 3, DURATION_MS = mgDuration(45000);
         let running = true, rafId = null, grid, round = 0, moves = 0, par = 0, solved = 0, totalMoves = 0, flips = [], msg = '', msgUntil = 0, solvedAt = 0, totalPar = 0;
-        const startTime = performance.now();
+        const startTime = performance.now(), meter = mgThinkMeter(2);
         container.innerHTML = `
           <div class="mg-header"><span id="loRound">1/${ROUNDS}問目</span><span id="loMoves">手0／さいてい?</span>${mgTimerSpan(DURATION_MS)}</div>
           <div class="mg-title">${title}</div>
@@ -7922,7 +8176,7 @@
         function press(x, y, anim) { if (anim) sfx('tick'); for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= N || ny >= N) continue; grid[ny][nx] = !grid[ny][nx]; if (anim) flips.push({ x: nx, y: ny, at: performance.now() }); } }
         function gen() { const n = Math.round(lerp(3, 6, difficulty)) + round; let set; do { grid = Array.from({ length: N }, () => Array(N).fill(false)); set = 0; let k = 0; while (k < n) { const x = Math.floor(Math.random() * N), y = Math.floor(Math.random() * N); const bit = 1 << (y * N + x); if (set & bit) continue; set |= bit; press(x, y, false); k++; } } while (grid.every((r) => r.every((v) => !v))); par = lightsOutMinPresses(set); totalPar += par; moves = 0; solvedAt = 0; }
         gen(); hud();
-        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!running || solvedAt) return; const p = mgPointerPos(canvas, e); const x = Math.floor((p.x - PAD) / CELL), y = Math.floor((p.y - PAD) / CELL); if (x < 0 || y < 0 || x >= N || y >= N) return; press(x, y, true); moves++; totalMoves++; hud(); if (grid.every((r) => r.every((v) => !v))) { solvedAt = performance.now(); solved++; say(moves <= par ? '✨最少手数でクリア!' : `クリア!${moves}手`, 1500); setTimeout(() => { if (!running) return; round++; if (round >= ROUNDS) { finish(); return; } gen(); hud(); }, 1600); } });
+        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!running || solvedAt) return; const p = mgPointerPos(canvas, e); const x = Math.floor((p.x - PAD) / CELL), y = Math.floor((p.y - PAD) / CELL); if (x < 0 || y < 0 || x >= N || y >= N) return; press(x, y, true); moves++; totalMoves++; meter.act(); hud(); if (grid.every((r) => r.every((v) => !v))) { solvedAt = performance.now(); solved++; say(moves <= par ? '✨最少手数でクリア!' : `クリア!${moves}手`, 1500); setTimeout(() => { if (!running) return; round++; if (round >= ROUNDS) { finish(); return; } gen(); hud(); }, 1600); } });
         function render(now) {
           if (!ctx) return;
           ctx.fillStyle = '#12131f'; ctx.fillRect(0, 0, W, H);
@@ -7940,7 +8194,8 @@
           const eff = solved ? clamp(1 - Math.max(0, totalMoves - totalPar) / Math.max(6, totalPar * 2), 0, 1) : 0;
           const score = clamp(Math.round(10 + solved * 24 + eff * 18), 10, 100);
           say(solved >= ROUNDS ? `🏆ぜんぶけした!${totalMoves}手(さいてい${totalPar})` : `おわり!${solved}問クリア`, 2600); render(performance.now());
-          setTimeout(() => onComplete(score), 650);
+          const play = meter.done({ achieved: solved > 0 });
+          setTimeout(() => onComplete(score, null, play), 650);
         }
         rafId = requestAnimationFrame(loop);
       },
@@ -8049,7 +8304,7 @@
     return {
       start(container, onComplete) {
         const difficulty = ageDifficulty();
-        const STONES = stoneCount || 3, TIME_LIMIT_MS = mgDuration(45000);
+        const STONES = stoneCount || 3, TIME_LIMIT_MS = mgDuration(15000 * STONES); // Phase 4: 1投 15びょう ぶん(3投=45びょうは そのまま。ふゆの 4投は 45→60びょう)
         let running = true, rafId = null, last = null, stones = [], turn = 0, myThrown = 0, aiThrown = 0, aiming = null, moving = false, sweep = 0, msg = '', msgUntil = 0, phase = 'me', aiAt = 0, sweeps = 0;
         // T3: 時間ぎれは「あなたの番で、石が ぜんぶ とまって いる とき」だけ 見る。なげた 石と、それに こたえる あいての 1投は さいごまで
         const startTime = performance.now(), clock = mgTurnClock(TIME_LIMIT_MS, startTime);
@@ -8165,6 +8420,8 @@
         const difficulty = ageDifficulty();
         const ROWS = 10, TIME_LIMIT_MS = mgDuration(45000);
         let running = true, rafId = null, last = null, rows = [], pulled = 0, msg = '', msgUntil = 0, collapsing = null, wobble = 0, topRow = [], pieces = [], anim = null;
+        // Phase 2: 考える ゲーム用の 参加判定(1こ ぬけば 参加。ためらう 時間は 放置と みなさない)
+        const meter = mgThinkMeter(1);
         const startTime = performance.now();
         container.innerHTML = `
           <div class="mg-header"><span id="jgPulled">ぬいた0</span><span id="jgRisk">安定度100%</span>${mgTimerSpan(TIME_LIMIT_MS)}</div>
@@ -8174,10 +8431,16 @@
         mgTimerHud(container, TIME_LIMIT_MS, () => TIME_LIMIT_MS - (performance.now() - startTime), () => running);
         const canvas = container.querySelector('#jgCanvas');
         const { ctx, W, H } = createMgCanvas(canvas, (w) => Math.round(w * 1.25));
-        const BW = 34, BH = 16, CX = W / 2, BASE_Y = H - 30;
+        // Phase 5(2026-11-28): ブロックの 大きさを 画面に あわせる(まえは どの 幅でも 34×16px で、となりの 段を 押しまちがえやすかった)。17段 ぶんが メッセージの 下に おさまる 高さ
+        const BASE_Y = H - 30, BH = clamp(Math.floor((BASE_Y - 34) / 17), 16, 24), BW = Math.round(BH * 2.125), CX = W / 2;
         const pulledEl = container.querySelector('#jgPulled'), riskEl = container.querySelector('#jgRisk'), hint = container.querySelector('#jgHint');
         const say = (t, ms = 1100) => { msg = t; msgUntil = performance.now() + ms; hint.textContent = t; };
-        for (let r = 0; r < ROWS; r++) rows.push([true, true, true]);
+        // Phase 3(2026-11-26): ほんものの ジェンガと おなじく「かたくて ぬけない」ブロックが ある(見た目では わからない。ためすと わかる)。
+        // まんなかは JG_TIGHT_MID、はしは JG_TIGHT_SIDE の わりあい。かたい ブロックを ためしても くずれないし 点も へらない(ぬけない だけ)。
+        // まえは 下から まんなかだけを じゅんに ぬけば かならず 100点に なり、どれを ぬくか 考える 場面が なかった
+        const JG_TIGHT_MID = 0.45, JG_TIGHT_SIDE = 0.12, tight = [], tried = [];
+        const tightRow = () => { const t = [Math.random() < JG_TIGHT_SIDE, Math.random() < JG_TIGHT_MID, Math.random() < JG_TIGHT_SIDE]; if (t.every(Boolean)) t[0] = false; return t; };
+        for (let r = 0; r < ROWS; r++) { rows.push([true, true, true]); tight.push(tightRow()); tried.push([false, false, false]); }
         topRow = [];
         // あんていど: それぞれの だんで、うえの おもさの ちゅうしんが ささえの はんいに あるか
         function stability() {
@@ -8191,11 +8454,12 @@
           e.preventDefault(); if (!running || collapsing || anim) return; const p = mgPointerPos(canvas, e); const b = blockAt(p.x, p.y); if (!b) return; const [r, i] = b;
           if (rows[r].filter(Boolean).length === 1) { say('その段は1つしか残っていない', 900); return; }
           if (r === rows.length - 1 && topRow.length && topRow.length < 3) { say('一番上の段はぬけない', 900); return; }
-          rows[r][i] = false; pulled++; sfx('pop');
+          if (tight[r][i]) { tried[r][i] = true; wobble = Math.max(wobble, 1.5); sfx('tick'); say('かたい!びくともしない…ほかをさがそう', 1000); return; }
+          rows[r][i] = false; pulled++; meter.act(); sfx('pop');
           // 20こ ぬけたら じょうずに おわり(それいじょう ぬいても てんすうは ふえない)
           if (pulled >= 20) { say('🎉20こぬけた!', 1500); setTimeout(() => { if (running) finish(); }, 900); }
           // うえに のせる(3つ そろったら あたらしい だん)
-          if (topRow.length >= 3) { rows.push(topRow); topRow = []; }
+          if (topRow.length >= 3) { rows.push(topRow); topRow = []; tight.push(tightRow()); tried.push([false, false, false]); }
           topRow.push(true);
           anim = { from: [CX + (i - 1) * BW, BASE_Y - (r + 1) * BH], to: [CX + (topRow.length - 2) * BW, BASE_Y - (rows.length + 1) * BH], at: performance.now() };
           const s = stability(); hud();
@@ -8212,7 +8476,7 @@
           if (collapsing) { const dt = 1 / 60; for (const p of pieces) { p.vy += 500 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.rs * dt; if (p.y > BASE_Y - BH) { p.y = BASE_Y - BH; p.vy *= -0.3; p.vx *= 0.8; p.rs *= 0.6; } drawBlock(p.x, p.y, p.rot); } }
           else {
             const sway = Math.sin(now / 90) * wobble;
-            for (let r = 0; r < rows.length; r++) { const y = BASE_Y - (r + 1) * BH; const sx = sway * (r / rows.length); rows[r].forEach((v, i) => { if (!v) return; if (anim && anim.from[0] === CX + (i - 1) * BW && anim.from[1] === y) return; drawBlock(CX + (i - 1) * BW + sx, y); }); }
+            for (let r = 0; r < rows.length; r++) { const y = BASE_Y - (r + 1) * BH; const sx = sway * (r / rows.length); rows[r].forEach((v, i) => { if (!v) return; if (anim && anim.from[0] === CX + (i - 1) * BW && anim.from[1] === y) return; drawBlock(CX + (i - 1) * BW + sx, y); if (tried[r] && tried[r][i]) { ctx.fillStyle = 'rgba(90,50,20,.38)'; ctx.fillRect(CX + (i - 1) * BW + sx - BW / 2 + 1, y + 1, BW - 2, BH - 2); } }); }
             topRow.forEach((v, i) => { const y = BASE_Y - (rows.length + 1) * BH; if (anim && anim.to[0] === CX + (i - 1) * BW && anim.to[1] === y && now - anim.at < 500) return; drawBlock(CX + (i - 1) * BW + sway, y); });
             if (anim) { const t = clamp((now - anim.at) / 500, 0, 1); const e = t < 0.5 ? t * 2 : 1; const x = t < 0.5 ? anim.from[0] + (anim.from[0] < CX ? -60 : 60) * Math.sin(t * Math.PI) : lerp(anim.from[0], anim.to[0], (t - 0.5) * 2); const y = t < 0.5 ? anim.from[1] : lerp(anim.from[1], anim.to[1], (t - 0.5) * 2); drawBlock(t < 0.5 ? x : x, t < 0.5 ? y : y - Math.sin((t - 0.5) * 2 * Math.PI) * 30); if (t >= 1) anim = null; }
             const s = stability(); ctx.fillStyle = 'rgba(0,0,0,.35)'; mgRoundRect(ctx, W - 20, 20, 12, 100, 5); ctx.fillStyle = s > 0.6 ? '#7fe0a0' : s > 0.3 ? '#ffd23f' : '#ff6b6b'; mgRoundRect(ctx, W - 19, 21 + 98 * (1 - s), 10, 98 * s, 4); ctx.fillStyle = '#5a3a1e'; ctx.font = '9px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText('安定度', W - 14, 122);
@@ -8226,9 +8490,10 @@
         function loop(now) { if (!running) return; render(now); if (now - startTime > TIME_LIMIT_MS) { finish(); return; } if (!collapsing && !anim && !canPullAny()) { if (!stuckAt) { stuckAt = now; say('もうぬけるところがない。おわり!', 1500); } else if (now - stuckAt > 1200) { finish(); return; } } rafId = requestAnimationFrame(loop); }
         function finish() {
           if (!running) return; running = false; cancelAnimationFrame(rafId);
-          const score = clamp(Math.round(10 + pulled * 8 + (collapsing ? 0 : 12)), 10, 100);
+          // Phase 2: 「くずさなかった」ボーナス(+12)は 3こ いじょう ぬいてから(1こ ぬいて 終わると 30点に なっていた)。3こ いじょうは これまでと おなじ
+          const score = clamp(Math.round(10 + pulled * 8 + (collapsing || pulled < 3 ? 0 : 12)), 10, 100);
           say(collapsing ? `くずれた…${pulled}こぬいた` : `おわり!${pulled}こぬいた`, 2600); render(performance.now());
-          setTimeout(() => onComplete(score), 650);
+          setTimeout(() => onComplete(score, null, meter.done()), 650);
         }
         hud();
         rafId = requestAnimationFrame(loop);
@@ -8253,7 +8518,7 @@
         const ROUNDS = 3, TIME_LIMIT_MS = mgDuration(32000);
         const pool = TRACE_SHAPES.slice().sort(() => Math.random() - 0.5).slice(0, ROUNDS);
         let running = true, rafId = null, round = 0, shape, pts = [], trail = [], drawing = null, covered = [], scores = [], msg = '', msgUntil = 0, doneAt = 0, roundScore = 0;
-        const startTime = performance.now();
+        const startTime = performance.now(), meter = mgThinkMeter(1);
         container.innerHTML = `
           <div class="mg-header"><span id="ltRound">1/${ROUNDS}問目</span><span id="ltScore">精度-</span>${mgTimerSpan(TIME_LIMIT_MS)}</div>
           <div class="mg-title">${title}</div>
@@ -8269,7 +8534,7 @@
         function load() { shape = pool[round]; pts = []; for (let i = 0; i <= 160; i++) { const [x, y] = shape.f(i / 160); pts.push([CX + x * RAD, CY + y * RAD]); } covered = pts.map(() => false); trail = []; doneAt = 0; roundScore = 0; }
         load();
         const nearest = (x, y) => { let bd = 1e9, bi = 0; for (let i = 0; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - x, pts[i][1] - y); if (d < bd) { bd = d; bi = i; } } return [bd, bi]; };
-        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!running || doneAt) return; try { canvas.setPointerCapture(e.pointerId); } catch (err) {} const p = mgPointerPos(canvas, e); if (Math.hypot(p.x - pts[0][0], p.y - pts[0][1]) > 30) { say('●のスタートからはじめて', 800); return; } drawing = { id: e.pointerId }; trail = []; covered = pts.map(() => false); addPoint(p.x, p.y); });
+        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!running || doneAt) return; try { canvas.setPointerCapture(e.pointerId); } catch (err) {} const p = mgPointerPos(canvas, e); if (Math.hypot(p.x - pts[0][0], p.y - pts[0][1]) > 30) { say('●のスタートからはじめて', 800); return; } drawing = { id: e.pointerId }; meter.act(); trail = []; covered = pts.map(() => false); addPoint(p.x, p.y); });
         canvas.addEventListener('pointermove', (e) => { if (!drawing || e.pointerId !== drawing.id) return; const p = mgPointerPos(canvas, e); addPoint(p.x, p.y); });
         const endDraw = (e) => { if (!drawing || (e && e.pointerId !== drawing.id)) return; drawing = null; judge(); };
         canvas.addEventListener('pointerup', endDraw); canvas.addEventListener('pointercancel', endDraw);
@@ -8300,9 +8565,10 @@
           if (!running) return; running = false; cancelAnimationFrame(rafId);
           // T1: 時間切れで のこった 問題は 0点として 問題数で わる(1問だけ まんてんで 時間切れ → 100点 に しない)
           const avg = scores.reduce((a, b) => a + b, 0) / ROUNDS;
-          const score = clamp(Math.round(10 + avg * 0.9), 10, 100);
+          const score = clamp(Math.round(10 + avg), 10, 100); // Phase 4: 平均90点の なぞりで 100(指で とどく 正確さ)
           say(`おわり!平均精度${Math.round(avg)}%`, 2600); render(performance.now());
-          setTimeout(() => onComplete(score), 650);
+          const play = meter.done({ achieved: avg > 0 });
+          setTimeout(() => onComplete(score, null, play), 650);
         }
         hud();
         rafId = requestAnimationFrame(loop);
@@ -8331,7 +8597,8 @@
           <div class="mg-title">${title}</div>
           <div class="mg-canvas-wrap"><canvas class="mg-canvas" id="ckCanvas"></canvas></div>
           <div class="mg-hint" id="ckHint">こまをタップして、光ったマスへ。ななめ前に1マス進める。相手のこまを飛びこすと取れる（続けて飛べる）。奥まで行くと👑キングになり、後ろにも進める。</div>`;
-        mgTimerHud(container, TIME_LIMIT_MS, () => TIME_LIMIT_MS - (performance.now() - startTime), () => running);
+        const myClock = mgMyClock(() => running && turn === ME); /* Phase 4: あいての 番は 時間に 数えない */
+        mgTimerHud(container, TIME_LIMIT_MS, () => myClock.remain(TIME_LIMIT_MS), () => running);
         const canvas = container.querySelector('#ckCanvas');
         const { ctx, W, H } = createMgCanvas(canvas, (w) => w);
         const CELL = W / N;
@@ -8376,7 +8643,7 @@
           if (anim) { const t = clamp((now - anim.at) / 220, 0, 1); if (t < 1) piece(lerp(anim.from[0] + 0.5, anim.to[0] + 0.5, t) * CELL, lerp(anim.from[1] + 0.5, anim.to[1] + 0.5, t) * CELL - Math.sin(t * Math.PI) * 14, { o: anim.who, k: anim.k }, 1 + Math.sin(t * Math.PI) * 0.2); else anim = null; }
           if (now < msgUntil) { ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(W / 2 - 100, H / 2 - 14, 200, 28); ctx.fillStyle = '#fff'; ctx.fillText(msg, W / 2, H / 2); }
         }
-        function loop(now) { if (!running) return; if (turn === AI && aiAt && now >= aiAt && !chain) { aiAt = 0; aiMove(); if (!running) return; } render(now); if (now - startTime > TIME_LIMIT_MS) { end(count(ME) > count(AI) ? ME : count(ME) < count(AI) ? AI : 0, 'timeUp'); return; } rafId = requestAnimationFrame(loop); }
+        function loop(now) { if (!running) return; if (turn === AI && aiAt && now >= aiAt && !chain) { aiAt = 0; aiMove(); if (!running) return; } render(now); if (myClock.tick(now) > TIME_LIMIT_MS) { end(count(ME) > count(AI) ? ME : count(ME) < count(AI) ? AI : 0, 'timeUp'); return; } rafId = requestAnimationFrame(loop); }
         // reason: allTaken(ぜんぶ とった)/blocked(うごけない)/timeUp(時間切れで 駒の数)。かちの ことばを おわりかたに あわせる(点数は かえない)
         const WIN_TEXT = { allTaken: '🏆かち!ぜんぶとった!', blocked: '🏆かち!相手はもう動けない!', timeUp: '時間切れ。駒の数で判定かち!' };
         // timeUp は 駒の数で 判定かち/まけ(T1。決着の 点は かえない)
@@ -8404,7 +8671,7 @@
         const COLS = 4, ROWS = 4, PAIRS = (COLS * ROWS) / 2, DURATION_MS = mgDuration(45000);
         const EMOJI = ['🍎', '🐶', '🚗', '⭐', '🌸', '🎵', '🐟', '🎈', '🍰', '🦋', '⚽', '🌙'].slice(0, PAIRS);
         let cards = [], running = true, rafId = null, open = [], matched = 0, tries = 0, lock = 0, msg = '', msgUntil = 0, streak = 0;
-        const startTime = performance.now();
+        const startTime = performance.now(), meter = mgThinkMeter(2);
         const deck = EMOJI.concat(EMOJI).sort(() => Math.random() - 0.5); deck.forEach((e, i) => cards.push({ e, flip: 0, done: false, x: i % COLS, y: Math.floor(i / COLS), shakeAt: 0 }));
         container.innerHTML = `
           <div class="mg-header"><span id="mcPairs">ペア0/${PAIRS}</span><span id="mcTries">めくり0かい</span>${mgTimerSpan(DURATION_MS)}</div>
@@ -8421,7 +8688,7 @@
         canvas.addEventListener('pointerdown', (e) => {
           // 2まい めくったら、そろった(350ms)・ちがった(900ms) どちらの 判定待ちも めくれない
           e.preventDefault(); if (!running || performance.now() < lock || open.length >= 2) return; const p = mgPointerPos(canvas, e); const x = Math.floor(p.x / CW), y = Math.floor(p.y / CH); const c = cards.find((k) => k.x === x && k.y === y); if (!c || c.done || open.includes(c)) return;
-          c.flipAt = performance.now(); c.faceUp = true; open.push(c); sfx('pop');
+          c.flipAt = performance.now(); c.faceUp = true; open.push(c); meter.act(); sfx('pop');
           if (open.length === 2) { tries++; hud(); const [a, b] = open; if (a.e === b.e) { streak++; setTimeout(() => { a.done = b.done = true; a.doneAt = b.doneAt = performance.now(); matched++; sfx('coin'); hud(); say(streak > 1 ? `✨ ${streak}連続!` : '✅そろった!', 800); open = []; if (matched >= PAIRS) finish(); }, 350); } else { streak = 0; lock = performance.now() + 900; setTimeout(() => { a.faceUp = b.faceUp = false; a.flipAt = b.flipAt = performance.now(); a.shakeAt = b.shakeAt = performance.now(); open = []; }, 800); } }
         });
         function card(c, now) {
@@ -8442,10 +8709,11 @@
         function loop(now) { if (!running) return; render(now); if (now - startTime > DURATION_MS) { finish(); return; } rafId = requestAnimationFrame(loop); }
         function finish() {
           if (!running) return; running = false; cancelAnimationFrame(rafId);
-          const el = (performance.now() - startTime) / 1000; const eff = clamp(1 - Math.max(0, tries - PAIRS) / (PAIRS * 1.6), 0, 1);
-          const score = matched >= PAIRS ? clamp(Math.round(42 + eff * 50 + Math.max(0, 60 - el) * 0.13), 42, 100) : clamp(Math.round(10 + matched * 7), 10, 45);
+          const el = (performance.now() - startTime) / 1000; const eff = clamp(1 - Math.max(0, tries - (PAIRS + 2)) / (PAIRS * 1.6), 0, 1); /* Phase 4: 2回の まちがいまで 満点あつかい(まえは 1回も まちがえない 運が 必要) */
+          const score = matched >= PAIRS ? clamp(Math.round(42 + eff * 50 + 8 * Math.min(1, Math.max(0, DURATION_MS / 1000 - el) / (DURATION_MS / 1000 * 0.5))), 42, 100) /* Phase 4: 時間は 制限に 対する のこりで */ : clamp(Math.round(10 + matched * 7), 10, 45);
           say(matched >= PAIRS ? `🏆ぜんぶそろった!${tries}かい` : `時間切れ…${matched}ペア`, 2600); render(performance.now());
-          setTimeout(() => onComplete(score), 650);
+          const play = meter.done({ achieved: matched > 0 });
+          setTimeout(() => onComplete(score, null, play), 650);
         }
         hud();
         rafId = requestAnimationFrame(loop);
@@ -8462,34 +8730,55 @@
         const difficulty = ageDifficulty();
         const DURATION_MS = mgDuration(26000), G = 14;
         // ランプ: s(-1..1) で いち、たかさ h(s) = s^2 * 2.2 (m)。くうちゅうは じゆう らっか
-        let running = true, rafId = null, last = null, s = -0.6, v = 0, pump = false, air = null, score = 0, tricks = 0, bails = 0, msg = '', msgUntil = 0, combo = 0, trickBtn, lastLand = '';
+        // Phase 3(2026-11-26): のぼり(中央から はなれる 向き)で ポンプを 押すと 少し へる(HP_PUMP_UP)。くだりで 押す タイミングが 大事に なる。
+        // コンボの 倍率(最大×3)は「前と ちがう 回転数」を きめた ときだけ 上がる(おなじ 技の くりかえしは ×1)。
+        // まえは ポンプ 押しっぱなし+空中で 1回 タップ だけで 1回転が ×3 で つづき、100点に なった
+        const HP_PUMP_UP = 2.6, HP_SCORE_DIV = 5.5, meter = mgPlayMeter(); // Phase 5: ランプが 0.7ばいの はやさに なり エアの 回数が へる ぶん 7→5.5
+        // Phase 4(2026-11-28): くだりの ポンプを 4.6→5.0。光を 見てから 押す(0.25びょう おくれる)人でも エアが 出る。おしっぱなしは 44→57点(大成功には とどかない)
+        const HP_PUMP_DOWN = 5.0;
+        // Phase 5(2026-11-28): 反応が ゆっくりな 人・小さな 子でも エアが 出せる ように(光を 見てから 0.3〜0.6びょうで 押す 人を 想定)
+        //  - ランプの うごきを 0.7ばいの はやさに(HP_SWING): くだりが 約0.45→0.65びょうに のびる。空中・回転は そのまま
+        //  - 光るのは くだりの すこし 前(てっぺんで ゆっくり なった とき)から。くだりが おわっても 0.4びょうは 受付(HP_GRACE: 半分の ちから)
+        //  - 光っている あいだに 押しはじめた 1回目は「ぐっと」加速(HP_KICK)。タップでも よい
+        //  - 押しっぱなし(HP_HOLD_OK びょう いじょう)・光っていない ときに 押しはじめた ポンプ・1回の 光で 2回目いこうの 押しは 加速しない(押しっぱなし・連打の 高得点対策は 維持)
+        const HP_SWING = 0.7, HP_LEAD_V = 0.6, HP_GRACE = 0.4, HP_GRACE_PUMP = 2.5, HP_HOLD_OK = 1.2, HP_KICK = 0.8, HP_MISS = 0.3;
+        let swingT = 0, pressAt = -1e9, pressOk = false, downEnd = -1e9, wasDown = false, nPress = 0, kicked = false, kickQ = false, missQ = false;
+        let running = true, rafId = null, last = null, s = -0.6, v = 0, pump = false, air = null, score = 0, tricks = 0, bails = 0, msg = '', msgUntil = 0, combo = 0, lastSpins = 0, trickBtn, lastLand = '';
         const startTime = performance.now() + MG_ACTION_START_GRACE_MS;
         container.innerHTML = `
           <div class="mg-header"><span id="hpTimer">残り：${Math.round(DURATION_MS / 1000)}秒</span><span id="hpScore">0点</span></div>
           <div class="mg-title">${title}</div>
           <div class="mg-canvas-wrap"><canvas class="mg-canvas" id="hpCanvas"></canvas></div>
-          <div class="mg-hint" id="hpHint">下り坂で「ポンプ」を長押しすると加速。勢いがつくと、ふちから飛び出す。空中で「トリック」をおすと1回転（何度もおせる）。着地までに回りきらないと転倒!</div>
+          <div class="mg-hint" id="hpHint">ボタンが光ったら「ポンプ」を押す（タップでもOK）。光っているあいだ押すほど加速し、光がきえたらはなす。押しっぱなしでは加速しない。勢いがつくと、ふちから飛び出す。空中で「トリック」をおすと1回転（何度もおせる）。着地までに回りきらないと転倒!</div>
           <div class="mg-race-controls"><button class="mg-tap-btn mg-hold-btn" id="hpPump" data-key="left">ポンプ(ながおし)</button><button class="mg-tap-btn primary" id="hpTrick" data-key="action">🌀トリック</button></div>`;
         const canvas = container.querySelector('#hpCanvas');
         const { ctx, W, H } = createMgCanvas(canvas, 230);
         const timerEl = container.querySelector('#hpTimer'), scoreEl = container.querySelector('#hpScore'), hint = container.querySelector('#hpHint'); trickBtn = container.querySelector('#hpTrick');
         const say = (t, ms = 900) => { msg = t; msgUntil = performance.now() + ms; hint.textContent = t; };
         const hud = () => { scoreEl.textContent = `${score}点`; };
-        bindHeldButton(container.querySelector('#hpPump'), (vv) => { pump = vv; });
+        const pumpBtn = container.querySelector('#hpPump'); let cueOn = false;
+        bindHeldButton(container.querySelector('#hpPump'), (vv) => { pump = vv; if (!vv) return; meter.act(); pressAt = swingT; pressOk = cueOn || swingT - downEnd < HP_GRACE; nPress++; if (pressOk && !kicked) { kicked = true; kickQ = true; } else missQ = true; });
         trickBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); trick(); });
         canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); trick(); });
         const RAMP_H = 2.2, hOf = (q) => q * q * RAMP_H; const px = (q) => W / 2 + q * W * 0.42, py = (h) => H - 30 - h * 60;
-        function trick() { if (!running || !air) return; air.spins++; sfx('whoosh'); air.spinTarget += Math.PI * 2 * (air.dir > 0 ? 1 : -1); say(`🌀 ${air.spins}回転!`, 500); }
+        function trick() { if (!running || !air) return; meter.act(); air.spins++; sfx('whoosh'); air.spinTarget += Math.PI * 2 * (air.dir > 0 ? 1 : -1); say(`🌀 ${air.spins}回転!`, 500); }
         function update(dt, now) {
-          if (air) { air.vy -= G * dt; air.x += air.vx * dt; air.y += air.vy * dt; air.rot += (air.spinTarget - air.rot) * Math.min(1, dt * 6); air.t += dt;
+          if (air) { if (cueOn) { cueOn = false; if (pumpBtn) pumpBtn.style.boxShadow = ''; } air.vy -= G * dt; air.x += air.vx * dt; air.y += air.vy * dt; air.rot += (air.spinTarget - air.rot) * Math.min(1, dt * 6); air.t += dt;
             if (air.y <= RAMP_H && air.t > 0.15) { // ちゃくち
               const rem = Math.abs(air.spinTarget - air.rot); const spins = air.spins, dir = air.dir, v0 = air.v0; const ok = rem < 1.25 || spins === 0; air = null;
-              s = dir > 0 ? 1 : -1; if (ok) { const gain = spins * spins * 20 + (spins ? 10 : 0); if (spins) { tricks++; combo++; sfx('coin'); score += gain * Math.min(3, combo); say(`✨ ${spins}回転成功!+${gain * Math.min(3, combo)}`, 900); hud(); } v = -dir * Math.max(3.2, Math.abs(v0) * 0.95); }
-              else { bails++; combo = 0; v = 0; s = dir * 0.95; say('💫転倒…', 1000); }
+              s = dir > 0 ? 1 : -1; if (ok) { const gain = spins * spins * 20 + (spins ? 10 : 0); if (spins) { tricks++; combo = spins === lastSpins ? 1 : combo + 1; lastSpins = spins; sfx('coin'); score += gain * Math.min(3, combo); say(`✨ ${spins}回転成功!+${gain * Math.min(3, combo)}`, 900); hud(); } v = -dir * Math.max(3.2, Math.abs(v0) * 0.95); }
+              else { bails++; combo = 0; lastSpins = 0; v = 0; s = dir * 0.95; say('💫転倒…', 1000); }
             } return; }
           // ランプ上: ちからは かたむき ぶん。ポンプは くだりで かそく
+          dt *= HP_SWING; swingT += dt;
           const slope = 2 * s * RAMP_H; const down = (s > 0 && v < 0) || (s < 0 && v > 0);
-          let acc = -slope * G * 0.45; if (pump && down) acc += -Math.sign(s) * 4.6; acc -= v * 0.09; v += acc * dt; s += v * dt * 0.42;
+          if (wasDown && !down) downEnd = swingT; if (!wasDown && down) { kicked = false; nPress = 0; } wasDown = down;
+          const inGrace = !down && swingT - downEnd < HP_GRACE, apex = !down && !inGrace && Math.abs(s) > 0.3 && Math.abs(v) < HP_LEAD_V;
+          if (missQ) { missQ = false; v *= 1 - HP_MISS; } // 光っていない ときの ポンプ・2回目いこう: 少し ばたつく
+          if (kickQ) { kickQ = false; v += (Math.abs(v) > 0.1 ? Math.sign(v) : -Math.sign(s || 1)) * HP_KICK; }
+          // Phase 4(2026-11-28): くだりの あいだ ポンプボタンを 光らせる(押す タイミングが 見て わかる。初めての 人・小さな 子むけ。押すのは じぶん)
+          const cue = (down && Math.abs(v) > 0.05) || apex; if (cue !== cueOn) { cueOn = cue; if (pumpBtn) pumpBtn.style.boxShadow = cue ? '0 0 0 3px #ffd34d, 0 0 14px rgba(255,211,77,.9)' : ''; }
+          let acc = -slope * G * 0.45; if (pump) { const held = swingT - pressAt; if (held <= HP_HOLD_OK && pressOk) { if (down) acc += -Math.sign(s) * HP_PUMP_DOWN; else if (inGrace) acc += Math.sign(v) * HP_GRACE_PUMP; else if (!apex) acc += -Math.sign(s) * HP_PUMP_UP; } } acc -= v * 0.09; v += acc * dt; s += v * dt * 0.42;
           if (Math.abs(s) >= 1) { const dir = Math.sign(s); const speed = Math.abs(v); s = dir * 1; if (speed > 2.4) { sfx('jump'); air = { x: dir, y: RAMP_H, vx: dir * speed * 0.12, vy: speed * 0.9, rot: 0, spinTarget: 0, spins: 0, dir, t: 0, v0: v }; say('🛹エア!', 500); } else v = -v * 0.6; }
         }
         function drawSkater(x, y, rot, lean) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(0, 14, 16, 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#e63946'; mgRoundRect(ctx, -16, 6, 32, 5, 2); ctx.fillStyle = '#333'; ctx.beginPath(); ctx.arc(-10, 12, 3, 0, Math.PI * 2); ctx.arc(10, 12, 3, 0, Math.PI * 2); ctx.fill(); ctx.rotate(lean); ctx.font = '24px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText(currentSprite(), 0, 8); ctx.restore(); }
@@ -8522,9 +8811,10 @@
         function finish() {
           if (!running) return; running = false; cancelAnimationFrame(rafId);
           container.querySelectorAll('button').forEach((b) => { b.disabled = true; });
-          const final = clamp(Math.round(10 + score / 4 - bails * 3), 10, 100);
+          const final = clamp(Math.round(10 + score / HP_SCORE_DIV - bails * 3), 10, 100);
           say(`おわり!トリック${tricks}回／${score}点`, 2600); render(performance.now());
-          setTimeout(() => onComplete(final), 650);
+          const play = meter.done();
+          setTimeout(() => onComplete(final, null, play), 650);
         }
         hud();
         rafId = requestAnimationFrame(frame);
@@ -8540,7 +8830,8 @@
       start(container, onComplete) {
         const difficulty = ageDifficulty();
         const ROUNDS = 2, TIME_LIMIT_MS = mgDuration(45000);
-        let running = true, rafId = null, last = null, round = 0, path = [], slots = [], spare = 0, phase = 'build', fallen = 0, msg = '', msgUntil = 0, cleared = 0, pushAt = 0;
+        let running = true, rafId = null, last = null, round = 0, path = [], slots = [], spare = 0, phase = 'build', fallen = 0, msg = '', msgUntil = 0, cleared = 0, pushAt = 0, lastClearAt = 0;
+        const meter = mgThinkMeter(2);
         const startTime = performance.now();
         container.innerHTML = `
           <div class="mg-header"><span id="dmRound">1/${ROUNDS}問目</span><span id="dmSpare">手持ち0</span>${mgTimerSpan(TIME_LIMIT_MS)}</div>
@@ -8563,11 +8854,11 @@
           for (const k of idx) path[k].present = false; slots = idx; spare = gaps + 1; phase = 'build'; fallen = 0; hud();
         }
         gen();
-        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!running || phase !== 'build') return; const p = mgPointerPos(canvas, e); let best = -1, bd = 22; path.forEach((d, i) => { const dist = Math.hypot(d.x - p.x, d.y - p.y); if (dist < bd) { bd = dist; best = i; } }); if (best < 0) return; const d = path[best]; if (d.present) { if (d.placed) { d.present = false; d.placed = false; spare++; hud(); } else say('そこにはもうある', 600); return; } if (spare <= 0) { say('手持ちがない!', 800); return; } d.present = true; d.placed = true; spare--; sfx('pop'); hud(); });
-        pushBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!running || phase !== 'build') return; phase = 'run'; sfx('whoosh'); pushAt = performance.now(); path[0].fallen = performance.now(); fallen = 1; hud(); say('👉パタパタ…', 1000); });
+        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!running || phase !== 'build') return; const p = mgPointerPos(canvas, e); /* Phase 5: さきに「置ける すきま」と「じぶんで 置いた ドミノ」を さがす(まえは となりの もとからの ドミノに あたって 4回に 1回 置けなかった) */ const near = (ok, r) => { let b = -1, bd = r; path.forEach((d, i) => { if (!ok(d)) return; const dist = Math.hypot(d.x - p.x, d.y - p.y); if (dist < bd) { bd = dist; b = i; } }); return b; }; let best = near((d) => !d.present || d.placed, 24); if (best < 0) best = near(() => true, 22); if (best < 0) return; const d = path[best]; if (d.present) { if (d.placed) { d.present = false; d.placed = false; spare++; hud(); } else say('そこにはもうある', 600); return; } if (spare <= 0) { say('手持ちがない!', 800); return; } d.present = true; d.placed = true; spare--; meter.act(); sfx('pop'); hud(); });
+        pushBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!running || phase !== 'build') return; phase = 'run'; if (path.some((d) => d.placed)) meter.act(); sfx('whoosh'); pushAt = performance.now(); path[0].fallen = performance.now(); fallen = 1; hud(); say('👉パタパタ…', 1000); });
         function update(dt, now) {
           if (phase !== 'run') return;
-          for (let i = 0; i < path.length; i++) { const d = path[i]; if (!d.fallen || !d.present) continue; d.tilt = Math.min(1, d.tilt + dt * 6); const nxt = path[i + 1]; if (d.tilt > 0.55 && nxt && !nxt.fallen) { if (nxt.present) { sfx('tick'); nxt.fallen = now; fallen++; if (i + 1 === path.length - 1) { phase = 'done'; cleared++; say('🔔ゴール!ぜんぶたおれた!', 1500); setTimeout(next, 1700); return; } } else { phase = 'done'; say('💦途中で止まった…', 1500); setTimeout(next, 1700); return; } } }
+          for (let i = 0; i < path.length; i++) { const d = path[i]; if (!d.fallen || !d.present) continue; d.tilt = Math.min(1, d.tilt + dt * 6); const nxt = path[i + 1]; if (d.tilt > 0.55 && nxt && !nxt.fallen) { if (nxt.present) { sfx('tick'); nxt.fallen = now; fallen++; if (i + 1 === path.length - 1) { phase = 'done'; cleared++; lastClearAt = now; say('🔔ゴール!ぜんぶたおれた!', 1500); setTimeout(next, 1700); return; } } else { phase = 'done'; say('💦途中で止まった…', 1500); setTimeout(next, 1700); return; } } }
         }
         function next() { if (!running) return; round++; if (round >= ROUNDS) { finish(); return; } gen(); say('次の道!', 900); }
         function render(now) {
@@ -8585,9 +8876,11 @@
         function frame(now) { if (!running) return; if (last === null) last = now; const dt = Math.min(0.05, (now - last) / 1000); last = now; update(dt, now); if (!running) return; render(now); if (now - startTime > TIME_LIMIT_MS) { finish(); return; } rafId = requestAnimationFrame(frame); }
         function finish() {
           if (!running) return; running = false; cancelAnimationFrame(rafId); pushBtn.disabled = true;
-          const score = clamp(Math.round(10 + cleared * 42 + (cleared >= ROUNDS ? 6 : 0)), 10, 100);
+          // 2問とも クリアは mgCraftScore(はやさ。76〜100)。まえは 2問 クリアで かならず 100点(1問 52点・0問 10点は かわらず)
+          const score = cleared >= ROUNDS ? mgCraftScore(Math.min(1, (lastClearAt - startTime) / TIME_LIMIT_MS)) : clamp(Math.round(10 + cleared * 42), 10, 100);
           say(cleared >= ROUNDS ? '🏆ぜんぶ🔔までとどいた!' : `おわり!${cleared}問クリア`, 2600); render(performance.now());
-          setTimeout(() => onComplete(score), 650);
+          const play = meter.done({ achieved: cleared > 0 });
+          setTimeout(() => onComplete(score, null, play), 650);
         }
         rafId = requestAnimationFrame(frame);
       },
@@ -8606,7 +8899,7 @@
         const difficulty = ageDifficulty();
         const N = difficulty > 0.55 ? 6 : 4, BR = N === 6 ? 2 : 2, BC = N === 6 ? 3 : 2, ROUNDS = N === 6 ? 2 : 3, TIME_LIMIT_MS = mgDuration(90000);
         let running = true, rafId = null, sol, grid, fixed, sel = null, round = 0, solved = 0, mistakes = 0, msg = '', msgUntil = 0, solvedAt = 0, popAt = {}, wrongAt = {};
-        const startTime = performance.now();
+        const startTime = performance.now(), meter = mgThinkMeter(2);
         container.innerHTML = `
           <div class="mg-header"><span id="sdRound">1/${ROUNDS}問目</span><span id="sdMiss">ミス0</span>${mgTimerSpan(TIME_LIMIT_MS)}</div>
           <div class="mg-title">${title}</div>
@@ -8649,6 +8942,7 @@
           e.preventDefault(); const b = e.target.closest('button');
           if (!b || !running || solvedAt) return;
           if (!sel) { say('まずマスをタップして', 700); return; }
+          meter.act();
           const v = +b.dataset.v; const [r, c] = sel;
           // ミスと 判定した 数字は 赤く のこす(入れなおす・けす で とける)
           delete wrongAt[r + ',' + c];
@@ -8676,7 +8970,8 @@
           if (!running) return; running = false; cancelAnimationFrame(rafId); pad.querySelectorAll('button').forEach((b) => { b.disabled = true; });
           const score = clamp(Math.round(10 + solved * (90 / ROUNDS) - mistakes * 3), 10, 100);
           say(solved >= ROUNDS ? `🏆全問完成!ミス${mistakes}` : `おわり!${solved}問完成`, 2600); render(performance.now());
-          setTimeout(() => onComplete(score), 650);
+          const play = meter.done({ achieved: solved > 0 });
+          setTimeout(() => onComplete(score, null, play), 650);
         }
         rafId = requestAnimationFrame(loop);
       },
@@ -8700,7 +8995,8 @@
           <div class="mg-title">${title}</div>
           <div class="mg-canvas-wrap"><canvas class="mg-canvas" id="mkCanvas"></canvas></div>
           <div class="mg-hint" id="mkHint">下にある自分の穴をタップ。たねを1つずつ、自分のストアの方向へまく。最後のたねが右の自分のストアに入ると、もう1回。空の自分の穴に落ちると、向かいのたねももらえる。</div>`;
-        mgTimerHud(container, TIME_LIMIT_MS, () => TIME_LIMIT_MS - (performance.now() - startTime), () => running);
+        const myClock = mgMyClock(() => running && turn === 0); /* Phase 4: あいての 番は 時間に 数えない */
+        mgTimerHud(container, TIME_LIMIT_MS, () => myClock.remain(TIME_LIMIT_MS), () => running);
         const canvas = container.querySelector('#mkCanvas');
         const { ctx, W, H } = createMgCanvas(canvas, 200);
         const turnEl = container.querySelector('#mkTurn'), scoreEl = container.querySelector('#mkScore'), hint = container.querySelector('#mkHint');
@@ -8737,7 +9033,7 @@
           ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.font = '9px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🟠あいて', W / 2, 10); ctx.fillText('🟢あなた', W / 2, H - 8); ctx.fillText('じぶんの', W - SX / 2, H / 2 - H * 0.42 - 12); ctx.fillText('ストア', W - SX / 2, H / 2 - H * 0.42 - 3);
           if (now < msgUntil) { ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(W / 2 - 90, H / 2 - 13, 180, 26); ctx.fillStyle = '#fff'; ctx.fillText(msg, W / 2, H / 2); }
         }
-        function loop(now) { if (!running) return; if (turn === 1 && aiAt && now >= aiAt) { aiAt = 0; aiMove(); if (!running) return; } render(now); if (now - startTime > TIME_LIMIT_MS) { pits = finishBoard(pits); end(true); return; } rafId = requestAnimationFrame(loop); }
+        function loop(now) { if (!running) return; if (turn === 1 && aiAt && now >= aiAt) { aiAt = 0; aiMove(); if (!running) return; } render(now); if (myClock.tick(now) > TIME_LIMIT_MS) { pits = finishBoard(pits); end(true); return; } rafId = requestAnimationFrame(loop); }
         // timeUp: のこりの たねを それぞれの ストアに 入れて 判定(T1。決着の 点は かえない)
         function end(timeUp) {
           if (!running) return; running = false; cancelAnimationFrame(rafId); hud();
@@ -8832,7 +9128,7 @@
           else {
             // まんなか ±25m は まんてん。フレアで すこし のびても 損に ならない
             const pZone = Math.round(clamp((ZONE_HALF - Math.abs(x - CTR)) / (ZONE_HALF - 25), 0, 1) * 15);
-            const pSoft = Math.round(clamp((3.2 - soft) / 2.6, 0, 1) * 35);
+            const pSoft = Math.round(clamp((3.2 - soft) / 2.0, 0, 1) * 35); // Phase 4: 沈下 1.2m/s(いちばん ふわっと)で 満点
             const pLine = Math.round(clamp(1 - dev / 4, 0, 1) * 35);
             pts = 15 + pZone + pSoft + pLine;
             text = pts >= 92 ? `🌟パーフェクトランディング!${pts}点` : pts >= 70 ? `✨きれいな着陸!${pts}点` : `着陸 ${pts}点`;
@@ -8934,7 +9230,7 @@
         const CHASE_P = lerp(0.55, 0.85, difficulty);
         const PLAYER_SPEED = 4.6, GHOST_SPEED = lerp(3.4, 4.3, difficulty), FRIGHT_SPEED = 2.6;
         let running = true, rafId = null, last = null, dots = 0, dotsTotal = 0, eatenGhosts = 0, lives = minigameEase() >= 1 ? 3 : 2, msg = '', msgUntil = 0, frightUntil = 0, caughtAt = 0, cleared = false, swipe = null, mouth = 0;
-        const startTime = performance.now() + MG_ACTION_START_GRACE_MS;
+        const startTime = performance.now() + MG_ACTION_START_GRACE_MS, meter = mgPlayMeter();
         container.innerHTML = `
           <div class="mg-header"><span id="deTimer">残り：${Math.round(DURATION_MS / 1000)}秒</span><span id="deScore">● 0/0／❤️ 2</span></div>
           <div class="mg-title">${title}</div>
@@ -8963,7 +9259,7 @@
         const ghosts = [];
         const GHOST_COLORS = ['#ff5a7a', '#5ad0ff', '#ffb050'];
         for (let i = 0; i < GHOST_COUNT; i++) ghosts.push({ x: 6 + i, y: 7, dir: [0, -1], color: GHOST_COLORS[i], dead: 0, releaseAt: startTime + i * 2500, home: [6 + i, 7] });
-        function turnTo(dx, dy) { player.want = [dx, dy]; }
+        function turnTo(dx, dy) { if (!player.want || player.want[0] !== dx || player.want[1] !== dy) meter.act(); player.want = [dx, dy]; }
         canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); swipe = { x: e.clientX, y: e.clientY, id: e.pointerId }; try { canvas.setPointerCapture(e.pointerId); } catch (err) {} });
         canvas.addEventListener('pointermove', (e) => { if (!swipe || e.pointerId !== swipe.id) return; const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y; if (Math.hypot(dx, dy) < MG_SWIPE_MIN) return; if (Math.abs(dx) > Math.abs(dy)) turnTo(Math.sign(dx), 0); else turnTo(0, Math.sign(dy)); swipe = null; });
         const endSwipe = () => { swipe = null; }; canvas.addEventListener('pointerup', endSwipe); canvas.addEventListener('pointercancel', endSwipe);
@@ -9080,10 +9376,12 @@
           if (!running) return; running = false; cancelAnimationFrame(rafId);
           container.querySelectorAll('button').forEach((b) => { b.disabled = true; });
           const eatenRatio = (dotsTotal - dots) / Math.max(1, dotsTotal);
-          const score = clamp(Math.round(eatenRatio * 95 + eatenGhosts * 5 + (cleared ? 18 : 0) + Math.max(0, lives) * 3), 5, 100);
+          const DE_TGT = Math.min(1, DURATION_MS / 28000); /* Phase 4:「みじかめ」は 時間の わりあい ぶんの ドットで 満点あつかい(ふつう・やさしいは そのまま) */
+          const score = clamp(Math.round(clamp(eatenRatio / DE_TGT, 0, 1) * 95 + eatenGhosts * 5 + (cleared ? 18 : 0) + Math.max(0, lives) * 3), 5, 100);
           if (!cleared) say(lives <= 0 ? `${dotsTotal - dots}こ食べた…` : `タイムアップ!${dotsTotal - dots}こ食べた`, 2500);
           render(performance.now());
-          setTimeout(() => onComplete(score), 650);
+          const play = meter.done({ achieved: dotsTotal - dots > 0 });
+          setTimeout(() => onComplete(score, null, play), 650);
         }
         hud();
         rafId = requestAnimationFrame(frame);
@@ -9100,7 +9398,7 @@
         const difficulty = ageDifficulty();
         const WAVES = 3;
         let running = true, rafId = null, last = null, wave = 0, incoming = [], shots = [], booms = [], cities = [], batteries = [], spawnLeft = 0, spawnAt = 0, destroyed = 0, totalIncoming = 0, msg = '', msgUntil = 0, waveEndAt = 0, phase = 'wave', flash = 0;
-        const startTime = performance.now() + MG_ACTION_START_GRACE_MS;
+        const startTime = performance.now() + MG_ACTION_START_GRACE_MS, meter = mgPlayMeter();
         container.innerHTML = `
           <div class="mg-header"><span id="mcWave">ウェーブ1/${WAVES}</span><span id="mcScore">💥 0／🏙 6</span></div>
           <div class="mg-title">${title}</div>
@@ -9144,7 +9442,7 @@
           const dx = x - best.x, dy = y - (GROUND - 6), len = Math.hypot(dx, dy) || 1, speed = 260;
           shots.push({ x: best.x, y: GROUND - 6, tx: x, ty: y, vx: dx / len * speed, vy: dy / len * speed, sx: best.x, sy: GROUND - 6 });
         }
-        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); const p = mgPointerPos(canvas, e); fireAt(p.x, p.y); });
+        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); const p = mgPointerPos(canvas, e); meter.act(); fireAt(p.x, p.y); });
         function update(now, dt) {
           const s = dt / 1000;
           if (phase === 'wave') {
@@ -9214,7 +9512,8 @@
           const score = clamp(Math.round(ratio * 62 + aliveCities() * 6 + (aliveCities() === 6 ? 4 : 0)), 5, 100);
           say(aliveCities() === 0 ? '💥町が全滅…' : `🎉守りきった!まち${aliveCities()}/6`, 2500);
           render(performance.now());
-          setTimeout(() => onComplete(score), 650);
+          const play = meter.done({ achieved: ratio > 0 });
+          setTimeout(() => onComplete(score, null, play), 650);
         }
         hud();
         rafId = requestAnimationFrame(frame);
@@ -9233,7 +9532,7 @@
         const QIX_COUNT = difficulty < 0.5 ? 1 : 2;
         const QIX_SPEED = lerp(6, 9, difficulty);
         let running = true, rafId = null, last = null, lives = 3, claimed = 0, msg = '', msgUntil = 0, held = { l: false, r: false, u: false, d: false }, stepAcc = 0, trail = [], trailStart = null, hitAt = 0, won = false, swipe = null;
-        const startTime = performance.now() + MG_ACTION_START_GRACE_MS;
+        const startTime = performance.now() + MG_ACTION_START_GRACE_MS, meter = mgPlayMeter(), stroke = mgActEvery(meter);
         container.innerHTML = `
           <div class="mg-header"><span id="acTimer">残り：${Math.round(DURATION_MS / 1000)}秒</span><span id="acScore">陣地0%／❤️❤️❤️</span></div>
           <div class="mg-title">${title}</div>
@@ -9241,7 +9540,7 @@
           <div class="mg-hint" id="acHint">画面下のパッドをなぞった向きにふちを動き、中へ線を引いてかこもう。${GOAL}%取ればクリア。✨が線にふれると1ミス。</div>
           `;
         const canvas = container.querySelector('#acCanvas');
-        const { pad } = mgPad(container, { mode: 'vector', sticky: true, dominant: true, onVector: (x, y) => { held = { l: x < -0.4, r: x > 0.4, u: y < -0.4, d: y > 0.4 }; } }, '');
+        const { pad } = mgPad(container, { mode: 'vector', sticky: true, dominant: true, onVector: (x, y) => { held = { l: x < -0.4, r: x > 0.4, u: y < -0.4, d: y > 0.4 }; if (held.l || held.r || held.u || held.d) stroke(); } }, '');
         const { ctx, W, H } = createMgCanvas(canvas, (w) => w);
         const CELL = W / G;
         const timerEl = container.querySelector('#acTimer'), scoreEl = container.querySelector('#acScore'), hint = container.querySelector('#acHint');
@@ -9258,7 +9557,7 @@
         const PICS = ['🌸', '🍰', '🐳', '🌈', '🎈', '🦋'];
         const pic = PICS[Math.floor(Math.random() * PICS.length)];
         canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); swipe = { x: e.clientX, y: e.clientY, id: e.pointerId }; try { canvas.setPointerCapture(e.pointerId); } catch (err) {} });
-        canvas.addEventListener('pointermove', (e) => { if (!swipe || e.pointerId !== swipe.id) return; const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y; if (Math.hypot(dx, dy) < MG_SWIPE_MIN * 0.6) return; held = { l: dx < -Math.abs(dy), r: dx > Math.abs(dy), u: dy < -Math.abs(dx), d: dy > Math.abs(dx) }; swipe.x = e.clientX; swipe.y = e.clientY; swipe.moved = true; });
+        canvas.addEventListener('pointermove', (e) => { if (!swipe || e.pointerId !== swipe.id) return; const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y; if (Math.hypot(dx, dy) < MG_SWIPE_MIN * 0.6) return; stroke(); held = { l: dx < -Math.abs(dy), r: dx > Math.abs(dy), u: dy < -Math.abs(dx), d: dy > Math.abs(dx) }; swipe.x = e.clientX; swipe.y = e.clientY; swipe.moved = true; });
         const endSwipe = () => { if (swipe && swipe.moved) held = { l: false, r: false, u: false, d: false }; swipe = null; }; canvas.addEventListener('pointerup', endSwipe); canvas.addEventListener('pointercancel', endSwipe);
         const inside = (x, y) => x >= 0 && y >= 0 && x < G && y < G;
         function tryStep() {
@@ -9366,7 +9665,8 @@
           const score = clamp(Math.round(won ? 82 + Math.max(0, lives) * 6 : claimed * 1.05 + Math.max(0, lives) * 2), 5, 100);
           if (!won) say(lives <= 0 ? `${claimed}%とった…` : `タイムアップ!${claimed}%とった`, 2500);
           render(performance.now());
-          setTimeout(() => onComplete(score), 650);
+          const play = meter.done({ achieved: won || claimed > 0 });
+          setTimeout(() => onComplete(score, null, play), 650);
         }
         hud();
         rafId = requestAnimationFrame(frame);
@@ -9380,11 +9680,11 @@
   function makeSolitaireGame({ title }) {
     return {
       start(container, onComplete) {
-        const DURATION_MS = mgDuration(90000);
+        const DURATION_MS = mgDuration(150000) /* Phase 4: 90→150びょう(解ける 配りは 約7わりだが、山札を めくる 回数が 多く 90びょうでは 上手な 人でも まれにしか そろわなかった) */;
         const SUITS = ['♠', '♥', '♦', '♣'], RED = { '♥': true, '♦': true };
         const RANK_LABEL = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
         let running = true, rafId = null, stock = [], waste = [], found = [[], [], [], []], tab = [[], [], [], [], [], [], []], sel = null, moves = 0, msg = '', msgUntil = 0, won = false, anim = [];
-        const startTime = performance.now();
+        const startTime = performance.now(), meter = mgThinkMeter(2);
         container.innerHTML = `
           <div class="mg-header"><span id="soTimer">残り：${Math.round(DURATION_MS / 1000)}秒</span><span id="soScore">🏠 0/52／${'手数'} 0</span></div>
           <div class="mg-title">${title}</div>
@@ -9392,13 +9692,15 @@
           <div class="mg-hint" id="soHint">カードをタップで選び、置きたい列か右上の台をタップ。選んだカードをもう1回タップすると台へ。山札はタップでめくる。</div>
           <div class="mg-race-controls"><button class="mg-tap-btn" id="soDraw" data-key="action2">🂠めくる</button><button class="mg-tap-btn primary" id="soAuto" data-key="action">⤴だいへあげる</button></div>`;
         const canvas = container.querySelector('#soCanvas');
-        const { ctx, W, H } = createMgCanvas(canvas, 300);
+        const { ctx, W, H } = createMgCanvas(canvas, 300, { grow: true, maxGrow: 1.3 }); // Phase 5: 画面に あきが あれば 高く(長い 列の 下の カードが はみ出さない)
         const timerEl = container.querySelector('#soTimer'), scoreEl = container.querySelector('#soScore'), hint = container.querySelector('#soHint');
         const say = (t, ms = 1000) => { msg = t; msgUntil = performance.now() + ms; hint.textContent = t; };
         const foundCount = () => found.reduce((a, f) => a + f.length, 0);
         const hud = () => { scoreEl.textContent = `🏠 ${foundCount()}/52／手数${moves}`; };
         // レイアウト
         const GAP = 4, CW = Math.floor((W - GAP * 8) / 7), CH = Math.round(CW * 1.4), TOP = 6, TAB_Y = TOP + CH + 10, FAN = 15, FAN_DOWN = 6;
+        // Phase 5: 長い 列は おもての カードの 間を つめて、いちばん 下の カードまで 画面に おさめる(9px いじょうは のこす)
+        const fanOf = (col) => { const up = col.filter((c) => c.up).length, dn = col.length - up; return up > 1 ? Math.max(9, Math.min(FAN, Math.floor((H - 4 - TAB_Y - CH - dn * FAN_DOWN) / (up - 1)))) : FAN; };
         const colX = (i) => GAP + i * (CW + GAP);
         // くばる
         const deck = [];
@@ -9420,7 +9722,7 @@
           if (sel.from === 'found') return [found[sel.idx][found[sel.idx].length - 1]];
           return tab[sel.idx].slice(sel.pos);
         }
-        function moveTo(target) {
+        function moveTo(target) { if (running) meter.act();
           const cards = selCards(); if (!cards.length || !cards[0]) { sel = null; return; }
           if (target.kind === 'found') {
             if (cards.length !== 1) { say('1まいずつ台へ', 800); sel = null; return; }
@@ -9435,7 +9737,7 @@
           if (!canStackTab(cards[0], col)) { say(col.length ? '色ちがいで1つ小さいカードだけ' : '空いた列にはKだけ', 900); sel = null; return; }
           const moved = takeSel(); for (const c of moved) col.push(c); moves++; sel = null; sfx('pop'); hud();
         }
-        function draw() {
+        function draw() { if (running) meter.act();
           if (!running) return;
           sel = null;
           if (!stock.length) { if (!waste.length) return; stock = waste.reverse().map((c) => ({ ...c, up: false })); waste = []; say('山札をもどした', 700); moves++; return; }
@@ -9469,7 +9771,7 @@
           if (!col.length) return { kind: 'tab', idx: i, pos: 0, empty: true };
           // うえから じゅんに かさなっている。いちばん した(=さいご)の カードいがいは FAN の はばだけ 見えている
           let yy = TAB_Y, pos = -1;
-          for (let k = 0; k < col.length; k++) { const h = k === col.length - 1 ? CH : (col[k].up ? FAN : FAN_DOWN); if (y >= yy && y < yy + h) { pos = k; break; } yy += h; }
+          for (let k = 0; k < col.length; k++) { const h = k === col.length - 1 ? CH : (col[k].up ? fanOf(col) : FAN_DOWN); if (y >= yy && y < yy + h) { pos = k; break; } yy += h; }
           if (pos < 0) pos = y >= yy ? col.length - 1 : -1;
           return { kind: 'tab', idx: i, pos };
         }
@@ -9513,7 +9815,7 @@
           for (let i = 0; i < 7; i++) {
             const col = tab[i]; let y = TAB_Y;
             if (!col.length) slot(colX(i), TAB_Y, '');
-            for (let k = 0; k < col.length; k++) { const c = col[k]; drawCard(colX(i), y, c, sel && sel.from === 'tab' && sel.idx === i && k >= sel.pos); y += c.up ? FAN : FAN_DOWN; }
+            for (let k = 0; k < col.length; k++) { const c = col[k]; drawCard(colX(i), y, c, sel && sel.from === 'tab' && sel.idx === i && k >= sel.pos); y += c.up ? fanOf(col) : FAN_DOWN; }
           }
           if (now < msgUntil) mgMsgBox(ctx, W, msg, H - 21, 13);
         }
@@ -9529,10 +9831,11 @@
           container.querySelectorAll('button').forEach((b) => { b.disabled = true; });
           const n = foundCount();
           const remainS = Math.max(0, DURATION_MS - (performance.now() - startTime)) / 1000;
-          const score = clamp(Math.round(won ? 90 + Math.min(10, remainS / 12) : 8 + n * 1.6), 5, 100);
+          const score = clamp(Math.round(won ? 90 + 10 * Math.min(1, remainS / (DURATION_MS / 1000 * 0.3)) : 8 + n * 1.6), 5, 100); // Phase 4: のこり3わりで 100
           if (!won) say(`タイムアップ!台に${n}まい`, 2500);
           render(performance.now());
-          setTimeout(() => onComplete(score), 650);
+          const play = meter.done({ achieved: won || n > 0 });
+          setTimeout(() => onComplete(score, null, play), 650);
         }
         hud();
         rafId = requestAnimationFrame(frame);
@@ -9547,9 +9850,11 @@
     return {
       start(container, onComplete) {
         const difficulty = ageDifficulty();
-        const DURATION_MS = mgDuration(50000);
+        const DURATION_MS = mgDuration(75000) /* Phase 4: 50→75びょう(色を 4つ えらんで 考える 時間。小さな 子でも 6〜8回 ためせる) */;
         const COLORS = [{ e: '🔴', c: '#e53957' }, { e: '🟡', c: '#f2c230' }, { e: '🟢', c: '#3fae5a' }, { e: '🔵', c: '#2f7fd6' }, { e: '🟣', c: '#8e44ad' }, { e: '🟠', c: '#f07c1f' }];
         const SLOTS = 4, MAX_TRIES = difficulty < 0.4 ? 10 : 8;
+        // Phase 2: 参加判定は 考える ゲーム用(予想を 1回 いじょう 出せば 参加。考える 時間は 放置と みなさない)
+        const meter = mgThinkMeter(1);
         let running = true, rafId = null, guesses = [], cur = [], msg = '', msgUntil = 0, solved = false, revealAt = 0;
         const startTime = performance.now();
         // こたえ: 6しょくから 4しょく(かぶりなし)
@@ -9579,7 +9884,7 @@
         function submit() {
           if (!running || solved) return;
           if (cur.length < SLOTS) { say(`あと${SLOTS - cur.length}色選んで`, 800); return; }
-          const r = judge(cur); guesses.push({ g: cur.slice(), ...r }); cur = []; sfx(r.hit ? 'hit' : 'tick'); hud();
+          const r = judge(cur); guesses.push({ g: cur.slice(), ...r }); meter.act(); cur = []; sfx(r.hit ? 'hit' : 'tick'); hud();
           if (r.hit === SLOTS) { solved = true; revealAt = performance.now(); say(`🎉正解!${guesses.length}回目であてた`, 3000); finish(); return; }
           say(r.hit === 0 && r.blow === 0 ? '💨全部ちがう色!それもヒント' : `🎯ヒット${r.hit}／💨ブロー${r.blow}`, 1500);
           if (guesses.length >= MAX_TRIES) { revealAt = performance.now(); say('ざんねん…答えはこれ', 3000); finish(); }
@@ -9625,10 +9930,11 @@
         function finish() {
           if (!running) return; running = false; cancelAnimationFrame(rafId);
           container.querySelectorAll('button').forEach((b) => { b.disabled = true; });
-          const last = guesses[guesses.length - 1];
-          const score = clamp(Math.round(solved ? 100 - Math.max(0, guesses.length - 3) * 9 : 18 + (last ? last.hit * 6 + last.blow * 2 : 0)), 5, 100);
+          // Phase 2: 正解できなかった ときは、いちばん よかった 予想(ヒット×4+ブロー)で 10〜25点(30点未満)。正解は これまでと おなじ
+          const bestTry = guesses.reduce((m, q) => Math.max(m, q.hit * 4 + q.blow), 0);
+          const score = clamp(Math.round(solved ? 100 - Math.max(0, guesses.length - 4) * 9 : Math.min(25, 10 + bestTry)), 5, 100); // Phase 4: 4回いないで 100(いちばん よい 当てかたでも 3回いないは 16%=運。4回いないは 69%)
           render(performance.now());
-          setTimeout(() => onComplete(score), 650);
+          setTimeout(() => onComplete(score, null, meter.done({ achieved: solved })), 650);
         }
         hud();
         rafId = requestAnimationFrame(frame);
@@ -9645,7 +9951,7 @@
         const difficulty = ageDifficulty();
         const ATTEMPTS = 2, GRAVITY = 20, THRUST = 52, ROT = 150, FUEL_MAX = 100;
         let running = true, rafId = null, last = null, attempt = 0, lander = null, held = { l: false, r: false, t: false }, terrain = [], pads = [], results = [], msg = '', msgUntil = 0, particles = [], nextAt = 0, phase = 'fly';
-        const startTime = performance.now();
+        const startTime = performance.now(), meter = mgPlayMeter(), stroke = mgActEvery(meter);
         container.innerHTML = `
           <div class="mg-header"><span id="llCount">1/${ATTEMPTS}回目</span><span id="llScore">🚀 0点／⛽ 100</span></div>
           <div class="mg-title">${title}</div>
@@ -9653,13 +9959,13 @@
           <div class="mg-hint" id="llHint">画面下のパッドを左右になぞってかたむけ、🔥で逆噴射。平らなパッド（×2/×3）に、まっすぐ、ゆっくり降りよう。速すぎたり、ななめだとクラッシュ。</div>
           `;
         const canvas = container.querySelector('#llCanvas');
-        const { pad } = mgPad(container, { mode: 'vector', axis: 'x', holdMs: 150, onVector: (x) => { held.l = x < -0.4; held.r = x > 0.4; } }, `<button class="mg-tap-btn primary mg-hold-btn" id="llThrust" data-key="action">🔥ふんしゃ</button>`);
+        const { pad } = mgPad(container, { mode: 'vector', axis: 'x', holdMs: 150, onVector: (x) => { held.l = x < -0.4; held.r = x > 0.4; if (held.l || held.r) stroke(); } }, `<button class="mg-tap-btn primary mg-hold-btn" id="llThrust" data-key="action">🔥ふんしゃ</button>`);
         const { ctx, W, H } = createMgCanvas(canvas, 260, { grow: true, maxGrow: 1.5 });
         const countEl = container.querySelector('#llCount'), scoreEl = container.querySelector('#llScore'), hint = container.querySelector('#llHint');
         const say = (t, ms = 1400) => { msg = t; msgUntil = performance.now() + ms; hint.textContent = t; };
         const total = () => results.reduce((a, b) => a + b, 0);
         const hud = () => { countEl.textContent = `${Math.min(ATTEMPTS, attempt + 1)}/${ATTEMPTS}回目`; scoreEl.textContent = `🚀 ${total()}点／⛽ ${lander ? Math.round(lander.fuel) : FUEL_MAX}`; };
-        bindHeldButton(container.querySelector('#llThrust'), (v) => { held.t = v; });
+        bindHeldButton(container.querySelector('#llThrust'), (v) => { held.t = v; if (v) meter.act(); });
         function makeTerrain() {
           terrain = []; pads = [];
           const SEG = 14, n = Math.ceil(W / SEG) + 1;
@@ -9767,7 +10073,8 @@
           const score = clamp(Math.round(6 + total() * 1.08 + landed * 9), 5, 100);
           say(`おわり!${landed}回着陸、${total()}点`, 2500);
           render(performance.now());
-          setTimeout(() => onComplete(score), 650);
+          const play = meter.done({ achieved: landed > 0 });
+          setTimeout(() => onComplete(score, null, play), 650);
         }
         newAttempt();
         rafId = requestAnimationFrame(frame);
@@ -9790,7 +10097,7 @@
         const DURATION_MS = mgDuration(75000);
         const FACES = ['🌸', '🍀', '🍁', '🌙', '⭐', '🐟', '🐢', '🦋', '🍑', '🍇', '🎐', '🏮', '🐉', '🎋', '🍵', '🪷'];
         let running = true, rafId = null, tiles = [], sel = null, pairs = 0, totalPairs = 0, msg = '', msgUntil = 0, hints = 3, hintPair = null, hintUntil = 0, shuffles = 0, won = false, anim = [];
-        const startTime = performance.now();
+        const startTime = performance.now(), meter = mgThinkMeter(2);
         container.innerHTML = `
           <div class="mg-header"><span id="shTimer">残り：${Math.round(DURATION_MS / 1000)}秒</span><span id="shScore">🀄 0/0</span></div>
           <div class="mg-title">${title}</div>
@@ -9867,14 +10174,60 @@
         }
         deal(layout);
         const matchable = () => { const free = tiles.filter((t) => isFree(t)); for (let i = 0; i < free.length; i++) for (let j = i + 1; j < free.length; j++) if (free[i].face === free[j].face) return [free[i], free[j]]; return null; };
+        // のこった 牌の「おきばしょ」だけで とりきれるか(絵は みない)。とった 順に よっては、おなじ ばしょに かさなった
+        // 2まい などが のこり、どう まぜても とれなく なる(監査 2026-11-24 P1: 約4%)
+        function clearable(positions) {
+          const ts = positions.map((p) => ({ ...p, alive: true }));
+          const cov = (a, b) => a.layer === b.layer + 1 && Math.abs(a.x - b.x) < 2 && Math.abs(a.y - b.y) < 2;
+          const side = (t, dir) => ts.some((o) => o.alive && o !== t && o.layer === t.layer && o.x === t.x + dir * 2 && Math.abs(o.y - t.y) < 2);
+          const free = (t) => t.alive && !ts.some((o) => o.alive && cov(o, t)) && !(side(t, -1) && side(t, 1));
+          const seen = new Set(); let budget = 6000, unsure = false;
+          const rec = () => {
+            if (!ts.some((t) => t.alive)) return true;
+            if (budget-- <= 0) { unsure = true; return false; }
+            const key = ts.map((t) => (t.alive ? 1 : 0)).join('');
+            if (seen.has(key)) return false; seen.add(key);
+            const f = ts.filter(free).sort((a, b) => b.layer - a.layer);
+            for (let i = 0; i < f.length; i++) for (let j = i + 1; j < f.length; j++) {
+              f[i].alive = f[j].alive = false;
+              if (rec()) return true;
+              f[i].alive = f[j].alive = true;
+            }
+            return false;
+          };
+          // しらべきれなかった ときは「とりきれる」あつかい(ならびを かえない)。おろすのは とれないと たしかめた ときだけ
+          return rec() || unsure;
+        }
+        // とりきれない ときは、2だん目より 上の 牌を 1だん目の あいている ばしょへ おろす。
+        // 1だんだけの ならびは、いちばん 左と いちばん 右の 牌が かならず とれるので、かならず とりきれる
+        function flatten(positions) {
+          const ground = positions.filter((p) => p.layer === 0);
+          const taken = new Set(ground.map((p) => p.x + ',' + p.y));
+          const empty = layout.filter((p) => p.layer === 0 && !taken.has(p.x + ',' + p.y));
+          const upper = positions.filter((p) => p.layer > 0);
+          if (empty.length < upper.length) return positions; // 1だん目が たりない(ほぼ おきない)ときは いままでどおり
+          const moved = upper.map((p) => {
+            let bi = 0;
+            for (let i = 1; i < empty.length; i++) if (Math.hypot(empty[i].x - p.x, empty[i].y - p.y) < Math.hypot(empty[bi].x - p.x, empty[bi].y - p.y)) bi = i;
+            const [slot] = empty.splice(bi, 1);
+            return { layer: 0, x: slot.x, y: slot.y };
+          });
+          return ground.map((p) => ({ layer: 0, x: p.x, y: p.y })).concat(moved);
+        }
         function reshuffle(auto) {
           const alive = tiles.filter((t) => t.alive);
           if (alive.length < 2) return;
-          const positions = alive.map((t) => ({ layer: t.layer, x: t.x, y: t.y }));
+          let positions = alive.map((t) => ({ layer: t.layer, x: t.x, y: t.y }));
+          // rescued: とりきれないと たしかめ、じっさいに 牌を おろせた ときだけ(おろせなければ ふつうの まぜると おなじ あつかい)
+          let rescued = false;
+          if (!clearable(positions)) { const lowered = flatten(positions); rescued = lowered !== positions; positions = lowered; }
           const dead = tiles.filter((t) => !t.alive);
           deal(positions); tiles = tiles.concat(dead);
-          sel = null; shuffles++;
-          say(auto ? '🔀取れる牌がなくなったので、まぜた' : '🔀まぜた(解ききれるならび)', 1200);
+          sel = null;
+          // 減点(1回 2点)は ふつうの まぜる(ボタン・取れる牌が なくなった ときの 自動)だけ。
+          // 置き場所だけで とりきれないと たしかめた ときの 救済(おろして まぜる)は プレイヤーの せいでは ないので 減点しない(2026-11-25 承認)
+          if (!rescued) shuffles++;
+          say(rescued ? '🔀かさなった牌を下におろして、まぜた(減点なし)' : auto ? '🔀取れる牌がなくなったので、まぜた' : '🔀まぜた(解ききれるならび)', 1400);
         }
         container.querySelector('#shShuffle').addEventListener('pointerdown', (e) => { e.preventDefault(); if (running) reshuffle(false); });
         hintBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!running || hints <= 0) return; const p = matchable(); if (!p) { say('今取れるペアはない。まぜよう', 1000); return; } hints--; hintPair = p; hintUntil = performance.now() + 2500; hud(); });
@@ -9889,6 +10242,7 @@
           const p = mgPointerPos(canvas, e); const t = hitTile(p.x, p.y);
           if (!t) { sel = null; return; }
           if (!isFree(t)) { say('その牌はまだ取れない（上か両わきがふさがっている）', 1000); return; }
+          meter.act();
           if (sel === t) { sel = null; return; }
           if (sel && sel.face === t.face) {
             sel.alive = t.alive = false; pairs++; sfx('coin'); hud();
@@ -9933,10 +10287,11 @@
           if (!running) return; running = false; cancelAnimationFrame(rafId);
           container.querySelectorAll('button').forEach((b) => { b.disabled = true; });
           const remainS = Math.max(0, DURATION_MS - (performance.now() - startTime)) / 1000;
-          const score = clamp(Math.round(won ? 84 + Math.min(16, remainS / 6) - shuffles * 2 : 6 + pairs / totalPairs * 70 - shuffles * 2), 5, 100);
+          const score = clamp(Math.round(won ? 84 + 16 * Math.min(1, remainS / (DURATION_MS / 1000 * 0.4)) - shuffles * 2 /* Phase 4: のこり4わりで 100 */ : 6 + pairs / totalPairs * 70 - shuffles * 2), 5, 100);
           if (!won) say(`タイムアップ!${pairs}ペアとった`, 2500);
           render(performance.now());
-          setTimeout(() => onComplete(score), 650);
+          const play = meter.done({ achieved: won || pairs > 0 });
+          setTimeout(() => onComplete(score, null, play), 650);
         }
         hud();
         rafId = requestAnimationFrame(frame);
@@ -9954,7 +10309,7 @@
         const TARGET = 4, DURATION_MS = mgDuration(28000);
         const GRAV = 620, NET_H = 74, PLAYER_R = 13, BALL_R = 8;
         let running = true, rafId = null, last = null, me = 0, cpu = 0, held = { l: false, r: false, a: false }, attackAt = -1e9, ball = null, serveAt = 0, server = 'me', touches = { me: 0, cpu: 0 }, lastTouch = null, lastTouchAt = 0, msg = '', msgUntil = 0, rally = 0, bestRally = 0, myLand = null;
-        const startTime = performance.now();
+        const startTime = performance.now(), meter = mgPlayMeter(), stroke = mgActEvery(meter);
         container.innerHTML = `
           <div class="mg-header"><span id="bvTimer">残り：${Math.round(DURATION_MS / 1000)}秒</span><span id="bvScore">わたし0 - 0あいて</span></div>
           <div class="mg-title">${title}</div>
@@ -9962,7 +10317,7 @@
           <div class="mg-hint" id="bvHint">すなの○がボールの落ちる場所。画面下のパッドを左右になぞって、そこへ走ろう。ふれると高く上がる（うけ）。🏐アタックをおしながらふれるとスパイク!先に${TARGET}点取ろう。</div>
           `;
         const canvas = container.querySelector('#bvCanvas');
-        const { pad } = mgPad(container, { mode: 'vector', axis: 'x', sticky: true, onVector: (x) => { held.l = x < -0.4; held.r = x > 0.4; } }, `<button class="mg-tap-btn primary mg-hold-btn" id="bvAttack" data-key="action">🏐アタック</button>`);
+        const { pad } = mgPad(container, { mode: 'vector', axis: 'x', sticky: true, onVector: (x) => { held.l = x < -0.4; held.r = x > 0.4; if (held.l || held.r) stroke(); } }, `<button class="mg-tap-btn primary mg-hold-btn" id="bvAttack" data-key="action">🏐アタック</button>`);
         const { ctx, W, H } = createMgCanvas(canvas, 230, { grow: true, maxGrow: 1.6 });
         const GROUND = H - 26, NET_X = W / 2;
         const timerEl = container.querySelector('#bvTimer'), scoreEl = container.querySelector('#bvScore'), hint = container.querySelector('#bvHint');
@@ -9970,7 +10325,7 @@
         const hud = () => { scoreEl.textContent = `わたし${me} - ${cpu}あいて`; };
         const P = { x: W * 0.25, y: GROUND, vy: 0, jumping: false };
         const C = { x: W * 0.75, y: GROUND, vy: 0, jumping: false, think: 0, targetX: W * 0.75, spikeChance: lerp(0.4, 0.7, difficulty), speed: lerp(132, 178, difficulty) };
-        bindHeldButton(container.querySelector('#bvAttack'), (v) => { held.a = v; if (v) { attackAt = performance.now(); if (!P.jumping) { P.jumping = true; P.vy = -300; } } });
+        bindHeldButton(container.querySelector('#bvAttack'), (v) => { held.a = v; if (v) { meter.act(); attackAt = performance.now(); if (!P.jumping) { P.jumping = true; P.vy = -300; } } });
         function serve(now) {
           const fromMe = server === 'me';
           ball = { x: fromMe ? W * 0.2 : W * 0.8, y: GROUND - 120, vx: fromMe ? 120 : -120, vy: -280, spin: 0 };
@@ -10097,10 +10452,11 @@
           if (!running) return; running = false; cancelAnimationFrame(rafId);
           container.querySelectorAll('button').forEach((b) => { b.disabled = true; });
           const won = me > cpu;
-          const score = clamp(Math.round(10 + me * 12 + (won ? 22 : 0) - cpu * 2 + Math.min(8, bestRally)), 5, 100);
+          const score = clamp(Math.round(10 + me * 12 + (won ? 22 + (me - cpu) * 3 : 0) - cpu * 2 + Math.min(8, bestRally)), 5, 100); // Phase 4: 4-0 で 100 に とどく
           say(won ? `🏆かった!${me}-${cpu}` : me === cpu ? `引き分け${me}-${cpu}` : `まけた…${me}-${cpu}`, 2500);
           render(performance.now());
-          setTimeout(() => onComplete(score), 650);
+          const play = meter.done({ achieved: me > 0 });
+          setTimeout(() => onComplete(score, null, play), 650);
         }
         hud(); serveAt = performance.now() + 1200;
         rafId = requestAnimationFrame(frame);
@@ -10117,7 +10473,7 @@
         const difficulty = ageDifficulty();
         const N = difficulty < 0.45 ? 3 : 4, DURATION_MS = mgDuration(N === 3 ? 40000 : 60000);
         let running = true, rafId = null, board = [], blank = 0, moves = 0, solved = false, msg = '', msgUntil = 0, sliding = null, swipe = null, showPreview = true;
-        const startTime = performance.now();
+        const startTime = performance.now(), meter = mgThinkMeter(2);
         container.innerHTML = `
           <div class="mg-header"><span id="spTimer">残り：${Math.round(DURATION_MS / 1000)}秒</span><span id="spScore">手数0</span></div>
           <div class="mg-title">${title}</div>
@@ -10151,23 +10507,26 @@
         }
         paintPicture();
         board = Array.from({ length: N * N }, (_, i) => i); blank = N * N - 1;
-        // ただしい てじゅんで シャッフル(かならず とける)
+        // ただしい てじゅんで シャッフル(かならず とける)。たまたま 完成形に もどったら、もういちど まぜる。
+        // 以前は 2枚を 入れかえていたが、それでは 置換の 偶奇が かわり 解けない 盤に なった(監査 2026-11-24 P1)
         let prev = -1;
         const SHUF = N === 3 ? 60 : 140;
-        for (let k = 0; k < SHUF; k++) {
+        const isSolved = () => board.every((v, i) => v === i);
+        let reshuffles = 0;
+        do for (let k = 0; k < SHUF; k++) {
           const bx = blank % N, by = Math.floor(blank / N);
           const opts = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => [bx + dx, by + dy]).filter(([x, y]) => x >= 0 && y >= 0 && x < N && y < N).map(([x, y]) => y * N + x).filter((i) => i !== prev);
           const pick = opts[Math.floor(Math.random() * opts.length)];
           board[blank] = board[pick]; board[pick] = N * N - 1; prev = blank; blank = pick;
-        }
-        const isSolved = () => board.every((v, i) => v === i);
-        if (isSolved()) { const a = board[0]; board[0] = board[1]; board[1] = a; }
+        } while (isSolved() && ++reshuffles < 20);
+        // それでも 完成形なら(乱数が かたよった とき)、空きマスを 1手だけ うごかす(合法手なので 解ける まま)
+        if (isSolved()) { const pick = blank - 1; board[blank] = board[pick]; board[pick] = N * N - 1; blank = pick; }
         function tryMove(idx) {
           if (!running || solved || sliding) return;
           const bx = blank % N, by = Math.floor(blank / N), x = idx % N, y = Math.floor(idx / N);
           if (Math.abs(bx - x) + Math.abs(by - y) !== 1) return;
           sliding = { from: idx, to: blank, val: board[idx], born: performance.now() }; sfx('tick');
-          board[blank] = board[idx]; board[idx] = N * N - 1; blank = idx; moves++; hud(); showPreview = false;
+          board[blank] = board[idx]; board[idx] = N * N - 1; blank = idx; moves++; meter.act(); hud(); showPreview = false;
           if (isSolved()) { solved = true; say('🎉完成!', 3000); finish(); }
         }
         canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); const p = mgPointerPos(canvas, e); swipe = { x: e.clientX, y: e.clientY, id: e.pointerId, idx: Math.floor(p.y / CELL) * N + Math.floor(p.x / CELL) }; try { canvas.setPointerCapture(e.pointerId); } catch (err) {} });
@@ -10220,7 +10579,8 @@
           const score = clamp(Math.round(solved ? 74 + Math.min(26, remainS / (DURATION_MS / 1000) * 40) : 8 + correct / (N * N - 1) * 50), 5, 100);
           if (!solved) say(`タイムアップ!${correct}ピースあっていた`, 2500);
           render(performance.now());
-          setTimeout(() => onComplete(score), 650);
+          const play = meter.done({ achieved: solved });
+          setTimeout(() => onComplete(score, null, play), 650);
         }
         hud();
         rafId = requestAnimationFrame(frame);
@@ -10269,6 +10629,8 @@
         const cellCenter = (i) => ({ x: OX + cells[i].x * CW + CW / 2, y: OY + cells[i].y * CH + CH / 2 });
         const KIND_ICON = { plus: '➕', minus: '➖', star: '⭐', rest: '💤', goal: '🏁', normal: '' };
         function startRoll() { rolling = true; phase = 'rolling'; dieTimer = 0; }
+        // Phase 2: 参加判定は てばんの ゲーム用(じぶんで サイコロを 2回 いじょう とめれば 参加)
+        const meter = mgThinkMeter(2);
         function stopRoll(value) {
           sfx('pop');
           rolling = false; dieFace = value; phase = 'move';
@@ -10276,7 +10638,7 @@
           say(`${p.name}: ${value}`, 700);
           moving = { p, left: value, nextAt: performance.now() + 350 };
         }
-        rollBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!running || phase !== 'rolling' || players[turn].cpu) return; stopRoll(dieFace); });
+        rollBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!running || phase !== 'rolling' || players[turn].cpu) return; meter.act(); stopRoll(dieFace); });
         function applyCell(p, now) {
           const c = cells[p.pos];
           if (c.kind === 'goal') { if (!finished.includes(p)) finished.push(p); say(`🏁 ${p.name}ゴール!${finished.length}い`, 1500); if (p === players[0] || finished.length >= 2) { finish(); return; } }
@@ -10357,10 +10719,11 @@
           if (!running) return; running = false; cancelAnimationFrame(rafId);
           container.querySelectorAll('button').forEach((b) => { b.disabled = true; });
           const rank = rankOf();
-          const score = clamp(Math.round((rank === 1 ? 72 : rank === 2 ? 46 : 26) + coins * 1.5 + players[0].pos / LEN * 6), 5, 100);
+          // Phase 2: 運の ゲームなので 1位・2位は これまでと おなじ。最下位(3位)の 基本点だけ 26→14(コインを 集めた ぶんは これまでどおり 加点)
+          const score = clamp(Math.round((rank === 1 ? 72 : rank === 2 ? 46 : 14) + coins * 1.5 + players[0].pos / LEN * 6), 5, 100);
           say(rank === 1 ? '🏆 1い!おめでとう' : `${rank}い…つぎはかとう`, 2500);
           hud(); render(performance.now());
-          setTimeout(() => onComplete(score), 650);
+          setTimeout(() => onComplete(score, null, meter.done()), 650);
         }
         hud(); startRoll();
         rafId = requestAnimationFrame(frame);
@@ -10378,7 +10741,7 @@
         const DURATION_MS = mgDuration(24000), N = 3;
         const COOK_MS = lerp(6200, 4600, difficulty);
         let running = true, rafId = null, last = null, holes = [], perfect = 0, good = 0, bad = 0, served = 0, msg = '', msgUntil = 0, pops = [];
-        const startTime = performance.now() + MG_ACTION_START_GRACE_MS;
+        const startTime = performance.now() + MG_ACTION_START_GRACE_MS, meter = mgPlayMeter();
         container.innerHTML = `
           <div class="mg-header"><span id="tkTimer">残り：${Math.round(DURATION_MS / 1000)}秒</span><span id="tkScore">🐙 0／✨ 0</span></div>
           <div class="mg-title">${title}</div>
@@ -10409,7 +10772,7 @@
           }
         }
         for (const h of holes) { h.cx = OX + (h.i % N) * CELL + CELL / 2; h.cy = OY + Math.floor(h.i / N) * CELL + CELL / 2; }
-        canvas.addEventListener('pointerdown', (e) => { if (!running) return; e.preventDefault(); const p = mgPointerPos(canvas, e); const now = performance.now(); if (now < startTime) return; for (const h of holes) { if (Math.hypot(p.x - h.cx, p.y - h.cy) < CELL * 0.48) { tapHole(h, now); break; } } });
+        canvas.addEventListener('pointerdown', (e) => { if (!running) return; e.preventDefault(); const p = mgPointerPos(canvas, e); const now = performance.now(); if (now < startTime) return; for (const h of holes) { if (Math.hypot(p.x - h.cx, p.y - h.cy) < CELL * 0.48) { meter.act(); tapHole(h, now); break; } } });
         function update(now, dt) {
           for (const h of holes) {
             if (h.state === 'empty') { if (now >= h.refillAt) { h.state = 'side1'; h.t = 0; h.speed = 0.85 + Math.random() * 0.35; } continue; }
@@ -10457,10 +10820,12 @@
         }
         function finish() {
           if (!running) return; running = false; cancelAnimationFrame(rafId);
-          const score = clamp(Math.round(6 + perfect * 9 + good * 3.6 - bad * 2), 5, 100);
+          const PV = Math.max(1, 24000 / DURATION_MS); /* Phase 4:「みじかめ」は やける 数が へるので 1こ あたりを 重く */
+          const score = clamp(Math.round(6 + (perfect * 9 + good * 3.6) * PV - bad * 2), 5, 100);
           say(`おわり!✨${perfect}／😋${good}／💦${bad}`, 2500);
           render(performance.now());
-          setTimeout(() => onComplete(score), 650);
+          const play = meter.done({ achieved: perfect + good > 0 });
+          setTimeout(() => onComplete(score, null, play), 650);
         }
         hud();
         rafId = requestAnimationFrame(frame);
