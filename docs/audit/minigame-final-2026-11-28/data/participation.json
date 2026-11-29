@@ -1,0 +1,502 @@
+[
+{
+"id": "road-themed",
+"kind": "アクション(4秒区切り)",
+"achieved": ""
+},
+{
+"id": "stack-themed",
+"kind": "アクション(4秒区切り)",
+"achieved": ""
+},
+{
+"id": "stack-snowman",
+"kind": "アクション(4秒区切り)",
+"achieved": ""
+},
+{
+"id": "falling-block-puzzle",
+"kind": "アクション(4秒区切り)",
+"achieved": ""
+},
+{
+"id": "crane-game-3d",
+"kind": "考える(2回)",
+"achieved": "won.length > 0"
+},
+{
+"id": "pinball-physics",
+"kind": "アクション(4秒区切り)",
+"achieved": ""
+},
+{
+"id": "haunted-house-3d",
+"kind": "アクション(4秒区切り)",
+"achieved": "hasKey || result === 'escaped'"
+},
+{
+"id": "bowling-3d",
+"kind": "考える(2回)",
+"achieved": "pinsDown > 0"
+},
+{
+"id": "archery-3d",
+"kind": "考える(2回)",
+"achieved": ""
+},
+{
+"id": "breakout-classic",
+"kind": "アクション(4秒区切り)",
+"achieved": "score > 0 || !!all"
+},
+{
+"id": "dragDecorate-cake",
+"kind": "考える(1回)",
+"achieved": "placedCount > 0"
+},
+{
+"id": "dragDecorate-bento",
+"kind": "考える(1回)",
+"achieved": "placedCount > 0"
+},
+{
+"id": "p3-space",
+"kind": "アクション(4秒区切り)",
+"achieved": ""
+},
+{
+"id": "p3-drive",
+"kind": "アクション(4秒区切り)",
+"achieved": ""
+},
+{
+"id": "fp-dungeon",
+"kind": "アクション(4秒区切り)",
+"achieved": "escaped || taken > 0"
+},
+{
+"id": "race-3d",
+"kind": "アクション(4秒区切り)",
+"achieved": "win"
+},
+{
+"id": "rhythm-highway-3d",
+"kind": "アクション(4秒区切り)",
+"achieved": ""
+},
+{
+"id": "tilt-maze-3d",
+"kind": "アクション(4秒区切り)",
+"achieved": ""
+},
+{
+"id": "space-gunner-3d",
+"kind": "アクション(4秒区切り)",
+"achieved": "kills > 0"
+},
+{
+"id": "mini-golf-physics",
+"kind": "考える(2回)",
+"achieved": "holeIdx > 0 || sunk"
+},
+{
+"id": "real-fishing",
+"kind": "考える(2回)",
+"achieved": "caught.length > 0"
+},
+{
+"id": "basketball-3d",
+"kind": "考える(2回)",
+"achieved": "made > 0"
+},
+{
+"id": "pingpong-3d",
+"kind": "アクション(4秒区切り)",
+"achieved": "me > 0"
+},
+{
+"id": "chain-puzzle",
+"kind": "アクション(4秒区切り)",
+"achieved": "popped > 0"
+},
+{
+"id": "street-fight",
+"kind": "アクション(4秒区切り)",
+"achieved": ""
+},
+{
+"id": "free-kick-3d",
+"kind": "考える(2回)",
+"achieved": "goals > 0"
+},
+{
+"id": "tower-defense",
+"kind": "考える(2回)",
+"achieved": "kills > 0"
+},
+{
+"id": "roguelike-dungeon",
+"kind": "考える(3回)",
+"achieved": "win || kills > 0 || floor > 1"
+},
+{
+"id": "grand-prix-3d",
+"kind": "アクション(4秒区切り)",
+"achieved": ""
+},
+{
+"id": "sky-shooter",
+"kind": "アクション(4秒区切り)",
+"achieved": ""
+},
+{
+"id": "jump-quest",
+"kind": "アクション(4秒区切り)",
+"achieved": "win || got > 0 || stomps > 0"
+},
+{
+"id": "push-puzzle",
+"kind": "考える(3回)",
+"achieved": "solved > 0"
+},
+{
+"id": "reversi-6",
+"kind": "盤上の対戦(手と手の間)",
+"achieved": ""
+},
+{
+"id": "billiards-6",
+"kind": "考える(2回)",
+"achieved": "pocketed > 0"
+},
+{
+"id": "animal-shogi",
+"kind": "盤上の対戦(手と手の間)",
+"achieved": ""
+},
+{
+"id": "minesweeper-8",
+"kind": "アクション(4秒区切り)",
+"achieved": ""
+},
+{
+"id": "snake-classic",
+"kind": "アクション(4秒区切り)",
+"achieved": "ate > 0 || turns >= 3"
+},
+{
+"id": "baseball-batting",
+"kind": "考える(2回)",
+"achieved": "hits > 0"
+},
+{
+"id": "ring-flight-3d",
+"kind": "アクション(4秒区切り)",
+"achieved": ""
+},
+{
+"id": "bubble-shooter",
+"kind": "アクション(4秒区切り)",
+"achieved": ""
+},
+{
+"id": "catapult-castle",
+"kind": "考える(2回)",
+"achieved": "killed > 0"
+},
+{
+"id": "connect-four",
+"kind": "盤上の対戦(手と手の間)",
+"achieved": ""
+},
+{
+"id": "puzzle-2048",
+"kind": "考える(3回)",
+"achieved": ""
+},
+{
+"id": "frogger-road",
+"kind": "アクション(4秒区切り)",
+"achieved": "goals > 0 || bestAdv >= 3"
+},
+{
+"id": "ski-jump",
+"kind": "考える(2回)",
+"achieved": ""
+},
+{
+"id": "air-hockey",
+"kind": "アクション(4秒区切り)",
+"achieved": ""
+},
+{
+"id": "submarine-3d",
+"kind": "アクション(4秒区切り)",
+"achieved": ""
+},
+{
+"id": "match-3",
+"kind": "アクション(4秒区切り)",
+"achieved": "score > 0"
+},
+{
+"id": "gomoku-9",
+"kind": "盤上の対戦(手と手の間)",
+"achieved": ""
+},
+{
+"id": "tank-battle",
+"kind": "アクション(4秒区切り)",
+"achieved": "killed > 0"
+},
+{
+"id": "tennis-rally",
+"kind": "アクション(4秒区切り)",
+"achieved": ""
+},
+{
+"id": "picross-5",
+"kind": "考える(2回)",
+"achieved": "solved > 0"
+},
+{
+"id": "darts-board",
+"kind": "考える(2回)",
+"achieved": ""
+},
+{
+"id": "hang-glider-3d",
+"kind": "アクション(4秒区切り)",
+"achieved": ""
+},
+{
+"id": "bomber-maze",
+"kind": "アクション(4秒区切り)",
+"achieved": ""
+},
+{
+"id": "blackjack-21",
+"kind": "考える(1回)",
+"achieved": ""
+},
+{
+"id": "pipe-connect",
+"kind": "考える(2回)",
+"achieved": "solved > 0"
+},
+{
+"id": "fruit-slice",
+"kind": "アクション(4秒区切り)",
+"achieved": ""
+},
+{
+"id": "track-field",
+"kind": "アクション(4秒区切り)",
+"achieved": "!!results.dash"
+},
+{
+"id": "voxel-mine",
+"kind": "アクション(4秒区切り)",
+"achieved": "score > 0"
+},
+{
+"id": "sushi-belt",
+"kind": "アクション(4秒区切り)",
+"achieved": ""
+},
+{
+"id": "asteroids-classic",
+"kind": "アクション(4秒区切り)",
+"achieved": ""
+},
+{
+"id": "yacht-dice",
+"kind": "考える(2回)",
+"achieved": "total > 0"
+},
+{
+"id": "lights-out",
+"kind": "考える(2回)",
+"achieved": "solved > 0"
+},
+{
+"id": "doodle-jump",
+"kind": "アクション(4秒区切り)",
+"achieved": ""
+},
+{
+"id": "curling-ice",
+"kind": "アクション(回数のみ)",
+"achieved": ""
+},
+{
+"id": "jenga-tower",
+"kind": "考える(1回)",
+"achieved": ""
+},
+{
+"id": "line-trace",
+"kind": "考える(1回)",
+"achieved": "avg > 0"
+},
+{
+"id": "checkers-6",
+"kind": "盤上の対戦(手と手の間)",
+"achieved": ""
+},
+{
+"id": "memory-cards",
+"kind": "考える(2回)",
+"achieved": "matched > 0"
+},
+{
+"id": "halfpipe-skate",
+"kind": "アクション(4秒区切り)",
+"achieved": ""
+},
+{
+"id": "domino-run",
+"kind": "考える(2回)",
+"achieved": "cleared > 0"
+},
+{
+"id": "sudoku-mini",
+"kind": "考える(2回)",
+"achieved": "solved > 0"
+},
+{
+"id": "mancala-kalah",
+"kind": "盤上の対戦(手と手の間)",
+"achieved": ""
+},
+{
+"id": "plane-landing",
+"kind": "アクション(4秒区切り)",
+"achieved": ""
+},
+{
+"id": "dot-eater",
+"kind": "アクション(4秒区切り)",
+"achieved": "dotsTotal - dots > 0"
+},
+{
+"id": "missile-command",
+"kind": "アクション(4秒区切り)",
+"achieved": "ratio > 0"
+},
+{
+"id": "area-claim",
+"kind": "アクション(4秒区切り)",
+"achieved": "won || claimed > 0"
+},
+{
+"id": "solitaire-klondike",
+"kind": "考える(2回)",
+"achieved": "won || n > 0"
+},
+{
+"id": "hit-blow",
+"kind": "考える(1回)",
+"achieved": "solved"
+},
+{
+"id": "lunar-lander",
+"kind": "アクション(4秒区切り)",
+"achieved": "landed > 0"
+},
+{
+"id": "shanghai-tiles",
+"kind": "考える(2回)",
+"achieved": "won || pairs > 0"
+},
+{
+"id": "beach-volley",
+"kind": "アクション(4秒区切り)",
+"achieved": "me > 0"
+},
+{
+"id": "slide-puzzle",
+"kind": "考える(2回)",
+"achieved": "solved"
+},
+{
+"id": "sugoroku-race",
+"kind": "考える(2回)",
+"achieved": ""
+},
+{
+"id": "takoyaki-grill",
+"kind": "アクション(4秒区切り)",
+"achieved": "perfect + good > 0"
+},
+{
+"id": "road-city",
+"kind": "アクション(4秒区切り)",
+"achieved": ""
+},
+{
+"id": "stack-harvest",
+"kind": "アクション(4秒区切り)",
+"achieved": ""
+},
+{
+"id": "stack-acorn",
+"kind": "アクション(4秒区切り)",
+"achieved": ""
+},
+{
+"id": "downhill-mountain",
+"kind": "考える(2回)",
+"achieved": "row > 0"
+},
+{
+"id": "downhill-snow",
+"kind": "アクション(4秒区切り)",
+"achieved": ""
+},
+{
+"id": "fishing-sea",
+"kind": "考える(2回)",
+"achieved": "caught.length > 0"
+},
+{
+"id": "fishing-deepsea",
+"kind": "考える(2回)",
+"achieved": "caught.length > 0"
+},
+{
+"id": "fishing-river",
+"kind": "考える(2回)",
+"achieved": "caught.length > 0"
+},
+{
+"id": "road-jungle",
+"kind": "アクション(4秒区切り)",
+"achieved": ""
+},
+{
+"id": "road-desert",
+"kind": "アクション(4秒区切り)",
+"achieved": ""
+},
+{
+"id": "stack-sakura",
+"kind": "アクション(4秒区切り)",
+"achieved": ""
+},
+{
+"id": "ring-flight-summer",
+"kind": "アクション(4秒区切り)",
+"achieved": ""
+},
+{
+"id": "stack-leaves",
+"kind": "アクション(4秒区切り)",
+"achieved": ""
+},
+{
+"id": "curling-winter",
+"kind": "アクション(回数のみ)",
+"achieved": ""
+}
+]
