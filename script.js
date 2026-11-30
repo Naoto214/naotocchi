@@ -18131,6 +18131,9 @@
   // (文字だけより「なぞる」「はらう」「おしっぱなし」が ひとめで わかる)
   const MG_DEMO_KINDS = ['pad', 'swipe', 'drag', 'dpad', 'hold', 'tap'];
   function minigameDemoKind(game) {
+    // 操作説明を書き換えても、パッドと押してはなす操作の見本は保つ。
+    if (game?.id === 'push-puzzle') return 'pad';
+    if (game?.id === 'halfpipe-skate' || game?.id === 'darts-board') return 'hold';
     const text = (game && MINIGAME_CONTROLS[game.id]) || '';
     // 新旧どちらの操作説明でも、先頭にあるパッドを主操作とする。
     if (/^(?:した|下|画面下)のパッド/.test(text)) return 'pad';

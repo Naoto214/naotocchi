@@ -1,9 +1,39 @@
 {
   "index.html": {
     "before": "c9432f2b62b2c95a36338f8166627abe8feb97d3",
-    "after": "4d8c60e2de2318612dbb2f95708a3c24e2d7fc80",
-    "size": 73100,
+    "after": "553277028d82476da5f24653603cf79d0833a2c8",
+    "size": 73354,
     "reverse": [
+      [
+        72681,
+        72732,
+        "  <script src=\"script.js?v=34df0735fb0c\"></script>\n"
+      ],
+      [
+        71863,
+        71919,
+        "  <script src=\"item-system.js?v=e8a8d7bcfc47\"></script>\n"
+      ],
+      [
+        71308,
+        71364,
+        "  <script src=\"care-status.js?v=82cfb1bd8c1c\"></script>\n"
+      ],
+      [
+        71009,
+        71059,
+        "  <script src=\"games.js?v=759f5f3cb5b2\"></script>\n"
+      ],
+      [
+        49382,
+        49645,
+        "              <div class=\"profile-hint\">「じゃれる」できずながもどります。ほうっておくと少しずつ下がり、0になると離れていってしまいます</div>\n"
+      ],
+      [
+        32655,
+        33378,
+        "          <details class=\"home-guide-help\"><summary>あそびかた · ホームのそうさ</summary><p>タップで選択・ドラッグでおさんぽ</p><p>キャラをタップすると足もとにしるしが出るよ。地面をタップするか、キャラをドラッグして行き先を教えてね。じゃれる・きゅうあい・そうじは育成ボタンから。</p><p>仲間や恋人は、ひとりずつ遊びに来るよ。</p><button type=\"button\" id=\"homeGuideReplayBtn\">ホームで案内を見る</button></details>\n"
+      ],
       [
         70755,
         70805,
@@ -68,9 +98,34 @@
   },
   "tools/pages/allowlist.json": {
     "before": "f1b1fb9cf575c6305fac17fb25dcf80a59d13c31",
-    "after": "83d5a5499ac550b2ba20ac9f24d503b99427e89f",
+    "after": "61677ab72ac4a307f6e3ce0b1b886e645c4723f0",
     "size": 296644,
     "reverse": [
+      [
+        281809,
+        281894,
+        "    \"script.js\": \"34df0735fb0c026dba2e4694d6e92991530179e02bbca930cd64138e3c042af0\",\n"
+      ],
+      [
+        268090,
+        268180,
+        "    \"item-system.js\": \"e8a8d7bcfc47ff17fe77615a5937ff3059040b102884a4cd36cbe7f496ba2a6d\",\n"
+      ],
+      [
+        267630,
+        267716,
+        "    \"index.html\": \"0d491eb2d938a898f239ca0d61166ec51b1ab988b2c8fcac1bd66da128ac02f1\",\n"
+      ],
+      [
+        265226,
+        265310,
+        "    \"games.js\": \"759f5f3cb5b2a143ec4763b8ba66ea2c3f7564c7182e92db8a2fd42dbc67f527\",\n"
+      ],
+      [
+        260596,
+        260686,
+        "    \"care-status.js\": \"82cfb1bd8c1c4d9b017e988df87639f69e48d6373656ee092d3c54755ecb351a\",\n"
+      ],
       [
         267630,
         267716,
@@ -199,9 +254,94 @@
   },
   "games.js": {
     "before": "a93847e0d6ce254074270b01583caad8c54f1928",
-    "after": "b22e973661651f7b555953b50fa6983bcf1d8698",
-    "size": 1044302,
+    "after": "733c460a9c1e5ec520440f8ae532b656146baa72",
+    "size": 1044294,
     "reverse": [
+      [
+        846842,
+        847067,
+        "          <div class=\"mg-race-controls\"><button class=\"mg-tap-btn mg-hold-btn\" id=\"hpPump\" data-key=\"left\">ポンプ(ながおし)</button><button class=\"mg-tap-btn primary\" id=\"hpTrick\" data-key=\"action\">🌀トリック</button></div>`;\n"
+      ],
+      [
+        623946,
+        624282,
+        "          say(w === ME ? '🏆 5つならんだ!かち!' : w === AI ? 'まけ…あいてが5つならべた' : timeUp ? (lead.result === 'win' ? '⏰時間切れ。判定は あなたの ゆうせい!' : lead.result === 'lose' ? '⏰時間切れ。判定は あいての ゆうせい' : '⏰時間切れ。判定は ごかく') : '盤がうまって引き分け', 2600);\n"
+      ],
+      [
+        559196,
+        559361,
+        "          <div class=\"mg-hint\" id=\"frHint\">矢印で1マス。車をよけ、川は丸太・カメに乗って渡ろう。上の空いた家へ3回！</div>\n"
+      ],
+      [
+        548368,
+        548700,
+        "          say(w === ME ? '🏆 4つそろった!かち!' : w === AI ? 'まけ…あいてがそろえた' : timeUp ? (lead.result === 'win' ? '⏰時間切れ。判定は あなたの ゆうせい!' : lead.result === 'lose' ? '⏰時間切れ。判定は あいての ゆうせい' : '⏰時間切れ。判定は ごかく') : '盤がうまって引き分け', 2600);\n"
+      ],
+      [
+        467099,
+        467396,
+        "          say(timeUp ? (w === ME ? '時間切れ。こまの数で判定かち' : w === AI ? '時間切れ。こまの数で判定まけ' : '時間切れ。互角') : w === ME ? '🏆かち!すごい!' : w === AI ? '負け…次は勝とう' : '引き分け', 2600);\n"
+      ],
+      [
+        427028,
+        427123,
+        "            levelEl.textContent = `${lvIdx + 1}/3問目`; movesEl.textContent = '手' + moves;\n"
+      ],
+      [
+        426536,
+        426660,
+        "            say('時間は気にせず、右の矢印を1回。箱を★に押してみよう。', 6000);\n"
+      ],
+      [
+        425236,
+        425691,
+        "        undoBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!running || levelDone) return; if (!practice) mainInputs++; const s = history.pop(); if (!s) { say('これ以上もどせないよ', 700); return; } if (!practice) meter.act(); sfx('close'); grid = s.grid; px = s.px; py = s.py; moves = s.moves; anim = null; movesEl.textContent = '手' + moves; if (!pushPuzzleStuck(grid, isGoal)) pushPuzzleSuggestUndo(undoBtn, false); });\n"
+      ],
+      [
+        424789,
+        425037,
+        "          if (pushed && pushPuzzleStuck(grid, isGoal)) { pushPuzzleSuggestUndo(undoBtn, true); say(stuckSaid ? 'もう一度「もどす」で戻ろう' : 'その箱はもう動かせないかも。「もどす」で1手戻ろう', 2600); stuckSaid = true; }\n"
+      ],
+      [
+        423793,
+        423881,
+        "          px = nx; py = ny; moves++; totalMoves++; movesEl.textContent = '手' + moves;\n"
+      ],
+      [
+        422491,
+        422671,
+        "            hint.textContent = `${lvIdx + 1}問目・${cur.lv.tier}:箱${boxes}こを★へ。困ったら「もどす」`; // 盤面に かぶせず、下の 案内だけ\n"
+      ],
+      [
+        422139,
+        422266,
+        "          levelEl.textContent = practice ? 'れんしゅう・箱1こ' : `${lvIdx + 1}/3問目`; movesEl.textContent = '手0';\n"
+      ],
+      [
+        419708,
+        419838,
+        "          <div class=\"mg-header\"><span id=\"pzLevel\">1/3問目</span><span id=\"pzMoves\">手0</span>${mgTimerSpan(limits[0])}</div>\n"
+      ],
+      [
+        357290,
+        357562,
+        "          say(kind === 'clear' ? `🏆ぜんぶのウェーブをたおした!❤️${lives}のこし` : kind === 'hold' ? `⏰守りきった!ウェーブ${cleared}/${WAVES}をたおした` : `お城が落ちた…ウェーブ${wave}まで`, 2400);\n"
+      ],
+      [
+        172283,
+        172411,
+        "        if(inLane&&!launched&&!charging&&now-waitSince>10000){charge=0.6;launch();hint.textContent='じどうで はっしゃした';}\n"
+      ],
+      [
+        167889,
+        168239,
+        "        if(!inLane&&by<60&&nudges<3&&Math.hypot(vx,vy)<6){stuckT+=dt;if(stuckT>2){stuckT=0;nudges++;vx+=(bx>FW/2?-1:1)*(18+Math.random()*10);vy-=20;shake=4;say('台を ゆらした');}}else stuckT=0; // 上の ほう(フリッパーより 上)で だけ・1球 3回まで(フリッパーの 上で とめて ねらうのは ふつうの 遊び方)\n"
+      ],
+      [
+        11467,
+        11857,
+        "  const MG_IDLE_ACTION = { hintMs: 10000, endMs: 30000, hint: '👆さわって あそぼう!(さわらないと しばらくして おわるよ)', end: '💤また こんど あそぼう' };\n  const MG_IDLE_THINK = { hintMs: 60000, endMs: 300000, hint: '🤔ゆっくり かんがえてね。おわりにするときは「やめる」', end: '💤また こんど あそぼう' };\n"
+      ],
       [
         173139,
         173493,
@@ -2241,9 +2381,164 @@
   },
   "script.js": {
     "before": "70112eac0365045f7ff701229028ddf5debe4cae",
-    "after": "d6058517a9f2602eae39d6d09fda4fac19ec3a3f",
-    "size": 1207630,
+    "after": "e2efe6105eb89fea40b99f554467e0ec225b5246",
+    "size": 1207752,
     "reverse": [
+      [
+        1192774,
+        1192847,
+        "    const factor = sleeping ? 0.4 : 1;\n"
+      ],
+      [
+        1111350,
+        1111393,
+        "    const isQuick = chosenGame?.id === 'quick-run' || chosenGame?.id === 'quick-solo';\n    if (state.stage === STAGE.DEAD || state.stage === STAGE.EGG || state.transformOptions) return false;\n    if (!isQuick && Date.now() < gamePassReadyAt()) return false;\n"
+      ],
+      [
+        1110891,
+        1111289,
+        "    if (state.isSleeping && state.energy >= 30) wakeForAction();\n    if (state.isSleeping) {\n      setActionComment(randomBlockedMessage('sleepingPlay'));\n"
+      ],
+      [
+        1106231,
+        1106391,
+        "    if (isEquipped('bowtie')) itemContextReaction('bowtie','ちょうネクタイを直して、いただきます。食べ終えたら小さくおじぎ。');\n"
+      ],
+      [
+        1099223,
+        1099223,
+        "    \"sleepingPlay\": [\n      \"💤ぐっすり。あそぶのは起きてから\",\n      \"💤いまは夢のなかであそんでるかも\",\n      \"💤起きるまでちょっと待とう\",\n      \"💤夢の中の集合場所にいるらしい\",\n      \"💤足だけ少し動いた。まだ夢の中\"\n    ],\n"
+      ],
+      [
+        1086074,
+        1086309,
+        ""
+      ],
+      [
+        1067066,
+        1067180,
+        "  // みじかく おわった(4びょう区切り 1つ・その中では 操作して いた)アクションの 回だけ「すぐにおわった」。放置・操作の 少ない 回は これまでの ことば\n"
+      ],
+      [
+        1064785,
+        1064948,
+        "  const MG_SHORT_MESSAGE = 'すぐにおわったので、今回は記録しないよ。もう少しあそぶと記録されるよ';\n"
+      ],
+      [
+        1064274,
+        1064415,
+        "  const MG_IDLE_COVER = 0.2, MG_IDLE_MESSAGE = 'そうさがなかったので、今回は記録しないよ';\n"
+      ],
+      [
+        1061441,
+        1061734,
+        "      if (companion) message = `${companion.name}とのあそびは途中でおわり。また今度さそってみよう`;\n"
+      ],
+      [
+        1060719,
+        1060871,
+        "  // idleMessage: T7 の「参加なし」で おわった ときの 文言(なかまイベントの ときは いつもの「途中でおわり」)\n"
+      ],
+      [
+        978468,
+        978775,
+        "    \"halfpipe-skate\": \"下り坂で「ポンプ」を長押しすると加速。勢いがつくと、ふちから飛び出す。空中で「トリック」をおすと1回転（何度もおせる）。着地までに回りきらないと転倒!\",\n"
+      ],
+      [
+        974562,
+        974791,
+        "    \"darts-board\": \"画面をおさえてねらいを動かし、はなすと投げる。おさえている間は手がゆれるので、早めにはなすのがコツ。真ん中のブルは50点!\",\n"
+      ],
+      [
+        972553,
+        972808,
+        "    \"frogger-road\": \"下のパッドかゲーム画面をスワイプして1マス飛ぶ（パッドのタップで前へ）。車に当たらないように道路をわたろう。川は🪵の上だけ安全。空いている🏠へ!\",\n"
+      ],
+      [
+        970318,
+        970517,
+        "    \"push-puzzle\": \"画面下のパッドをなぞって1マスずつ動く。箱（📦）をおして★のマスへ。引っぱれないので、おす向きを考えよう。↩で1手もどせる。\",\n"
+      ],
+      [
+        811233,
+        811258,
+        "      state.lifetime.equippedItemId = id;\n"
+      ],
+      [
+        810958,
+        810983,
+        "      state.lifetime.equippedItemId = id;\n"
+      ],
+      [
+        809674,
+        810277,
+        ""
+      ],
+      [
+        741685,
+        741758,
+        "    el.playBtn.disabled = disableCare || state.isSleeping || Date.now() < gamePassReadyAt();\n"
+      ],
+      [
+        669250,
+        669401,
+        "        itemContextReaction('ribbon', 'リボンを揺らして気分転換。ごきげんがまんたんになった。');\n"
+      ],
+      [
+        648971,
+        649070,
+        "  // 薬ボタン・万能薬・お世話パック等のどの治療経路でも同じ1件として記録する。\n"
+      ],
+      [
+        508753,
+        508814,
+        "    if (isEquipped(itemId)) return 60;\n"
+      ],
+      [
+        508534,
+        508676,
+        "  // おともだちバッジ・らぶれたーを そうびしていると floor は 60(いつでも 家に 来る)。すれちがい中の こいびとは floor なし\n"
+      ],
+      [
+        159352,
+        159563,
+        "    { id: 'medicine-30', emoji: '🌙', label: 'ねがおの見守り', desc: 'ねてから、ひとりで起きるまで見守った(通算10回)', tier: 'hard1', condition: (l) => (l.sleepWatched || 0) >= 10 },\n"
+      ],
+      [
+        158981,
+        159188,
+        "    { id: 'sick-cured-30', emoji: '🏥', label: 'めいいのたまご(じょうきゅう)', desc: 'びょうきを8かいなおした', tier: 'hard1', condition: (l) => l.sicknessCured >= 8 },\n"
+      ],
+      [
+        150808,
+        150995,
+        "    { id: 'sick-cured-10', emoji: '💊', label: 'めいいのたまご', desc: 'びょうきを3かいなおした', tier: 'easy2', condition: (l) => l.sicknessCured >= 3 },\n"
+      ],
+      [
+        148328,
+        148521,
+        "    { id: 'sick-cured-1', emoji: '💉', label: 'はじめてのかんびょう', desc: 'はじめてびょうきをなおした', tier: 'easy', condition: (l) => l.sicknessCured >= 1 },\n"
+      ],
+      [
+        97008,
+        97087,
+        "      // この人生で びょうきを なおした かいすう。フェニックスの 解禁条件に\n      // つかう(「びょうきに なった かいすう」だと、上手く そだてるほど\n      // とどかない ぎゃくインセンティブに なって しまう ため)\n"
+      ],
+      [
+        68866,
+        69005,
+        "      // ★ 「なった かいすう」では なく「なおした かいすう」。\n      //   ちゃんと くすりを あげた 人が むくわれる じょうけんに する\n"
+      ],
+      [
+        67777,
+        67909,
+        "    // レアの 解禁条件は そだち60から 1だん ゆるくなる(§23 QA-1)。\n    // へんしん抽選は ライフステージが かわる 7かいだけ なので、そだち80\n    // だけを 見ていた ころは 7かいちゅう さいごの 1かい(70さい)にしか\n    // 効いていなかった。そだち60は 22さいごろに とどくので、40さいと\n    // 70さいの 2かいに 効く。そだち80は これまでどおり ゆるいまま + レアの\n    // まざる かくりつが 0.5→0.65 に あがる(こちらが そだち80の とくてん)\n"
+      ],
+      [
+        4021,
+        4060,
+        ""
+      ],
       [
         1051259,
         1051279,
@@ -2543,9 +2838,24 @@
   },
   "care-status.js": {
     "before": "7c9fcb3695b6c92ff0f711d90f43b38ebb120122",
-    "after": "9afcdf447e102847883204166d0d3b2573fe4d5f",
-    "size": 12208,
+    "after": "1b8bb53a6347cdd7ca32494ce57faf2b816ed9c0",
+    "size": 12235,
     "reverse": [
+      [
+        8834,
+        9006,
+        "        return notice('sleep', 'info', 'げんきがもどった', '十分休んだよ。おきよう', 'recovery', 'sleepBtn', '');\n"
+      ],
+      [
+        7087,
+        7235,
+        "        return notice('hunger', 'warning', 'おなかがすいている', 'ごはんをあげよう（ねていたら起きて食べるよ）', 'hunger', 'feedBtn', 'droop');\n"
+      ],
+      [
+        5004,
+        5107,
+        "      return { action: 'cleanBtn', detail: 'うんちが原因。そうじしよう' };\n"
+      ],
       [
         8396,
         8443,
@@ -2580,9 +2890,39 @@
   },
   "item-system.js": {
     "before": "3ad716bb6b2c683797d169e22d4f9873ba3f0323",
-    "after": "d29f92ab673d9f58bf88667a4376ffc7bccb3a1b",
-    "size": 24966,
+    "after": "6e699b4c8e669382a5f65b819c03181525a1b264",
+    "size": 25528,
     "reverse": [
+      [
+        3352,
+        3659,
+        "    \"desc\": \"なかまのきずなが60より下がらず、いつでも家にあそびに来る。\",\n"
+      ],
+      [
+        2770,
+        3063,
+        "    \"desc\": \"こいびとのなかよし度が60より下がらず、いつでも家に来てくれる。\",\n"
+      ],
+      [
+        1943,
+        2378,
+        "    \"desc\": \"病気になると、自動で治してくれる。様子がおかしいときは、1回だけ手当てもする。\",\n    \"guard\": \"発病後の自動治療と、おわかれのまえぶれ1回につき1回の手当て(けんこう+30)。まえぶれ・猶予は消さない。治療回数・病気の実績・フェニックスには数えない。\"\n"
+      ],
+      [
+        1627,
+        1711,
+        "    \"desc\": \"ごきげんが下がると、自動で満タンにする。\",\n"
+      ],
+      [
+        1352,
+        1433,
+        "    \"desc\": \"おなかがへると、自動で満タンにする。\",\n"
+      ],
+      [
+        831,
+        1058,
+        "    \"desc\": \"ねると、すぐにげんきが満タン。ねている間は、おなか・ごきげんが減らず、うんちも出ない。\",\n"
+      ],
       [
         2995,
         3217,
@@ -2617,9 +2957,14 @@
   },
   "tests/care-status-test.cjs": {
     "before": "4a696bd19ef208749a40a4e4f8f41637217a9306",
-    "after": "b5975d4bcaae03349fefd6319961006d8bccba3a",
-    "size": 13379,
+    "after": "b4f8dec950ad84f0ada6c5dd4b8659948df8099e",
+    "size": 13445,
     "reverse": [
+      [
+        10415,
+        10522,
+        "  assert.match(rested.detail, /おき/);\n"
+      ],
       [
         10785,
         10816,
@@ -2644,9 +2989,19 @@
   },
   "tests/item-inventory-test.cjs": {
     "before": "f55a64f1fc5996d6ba966726f1dd3101f2770f79",
-    "after": "c4600c41dd74b984779668620a345e0cda3197c9",
-    "size": 6799,
+    "after": "ac9e0e76da671198066fb1d9ef821b3e04281764",
+    "size": 7373,
     "reverse": [
+      [
+        4589,
+        5184,
+        "  partner1:'こいびとのなかよし度が60より下がらず、いつでも家に来てくれる。',\n  bond1:'なかまのきずなが60より下がらず、いつでも家にあそびに来る。',\n"
+      ],
+      [
+        3920,
+        4518,
+        "  sleepboost1:'ねると、すぐにげんきが満タン。ねている間は、おなか・ごきげんが減らず、うんちも出ない。',\n  bowtie:'おなかがへると、自動で満タンにする。',\n  ribbon:'ごきげんが下がると、自動で満タンにする。',\n  scarf:'病気になると、自動で治してくれる。様子がおかしいときは、1回だけ手当てもする。',\n"
+      ],
       [
         3920,
         4610,

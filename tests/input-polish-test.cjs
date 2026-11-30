@@ -18,6 +18,9 @@ test('every minigame maps to one of the intro demo kinds, and the kinds are vari
   assert.equal(h.api.minigameDemoKind({id: 'falling-block-puzzle'}), 'pad');
   assert.equal(h.api.minigameDemoKind({id: 'snake-classic'}), 'pad');
   assert.equal(h.api.minigameDemoKind({id: 'pinball-physics'}), 'hold');
+  assert.equal(h.api.minigameDemoKind({id: 'push-puzzle'}), 'pad');
+  assert.equal(h.api.minigameDemoKind({id: 'darts-board'}), 'hold');
+  assert.equal(h.api.minigameDemoKind({id: 'halfpipe-skate'}), 'hold');
   assert.equal(h.api.minigameDemoKind({id: 'no-such-game'}), 'tap');
 });
 
