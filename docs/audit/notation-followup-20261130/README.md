@@ -1,5 +1,7 @@
 # 日本語表記の追加監査（2026-11-30）
 
+[本人判断後の実装準備・仕様確認結果](implementation-preparation.md)　[採用43件の台帳](approved-preparation.csv)
+
 [スマートフォン用比較ページ（本人限定）](https://naotocchi-nihongo-followup-20261130.kerzion214.chatgpt.site/)　[候補47件のCSV](proposals.csv)　[本番文言の全差分CSV](inventory.csv)　[抽出方法・除外理由](inventory.md)
 
 前回の本番統合 #585 から、#599 のお世話改善、採点・参加判定、ホームの更新を含む #602 までを比較した。対象は98コミット、mainへの統合14件（#587、#588、#589、#590、#593、#596、#595、#594、#597、#599、#598、#600、#601、#602）。#591 の採点監査と #592 のホーム比較案は別のDraftで、公開仕様は現行mainを基準とする。[対象差分](https://github.com/Naoto214/naotocchi/compare/384730f1f2b1ef287a2bc4d17df35b861de9f2ae...367f30f88d0b3d3c177583b6303a23a9f86b5fb6)
