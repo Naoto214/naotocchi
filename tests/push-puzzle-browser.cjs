@@ -42,6 +42,9 @@ async function playRun(browser, engine, plan, force, results, first) {
   const key = (k) => page.locator(`#minigameOverlay .mg-pad-key[data-key="${k}"]`);
   const moves = () => page.locator('#pzMoves').textContent();
   if (first) {
+    const firstLimit = plans[plan].levels[0].timeMs / 1000;
+    const firstShown = Number((await page.locator('#mgTimer').textContent()).match(/(\d+)秒/)[1]);
+    assert.ok(firstShown <= firstLimit && firstShown >= firstLimit - 5, `timer starts near ${firstLimit}s (${firstShown})`);
     for (const k of ['up', 'down', 'left', 'right']) assert.ok(await key(k).isVisible(), `${plan}: ${k} arrow is on screen`);
     // 矢印・もどす・やりなおし が ゆびで おせる 大きさ(44px いじょう)
     for (const sel of ['.mg-pad-key[data-key="up"]', '#pzUndo', '#pzReset']) {
@@ -89,10 +92,6 @@ async function playRun(browser, engine, plan, force, results, first) {
       await page.locator('#pzReset').tap();
       assert.equal(await moves(), '0手', 'reset returns to the start');
       assert.match(await page.locator('#pzHint').textContent(), /時間はそのまま/);
-      // 制限時間: 段階ごとの 秒数で はじまり、へっていく
-      const limits = plans[plan].levels.map((st) => st.timeMs / 1000);
-      const shown = Number((await page.locator('#mgTimer').textContent()).match(/(\d+)秒/)[1]);
-      assert.ok(shown <= limits[0] && shown >= limits[0] - 5, `timer starts near ${limits[0]}s (${shown})`);
     }
     if (plan === 'B' && first && i === 0) {
       // 詰みの 案内: B1a の 左の 箱を 下の 角へ 押すと「もどす」が 光り(動きを へらす 設定なら 枠だけ)、もどすと 消える
