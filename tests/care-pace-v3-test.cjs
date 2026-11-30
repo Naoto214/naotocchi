@@ -118,7 +118,7 @@ test('おともだちバッジを そうびすると きずなは 60 で とま�
   assert.equal(s.companions[0].bond, 60);
 });
 
-test('救急箱: 自動の 治療は 病気の 実績・フェニックスに 数えず、まえぶれでは 1回だけ 手当てする', () => {
+test('救急箱: 自動の 治療は 病気の 実績に 数えず、まえぶれでは 1回だけ 手当てする', () => {
   const { h, s } = life({ isSick: true, health: 50 });
   s.lifetime.equippedItemId = 'scarf';
   const cured = s.lifetime.sicknessCured || 0;
@@ -149,16 +149,53 @@ test('閉じていた 間の 減りは ひらいている 時より おだやか
   assert.ok(s.hunger >= 60, 'hunger after 30 min away: ' + s.hunger);
 });
 
-test('フェニックスは 生まれかわり(過去の人生 3回いじょう)で 40さい いこうの 抽選に 入る', () => {
-  const { h, s } = life({ ageTicks: 40 * 20, sicknessCuredThisLife: 10, careTicks: 1, careSum: 50 });
-  const seen = past => {
+test('フェニックスの候補は40さいから。最高そだち60で過去の人生の条件が3回から2回になる', () => {
+  const { h, s } = life({ careTicks: 1, careSum: 50 });
+  function seen(age, past, maxSodachi, excluded = []) {
+    Object.assign(s, { ageTicks: age * 20, maxSodachi });
     s.lifetime.pastLives = Array.from({ length: past }, () => ({ speciesLine: 'cat' }));
-    let found = false;
-    for (let i = 0; i < 200 && !found; i++) found = h.api.pickTransformCandidates([], 3).includes('phoenix');
-    return found;
-  };
-  assert.equal(seen(0), false, '病気を 何回 なおしても 生まれかわりが なければ 出ない');
-  assert.equal(seen(3), true);
+    for (let i = 0; i < 200; i++) {
+      if (h.api.pickTransformCandidates(excluded, 3).includes('phoenix')) return true;
+    }
+    return false;
+  }
+  s.sicknessCuredThisLife = 10;
+  assert.equal(seen(40, 2, 59), false);
+  s.sicknessCuredThisLife = 0;
+  assert.equal(seen(39, 3, 60), false);
+  assert.equal(seen(40, 1, 60), false);
+  assert.equal(seen(40, 2, 60), true);
+  assert.equal(seen(40, 3, 59), true);
+  assert.equal(seen(40, 3, 60, ['phoenix']), false);
+  s.speciesLine = 'phoenix';
+  assert.equal(seen(40, 3, 60), false);
+});
+
+test('ホームの「あそぶ」は睡眠中のげんき30、起床中のげんき10で開始する', () => {
+  for (const [isSleeping, energy, starts] of [[true, 29, false], [true, 30, true], [false, 9, false], [false, 10, true]]) {
+    const { h, s, tap } = life({ isSleeping, energy, sleptTicks: 20 });
+    h.api.render(); // 睡眠回復タイマーの最初の回復を済ませて、押す直前の値を設定する。
+    s.energy = energy;
+    h.api.render();
+    assert.equal(s.energy, energy);
+    assert.equal(h.get('playBtn').disabled, false);
+    tap('playBtn');
+    assert.equal(s.actionCounts.play, starts ? 1 : 0);
+    assert.equal(s.isSleeping, isSleeping && !starts);
+    assert.equal(s.lifetime.sleepWatched || 0, 0);
+    if (isSleeping && !starts) assert.match(h.api.getMessage(), /げんき.*30/);
+  }
+});
+
+test('ホームの「あそぶ」は睡眠中もたまご・死亡・変身選択・ゲームパスの待ち時間を守る', () => {
+  for (const extra of [{ stage: 'egg' }, { stage: 'dead' }, { transformOptions: ['cat', 'dog'] }, { gamePassReadyAt: Date.parse('2026-09-16T12:00:05Z') }]) {
+    const { h, s } = life({ isSleeping: true, energy: 100, ...extra });
+    h.api.render();
+    assert.equal(h.get('playBtn').disabled, true);
+    assert.equal(h.api.tryStartPlay(null), false);
+    assert.equal(s.isSleeping, true);
+    assert.equal(s.actionCounts.play, 0);
+  }
 });
 
 test('実績: ごはん12・そうじ15・病気を なおす 通算3/8・ねがおの見守り(通算10)', () => {

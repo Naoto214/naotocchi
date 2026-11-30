@@ -47,7 +47,7 @@ function helpers() {
 // ---------------- T7 ----------------
 // 案B(2026-10-28 承認): 参加なしの プレイは「途中で やめた」と おなじ。点・記録・コイン・そだち・個性・会話に 入れない。
 // 遊んで 低い 点だった(失敗)ときは いままでどおりの 採点と ペナルティ
-const IDLE_TEXT = 'そうさがなかったので、今回は記録しないよ';
+const IDLE_TEXT = '今回は十分にあそべなかったので、記録しないよ。またあそぼう！';
 // 03 の 実測で 無操作 C〜B だった 代表(対戦の 時間切れ・自動で すすむ・不具合で 高い もの)
 const IDLE_HIGH = ['connect-four', 'gomoku-9', 'reversi-6', 'hang-glider-3d', 'sky-shooter', 'plane-landing', 'falling-block-puzzle', 'ring-flight-3d', 'downhill-snow', 'tilt-maze-3d', 'air-hockey', 'curling-ice', 'mini-golf-physics', 'sugoroku-race'];
 for (const id of IDLE_HIGH) test(`T7: ${id} を 無操作で おえると 記録しない`, () => {

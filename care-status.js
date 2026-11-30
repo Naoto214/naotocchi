@@ -109,7 +109,7 @@
       return { action: 'sleepBtn', detail: lifeRecovery ? '寝て、げんきを60以上にしよう' : '寝て、げんきを回復しよう' };
     }
     if (numeric(state, 'poopCount', 0) >= 3) {
-      return { action: 'cleanBtn', detail: 'うんちが原因。そうじしよう' };
+      return { action: 'cleanBtn', detail: 'うんちがたまっているよ。そうじしよう' };
     }
     return { action: '', detail: 'おせわを続けて、少しずつ回復するのを待とう' };
   }
@@ -155,7 +155,7 @@
     const hunger = numeric(state, 'hunger', 100);
     if (hunger <= 25) {
       if (state.isSleeping) {
-        return notice('hunger', 'warning', 'おなかがすいている', 'ごはんをあげよう（ねていたら起きて食べるよ）', 'hunger', 'feedBtn', 'droop');
+        return notice('hunger', 'warning', 'おなかがすいている', '「ごはん」で起きて食べるよ', 'hunger', 'feedBtn', 'droop');
       }
       return notice('hunger', 'warning', 'おなかがすいている', 'ごはんをあげよう', 'hunger', 'feedBtn', 'droop');
     }
@@ -189,7 +189,7 @@
 
     if (state.isSleeping) {
       if (energy >= 100) {
-        return notice('sleep', 'info', 'げんきがもどった', '十分休んだよ。おきよう', 'recovery', 'sleepBtn', '');
+        return notice('sleep', 'info', 'げんきがもどった', 'げんきいっぱい！もう少ししたら、自分で起きるよ。', 'recovery', 'sleepBtn', '');
       }
       return notice('sleep', 'info', 'すやすやねている', '寝ている間、げんきを回復中', 'sleep', '', '');
     }

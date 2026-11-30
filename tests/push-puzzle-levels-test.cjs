@@ -150,7 +150,7 @@ for (const planId of ['A', 'B', 'C']) {
         seen.push(r.canvas.dataset.level);
         const sol = currentSolution(r);
         for (const [dx, dy] of sol) swipe(r, dx, dy);
-        assert.equal(moves.textContent, '手' + sol.length);
+        assert.equal(moves.textContent, `${sol.length}手`);
         assert.ok(!r.view.querySelector('#pzUndo').classList.contains('pz-suggest'), `${seen[i]}: no false "stuck" hint on a winning line`);
         r.h.advance(1500);
       }
@@ -207,10 +207,10 @@ test('undo restores board and move count, reset restores the start, stuck boxes 
   assert.match(hint.textContent, /もう動かせない/);
   const before = moves.textContent;
   press(undo);
-  assert.equal(moves.textContent, '手' + (Number(before.slice(1)) - 1), 'undo steps the count back');
+  assert.equal(moves.textContent, `${Number(before.slice(0, -1)) - 1}手`, 'undo steps the count back');
   assert.ok(!undo.classList.contains('pz-suggest'), 'highlight clears once the box is free');
   press(reset);
-  assert.equal(moves.textContent, '手0');
+  assert.equal(moves.textContent, '0手');
   // やりなおし後でも 最短手順で とける(盤面が はじめに もどっている)
   for (const [dx, dy] of currentSolution(r)) swipe(r, dx, dy);
   r.h.advance(1500);

@@ -67,13 +67,13 @@ test('push-puzzle: undo/redo during the clear transition cannot count the same l
   h.advance(50);
   const path = solvePush(PUSH_L0, PUSH_G0); assert.ok(path);
   for (const [dx, dy] of path) sw(dx, dy);
-  assert.equal(moves.textContent, '手' + path.length);
+  assert.equal(moves.textContent, `${path.length}手`);
   const last = path[path.length - 1];
   // evidence/scripts/repro-push-AC.cjs と おなじ 手順: もどす→おなじ手 を 2かい
   for (let i = 0; i < 2; i++) { h.dispatch(undo, 'pointerdown', {pointerId: 2}); h.advance(20); sw(last[0], last[1]); }
-  assert.equal(moves.textContent, '手' + path.length, 'undo and moves are ignored while the level is done');
+  assert.equal(moves.textContent, `${path.length}手`, 'undo and moves are ignored while the level is done');
   h.dispatch(reset, 'pointerdown', {pointerId: 3}); h.advance(20);
-  assert.equal(moves.textContent, '手' + path.length, 'reset is ignored while the level is done');
+  assert.equal(moves.textContent, `${path.length}手`, 'reset is ignored while the level is done');
   h.advance(3000);
   assert.equal(level.textContent, '2/3問目', 'exactly one level is advanced');
   assert.deepEqual(r.scores, [], 'one solved level does not finish the game');
