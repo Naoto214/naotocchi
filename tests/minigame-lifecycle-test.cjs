@@ -242,7 +242,7 @@ test('a game that throws while starting is closed cleanly', () => {
   assert.ok(next.frames > 0);
 });
 
-for(const blocker of [null,'sleep','dead','transform']) test(`game pass five-second timer refreshes UI and respects ${blocker}`,()=>{
+for(const blocker of [null,'sleep-low','sleep-ready','dead','transform']) test(`game pass five-second timer refreshes UI and respects ${blocker}`,()=>{
   const h=harness(),s=h.api.state();
   s.lifetime.equippedItemId='gamepass1';
   Object.assign(s,{sodachi:80,maxSodachi:80,growth:0});
@@ -254,12 +254,16 @@ for(const blocker of [null,'sleep','dead','transform']) test(`game pass five-sec
   h.api.render();
   assert.equal(h.get('playBtn').disabled,true);
   assert.equal(h.api.tryStartPlay(null),false);
-  if(blocker==='sleep')s.isSleeping=true;
   if(blocker==='dead')s.stage='dead';
   if(blocker==='transform')s.transformOptions=['cat','bird'];
   h.advance(1);
-  assert.equal(h.get('playBtn').disabled,!!blocker);
-  if(!blocker)assert.equal(h.api.tryStartPlay(null),true);
+  assert.equal(h.get('playBtn').disabled,blocker==='dead'||blocker==='transform');
+  if(blocker==='sleep-low'||blocker==='sleep-ready') {
+    s.isSleeping=true;
+    s.energy=blocker==='sleep-low'?29:30;
+  }
+  assert.equal(h.api.tryStartPlay(null),!blocker||blocker==='sleep-ready');
+  if(blocker==='sleep-low'||blocker==='sleep-ready')assert.equal(s.isSleeping,blocker==='sleep-low');
 });
 
 test('game pass reload retains only the unexpired part of its five-second deadline',()=>{

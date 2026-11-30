@@ -232,7 +232,7 @@ test('sleep notices distinguish ongoing recovery from a completed rest', () => {
   assert.equal(rested.kind, 'sleep');
   assert.equal(rested.icon, 'recovery');
   assert.equal(rested.action, 'sleepBtn');
-  assert.match(rested.detail, /おき/);
+  assert.equal(rested.detail, 'げんきいっぱい！もう少ししたら、自分で起きるよ。');
 });
 
 test('fixed-slot status copy stays compact and has no Japanese word spacing', () => {

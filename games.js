@@ -134,8 +134,8 @@
     };
     setTimeout(tick, 500);
   }
-  const MG_IDLE_ACTION = { hintMs: 10000, endMs: 30000, hint: '👆さわって あそぼう!(さわらないと しばらくして おわるよ)', end: '💤また こんど あそぼう' };
-  const MG_IDLE_THINK = { hintMs: 60000, endMs: 300000, hint: '🤔ゆっくり かんがえてね。おわりにするときは「やめる」', end: '💤また こんど あそぼう' };
+  const MG_IDLE_ACTION = { hintMs: 10000, endMs: 30000, hint: '👆あそんでみよう！そのまま待つとゲームが終わるよ。', end: '💤また こんど あそぼう' };
+  const MG_IDLE_THINK = { hintMs: 60000, endMs: 300000, hint: '🤔ゆっくり考えてね。終わるときは「ホームにもどる」を押してね。', end: '💤また こんど あそぼう' };
   function mgActEvery(meter, ms = 400) { let at = -1e9; return () => { const t = performance.now(); if (t - at >= ms) { at = t; meter.act(); } }; }
   // T1 対戦の 共通の 点数帯: 決着(decisive) > 判定(judgement: 時間切れで 優劣あり) > 時間切れ・未決着(timeout)。
   // score は「その局面で 決着した とき」の その ゲームの 点。決着なら そのまま(じょうずな 人の 点を さげない)。
@@ -2103,7 +2103,7 @@
         }
         for(const s of stars){if(s.cool>0)s.cool-=dt;if(!s.lit&&s.cool<=0&&Math.hypot(bx-s.x,by-s.y)<3.6+BR){s.lit=true;s.cool=1;addScore(50,'★ターゲット!+50');if(stars.every(q=>q.lit)){addScore(200,'★★ダブルボーナス!+200');setTimeout(()=>stars.forEach(q=>{q.lit=false;}),400);}}}
         // Phase 5: ボールが どこかに ひっかかって 2びょう 止まったら、台を 軽く ゆらす(本物の ピンボールの「ゆらし」)
-        if(!inLane&&by<60&&nudges<3&&Math.hypot(vx,vy)<6){stuckT+=dt;if(stuckT>2){stuckT=0;nudges++;vx+=(bx>FW/2?-1:1)*(18+Math.random()*10);vy-=20;shake=4;say('台を ゆらした');}}else stuckT=0; // 上の ほう(フリッパーより 上)で だけ・1球 3回まで(フリッパーの 上で とめて ねらうのは ふつうの 遊び方)
+        if(!inLane&&by<60&&nudges<3&&Math.hypot(vx,vy)<6){stuckT+=dt;if(stuckT>2){stuckT=0;nudges++;vx+=(bx>FW/2?-1:1)*(18+Math.random()*10);vy-=20;shake=4;say('台をゆらしたよ');}}else stuckT=0; // 上の ほう(フリッパーより 上)で だけ・1球 3回まで(フリッパーの 上で とめて ねらうのは ふつうの 遊び方)
         if(by>FH+BR*2){balls--;shake=6;if(balls<=0){finish(false);return;}say('ボールを落とした…残り'+balls,1400);resetBall();}
       }
       function draw(now){
@@ -2138,7 +2138,7 @@
         if(!running)return;
         if(last===null)last=now;const dt=Math.min(0.033,(now-last)/1000);last=now;
         if(charging)charge=Math.min(1,charge+dt/0.9);
-        if(inLane&&!launched&&!charging&&now-waitSince>10000){charge=0.6;launch();hint.textContent='じどうで はっしゃした';}
+        if(inLane&&!launched&&!charging&&now-waitSince>10000){charge=0.6;launch();hint.textContent='自動で発射したよ';}
         step(dt);
         if(!running)return;
         scoreEl.textContent=score+'／'+GOAL+'点／'+'●'.repeat(Math.max(0,balls));
@@ -4257,7 +4257,7 @@
           const score = kind === 'clear' ? clamp(Math.round(62 + lives * 3.8), 60, 100)
             : kind === 'hold' ? clamp(Math.round(30 + cleared * 9 + lives * 2.5), 30, 90)
             : cleared > 0 ? clamp(Math.round(26 + cleared * 8 + kills * 0.3), 30, 55) : clamp(Math.round(10 + kills * 0.6), 10, 25);
-          say(kind === 'clear' ? `🏆ぜんぶのウェーブをたおした!❤️${lives}のこし` : kind === 'hold' ? `⏰守りきった!ウェーブ${cleared}/${WAVES}をたおした` : `お城が落ちた…ウェーブ${wave}まで`, 2400);
+          say(kind === 'clear' ? `🏆最後のウェーブまでお城を守った！❤️のこり${lives}` : kind === 'hold' ? `⏰時間いっぱい守った！撃退したウェーブは${cleared}/${WAVES}` : `お城が落ちた…ウェーブ${wave}まで`, 2400);
           render(performance.now());
           setTimeout(() => onComplete(score, null, meter.done({ achieved: kills > 0 })), 650);
         }
@@ -4888,7 +4888,7 @@
         const elapsed = () => (doneAt || performance.now()) - levelStart - pausedMs - (practice ? performance.now() - practiceAt : 0);
         const remain = () => limits[lvIdx] - elapsed();
         container.innerHTML = `
-          <div class="mg-header"><span id="pzLevel">1/3問目</span><span id="pzMoves">手0</span>${mgTimerSpan(limits[0])}</div>
+          <div class="mg-header"><span id="pzLevel">1/3問目</span><span id="pzMoves">0手</span>${mgTimerSpan(limits[0])}</div>
           <div class="mg-title">${title}</div>
           <div class="mg-canvas-wrap"><canvas class="mg-canvas" id="pzCanvas"></canvas></div>
           <div class="mg-hint" id="pzHint">矢印で1マス。箱のうしろに回って★へ押そう。引っぱれないので、困ったら「もどす」。</div>
@@ -4911,11 +4911,11 @@
           for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (grid[y][x] === '@') { px = x; py = y; grid[y][x] = ' '; }
           moves = 0; history = []; levelDone = false; stuckSaid = false; pushPuzzleSuggestUndo(undoBtn, false);
           canvas.dataset.level = cur.lv.id + (cur.mirror ? 'm' : '');
-          levelEl.textContent = practice ? 'れんしゅう・箱1こ' : `${lvIdx + 1}/3問目`; movesEl.textContent = '手0';
+          levelEl.textContent = practice ? 'れんしゅう・箱1こ' : `${lvIdx + 1}/3問目`; movesEl.textContent = '0手';
           if (fresh && !practice) {
             levelStart = performance.now(); pausedMs = 0; doneAt = 0; levelMoveBase = totalMoves;
             const boxes = grid.reduce((n, r) => n + r.filter((c) => c === '$').length, 0);
-            hint.textContent = `${lvIdx + 1}問目・${cur.lv.tier}:箱${boxes}こを★へ。困ったら「もどす」`; // 盤面に かぶせず、下の 案内だけ
+            hint.textContent = `${lvIdx + 1}問目（${cur.lv.tier}）。箱${boxes}こを★へ。困ったら「もどす」。`; // 盤面に かぶせず、下の 案内だけ
           }
         }
         const isGoal = (x, y) => goals.some(([gy, gx]) => gx === x && gy === y);
@@ -4932,16 +4932,16 @@
           if (grid[ny][nx] === '$') { const bx = nx + dx, by = ny + dy; if (grid[by][bx] !== ' ') { say('その向きにはおせない', 600); return; } grid[by][bx] = '$'; grid[ny][nx] = ' '; pushes++; pushed = true; sfx('pop'); }
           history.push(snap); if (history.length > 300) history.shift();
           anim = { fx: px, fy: py, born: performance.now() }; sfx('tick');
-          px = nx; py = ny; moves++; totalMoves++; movesEl.textContent = '手' + moves;
+          px = nx; py = ny; moves++; totalMoves++; movesEl.textContent = `${moves}手`;
           if (!practice) meter.act();
           // クリアしたら つぎの 問題の load まで 入力(うごく・もどす・やりなおし・スワイプ)を とめる。1問を 1かいだけ かぞえる
           if (solvedAll()) { levelDone = true; pushPuzzleSuggestUndo(undoBtn, false); if (practice) { say('できた！箱はうしろから押す。本番にもどって挑戦しよう。', 6000); return; } doneAt = performance.now(); solved++; solvedMoves += totalMoves - levelMoveBase; solvedPar += levels[lvIdx].lv.par; say(lvIdx + 1 < 3 ? '✅クリア!次の問題' : '🏆ぜんぶクリア!', 1400); setTimeout(() => { if (!running) return; lvIdx++; if (lvIdx >= 3) { finish(); return; } load(true); }, 1200); return; }
           // 救済: 箱が かどに はまる など、もう うごかせない かたちに なったら すぐ おしえる(「もどす」を ひからせる)
-          if (pushed && pushPuzzleStuck(grid, isGoal)) { pushPuzzleSuggestUndo(undoBtn, true); say(stuckSaid ? 'もう一度「もどす」で戻ろう' : 'その箱はもう動かせないかも。「もどす」で1手戻ろう', 2600); stuckSaid = true; }
+          if (pushed && pushPuzzleStuck(grid, isGoal)) { pushPuzzleSuggestUndo(undoBtn, true); say(stuckSaid ? '「もどす」で1手前へ' : 'その箱はもう動かせないかも。「もどす」で1手戻ろう', 2600); stuckSaid = true; }
           else pushPuzzleSuggestUndo(undoBtn, false);
         }
         // もどす: 1手まえの 盤面と 手数に もどす(手数を ふやさない)。もどせない ときは そう いう
-        undoBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!running || levelDone) return; if (!practice) mainInputs++; const s = history.pop(); if (!s) { say('これ以上もどせないよ', 700); return; } if (!practice) meter.act(); sfx('close'); grid = s.grid; px = s.px; py = s.py; moves = s.moves; anim = null; movesEl.textContent = '手' + moves; if (!pushPuzzleStuck(grid, isGoal)) pushPuzzleSuggestUndo(undoBtn, false); });
+        undoBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!running || levelDone) return; if (!practice) mainInputs++; const s = history.pop(); if (!s) { say('これ以上もどせないよ', 700); return; } if (!practice) meter.act(); sfx('close'); grid = s.grid; px = s.px; py = s.py; moves = s.moves; anim = null; movesEl.textContent = `${moves}手`; if (!pushPuzzleStuck(grid, isGoal)) pushPuzzleSuggestUndo(undoBtn, false); });
         container.querySelector('#pzReset').addEventListener('pointerdown', (e) => { e.preventDefault(); if (!running || levelDone) return; if (!practice) { mainInputs++; if (moves > 0) meter.act(); } load(false); say('はじめの形にもどしたよ(時間はそのまま)', 1200); });
         const practiceButton = container.querySelector('#pzPractice');
         practiceButton.addEventListener('click', () => {
@@ -4952,13 +4952,13 @@
             practice = true; practiceAt = performance.now(); load(false);
             practiceButton.textContent = '本番にもどる';
             container.querySelector('.mg-timer').hidden = true;
-            say('時間は気にせず、右の矢印を1回。箱を★に押してみよう。', 6000);
+            say('時間は気にしなくていいよ。右の矢印を2回押して、箱を★まで運ぼう。', 6000);
           } else {
             pausedMs += performance.now() - practiceAt; practice = false;
             ({grid, goals, px, py, history, moves, totalMoves, pushes, lvIdx} = savedPlay); canvas.dataset.level = savedPlay.level; stuckSaid = false;
             pushPuzzleSuggestUndo(undoBtn, pushPuzzleStuck(grid, isGoal));
             savedPlay = null; levelDone = false;
-            levelEl.textContent = `${lvIdx + 1}/3問目`; movesEl.textContent = '手' + moves;
+            levelEl.textContent = `${lvIdx + 1}/3問目`; movesEl.textContent = `${moves}手`;
             practiceButton.textContent = '箱1この練習';
             container.querySelector('.mg-timer').hidden = false;
             say('箱のうしろに回って★へ。引っぱれないので、困ったら「もどす」。', 5000);
@@ -5392,7 +5392,7 @@
           if (timeUp) w = lead > 0 ? ME : lead < 0 ? AI : 0;
           const decided = w === ME ? clamp(100 - Math.max(0, moves - 12) * 2, 70, 100) : w === AI ? clamp(18 + moves, 18, 45) : 50;
           const score = mgVersusOutcome({ result: w === ME ? 'win' : w === AI ? 'lose' : 'draw', by: timeUp ? 'judgement' : 'decisive', score: decided, margin: lead / 13 });
-          say(timeUp ? (w === ME ? '時間切れ。こまの数で判定かち' : w === AI ? '時間切れ。こまの数で判定まけ' : '時間切れ。互角') : w === ME ? '🏆かち!すごい!' : w === AI ? '負け…次は勝とう' : '引き分け', 2600);
+          say(timeUp ? (w === ME ? '時間切れ。盤上と持ちごまの点で判定勝ち' : w === AI ? '時間切れ。盤上と持ちごまの点で判定負け' : '時間切れ。互角') : w === ME ? '🏆かち!すごい!' : w === AI ? '負け…次は勝とう' : '引き分け', 2600);
           turnEl.textContent = 'おわり'; render(performance.now());
           const play = meter.done({ decided: !timeUp });
           setTimeout(() => onComplete(score, null, play), 650);
@@ -6188,7 +6188,7 @@
           // Phase 4: 時間切れは 盤の 優劣で 判定(まえは 一律 40。リーチを 多く 作っていた 人も 40 だった)。互角は 40 の まま
           const lead = timeUp ? mgLineLead(board, 4, ME, AI) : null;
           const score = lead ? mgVersusOutcome({ result: lead.result, by: 'judgement', score: lead.result === 'lose' ? clamp(15 + moves, 15, 45) : 100, margin: lead.margin }) : mgVersusOutcome({ result: w === ME ? 'win' : w === AI ? 'lose' : 'draw', by: 'decisive', score: decided });
-          say(w === ME ? '🏆 4つそろった!かち!' : w === AI ? 'まけ…あいてがそろえた' : timeUp ? (lead.result === 'win' ? '⏰時間切れ。判定は あなたの ゆうせい!' : lead.result === 'lose' ? '⏰時間切れ。判定は あいての ゆうせい' : '⏰時間切れ。判定は ごかく') : '盤がうまって引き分け', 2600);
+          say(w === ME ? '🏆 4つそろった!かち!' : w === AI ? 'まけ…あいてがそろえた' : timeUp ? (lead.result === 'win' ? '⏰時間切れ。あなたがリード！' : lead.result === 'lose' ? '⏰時間切れ。相手がリード' : '⏰時間切れ。互角だよ') : '盤がうまって引き分け', 2600);
           turnEl.textContent = 'おわり'; render(performance.now());
           const play = meter.done({ decided: !timeUp });
           setTimeout(() => onComplete(score, null, play), 650);
@@ -6293,7 +6293,7 @@
           <div class="mg-header"><span id="frTimer">残り：${Math.round(DURATION_MS / 1000)}秒</span><span id="frScore">❤️❤️❤️／🏠 0/${GOAL_N}</span></div>
           <div class="mg-title">${title}</div>
           <div class="mg-canvas-wrap"><canvas class="mg-canvas" id="frCanvas"></canvas></div>
-          <div class="mg-hint" id="frHint">矢印で1マス。車をよけ、川は丸太・カメに乗って渡ろう。上の空いた家へ3回！</div>
+          <div class="mg-hint" id="frHint">矢印で1マス。車をよけ、川は丸太・カメに乗って渡ろう。上の空いた家へ${GOAL_N}回！</div>
           `;
         const canvas = container.querySelector('#frCanvas');
         const { pad } = mgPad(container, { mode: 'steps', axis: 'xy', triggerPx: 14, repeatPx: 34, repeatMs: 170, onStep: (dx, dy) => hop(dx, dy) }, '');
@@ -6888,7 +6888,7 @@
           // Phase 4: 時間切れは 盤の 優劣で 判定(まえは 一律 40)。互角は 40 の まま
           const lead = timeUp ? mgLineLead(board, 5, ME, AI) : null;
           const score = lead ? mgVersusOutcome({ result: lead.result, by: 'judgement', score: lead.result === 'lose' ? clamp(15 + moves, 15, 45) : 100, margin: lead.margin }) : mgVersusOutcome({ result: w === ME ? 'win' : w === AI ? 'lose' : 'draw', by: 'decisive', score: decided });
-          say(w === ME ? '🏆 5つならんだ!かち!' : w === AI ? 'まけ…あいてが5つならべた' : timeUp ? (lead.result === 'win' ? '⏰時間切れ。判定は あなたの ゆうせい!' : lead.result === 'lose' ? '⏰時間切れ。判定は あいての ゆうせい' : '⏰時間切れ。判定は ごかく') : '盤がうまって引き分け', 2600);
+          say(w === ME ? '🏆 5つならんだ!かち!' : w === AI ? 'まけ…あいてが5つならべた' : timeUp ? (lead.result === 'win' ? '⏰時間切れ。あなたがリード！' : lead.result === 'lose' ? '⏰時間切れ。相手がリード' : '⏰時間切れ。互角だよ') : '盤がうまって引き分け', 2600);
           turnEl.textContent = 'おわり'; render(performance.now());
           const play = meter.done({ decided: !timeUp });
           setTimeout(() => onComplete(score, null, play), 650);
@@ -8750,7 +8750,7 @@
           <div class="mg-title">${title}</div>
           <div class="mg-canvas-wrap"><canvas class="mg-canvas" id="hpCanvas"></canvas></div>
           <div class="mg-hint" id="hpHint">ボタンが光ったら「ポンプ」を押す（タップでもOK）。光っているあいだ押すほど加速し、光がきえたらはなす。押しっぱなしでは加速しない。勢いがつくと、ふちから飛び出す。空中で「トリック」をおすと1回転（何度もおせる）。着地までに回りきらないと転倒!</div>
-          <div class="mg-race-controls"><button class="mg-tap-btn mg-hold-btn" id="hpPump" data-key="left">ポンプ(ながおし)</button><button class="mg-tap-btn primary" id="hpTrick" data-key="action">🌀トリック</button></div>`;
+          <div class="mg-race-controls"><button class="mg-tap-btn mg-hold-btn" id="hpPump" data-key="left">ポンプ</button><button class="mg-tap-btn primary" id="hpTrick" data-key="action">🌀トリック</button></div>`;
         const canvas = container.querySelector('#hpCanvas');
         const { ctx, W, H } = createMgCanvas(canvas, 230);
         const timerEl = container.querySelector('#hpTimer'), scoreEl = container.querySelector('#hpScore'), hint = container.querySelector('#hpHint'); trickBtn = container.querySelector('#hpTrick');

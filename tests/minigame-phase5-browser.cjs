@@ -148,7 +148,7 @@ async function solitaireHeight(browser, engine, width) {
     const check = async (name, fn, ok) => { const r = await fn(); row[name] = r; assert.ok(ok(r), `${engine} ${name}: ${JSON.stringify(r)}`); await page.clock.runFor(4000); };
     await check('halfpipeSlow400', () => halfpipeSlow(page, 400), (r) => r.recorded && r.score >= 70 && r.coins === 60);
     if (shots) { fs.mkdirSync(shots, {recursive: true}); await page.screenshot({path: path.join(shots, `${engine}-halfpipe.png`)}); }
-    await check('dartsIdle', () => dartsIdle(page), (r) => !r.recorded && r.coins === 0 && /さわって あそぼう/.test(r.hint));
+    await check('dartsIdle', () => dartsIdle(page), (r) => !r.recorded && r.coins === 0 && /👆あそんでみよう！そのまま待つとゲームが終わるよ。/.test(r.hint));
     assert.deepEqual(errors, []);
     await ctx.close();
     row.jenga = []; for (const w of [320, 375, 390, 430]) { const j = await jengaTap(browser, engine, w); row.jenga.push(j); assert.ok(j.BH >= 16 && j.pulled >= 1, `${engine} jenga ${w}: ${JSON.stringify(j)}`); }

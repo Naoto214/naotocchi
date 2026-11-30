@@ -150,7 +150,7 @@ for (const planId of ['A', 'B', 'C']) {
         seen.push(r.canvas.dataset.level);
         const sol = currentSolution(r);
         for (const [dx, dy] of sol) swipe(r, dx, dy);
-        assert.equal(moves.textContent, '手' + sol.length);
+        assert.equal(moves.textContent, `${sol.length}手`);
         assert.ok(!r.view.querySelector('#pzUndo').classList.contains('pz-suggest'), `${seen[i]}: no false "stuck" hint on a winning line`);
         r.h.advance(1500);
       }
@@ -191,6 +191,24 @@ test('time limit is per level: a slow first level does not eat the next one', ()
   assert.ok(r.scores[0] >= 40 && r.scores[0] < 95, `1 clear is partial credit (${r.scores[0]})`);
 });
 
+test('practice takes two right moves and returning restores the main move count', () => {
+  const r = startGame('A', 1);
+  const practice = r.view.querySelector('#pzPractice'), moves = r.view.querySelector('#pzMoves'), hint = r.view.querySelector('#pzHint');
+  swipe(r, ...currentSolution(r)[0]);
+  assert.equal(moves.textContent, '1手');
+  r.h.dispatch(practice, 'click');
+  assert.equal(hint.textContent, '時間は気にしなくていいよ。右の矢印を2回押して、箱を★まで運ぼう。');
+  assert.equal(moves.textContent, '0手');
+  swipe(r, 1, 0);
+  assert.equal(moves.textContent, '1手');
+  assert.doesNotMatch(hint.textContent, /できた！/);
+  swipe(r, 1, 0);
+  assert.equal(moves.textContent, '2手');
+  assert.match(hint.textContent, /できた！/);
+  r.h.dispatch(practice, 'click');
+  assert.equal(moves.textContent, '1手');
+});
+
 test('undo restores board and move count, reset restores the start, stuck boxes get a rescue hint', () => {
   const r = startGame('A', 1), moves = r.view.querySelector('#pzMoves'), hint = r.view.querySelector('#pzHint');
   const undo = r.view.querySelector('#pzUndo'), reset = r.view.querySelector('#pzReset');
@@ -207,10 +225,10 @@ test('undo restores board and move count, reset restores the start, stuck boxes 
   assert.match(hint.textContent, /もう動かせない/);
   const before = moves.textContent;
   press(undo);
-  assert.equal(moves.textContent, '手' + (Number(before.slice(1)) - 1), 'undo steps the count back');
+  assert.equal(moves.textContent, `${Number(before.slice(0, -1)) - 1}手`, 'undo steps the count back');
   assert.ok(!undo.classList.contains('pz-suggest'), 'highlight clears once the box is free');
   press(reset);
-  assert.equal(moves.textContent, '手0');
+  assert.equal(moves.textContent, '0手');
   // やりなおし後でも 最短手順で とける(盤面が はじめに もどっている)
   for (const [dx, dy] of currentSolution(r)) swipe(r, dx, dy);
   r.h.advance(1500);

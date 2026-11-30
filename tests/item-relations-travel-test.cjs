@@ -73,9 +73,9 @@ test('danger-triggered ribbon recovery delivers readable feedback in both motion
     h.api.tick();
     h.advance(1);
     assert.equal(s.happiness, 100);
-    assert.match(h.get('message').textContent, /リボン.*ごきげん.*まんたん/);
+    assert.match(h.get('message').textContent, /おもちゃばこから好きなおもちゃを出して遊んだ。ごきげんが満タンになった。/);
     h.api.render();
-    assert.match(h.get('message').textContent, /リボン/, 'ordinary render keeps the automatic recovery readable');
+    assert.match(h.get('message').textContent, /おもちゃばこ/, 'ordinary render keeps the automatic recovery readable');
   }
 });
 test('retired flowers leave court dialogue and care feedback without bonus reactions', () => {
@@ -116,7 +116,7 @@ test('ineligible ribbon ticks and mismatched court do not claim equipment effect
   s.happiness = 50;
   h.api.tick();
   h.advance(6000);
-  assert.doesNotMatch(h.get('message').textContent, /リボン/);
+  assert.doesNotMatch(h.get('message').textContent, /おもちゃばこ/);
 
   s.lifetime.equippedItemId = 'flower';
   s.regionId = 'city';
@@ -136,9 +136,9 @@ test('V2 equipment feedback waits for an existing conversation and never replace
   assert.equal(s.happiness, 100);
   h.advance(6000);
   assert.equal(h.get('speechText').textContent, 'まだお話の途中だよ');
-  assert.doesNotMatch(h.get('message').textContent, /リボン/);
+  assert.doesNotMatch(h.get('message').textContent, /おもちゃばこ/);
   h.advance(1750);
-  assert.match(h.get('message').textContent, /リボン/);
+  assert.match(h.get('message').textContent, /おもちゃばこ/);
 
   // A second danger-triggered recovery loses priority when health becomes
   // critical before its queued feedback can be delivered.
@@ -151,7 +151,7 @@ test('V2 equipment feedback waits for an existing conversation and never replace
   h.advance(7000);
   assert.equal(h.get('message').dataset.careSeverity, 'critical');
   assert.match(h.get('message').textContent, /けんこうがげんかい/);
-  assert.doesNotMatch(h.get('message').textContent, /リボン/);
+  assert.doesNotMatch(h.get('message').textContent, /おもちゃばこ/);
 });
 test('a pending equipment line does not follow a reset into another life', () => {
   const {h,s} = feedbackSetup('ribbon');
@@ -160,7 +160,7 @@ test('a pending equipment line does not follow a reset into another life', () =>
   click(h, 'resetBtn');
   h.advance(6000);
   assert.equal(h.api.state().stage, 'egg');
-  assert.doesNotMatch(h.get('message').textContent, /リボン/);
+  assert.doesNotMatch(h.get('message').textContent, /おもちゃばこ/);
 });
 
 test('game pass clears daily and companion context without completing either, including the next real game',()=>{

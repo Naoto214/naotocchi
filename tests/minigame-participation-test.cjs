@@ -11,7 +11,7 @@ const {harness} = require('./helpers/runtime-harness.cjs');
 const {play} = require('../tools/minigame-audit/p3/probe.cjs');
 const table = () => { const {execFileSync} = require('node:child_process'); return JSON.parse(execFileSync(process.execPath, [require.resolve('../tools/minigame-audit/participation-table.cjs')], {maxBuffer: 1 << 24}).toString()); };
 
-function finishWith(id, score, detail) {
+function finishWith(id, score, detail, {companion = false, quit = false} = {}) {
   const h = harness({seed: 3});
   const s = h.api.state();
   Object.assign(s, {isSleeping: false, isSick: false, energy: 100, happiness: 50, transformMeter: 0, transformOptions: null});
@@ -19,7 +19,9 @@ function finishWith(id, score, detail) {
   h.api.startMinigame({id, start(c, d) { box = c; done = d; }});
   h.dispatch(box, 'pointerdown', {pointerId: 1, clientX: 10, clientY: 10});
   const was = {count: s.minigameCount, money: s.lifetime.money, energy: s.energy, happiness: s.happiness};
-  done(score, null, detail);
+  if (companion) h.api.setPendingCompanion(h.api.normalCompanions[0].id);
+  if (quit) h.api.retireMinigame();
+  else done(score, null, detail);
   h.advance(3000);
   return {h, s, counted: s.minigameCount - was.count, coins: s.lifetime.money - was.money, energy: s.energy - was.energy, happiness: s.happiness - was.happiness, transform: s.transformMeter};
 }
@@ -43,11 +45,30 @@ test('共通の 判定: すぐ やられて しまう ゲームは 3区切り(mi
   assert.equal(finishWith('reversi-6', 40, {acts: 5, maxGap: 9000, decided: false}).counted, 1, '盤上の 対戦');
 });
 
-test('参加なしの ことば: みじかく おわった 回は「すぐにおわった」、放置は「そうさがなかった」', () => {
-  const a = finishWith('road-city', 20, {acts: 3, spans: 1, cover: 1}).h.get('message').textContent;
-  const b = finishWith('road-city', 20, {acts: 0, spans: 0, cover: 0}).h.get('message').textContent;
-  assert.match(a, /すぐにおわったので、今回は記録しないよ。もう少しあそぶと記録されるよ/);
-  assert.match(b, /そうさがなかったので、今回は記録しないよ/);
+test('操作した時間区分が足りない回と、それ以外の参加未達で案内を分ける', () => {
+  const message = (detail) => finishWith('road-city', 20, detail).h.get('message').textContent;
+  const short = '操作してあそんだ時間が短かったので、今回は記録しないよ。次はもう少し操作を続けてみてね。';
+  const idle = '今回は十分にあそべなかったので、記録しないよ。またあそぼう！';
+  assert.ok(message({acts: 3, spans: 1, cover: 1}).endsWith(short));
+  assert.ok(message({acts: 3, spans: 2, minSpans: 3, cover: 0.2}).endsWith(short));
+  assert.ok(message({acts: 3, spans: 1, cover: 0.1}).endsWith(idle));
+  assert.ok(message({acts: 0, spans: 0, cover: 0}).endsWith(idle));
+});
+
+test('なかまとのあそびは、参加未達と自分でやめた回で案内を分ける', () => {
+  for (const quit of [false, true]) {
+    const r = finishWith('road-city', 20, {acts: 0, spans: 0, cover: 0}, {companion: true, quit});
+    const name = r.h.api.normalCompanions[0].name;
+    const expected = quit
+      ? `${name}とのあそびは途中でおわり。また今度さそってみよう`
+      : `今回は十分にあそべなかったので、${name}とのあそびは記録しないよ。またさそってみよう！`;
+    assert.ok(r.h.get('message').textContent.endsWith(expected));
+    assert.equal(r.h.api.pendingCompanion(), null);
+    assert.equal(r.counted, 0);
+    assert.equal(r.coins, 0);
+    assert.equal(r.energy, -6);
+    assert.equal(r.happiness, 2);
+  }
 });
 
 test('全100本: 参加度メーターを わたす(#597 Phase 3 の 16本も ふくめて すべて)', () => {

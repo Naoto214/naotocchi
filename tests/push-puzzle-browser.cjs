@@ -42,6 +42,9 @@ async function playRun(browser, engine, plan, force, results, first) {
   const key = (k) => page.locator(`#minigameOverlay .mg-pad-key[data-key="${k}"]`);
   const moves = () => page.locator('#pzMoves').textContent();
   if (first) {
+    const firstLimit = plans[plan].levels[0].timeMs / 1000;
+    const firstShown = Number((await page.locator('#mgTimer').textContent()).match(/(\d+)秒/)[1]);
+    assert.ok(firstShown <= firstLimit && firstShown >= firstLimit - 5, `timer starts near ${firstLimit}s (${firstShown})`);
     for (const k of ['up', 'down', 'left', 'right']) assert.ok(await key(k).isVisible(), `${plan}: ${k} arrow is on screen`);
     // 矢印・もどす・やりなおし が ゆびで おせる 大きさ(44px いじょう)
     for (const sel of ['.mg-pad-key[data-key="up"]', '#pzUndo', '#pzReset']) {
@@ -54,6 +57,12 @@ async function playRun(browser, engine, plan, force, results, first) {
   }
   for (let i = 0; i < 3; i++) {
     await page.waitForFunction((n) => document.querySelector('#pzLevel')?.textContent === `${n}/3問目`, i + 1);
+    if (first && i > 0) {
+      // つぎの 問題では その 段階の 秒数に もどる(表示は 0.25秒ごとに 更新)
+      await page.waitForTimeout(400);
+      const lim = plans[plan].levels[i].timeMs / 1000, shown = Number((await page.locator('#mgTimer').textContent()).match(/(\d+)秒/)[1]);
+      assert.ok(shown <= lim && shown >= lim - 3, `tier ${i + 1} timer restarts at ${lim}s (${shown})`);
+    }
     const tag = await page.locator('#pzCanvas').getAttribute('data-level');
     assert.equal(tag.replace(/m$/, ''), force[i], `${plan}: tier ${i + 1} shows the forced board`);
     const lv = boardsOf(plans[plan]).find((b) => b.id === force[i]);
@@ -64,9 +73,9 @@ async function playRun(browser, engine, plan, force, results, first) {
       // おしっぱなし 0.8秒 でも 1マスだけ(勝手に 連続で すすまない)
       const b = await key(KEY[sol[0].join()]).boundingBox();
       await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.waitForTimeout(800); await page.mouse.up();
-      assert.equal(await moves(), '手1', 'long press moves exactly one cell');
+      assert.equal(await moves(), '1手', 'long press moves exactly one cell');
       await page.locator('#pzUndo').tap();
-      assert.equal(await moves(), '手0', 'undo steps the count back');
+      assert.equal(await moves(), '0手', 'undo steps the count back');
       // 盤面の スワイプ(タッチの pointer イベント)でも 1マス。みじかい ふるえ(8px)では うごかない
       const cb = await page.locator('#pzCanvas').boundingBox(), cx = cb.x + cb.width / 2, cy = cb.y + cb.height / 2;
       const swipe = async (dx, dy) => {
@@ -76,23 +85,13 @@ async function playRun(browser, engine, plan, force, results, first) {
         await page.waitForTimeout(60);
       };
       await swipe(8 * sol[0][0], 8 * sol[0][1]);
-      assert.equal(await moves(), '手0', 'a tiny wobble is not a swipe');
+      assert.equal(await moves(), '0手', 'a tiny wobble is not a swipe');
       await swipe(60 * sol[0][0], 60 * sol[0][1]);
-      assert.equal(await moves(), '手1', 'one swipe on the board moves one cell');
+      assert.equal(await moves(), '1手', 'one swipe on the board moves one cell');
       // やりなおし: はじめの 形に もどり、時間は もどらない
       await page.locator('#pzReset').tap();
-      assert.equal(await moves(), '手0', 'reset returns to the start');
+      assert.equal(await moves(), '0手', 'reset returns to the start');
       assert.match(await page.locator('#pzHint').textContent(), /時間はそのまま/);
-      // 制限時間: 段階ごとの 秒数で はじまり、へっていく
-      const limits = plans[plan].levels.map((st) => st.timeMs / 1000);
-      const shown = Number((await page.locator('#mgTimer').textContent()).match(/(\d+)秒/)[1]);
-      assert.ok(shown <= limits[0] && shown >= limits[0] - 5, `timer starts near ${limits[0]}s (${shown})`);
-    }
-    if (first && i > 0) {
-      // つぎの 問題では その 段階の 秒数に もどる(表示は 0.25秒ごとに 更新)
-      await page.waitForTimeout(400);
-      const lim = plans[plan].levels[i].timeMs / 1000, shown = Number((await page.locator('#mgTimer').textContent()).match(/(\d+)秒/)[1]);
-      assert.ok(shown <= lim && shown >= lim - 3, `tier ${i + 1} timer restarts at ${lim}s (${shown})`);
     }
     if (plan === 'B' && first && i === 0) {
       // 詰みの 案内: B1a の 左の 箱を 下の 角へ 押すと「もどす」が 光り(動きを へらす 設定なら 枠だけ)、もどすと 消える
@@ -105,11 +104,11 @@ async function playRun(browser, engine, plan, force, results, first) {
       await page.locator('#pzUndo').tap({force: true}); // 脈打つ あいだも おせる
       assert.equal(await page.evaluate(() => document.querySelector('#pzUndo').style.outline), '', 'outline clears after undo');
       await page.locator('#pzReset').tap({force: true});
-      assert.equal(await moves(), '手0');
+      assert.equal(await moves(), '0手');
     }
     // すばやい 連続タップ(アニメ 110ms より みじかい 間かく)でも とりこぼさない
     for (const d of sol) await key(KEY[d.join()]).tap({delay: 0});
-    assert.equal(await moves(), '手' + sol.length, `${tag}: every tap counted`);
+    assert.equal(await moves(), `${sol.length}手`, `${tag}: every tap counted`);
     results.push(`${engine} ${plan}${i + 1} ${tag} ${sol.length}手 OK`);
   }
   // 3問めの クリアから 結果(onComplete)まで 約2秒。page.waitForFunction は この ページでは とまる ことが あるので 自前で まつ

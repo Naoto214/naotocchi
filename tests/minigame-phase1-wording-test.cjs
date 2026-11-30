@@ -54,6 +54,16 @@ test('descriptions state the same counts the game shows on screen', async (t) =>
   });
 });
 
+test('frogger-road shows the same goal count in its hint and counter for each game length', () => {
+  for (const [length, goals] of [['short', 2], ['normal', 3]]) {
+    const h = harness();
+    h.api.state().lifetime.minigameLength = length;
+    const {header, hint} = screens(h, 'frogger-road');
+    assert.ok(header.includes(`🏠 0/${goals}`), header);
+    assert.ok(hint.endsWith(`上の空いた家へ${goals}回！`), hint);
+  }
+});
+
 test('README round counts match the counts each game shows on screen', async (t) => {
   const readme = fs.readFileSync('README.md', 'utf8');
   const line = readme.split('\n').find((l) => l.includes('回数制のゲームも短くしました')) || '';
@@ -65,7 +75,7 @@ test('README round counts match the counts each game shows on screen', async (t)
     ['yacht-dice', /ヨット (\d+)ターン/, /\d+\/(\d+)ターン/],
     ['plane-landing', /着陸 (\d+)回/, /\d+\/(\d+)回目/],
     ['grand-prix-3d', /グランプリ (\d+)周/, /LAP \d+\/(\d+)/],
-    ['curling-ice', /カーリング (\d+)投/, /残り(\d+)/],
+    ['curling-ice', /カーリングは1人(\d+)投/, /残り(\d+)/],
     ['tower-defense', /タワーディフェンス (\d+)ウェーブ/, /ウェーブ\d+\/(\d+)/],
   ];
   for (const [id, readmeRe, headerRe] of cases) await t.test(id, () => {

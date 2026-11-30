@@ -67,6 +67,7 @@
   const TICK_MS = 3000; // 1 tick = 3 seconds of real time; time only passes while the page is open
   const MAX_POOP = 4;
   const ITEM_AUTO_CARE_DANGER = 25;
+  const RELATION_EQUIPMENT_FLOOR = 60;
 
   const SICKNESS_TYPES = [
     { label: 'げんいんふめいのこうねつ', badge: '🥵' },
@@ -960,12 +961,7 @@
 
     const avgCare = state.careTicks > 0 ? state.careSum / state.careTicks : 0;
     const avgSkill = state.minigameCount > 0 ? state.minigameScoreSum / state.minigameCount : 0;
-    // レアの 解禁条件は そだち60から 1だん ゆるくなる(§23 QA-1)。
-    // へんしん抽選は ライフステージが かわる 7かいだけ なので、そだち80
-    // だけを 見ていた ころは 7かいちゅう さいごの 1かい(70さい)にしか
-    // 効いていなかった。そだち60は 22さいごろに とどくので、40さいと
-    // 70さいの 2かいに 効く。そだち80は これまでどおり ゆるいまま + レアの
-    // まざる かくりつが 0.5→0.65 に あがる(こちらが そだち80の とくてん)
+    // この人生の最高そだち60で候補条件を緩和し、80でレア枠が混ざる確率を50%から65%に上げる。
     const eased = hasPerk(60);
     const rareMixChance = hasPerk(80) ? 0.65 : 0.5;
     // ★ れんくんだけは いまの じょうけんを そのまま のこす。
@@ -979,8 +975,7 @@
       if (line === state.speciesLine || excluded.includes(line)) return false;
       if (isSecretLine(line)) return false;
       if (line === 'god') return avgCare >= (eased ? 82 : 90);
-      // ★ 「なった かいすう」では なく「なおした かいすう」。
-      //   ちゃんと くすりを あげた 人が むくわれる じょうけんに する
+      // 40さいから、過去の人生が3回以上なら候補に入る。この人生の最高そだちが60以上なら2回から。
       if (line === 'phoenix') return (state.lifetime.pastLives || []).length >= (eased ? 2 : 3) && currentAge() >= 40;
       return false;
     });
@@ -1454,9 +1449,7 @@
       isSick: false,
       sicknessType: null,
       totalSicknessCount: 0,
-      // この人生で びょうきを なおした かいすう。フェニックスの 解禁条件に
-      // つかう(「びょうきに なった かいすう」だと、上手く そだてるほど
-      // とどかない ぎゃくインセンティブに なって しまう ため)
+      // この人生で「くすり」を使って病気を治した回数。
       sicknessCuredThisLife: 0,
       isSleeping: false,
       // パーフェクトクリア(ずかん・じっせき りょうほう コンプリート)を
@@ -2227,7 +2220,7 @@
     { id: 'minigame-50', emoji: '🎮', label: 'あそびのみならい', desc: 'ミニゲームを30かいあそんだ', tier: 'easy', condition: (l) => l.minigamesPlayed >= 30 },
     { id: 'record-rank-s-1', crown: { kind: 'game', bestBelow: 90 }, emoji: '🌟', label: 'はじめてのS', desc: 'ゲームきろくではじめてSランクをとった', tier: 'easy', condition: (l) => countMinigameRecords(l, (r) => r.best >= 90) >= 1 },
     { id: 'games-played-25', crown: { kind: 'game', unplayed: true }, emoji: '🗂️', label: 'あそびめぐり', desc: '25種類のミニゲームを遊んだ', tier: 'easy', condition: (l) => countMinigamesPlayed(l) >= 25 },
-    { id: 'sick-cured-1', emoji: '💉', label: 'はじめてのかんびょう', desc: 'はじめてびょうきをなおした', tier: 'easy', condition: (l) => l.sicknessCured >= 1 },
+    { id: 'sick-cured-1', emoji: '💉', label: 'はじめてのかんびょう', desc: '「くすり」で初めて病気を治した', tier: 'easy', condition: (l) => l.sicknessCured >= 1 },
     { id: 'age-10', emoji: '🐣', label: 'ひよっこそだち', desc: '10さいになった', tier: 'easy', condition: (l) => l.maxAgeReached >= 10 },
     { id: 'shop-1', emoji: '🎁', label: 'はじめてのおかいもの', desc: 'あいてむを初めて買った', tier: 'easy', condition: (l) => l.ownedShopItems.length >= 1 },
     { id: 'consumable-1', emoji: '🎈', label: 'はじめてのつかいきり', desc: '使い切りのあいてむをはじめてつかった', tier: 'easy', condition: (l) => (l.consumablesUsed || 0) >= 1 },
@@ -2242,7 +2235,7 @@
     { id: 'evolve-10', emoji: '🌿', label: 'ぐんぐんそだつ', desc: 'そだちが合計で10あがった', tier: 'easy2', condition: (l) => l.evolutions >= 10 },
     { id: 'devolve-5', emoji: '🍼', label: 'かえりみち', desc: 'そだちが合計で3さがった', tier: 'easy2', condition: (l) => l.devolutions >= 3 },
     { id: 'transform-10', emoji: '🌟', label: 'へんしんざんまい', desc: '5かいへんしんした', tier: 'easy2', condition: (l) => l.transforms >= 5 },
-    { id: 'sick-cured-10', emoji: '💊', label: 'めいいのたまご', desc: 'びょうきを3かいなおした', tier: 'easy2', condition: (l) => l.sicknessCured >= 3 },
+    { id: 'sick-cured-10', emoji: '💊', label: 'めいいのたまご', desc: '「くすり」で病気を通算3回治した', tier: 'easy2', condition: (l) => l.sicknessCured >= 3 },
     { id: 'age-25', emoji: '🌼', label: 'すくすくせいちょう', desc: '25さいになった', tier: 'easy2', condition: (l) => l.maxAgeReached >= 25 },
     { id: 'dex-25', emoji: '📗', label: 'ずかんのはじまり', desc: 'ずかんを25しゅるいうめた', tier: 'easy2', condition: (l, s) => dexFoundCount(s) >= 25 },
     { id: 'feed-100', emoji: '🍚', label: 'ごはんだいすき', desc: 'ひとつの人生で、ごはんを12回あげた', tier: 'easy2', condition: (l, s) => s.actionCounts.feed >= 12 },
@@ -2291,9 +2284,9 @@
     { id: 'devolve-20', emoji: '😵‍💫', label: 'おとろえのぬし', desc: 'そだちが合計で10さがった', tier: 'hard1', condition: (l) => l.devolutions >= 10 },
     { id: 'transform-25', emoji: '💫', label: 'へんしん15かい', desc: '15かいへんしんした', tier: 'hard1', condition: (l) => l.transforms >= 15 },
     { id: 'death-10', emoji: '⚰️', label: 'てんごくのじょうれんきゃく', desc: '5かいてんごくにいった', tier: 'hard1', condition: (l) => l.deaths >= 5 },
-    { id: 'sick-cured-30', emoji: '🏥', label: 'めいいのたまご(じょうきゅう)', desc: 'びょうきを8かいなおした', tier: 'hard1', condition: (l) => l.sicknessCured >= 8 },
+    { id: 'sick-cured-30', emoji: '🏥', label: 'めいいのたまご(じょうきゅう)', desc: '「くすり」で病気を通算8回治した', tier: 'hard1', condition: (l) => l.sicknessCured >= 8 },
     { id: 'age-100', emoji: '🎊', label: 'ひゃくさいばんざい', desc: '100さいになった', tier: 'hard1', condition: (l) => l.maxAgeReached >= 100 },
-    { id: 'medicine-30', emoji: '🌙', label: 'ねがおの見守り', desc: 'ねてから、ひとりで起きるまで見守った(通算10回)', tier: 'hard1', condition: (l) => (l.sleepWatched || 0) >= 10 },
+    { id: 'medicine-30', emoji: '🌙', label: 'ねがおの見守り', desc: '自分で起きるまで、寝顔を見守った（通算10回）', tier: 'hard1', condition: (l) => (l.sleepWatched || 0) >= 10 },
     { id: 'region-all', emoji: '🌍', label: 'せかいいっしゅう', desc: 'おうちをふくむ、すべての通常地域を訪れた', tier: 'hard1', condition: (l) => regionsVisitedCount(l) >= progressRegistry().regions.size },
     { id: 'consumable-30', emoji: '🫧', label: 'つかいきりいっぱい', desc: '使い切りのあいてむを15かいつかった', tier: 'hard1', condition: (l) => (l.consumablesUsed || 0) >= 15 },
     { id: 'sticker-100', crown: { kind: 'sticker', unowned: true }, emoji: '🗂️', label: 'シールコレクター', desc: 'シールを100種類集めた', tier: 'hard1', condition: (l) => ownedStickerKinds(l) >= 100 },
@@ -8794,10 +8787,10 @@
 
   // お世話頻度 監査 V3: なかま・こいびとの きずなは、暮らしが 落ちついている(びょうきでも まえぶれでもなく、
   // けんこう40いじょう)間は floor より 下がらない。ほんとうに 放っておかれた ときだけ 冷えていき、0で はなれる。
-  // おともだちバッジ・らぶれたーを そうびしていると floor は 60(いつでも 家に 来る)。すれちがい中の こいびとは floor なし
+  // おともだちバッジ・らぶれたーを そうびしていると floor は 60。すれちがい中の こいびとは floor なし
   function relationFloor(itemId, mismatched) {
     if (mismatched) return 0;
-    if (isEquipped(itemId)) return 60;
+    if (isEquipped(itemId)) return RELATION_EQUIPMENT_FLOOR;
     return (!state.isSick && !state.dying && state.health >= 40) ? 50 : 0;
   }
   function decayTowardFloor(value, amount, floor) {
@@ -11445,7 +11438,7 @@
   }
 
   // びょうきを治した事実も「この人生の思い出」に残す。
-  // 薬ボタン・万能薬・お世話パック等のどの治療経路でも同じ1件として記録する。
+  // 「くすり」で病気を治したときに実績とこの人生の記録を更新する。
   function recordSicknessCure() {
     state.lifetime.sicknessCured += 1;
     state.sicknessCuredThisLife = (state.sicknessCuredThisLife || 0) + 1;
@@ -11782,7 +11775,7 @@
       }
       if (isEquipped('ribbon') && state.happiness <= 40) {
         state.happiness = 100;
-        itemContextReaction('ribbon', 'リボンを揺らして気分転換。ごきげんがまんたんになった。');
+        itemContextReaction('ribbon', 'おもちゃばこから好きなおもちゃを出して遊んだ。ごきげんが満タンになった。');
       }
 
       if (state.isSleeping) {
@@ -12996,7 +12989,7 @@
     const disableCare = isOver || isEgg || hasTransformChoice;
     // さいごの じかん は お世話が できる(そだち等は とまっている)
     el.feedBtn.disabled = disableCare;
-    el.playBtn.disabled = disableCare || state.isSleeping || Date.now() < gamePassReadyAt();
+    el.playBtn.disabled = disableCare || Date.now() < gamePassReadyAt();
     el.cleanBtn.disabled = disableCare || state.poopCount === 0;
     el.sleepBtn.disabled = disableCare;
     el.medicineBtn.disabled = disableCare;
@@ -14076,6 +14069,19 @@
   }
 
 
+  function equipShopItem(id) {
+    state.lifetime.equippedItemId = id;
+    // 25以下では、次の通常更新で発動する既存の100回復を優先する。
+    const needsFloor = value => value >= 26 && value < RELATION_EQUIPMENT_FLOOR;
+    if (id === 'partner1' && state.partner && !state.partner.mismatched && needsFloor(state.partner.affection)) {
+      state.partner.affection = RELATION_EQUIPMENT_FLOOR;
+    } else if (id === 'bond1') {
+      for (const companion of state.companions) {
+        if (needsFloor(companion.bond)) companion.bond = RELATION_EQUIPMENT_FLOOR;
+      }
+    }
+  }
+
   // みこうにゅうなら おかねが たりれば こうにゅうして そのまま そうび、
   // こうにゅうずみなら タップの たびに そうび/かいじょを きりかえる
   // (いちどに そうびできるのは 1つだけ)
@@ -14091,14 +14097,14 @@
       }
       state.lifetime.money -= item.price;
       state.lifetime.ownedShopItems.push(id);
-      state.lifetime.equippedItemId = id;
+      equipShopItem(id);
       setMessage(`${item.label}を買って身につけた!`);
       emotePet('happy');
     } else if (state.lifetime.equippedItemId === id) {
       state.lifetime.equippedItemId = null;
       setMessage(`${item.label}をはずした`);
     } else {
-      state.lifetime.equippedItemId = id;
+      equipShopItem(id);
       setMessage(`${item.label}を身につけた!`);
       emotePet('happy');
     }
@@ -16403,7 +16409,7 @@
     "grand-prix-3d": "アクセルを長押し、画面下のパッドを左右になぞってハンドル操作。青いパッドでブースト、オイルはすべる。ライバルをぬいて1位をめざせ!",
     "sky-shooter": "下のパッドかゲーム画面をなぞって機体を動かそう。弾は自動で出るよ。Pを取るとパワーアップ。ピンチではボム!",
     "jump-quest": "画面下のパッドを左右になぞって走り、ジャンプは長押しで高く。敵は上からふみ、とげは飛びこえて、🚩まで!",
-    "push-puzzle": "画面下のパッドをなぞって1マスずつ動く。箱（📦）をおして★のマスへ。引っぱれないので、おす向きを考えよう。↩で1手もどせる。",
+    "push-puzzle": "矢印を押すか、画面をなぞると1マス動くよ。箱の後ろに回って★まで押そう。引っぱれないから、困ったら「もどす」で1手前へ。",
     "reversi-6": "光っているマスをタップ。相手の石をはさむと、全部自分の色に変わる。角を取ると強い!",
     "billiards-6": "白いボールから後ろへ引っぱって、はなすとショット。引っぱる長さで強さが変わる。ガイド線を見てねらおう!",
     "animal-shogi": "こまをタップして、光ったマスへ。🦁を取るか、自分の🦁が一番奥まで行けば勝ち。取ったこまは、下の手持ちから打てる。",
@@ -16415,7 +16421,7 @@
     "catapult-castle": "ボールをおさえて後ろへ引っぱり、はなすと発射。ブロックをくずして👻をたおそう。高い場所から落としてもOK。",
     "connect-four": "落としたい列をタップ。たて・横・ななめに4つならべたら勝ち。相手（🟡）の3つならびはふさごう。",
     "puzzle-2048": "下のパッドかゲーム画面をスワイプすると、全部のタイルがすべる。同じ数がぶつかると、足されて1つに。大きい数を角にためるのがコツ。",
-    "frogger-road": "下のパッドかゲーム画面をスワイプして1マス飛ぶ（パッドのタップで前へ）。車に当たらないように道路をわたろう。川は🪵の上だけ安全。空いている🏠へ!",
+    "frogger-road": "下のパッドかゲーム画面をスワイプして1マス飛ぶ（パッドのタップで前へ）。車に当たらないように道路をわたろう。川は丸太やカメに乗ってわたろう。空いている🏠へ!",
     "ski-jump": "ボタンでスタート。台のはし（赤い線）でタップして飛び出す!空中では長押しで前かがみになり、風の目印（▽）に重ねよう。着地直前にタップでテレマーク。",
     "air-hockey": "下半分で指を動かすとマレットがついてくる。パックをはじいて上のゴールへ!自分のゴールも守ろう。先に4点取ったら勝ち。",
     "submarine-3d": "下のパッドかゲーム画面をなぞって潜水艦を動かす。💎を取り、岩やクラゲはよける。酸素メーターが減ったら🫧を取ろう。",
@@ -16424,7 +16430,7 @@
     "tank-battle": "画面下のパッドをなぞった向きに動き、🔥で発射（画面タップでもOK）。向いている方へ弾が飛ぶ。レンガのかべは、こわして道を作れる。",
     "tennis-rally": "画面下のパッドを左右になぞって動き、ボールが近づいたらスイング（画面タップでもOK）!低い場所で打つと速いドライブ、高い場所で打つとロブ。相手のコートに落とそう。3ポイント先取り。",
     "picross-5": "数字は、その列で続けてぬるマスの数。「2 1」なら2つぬって、間を空けて1つぬる。タップでぬる。✕モードか長押しで、ぬらない印をつけよう。",
-    "darts-board": "画面をおさえてねらいを動かし、はなすと投げる。おさえている間は手がゆれるので、早めにはなすのがコツ。真ん中のブルは50点!",
+    "darts-board": "画面を押してねらいを動かそう。「おちつき」ゲージがたまったら指をはなして投げるよ。長く押しすぎると、また手がゆれるよ。真ん中のブルは50点！",
     "hang-glider-3d": "下のパッドかゲーム画面をなぞって左右に動き、上下で機首を上げ下げ。下げると速く進むけど、高さが減る。🌀の上昇気流で高さをかせぎ、🎈を集めよう。地面につくと終わり。",
     "bomber-maze": "画面下のパッドをなぞった向きに動き、💣（画面タップでもOK）でばくだんを置く。2秒で十字に爆発!自分もまきこまれるので、はなれよう。レンガからあいてむが出る。",
     "blackjack-21": "カードの合計を21に近づける。21をこえたら負け。Aは1か11、絵札は10。ヒットで1枚引き、スタンドで勝負。ディーラーは17以上で止まる。",
@@ -16442,7 +16448,7 @@
     "line-trace": "●から灰色の線をひと筆でなぞろう。線に近いと緑、はなれると赤。指を離すと判定するよ。",
     "checkers-6": "こまをタップして、光ったマスへ。ななめ前に1マス進める。相手のこまを飛びこすと取れる（続けて飛べる）。奥まで行くと👑キングになり、後ろにも進める。",
     "memory-cards": "カードを2枚タップしてめくる。同じ絵ならそのまま、ちがえばもどる。場所を覚えて、少ない回数で全部そろえよう。",
-    "halfpipe-skate": "下り坂で「ポンプ」を長押しすると加速。勢いがつくと、ふちから飛び出す。空中で「トリック」をおすと1回転（何度もおせる）。着地までに回りきらないと転倒!",
+    "halfpipe-skate": "「ポンプ」が光ったら押して、光が消えたらはなそう。短くタップしても加速するよ。勢いがつくと、ふちから飛び出す。空中で「トリック」をおすと1回転（何度もおせる）。着地までに回りきらないと転倒!",
     "domino-run": "道の途中でドミノが欠けている（点線）。手持ちのドミノを、欠けた場所にタップして置こう。全部つながったら「おす!」。",
     "sudoku-mini": "難易度により4×4（1〜4）か6×6（1〜6）。たて・横・太いわくの中に、それぞれの数字を1つずつ入れる。マスをタップで選び、下の数字ボタンで入れよう。まちがうと赤く光る。",
     "mancala-kalah": "下にある自分の穴をタップ。たねを1つずつ、自分のストアの方向へまく。最後のたねが右の自分のストアに入ると、もう1回。空の自分の穴に落ちると、向かいのたねももらえる。",
@@ -17692,7 +17698,7 @@
     }
   }
 
-  // idleMessage: T7 の「参加なし」で おわった ときの 文言(なかまイベントの ときは いつもの「途中でおわり」)
+  // idleMessage: T7 の「参加なし」で おわった ときの 文言。なかまとの あそびも、自分で やめた ときと 区別する
   function retireMinigameInner(idleMessage) {
     const game = activeMinigame;
     const isQuick = game?.id === 'quick-run' || game?.id === 'quick-solo';
@@ -17706,7 +17712,9 @@
     if (pendingCompanionId) {
       const companion = allCompanionsById(pendingCompanionId);
       pendingCompanionId = null;
-      if (companion) message = `${companion.name}とのあそびは途中でおわり。また今度さそってみよう`;
+      if (companion) message = idleMessage
+        ? `今回は十分にあそべなかったので、${companion.name}とのあそびは記録しないよ。またさそってみよう！`
+        : `${companion.name}とのあそびは途中でおわり。また今度さそってみよう`;
     }
     if (game && minigameInfo(game).name) message = `${document.body.dataset.homeProduction==='true' ? '🎮' : minigameInfo(game).emoji} ${message}`;
     setMessage(message);
@@ -17753,10 +17761,10 @@
   // わたさない ゲームは「ゲームの がめんで 意図した 入力が あったか」で みる。
   // 通常の 100本だけ(Quick・テスト用の ゲームは 対象外)。点・記録・コイン・そだち・個性・会話には 入れず、
   // 元気-6・きげん+2 だけ(やめる ボタンと おなじ)。遊んで 低い 点だった ときは いままでどおり(セーブの 形は かえない)
-  const MG_IDLE_COVER = 0.2, MG_IDLE_MESSAGE = 'そうさがなかったので、今回は記録しないよ';
+  const MG_IDLE_COVER = 0.2, MG_IDLE_MESSAGE = '今回は十分にあそべなかったので、記録しないよ。またあそぼう！';
   // 参加度(2026-11-26): 操作は あったが、何も 達成せず 4びょうの 区切り 1つの うちに おわった 回。わざと すぐ 失敗する くりかえしと
   // 区別が つかない ので 記録しない(げんき −6・きげん +2 だけ。しっぱいの ペナルティは もともと ない)。やさしい ことばで つたえる
-  const MG_SHORT_MESSAGE = 'すぐにおわったので、今回は記録しないよ。もう少しあそぶと記録されるよ';
+  const MG_SHORT_MESSAGE = '操作してあそんだ時間が短かったので、今回は記録しないよ。次はもう少し操作を続けてみてね。';
   let mgPlayInputs = 0, mgPlayLaunched = 0, mgPlayIds = null;
   function mgCountPlayInput(e) {
     if (!gameActive || !mgSession || mgPlayLaunched !== mgSession || e.isTrusted === false || e.key === 'Escape') return;
@@ -17782,7 +17790,7 @@
     }
     return !!play && play.inputs > 0;
   }
-  // みじかく おわった(4びょう区切り 1つ・その中では 操作して いた)アクションの 回だけ「すぐにおわった」。放置・操作の 少ない 回は これまでの ことば
+  // 操作した 時間区分だけが 足りない アクションの 回には、専用の 案内を 出す。
   const mgIdleMessage = (play) => (play && Number.isFinite(play.cover) && play.acts > 0 && play.spans < (play.minSpans || 2) && play.cover >= MG_IDLE_COVER ? MG_SHORT_MESSAGE : MG_IDLE_MESSAGE);
   function mgNotParticipated(game, play) {
     if (!play || !game || !game.id) return false;
@@ -18123,6 +18131,9 @@
   // (文字だけより「なぞる」「はらう」「おしっぱなし」が ひとめで わかる)
   const MG_DEMO_KINDS = ['pad', 'swipe', 'drag', 'dpad', 'hold', 'tap'];
   function minigameDemoKind(game) {
+    // 操作説明を書き換えても、パッドと押してはなす操作の見本は保つ。
+    if (game?.id === 'push-puzzle') return 'pad';
+    if (game?.id === 'halfpipe-skate' || game?.id === 'darts-board') return 'hold';
     const text = (game && MINIGAME_CONTROLS[game.id]) || '';
     // 新旧どちらの操作説明でも、先頭にあるパッドを主操作とする。
     if (/^(?:した|下|画面下)のパッド/.test(text)) return 'pad';
@@ -18375,13 +18386,6 @@
       "💤ごはんは起きてから待ってる",
       "💤夢のなかでは食べてるかも"
     ],
-    "sleepingPlay": [
-      "💤ぐっすり。あそぶのは起きてから",
-      "💤いまは夢のなかであそんでるかも",
-      "💤起きるまでちょっと待とう",
-      "💤夢の中の集合場所にいるらしい",
-      "💤足だけ少し動いた。まだ夢の中"
-    ],
     "lowEnergyPlay": [
       "😮‍💨いまはちょっとつかれてる",
       "😮‍💨あそぶ前にすこし休みたいみたい",
@@ -18533,7 +18537,7 @@
       checkMeters();
       return;
     }
-    if (isEquipped('bowtie')) itemContextReaction('bowtie','ちょうネクタイを直して、いただきます。食べ終えたら小さくおじぎ。');
+    if (isEquipped('bowtie')) itemContextReaction('bowtie','おべんとうばこを開けて、いただきます。食べ終えたら小さくおじぎ。');
     state.happiness = clamp(state.happiness + 3, 0, 100);
     applyGrowth(5); applyDecline(-4);
     if (!checkMeters()) {
@@ -18638,16 +18642,16 @@
 
   function tryStartPlay(chosenGame) {
     if (gameActive) return false;
-    if (state.isSleeping && state.energy >= 30) wakeForAction();
-    if (state.isSleeping) {
-      setActionComment(randomBlockedMessage('sleepingPlay'));
+    const isQuick = chosenGame?.id === 'quick-run' || chosenGame?.id === 'quick-solo';
+    if (state.stage === STAGE.DEAD || state.stage === STAGE.EGG || state.transformOptions) return false;
+    if (!isQuick && Date.now() < gamePassReadyAt()) return false;
+    if (state.isSleeping && state.energy < 30) {
+      setActionComment('💤げんきが30になったら、起きてあそべるよ。');
       saveState();
       render();
       return false;
     }
-    const isQuick = chosenGame?.id === 'quick-run' || chosenGame?.id === 'quick-solo';
-    if (state.stage === STAGE.DEAD || state.stage === STAGE.EGG || state.transformOptions) return false;
-    if (!isQuick && Date.now() < gamePassReadyAt()) return false;
+    if (state.isSleeping) wakeForAction();
     if (!isQuick && state.energy < 10) {
       setActionComment(randomBlockedMessage('lowEnergyPlay'));
       saveState();
@@ -20336,7 +20340,7 @@
     const ticks = Math.min(OFFLINE_CAP_TICKS, Math.floor(elapsed / TICK_MS));
     const minutes = Math.round(elapsed / 60000);
     const sleeping = !!state.isSleeping;
-    const factor = sleeping ? 0.4 : 1;
+    const factor = sleeping ? (isEquipped('sleepboost1') ? 0 : 0.4) : 1;
     const before = { hunger: state.hunger, happiness: state.happiness, energy: state.energy };
     // ぶんだけ さがるが、るすで あぶなく なる ことは ない(20 どまり)
     const drop = (v, per) => Math.max(Math.min(v, OFFLINE_FLOOR), v - per * ticks);

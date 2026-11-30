@@ -1,5 +1,5 @@
 // 参加度(2026-11-26)を、本物の ページ(スマホ幅 390×844・タッチ/ポインタ)で たしかめる。
-//  - スネーク: 1回 スワイプして すぐ 壁に ぶつかる 回は 記録しない(「すぐにおわった」の ことば・げんき −6・きげん +2)
+//  - スネーク: 1回 スワイプして すぐ 壁に ぶつかる 回は 記録しない(操作時間の 案内・げんき −6・きげん +2)
 //  - スネーク: まがりながら 時間いっぱい 遊べば 記録する(へんしんメーター +25)
 //  - ライツアウト: 何回か 押して 考えれば(とけなくても)記録する
 // 時計は Playwright の clock で 早送りする。配信する script.js の 絵の 置きかえ(canvas-illustrations)だけ はずす(P1・P2 と おなじ)。
@@ -109,7 +109,7 @@ async function lightsTaps(page) {
     const row = {engine};
     const {ctx, page, errors} = await openPage(browser, engine);
     const check = async (name, fn, ok) => { const r = await fn(); row[name] = r; assert.ok(ok(r), `${engine} ${name}: ${JSON.stringify(r)}`); await page.clock.runFor(4000); };
-    await check('snakeOnce', () => snakeOnce(page), (r) => !r.recorded && r.coins === 0 && /すぐにおわったので/.test(r.msg));
+    await check('snakeOnce', () => snakeOnce(page), (r) => !r.recorded && r.coins === 0 && /操作してあそんだ時間が短かったので、今回は記録しないよ。次はもう少し操作を続けてみてね。/.test(r.msg));
     await check('snakeLoop', () => snakeLoop(page), (r) => r.recorded && r.meter === 25);
     if (shots) { fs.mkdirSync(shots, {recursive: true}); await page.screenshot({path: path.join(shots, `${engine}-snake.png`)}); }
     await check('lightsTaps', () => lightsTaps(page), (r) => r.recorded);
