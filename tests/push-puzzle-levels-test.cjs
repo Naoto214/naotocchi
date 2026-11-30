@@ -191,6 +191,24 @@ test('time limit is per level: a slow first level does not eat the next one', ()
   assert.ok(r.scores[0] >= 40 && r.scores[0] < 95, `1 clear is partial credit (${r.scores[0]})`);
 });
 
+test('practice takes two right moves and returning restores the main move count', () => {
+  const r = startGame('A', 1);
+  const practice = r.view.querySelector('#pzPractice'), moves = r.view.querySelector('#pzMoves'), hint = r.view.querySelector('#pzHint');
+  swipe(r, ...currentSolution(r)[0]);
+  assert.equal(moves.textContent, '1手');
+  r.h.dispatch(practice, 'click');
+  assert.equal(hint.textContent, '時間は気にしなくていいよ。右の矢印を2回押して、箱を★まで運ぼう。');
+  assert.equal(moves.textContent, '0手');
+  swipe(r, 1, 0);
+  assert.equal(moves.textContent, '1手');
+  assert.doesNotMatch(hint.textContent, /できた！/);
+  swipe(r, 1, 0);
+  assert.equal(moves.textContent, '2手');
+  assert.match(hint.textContent, /できた！/);
+  r.h.dispatch(practice, 'click');
+  assert.equal(moves.textContent, '1手');
+});
+
 test('undo restores board and move count, reset restores the start, stuck boxes get a rescue hint', () => {
   const r = startGame('A', 1), moves = r.view.querySelector('#pzMoves'), hint = r.view.querySelector('#pzHint');
   const undo = r.view.querySelector('#pzUndo'), reset = r.view.querySelector('#pzReset');
