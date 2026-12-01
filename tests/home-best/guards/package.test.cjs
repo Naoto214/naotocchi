@@ -3,6 +3,8 @@ const assert = require('node:assert/strict');
 const {createHash} = require('node:crypto');
 const {readFileSync} = require('node:fs');
 const hash = value => createHash('sha256').update(value).digest('hex');
+const registryPath = 'tests/helpers/approved-home-environment.json';
+const environmentFiles = JSON.parse(readFileSync(registryPath));
 
 // Frozen before the private BEST integration. A second runtime addition must
 // receive its own review even if every individual source digest is current.
@@ -17,11 +19,27 @@ test('the seasonal renderer adds the reviewed archived source to the pinned pack
   const file = 'home-autumn-leaves.mjs';
   const manifest = JSON.parse(readFileSync('tools/pages/allowlist.json'));
   assert.equal(manifest.files.filter(entry => entry === file).length, 1);
-  const existing = manifest.files.filter(entry => entry !== file && entry !== pinchZoom).sort();
+  // Compare exactly the pre-BEST inventory against its original frozen digest.
+  // Only the individually pinned additions from #605 may leave this projection.
+  const existing = manifest.files.filter(entry =>
+    entry !== file && entry !== pinchZoom && !Object.hasOwn(environmentFiles, entry)).sort();
   assert.equal(hash(existing.join('\n') + '\n'), priorFiles);
   assert.equal(hash(readFileSync(file)), archivedLeaves);
   assert.equal(manifest.reviewed_runtime_sources[file], archivedLeaves);
   assert.ok(readFileSync('home-production-world.mjs', 'utf8').includes(file + '?v=' + archivedLeaves.slice(0,12)));
+});
+
+test('the integrated home ships every approved painting, mask and renderer byte for byte', () => {
+  const manifest = JSON.parse(readFileSync('tools/pages/allowlist.json'));
+  assert.equal(hash(readFileSync(registryPath)), 'd498665d2a0edcc88bc8603c3f70b620707aa42ba4f561b52470523cfcacdb43');
+  assert.equal(hash([...manifest.files].sort().join('\n') + '\n'),
+    '28a4f84d639168f33e38e3babbb54036ea0f67c67163491727614fdd8f6d581c');
+  const shipped = new Set(manifest.files);
+  for (const [file, expected] of Object.entries(environmentFiles)) {
+    assert.ok(shipped.has(file), 'missing approved file: ' + file);
+    assert.equal(hash(readFileSync(file)), expected, file);
+    if (file.endsWith('.mjs')) assert.equal(manifest.reviewed_runtime_sources[file], expected, file);
+  }
 });
 
 test('the pinch zoom camera is the only other addition and is pinned byte for byte', () => {

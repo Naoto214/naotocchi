@@ -1,9 +1,19 @@
 {
   "index.html": {
     "before": "c9432f2b62b2c95a36338f8166627abe8feb97d3",
-    "after": "553277028d82476da5f24653603cf79d0833a2c8",
+    "after": "542cfa395a178beb3ad8d1553e9ca9c59654b45e",
     "size": 73354,
     "reverse": [
+      [
+        72613,
+        72681,
+        "  <script src=\"home-production-diorama.js?v=c96594e461ce\"></script>\n"
+      ],
+      [
+        70151,
+        70213,
+        "  <script src=\"world-environment.js?v=1bd1b9931d99\"></script>\n"
+      ],
       [
         72681,
         72732,
@@ -98,9 +108,64 @@
   },
   "tools/pages/allowlist.json": {
     "before": "f1b1fb9cf575c6305fac17fb25dcf80a59d13c31",
-    "after": "61677ab72ac4a307f6e3ce0b1b886e645c4723f0",
-    "size": 296644,
+    "after": "5b2183806c21ca05028b3ec43a64cb630c19f8c2",
+    "size": 322718,
     "reverse": [
+      [
+        318366,
+        321823,
+        "    \"prototypes/card-game/display-catalog.mjs\": \"b26d16f7560cb0d556bdf0e6e496c8c8b07f1dc99280898cfe15e21492980530\"\n"
+      ],
+      [
+        314291,
+        314384,
+        "    \"home-dayparts.mjs\": \"cf14688d6609fdc025b6315cc9af8e1b14be3569b830abab098b1fc765302dc2\",\n"
+      ],
+      [
+        305285,
+        305381,
+        "    \"world-environment.js\": \"1bd1b9931d9984a3554a960b7eaedfc215077bab77b16dc0b9a92d3fff084255\",\n"
+      ],
+      [
+        290362,
+        290448,
+        "    \"index.html\": \"a9a9c6337911924e8eed36224b13f96f22571ee6da9ad1a7bdf6f1e3343bfa03\",\n"
+      ],
+      [
+        289505,
+        289606,
+        "    \"home-production-world.mjs\": \"0508f848b656c72e615ffca9238f8a48ce2435f7c59cebdc79d151a6511f93df\",\n"
+      ],
+      [
+        288793,
+        288895,
+        "    \"home-production-diorama.js\": \"c96594e461ce58bdd307bd2bc8a0766a7808772925218bba57d576404a2ec6e1\",\n"
+      ],
+      [
+        282790,
+        282900,
+        "    \"assets/world/*.webp\"\n"
+      ],
+      [
+        196226,
+        197596,
+        ""
+      ],
+      [
+        175635,
+        186731,
+        ""
+      ],
+      [
+        165374,
+        175556,
+        ""
+      ],
+      [
+        18,
+        44,
+        "  \"max_bytes\": 350000000,\n"
+      ],
       [
         281809,
         281894,
