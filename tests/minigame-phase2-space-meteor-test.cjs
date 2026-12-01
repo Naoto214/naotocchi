@@ -26,9 +26,13 @@ function fakeCtx(log) {
 }
 
 // lanes(t) が かえす レーンを 画面の タップで えらぶ
-function play(id, seed, {ctx = true, lanes = () => null, onFrame, limit = 30000} = {}) {
+function play(id, seed, {replayTime, ctx = true, lanes = () => null, onFrame, limit = 30000} = {}) {
   const log = [];
-  const h = harness({seed, ...(ctx ? {canvasContext: fakeCtx(log)} : {})});
+  const h = harness({
+    seed,
+    ...(replayTime === undefined ? {} : {pinDate: true, clockNow: replayTime}),
+    ...(ctx ? {canvasContext: fakeCtx(log)} : {}),
+  });
   const game = h.api.games.find((g) => g.id === id);
   assert.ok(game, id);
   let score = null;
@@ -164,9 +168,11 @@ const BEFORE = {
   'road-desert': '9a4e49efe90f061e',
 };
 test('p3-drive, road-themed and the regional roads play exactly as before', () => {
+  // The daily roster also consumes seeded draws. Replay the local date verified on main.
+  const replayTime = new Date(2026, 10, 30, 14, 30).getTime();
   const got = {};
   for (const id of Object.keys(BEFORE)) {
-    const runs = [1, 2, 3, 4, 5, 6].map((seed) => { const r = play(id, seed, {lanes: (t) => [1, 0, 1, 2][Math.floor(t / (500 + seed * 60)) % 4]}); return [r.score, r.t, r.hints]; });
+    const runs = [1, 2, 3, 4, 5, 6].map((seed) => { const r = play(id, seed, {replayTime, lanes: (t) => [1, 0, 1, 2][Math.floor(t / (500 + seed * 60)) % 4]}); return [r.score, r.t, r.hints]; });
     got[id] = createHash('sha256').update(JSON.stringify(runs)).digest('hex').slice(0, 16);
     if (process.env.PRINT_SIG) console.log(id, got[id], JSON.stringify(runs.map((r) => r[0])));
   }

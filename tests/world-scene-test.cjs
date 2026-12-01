@@ -229,3 +229,15 @@ test('renderer updates the scenery when the municipality changes on the same gam
   assert.equal(h.get('worldScene').dataset.habitat,'indoor');
   assert.match(h.get('worldBackdrop').style.backgroundImage,/home-interior-v2/);
 });
+
+test('automatic world season uses the live calendar and crosses into winter at local midnight', () => {
+  const live = harness({worldScene: true});
+  const seasons = ['winter', 'spring', 'summer', 'autumn'];
+  const quarter = Math.floor(((new Date().getMonth() + 1) % 12) / 3);
+  assert.equal(live.api.currentEnvironment().season, seasons[quarter]);
+
+  const boundary = harness({worldScene: true, pinDate: true, clockNow: new Date(2027, 10, 30, 23, 59, 59).getTime()});
+  assert.equal(boundary.api.currentEnvironment().season, 'autumn');
+  boundary.advance(1000);
+  assert.equal(boundary.api.currentEnvironment().season, 'winter');
+});
