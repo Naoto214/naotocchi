@@ -77,6 +77,39 @@
     return null;
   }
 
+
+  // Rain, snow and wind as measured, in mm/h, cm/h and m/s. Each field is null unless the
+  // service reported a finite, plausible value in a unit we know; nothing is ever guessed.
+  function measuredFromResponse(data) {
+    var current = data && data.current, units = (data && data.current_units) || {};
+    if (!current || typeof current !== 'object') return null;
+    function reading(name, limit, convert) {
+      var value = current[name], factor = convert[units[name] === undefined ? '' : String(units[name]).toLowerCase()];
+      if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || factor === undefined) return null;
+      value *= factor;
+      return value <= limit ? value : null;
+    }
+    // Rain and snow are totals over the reporting interval; turn them into an hourly rate.
+    var seconds = typeof current.interval === 'number' && current.interval >= 300 && current.interval <= 3600 ? current.interval : 3600;
+    var perHour = 3600 / seconds;
+    var rain = reading('precipitation', 200 / perHour, { '': 1, 'mm': 1, 'inch': 25.4 });
+    var snow = reading('snowfall', 50 / perHour, { '': 1, 'cm': 1, 'inch': 2.54 });
+    var speed = { '': 1, 'm/s': 1, 'km/h': 1 / 3.6, 'mp/h': 0.44704, 'mph': 0.44704, 'kn': 0.514444 };
+    var wind = reading('wind_speed_10m', 75, speed), gusts = reading('wind_gusts_10m', 110, speed);
+    var direction = current.wind_direction_10m;
+    var measured = {
+      precipitation: rain === null ? null : rain * perHour,
+      snowfall: snow === null ? null : snow * perHour,
+      windSpeed: wind,
+      // A gust below the mean speed is a faulty reading.
+      windGusts: gusts !== null && wind !== null && gusts >= wind ? gusts : null,
+      windDirection: typeof direction === 'number' && Number.isFinite(direction) && direction >= 0 && direction <= 360 ? direction : null,
+      // Share of the sky under cloud, 0–100.
+      cloudCover: typeof current.cloud_cover === 'number' && Number.isFinite(current.cloud_cover) && current.cloud_cover >= 0 && current.cloud_cover <= 100 ? current.cloud_cover : null
+    };
+    return measured.precipitation === null && measured.snowfall === null && measured.windSpeed === null && measured.cloudCover === null ? null : measured;
+  }
+
   function weatherFromResponse(data, now) {
     var current = data && data.current;
     var details = weatherDetails(current && current.weather_code);
@@ -85,7 +118,10 @@
     if (!details || typeof observedSeconds !== 'number' || !Number.isFinite(observedSeconds) || !Number.isFinite(currentMs)) return null;
     var measuredMs = observedSeconds * 1000;
     if (currentMs - measuredMs > 2 * HOUR_MS || measuredMs - currentMs > 15 * 60 * 1000) return null;
-    return { mode: details.mode, label: details.label, measuredAt: new Date(measuredMs).toISOString() };
+    var result = { mode: details.mode, label: details.label, measuredAt: new Date(measuredMs).toISOString() };
+    var measured = measuredFromResponse(data);
+    if (measured) result.measured = Object.freeze(measured);
+    return result;
   }
 
   function hiragana(value) {
@@ -174,7 +210,7 @@
     var city = new URL('https://geoapi.heartrails.com/api/json');
     city.search = new URLSearchParams({ method: 'searchByGeoLocation', x: String(coords.longitude), y: String(coords.latitude) }).toString();
     var weather = new URL('https://api.open-meteo.com/v1/forecast');
-    weather.search = new URLSearchParams({ latitude: weatherLatitude, longitude: weatherLongitude, current: 'weather_code', timeformat: 'unixtime' }).toString();
+    weather.search = new URLSearchParams({ latitude: weatherLatitude, longitude: weatherLongitude, current: 'weather_code,precipitation,snowfall,wind_speed_10m,wind_gusts_10m,wind_direction_10m,cloud_cover', wind_speed_unit: 'ms', timeformat: 'unixtime' }).toString();
     return [city.toString(), weather.toString()];
   }
 
@@ -232,6 +268,20 @@
         return publish({ status: 'error', municipality: null, weather: null, updatedAt: null, error: error });
       }).finally(function () { inFlight = null; });
       return inFlight;
+    }
+    // The backdrop reads from the tracker used by the location button. No new request or
+    // location data is needed. Recheck freshness during rendering, including after sleep.
+    if (typeof window !== 'undefined') {
+      Object.defineProperty(window, 'NaotocchiHomeObservedWeather', {
+        configurable: true,
+        value: function () {
+          var observation = state.weather;
+          if (!observation || !observation.measured) return null;
+          var age = milliseconds(now()) - Date.parse(observation.measuredAt);
+          return Number.isFinite(age) && age >= -15 * 60 * 1000 && age <= 2 * HOUR_MS
+            ? Object.assign({}, observation.measured) : null;
+        }
+      });
     }
     return { request: request, snapshot: snapshot };
   }
