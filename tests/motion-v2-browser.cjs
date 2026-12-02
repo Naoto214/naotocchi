@@ -18,13 +18,22 @@ function observeMotionPresentation(){
   }
   return result;
  };
+ const recentFits=[];
+ document.addEventListener('home-presentation',()=>queueMicrotask(()=>{
+  const stage=document.getElementById('castStage'),frame=stage.closest('.screen-frame');
+  const fit=window.NaotocchiHomeViewport?.residentPresentation?.();
+  recentFits.push({scroll:frame.scrollTop,published:fit?.scrollTop,range:frame.scrollHeight-frame.clientHeight,
+   screenTop:document.getElementById('screen').getBoundingClientRect().top,stageTop:stage.getBoundingClientRect().top});
+  if(recentFits.length>4)recentFits.shift();
+ }),true);
  window.motionPresentation=()=>{
   const stage=document.getElementById('castStage'),frame=stage.closest('.screen-frame');
   const fit=window.NaotocchiHomeViewport?.residentPresentation?.();
   const owners=[...stage.querySelectorAll('[data-diorama-actor]')];
   return {art,scroll:frame.scrollTop,fit:fit&&{scroll:fit.scrollTop,x:fit.x,y:fit.y,scaleX:fit.scaleX,scaleY:fit.scaleY,bodyScale:fit.bodyScale},
    residents:owners.length,painted:owners.filter(e=>e.dataset.dioramaActivity&&e.style.translate&&e.style.scale).length,
-   envelope:!!stage.__homeResidentEnvelope,stage:stage.getBoundingClientRect().toJSON(),frame:frame.getBoundingClientRect().toJSON()};
+   envelope:!!stage.__homeResidentEnvelope,range:frame.scrollHeight-frame.clientHeight,recentFits,
+   screen:document.getElementById('screen').getBoundingClientRect().toJSON(),stage:stage.getBoundingClientRect().toJSON(),frame:frame.getBoundingClientRect().toJSON()};
  };
  window.waitForMotionPresentation=()=>new Promise((resolve,reject)=>{
   let previous=null,raf;
@@ -41,6 +50,41 @@ function observeMotionPresentation(){
    previous=key;raf=requestAnimationFrame(sample);
   }
   raf=requestAnimationFrame(sample);
+ });
+}
+// Replay a temporary WebKit scroll-range contraction after residents have been
+// painted. The browser applies the real limit to the real pane in both cases.
+async function checkPortraitRangeRecovery(page,holdMs){
+ const expected=await page.evaluate(async hold=>{
+  const stage=document.getElementById('castStage'),frame=stage.closest('.screen-frame'),screen=document.getElementById('screen');
+  const read=()=>({native:frame.scrollTop,published:NaotocchiHomeViewport.residentPresentation()?.scrollTop,
+   range:frame.scrollHeight-frame.clientHeight,stageY:stage.getBoundingClientRect().top});
+  const start=read(),limit=Math.floor(start.native/2);
+  let clamp,blocked,afterDispatch;
+  await new Promise((resolve,reject)=>{
+   const timeout=setTimeout(()=>reject(Error('portrait resize did not dispatch a presentation')),5000);
+   stage.addEventListener('home-presentation',()=>{
+    clearTimeout(timeout);
+    clamp=document.createElement('div');
+    clamp.style.cssText='display:block;flex:none;overflow:clip;height:'+(frame.clientHeight+limit)+'px';
+    screen.before(clamp);clamp.append(screen);blocked=read();
+    if(!hold)clamp.replaceWith(screen);
+    queueMicrotask(()=>{afterDispatch=read();resolve();});
+   },{once:true});
+   window.dispatchEvent(new Event('resize'));
+  });
+  if(hold){await new Promise(r=>setTimeout(r,hold));clamp.replaceWith(screen);}
+  return {start,limit,blocked,afterDispatch,released:read()};
+ },holdMs);
+ const {start,limit,blocked,afterDispatch,released}=expected;
+ assert.ok(start.native>1&&blocked.range<=limit+1&&blocked.native<start.native-1,'WebKit applied the temporary native range: '+JSON.stringify(expected));
+ assert.ok(released.range>=start.native,'the approved scroll offset is available again');
+ assert.equal(afterDispatch.published,start.published,'a constrained readback must not replace the fitted camera');
+ await page.waitForFunction(original=>{
+  const stage=document.getElementById('castStage'),frame=stage.closest('.screen-frame'),fit=NaotocchiHomeViewport.residentPresentation();
+  return frame.scrollTop===original.native&&fit?.scrollTop===original.published&&Math.abs(stage.getBoundingClientRect().top-original.stageY)<=1/64;
+ },start,{timeout:5000}).catch(async error=>{
+  throw Error('portrait camera failed to recover: '+JSON.stringify({...expected,last:await page.evaluate(()=>window.motionPresentation())}),{cause:error});
  });
 }
 (async()=>{
@@ -111,6 +155,10 @@ function observeMotionPresentation(){
     assert.deepEqual(routeErrors,[],'legacy fixture fetch');
     console.log(JSON.stringify({engine:engine.name(),presentation,width,height,scene,reduced,...data}));
     assert.equal(data.unchanged,true);assert.equal(data.leftover,0);assert.equal(data.overflow,false);assert.equal(data.samples===0,reduced);
+    if(engine===webkit&&presentation==='production'&&width===390&&scene==='dense26'&&!reduced){
+     await checkPortraitRangeRecovery(page,0);
+     await checkPortraitRangeRecovery(page,200);
+    }
     results.push({engine:engine.name(),presentation,width,height,scene,reduced,...data});
    }catch(error){
     results.push({engine:engine.name(),presentation,width,height,scene,reduced,error:error.message});

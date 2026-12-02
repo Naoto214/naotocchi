@@ -135,39 +135,64 @@
   },
   "home-production-touch.js": {
     "before": "36160a5d69807d5eae571c061988312987b6c36c",
-    "after": "ead29aba979d284216e26b3a3ae31a04ce5391b9",
-    "size": 47808,
+    "after": "06f817846999a6df64ec001e31ad0ba9ccc6f0a6",
+    "size": 50009,
     "reverse": [
       [
-        47250,
-        47713,
+        49412,
+        49914,
         " function track(){if(!v12&&v11&&active&&!dragging&&!followKey&&Date.now()>=resumeAt){followKey=selected()?.dataset.dioramaActor||'';followUntil=Infinity;}if(v10&&active){const single=actors().length<=1?'true':'false';if(stage.dataset.homeSingleActor!==single)stage.dataset.homeSingleActor=single;}if(!v12&&active&&!dragging&&followKey&&Date.now()<followUntil){const a=actors().find(e=>e.dataset.dioramaActor===followKey);reveal(a);}root.requestAnimationFrame(track);}\n"
       ],
       [
-        33930,
-        34087,
-        "     const r=rect(meters),css=root.getComputedStyle(meters),bottom=Math.max(r.top,...[...meters.children].filter(e=>rect(e).height>0).map(e=>rect(e).bottom));\n"
+        46708,
+        46820,
+        "  if(v15&&presentation){fixedScrollTop=frame.scrollTop;presentation.scrollTop=fixedScrollTop;}\n"
       ],
       [
-        32857,
-        33276,
-        "     const tr=rect(title),mr=rect(money),labels=[...info.querySelectorAll('#ageLabel,#sodachiLabel')],seasonItems=[...season.children].filter(e=>rect(e).height>0);\n     const compact=portraitHeader({headerTop:hr.top,titleHeight:tr.height,infoTop:p.infoTop,labelsRight:Math.max(...labels.map(e=>rect(e).right)),actionsLeft:rect(actions).left,seasonRight:Math.max(...seasonItems.map(e=>rect(e).right)),moneyLeft:mr.left});\n"
+        46396,
+        46533,
+        "   if(v13&&root.CustomEvent)stage.dispatchEvent(new root.CustomEvent('home-presentation'));\n"
       ],
       [
-        24579,
-        24791,
+        39959,
+        41994,
         ""
       ],
       [
-        24020,
-        24226,
-        " function reserve(e){const marker=doc.createElement('div');marker.style.cssText='flex:0 0 '+rect(e).height+'px;height:'+rect(e).height+'px;pointer-events:none';e.before(marker);markers.push(marker);}\n"
+        33995,
+        34152,
+        "     const r=rect(meters),css=root.getComputedStyle(meters),bottom=Math.max(r.top,...[...meters.children].filter(e=>rect(e).height>0).map(e=>rect(e).bottom));\n"
+      ],
+      [
+        32922,
+        33341,
+        "     const tr=rect(title),mr=rect(money),labels=[...info.querySelectorAll('#ageLabel,#sodachiLabel')],seasonItems=[...season.children].filter(e=>rect(e).height>0);\n     const compact=portraitHeader({headerTop:hr.top,titleHeight:tr.height,infoTop:p.infoTop,labelsRight:Math.max(...labels.map(e=>rect(e).right)),actionsLeft:rect(actions).left,seasonRight:Math.max(...seasonItems.map(e=>rect(e).right)),moneyLeft:mr.left});\n"
+      ],
+      [
+        26145,
+        26172,
+        ""
+      ],
+      [
+        24617,
+        24829,
+        ""
+      ],
+      [
+        23576,
+        24264,
+        " function restore(){delete doc.body.dataset.homeCompactV18;presentation=null;fixedScrollTop=null;delete doc.body.dataset.homeTinyOverview;delete doc.body.dataset.homePortraitScale;for(const [e,props]of saved)for(const [k,[v,p]]of props){if(v)e.style.setProperty(k,v,p);else e.style.removeProperty(k);}saved.clear();[...markers].reverse().forEach(e=>e.remove());markers=[];navigation?.remove();navigation=null;delete doc.body.dataset.homeViewportV8;active=false;}\n function reserve(e){const marker=doc.createElement('div');marker.style.cssText='flex:0 0 '+rect(e).height+'px;height:'+rect(e).height+'px;pointer-events:none';e.before(marker);markers.push(marker);}\n"
+      ],
+      [
+        18765,
+        18828,
+        " let presentation=null,fixedScrollTop=null;\n"
       ]
     ]
   },
   "index.html": {
     "before": "c9eca816fd927de5157357435bddef7f911b3609",
-    "after": "6cd6f25ed5ed0e0a26b30408f034807cce4e8fa0",
+    "after": "26221c0e90e3a8848199ca4627b72ba562f7301a",
     "size": 73358,
     "reverse": [
       [
@@ -184,7 +209,7 @@
   },
   "tools/pages/allowlist.json": {
     "before": "fb8b93644df6c70d3f2ea45e59d76f4dad2041e0",
-    "after": "cedee9facad3ba518a8ffffb0c5abe3edb673436",
+    "after": "080dcfc48c2f44837cd86bbc6ba8d2f54b46d39d",
     "size": 326134,
     "reverse": [
       [

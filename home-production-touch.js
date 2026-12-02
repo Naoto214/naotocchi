@@ -285,7 +285,7 @@
   return {scale,scaleX:scale,scaleY:scale,bodyScale:residentScale(count,profile)*Math.min(1,scale*2.2),
    inset:(art.left-frameLeft)/scale,pad,scrollTop,viewWidth:paneWidth/scale,viewHeight:paneHeight/scale,art};
  }
- let presentation=null,fixedScrollTop=null;
+ let presentation=null,fixedScrollTop=null,retryPortrait=null;
  function unscalePoint(p,t=presentation){return t?{x:t.x+(p.x-t.x)/(t.scaleX||t.scale),y:t.y+(p.y-t.y)/(t.scaleY||t.scale)}:p;}
  function presentationRect(e){
   const r=root.NaotocchiHomeZoom?.rect(e)||e.getBoundingClientRect();
@@ -333,7 +333,7 @@
   if(!saved.has(e))saved.set(e,new Map());const previous=saved.get(e);
   for(const [k,v]of Object.entries(props)){if(!previous.has(k))previous.set(k,[e.style.getPropertyValue(k),e.style.getPropertyPriority(k)]);e.style.setProperty(k,String(v),'important');}
  }
- function restore(){delete doc.body.dataset.homeCompactV18;presentation=null;fixedScrollTop=null;delete doc.body.dataset.homeTinyOverview;delete doc.body.dataset.homePortraitScale;for(const [e,props]of saved)for(const [k,[v,p]]of props){if(v)e.style.setProperty(k,v,p);else e.style.removeProperty(k);}saved.clear();[...markers].reverse().forEach(e=>e.remove());markers=[];navigation?.remove();navigation=null;delete doc.body.dataset.homeViewportV8;active=false;}
+ function restore(){delete doc.body.dataset.homeCompactV18;presentation=null;fixedScrollTop=null;retryPortrait=null;delete doc.body.dataset.homeTinyOverview;delete doc.body.dataset.homePortraitScale;for(const [e,props]of saved)for(const [k,[v,p]]of props){if(v)e.style.setProperty(k,v,p);else e.style.removeProperty(k);}saved.clear();[...markers].reverse().forEach(e=>e.remove());markers=[];navigation?.remove();navigation=null;delete doc.body.dataset.homeViewportV8;active=false;}
  function reserve(e){const marker=doc.createElement('div'),height=rect(e).height;marker.style.cssText='flex:0 0 '+height+'px;height:'+height+'px;pointer-events:none';e.before(marker);markers.push(marker);}
  function movePresentation(e,parent){
   if(!e||e.parentNode===parent)return;
@@ -358,6 +358,7 @@
   const css=root.getComputedStyle(e);return css.display==='none'||css.position==='fixed'?0:rect(e).height;
  }));}
  function apply(){
+  let settlePortrait=null;
   const previousPresentation=presentation;pending=false;const should=eligible();if(!should){restore();return;}if(v9&&root.visualViewport&&root.visualViewport.scale!==1)return;restore();
   const fr=rect(frame),cr=rect(controls),hr=rect(device.querySelector('.device-header')),sw=rect(screen).width;
   const viewport=root.visualViewport;
@@ -498,6 +499,50 @@
     // Fixed descendants share this transformed frame's camera scroll. Keep the
     // existing 4px inset inside the resident viewport, below its notice lane.
     const selectionTop=Math.max(0,(presentation.safeTop??p.frameTop)-p.frameTop)+4;
+    if(v18&&!landscape&&(root.NaotocchiHomeZoom?.state?.().zoom||1)===1){
+     const installed=presentation,stageY=p.frameTop+(stageTop+pad-scrollTop)*scaleY;
+     let notifiedScroll=null;
+     // Preserve the fitted stage origin if a native scroll range grows or a
+     // sibling finishes moving after the fit. Integer scroll rounding is valid.
+     function align(){
+      const before=frame.scrollTop,delta=(rect(stage).top-stageY)/scaleY;
+      if(Math.abs(delta)>1.01)frame.scrollTop=before+delta;
+      return Math.abs(delta-(frame.scrollTop-before))<=1.01;
+     }
+     function publish(){
+      const current=frame.scrollTop;
+      if(installed.scrollTop!==current)style(stage,{'--home-selection-top':(current+selectionTop/scaleY)+'px'});
+      fixedScrollTop=current;installed.scrollTop=current;installed.world.top=p.frameTop-current;
+     }
+     settlePortrait=(remaining)=>{
+      if(presentation!==installed)return;
+      if(root.visualViewport?.scale>1||(root.NaotocchiHomeZoom?.state?.().zoom||1)>1){retryPortrait=null;return;}
+      let settled=align();
+      if(settled||remaining===0){
+       publish();
+       if(notifiedScroll!==fixedScrollTop){
+        notifiedScroll=fixedScrollTop;
+        if(root.CustomEvent)stage.dispatchEvent(new root.CustomEvent('home-presentation'));
+        // The resident listener can change the native scroll range synchronously.
+        settled=align();if(settled)publish();
+       }
+      }
+      if(remaining>0){root.requestAnimationFrame(()=>settlePortrait(remaining-1));return;}
+      if(settled){retryPortrait=null;return;}
+      if(!retryPortrait){
+       let lastRange=frame.scrollHeight-frame.clientHeight,checkAt=0,recheckAt=root.performance.now()+350;
+       retryPortrait=now=>{
+        if(now<checkAt)return;
+        checkAt=now+180;
+        const range=frame.scrollHeight-frame.clientHeight;
+        if(range!==lastRange||now>=recheckAt){
+         lastRange=range;if(now>=recheckAt)recheckAt=Infinity;
+         settlePortrait(0);
+        }
+       };
+      }
+     };
+    }
     style(stage,{'--home-selection-top':(frame.scrollTop+selectionTop/scaleY)+'px','--home-selection-left':(4/scaleX)+'px'});
     doc.body.dataset.homeTinyOverview='true';
     doc.body.dataset.homePortraitScale=scale.toFixed(4);
@@ -544,10 +589,11 @@
     movePresentation(invite,device);
     style(invite,{position:'fixed',inset:'0',width:'auto',height:'auto','z-index':'1300'});
    }
-   if(v13&&root.CustomEvent)stage.dispatchEvent(new root.CustomEvent('home-presentation'));
+   if(settlePortrait)settlePortrait(3);
+   else if(v13&&root.CustomEvent)stage.dispatchEvent(new root.CustomEvent('home-presentation'));
    style(dock,{'--v12-choice-x':(vw/2)+'px','--v12-choice-y':(ot+vh/2)+'px','--v12-choice-width':Math.min(360,vw-32)+'px','--v12-choice-height':Math.max(44,vh-32)+'px'});
   }
-  if(v15&&presentation){fixedScrollTop=frame.scrollTop;presentation.scrollTop=fixedScrollTop;}
+  if(v15&&presentation&&!settlePortrait){fixedScrollTop=frame.scrollTop;presentation.scrollTop=fixedScrollTop;}
   root.requestAnimationFrame(()=>root.requestAnimationFrame(()=>{if(active){reveal(selected(),true);if(v11 || v10&&!landscape){followKey=selected()?.dataset.dioramaActor||'';followUntil=Infinity;}}}));
  }
  function schedule(){if(pending)return;pending=true;root.requestAnimationFrame(apply);}
@@ -575,6 +621,6 @@
  doc.addEventListener('pointercancel',resumeCamera,{passive:true});
  frame.addEventListener('wheel',resumeCamera,{passive:true});
  doc.addEventListener('pointerup',()=>{if(v11){resumeAt=Date.now()+200;followUntil=Infinity;}},{passive:true});
- function track(){if(!v12&&v11&&active&&!dragging&&!followKey&&Date.now()>=resumeAt){followKey=selected()?.dataset.dioramaActor||'';followUntil=Infinity;}if(v10&&active){const single=singleActor()?'true':'false';if(stage.dataset.homeSingleActor!==single)stage.dataset.homeSingleActor=single;}if(!v12&&active&&!dragging&&followKey&&Date.now()<followUntil){const a=actors().find(e=>e.dataset.dioramaActor===followKey);reveal(a);}root.requestAnimationFrame(track);}
+ function track(now){if(retryPortrait)retryPortrait(now);if(!v12&&v11&&active&&!dragging&&!followKey&&Date.now()>=resumeAt){followKey=selected()?.dataset.dioramaActor||'';followUntil=Infinity;}if(v10&&active){const single=singleActor()?'true':'false';if(stage.dataset.homeSingleActor!==single)stage.dataset.homeSingleActor=single;}if(!v12&&active&&!dragging&&followKey&&Date.now()<followUntil){const a=actors().find(e=>e.dataset.dioramaActor===followKey);reveal(a);}root.requestAnimationFrame(track);}
  schedule();root.requestAnimationFrame(track);
 })(typeof window==='object'?window:globalThis);
