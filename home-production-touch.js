@@ -334,13 +334,22 @@
   for(const [k,v]of Object.entries(props)){if(!previous.has(k))previous.set(k,[e.style.getPropertyValue(k),e.style.getPropertyPriority(k)]);e.style.setProperty(k,String(v),'important');}
  }
  function restore(){delete doc.body.dataset.homeCompactV18;presentation=null;fixedScrollTop=null;delete doc.body.dataset.homeTinyOverview;delete doc.body.dataset.homePortraitScale;for(const [e,props]of saved)for(const [k,[v,p]]of props){if(v)e.style.setProperty(k,v,p);else e.style.removeProperty(k);}saved.clear();[...markers].reverse().forEach(e=>e.remove());markers=[];navigation?.remove();navigation=null;delete doc.body.dataset.homeViewportV8;active=false;}
- function reserve(e){const marker=doc.createElement('div');marker.style.cssText='flex:0 0 '+rect(e).height+'px;height:'+rect(e).height+'px;pointer-events:none';e.before(marker);markers.push(marker);}
+ function reserve(e){const marker=doc.createElement('div'),height=rect(e).height;marker.style.cssText='flex:0 0 '+height+'px;height:'+height+'px;pointer-events:none';e.before(marker);markers.push(marker);}
  function movePresentation(e,parent){
   if(!e||e.parentNode===parent)return;
   const original=e.parentNode,next=e.nextSibling;parent.appendChild(e);
   markers.push({remove(){original.insertBefore(e,next?.parentNode===original?next:null);}});
  }
  function actors(){return [...stage.querySelectorAll('[data-diorama-actor]')].filter(e=>rect(e).height>0);}
+ function singleActor(){
+  let seen=false;
+  for(const actor of stage.querySelectorAll('[data-diorama-actor]')){
+   if(rect(actor).height<=0)continue;
+   if(seen)return false;
+   seen=true;
+  }
+  return true;
+ }
  function reveal(actor,initial=false){if(v12||!actor||!active)return;const delta=revealDelta(rect(frame),rect(actor));frame.scrollLeft+=delta.x;frame.scrollTop+=delta.y;}
  function selected(){return stage.querySelector('[data-diorama-selected="true"]')||stage.querySelector('[data-diorama-actor^="pet:"]')||doc.getElementById('petSprite');}
  function go(step){const list=actors();if(!list.length)return;const current=list.findIndex(e=>e.dataset.dioramaActor===(viewKey||selected()?.dataset.dioramaActor));const actor=list[(current+step+list.length)%list.length];followKey='';viewKey=actor.dataset.dioramaActor;if(v11){followKey=viewKey;followUntil=Infinity;}reveal(actor);navigation.setAttribute('aria-label',(actor.getAttribute('aria-label')||'住民')+'を表示中');}
@@ -415,8 +424,8 @@
    if(v18&&!landscape){
     const title=device.querySelector('.header-title'),actions=device.querySelector('.header-actions'),money=info.querySelector('#moneyLabel'),season=info.querySelector('.sub-status-row');
     if(title&&actions&&money&&season){
-     const tr=rect(title),mr=rect(money),labels=[...info.querySelectorAll('#ageLabel,#sodachiLabel')],seasonItems=[...season.children].filter(e=>rect(e).height>0);
-     const compact=portraitHeader({headerTop:hr.top,titleHeight:tr.height,infoTop:p.infoTop,labelsRight:Math.max(...labels.map(e=>rect(e).right)),actionsLeft:rect(actions).left,seasonRight:Math.max(...seasonItems.map(e=>rect(e).right)),moneyLeft:mr.left});
+     const tr=rect(title),mr=rect(money),labels=[...info.querySelectorAll('#ageLabel,#sodachiLabel')],seasonItems=[...season.children].map(rect).filter(r=>r.height>0);
+     const compact=portraitHeader({headerTop:hr.top,titleHeight:tr.height,infoTop:p.infoTop,labelsRight:Math.max(...labels.map(e=>rect(e).right)),actionsLeft:rect(actions).left,seasonRight:Math.max(...seasonItems.map(r=>r.right)),moneyLeft:mr.left});
      if(compact.infoTop<p.infoTop){
       // The transparent information row shares the header's vertical band.
       // Keep the original action buttons above that row for their full hit area.
@@ -429,7 +438,7 @@
      }
     }
     if(meters){
-     const r=rect(meters),css=root.getComputedStyle(meters),bottom=Math.max(r.top,...[...meters.children].filter(e=>rect(e).height>0).map(e=>rect(e).bottom));
+     const r=rect(meters),css=root.getComputedStyle(meters),bottom=Math.max(r.top,...[...meters.children].map(rect).filter(r=>r.height>0).map(r=>r.bottom));
      const safeBottom=parseFloat(root.getComputedStyle(doc.documentElement).getPropertyValue('--safe-bottom'))||0;
      Object.assign(p,portraitFooter(p,{contentHeight:bottom-r.top+(parseFloat(css.paddingBottom)||0),safeBottom}));
      style(meters,{top:p.metersTop+'px',height:p.metersHeight+'px'});
@@ -566,6 +575,6 @@
  doc.addEventListener('pointercancel',resumeCamera,{passive:true});
  frame.addEventListener('wheel',resumeCamera,{passive:true});
  doc.addEventListener('pointerup',()=>{if(v11){resumeAt=Date.now()+200;followUntil=Infinity;}},{passive:true});
- function track(){if(!v12&&v11&&active&&!dragging&&!followKey&&Date.now()>=resumeAt){followKey=selected()?.dataset.dioramaActor||'';followUntil=Infinity;}if(v10&&active){const single=actors().length<=1?'true':'false';if(stage.dataset.homeSingleActor!==single)stage.dataset.homeSingleActor=single;}if(!v12&&active&&!dragging&&followKey&&Date.now()<followUntil){const a=actors().find(e=>e.dataset.dioramaActor===followKey);reveal(a);}root.requestAnimationFrame(track);}
+ function track(){if(!v12&&v11&&active&&!dragging&&!followKey&&Date.now()>=resumeAt){followKey=selected()?.dataset.dioramaActor||'';followUntil=Infinity;}if(v10&&active){const single=singleActor()?'true':'false';if(stage.dataset.homeSingleActor!==single)stage.dataset.homeSingleActor=single;}if(!v12&&active&&!dragging&&followKey&&Date.now()<followUntil){const a=actors().find(e=>e.dataset.dioramaActor===followKey);reveal(a);}root.requestAnimationFrame(track);}
  schedule();root.requestAnimationFrame(track);
 })(typeof window==='object'?window:globalThis);

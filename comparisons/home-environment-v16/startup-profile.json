@@ -1,0 +1,299 @@
+{
+  "scope": "Cold production Home, unchanged v15 graphics and game. Isolated candidate replaces home-production-diorama.js and home-production-touch.js only.",
+  "configuration": {
+    "viewport": [
+      320,
+      844
+    ],
+    "deviceScaleFactor": 1,
+    "scene": "forest / autumn / day / snow",
+    "residents": 28,
+    "cpuThrottlingRate": 4,
+    "cpuAffinity": [
+      0,
+      1,
+      2
+    ],
+    "host": "shared Linux runner",
+    "chromium": "156.0.8078.79",
+    "samples": "One instrumented run each, plus three uninstrumented runs per version in AB/BA/AB order. Fresh browser contexts."
+  },
+  "trace": {
+    "v15": {
+      "scopeMs": {
+        "model.sync": {
+          "calls": 12,
+          "total": 1182.1,
+          "maximum": 915.4
+        },
+        "diorama.publishResidentEnvelope": {
+          "calls": 12,
+          "total": 1876.7,
+          "maximum": 393.9
+        },
+        "diorama.paint": {
+          "calls": 88,
+          "total": 741.9,
+          "maximum": 90
+        },
+        "diorama.sync": {
+          "calls": 14,
+          "total": 3271.3,
+          "maximum": 1308.5
+        },
+        "diorama.paintForeground": {
+          "calls": 2408,
+          "total": 489.6,
+          "maximum": 35.2
+        },
+        "diorama.presentationChanged": {
+          "calls": 4,
+          "total": 1586.0,
+          "maximum": 581.8
+        },
+        "touch.apply": {
+          "calls": 4,
+          "total": 2577.1,
+          "maximum": 873.2
+        },
+        "world.createHomeWorld": {
+          "calls": 1,
+          "total": 2.2,
+          "maximum": 2.2
+        },
+        "world.setEnvironment": {
+          "calls": 5,
+          "total": 2.1,
+          "maximum": 1.7
+        },
+        "world.navigation": {
+          "calls": 8,
+          "total": 5.6,
+          "maximum": 1.7
+        },
+        "world.draw": {
+          "calls": 68,
+          "total": 1485.8,
+          "maximum": 485.7
+        }
+      },
+      "rectReadsByCaller": {
+        "game-or-browser": [
+          3893,
+          497.1
+        ],
+        "touch.apply": [
+          248,
+          630.1
+        ],
+        "model.sync": [
+          60734,
+          436.7
+        ],
+        "diorama.sync": [
+          280,
+          26.5
+        ],
+        "world.navigation": [
+          32,
+          0.1
+        ],
+        "diorama.presentationChanged": [
+          3,
+          82.5
+        ],
+        "diorama.paintForeground": [
+          3976,
+          307.5
+        ],
+        "world.draw": [
+          204,
+          147.5
+        ]
+      },
+      "maxLongAnimationFrameMs": 2276.5,
+      "browserMetrics": {
+        "LayoutCount": 300,
+        "RecalcStyleCount": 567,
+        "LayoutDuration": 0.374171,
+        "RecalcStyleDuration": 3.39636,
+        "ScriptDuration": 4.740455
+      },
+      "decodeImage": {
+        "calls": 38,
+        "threadMs": 412.68899999999996,
+        "longestMs": 323.046
+      },
+      "seasonalArtworkHttpMs": 12.8,
+      "errors": [],
+      "residents": 28,
+      "envelopeSha256": "f1bf4091284ef5265dad6fd392cd6f0306a4aaef0122e629fff091392de6f62c",
+      "seatsSha256": "3d8b7afd5a7e1683c8e80195c4abc9c275af9483627ab5f1ee51ddb86613fb31"
+    },
+    "startupChanges": {
+      "scopeMs": {
+        "model.sync": {
+          "calls": 14,
+          "total": 455.7,
+          "maximum": 200.9
+        },
+        "diorama.publishResidentEnvelope": {
+          "calls": 14,
+          "total": 346.7,
+          "maximum": 116.8
+        },
+        "diorama.paint": {
+          "calls": 73,
+          "total": 590.2,
+          "maximum": 66.2
+        },
+        "diorama.sync": {
+          "calls": 14,
+          "total": 977.1,
+          "maximum": 276
+        },
+        "diorama.paintForeground": {
+          "calls": 2016,
+          "total": 387.8,
+          "maximum": 48
+        },
+        "diorama.presentationChanged": {
+          "calls": 5,
+          "total": 654.5,
+          "maximum": 218.5
+        },
+        "touch.apply": {
+          "calls": 5,
+          "total": 1817.9,
+          "maximum": 468.7
+        },
+        "world.createHomeWorld": {
+          "calls": 1,
+          "total": 3.9,
+          "maximum": 3.9
+        },
+        "world.setEnvironment": {
+          "calls": 5,
+          "total": 1.1,
+          "maximum": 1
+        },
+        "world.navigation": {
+          "calls": 9,
+          "total": 6.4,
+          "maximum": 3.5
+        },
+        "world.draw": {
+          "calls": 51,
+          "total": 1302.1,
+          "maximum": 452.3
+        }
+      },
+      "rectReadsByCaller": {
+        "game-or-browser": [
+          850,
+          399.9
+        ],
+        "touch.apply": [
+          275,
+          693.6
+        ],
+        "model.sync": [
+          964,
+          50.1
+        ],
+        "diorama.sync": [
+          336,
+          21.4
+        ],
+        "world.navigation": [
+          36,
+          1.3
+        ],
+        "diorama.presentationChanged": [
+          4,
+          115.8
+        ],
+        "diorama.paintForeground": [
+          3192,
+          246.4
+        ],
+        "world.draw": [
+          153,
+          117.4
+        ]
+      },
+      "maxLongAnimationFrameMs": 1269.5,
+      "browserMetrics": {
+        "LayoutCount": 195,
+        "RecalcStyleCount": 448,
+        "LayoutDuration": 0.292843,
+        "RecalcStyleDuration": 2.43329,
+        "ScriptDuration": 4.470338
+      },
+      "decodeImage": {
+        "calls": 38,
+        "threadMs": 480.181,
+        "longestMs": 302.465
+      },
+      "seasonalArtworkHttpMs": 36.4,
+      "errors": [],
+      "residents": 28,
+      "envelopeSha256": "f1bf4091284ef5265dad6fd392cd6f0306a4aaef0122e629fff091392de6f62c",
+      "seatsSha256": "3d8b7afd5a7e1683c8e80195c4abc9c275af9483627ab5f1ee51ddb86613fb31"
+    }
+  },
+  "plain": {
+    "v15": {
+      "maxLongAnimationFrameMs": [
+        2189.4,
+        3613,
+        1927.6
+      ],
+      "medianMs": 2189.4,
+      "largestCallback": [
+        "home-production-diorama.js",
+        "script.js",
+        "home-production-diorama.js"
+      ]
+    },
+    "startupChanges": {
+      "maxLongAnimationFrameMs": [
+        1352.7,
+        990.4,
+        1548.8
+      ],
+      "medianMs": 1352.7,
+      "largestCallback": [
+        "script.js",
+        "script.js",
+        "home-production-touch.js"
+      ]
+    }
+  },
+  "notes": [
+    "Function timings are inclusive and nested. Rect times include synchronous layout. Tracing Decode Image covers all images and threads; seasonalArtworkHttpMs describes transfer, not decode.",
+    "Live time and model-private randomness advance between callbacks; performance sampling at a later presentation event is not a seating invariance test. seating-parity.py captures the first synchronous seating before subsequent movement.",
+    "Host contention influences absolute durations. No device-level or iPhone timing inference."
+  ],
+  "seatingParity": {
+    "method": "Capture inside the first model.sync with a valid terrain navigation after the same first camera fit. The test waits for the fit before releasing the terrain module on both sides, because module loading can finish before or after the fit in v15 itself.",
+    "regions": 13,
+    "widths": [
+      320,
+      375,
+      390,
+      430
+    ],
+    "residentsPerScene": 28,
+    "matchedConditions": 52,
+    "matchedResidentRecords": 1456,
+    "compared": [
+      "stage size",
+      "projection mode",
+      "roster order and identifiers",
+      "foot coordinates",
+      "body dimensions",
+      "full cast extents"
+    ]
+  }
+}

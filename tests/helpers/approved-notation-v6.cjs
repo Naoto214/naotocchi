@@ -9,8 +9,14 @@ const homePins = require('./home-production-pins.json');
 const environmentV14Pins = require('./home-environment-v14-pins.json');
 const environmentV15Pins = require('./home-environment-v15-pins.json');
 
+const environmentV16Pins = require('./home-environment-v16-pins.json');
+
+function restoreV15(file, bytes) {
+  return restoreDelta(file, bytes, environmentV16Pins[file]);
+}
+
 function restoreV13(file, bytes) {
-  const v14 = restoreDelta(file, bytes, environmentV15Pins[file]);
+  const v14 = restoreDelta(file, restoreV15(file, bytes), environmentV15Pins[file]);
   return restoreDelta(file, v14, environmentV14Pins[file]);
 }
 
@@ -53,4 +59,4 @@ function restore(file, text) {
   return bytes === null ? null : bytes.toString('utf8');
 }
 
-module.exports = {files, verifyCurrent, restore, restoreBytes};
+module.exports = {files, verifyCurrent, restore, restoreBytes, restoreV15};

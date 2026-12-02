@@ -1,0 +1,227 @@
+{
+  "home-production-world.mjs": {
+    "before": "93589e741e170679650667fad1894900eac75ff8",
+    "after": "4afd7acf9c398e540ee365d15e9e5dabe5d1d153",
+    "size": 17869,
+    "reverse": [
+      [
+        16000,
+        16204,
+        "  paintWindborne(screen,t,env,mood,time/1000,{wind:air.wind,seed:air.sky.shift?.[0],tier:Math.min(2,Math.max(flags.tier||0,quality-1)),document:doc,lively:maximum,layers:seasonal&&layers.rings ? {...layers,rings:false} : layers,amount});\n"
+      ],
+      [
+        15590,
+        15703,
+        "     paintAutumnLeaves(screen,t,scene[1],scene[2],time/1000,opacity,at=>share*amount('leaf',at));\n"
+      ],
+      [
+        15091,
+        15270,
+        ""
+      ],
+      [
+        14869,
+        14928,
+        "    wildlife(ctx,t,env,clock,quality,fade.alpha,air);\n"
+      ],
+      [
+        14164,
+        14717,
+        "  if(living&&fade.image)paintLiving(ctx,t,fade,time/1000,env,flags.reducedMotion,{maximum,final,quality,rainAmount:air.rain,treeSway:treeSway(),wind:windBoost(),daySource:region=>seasonalArtPath(region,env.season,'day'),layers,level:air.wind,sky:air.sky,clouds:((typeof options.cloudStyle==='function'?options.cloudStyle():options.cloudStyle)||win.NaotocchiCloudStyle)!=='none',document:doc});\n"
+      ],
+      [
+        576,
+        644,
+        "import {createWildlife} from './home-environment/v15/wildlife.mjs';\n"
+      ],
+      [
+        430,
+        430,
+        "import {paintWindborne} from './home-environment/v15/atmosphere.mjs';\n"
+      ],
+      [
+        0,
+        104,
+        "import {paintAutumnLeaves} from './home-environment/home-autumn-leaves.mjs';\n"
+      ]
+    ]
+  },
+  "home-production-diorama.js": {
+    "before": "b503838b4d4ad2fb25077fe815c71b625f8168fb",
+    "after": "b1c85a85262ab8f72fb13cdbcd6d7c7b6243a374",
+    "size": 71286,
+    "reverse": [
+      [
+        70899,
+        71281,
+        "  return {displayWalkingBounds,portraitWalkingBounds,localOcclusionPolygons,residentPaintExtent,residentInkBand,noticeChunks,textLayout,homeText,homeWarnings,sceneFor,createGestureGuide,createController,facingScale,crowdScale,scaleLayout,layoutTerrainCast,sleepAccentShift,effectPosition,effectTrajectory,placeActorEffects,speechPlacement,speechTail,placeGroundProps};\n"
+      ],
+      [
+        50928,
+        51061,
+        ""
+      ],
+      [
+        50218,
+        50916,
+        "        let maxDepth=1;\n        // Camera reservation uses the original navigation grid, not added ground.\n        for(let y=b.top;y<=b.bottom+.001;y+=Math.min(8,Math.max(1,b.bottom-y))) {\n          for(let x=b.left;x<=b.right+.001;x+=Math.min(8,Math.max(1,b.right-x))){\n            if(!layoutNavigation||layoutNavigation.valid({x,y})){\n              left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);\n              const depth=layoutNavigation?.depthScale?.({x,y})||1;\n              maxDepth=Math.max(maxDepth,depth);\n              if(v15)for(const [sy,sup,sdown]of residentInkBand({x,y,top:b.top,bottom:b.bottom,up:paint.up,down:paint.down},layoutNavigation)){\n                const ink=fitVertical.get(sy)||[0,0];fitVertical.set(sy,[Math.max(ink[0],sup),Math.max(ink[1],sdown)]);\n              }\n              if(depthAware)for(const [sy,sup,sdown]of residentInkBand({x,y,top:b.top,bottom:b.bottom,up,down},layoutNavigation)){\n                const ink=vertical.get(sy)||[0,0];vertical.set(sy,[Math.max(ink[0],sup),Math.max(ink[1],sdown)]);top=Math.min(top,sy);bottom=Math.max(bottom,sy);\n              }\n            }\n"
+      ],
+      [
+        48812,
+        49770,
+        "        if(v15&&a.kind==='pet'&&doc.createElement){\n          // Measure the approved SVG paths, including their existing translations.\n          // Keep this independent of the currently visible expression and model bounds.\n          const probe=doc.createElement('div');probe.style.cssText='position:absolute;visibility:hidden;pointer-events:none';\n          const boxes=[];let measurable=true;stage.appendChild(probe);\n          try{for(const kind of Object.keys(accentCenters)){\n            const html=env.NaotocchiPetExpression?.accentFor?.(row.asset,kind)||'';if(!html)continue;\n            probe.innerHTML=html;const svg=probe.querySelector?.('svg');if(!svg?.getBBox){measurable=false;break;}\n            const b=svg.getBBox();boxes.push({y:b.y,height:b.height});\n          }}catch(_){measurable=false;}finally{probe.remove();}\n"
+      ],
+      [
+        48357,
+        48632,
+        "        if(a.kind==='pet')for(const kind of Object.keys(accentCenters)){\n          const html=env.NaotocchiPetExpression?.accentFor?.(row.asset,kind)||'',m=html.match(/translate\\(\\s*[-\\d.]+[ ,]+([-\\d.]+)/);if(!m)continue;\n"
+      ],
+      [
+        47669,
+        47698,
+        ""
+      ],
+      [
+        46500,
+        46706,
+        "        model.sync([...rows.values()].map(({key,kind,id,x,y,w,h,extent,temperament})=>({key,kind,id,x,y,w,h,extent:{...extent,top:Math.max(extent?.top||h,h)+12},temperament})),{...scene,newbornPoint:null});\n"
+      ],
+      [
+        45213,
+        45457,
+        "      rows=next;view.hidden=!enabled||rows.size<=5;model.sync([...rows.values()].map(({key,kind,id,x,y,w,h,extent,temperament})=>({key,kind,id,x,y,w,h,extent:{...extent,top:Math.max(extent?.top||h,h)+12},temperament})),{...scene,newbornPoint});\n"
+      ],
+      [
+        36509,
+        36727,
+        ""
+      ],
+      [
+        35849,
+        35871,
+        ""
+      ],
+      [
+        33481,
+        33666,
+        "      const polygons=polygonsAt(a).map(poly=>poly.map(([x,y])=>p?[p.x+(host.left+x-p.x)*p.scaleX,p.y+(host.top+y-p.y)*p.scaleY]:[host.left+x,host.top+y]));\n      for(const n of [...row.owner.querySelectorAll('.character-asset'),...(row.attachments||[])]){\n"
+      ],
+      [
+        33090,
+        33380,
+        ""
+      ],
+      [
+        30011,
+        30390,
+        ""
+      ],
+      [
+        29636,
+        29980,
+        ""
+      ],
+      [
+        25719,
+        25844,
+        "      import('./home-production-world.mjs?v=18092d6829db').then(mod=>{if(generation!==loadGeneration||dead||!enabled)return;\n"
+      ],
+      [
+        3907,
+        5392,
+        ""
+      ]
+    ]
+  },
+  "home-production-touch.js": {
+    "before": "36160a5d69807d5eae571c061988312987b6c36c",
+    "after": "ead29aba979d284216e26b3a3ae31a04ce5391b9",
+    "size": 47808,
+    "reverse": [
+      [
+        47250,
+        47713,
+        " function track(){if(!v12&&v11&&active&&!dragging&&!followKey&&Date.now()>=resumeAt){followKey=selected()?.dataset.dioramaActor||'';followUntil=Infinity;}if(v10&&active){const single=actors().length<=1?'true':'false';if(stage.dataset.homeSingleActor!==single)stage.dataset.homeSingleActor=single;}if(!v12&&active&&!dragging&&followKey&&Date.now()<followUntil){const a=actors().find(e=>e.dataset.dioramaActor===followKey);reveal(a);}root.requestAnimationFrame(track);}\n"
+      ],
+      [
+        33930,
+        34087,
+        "     const r=rect(meters),css=root.getComputedStyle(meters),bottom=Math.max(r.top,...[...meters.children].filter(e=>rect(e).height>0).map(e=>rect(e).bottom));\n"
+      ],
+      [
+        32857,
+        33276,
+        "     const tr=rect(title),mr=rect(money),labels=[...info.querySelectorAll('#ageLabel,#sodachiLabel')],seasonItems=[...season.children].filter(e=>rect(e).height>0);\n     const compact=portraitHeader({headerTop:hr.top,titleHeight:tr.height,infoTop:p.infoTop,labelsRight:Math.max(...labels.map(e=>rect(e).right)),actionsLeft:rect(actions).left,seasonRight:Math.max(...seasonItems.map(e=>rect(e).right)),moneyLeft:mr.left});\n"
+      ],
+      [
+        24579,
+        24791,
+        ""
+      ],
+      [
+        24020,
+        24226,
+        " function reserve(e){const marker=doc.createElement('div');marker.style.cssText='flex:0 0 '+rect(e).height+'px;height:'+rect(e).height+'px;pointer-events:none';e.before(marker);markers.push(marker);}\n"
+      ]
+    ]
+  },
+  "index.html": {
+    "before": "c9eca816fd927de5157357435bddef7f911b3609",
+    "after": "7f9c5de2dc2344f2809f5d69d4b633e5a2753192",
+    "size": 73358,
+    "reverse": [
+      [
+        72732,
+        72862,
+        "  <script src=\"home-production-touch.js?v=4b70951f62b9\"></script>\n  <script src=\"home-pinch-zoom.js?v=21e721f028b0\"></script>\n"
+      ],
+      [
+        72613,
+        72681,
+        "  <script src=\"home-production-diorama.js?v=da9a2647ec8d\"></script>\n"
+      ]
+    ]
+  },
+  "tools/pages/allowlist.json": {
+    "before": "fb8b93644df6c70d3f2ea45e59d76f4dad2041e0",
+    "after": "dbbe34407add0c6fe8219a545dac937a34c6737d",
+    "size": 326134,
+    "reverse": [
+      [
+        324697,
+        325239,
+        "    \"home-environment/v15/wildlife.mjs\": \"018c991bff8edada96132a7a359713b7581a7016d5a7e781b9854f859e6bae9e\"\n"
+      ],
+      [
+        291322,
+        291408,
+        "    \"index.html\": \"f487305a3666d997e7ae54d87fce89c5e70ef26beb56187aff5739f6341f22e3\",\n"
+      ],
+      [
+        290465,
+        290566,
+        "    \"home-production-world.mjs\": \"18092d6829db64b6b0c6ae9d7e5aa0ad1682b05ca3b3c4af5e349ec5755c24a8\",\n"
+      ],
+      [
+        290260,
+        290360,
+        "    \"home-production-touch.js\": \"4b70951f62b995ace2c8eed7cc432e71cbae3dc833600dd983285e0bd54b20d0\",\n"
+      ],
+      [
+        289753,
+        289855,
+        "    \"home-production-diorama.js\": \"da9a2647ec8df4e529f27ff8f0e5090cf72362e3e189b3e622843da1e5be4598\",\n"
+      ],
+      [
+        198585,
+        198615,
+        ""
+      ],
+      [
+        198394,
+        198526,
+        ""
+      ]
+    ]
+  }
+}

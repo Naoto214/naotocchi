@@ -9,8 +9,43 @@ const v14RegistryPath = 'tests/helpers/home-environment-v14.json';
 const v14Files = JSON.parse(readFileSync(v14RegistryPath));
 const v15RegistryPath = 'tests/helpers/home-environment-v15.json';
 const v15Files = JSON.parse(readFileSync(v15RegistryPath));
-const v14Inventory = files => files.filter(file => !Object.hasOwn(v15Files, file));
+const v16RegistryPath = 'tests/helpers/home-environment-v16.json';
+const v16Files = JSON.parse(readFileSync(v16RegistryPath));
+const v15Inventory = files => files.filter(file => !Object.hasOwn(v16Files, file));
+const v14Inventory = files => v15Inventory(files).filter(file => !Object.hasOwn(v15Files, file));
 const v13Inventory = files => v14Inventory(files).filter(file => !Object.hasOwn(v14Files, file));
+
+test('v16 sources match their reviewed bytes and extend the complete v15 inventory', () => {
+  const manifest = JSON.parse(readFileSync('tools/pages/allowlist.json'));
+  assert.equal(hash(readFileSync(v16RegistryPath)), 'bd77663e312e9dee9384a4cfbc2096946b54c13b3d47a4560aa19ee7f9fecd23');
+  assert.equal(hash(v15Inventory(manifest.files).sort().join('\n') + '\n'),
+    '9f14a492c01216e72b707ef7cbad53f2186999516d487a9c6581d8b1a133e8dd');
+  for (const [file, digest] of Object.entries(v16Files)) {
+    assert.equal(manifest.files.filter(entry => entry === file).length, 1, file);
+    assert.equal(hash(readFileSync(file)), digest, file);
+    assert.equal(manifest.reviewed_runtime_sources[file], digest, file);
+  }
+});
+
+test('v16 deltas restore the approved v15 deployment and reject independent byte edits', () => {
+  const {restoreV15} = require('../../helpers/approved-notation-v6.cjs');
+  const approved = {
+    'index.html': 'f487305a3666d997e7ae54d87fce89c5e70ef26beb56187aff5739f6341f22e3',
+    'tools/pages/allowlist.json': 'feca547017b16b095364defc985295fe3208e34c5c004353dcaa623e16343ca4',
+    'home-production-diorama.js': 'da9a2647ec8df4e529f27ff8f0e5090cf72362e3e189b3e622843da1e5be4598',
+    'home-production-touch.js': '4b70951f62b995ace2c8eed7cc432e71cbae3dc833600dd983285e0bd54b20d0',
+    'home-production-world.mjs': '18092d6829db64b6b0c6ae9d7e5aa0ad1682b05ca3b3c4af5e349ec5755c24a8',
+  };
+  for (const [file, digest] of Object.entries(approved)) {
+    const bytes = readFileSync(file);
+    assert.equal(hash(restoreV15(file, bytes)), digest, file);
+    const changed = Buffer.from(bytes);
+    changed[0] ^= 1;
+    assert.notEqual(hash(restoreV15(file, changed)), digest, file);
+    const extra = Buffer.concat([bytes, Buffer.from([0xff])]);
+    assert.notEqual(hash(restoreV15(file, extra)), digest, file);
+  }
+});
 
 test('the v15 additions match their reviewed bytes and retain the entire v14 inventory', () => {
   const manifest = JSON.parse(readFileSync('tools/pages/allowlist.json'));
@@ -75,11 +110,16 @@ test('the pinch zoom camera is the only other addition and is pinned byte for by
   assert.equal(manifest.files.filter(entry => entry === pinchZoom).length, 1);
   assert.equal(hash(readFileSync(pinchZoom)), pinchZoomDigest);
   assert.equal(manifest.reviewed_runtime_sources[pinchZoom], pinchZoomDigest);
-  assert.ok(readFileSync('index.html', 'utf8').includes(pinchZoom + '?v=' + pinchZoomDigest.slice(0, 12)));
+  const currentHTML = readFileSync('index.html');
+  const v15HTML = require('../../helpers/approved-notation-v6.cjs').restoreV15('index.html', currentHTML);
+  assert.ok(v15HTML.toString('utf8').includes(pinchZoom + '?v=' + pinchZoomDigest.slice(0, 12)));
+  const active = 'home-pinch-zoom-v16.js';
+  const tokens = [...currentHTML.toString('utf8').matchAll(/<script src="(home-pinch-zoom[^"]*)"><\/script>/g)];
+  assert.deepEqual(tokens.map(match => match[1]), [active + '?v=' + v16Files[active].slice(0, 12)]);
   // The camera never names the movement model, navigation or saved state.
-  const source = readFileSync(pinchZoom, 'utf8');
+  const sources = [pinchZoom, active].map(file => readFileSync(file, 'utf8'));
   for (const word of ['localStorage', 'sessionStorage', 'NaotocchiHomeDiorama', '.move(', '.sync(', 'navigation', 'saveState'])
-    assert.ok(!source.includes(word), 'camera must not touch ' + word);
+    assert.ok(sources.every(source => !source.includes(word)), 'camera must not touch ' + word);
 });
 
 for (const file of ['home-recovered-navigation.mjs', 'tests/home-production-test.cjs']) {

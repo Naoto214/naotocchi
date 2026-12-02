@@ -1,0 +1,27 @@
+{
+  "engine": "webkit",
+  "version": "26.5",
+  "scenes": 832,
+  "frames": 3328,
+  "changed": 19080,
+  "above8": 2,
+  "maxRGB": 9,
+  "summedRGB": 68830,
+  "activeFrames": 1185,
+  "activePixels": 39721,
+  "zoom": {
+    "frames": 208,
+    "changed": 6123,
+    "maxRGB": 3,
+    "above8": 0
+  },
+  "worst": {
+    "region": "deepsea",
+    "season": "summer",
+    "time": "day",
+    "weather": "rain",
+    "sec": 3,
+    "x": 246,
+    "y": 108
+  }
+}
