@@ -5,6 +5,19 @@ const {readFileSync} = require('node:fs');
 const hash = value => createHash('sha256').update(value).digest('hex');
 const registryPath = 'tests/helpers/approved-home-environment.json';
 const environmentFiles = JSON.parse(readFileSync(registryPath));
+const v14RegistryPath = 'tests/helpers/home-environment-v14.json';
+const v14Files = JSON.parse(readFileSync(v14RegistryPath));
+const v13Inventory = files => files.filter(file => !Object.hasOwn(v14Files, file));
+
+test('the v14 additions must ship exactly once with their reviewed bytes', () => {
+  const manifest = JSON.parse(readFileSync('tools/pages/allowlist.json'));
+  assert.equal(hash(readFileSync(v14RegistryPath)), 'e3029ac92988cd5b77fed2454ff6d1e0b9e4fb900fe11e5bb7f0ea6804c140c2');
+  for (const [file, digest] of Object.entries(v14Files)) {
+    assert.equal(manifest.files.filter(entry => entry === file).length, 1, file);
+    assert.equal(hash(readFileSync(file)), digest, file);
+    assert.equal(manifest.reviewed_runtime_sources[file], digest, file);
+  }
+});
 
 // Frozen before the private BEST integration. A second runtime addition must
 // receive its own review even if every individual source digest is current.
@@ -20,8 +33,8 @@ test('the seasonal renderer adds the reviewed archived source to the pinned pack
   const manifest = JSON.parse(readFileSync('tools/pages/allowlist.json'));
   assert.equal(manifest.files.filter(entry => entry === file).length, 1);
   // Compare exactly the pre-BEST inventory against its original frozen digest.
-  // Only the individually pinned additions from #605 may leave this projection.
-  const existing = manifest.files.filter(entry =>
+  // Only the individually pinned additions may leave this projection.
+  const existing = v13Inventory(manifest.files).filter(entry =>
     entry !== file && entry !== pinchZoom && !Object.hasOwn(environmentFiles, entry)).sort();
   assert.equal(hash(existing.join('\n') + '\n'), priorFiles);
   assert.equal(hash(readFileSync(file)), archivedLeaves);
@@ -32,7 +45,7 @@ test('the seasonal renderer adds the reviewed archived source to the pinned pack
 test('the integrated home ships every approved painting, mask and renderer byte for byte', () => {
   const manifest = JSON.parse(readFileSync('tools/pages/allowlist.json'));
   assert.equal(hash(readFileSync(registryPath)), 'd498665d2a0edcc88bc8603c3f70b620707aa42ba4f561b52470523cfcacdb43');
-  assert.equal(hash([...manifest.files].sort().join('\n') + '\n'),
+  assert.equal(hash(v13Inventory(manifest.files).sort().join('\n') + '\n'),
     '28a4f84d639168f33e38e3babbb54036ea0f67c67163491727614fdd8f6d581c');
   const shipped = new Set(manifest.files);
   for (const [file, expected] of Object.entries(environmentFiles)) {

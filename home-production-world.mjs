@@ -2,9 +2,10 @@ import {paintAutumnLeaves} from './home-environment/home-autumn-leaves.mjs';
 import {usesAutumnLeaves as hasLegacyLeaves, paintAutumnLeaves as paintLegacyLeaves} from './home-autumn-leaves.mjs?v=059657479bfe';
 import {extendVisibleGroundNavigation} from './home-visible-ground-navigation.mjs?v=3a36d9ce7eab';
 import {createDayparts,atmosphere,seasonalArtPath} from './home-dayparts.mjs?v=0ec3a0be16c6';
-import {paintFalling,paintWeatherVeil} from './home-environment/home-atmosphere-fx.mjs';
-import {paintLiving} from './home-environment/living/living.mjs';
-import {createWildlife} from './home-environment/living/wildlife.mjs';
+import {paintWindborne} from './home-environment/v14/atmosphere.mjs';
+import {paintWeatherVeil} from './home-environment/home-atmosphere-fx.mjs';
+import {paintLiving} from './home-environment/living/living-v14.mjs';
+import {createWildlife} from './home-environment/v14/wildlife.mjs';
 import {layersFor,createClimate} from './home-environment/home-climate.mjs';
 import {ART_CANDIDATES,selectRecoveredScene} from './home-production-manifest.mjs';
 import {artTransform,paintBackdrop,backdropComposition} from './home-production-transform.mjs';
@@ -40,9 +41,13 @@ export function createHomeWorld(options){
  const treeSway=()=>(typeof options.treeSway==='function'?options.treeSway():options.treeSway)||win.NaotocchiTreeSway||'tips2';
  // Wind and particle amounts drift over time, differently on every visit. `options.climate()`
  // lets the trial page pin a level, speed time up, or supply measured weather.
- const climate=createClimate((win.crypto ?? globalThis.crypto).getRandomValues(new Uint32Array(1))[0]),pinned=()=>(typeof options.climate==='function'?options.climate():options.climate)||win.NaotocchiClimate||{};
+ // The private comparison can replay a visit. Ordinary visits keep independent seeds.
+ const visitSeed=()=>Number.isInteger(win.NaotocchiEnvironmentSeed)
+   ? win.NaotocchiEnvironmentSeed >>> 0
+   : (win.crypto ?? globalThis.crypto).getRandomValues(new Uint32Array(1))[0];
+ const climate=createClimate(visitSeed()),pinned=()=>(typeof options.climate==='function'?options.climate():options.climate)||win.NaotocchiClimate||{};
  let air={wind:1};
- const wildlife=createWildlife((win.crypto ?? globalThis.crypto).getRandomValues(new Uint32Array(1))[0]);
+ const wildlife=createWildlife(visitSeed());
  const windBoost=()=>Number(typeof options.wind==='function'?options.wind():options.wind)||0;
  // Repaint interval of the living layer. It follows the frame pacing the whole home achieves:
  // slow frames step it down and finally off, sustained smooth frames step it back up.
@@ -155,8 +160,8 @@ export function createHomeWorld(options){
   // claim that baked sunset/sunbeams have become a completed night artwork.
   if(!fade.image&&(env.time==='night'||env.weather==='rain')){ctx.fillStyle=env.time==='night'?'rgba(21,30,73,.24)':'rgba(38,57,78,.15)';if(contain&&v15)ctx.fillRect(t.left,t.top,t.width,t.height);else ctx.fillRect(0,0,host.width,host.height);}
   if(living&&fade.image)paintLiving(ctx,t,fade,time/1000,env,flags.reducedMotion,{maximum,final,quality,rainAmount:air.rain,treeSway:treeSway(),wind:windBoost(),daySource:region=>seasonalArtPath(region,env.season,'day'),layers,level:air.wind,sky:air.sky,clouds:((typeof options.cloudStyle==='function'?options.cloudStyle():options.cloudStyle)||win.NaotocchiCloudStyle)!=='none',document:doc});
-  if(living&&!flags.reducedMotion&&fade.image?.src?.endsWith('/'+env.season+'/'+env.region+'-'+env.time+'.webp'))
-    wildlife(ctx,t,env,clock,quality,fade.alpha);
+  if(living&&!flags.reducedMotion&&win.NaotocchiWildlifeEnabled!==false&&fade.image?.src?.endsWith('/'+env.season+'/'+env.region+'-'+env.time+'.webp'))
+    wildlife(ctx,t,env,clock,quality,fade.alpha,air);
   }}
   lastFrame=frame;screen.setTransform(1,0,0,1,0,0);screen.drawImage(backdrop,0,0);
   if(!falls||!loaded||!img)return;
@@ -176,7 +181,7 @@ export function createHomeWorld(options){
    layer(fade.image,fade.alpha);
   }
   const seasonal=fade.image?.src?.includes('/assets/home-seasons/');
-  paintFalling(screen,t,env,mood,time/1000,{tier:Math.min(2,Math.max(flags.tier||0,quality-1)),document:doc,lively:maximum,layers:seasonal&&layers.rings ? {...layers,rings:false} : layers,amount});
+  paintWindborne(screen,t,env,mood,time/1000,{wind:air.wind,seed:air.sky.shift?.[0],tier:Math.min(2,Math.max(flags.tier||0,quality-1)),document:doc,lively:maximum,layers:seasonal&&layers.rings ? {...layers,rings:false} : layers,amount});
  }
  return {pointIndependentOcclusion:true,setEnvironment,navigation,draw,observationPoints(n){return spec.points.map(([x,z,action,tag])=>({...n.project({x,z}),activity:action,id:'art-'+env.region+'-'+tag,tag,target:n.project({x:x+.02,z:z-.04})})).filter(p=>n.valid(p));},
   occlusion(p){if(!spec||!nav)return [];const {host,stage}=geometry();

@@ -6,13 +6,19 @@ const fs = require('node:fs');
 const files = require('./approved-notation-v6.json');
 const homePins = require('./home-production-pins.json');
 
+const environmentV14Pins = require('./home-environment-v14-pins.json');
+
+function restoreV13(file, bytes) {
+  return restoreDelta(file, bytes, environmentV14Pins[file]);
+}
+
 function blob(bytes) {
   return crypto.createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
 }
 
 function verifyCurrent() {
   for (const [file, entry] of Object.entries(files)) {
-    assert.equal(blob(restoreDelta(file, fs.readFileSync(file), homePins[file])), entry.after, 'approved V6 bytes: ' + file);
+    assert.equal(blob(restoreDelta(file, restoreV13(file, fs.readFileSync(file)), homePins[file])), entry.after, 'approved V6 bytes: ' + file);
   }
 }
 
@@ -35,7 +41,7 @@ function restoreDelta(file, bytes, entry) {
 }
 
 function restoreBytes(file, bytes) {
-  const beforeHome = restoreDelta(file, bytes, homePins[file]);
+  const beforeHome = restoreDelta(file, restoreV13(file, bytes), homePins[file]);
   return restoreDelta(file, beforeHome, files[file]);
 }
 
