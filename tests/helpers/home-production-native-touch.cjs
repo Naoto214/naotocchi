@@ -60,7 +60,15 @@ exports.actors=async(page,region,count)=>{
     await page.evaluate(([r,c])=>HomeReleaseQA.scene(r,c),[region,count]);
     await page.waitForFunction(([r,c])=>{const d=HomeReleaseQA.detail();return !d.blocked&&d.paused==='false'&&d.world?.region===r&&d.world.loaded&&d.actors.length===c;},[region,count],{polling:100});
     // Freeze only after images and the live renderer have settled.
-    await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now())+100));
+    const pauseClock=async()=>page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now())+100));
+    try{
+      await pauseClock();
+    }catch(error){
+      // The running clock may pass the target during the protocol round trip.
+      // Playwright stops real-time ticking before rejecting that past target.
+      if(!/^clock\.pauseAt: Error: Cannot fast-forward to the past(?:\n|$)/.test(error.message))throw error;
+      await pauseClock();
+    }
     await page.clock.runFor(50);
     await page.evaluate(()=>{
       const frame=document.querySelector('.screen-frame'),stage=document.getElementById('castStage'),a=HomeReleaseQA.detail().actors[0];
