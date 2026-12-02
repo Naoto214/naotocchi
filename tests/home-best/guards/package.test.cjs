@@ -17,7 +17,7 @@ const v13Inventory = files => v14Inventory(files).filter(file => !Object.hasOwn(
 
 test('v16 sources match their reviewed bytes and extend the complete v15 inventory', () => {
   const manifest = JSON.parse(readFileSync('tools/pages/allowlist.json'));
-  assert.equal(hash(readFileSync(v16RegistryPath)), '8ca47cb4735af50889326b7292b605eaca838ea84f288015df4de23ad300c2a7');
+  assert.equal(hash(readFileSync(v16RegistryPath)), '6dbd42b770554b245e8a4228f1a67980a42cda79befea474c28ed9bf354ba5b7');
   assert.equal(hash(v15Inventory(manifest.files).sort().join('\n') + '\n'),
     '9f14a492c01216e72b707ef7cbad53f2186999516d487a9c6581d8b1a133e8dd');
   for (const [file, digest] of Object.entries(v16Files)) {

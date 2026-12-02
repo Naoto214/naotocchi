@@ -51,6 +51,43 @@ async function run(name,engine){
    held=next;await page.waitForTimeout(18);};
   const tap=async(x,y)=>{await fingers([[x,y]]);await page.waitForTimeout(30);await fingers([]);await page.waitForTimeout(90);};
   const pinch=async(cx,cy,from,to)=>{await fingers([[cx-from,cy]]);await fingers([[cx-from,cy],[cx+from,cy]]);for(let i=1;i<=8;i++){const d=from+(to-from)*i/8;await fingers([[cx-d,cy],[cx+d,cy]]);}await fingers([]);await page.waitForTimeout(120);};
+  async function slowPinch(cx,cy){
+   const baseline=await page.evaluate(()=>{
+    // A resident fit can be queued at 1× just before the first move starts
+    // magnifying the scene. Produce that ordering using a trusted touch event.
+    window.__slowPinchFit=false;
+    window.addEventListener('pointermove',function queueFit(event){
+     if(!event.isTrusted||event.pointerType!=='touch'||NaotocchiHomeZoom.state().fingers!==2)return;
+     window.removeEventListener('pointermove',queueFit,true);
+     const stage=document.getElementById('castStage');
+     stage.addEventListener('home-presentation',()=>{window.__slowPinchFit=true;},{once:true});
+     stage.dispatchEvent(new CustomEvent('home-paint-envelope'));
+    },true);
+    return NaotocchiHomeViewport.residentPresentation().world.height;
+   });
+   const pair=d=>[[cx-d,cy],[cx+d,cy]];
+   await fingers(pair(8));
+   const samples=[];
+   for(const radius of [16,32,55,92]){
+    await fingers(pair(radius));
+    // Mobile browser chrome can move the visual viewport while both fingers
+    // are held. This also requests a real fit, now at the maximum spread.
+    if(radius===92)await page.evaluate(()=>visualViewport.dispatchEvent(new Event('scroll')));
+    await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+    samples.push(await page.evaluate(()=>({zoom:NaotocchiHomeZoom.state().zoom,height:NaotocchiHomeViewport.residentPresentation().world.height})));
+   }
+   await fingers([]);
+   await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+   const {peak,fitRan}=await page.evaluate(()=>({peak:NaotocchiHomeZoom.state().zoom,fitRan:window.__slowPinchFit}));
+   // The return is a physical 60ms tap, irrespective of driver delivery latency.
+   const down=Date.now()/1000;
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',timestamp:down,
+    touchPoints:pair(8).map(([x,y],id)=>({id,x,y,radiusX:8,radiusY:8,force:1}))});
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',timestamp:down+.06,touchPoints:[]});
+   await page.waitForFunction(()=>NaotocchiHomeZoom.state().zoom===1,null,{timeout:5000}).catch(()=>{});
+   const returned=await page.evaluate(inspect);
+   return {baseline,samples,peak,fitRan,returned};
+  }
   const relayout=()=>page.evaluate(()=>new Promise(r=>{document.getElementById('castStage').dispatchEvent(new CustomEvent('home-paint-envelope'));requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r)));}));
   let shots=0;
   // The home may raise its own full-screen prompt (an invitation, a question).
@@ -79,6 +116,14 @@ async function run(name,engine){
     rows.push({width,region,count,skipped:'resident window covered by UI',blockers:frame.covered});break;
    }
    const clean=await page.evaluate(inspect);
+   if(cdp&&width===WIDTHS[0]&&region==='home'&&count===COUNTS[0]){
+    await seen();const slow=await slowPinch(frame.x,frame.y);await seen();
+    const expected=[2,4,55/8,10];
+    if(!slow.fitRan||slow.peak!==10||slow.samples.some((s,i)=>Math.abs(s.zoom-expected[i])>.04||s.height!==slow.baseline)){
+     fail('slow native pinch lost its fitted geometry or zoom: '+JSON.stringify({fitRan:slow.fitRan,baseline:slow.baseline,samples:slow.samples,peak:slow.peak}));
+    }
+    if(slow.returned.zoom!==1||slow.returned.trace)fail('two-finger return after slow pinch did not restore the original view');
+   }
    await seen();await pinch(frame.x,frame.y,22,70);
    await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
    let zoomed=await page.evaluate(inspect);

@@ -609,7 +609,13 @@
   if(v15&&presentation&&!settlePortrait){fixedScrollTop=frame.scrollTop;presentation.scrollTop=fixedScrollTop;}
   root.requestAnimationFrame(()=>root.requestAnimationFrame(()=>{if(active){reveal(selected(),true);if(v11 || v10&&!landscape){followKey=selected()?.dataset.dioramaActor||'';followUntil=Infinity;}}}));
  }
- function schedule(){if(pending)return;pending=true;root.requestAnimationFrame(apply);}
+ function schedule(){
+  if(pending)return;
+  pending=true;root.requestAnimationFrame(()=>{
+   const camera=root.NaotocchiHomeZoom;
+   if(camera?.withNativeLayout)camera.withNativeLayout(apply);else apply();
+  });
+ }
  new MutationObserver(()=>{if(eligible()!==active)schedule();}).observe(device,{attributes:true,attributeFilter:['class','data-home-fixed'],subtree:true});
  new MutationObserver(()=>{if(eligible()!==active)schedule();}).observe(doc.body,{attributes:true,attributeFilter:['data-home-production','data-home-terrain']});
  // Currency and age can change without a new resident paint envelope. Recheck

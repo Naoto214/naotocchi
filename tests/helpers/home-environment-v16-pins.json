@@ -135,13 +135,18 @@
   },
   "home-production-touch.js": {
     "before": "36160a5d69807d5eae571c061988312987b6c36c",
-    "after": "08e4fa80171bccd608cef5565c7f47bdcae527e9",
-    "size": 50879,
+    "after": "25cbdf4e2c319085ca7b0a2b8dfa7d485a6bc17a",
+    "size": 51007,
     "reverse": [
       [
-        50282,
-        50784,
+        50410,
+        50912,
         " function track(){if(!v12&&v11&&active&&!dragging&&!followKey&&Date.now()>=resumeAt){followKey=selected()?.dataset.dioramaActor||'';followUntil=Infinity;}if(v10&&active){const single=actors().length<=1?'true':'false';if(stage.dataset.homeSingleActor!==single)stage.dataset.homeSingleActor=single;}if(!v12&&active&&!dragging&&followKey&&Date.now()<followUntil){const a=actors().find(e=>e.dataset.dioramaActor===followKey);reveal(a);}root.requestAnimationFrame(track);}\n"
+      ],
+      [
+        47895,
+        48111,
+        " function schedule(){if(pending)return;pending=true;root.requestAnimationFrame(apply);}\n"
       ],
       [
         47578,
@@ -192,7 +197,7 @@
   },
   "index.html": {
     "before": "c9eca816fd927de5157357435bddef7f911b3609",
-    "after": "9d74dc2cc06bada0af4bea42657a4557c01fc596",
+    "after": "851cf13c6da5034dd6d347e15c41cc869b85d8c3",
     "size": 73358,
     "reverse": [
       [
@@ -209,7 +214,7 @@
   },
   "tools/pages/allowlist.json": {
     "before": "fb8b93644df6c70d3f2ea45e59d76f4dad2041e0",
-    "after": "f9ac4a5e00b9112c999675e67e7411fef868c824",
+    "after": "ba586d7a96e621f1b6ecea18891cd9a502249a12",
     "size": 326134,
     "reverse": [
       [

@@ -5,8 +5,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-function camera({ reducedMotion = true } = {}) {
+function camera({ reducedMotion = true, presentation = null } = {}) {
   const listeners = {};
+  const windowEvents = {}, viewportEvents = {};
   let now = 1000;
   let nextFrame = 0;
   const frames = new Map();
@@ -29,7 +30,10 @@ function camera({ reducedMotion = true } = {}) {
     performance: { now: () => now },
     requestAnimationFrame(cb) { frames.set(++nextFrame, cb); return nextFrame; },
     cancelAnimationFrame(id) { frames.delete(id); },
-    matchMedia: () => ({ matches: reducedMotion }), addEventListener() {}, PointerEvent: class {},
+    NaotocchiHomeViewport: {residentPresentation:()=>presentation},
+    visualViewport: { addEventListener(name,cb){viewportEvents[name]=cb;} },
+    matchMedia: () => ({ matches: reducedMotion }), addEventListener(name,cb){windowEvents[name]=cb;},
+    PointerEvent: class {}, CustomEvent: class {},
   };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../home-pinch-zoom-v16.js'), 'utf8'), window);
   const api = window.NaotocchiHomeZoom;
@@ -50,8 +54,29 @@ function camera({ reducedMotion = true } = {}) {
     frames.delete(entry[0]);
     entry[1](frameStart);
   }
-  return { api, event, begin, animationFrame, zoom: () => api.state().zoom };
+  function checkLayout(){
+    const entry=[...frames].find(([,fn])=>fn.name==='watch');
+    assert.ok(entry,'zoomed camera monitors the fitted layout');
+    frames.delete(entry[0]);entry[1](now);
+  }
+  return { api, event, begin, animationFrame, checkLayout, windowEvents, viewportEvents, zoom: () => api.state().zoom };
 }
+
+test('an actual change of camera origin, scale, or world dimensions invalidates an active zoom',()=>{
+  for(const [part,field] of [['fit','x'],['fit','y'],['fit','scaleX'],['fit','scaleY'],['world','left'],['world','top'],['world','width'],['world','height']]){
+    const fit={x:16,y:144,scaleX:0.95,scaleY:1.14,world:{left:16,top:0,width:358,height:688}};
+    const c=camera({presentation:fit});
+    c.checkLayout();assert.equal(c.zoom(),5);
+    c.api.withNativeLayout(()=>{(part==='fit'?fit:fit.world)[field]+=1;});
+    c.checkLayout();assert.equal(c.zoom(),1,part+'.'+field+' changed');
+  }
+});
+
+test('window and visual viewport resize still end a held zoom',()=>{
+  for(const owner of ['windowEvents','viewportEvents']){
+    const c=camera();c[owner].resize();assert.equal(c.zoom(),1,owner);
+  }
+});
 
 test('duration follows event timestamps even when down and up are delivered far apart or together', () => {
   for (const [hold, deliveryGap, expected] of [[60, 800, 1], [349, 660, 1], [350, 2, 5], [500, 3, 5]]) {

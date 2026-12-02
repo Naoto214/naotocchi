@@ -113,6 +113,17 @@
     if(!suspended){suspended=true;clearLayers();}
     if(!resumeQueued){resumeQueued=true;root.requestAnimationFrame(()=>{resumeQueued=false;suspended=false;apply();captureGuard();});}
   }
+  // Some fits are already queued when a pinch starts. Measure their scroll
+  // extents with native layers, then restore the view within the same frame.
+  function withNativeLayout(measure){
+    if(!zoomed()||suspended||!layers)return measure();
+    suspended=true;clearLayers();
+    try{return measure();}
+    finally{
+      // A layout event raised during measurement may already own the resume.
+      if(!resumeQueued){suspended=false;apply();}
+    }
+  }
   function layoutState(){const f=frame();return f?f.scrollTop+'|'+f.scrollLeft+'|'+JSON.stringify(root.NaotocchiHomeViewport?.residentPresentation?.()||null):'';}
   function captureGuard(){guard=zoomed()?layoutState():null;}
   function apply(){
@@ -255,5 +266,5 @@
     root.addEventListener('resize',()=>reset(false));
     root.visualViewport?.addEventListener('resize',()=>reset(false));
   }
-  root.NaotocchiHomeZoom={point,rect,reset,zoomAt,state:()=>({zoom:z,x:cx,y:cy,max:MAX,min:MIN,fingers:pointers.size,active:active()}),set};
+  root.NaotocchiHomeZoom={point,rect,reset,zoomAt,withNativeLayout,state:()=>({zoom:z,x:cx,y:cy,max:MAX,min:MIN,fingers:pointers.size,active:active()}),set};
 })(typeof window==='object'?window:globalThis);
