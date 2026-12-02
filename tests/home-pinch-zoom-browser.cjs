@@ -63,11 +63,21 @@ async function run(name,engine){
    await page.waitForFunction(c=>__zoomQA.nav()&&__zoomQA.model().snapshot().length===c&&document.querySelectorAll('[data-diorama-actor]').length>=c,count,{timeout:30000});
    await page.waitForTimeout(450);await relayout();
    // A finger must land on the resident window itself, not on a bubble over it.
-   const frame=await page.evaluate(()=>{const f=document.querySelector('.screen-frame'),r=f.getBoundingClientRect(),free=(x,y)=>f.contains(document.elementFromPoint(x,y));
+   const frame=await page.evaluate(()=>{const f=document.querySelector('.screen-frame'),r=f.getBoundingClientRect(),blockers=new Set();
+    const free=(x,y)=>{const hit=document.elementFromPoint(x,y);if(f.contains(hit))return true;
+     const covering=hit?.closest('[role=dialog],.home-choice-popup,.is-asking')||hit;
+     blockers.add(covering?.id?'#'+covering.id:covering?.tagName||'outside viewport');return false;};
     const cx=r.left+r.width/2,cy=r.top+r.height/2;let best=null;
     for(const fy of [.5,.35,.65,.2,.8])for(const fx of [.5,.4,.6]){const x=r.left+r.width*fx,y=r.top+r.height*fy;if(free(x,y)&&free(x-22,y)&&free(x+22,y)&&free(x-30,y)&&free(x+30,y+10)){best={x,y};break;}if(best)break;}
-    return best||{x:cx,y:cy,covered:true};});
-   if(frame.covered){rows.push({width,region,count,skipped:'resident window covered by UI'});break;}
+    return best||{x:cx,y:cy,covered:[...blockers]};});
+   if(frame.covered){
+    console.warn(current+': resident window covered by '+frame.covered.join(', '));
+    // Scene changes keep open invitations alive. Start the same condition from
+    // a fresh document, including after the last attempt for the following case.
+    held=[];await boot();
+    if(attempt<3)continue;
+    rows.push({width,region,count,skipped:'resident window covered by UI',blockers:frame.covered});break;
+   }
    const clean=await page.evaluate(inspect);
    await seen();await pinch(frame.x,frame.y,22,70);
    await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
