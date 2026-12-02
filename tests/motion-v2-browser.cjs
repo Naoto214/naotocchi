@@ -4,6 +4,45 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const {chromium,webkit}=require('playwright');
 const {presentLegacyHomeCast}=require('./helpers/home-cast-fixture.cjs');
 const {createPaintedActorProbe}=require('./helpers/painted-actor-probe.cjs');
+// Observe the production paint through its cached canvases. The renderer can
+// announce art-25d for the fallback before the selected original reaches the screen.
+function observeMotionPresentation(){
+ const sources=new WeakMap(),prototype=CanvasRenderingContext2D.prototype,draw=prototype.drawImage;
+ let art=null;
+ prototype.drawImage=function(image,...args){
+  const result=draw.call(this,image,...args);
+  const src=image instanceof HTMLImageElement?image.currentSrc:sources.get(image);
+  if(src?.includes('/assets/home-seasons/')){
+   sources.set(this.canvas,src);
+   if(this.canvas.matches('.home-art-canvas')){art=new URL(src).pathname;prototype.drawImage=draw;}
+  }
+  return result;
+ };
+ window.motionPresentation=()=>{
+  const stage=document.getElementById('castStage'),frame=stage.closest('.screen-frame');
+  const fit=window.NaotocchiHomeViewport?.residentPresentation?.();
+  const owners=[...stage.querySelectorAll('[data-diorama-actor]')];
+  return {art,scroll:frame.scrollTop,fit:fit&&{scroll:fit.scrollTop,x:fit.x,y:fit.y,scaleX:fit.scaleX,scaleY:fit.scaleY,bodyScale:fit.bodyScale},
+   residents:owners.length,painted:owners.filter(e=>e.dataset.dioramaActivity&&e.style.translate&&e.style.scale).length,
+   envelope:!!stage.__homeResidentEnvelope,stage:stage.getBoundingClientRect().toJSON(),frame:frame.getBoundingClientRect().toJSON()};
+ };
+ window.waitForMotionPresentation=()=>new Promise((resolve,reject)=>{
+  let previous=null,raf;
+  const timeout=setTimeout(()=>{
+   cancelAnimationFrame(raf);reject(Error('production camera did not settle: '+JSON.stringify(window.motionPresentation())));
+  },10000);
+  function sample(){
+   const s=window.motionPresentation();
+   // The published camera can precede WebKit's native scroll event. Require
+   // the same applied fit on consecutive frames, independently of every ink bound.
+   const ready=s.art&&s.envelope&&s.residents>0&&s.painted===s.residents&&Number.isFinite(s.fit?.scroll)&&s.scroll===s.fit.scroll;
+   const key=ready?JSON.stringify([s.art,s.fit,s.residents]):null;
+   if(key&&key===previous){clearTimeout(timeout);resolve();return;}
+   previous=key;raf=requestAnimationFrame(sample);
+  }
+  raf=requestAnimationFrame(sample);
+ });
+}
 (async()=>{
  let html;require('./visual-qa.cjs')().configureServer({middlewares:{use(_p,h){h({},{setHeader(){},end(v){html=v;}});}}});
  const src=html.match(/<script>([\s\S]*?)<\/script>/)[1];const fixtures=vm.runInNewContext(src.slice(0,src.indexOf('const mount='))+'\nfixtures');
@@ -16,19 +55,21 @@ const {createPaintedActorProbe}=require('./helpers/painted-actor-probe.cjs');
    try{
     const routeErrors=[];
     if(presentation==='legacy')await presentLegacyHomeCast(context,'motion-v2-legacy',routeErrors);
+    else await page.addInitScript(observeMotionPresentation);
     await page.addInitScript('window.createPaintedActorProbe = '+createPaintedActorProbe.toString());
     await context.addInitScript(save=>{localStorage.clear();localStorage.setItem('naotocchi-save-v1',JSON.stringify(save));},fixtures['l2_feed_'+scene]);
     await page.goto('http://127.0.0.1:5199/');await page.locator('#feedBtn').waitFor({state:'visible'});
     await page.waitForFunction(()=>[...document.querySelectorAll('#pet img')].every(i=>i.complete&&i.naturalWidth));
     if(presentation==='production')await page.waitForFunction(()=>document.body.dataset.livingHome==='art-25d'&&!!window.NaotocchiHomeViewport?.residentPresentation?.());
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-    const data=await page.evaluate(({reduced,presentation})=>{
+    const data=await page.evaluate(async({reduced,presentation})=>{
+     if(presentation==='production')await window.waitForMotionPresentation();
      const $=id=>document.getElementById(id),m=window.NaotocchiCastMotion;
      const painted=window.createPaintedActorProbe();
      const checkPaint=(actor,event)=>{
       const frame=document.querySelector('.screen-frame').getBoundingClientRect();
       const bounds={left:Math.max(0,frame.left),right:Math.min(innerWidth,frame.right),top:Math.max(0,frame.top),bottom:Math.min(innerHeight,frame.bottom)};
-      for(const ink of painted(actor.node))if(ink.left<bounds.left-2||ink.right>bounds.right+2||ink.top<bounds.top-2||ink.bottom>bounds.bottom+2)throw Error('painted actor clipping '+event+'/'+actor.id+': '+JSON.stringify({ink,bounds}));
+      for(const ink of painted(actor.node))if(ink.left<bounds.left-2||ink.right>bounds.right+2||ink.top<bounds.top-2||ink.bottom>bounds.bottom+2)throw Error('painted actor clipping '+event+'/'+actor.id+': '+JSON.stringify({ink,bounds,camera:window.motionPresentation()}));
      };
      const actors=[{kind:'pet',id:'cat',node:$('petSprite')},{kind:'accessory',node:$('petAccessory')}];
      const partner=$('partnerCompanion').querySelector('.partner-emoji');if(partner)actors.push({kind:'partner',id:'forest_bear',node:partner,attachment:$('partnerCompanion').querySelector('.partner-ring')});
