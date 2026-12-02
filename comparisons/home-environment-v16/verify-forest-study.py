@@ -4,10 +4,11 @@ import argparse
 import asyncio
 import hashlib
 import json
-import mimetypes
+import functools
+import http.server
+import threading
 import subprocess
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
 
 from playwright.async_api import async_playwright
 
@@ -47,7 +48,12 @@ CanvasRenderingContext2D.prototype.drawImage=function(image,...rect){
 METRICS = """()=>{const rect=e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height]};
  const cast=[...document.querySelectorAll('[data-diorama-actor]')].filter(e=>e.hasAttribute('aria-pressed'));
  const ordered=cast.map(e=>e.dataset.dioramaActor);
- return {art,view:[innerWidth,innerHeight],selection:qaModel.selected(),count:qaModel.snapshot().length,
+ const floor=art.rect[1]+art.rect[3]*.56;
+ const s=rect(castStage),v=NaotocchiHomeViewport.residentPresentation();
+ // The manifest uses 56% of the image height as the forest ground reference.
+ // The count describes vertical overlap, not polygon containment.
+ const feetAboveReference=seats.filter(a=>s[1]+a[2]*v.scaleY<floor).length;
+ return {art,floor,feetAboveReference,view:[innerWidth,innerHeight],selection:qaModel.selected(),count:qaModel.snapshot().length,
   scene:NaotocchiDaypartsQA,canvas:rect(document.querySelector('.home-art-canvas')),
   stage:rect(castStage),ordered,scale:NaotocchiHomeViewport.residentPresentation().bodyScale,
   zoom:NaotocchiHomeZoom.state().zoom};
@@ -63,7 +69,7 @@ TARGET = """()=>{for(const e of document.querySelectorAll('[data-diorama-actor][
 } throw Error('No exposed actor');}"""
 
 
-async def run(browser, edition, dist):
+async def run(browser, edition, origin, engine):
     c = await browser.new_context(viewport={"width":393,"height":695}, is_mobile=True,
                                   has_touch=True, device_scale_factor=1)
     page = await c.new_page()
@@ -71,22 +77,16 @@ async def run(browser, edition, dist):
     page.on("pageerror", lambda e: errors.append(str(e)))
 
     async def serve(route):
-        url = urlsplit(route.request.url)
-        if url.hostname != "trial.invalid":
-            return await route.abort()
-        path = dist / unquote(url.path).lstrip("/")
-        if path.name.startswith("home-production-world") and path.parent.name=="polished16":
-            # Compare the first seating at the same viewport fit (the module is asynchronous).
-            await page.wait_for_function("""document.body.dataset.homeTinyOverview==='true' &&
-            castStage.__homeResidentEnvelope?.count===28 && NaotocchiHomeViewport.residentPresentation()""")
-        if not path.is_file():
-            return await route.fulfill(status=404)
-        await route.fulfill(path=str(path),content_type=mimetypes.guess_type(path)[0] or "application/octet-stream")
-    await page.route("**/*",serve)
+        await page.wait_for_function("""document.body?.dataset.homeTinyOverview==='true' &&
+            document.getElementById('castStage')?.__homeResidentEnvelope?.count===28 && window.NaotocchiHomeViewport?.residentPresentation()""",timeout=60000)
+        await route.continue_()
+    await page.route("**/polished16/home-production-world*.mjs*",serve)
     await page.add_init_script(INIT)
     try:
-        await page.goto("https://trial.invalid/polished16/"+edition+".html"+QUERY,wait_until="domcontentloaded",timeout=90000)
-        await page.wait_for_function("window.seats?.length===28 && window.art && window.NaotocchiHomeZoom?.state().active",timeout=80000)
+        print(engine,edition,flush=True)
+        await page.goto(origin+"/polished16/"+edition+".html"+QUERY,wait_until="domcontentloaded",timeout=90000)
+        await page.wait_for_function("""window.seats?.length===28 && window.art?.buffer[1]===695 &&
+            window.NaotocchiHomeZoom?.state().active && document.body.dataset.homeTinyOverview==='true'""",timeout=80000)
         await page.evaluate("document.fonts.ready")
         initial = await page.evaluate(METRICS)
         assert initial["art"]["path"]==ART and initial["count"]==28 and initial["zoom"]==1 and len(initial["ordered"])==28, initial
@@ -96,14 +96,21 @@ async def run(browser, edition, dist):
         x,y,key = await page.evaluate(TARGET)
         await page.touchscreen.tap(x,y)
         selected = await page.evaluate("qaModel.selected()")
-        assert selected, (key, initial)
+        # Retry another live moment if the moving sprite crossed the sampling point.
+        for _ in range(4):
+            if selected: break
+            x,y,key = await page.evaluate(TARGET)
+            await page.touchscreen.tap(x,y)
+            await page.wait_for_timeout(80)
+            selected = await page.evaluate("qaModel.selected()")
+        assert selected==key, (key,selected,initial)
         x,y,key = await page.evaluate(TARGET)
         await page.mouse.move(x,y)
         await page.mouse.down()
         await page.mouse.move(x+(38 if x<200 else -38),y+6,steps=4)
         await page.mouse.up()
         drags=await page.evaluate("dragResults")
-        assert drags and drags[-1]["ok"], drags
+        assert drags and drags[-1]["ok"] and drags[-1]["key"]==key, drags
         zooms=[1]
         for zoom in [10,1]:
             await page.evaluate("z=>NaotocchiHomeZoom.zoomAt(innerWidth/2,innerHeight/2,z)",zoom)
@@ -122,12 +129,19 @@ async def main(args):
     old=subprocess.check_output(["git","show",OLD+":comparisons/dayparts-20261103/v2/forest-day.webp"])
     assert old==(args.dist/ART).read_bytes()
     evidence={"oldMain":OLD,"artSha256":hashlib.sha256(old).hexdigest(),"engines":{}}
+    class QuietHandler(http.server.SimpleHTTPRequestHandler):
+        def log_message(self,*args): pass
+    class Server(http.server.ThreadingHTTPServer):
+        request_queue_size=128
+    server=Server(("127.0.0.1",0),functools.partial(QuietHandler,directory=args.dist))
+    threading.Thread(target=server.serve_forever,daemon=True).start()
+    origin=f"http://127.0.0.1:{server.server_port}"
     async with async_playwright() as pw:
         for engine in args.engines:
             browser=await getattr(pw,engine).launch(**({"executable_path":args.chromium} if engine=="chromium" else {}))
             try:
-                a=await run(browser,"index",args.dist)
-                b=await run(browser,"forest-study",args.dist)
+                a=await run(browser,"index",origin,engine)
+                b=await run(browser,"forest-study",origin,engine)
             finally:
                 await browser.close()
             assert a["seats"]==b["seats"]
@@ -135,6 +149,7 @@ async def main(args):
                 assert a["initial"][field]==b["initial"][field], field
             r1,r2=[variant["initial"]["art"]["rect"] for variant in [a,b]]
             assert r1!=r2 and r1[2]>r2[2],(r1,r2)
+            assert b["initial"]["feetAboveReference"]>a["initial"]["feetAboveReference"]
             print(engine,"normal",r1,"study",r2,"28 seats & extents exact",flush=True)
             for item in [a,b]:
                 item["seatsSha256"]=hashlib.sha256(json.dumps(item.pop("seats")).encode()).hexdigest()

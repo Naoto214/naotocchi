@@ -24,9 +24,24 @@ const output=path.resolve('test-results/home-safe-area');fs.mkdirSync(output,{re
     localStorage.setItem('naotocchi-save-v1',JSON.stringify(save));
     // Compare the same resident placement and ambient decisions in both pages.
     let value=0x51f15e;Math.random=()=>((value=(1664525*value+1013904223)>>>0)/4294967296);
+    // Follow the first seasonal painting through the cached canvases to the screen.
+    // The placeholder also has stable geometry while the renderer is loading.
+    const painted=new WeakMap(),prototype=CanvasRenderingContext2D.prototype,draw=prototype.drawImage;
+    prototype.drawImage=function(image,...args){
+     const result=draw.call(this,image,...args);
+     const src=image instanceof HTMLImageElement?image.currentSrc:painted.get(image);
+     if(src?.includes('/assets/home-seasons/')){
+      painted.set(this.canvas,src);
+      if(this.canvas.matches('.home-art-canvas')){
+       window.__safeAreaPainting=new URL(src).pathname;
+       prototype.drawImage=draw;
+      }
+     }
+     return result;
+    };
    },fixtures.alone);
    await page.goto('http://127.0.0.1:5194');await page.evaluate(()=>document.fonts.ready);
-   await page.waitForFunction(()=>!!window.NaotocchiHomeViewport?.residentPresentation?.());
+   await page.waitForFunction(()=>window.__safeAreaPainting&&window.NaotocchiHomeViewport?.residentPresentation?.());
    // Compare both documents at the same game time. Live autonomous walking can
    // otherwise change the camera between the sequential before/after pages.
    await page.clock.pauseAt(new Date('2026-11-05T00:01:00Z'));
@@ -42,12 +57,13 @@ const output=path.resolve('test-results/home-safe-area');fs.mkdirSync(output,{re
    assert.equal(stable,5,'fixed UI and resident camera settle at the controlled time');
    const snapshot=await page.evaluate(()=>{
     const measure=e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);return {x:r.x,y:r.y,width:r.width,height:r.height,bottom:r.bottom,right:r.right,font:c.font,padding:c.padding,gap:c.gap,border:c.border,background:c.background,color:c.color};};
-    return {buttons:[...document.querySelectorAll('#careActions>button')].map(e=>({id:e.id,...measure(e)})),meters:measure(document.querySelector('.home-meters')),fixed:['.screen-frame','#castStage','#homeCommentDock','#homeEventSlot','.device-header','#homeInformation'].map(s=>measure(document.querySelector(s))),presentation:window.NaotocchiHomeViewport.residentPresentation(),background:[...document.body.style].filter(k=>k.startsWith('--home-backdrop')).map(k=>[k,document.body.style.getPropertyValue(k)])};
+    return {painting:window.__safeAreaPainting,buttons:[...document.querySelectorAll('#careActions>button')].map(e=>({id:e.id,...measure(e)})),meters:measure(document.querySelector('.home-meters')),fixed:['.screen-frame','#castStage','#homeCommentDock','#homeEventSlot','.device-header','#homeInformation'].map(s=>measure(document.querySelector(s))),presentation:window.NaotocchiHomeViewport.residentPresentation(),background:[...document.body.style].filter(k=>k.startsWith('--home-backdrop')).map(k=>[k,document.body.style.getPropertyValue(k)])};
    });
    await page.screenshot({path:path.join(output,`${engine}-${width}x${height}-${insets.bottom||0}-${mode}.png`)});
    snapshots.push(snapshot);await context.close();
   }
   const [before,after]=snapshots;
+  assert.equal(after.painting,before.painting,'both viewports display the same seasonal original');
   const lift=width>height?Math.max(0,before.buttons.at(-1).bottom-(height-(insets.bottom||0))):0;
   // WebKit may round identical transformed rectangles by a fraction of its
   // 1/64px layout unit. Styles and all larger geometric changes stay strict.

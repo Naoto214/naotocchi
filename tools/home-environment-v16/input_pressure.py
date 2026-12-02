@@ -24,16 +24,17 @@ def bench_module():
 
 PROBE = r"""
 window.gestureTiming={ mode:'none', events:[], handled:[], captureResets:false, resets:[] };
-// The home also resets on region, viewport or layout changes. Attribute a
-// reset to its actual caller so an unrelated reset cannot count as a tap.
-const cancelFrame=window.cancelAnimationFrame.bind(window);
-window.cancelAnimationFrame=id=>{
-  if (gestureTiming.captureResets) {
-    const stack=new Error().stack.split('\n');
-    if (stack[2]?.includes('reset') && stack[2]?.includes('home-pinch-zoom'))
-      gestureTiming.resets.push({at:performance.now(),caller:stack[3]?.trim()});
-  }
-  return cancelFrame(id);
+const realFrame=window.requestAnimationFrame.bind(window);
+window.requestAnimationFrame=callback=>{
+  if (callback.name!=='tick' || !String(callback).includes('z=z0+')) return realFrame(callback);
+  return realFrame(stamp=>{
+    callback(stamp);
+    if (!gestureTiming.captureResets) return;
+    const z=NaotocchiHomeZoom.state().zoom;
+    gestureTiming.highest=Math.max(gestureTiming.highest,z);
+    gestureTiming.lowest=Math.min(gestureTiming.lowest,z);
+    gestureTiming.frameLag=Math.max(gestureTiming.frameLag,performance.now()-stamp);
+  });
 };
 function holdFor(ms) {
   const end=performance.now()+ms;
@@ -75,6 +76,7 @@ async def measure(page, cdp, mode, hold, kind, expected):
           NaotocchiHomeZoom.zoomAt(cx,cy,10);
           gestureTiming.mode=mode;gestureTiming.events=[];gestureTiming.handled=[];gestureTiming.restored=null;
           gestureTiming.resets=[];gestureTiming.captureResets=true;
+          gestureTiming.lowest=10;gestureTiming.highest=10;gestureTiming.frameLag=0;
           return [cx,cy];
         }
       }
@@ -133,6 +135,7 @@ async def measure(page, cdp, mode, hold, kind, expected):
               duration:down&&up?up[2]-down[2]:null,
               handlerClock:handledDown&&handledUp?handledUp[1]-handledDown[1]:null,
               restoredAfterUp:gestureTiming.restored!==null&&up?gestureTiming.restored-up[2]:null,
+              lowest:gestureTiming.lowest,highest:gestureTiming.highest,frameLag:gestureTiming.frameLag,
               resets:gestureTiming.resets,events};
     }""")
 
@@ -164,6 +167,37 @@ async def main(args):
             page = await ctx.new_page()
             cdp = await ctx.new_cdp_session(page)
             await cdp.send("Emulation.setCPUThrottlingRate", {"rate": args.rate})
+            if args.trace_resets:
+                # A non-pausing conditional breakpoint records the caller only on
+                # entry to reset(). No source replacement or global RAF wrapper.
+                names = ("home-pinch-zoom-v16.js", "home-pinch-zoom.js")
+                active = next(
+                    name
+                    for name in names
+                    if name in (args.root / "index.html").read_text()
+                )
+                lines = (args.root / active).read_text().splitlines()
+                first = (
+                    next(
+                        i
+                        for i, line in enumerate(lines)
+                        if "function reset(animated)" in line
+                    )
+                    + 1
+                )
+                await cdp.send("Debugger.enable")
+                await cdp.send(
+                    "Debugger.setBreakpointByUrl",
+                    {
+                        "urlRegex": active.replace(".", r"\.") + r"(?:\?.*)?$",
+                        "lineNumber": first,
+                        "condition": r"""(window.gestureTiming?.captureResets &&
+                        gestureTiming.resets.push({at:performance.now(),animated,from:z,
+                           caller:new Error().stack.split('\n').find(line=>line.includes('HTMLDocument.up') ||
+                           line.includes('watch ') || line.includes('regionCheck ') || line.includes('forget '))||'other'}),
+                        false)""",
+                    },
+                )
             await page.add_init_script(
                 bench.INIT.replace("BENCH_CONFIG", json.dumps(cfg)) + PROBE
             )
@@ -211,4 +245,9 @@ if __name__ == "__main__":
     parser.add_argument("--chromium")
     parser.add_argument("--repeats", type=int, default=4)
     parser.add_argument("--rate", type=int, default=4)
+    parser.add_argument(
+        "--trace-resets",
+        action="store_true",
+        help="Record camera-reset callers with a non-pausing debugger tracepoint",
+    )
     asyncio.run(main(parser.parse_args()))

@@ -5,9 +5,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-function camera() {
+function camera({ reducedMotion = true } = {}) {
   const listeners = {};
   let now = 1000;
+  let nextFrame = 0;
+  const frames = new Map();
   const box = () => ({ left: 0, top: 0, width: 320, height: 568 });
   const frame = { contains: () => true, getBoundingClientRect: box };
   const stage = {
@@ -24,8 +26,10 @@ function camera() {
   };
   const window = {
     innerWidth: 320, innerHeight: 568, document,
-    performance: { now: () => now }, requestAnimationFrame: () => 1, cancelAnimationFrame() {},
-    matchMedia: () => ({ matches: true }), addEventListener() {}, PointerEvent: class {},
+    performance: { now: () => now },
+    requestAnimationFrame(cb) { frames.set(++nextFrame, cb); return nextFrame; },
+    cancelAnimationFrame(id) { frames.delete(id); },
+    matchMedia: () => ({ matches: reducedMotion }), addEventListener() {}, PointerEvent: class {},
   };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../home-pinch-zoom-v16.js'), 'utf8'), window);
   const api = window.NaotocchiHomeZoom;
@@ -39,7 +43,14 @@ function camera() {
     event('pointerdown', 1, time, delivered);
     event('pointerdown', 2, time, delivered);
   }
-  return { api, event, begin, zoom: () => api.state().zoom };
+  function animationFrame(frameStart, delivered) {
+    now = delivered;
+    const entry = [...frames].find(([, fn]) => fn.name === 'tick');
+    assert.ok(entry, 'camera reset animation scheduled');
+    frames.delete(entry[0]);
+    entry[1](frameStart);
+  }
+  return { api, event, begin, animationFrame, zoom: () => api.state().zoom };
 }
 
 test('duration follows event timestamps even when down and up are delivered far apart or together', () => {
@@ -101,4 +112,18 @@ test('events from an earlier use of the same pointer ID cannot move or release i
   assert.equal(c.api.state().fingers, 2);
   c.event('pointerup', 2, 340, 1300);
   assert.equal(c.zoom(), 1);
+});
+
+test('reset keeps its 220ms cubic curve and bounds even with stale or future frame timestamps', () => {
+  const c = camera({ reducedMotion: false });
+  c.api.zoomAt(150, 200, 10);
+  c.api.reset(true);
+  c.animationFrame(150, 990);
+  assert.equal(c.zoom(), 10, 'clock before start keeps the existing view');
+  c.animationFrame(180, 1055);
+  assert.equal(c.zoom(), 1 + 9 * 0.75 ** 3, 'a stalled earlier callback cannot overshoot 10x');
+  c.animationFrame(9000, 1110);
+  assert.equal(c.zoom(), 1 + 9 * 0.5 ** 3, 'a future frame timestamp cannot finish early');
+  c.animationFrame(255, 1220);
+  assert.equal(c.zoom(), 1, 'exactly 220ms elapsed');
 });

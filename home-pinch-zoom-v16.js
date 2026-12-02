@@ -144,7 +144,8 @@
     if(!zoomed()){z=1;cx=cy=0;apply();return;}
     if(!animated||root.matchMedia?.('(prefers-reduced-motion: reduce)').matches){z=1;cx=cy=0;apply();return;}
     const z0=z,x0=cx,y0=cy,t0=performance.now();
-    const tick=now=>{const k=Math.min(1,(now-t0)/220),e=1-Math.pow(1-k,3);z=z0+(1-z0)*e;cx=x0*(1-e);cy=y0*(1-e);if(k>=1){z=1;cx=cy=0;anim=0;}apply();if(k<1)anim=requestAnimationFrame(tick);};
+    // A queued frame can predate the gesture. Sample delivery time to keep the easing inside its bounds.
+    const tick=()=>{const k=Math.max(0,Math.min(1,(performance.now()-t0)/220)),e=1-Math.pow(1-k,3);z=z0+(1-z0)*e;cx=x0*(1-e);cy=y0*(1-e);if(k>=1){z=1;cx=cy=0;anim=0;}apply();if(k<1)anim=requestAnimationFrame(tick);};
     anim=requestAnimationFrame(tick);
   }
   function zoomAt(fx,fy,nz){

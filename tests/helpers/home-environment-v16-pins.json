@@ -167,7 +167,7 @@
   },
   "index.html": {
     "before": "c9eca816fd927de5157357435bddef7f911b3609",
-    "after": "7f9c5de2dc2344f2809f5d69d4b633e5a2753192",
+    "after": "6cd6f25ed5ed0e0a26b30408f034807cce4e8fa0",
     "size": 73358,
     "reverse": [
       [
@@ -184,7 +184,7 @@
   },
   "tools/pages/allowlist.json": {
     "before": "fb8b93644df6c70d3f2ea45e59d76f4dad2041e0",
-    "after": "dbbe34407add0c6fe8219a545dac937a34c6737d",
+    "after": "cedee9facad3ba518a8ffffb0c5abe3edb673436",
     "size": 326134,
     "reverse": [
       [

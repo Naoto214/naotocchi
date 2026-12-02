@@ -4866,7 +4866,7 @@
     "home-v8.css": "5b8d58a9f12f0fcd793f76f556a6e605ded679eaf25e48ed92636fc10c2a1603",
     "home-world.mjs": "28bf74a303e5176c590e1c3bf3ddda87cbcbcd8b894dee066c33e2cb8363e2cf",
     "illustration-catalog.js": "75f714c1d6ddb429f2d2eebab23f468d976d8e4201dcbaa10b91adfc3c84da0d",
-    "index.html": "24de72b4fa134f1a0d99ffe492ec193c615843c14788d297f0538c73dbd0d8da",
+    "index.html": "00c9e14a30592858b299fa26fb7aab5ca4e6e1931472d3510f04635735056346",
     "individuality-data.js": "abff7c551e89d5a4015e335db508ae53aced8583a9f278091dc486dd10e6de28",
     "individuality.js": "58f2b79761d45917fb07eaf8d48c1c2ae0f85e618e85b7bf2729e7691504679a",
     "item-memories.css": "8434fee41472c872e3c3ee168ee78335ce7ba091fb8a60a7c96fe35bec5e0eb8",
@@ -5166,7 +5166,7 @@
     "home-environment/v16/particle-brushes.mjs": "c108b1f8100fc029d9377324e1fb089e64a169286c979124cc19d769a4d747b3",
     "home-environment/v16/particles.mjs": "ed4a9753a67ce9f73619170e0d61bca912ec6841b7c6850ff3f757c34c8c2783",
     "home-environment/v16/wildlife.mjs": "6f30d071a08304df545bd4618c213127bc00c94e343293adb64d7195dcd15a89",
-    "home-pinch-zoom-v16.js": "aa5dd1702477bb448b05a00d70eeb343d851a0212e4b31dfac8d39e257704e7d"
+    "home-pinch-zoom-v16.js": "504fe9b30768dd48f56669558cba8dfb1019a77bc2bcf0c3dc74831003844c2b"
   },
   "forbidden_patterns": [
     "^(?:docs|tests|tools|\\.github)/",
