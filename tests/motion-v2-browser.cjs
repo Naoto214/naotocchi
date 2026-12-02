@@ -54,8 +54,17 @@ function observeMotionPresentation(){
 }
 // Replay a temporary WebKit scroll-range contraction after residents have been
 // painted. The browser applies the real limit to the real pane in both cases.
-async function checkPortraitRangeRecovery(page,holdMs){
- const expected=await page.evaluate(async hold=>{
+function paintedHousehold(){
+ const stage=document.getElementById('castStage');
+ // The diorama paints each shadow at the model's full-precision foot coordinates.
+ const feet=[...stage.querySelectorAll('.diorama-shadow')].map(e=>[e.style.left,e.style.top]).sort();
+ const residents=[...stage.querySelectorAll('[data-diorama-actor]')].map(e=>[e.dataset.dioramaActor,e.style.left,e.style.top,e.style.translate]).sort();
+ const hamster=window.createPaintedActorProbe()(stage.querySelector('[data-companion-id=hamster]'))[0];
+ return {feet,residents,hamster};
+}
+async function checkPortraitRangeRecovery(page,holdMs,checkHousehold=false){
+ const before=checkHousehold?await page.evaluate(paintedHousehold):null;
+ const expected=await page.evaluate(async ({hold,render})=>{
   const stage=document.getElementById('castStage'),frame=stage.closest('.screen-frame'),screen=document.getElementById('screen');
   const read=()=>({native:frame.scrollTop,published:NaotocchiHomeViewport.residentPresentation()?.scrollTop,
    range:frame.scrollHeight-frame.clientHeight,stageY:stage.getBoundingClientRect().top});
@@ -73,9 +82,16 @@ async function checkPortraitRangeRecovery(page,holdMs){
    },{once:true});
    window.dispatchEvent(new Event('resize'));
   });
-  if(hold){await new Promise(r=>setTimeout(r,hold));clamp.replaceWith(screen);}
+  if(hold){
+   if(render){
+    // This production event calls renderHomeCast synchronously. Exercise the
+    // same seating pass as a normal game tick while the native range is short.
+    window.dispatchEvent(new Event('home-v6-egg-ready'));
+   }
+   await new Promise(r=>setTimeout(r,hold));clamp.replaceWith(screen);
+  }
   return {start,limit,blocked,afterDispatch,released:read()};
- },holdMs);
+ },{hold:holdMs,render:checkHousehold});
  const {start,limit,blocked,afterDispatch,released}=expected;
  assert.ok(start.native>1&&blocked.range<=limit+1&&blocked.native<start.native-1,'WebKit applied the temporary native range: '+JSON.stringify(expected));
  assert.ok(released.range>=start.native,'the approved scroll offset is available again');
@@ -86,6 +102,14 @@ async function checkPortraitRangeRecovery(page,holdMs){
  },start,{timeout:5000}).catch(async error=>{
   throw Error('portrait camera failed to recover: '+JSON.stringify({...expected,last:await page.evaluate(()=>window.motionPresentation())}),{cause:error});
  });
+ if(before){
+  await page.evaluate(()=>window.waitForMotionPresentation());
+  const after=await page.evaluate(paintedHousehold);
+  assert.equal(before.feet.length,28);assert.equal(before.residents.length,28);
+  assert.deepEqual(after.feet,before.feet,'a constrained render preserves all 28 model feet');
+  assert.deepEqual(after.residents,before.residents,'the same positions belong to the same residents');
+  for(const edge of ['left','right','top','bottom'])assert.ok(Math.abs(after.hamster[edge]-before.hamster[edge])<=1/64,'hamster ink '+edge+' returned to the same position');
+ }
 }
 (async()=>{
  let html;require('./visual-qa.cjs')().configureServer({middlewares:{use(_p,h){h({},{setHeader(){},end(v){html=v;}});}}});
@@ -155,9 +179,9 @@ async function checkPortraitRangeRecovery(page,holdMs){
     assert.deepEqual(routeErrors,[],'legacy fixture fetch');
     console.log(JSON.stringify({engine:engine.name(),presentation,width,height,scene,reduced,...data}));
     assert.equal(data.unchanged,true);assert.equal(data.leftover,0);assert.equal(data.overflow,false);assert.equal(data.samples===0,reduced);
-    if(engine===webkit&&presentation==='production'&&width===390&&scene==='dense26'&&!reduced){
-     await checkPortraitRangeRecovery(page,0);
-     await checkPortraitRangeRecovery(page,200);
+    if(engine===webkit&&presentation==='production'&&width===390&&scene==='dense26'){
+     if(!reduced)await checkPortraitRangeRecovery(page,0);
+     await checkPortraitRangeRecovery(page,200,reduced);
     }
     results.push({engine:engine.name(),presentation,width,height,scene,reduced,...data});
    }catch(error){
