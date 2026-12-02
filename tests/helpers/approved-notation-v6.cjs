@@ -7,9 +7,11 @@ const files = require('./approved-notation-v6.json');
 const homePins = require('./home-production-pins.json');
 
 const environmentV14Pins = require('./home-environment-v14-pins.json');
+const environmentV15Pins = require('./home-environment-v15-pins.json');
 
 function restoreV13(file, bytes) {
-  return restoreDelta(file, bytes, environmentV14Pins[file]);
+  const v14 = restoreDelta(file, bytes, environmentV15Pins[file]);
+  return restoreDelta(file, v14, environmentV14Pins[file]);
 }
 
 function blob(bytes) {

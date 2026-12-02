@@ -7,7 +7,22 @@ const registryPath = 'tests/helpers/approved-home-environment.json';
 const environmentFiles = JSON.parse(readFileSync(registryPath));
 const v14RegistryPath = 'tests/helpers/home-environment-v14.json';
 const v14Files = JSON.parse(readFileSync(v14RegistryPath));
-const v13Inventory = files => files.filter(file => !Object.hasOwn(v14Files, file));
+const v15RegistryPath = 'tests/helpers/home-environment-v15.json';
+const v15Files = JSON.parse(readFileSync(v15RegistryPath));
+const v14Inventory = files => files.filter(file => !Object.hasOwn(v15Files, file));
+const v13Inventory = files => v14Inventory(files).filter(file => !Object.hasOwn(v14Files, file));
+
+test('the v15 additions match their reviewed bytes and retain the entire v14 inventory', () => {
+  const manifest = JSON.parse(readFileSync('tools/pages/allowlist.json'));
+  assert.equal(hash(readFileSync(v15RegistryPath)), 'aad9871fa9cc317409377924353496ad31fdf6e2d1abacbae1648ae02d281b59');
+  assert.equal(hash(v14Inventory(manifest.files).sort().join('\n') + '\n'),
+    '861481e6028f86858c281b99fabb338055ffd2d3f0a1dd7dd4cd23a95feeec1f');
+  for (const [file, digest] of Object.entries(v15Files)) {
+    assert.equal(manifest.files.filter(entry => entry === file).length, 1, file);
+    assert.equal(hash(readFileSync(file)), digest, file);
+    assert.equal(manifest.reviewed_runtime_sources[file], digest, file);
+  }
+});
 
 test('the v14 additions must ship exactly once with their reviewed bytes', () => {
   const manifest = JSON.parse(readFileSync('tools/pages/allowlist.json'));

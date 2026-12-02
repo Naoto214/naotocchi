@@ -126,6 +126,8 @@ jobs:
         run: node --test tests/home-preserve/*.test.cjs tests/home-best/layout/navigation.test.mjs tests/home-best/movement/*.test.mjs tests/home-best/guards/package.test.cjs tests/card459-scope-test.cjs tests/card-integration-approval-test.cjs tests/kanji-scope-test.cjs tests/bgm-scope-test.cjs
       - name: Seasonal paintings and wildlife behavior
         run: node --test tests/home-seasonal-art-test.mjs tests/home-wildlife-test.mjs tests/home-v14-atmosphere.test.mjs tests/home-v14-wildlife.test.mjs tests/home-water-motion-v14.test.mjs
+      - name: V15 environment motion and wildlife
+        run: node --test tests/home-v15-*.test.mjs
       - name: Compare cached routes with the shipped terrain planner
         run: |
           git fetch --no-tags --filter=blob:none --depth=1 origin 384730f1f2b1ef287a2bc4d17df35b861de9f2ae
