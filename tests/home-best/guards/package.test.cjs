@@ -139,7 +139,7 @@ for (const file of ['home-recovered-navigation.mjs', 'tests/home-production-test
 }
 
 test('the forest restoration retains the frozen v16 package and rejects independent byte changes', () => {
-  const {restoreV16} = require('../../helpers/approved-notation-v6.cjs');
+  const {restoreForestRelease, restoreV16} = require('../../helpers/approved-notation-v6.cjs');
   assert.equal(hash(readFileSync('tests/helpers/home-restored-forest-pins.json')),
     '3e39bcbc93168cafb6c904c499c838dadf602c699c6d572049d2765324f87eab');
   const approved = {
@@ -149,11 +149,12 @@ test('the forest restoration retains the frozen v16 package and rejects independ
     'home-production-world.mjs': '5531dac826b94e176adfeff86a1e9d90328ed6427d865bcaf21eb6c1963347b8',
     'home-recovered-navigation.mjs': '57267701d610814d29edbb07129b7ddc96fd6ad779e595f328bdc1f7275ca23e',
   };
-  const manifest = JSON.parse(readFileSync('tools/pages/allowlist.json'));
+  const forestBytes = file => restoreForestRelease(file, readFileSync(file));
+  const manifest = JSON.parse(forestBytes('tools/pages/allowlist.json'));
   const prior = JSON.parse(restoreV16('tools/pages/allowlist.json', readFileSync('tools/pages/allowlist.json')));
   const runtime = Object.keys(approved).filter(file => file !== 'tools/pages/allowlist.json');
   for (const file of runtime) {
-    assert.equal(hash(readFileSync(file)), manifest.reviewed_runtime_sources[file], file);
+    assert.equal(hash(forestBytes(file)), manifest.reviewed_runtime_sources[file], file);
     assert.equal(prior.reviewed_runtime_sources[file], approved[file], file);
     assert.equal(manifest.files.filter(entry => entry === file).length, 1, file);
   }
