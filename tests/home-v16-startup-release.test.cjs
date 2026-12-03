@@ -17,16 +17,16 @@ test('startup changes restore every reviewed #609 source and its full deployment
   assert.equal(sha256(delta), reviewedDelta);
   const files = Object.keys(JSON.parse(delta));
   assert.ok(files.includes(manifestPath));
-  const {restoreForestRelease} = require('./helpers/approved-notation-v6.cjs');
+  const {restoreStartupRelease, restoreForestRelease} = require('./helpers/approved-notation-v6.cjs');
 
-  const current = readFileSync(manifestPath);
+  const current = restoreStartupRelease(manifestPath, readFileSync(manifestPath));
   const manifest = JSON.parse(current);
   const prior = restoreForestRelease(manifestPath, current);
   assert.equal(sha256(prior), deployedManifest);
   const deployed = JSON.parse(prior);
   const priorPins = {...manifest.reviewed_runtime_sources};
   for (const file of files) {
-    const bytes = readFileSync(file);
+    const bytes = restoreStartupRelease(file, readFileSync(file));
     const expected = file === manifestPath ? deployedManifest : deployed.reviewed_runtime_sources[file];
     if (file !== manifestPath) {
       assert.equal(manifest.files.filter(path => path === file).length, 1, file);

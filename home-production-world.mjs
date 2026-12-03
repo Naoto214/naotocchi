@@ -1,9 +1,10 @@
-import {ownsRainContacts,paintAutumnLeaves,paintWindborne} from './home-environment/v16/particles.mjs';
+import {paintApprovedFalling} from './home-environment/approved/falling.mjs?v=997ee5fd0bf5';
+import {paintAutumnLeaves} from './home-environment/home-autumn-leaves.mjs';
 import {usesAutumnLeaves as hasLegacyLeaves, paintAutumnLeaves as paintLegacyLeaves} from './home-autumn-leaves.mjs?v=059657479bfe';
 import {extendVisibleGroundNavigation} from './home-visible-ground-navigation.mjs?v=3a36d9ce7eab';
 import {createDayparts,atmosphere,seasonalArtPath} from './home-dayparts.mjs?v=0ec3a0be16c6';
 import {paintWeatherVeil} from './home-environment/home-atmosphere-fx.mjs';
-import {paintLiving} from './home-environment/living/living-v15.mjs';
+import {paintLiving} from './home-environment/approved/living.mjs?v=1331e3a66ae4';
 import {createWildlife} from './home-environment/v16/wildlife.mjs';
 import {layersFor,createClimate} from './home-environment/home-climate.mjs';
 import {ART_CANDIDATES,selectRecoveredScene} from './home-production-manifest.mjs';
@@ -35,7 +36,6 @@ export function createHomeWorld(options){
  // The finished backdrop — painting, weather veil and the living layer — is kept here and
  // refreshed at its own pace. Leaves, rain, snow and petals are drawn over a copy at 30 fps.
  const backdrop=doc.createElement('canvas'),ctx=backdrop.getContext('2d');let lastFrame='';
- const maximum=false, final=true;
  // How trees move in the final mode. A function lets the comparison switch it while running.
  const treeSway=()=>(typeof options.treeSway==='function'?options.treeSway():options.treeSway)||win.NaotocchiTreeSway||'tips2';
  // Wind and particle amounts drift over time, differently on every visit. `options.climate()`
@@ -58,10 +58,10 @@ export function createHomeWorld(options){
   if(!(dt>0)||dt>1)return;
   clock+=dt;
   // Start-up frames and single long hitches say nothing about the steady pace.
-  if(clock<1.5)return;
-  pace=pace*.94+Math.min(dt,.18)*60;
+  if(clock<6)return;
+  pace=pace*.95+Math.min(dt,.12)*50;
   slowFor=pace>nominal*1.3?slowFor+dt:0;fastFor=pace<nominal*1.12?fastFor+dt:0;
-  if(slowFor>1.6&&level<PACES.length){level++;slowFor=0;fastFor=0;if(clock-raised<20)holdUp=Math.min(120,holdUp*2);}
+  if(slowFor>2.5&&level<PACES.length){level++;slowFor=0;fastFor=0;if(clock-raised<20)holdUp=Math.min(120,holdUp*2);}
   else if(fastFor>holdUp&&level>0){level--;fastFor=0;slowFor=0;raised=clock;}
   win.NaotocchiEnvironmentStats={level,interval:PACES[level]||0,pace};}
  const dayparts=createDayparts(win);let fade=null,fxKey='',fxRect='',lastShadow='';
@@ -145,7 +145,7 @@ export function createHomeWorld(options){
   const shadow=mood.cloud?'.48':'.8';
   if(shadow!==lastShadow){lastShadow=shadow;doc.body.style.setProperty('--dayparts-shadow',shadow);}
   // A pale, graduated weather veil preserves luminous highlights at night.
-  if(fade.image && !fade.image.src?.includes('/assets/home-seasons/'))paintWeatherVeil(ctx,t,env,mood);
+  if(fade.image)paintWeatherVeil(ctx,t,env,mood);
   const fk=JSON.stringify([env.region,env.weather,env.season,env.time,flags.reducedMotion,flags.tier]);
   if(fk!==fxKey){fxKey=fk;const model=win.NaotocchiWorldScene?.resolveScene?.(env);fx.innerHTML=model?win.NaotocchiWorldScene.sceneMarkup({...model,water:null,particle:'none'},{tier:flags.tier,reducedMotion:flags.reducedMotion}).atmosphere:'';fx.dataset.region=env.region;fx.dataset.frost=String(mood.frost);}
   const rectKey=[t.left,t.top,t.width,t.height].join('/');
@@ -153,26 +153,20 @@ export function createHomeWorld(options){
   // A representative painting is retained. This restrained overlay is not a
   // claim that baked sunset/sunbeams have become a completed night artwork.
   if(!fade.image&&(env.time==='night'||env.weather==='rain')){ctx.fillStyle=env.time==='night'?'rgba(21,30,73,.24)':'rgba(38,57,78,.15)';if(contain&&v15)ctx.fillRect(t.left,t.top,t.width,t.height);else ctx.fillRect(0,0,host.width,host.height);}
-  const contactRain=!flags.reducedMotion && (ownsRainContacts(env,fade.image) ||
-    (fade.alpha<1 && ownsRainContacts(env,fade.previous)));
-  if(living&&fade.image)paintLiving(ctx,t,fade,time/1000,env,flags.reducedMotion,{maximum,final,quality,rainAmount:contactRain ? 0 : air.rain,treeSway:treeSway(),wind:windBoost(),daySource:region=>seasonalArtPath(region,env.season,'day'),layers,level:air.wind,sky:air.sky,clouds:((typeof options.cloudStyle==='function'?options.cloudStyle():options.cloudStyle)||win.NaotocchiCloudStyle)!=='none',document:doc});
+  if(living&&fade.image)paintLiving(ctx,t,fade,time/1000,env,flags.reducedMotion,{quality,treeSway:treeSway(),wind:windBoost(),daySource:region=>seasonalArtPath(region,env.season,'day'),layers,level:air.wind,sky:air.sky,clouds:((typeof options.cloudStyle==='function'?options.cloudStyle():options.cloudStyle)||win.NaotocchiCloudStyle)!=='none',document:doc});
   if(living&&!flags.reducedMotion&&win.NaotocchiWildlifeEnabled!==false&&fade.image?.src?.endsWith('/'+env.season+'/'+env.region+'-'+env.time+'.webp'))
     wildlife(ctx,t,env,clock,quality,fade.alpha,air,host);
   }}
   lastFrame=frame;screen.setTransform(1,0,0,1,0,0);screen.drawImage(backdrop,0,0);
   if(!falls||!loaded||!img)return;
   screen.setTransform(dpr,0,0,dpr,0,0);
-  const fallingOptions={
-    wind:air.wind, seed:air.sky.shift?.[0], viewport:host, document:doc, weather:env.weather,
-    tier:Math.min(2,Math.max(flags.tier||0,quality-1))
-  };
   if(leafScene){
    const layer=(picture,opacity)=>{
     const scene=picture?.src?.match(/\/([a-z_]+)-(morning|day|evening|night)\.webp(?:\?|$)/);
     const share=scene?layersFor({...env,region:scene[1],time:scene[2]}).leaves:0;
     if(opacity<=0 || !share)return;
     if(picture.src.includes('/assets/home-seasons/')){
-     paintAutumnLeaves(screen,t,scene[1],scene[2],time/1000,opacity,at=>share*amount('leaf',at),fallingOptions);
+     paintAutumnLeaves(screen,t,scene[1],scene[2],time/1000,opacity,at=>share*amount('leaf',at));
     }else if(hasLegacyLeaves(scene[1],scene[2],env)){
      paintLegacyLeaves(screen,t,scene[1],scene[2],time/1000,opacity);
     }
@@ -180,8 +174,7 @@ export function createHomeWorld(options){
    if(fade.previous)layer(fade.previous,1-fade.alpha);
    layer(fade.image,fade.alpha);
   }
-  const seasonal=fade.image?.src?.includes('/assets/home-seasons/');
-  paintWindborne(screen,t,env,mood,time/1000,{...fallingOptions,image:fade.image,fade,quality,rainAmount:air.rain,lively:maximum,layers:seasonal&&layers.rings ? {...layers,rings:false} : layers,amount});
+  paintApprovedFalling(screen,t,env,mood,time/1000,{tier:flags.tier,document:doc,layers,amount,fade});
  }
  return {pointIndependentOcclusion:true,setEnvironment,navigation,draw,observationPoints(n){return spec.points.map(([x,z,action,tag])=>({...n.project({x,z}),activity:action,id:'art-'+env.region+'-'+tag,tag,target:n.project({x:x+.02,z:z-.04})})).filter(p=>n.valid(p));},
   occlusion(p){if(!spec||!nav)return [];const {host,stage}=geometry();
