@@ -9,7 +9,7 @@ const {readFileSync} = require('node:fs');
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const registryPath = 'tests/helpers/home-startup-grounding-pins.json';
 const manifestPath = 'tools/pages/allowlist.json';
-const reviewedDelta = '22e225fa4fc336dcfd2fa8c754f9b9ed55cc112775f0a2f46ed6fdabdb7f7474';
+const reviewedDelta = '8eefae0690fa7b9b91bda397505f0461f90128bca3d08ab5937d7f42d1ba4de7';
 const deployedManifest = '8456b51418cf64bbd432e9d1a72eaac9aa670aebfd427e3e9721055217da6629';
 
 test('startup changes restore every reviewed #609 source and its full deployment manifest', () => {

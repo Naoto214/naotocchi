@@ -78,22 +78,18 @@
       if (end < text.length) fragment.appendChild(document.createTextNode(text.slice(end)));
       node.parentNode.replaceChild(fragment, node);
     }
-    function collectText(node, textNodes) {
-      if (node.nodeType === 3) { textNodes.push(node); return; }
+    function walk(node) {
+      if (node.nodeType === 3) { decorate(node); return; }
       if (![1, 9, 11].includes(node.nodeType) || excluded(node)) return;
-      for (const child of node.childNodes) collectText(child, textNodes);
+      for (const child of Array.from(node.childNodes)) walk(child);
     }
     function install(root = document.body) {
       if (!root || typeof root.nodeType !== 'number') return () => {};
       if (installations.has(root)) return installations.get(root);
-      const scan = (node, textNodes) => {
-        if ((node === root || root.contains(node)) && !excludedAncestor(node)) collectText(node, textNodes);
+      const scan = node => {
+        if ((node === root || root.contains(node)) && !excludedAncestor(node)) walk(node);
       };
-      // Read editability across the tree before changing markup. Interleaving
-      // those reads with icon insertion forces the browser to recalculate styles.
-      const initial = [];
-      scan(root, initial);
-      initial.forEach(decorate);
+      scan(root);
       const Observer = document.defaultView?.MutationObserver || globalThis.MutationObserver;
       const observer = typeof Observer === 'function' ? new Observer(records => {
         const pending = new Set();
@@ -103,14 +99,12 @@
         }
         // A newly inserted parent already covers its children. Only affected
         // branches are walked; unrelated UI and retired nodes are left alone.
-        const textNodes = [];
         candidates: for (const node of pending) {
           for (let ancestor = node.parentNode; ancestor; ancestor = ancestor.parentNode) {
             if (pending.has(ancestor)) continue candidates;
           }
-          scan(node, textNodes);
+          scan(node);
         }
-        textNodes.forEach(decorate);
       }) : null;
       observer?.observe(root, {childList:true, characterData:true, subtree:true});
       const stop = () => { observer?.disconnect(); installations.delete(root); };
