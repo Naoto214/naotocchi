@@ -7,7 +7,7 @@ const scope = require('../helpers/approved-notation-v6.cjs');
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const manifest = JSON.parse(readFileSync('tools/pages/allowlist.json'));
 const imports = {
-  'index.html': ['home-production-model.js', 'home-production-diorama.js'],
+  'index.html': ['home-production-model.js', 'home-production-diorama.js', 'home-production-touch.js', 'home-pinch-zoom-v16.js'],
   'home-production-diorama.js': ['home-production-world.mjs'],
   'home-production-world.mjs': ['home-visible-ground-navigation.mjs', 'home-recovered-navigation.mjs'],
   'home-recovered-navigation.mjs': ['home-art-navigation.mjs'],

@@ -1,0 +1,32 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>森の画角とBEST採用の履歴</title>
+<style>*{box-sizing:border-box}body{max-width:68rem;margin:auto;padding:1rem;color:#243a2d;background:#f7f6ef;font:1rem/1.6 system-ui}h1{font:1.7rem/1.2 serif}a{color:#1b5944}label{display:inline-grid;margin:.25rem .6rem .3rem 0}select,button{font:inherit;padding:.25rem}.pair{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}figure{margin:.5rem 0}img{width:100%;height:auto}figcaption{font-weight:650}output{display:block;font-size:.9rem;margin-bottom:.35rem}p{max-width:56rem}</style>
+<main><a href="../">試遊の資料に戻る</a><h1>森の画角はいつ変わったか</h1>
+<p>左は添付に表示されていた旧本番384730f1。右は同じ原画・住民・画面寸法で起動した各時点のゲームです。森はBESTを本番採用した時点で草地を拡大しました。</p>
+<label>地域<select id="region"></select></label><label>画面と住民<select id="profile"></select></label><label>右に表示する版<select id="version"></select></label><label>撮影対象<select id="layer"><option value="">通常ホーム</option><option value="-bg">背景のみ</option></select></label>
+<div class="pair"><figure><figcaption>BEST採用前 · 384730f1</figcaption><output id="m0"></output><a id="link0"><img id="im0" alt="旧本番"></a></figure><figure><figcaption id="title"></figcaption><output id="m1"></output><a id="link1"><img id="im1" alt="比較候補"></a></figure></div>
+<h2>森の背景だけを戻して試す</h2>
+<p>旧画角案では原画と自然演出を広く表示します。現在の住民サイズ、BESTの足元、歩ける場所、タップ・ドラッグ・遮蔽は通常のv16と共通です。旧原画の地平線は画面の下へ戻るので、現在の足元が木々に重なる場所があります。</p>
+<p><a id="gameCurrent">通常のv16で同じ条件を開く</a>　<a id="gameWide">旧画角案を試遊する</a></p>
+<p>撮影はChromium、1倍・昼・秋・晴れです。画面寸法はCSS px。歴史版は同じ保存データと同一バイトの昼原画を使いました。前景の住民は撮影時点でも歩きます。上の静止画「現行本番＋旧画角案」は現行本番コードの描画範囲だけを切り替えたものです。試遊リンクはv16の季節原画一覧から、旧本番の森・昼と同一バイトの夏の絵を選びます。</p>
+</main><script type="module">
+const rows=await fetch('history.json').then(x=>x.json());
+const $=id=>document.getElementById(id);
+const names={forest:'もり',home:'おうち',countryside:'いなか',river_lake:'かわ',city:'とかい',mountain:'やま',snow:'ゆきぐに',sea:'うみ',jungle:'ジャングル',desert:'さばく',deepsea:'しんかい',star_stop:'ほしぞら',memory_lake:'きおくのみずうみ'};
+const versions={current:'現在の本番',best:'BEST採用直後', 'pre-pinch':'ピンチ採用直前',pinch:'ピンチ採用直後',wide:'現行本番＋旧画角案'};
+function fill(el,items){const previous=el.value;el.replaceChildren(...items.map(([v,s])=>new Option(s,v)));if(items.some(([v])=>v===previous))el.value=previous}
+fill($('region'),Object.entries(names).filter(([id])=>rows[id]));
+function render(){
+ const region=$('region').value, group=rows[region];fill($('profile'),Object.keys(group).sort().map(p=>[p,p.replace('-', '・')+'体']));
+ const profile=$('profile').value, cases=group[profile];fill($('version'),Object.entries(versions).filter(([v])=>cases[v]));
+ const version=$('version').value;$('title').textContent=versions[version]+' · '+cases[version].ref.slice(0,8);
+ for(const [i,id] of ['before',version].entries()){
+   const item=cases[id], rect=item.paint['4'], [x,y,w]=rect;
+   $('m'+i).textContent='原画幅 '+w.toFixed(2)+'px · 左 '+x.toFixed(1)+' / 上 '+y.toFixed(1);
+   $('im'+i).src=item.stem+$('layer').value+'.webp';$('link'+i).href=$('im'+i).src;
+ }
+ const n=profile.split('-')[1],q='?fit=direct&region=forest&season=summer&time=day&weather=sunny&zoom=1&count='+n+'&seed=214#gE-'+n+'-1-1-0-1-6';
+ const root='https://naotocchi-forest-day-v1.kerzion214.chatgpt.site/polished16/';
+ $('gameCurrent').href=root+'index.html'+q;$('gameWide').href=root+'forest-study.html'+q;
+}
+for(const el of document.querySelectorAll('select'))el.onchange=render;render();
+</script></html>

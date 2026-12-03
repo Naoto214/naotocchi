@@ -1,0 +1,102 @@
+{
+  "home-production-world.mjs": {
+    "before": "4afd7acf9c398e540ee365d15e9e5dabe5d1d153",
+    "after": "0323209d5dcfed9182466d8a592eae1294c9e318",
+    "size": 17414,
+    "reverse": [
+      [
+        16522,
+        16579,
+        "    const terrain=portraitCrop||backdropComposition(real,stage).cover;\n"
+      ],
+      [
+        10207,
+        10320,
+        "  const cover=(fullBackdrop&&!contain&&portraitCrop)||backdropComposition(host,stage).cover,cw=v14?host.height/1.5:Math.min(host.width,host.height/1.5);\n"
+      ],
+      [
+        7340,
+        7789,
+        "   navKey=key;portraitCrop=crop;const paintedProjection=addVisible ? q=>({\n     x:(p.x+(rect.left+q.x-p.x)*p.scaleX-floorCover.left)/floorCover.width,\n     z:(p.y+(rect.top+q.y-p.y)*p.scaleY-floorCover.top)/floorCover.height\n   }) : null;\n   const legacy=createRecoveredNavigation(spec,host,stage,{stableGrid,expandCity:stableGrid,staticGeometry:true,paintedProjection});\n   nav=addVisible?extendVisibleGroundNavigation(legacy,{spec,stage:rect,presentation:p,cover:floorCover}):legacy;\n"
+      ],
+      [
+        7192,
+        7320,
+        "  const selectedLayout=win.homeForestLayout;\n  const crop=addVisible&&spec.region==='forest'&&(!selectedLayout||selectedLayout==='BEST')\n   ?forestGroundCrop(real,p.y,doc.querySelector?.('.screen-frame')?.getBoundingClientRect().bottom):null;\n  const floorCover=crop?{...crop,left:real.left+crop.left,top:real.top+crop.top}:cover;\n  const key=JSON.stringify([env.region,host.width,host.height,stage,stableGrid,addVisible&&[p.x,p.y,p.scaleX,p.scaleY,floorCover]]);\n"
+      ],
+      [
+        5868,
+        5964,
+        "  spec=selected;portraitCrop=null;error=null;nav=null;navKey='';lastPaint='';revision++;const token=++generation;\n"
+      ],
+      [
+        4993,
+        4993,
+        " let portraitCrop=null;\n"
+      ],
+      [
+        901,
+        1081,
+        "import {createRecoveredNavigation} from './home-recovered-navigation.mjs?v=57267701d610';\n// Use the ground line shared by each region's four daypart paintings. Keep\n"
+      ]
+    ]
+  },
+  "home-recovered-navigation.mjs": {
+    "before": "6fd8f045c74aecacb24ae5d7518a90b377b5c809",
+    "after": "5806851c62a44143680a4042ccaa22836509281b",
+    "size": 4828,
+    "reverse": [
+      [
+        3989,
+        4060,
+        " const requested=globalThis.homeForestLayout;\n"
+      ]
+    ]
+  },
+  "home-production-diorama.js": {
+    "before": "b1c85a85262ab8f72fb13cdbcd6d7c7b6243a374",
+    "after": "e82c219aae0f694d507be6e518f481b251d98e3f",
+    "size": 71286,
+    "reverse": [
+      [
+        25719,
+        25844,
+        "      import('./home-production-world.mjs?v=5531dac826b9').then(mod=>{if(generation!==loadGeneration||dead||!enabled)return;\n"
+      ]
+    ]
+  },
+  "index.html": {
+    "before": "851cf13c6da5034dd6d347e15c41cc869b85d8c3",
+    "after": "0272936945cc4c16ab1950b47b5c430f1cce0d2c",
+    "size": 73358,
+    "reverse": [
+      [
+        72613,
+        72681,
+        "  <script src=\"home-production-diorama.js?v=4913a64fea83\"></script>\n"
+      ]
+    ]
+  },
+  "tools/pages/allowlist.json": {
+    "before": "ba586d7a96e621f1b6ecea18891cd9a502249a12",
+    "after": "43dbc427247dcfd20c26e331aa92176da529db17",
+    "size": 326134,
+    "reverse": [
+      [
+        291322,
+        291408,
+        "    \"index.html\": \"f0dbaef28667b6de5a5f44fc669cb66e8c5d923dafd38d6cb5f362ca638c65b2\",\n"
+      ],
+      [
+        290465,
+        290671,
+        "    \"home-production-world.mjs\": \"5531dac826b94e176adfeff86a1e9d90328ed6427d865bcaf21eb6c1963347b8\",\n    \"home-recovered-navigation.mjs\": \"57267701d610814d29edbb07129b7ddc96fd6ad779e595f328bdc1f7275ca23e\",\n"
+      ],
+      [
+        289753,
+        289855,
+        "    \"home-production-diorama.js\": \"4913a64fea83fc764c59a8b13f72d10654dae67b23a23752c10bd4784e7bb187\",\n"
+      ]
+    ]
+  }
+}

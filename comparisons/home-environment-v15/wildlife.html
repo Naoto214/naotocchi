@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ja" data-before="" data-after="">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>着地と再離陸を見比べる</title>
+<style>
+*{box-sizing:border-box}body{max-width:900px;margin:auto;padding:clamp(12px,3vw,28px);font:1rem/1.55 system-ui,sans-serif;background:#f2f1e9;color:#1e3128}
+h1{font-size:clamp(1.3rem,3vw,1.9rem);margin:.2em 0 .5em}p{margin:.4em 0 1em}fieldset{min-width:0;display:flex;align-items:center;gap:.7em;flex-wrap:wrap;border:0;margin:0;padding:0}select,button{max-width:100%;font:inherit;border:1px solid #89958c;background:#fff;color:inherit;padding:.45em .65em;border-radius:.35em}button{cursor:pointer}label{max-width:100%;min-width:0;display:inline-flex;align-items:center;gap:.4em}
+section{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:1rem 0}figure{margin:0;min-width:0}figcaption{font-weight:650;margin-bottom:.3rem}canvas{width:100%;display:block;background:#c0c6bc;border-radius:4px}
+footer button{flex:none}#clock{flex:1;min-width:0;width:auto}
+@media(max-width:490px){section{grid-template-columns:1fr}fieldset label:first-child{display:grid;grid-template-columns:auto minmax(0,1fr);width:100%}select{min-width:0;width:100%}}footer{display:flex;align-items:center;gap:.6em}input[type=range]{min-width:4em;width:100%}output{font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+<h1>着地と再離陸を見比べる</h1>
+<p>晴れた日の同じ原画を、同じ時刻・風・乱数で再生します。接地点に寄って、翅をたたむ動きや、脚が触れる瞬間を確認できます。</p>
+<fieldset>
+<label>場面 <select id="scene"></select></label>
+<label><input id="wide" type="checkbox"> 原画全体</label>
+<button id="contact" type="button">着地時刻へ</button>
+</fieldset>
+<section><figure><figcaption>v14</figcaption><canvas aria-label="v14の生き物"></canvas></figure><figure><figcaption>v15</figcaption><canvas aria-label="v15の生き物"></canvas></figure></section>
+<footer><button id="play" type="button">再生</button><input id="clock" type="range" min="0" max="16" step=".01" value="0" aria-label="映像の時刻"><output id="time" for="clock"></output></footer>
+<p id="status" role="status"></p>
+<script type="module">
+const root = new URL('../../',location.href);
+const editions = document.documentElement.dataset;
+const scenes = [
+  ['春・森の昼　花に降りる蝶','forest','spring','day',1,5.25,[176,1004,144,81]],
+  ['春・森の朝　花に降りる蝶','forest','spring','morning',1,6,[140,1054,144,81]],
+  ['夏・いなかの昼　稲に止まるトンボ','countryside','summer','day',1,6.25,[853,582,144,81]],
+  ['秋・都会の昼　アンテナのツバメ','city','autumn','day',4,6,[440,116,128,72]],
+  ['春・記憶の湖の昼　枝のカワセミ','memory_lake','spring','day',4,6,[741,609,144,81]]
+];
+const byId=id=>document.getElementById(id);
+const menu=byId('scene'), wide=byId('wide'), slider=byId('clock'), button=byId('play'), status=byId('status');
+const canvases=[...document.querySelectorAll('canvas')];
+const contexts=canvases.map(canvas=>canvas.getContext('2d'));
+let libraries, actors, painting, env, focus, selected, generation=0, playing=false, last=0, seconds=0, raf=0;
+const frame={left:0,top:0,width:1024,height:1536};
+for(const [i,s] of scenes.entries()) menu.add(new Option(s[0],i));
+
+function playback(active){
+  playing=active; button.textContent=active?'一時停止':'再生';last=0;
+  cancelAnimationFrame(raf);
+  if(active) raf=requestAnimationFrame(tick);
+}
+function tick(now){
+  if(last) seconds+=(now-last)/1000;
+  if(seconds>=16){seconds=16;playback(false);}
+  draw(); last=now;
+  if(playing) raf=requestAnimationFrame(tick);
+}
+function draw(){
+  if(!painting) return;
+  const [x,y,w,h]=wide.checked?[0,0,1024,1536]:focus;
+  for(const [i,canvas] of canvases.entries()){
+    const width=Math.max(1,Math.round(canvas.clientWidth*Math.min(2,devicePixelRatio)));
+    const height=Math.max(1,Math.round(width*h/w));
+    if(width!==canvas.width||height!==canvas.height){canvas.width=width;canvas.height=height;}
+    const ctx=contexts[i];
+    ctx.setTransform(width/w,0,0,height/h,-x*width/w,-y*height/h);
+    ctx.drawImage(painting,0,0,frame.width,frame.height);
+    actors[i](ctx,frame,env,seconds,0,1,{wind:1});
+  }
+  slider.value=seconds; byId('time').value=seconds.toFixed(1)+' 秒';
+}
+async function loadScene(){
+  const current=++generation;
+  playback(false); painting=null; status.textContent='原画を読み込んでいます';
+  selected=scenes[Number(menu.value)];
+  const [,region,season,time,seed,at,box]=selected;
+  const image=new Image(); image.src=new URL('assets/home-seasons/'+season+'/'+region+'-'+time+'.webp',root);
+  try{
+    await image.decode();
+    if(current!==generation)return;
+    painting=image; env={region,season,time,weather:'sunny'};focus=box;
+    actors=libraries.map(({createWildlife},i)=>{
+      const render=createWildlife(seed);render(contexts[i],frame,env,0,0,1,{wind:1});return render;
+    });
+    seconds=at;status.textContent='';draw();
+  }catch{
+    if(current===generation)status.textContent='原画を読み込めませんでした。ページを開き直してください。';
+  }
+}
+try{
+  libraries=await Promise.all([[editions.before,'v14'],[editions.after,'v15']].map(([dir,version])=>
+    import(new URL(dir+'home-environment/'+version+'/wildlife.mjs',root).href)));
+  menu.onchange=loadScene;wide.onchange=draw;
+  slider.oninput=()=>{playback(false);seconds=Number(slider.value);draw();};
+  button.onclick=()=>{if(!painting)return;if(seconds>=16)seconds=0;playback(!playing);};
+  byId('contact').onclick=()=>{playback(false);seconds=selected[5];draw();};
+  window.addEventListener('resize',draw);document.addEventListener('visibilitychange',()=>{if(document.hidden)playback(false);});
+  await loadScene();
+}catch{status.textContent='生き物の描画を読み込めませんでした。';}
+</script>
+</html>

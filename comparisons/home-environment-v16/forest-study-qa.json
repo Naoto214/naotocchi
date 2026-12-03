@@ -1,0 +1,362 @@
+{
+  "oldMain": "384730f1f2b1ef287a2bc4d17df35b861de9f2ae",
+  "artSha256": "c8a761d93797f21d7f660dd374a3838123712c005e9668c982231df05b50c70d",
+  "engines": {
+    "chromium": {
+      "normal": {
+        "initial": {
+          "art": {
+            "path": "assets/home-seasons/summer/forest-day.webp",
+            "rect": [
+              -149.80239247243645,
+              -418.19426935369336,
+              692.6047849448729,
+              1038.9071774173094
+            ],
+            "buffer": [
+              393,
+              695
+            ]
+          },
+          "floor": 163.59375,
+          "feetAboveReference": 0,
+          "view": [
+            393,
+            695
+          ],
+          "selection": null,
+          "count": 28,
+          "scene": {
+            "region": "forest",
+            "time": "day",
+            "season": "summer",
+            "weather": "sunny"
+          },
+          "canvas": [
+            0,
+            0,
+            393,
+            695
+          ],
+          "stage": [
+            -80.50127410888672,
+            113.77238464355469,
+            494.6894836425781,
+            316.52001953125
+          ],
+          "ordered": [
+            "companion:cat_friend",
+            "companion:tanuki",
+            "companion:owl",
+            "companion:hamster",
+            "companion:monkey",
+            "companion:sheep",
+            "companion:bat",
+            "companion:penguin_friend",
+            "companion:shiba",
+            "companion:punyu",
+            "companion:chameleon",
+            "companion:unicorn",
+            "companion:watcher",
+            "partner:forest_bear",
+            "pet:dog",
+            "companion:rabbit_friend",
+            "companion:squirrel",
+            "companion:otter",
+            "companion:panda",
+            "companion:parrot",
+            "companion:seal",
+            "companion:chicken",
+            "companion:hedgehog",
+            "companion:snail",
+            "companion:sekizou",
+            "companion:clock",
+            "companion:many_tail_fox",
+            "companion:box"
+          ],
+          "scale": 0.7,
+          "zoom": 1
+        },
+        "tap": "companion:cat_friend",
+        "drag": {
+          "key": "companion:cat_friend",
+          "ok": true,
+          "x": 195.7172342379086,
+          "y": 165.9285845547887
+        },
+        "zoom": [
+          1,
+          10,
+          1
+        ],
+        "seatsSha256": "a641cb45807254956e4ae31e82f4d9d805b32af791d330ea11b9efaa32bcb711"
+      },
+      "study": {
+        "initial": {
+          "art": {
+            "path": "assets/home-seasons/summer/forest-day.webp",
+            "rect": [
+              -35.16666666666666,
+              0,
+              463.3333333333333,
+              695
+            ],
+            "buffer": [
+              393,
+              695
+            ]
+          },
+          "floor": 389.20000000000005,
+          "feetAboveReference": 23,
+          "view": [
+            393,
+            695
+          ],
+          "selection": null,
+          "count": 28,
+          "scene": {
+            "region": "forest",
+            "time": "day",
+            "season": "summer",
+            "weather": "sunny"
+          },
+          "canvas": [
+            0,
+            0,
+            393,
+            695
+          ],
+          "stage": [
+            -80.50127410888672,
+            113.77238464355469,
+            494.6894836425781,
+            316.52001953125
+          ],
+          "ordered": [
+            "companion:cat_friend",
+            "companion:tanuki",
+            "companion:owl",
+            "companion:hamster",
+            "companion:monkey",
+            "companion:sheep",
+            "companion:bat",
+            "companion:penguin_friend",
+            "companion:shiba",
+            "companion:punyu",
+            "companion:chameleon",
+            "companion:unicorn",
+            "companion:watcher",
+            "partner:forest_bear",
+            "pet:dog",
+            "companion:rabbit_friend",
+            "companion:squirrel",
+            "companion:otter",
+            "companion:panda",
+            "companion:parrot",
+            "companion:seal",
+            "companion:chicken",
+            "companion:hedgehog",
+            "companion:snail",
+            "companion:sekizou",
+            "companion:clock",
+            "companion:many_tail_fox",
+            "companion:box"
+          ],
+          "scale": 0.7,
+          "zoom": 1
+        },
+        "tap": "companion:cat_friend",
+        "drag": {
+          "key": "companion:cat_friend",
+          "ok": true,
+          "x": 195.7172342379086,
+          "y": 166.03926814300013
+        },
+        "zoom": [
+          1,
+          10,
+          1
+        ],
+        "seatsSha256": "a641cb45807254956e4ae31e82f4d9d805b32af791d330ea11b9efaa32bcb711"
+      }
+    },
+    "webkit": {
+      "normal": {
+        "initial": {
+          "art": {
+            "path": "assets/home-seasons/summer/forest-day.webp",
+            "rect": [
+              -149.80245852780035,
+              -418.1943803267046,
+              692.6049170556007,
+              1038.907375583401
+            ],
+            "buffer": [
+              393,
+              695
+            ]
+          },
+          "floor": 163.59375,
+          "feetAboveReference": 0,
+          "view": [
+            393,
+            695
+          ],
+          "selection": null,
+          "count": 28,
+          "scene": {
+            "region": "forest",
+            "time": "day",
+            "season": "summer",
+            "weather": "sunny"
+          },
+          "canvas": [
+            0,
+            0,
+            393,
+            695
+          ],
+          "stage": [
+            -80.50127410888672,
+            114.60530090332031,
+            494.6894836425781,
+            316.52032470703125
+          ],
+          "ordered": [
+            "companion:cat_friend",
+            "companion:tanuki",
+            "companion:owl",
+            "companion:hamster",
+            "companion:monkey",
+            "companion:sheep",
+            "companion:bat",
+            "companion:penguin_friend",
+            "companion:shiba",
+            "companion:punyu",
+            "companion:chameleon",
+            "companion:unicorn",
+            "companion:watcher",
+            "partner:forest_bear",
+            "pet:dog",
+            "companion:rabbit_friend",
+            "companion:squirrel",
+            "companion:otter",
+            "companion:panda",
+            "companion:parrot",
+            "companion:seal",
+            "companion:chicken",
+            "companion:hedgehog",
+            "companion:snail",
+            "companion:sekizou",
+            "companion:clock",
+            "companion:many_tail_fox",
+            "companion:box"
+          ],
+          "scale": 0.7,
+          "zoom": 1
+        },
+        "tap": "companion:cat_friend",
+        "drag": {
+          "key": "companion:cat_friend",
+          "ok": true,
+          "x": 195.20925287403924,
+          "y": 164.9498614393662
+        },
+        "zoom": [
+          1,
+          10,
+          1
+        ],
+        "seatsSha256": "5e22da946b65ccd947f3f3dd9c51025ef29229fe2bab49e8cb4014bcd5115b18"
+      },
+      "study": {
+        "initial": {
+          "art": {
+            "path": "assets/home-seasons/summer/forest-day.webp",
+            "rect": [
+              -35.16666666666666,
+              0,
+              463.3333333333333,
+              695
+            ],
+            "buffer": [
+              393,
+              695
+            ]
+          },
+          "floor": 389.20000000000005,
+          "feetAboveReference": 23,
+          "view": [
+            393,
+            695
+          ],
+          "selection": null,
+          "count": 28,
+          "scene": {
+            "region": "forest",
+            "time": "day",
+            "season": "summer",
+            "weather": "sunny"
+          },
+          "canvas": [
+            0,
+            0,
+            393,
+            695
+          ],
+          "stage": [
+            -80.50127410888672,
+            114.60530090332031,
+            494.6894836425781,
+            316.52032470703125
+          ],
+          "ordered": [
+            "companion:cat_friend",
+            "companion:tanuki",
+            "companion:owl",
+            "companion:hamster",
+            "companion:monkey",
+            "companion:sheep",
+            "companion:bat",
+            "companion:penguin_friend",
+            "companion:shiba",
+            "companion:punyu",
+            "companion:chameleon",
+            "companion:unicorn",
+            "companion:watcher",
+            "partner:forest_bear",
+            "pet:dog",
+            "companion:rabbit_friend",
+            "companion:squirrel",
+            "companion:otter",
+            "companion:panda",
+            "companion:parrot",
+            "companion:seal",
+            "companion:chicken",
+            "companion:hedgehog",
+            "companion:snail",
+            "companion:sekizou",
+            "companion:clock",
+            "companion:many_tail_fox",
+            "companion:box"
+          ],
+          "scale": 0.7,
+          "zoom": 1
+        },
+        "tap": "companion:cat_friend",
+        "drag": {
+          "key": "companion:cat_friend",
+          "ok": true,
+          "x": 195.20925287403924,
+          "y": 164.9498614393662
+        },
+        "zoom": [
+          1,
+          10,
+          1
+        ],
+        "seatsSha256": "5e22da946b65ccd947f3f3dd9c51025ef29229fe2bab49e8cb4014bcd5115b18"
+      }
+    }
+  }
+}

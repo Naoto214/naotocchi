@@ -1,0 +1,80 @@
+{
+  "index.html": {
+    "before": "c2bbfb59adb1387c8c4a2bf556b8e62923933209",
+    "after": "c9eca816fd927de5157357435bddef7f911b3609",
+    "size": 73354,
+    "reverse": [
+      [
+        72613,
+        72681,
+        "  <script src=\"home-production-diorama.js?v=d355f940612d\"></script>\n"
+      ]
+    ]
+  },
+  "tools/pages/allowlist.json": {
+    "before": "c3b65c6670dc6306dca52a77d57c9247976fd9ca",
+    "after": "fb8b93644df6c70d3f2ea45e59d76f4dad2041e0",
+    "size": 325538,
+    "reverse": [
+      [
+        323194,
+        324643,
+        "    \"home-environment/v14/wildlife.mjs\": \"944224d5bb34439204cbf02cdef8252636d43980db0b3a54e599c06b05ed3515\"\n"
+      ],
+      [
+        291160,
+        291246,
+        "    \"index.html\": \"c7b0055fcb5254e1a821608e6b99afe313a96f94bfbd662042f903436d51e6b1\",\n"
+      ],
+      [
+        290303,
+        290404,
+        "    \"home-production-world.mjs\": \"7b7c37e3f6656242e0f386d32ac1c94b7276fcfe1242de95e628b70d01ead3b5\",\n"
+      ],
+      [
+        289591,
+        289693,
+        "    \"home-production-diorama.js\": \"d355f940612d722c522dda356c54cb210cf19a72c0eff4c640328c423bb657cb\",\n"
+      ],
+      [
+        197915,
+        198394,
+        ""
+      ],
+      [
+        196826,
+        196872,
+        ""
+      ]
+    ]
+  },
+  "home-production-world.mjs": {
+    "before": "d4219ded08a32a97969dc943f316d0160c7cc8c2",
+    "after": "93589e741e170679650667fad1894900eac75ff8",
+    "size": 17588,
+    "reverse": [
+      [
+        549,
+        687,
+        "import {paintLiving} from './home-environment/living/living-v14.mjs';\nimport {createWildlife} from './home-environment/v14/wildlife.mjs';\n"
+      ],
+      [
+        403,
+        473,
+        "import {paintWindborne} from './home-environment/v14/atmosphere.mjs';\n"
+      ]
+    ]
+  },
+  "home-production-diorama.js": {
+    "before": "a4e4a8e3aee0ae18e569dfacb0665e60bb7fffe7",
+    "after": "b503838b4d4ad2fb25077fe815c71b625f8168fb",
+    "size": 68736,
+    "reverse": [
+      [
+        24234,
+        24359,
+        "      import('./home-production-world.mjs?v=7b7c37e3f665').then(mod=>{if(generation!==loadGeneration||dead||!enabled)return;\n"
+      ]
+    ]
+  }
+}

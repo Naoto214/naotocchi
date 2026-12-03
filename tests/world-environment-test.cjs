@@ -134,7 +134,8 @@ test('tracker preserves municipality precision, rounds only weather, and exposes
   assert.equal(cityURL.searchParams.get('y'), String(latitude));
   assert.equal(weatherURL.searchParams.get('latitude'), '35.68');
   assert.equal(weatherURL.searchParams.get('longitude'), '139.76');
-  assert.match(urls[1][0], /current=weather_code/);
+  assert.equal(weatherURL.searchParams.get('current'), 'weather_code,precipitation,snowfall,wind_speed_10m,wind_gusts_10m,wind_direction_10m,cloud_cover');
+  assert.equal(weatherURL.searchParams.get('wind_speed_unit'), 'ms');
   assert.match(urls[1][0], /timeformat=unixtime/);
   assert.ok(urls.every(([, options]) => options.signal && options.cache === 'no-store'));
 });
@@ -212,4 +213,36 @@ test('missing fetch support reports municipality and weather unavailable separat
   assert.match(result.error, /市区町村を調べられません/);
   assert.match(result.error, /天気を調べられません/);
   assert.doesNotMatch(result.error, /環境情報/);
+});
+
+test('measured intervals, units and zero cover reach the home climate', () => {
+  const read = data => env.weatherFromResponse({...data,current:{weather_code:0,time:NOW.getTime()/1000,...data.current}},NOW)?.measured;
+  const reading = read({
+    current:{interval:900, precipitation:.4, snowfall:.1, wind_speed_10m:18, wind_gusts_10m:36, wind_direction_10m:245, cloud_cover:0},
+    current_units:{precipitation:'mm', snowfall:'cm', wind_speed_10m:'km/h', wind_gusts_10m:'km/h'}
+  });
+  assert.deepEqual(reading, {precipitation:1.6, snowfall:.4, windSpeed:5, windGusts:10, windDirection:245, cloudCover:0});
+  assert.equal(read({current:{wind_speed_10m:12}, current_units:{wind_speed_10m:'unknown'}}), undefined);
+});
+
+test('only fresh surface weather is available to the painted home', async () => {
+  const context = {window:{}, URL, URLSearchParams, AbortController, Date, Promise, setTimeout, clearTimeout};
+  vm.runInNewContext(fs.readFileSync(require.resolve('../world-environment.js'), 'utf8'), context);
+  let clock = NOW.getTime(), ok = true;
+  const tracker = context.window.NaotocchiEnvironment.createTracker({geolocation:geoSuccess(), now:() => new Date(clock),
+    fetcher:async url => url.includes('open-meteo') ? response({current:{weather_code:0, time:NOW.getTime()/1000, cloud_cover:25}},ok) : providers()(url)});
+  const measured = context.window.NaotocchiHomeObservedWeather;
+  assert.equal(measured(), null);
+  await tracker.request();
+  assert.equal(measured().cloudCover,25);
+  measured().cloudCover = 72;
+  assert.equal(measured().cloudCover,25);
+  assert.equal(Object.getOwnPropertyDescriptor(context.window,'NaotocchiHomeObservedWeather').writable,false);
+  clock += 2*3600*1000+1;
+  assert.equal(measured(), null);
+  clock = NOW.getTime(); ok = false;
+  const retry = tracker.request();
+  assert.equal(measured(), null);
+  await retry;
+  assert.equal(measured(), null);
 });

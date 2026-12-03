@@ -1,0 +1,106 @@
+{
+  "city": {
+    "size": [
+      393,
+      695
+    ],
+    "differingPixels": 0,
+    "rgbSha256": "92a02be328e7b478ebd92c545f743dafe01b901320dc74c2153e1a7055d57789"
+  },
+  "countryside": {
+    "size": [
+      393,
+      695
+    ],
+    "differingPixels": 0,
+    "rgbSha256": "37369652b71f1f08fc46b3175cdb7a1093977ec07189d48b6b13955907a25e1f"
+  },
+  "deepsea": {
+    "size": [
+      393,
+      695
+    ],
+    "differingPixels": 0,
+    "rgbSha256": "fdffe9ac6994cb5cec7bf6a535f14afa368bac4c6dc1b51ff68e518e0855ae3f"
+  },
+  "desert": {
+    "size": [
+      393,
+      695
+    ],
+    "differingPixels": 0,
+    "rgbSha256": "29ac82ad466ce961841e9e85618a5c62e9f9df209c40938bf12ef213fb592894"
+  },
+  "forest": {
+    "size": [
+      393,
+      695
+    ],
+    "differingPixels": 0,
+    "rgbSha256": "4e140df46671c4af1c0c412747183469236a8ff98f4f8992c1c9c7e736610fcc"
+  },
+  "home": {
+    "size": [
+      393,
+      695
+    ],
+    "differingPixels": 0,
+    "rgbSha256": "2768086f6f4d4864f9d78b0ab3ebe9ccaa977f382b9766852f2b5a8c5fb8fe96"
+  },
+  "jungle": {
+    "size": [
+      393,
+      695
+    ],
+    "differingPixels": 0,
+    "rgbSha256": "982f14a0ecc11d7533bb702555ba1ed0dd40ce8e35a7726de01752b02719b3aa"
+  },
+  "memory_lake": {
+    "size": [
+      393,
+      695
+    ],
+    "differingPixels": 0,
+    "rgbSha256": "77ee5d42cddf8bfe236204e432a0ce77e94d0917cec3386d12a52ad92597442c"
+  },
+  "mountain": {
+    "size": [
+      393,
+      695
+    ],
+    "differingPixels": 0,
+    "rgbSha256": "784e6899e8a563b46142b9351380031f5c5f09ebc3ae604c35e48b30c8790d67"
+  },
+  "river_lake": {
+    "size": [
+      393,
+      695
+    ],
+    "differingPixels": 0,
+    "rgbSha256": "4a2ecc0af5545f5947a6eea05fd72d419d3582e9497d22b728488dfd25d491a9"
+  },
+  "sea": {
+    "size": [
+      393,
+      695
+    ],
+    "differingPixels": 0,
+    "rgbSha256": "bd5072cb04c485ee29815c27c21ad4058c351b581b28ae053b48fc695271bcd5"
+  },
+  "snow": {
+    "size": [
+      393,
+      695
+    ],
+    "differingPixels": 0,
+    "rgbSha256": "11184cb43f31457616ecff53f0ed36e104b1e416263da2f2f3ee8ab95916daa5"
+  },
+  "star_stop": {
+    "size": [
+      393,
+      695
+    ],
+    "differingPixels": 0,
+    "rgbSha256": "1e3ead49288a74b3bee12642d624bd6fa725dda486d8852e2a05c1af1e1cbb8d"
+  }
+}

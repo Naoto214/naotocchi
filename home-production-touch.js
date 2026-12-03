@@ -285,8 +285,15 @@
   return {scale,scaleX:scale,scaleY:scale,bodyScale:residentScale(count,profile)*Math.min(1,scale*2.2),
    inset:(art.left-frameLeft)/scale,pad,scrollTop,viewWidth:paneWidth/scale,viewHeight:paneHeight/scale,art};
  }
- let presentation=null,fixedScrollTop=null;
- function unscalePoint(p,t=presentation){return t?{x:t.x+(p.x-t.x)/(t.scaleX||t.scale),y:t.y+(p.y-t.y)/(t.scaleY||t.scale)}:p;}
+ let presentation=null,fixedScrollTop=null,retryPortrait=null,settlingProjection=null;
+ function unscalePoint(p,t=presentation){
+  if(!t)return p;
+  // The native pane can be temporarily shorter than its fitted viewport.
+  // Express both resident geometry and pointer coordinates in the same fitted
+  // space so that an ordinary render cannot reseat actors against that clamp.
+  const offset=t===settlingProjection&&t.scrollTop!=null?frame.scrollTop-t.scrollTop:0;
+  return {x:t.x+(p.x-t.x)/(t.scaleX||t.scale),y:t.y+(p.y-t.y)/(t.scaleY||t.scale)+offset};
+ }
  function presentationRect(e){
   const r=root.NaotocchiHomeZoom?.rect(e)||e.getBoundingClientRect();
   if(presentation?.world&&e.matches?.('.home-living-world'))return presentation.world;
@@ -333,14 +340,23 @@
   if(!saved.has(e))saved.set(e,new Map());const previous=saved.get(e);
   for(const [k,v]of Object.entries(props)){if(!previous.has(k))previous.set(k,[e.style.getPropertyValue(k),e.style.getPropertyPriority(k)]);e.style.setProperty(k,String(v),'important');}
  }
- function restore(){delete doc.body.dataset.homeCompactV18;presentation=null;fixedScrollTop=null;delete doc.body.dataset.homeTinyOverview;delete doc.body.dataset.homePortraitScale;for(const [e,props]of saved)for(const [k,[v,p]]of props){if(v)e.style.setProperty(k,v,p);else e.style.removeProperty(k);}saved.clear();[...markers].reverse().forEach(e=>e.remove());markers=[];navigation?.remove();navigation=null;delete doc.body.dataset.homeViewportV8;active=false;}
- function reserve(e){const marker=doc.createElement('div');marker.style.cssText='flex:0 0 '+rect(e).height+'px;height:'+rect(e).height+'px;pointer-events:none';e.before(marker);markers.push(marker);}
+ function restore(){delete doc.body.dataset.homeCompactV18;presentation=null;fixedScrollTop=null;retryPortrait=null;settlingProjection=null;delete doc.body.dataset.homeTinyOverview;delete doc.body.dataset.homePortraitScale;for(const [e,props]of saved)for(const [k,[v,p]]of props){if(v)e.style.setProperty(k,v,p);else e.style.removeProperty(k);}saved.clear();[...markers].reverse().forEach(e=>e.remove());markers=[];navigation?.remove();navigation=null;delete doc.body.dataset.homeViewportV8;active=false;}
+ function reserve(e){const marker=doc.createElement('div'),height=rect(e).height;marker.style.cssText='flex:0 0 '+height+'px;height:'+height+'px;pointer-events:none';e.before(marker);markers.push(marker);}
  function movePresentation(e,parent){
   if(!e||e.parentNode===parent)return;
   const original=e.parentNode,next=e.nextSibling;parent.appendChild(e);
   markers.push({remove(){original.insertBefore(e,next?.parentNode===original?next:null);}});
  }
  function actors(){return [...stage.querySelectorAll('[data-diorama-actor]')].filter(e=>rect(e).height>0);}
+ function singleActor(){
+  let seen=false;
+  for(const actor of stage.querySelectorAll('[data-diorama-actor]')){
+   if(rect(actor).height<=0)continue;
+   if(seen)return false;
+   seen=true;
+  }
+  return true;
+ }
  function reveal(actor,initial=false){if(v12||!actor||!active)return;const delta=revealDelta(rect(frame),rect(actor));frame.scrollLeft+=delta.x;frame.scrollTop+=delta.y;}
  function selected(){return stage.querySelector('[data-diorama-selected="true"]')||stage.querySelector('[data-diorama-actor^="pet:"]')||doc.getElementById('petSprite');}
  function go(step){const list=actors();if(!list.length)return;const current=list.findIndex(e=>e.dataset.dioramaActor===(viewKey||selected()?.dataset.dioramaActor));const actor=list[(current+step+list.length)%list.length];followKey='';viewKey=actor.dataset.dioramaActor;if(v11){followKey=viewKey;followUntil=Infinity;}reveal(actor);navigation.setAttribute('aria-label',(actor.getAttribute('aria-label')||'住民')+'を表示中');}
@@ -349,6 +365,7 @@
   const css=root.getComputedStyle(e);return css.display==='none'||css.position==='fixed'?0:rect(e).height;
  }));}
  function apply(){
+  let settlePortrait=null;
   const previousPresentation=presentation;pending=false;const should=eligible();if(!should){restore();return;}if(v9&&root.visualViewport&&root.visualViewport.scale!==1)return;restore();
   const fr=rect(frame),cr=rect(controls),hr=rect(device.querySelector('.device-header')),sw=rect(screen).width;
   const viewport=root.visualViewport;
@@ -415,8 +432,8 @@
    if(v18&&!landscape){
     const title=device.querySelector('.header-title'),actions=device.querySelector('.header-actions'),money=info.querySelector('#moneyLabel'),season=info.querySelector('.sub-status-row');
     if(title&&actions&&money&&season){
-     const tr=rect(title),mr=rect(money),labels=[...info.querySelectorAll('#ageLabel,#sodachiLabel')],seasonItems=[...season.children].filter(e=>rect(e).height>0);
-     const compact=portraitHeader({headerTop:hr.top,titleHeight:tr.height,infoTop:p.infoTop,labelsRight:Math.max(...labels.map(e=>rect(e).right)),actionsLeft:rect(actions).left,seasonRight:Math.max(...seasonItems.map(e=>rect(e).right)),moneyLeft:mr.left});
+     const tr=rect(title),mr=rect(money),labels=[...info.querySelectorAll('#ageLabel,#sodachiLabel')],seasonItems=[...season.children].map(rect).filter(r=>r.height>0);
+     const compact=portraitHeader({headerTop:hr.top,titleHeight:tr.height,infoTop:p.infoTop,labelsRight:Math.max(...labels.map(e=>rect(e).right)),actionsLeft:rect(actions).left,seasonRight:Math.max(...seasonItems.map(r=>r.right)),moneyLeft:mr.left});
      if(compact.infoTop<p.infoTop){
       // The transparent information row shares the header's vertical band.
       // Keep the original action buttons above that row for their full hit area.
@@ -429,7 +446,7 @@
      }
     }
     if(meters){
-     const r=rect(meters),css=root.getComputedStyle(meters),bottom=Math.max(r.top,...[...meters.children].filter(e=>rect(e).height>0).map(e=>rect(e).bottom));
+     const r=rect(meters),css=root.getComputedStyle(meters),bottom=Math.max(r.top,...[...meters.children].map(rect).filter(r=>r.height>0).map(r=>r.bottom));
      const safeBottom=parseFloat(root.getComputedStyle(doc.documentElement).getPropertyValue('--safe-bottom'))||0;
      Object.assign(p,portraitFooter(p,{contentHeight:bottom-r.top+(parseFloat(css.paddingBottom)||0),safeBottom}));
      style(meters,{top:p.metersTop+'px',height:p.metersHeight+'px'});
@@ -489,6 +506,56 @@
     // Fixed descendants share this transformed frame's camera scroll. Keep the
     // existing 4px inset inside the resident viewport, below its notice lane.
     const selectionTop=Math.max(0,(presentation.safeTop??p.frameTop)-p.frameTop)+4;
+    if(v18&&!landscape&&(root.NaotocchiHomeZoom?.state?.().zoom||1)===1){
+     const installed=presentation,stageY=p.frameTop+(stageTop+pad-scrollTop)*scaleY;
+     let notifiedScroll=null,targetScroll=scrollTop;
+     settlingProjection=installed;
+     // Preserve the fitted stage origin if a native scroll range grows or a
+     // sibling finishes moving after the fit. Integer scroll rounding is valid.
+     function align(){
+      const before=frame.scrollTop,delta=(rect(stage).top-stageY)/scaleY;
+      targetScroll=before+delta;
+      if(Math.abs(delta)>1.01)frame.scrollTop=targetScroll;
+      return Math.abs(delta-(frame.scrollTop-before))<=1.01;
+     }
+     function publish(settled){
+      // Retain the last valid rounding of this projection. A genuine initial
+      // fit can still drive the scene while native scrolling is constrained.
+      const previous=installed.scrollTop??previousPresentation?.scrollTop;
+      const desired=Math.abs(previous-targetScroll)<=1.01?previous:targetScroll;
+      const current=settled?frame.scrollTop:desired;
+      if(installed.scrollTop!==current)style(stage,{'--home-selection-top':(current+selectionTop/scaleY)+'px'});
+      fixedScrollTop=current;installed.scrollTop=current;installed.world.top=p.frameTop-current;
+     }
+     settlePortrait=(remaining)=>{
+      if(presentation!==installed)return;
+      if(root.visualViewport?.scale>1||(root.NaotocchiHomeZoom?.state?.().zoom||1)>1){retryPortrait=null;settlingProjection=null;return;}
+      let settled=align();
+      publish(settled);
+      if(settled||remaining===0){
+       if(notifiedScroll!==fixedScrollTop){
+        notifiedScroll=fixedScrollTop;
+        if(root.CustomEvent)stage.dispatchEvent(new root.CustomEvent('home-presentation'));
+        // The resident listener can change the native scroll range synchronously.
+        settled=align();publish(settled);
+       }
+      }
+      if(remaining>0){root.requestAnimationFrame(()=>settlePortrait(remaining-1));return;}
+      if(settled){retryPortrait=null;settlingProjection=null;return;}
+      if(!retryPortrait){
+       let lastRange=frame.scrollHeight-frame.clientHeight,checkAt=0,recheckAt=root.performance.now()+350;
+       retryPortrait=now=>{
+        if(now<checkAt)return;
+        checkAt=now+180;
+        const range=frame.scrollHeight-frame.clientHeight;
+        if(range!==lastRange||now>=recheckAt){
+         lastRange=range;if(now>=recheckAt)recheckAt=Infinity;
+         settlePortrait(0);
+        }
+       };
+      }
+     };
+    }
     style(stage,{'--home-selection-top':(frame.scrollTop+selectionTop/scaleY)+'px','--home-selection-left':(4/scaleX)+'px'});
     doc.body.dataset.homeTinyOverview='true';
     doc.body.dataset.homePortraitScale=scale.toFixed(4);
@@ -535,13 +602,20 @@
     movePresentation(invite,device);
     style(invite,{position:'fixed',inset:'0',width:'auto',height:'auto','z-index':'1300'});
    }
-   if(v13&&root.CustomEvent)stage.dispatchEvent(new root.CustomEvent('home-presentation'));
+   if(settlePortrait)settlePortrait(3);
+   else if(v13&&root.CustomEvent)stage.dispatchEvent(new root.CustomEvent('home-presentation'));
    style(dock,{'--v12-choice-x':(vw/2)+'px','--v12-choice-y':(ot+vh/2)+'px','--v12-choice-width':Math.min(360,vw-32)+'px','--v12-choice-height':Math.max(44,vh-32)+'px'});
   }
-  if(v15&&presentation){fixedScrollTop=frame.scrollTop;presentation.scrollTop=fixedScrollTop;}
+  if(v15&&presentation&&!settlePortrait){fixedScrollTop=frame.scrollTop;presentation.scrollTop=fixedScrollTop;}
   root.requestAnimationFrame(()=>root.requestAnimationFrame(()=>{if(active){reveal(selected(),true);if(v11 || v10&&!landscape){followKey=selected()?.dataset.dioramaActor||'';followUntil=Infinity;}}}));
  }
- function schedule(){if(pending)return;pending=true;root.requestAnimationFrame(apply);}
+ function schedule(){
+  if(pending)return;
+  pending=true;root.requestAnimationFrame(()=>{
+   const camera=root.NaotocchiHomeZoom;
+   if(camera?.withNativeLayout)camera.withNativeLayout(apply);else apply();
+  });
+ }
  new MutationObserver(()=>{if(eligible()!==active)schedule();}).observe(device,{attributes:true,attributeFilter:['class','data-home-fixed'],subtree:true});
  new MutationObserver(()=>{if(eligible()!==active)schedule();}).observe(doc.body,{attributes:true,attributeFilter:['data-home-production','data-home-terrain']});
  // Currency and age can change without a new resident paint envelope. Recheck
@@ -566,6 +640,6 @@
  doc.addEventListener('pointercancel',resumeCamera,{passive:true});
  frame.addEventListener('wheel',resumeCamera,{passive:true});
  doc.addEventListener('pointerup',()=>{if(v11){resumeAt=Date.now()+200;followUntil=Infinity;}},{passive:true});
- function track(){if(!v12&&v11&&active&&!dragging&&!followKey&&Date.now()>=resumeAt){followKey=selected()?.dataset.dioramaActor||'';followUntil=Infinity;}if(v10&&active){const single=actors().length<=1?'true':'false';if(stage.dataset.homeSingleActor!==single)stage.dataset.homeSingleActor=single;}if(!v12&&active&&!dragging&&followKey&&Date.now()<followUntil){const a=actors().find(e=>e.dataset.dioramaActor===followKey);reveal(a);}root.requestAnimationFrame(track);}
+ function track(now){if(retryPortrait)retryPortrait(now);if(!v12&&v11&&active&&!dragging&&!followKey&&Date.now()>=resumeAt){followKey=selected()?.dataset.dioramaActor||'';followUntil=Infinity;}if(v10&&active){const single=singleActor()?'true':'false';if(stage.dataset.homeSingleActor!==single)stage.dataset.homeSingleActor=single;}if(!v12&&active&&!dragging&&followKey&&Date.now()<followUntil){const a=actors().find(e=>e.dataset.dioramaActor===followKey);reveal(a);}root.requestAnimationFrame(track);}
  schedule();root.requestAnimationFrame(track);
 })(typeof window==='object'?window:globalThis);

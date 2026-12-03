@@ -75,7 +75,7 @@ export function createRecoveredNavigation(spec,host,stage,options){
  let seeds=null,lastCount=0;
  return {...nav,depthScale:p=>Math.max(min,Math.min(max,min+(nav.unproject(p).z-far)/(near-far)*(max-min))),
  initialPoint(index,count){
- const requested=globalThis.homeForestLayout;
+ const requested=options?.forestLayout ?? globalThis.homeForestLayout;
  const mode=requested===undefined||requested==='BEST'?(count===28&&options?.stableGrid?'BEST':'A'):requested;
  if(spec.region==='forest'&&mode==='BEST'&&count>=10&&options?.paintedProjection){
    if(lastCount!==count){seeds=paintedForestSeats(nav,spec,stage,options.paintedProjection,count);lastCount=count;}

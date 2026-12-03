@@ -1,0 +1,18 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>なおとっち｜v16 の画面と季節の動き</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ec;color:#213a2c;font:1rem/1.55 system-ui,sans-serif}main{max-width:70rem;margin:auto;padding:clamp(12px,3vw,32px)}a{color:#1f6041}h1,h2,h3{font-family:serif;line-height:1.35}h1{font-size:clamp(1.6rem,4vw,2.5rem)}h2{margin-top:2rem}label{display:inline-grid;margin:0 .8rem .6rem 0}select{font:1rem system-ui;padding:.4rem;color:inherit}.shots,.films{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}figure{margin:0;min-width:0}figcaption{font-weight:600}.shots img{display:block;max-width:100%;height:auto;margin:.45rem 0}.shots small{display:block;font-variant-numeric:tabular-nums}video{display:block;max-width:100%;max-height:440px;background:#151c18}.buttons{display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0}.films{grid-template-columns:repeat(2,minmax(0,1fr))}.films h3{margin:.6rem 0}@media(max-width:600px){.shots{gap:.35rem}.shots figcaption,.shots small{font-size:.78rem}.films{grid-template-columns:1fr}}
+</style></head><body><main><a href="https://naotocchi-forest-day-v1.kerzion214.chatgpt.site/">本人限定の試遊へ</a>
+<h1>短い縦画面でホームを見比べる</h1><p><a href="../historical-camera/">以前の画角（384730f1）と候補を見比べる</a></p>
+<p>現行レイアウトについて、393×844 CSS px の公開本番を独立表示の比較基準にしています。添付画面を想定した 393×653 の外枠では、v16 の自動表示がゲーム全体を 77.37% に縮めます。左右の余白も撮影に含めました。</p>
+<label>地域<select id="region"></select></label>
+<label>撮影時点<select id="moment"><option value="initial">起動時 1倍</option><option value="zoom">10倍</option><option value="restored">1倍に復帰</option></select></label>
+<label>右の試遊画面<select id="edition"><option value="v16-fit">v16・補正あり</option><option value="baseline-fit">本番比較枠・補正あり</option><option value="v15-fit">v15・補正あり</option><option value="prod-short">公開本番・短い外枠</option></select></label>
+<div class="shots" id="shots"></div>
+<p>春・昼・晴れ・住民4体で撮影。公開本番は GitHub Pages に直接アクセスし、試遊側は本人限定配布に使用するソースから描画しました。Safari 実機の表示寸法は機種・ブラウザ・シートで異なります。主人公の画像は歩行姿勢によって幅が変わります。詳細データには住民の基本倍率とステージの矩形も記録しています。</p>
+<a href="./capture-sources.json">撮影時と最終試遊の保存版・再照合項目</a>　<a href="./metrics.json">全地域の寸法・原画範囲・住民サイズ</a>　<a href="../">v15 の画面比較</a>
+<h2>季節と天気の動き</h2><p>390×844、通常速度、1倍、住民4体、風は中。各動画と同じ条件でホームも試せます。</p>
+<div class="films" id="films"></div>
+<h2>各地域のホームを眺める</h2><label>試遊する地域<select id="sample"></select></label>
+<div><video id="regional-video" controls playsinline muted preload="metadata"></video><p id="regional-caption"></p><a id="regional-play">この地域・季節・時刻で v16 を試す</a></div>
+<p><a id="wildlife" href="./wildlife-phone.webp">通常倍率の生き物とホーム</a></p>
+</main><script type="module" src="evidence.mjs"></script></body></html>

@@ -6,13 +6,33 @@ const fs = require('node:fs');
 const files = require('./approved-notation-v6.json');
 const homePins = require('./home-production-pins.json');
 
+const environmentV14Pins = require('./home-environment-v14-pins.json');
+const environmentV15Pins = require('./home-environment-v15-pins.json');
+
+const environmentV16Pins = require('./home-environment-v16-pins.json');
+
+const forestPins = require('./home-restored-forest-pins.json');
+
+function restoreV16(file, bytes) {
+  return restoreDelta(file, bytes, forestPins[file]);
+}
+
+function restoreV15(file, bytes) {
+  return restoreDelta(file, restoreV16(file, bytes), environmentV16Pins[file]);
+}
+
+function restoreV13(file, bytes) {
+  const v14 = restoreDelta(file, restoreV15(file, bytes), environmentV15Pins[file]);
+  return restoreDelta(file, v14, environmentV14Pins[file]);
+}
+
 function blob(bytes) {
   return crypto.createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
 }
 
 function verifyCurrent() {
   for (const [file, entry] of Object.entries(files)) {
-    assert.equal(blob(restoreDelta(file, fs.readFileSync(file), homePins[file])), entry.after, 'approved V6 bytes: ' + file);
+    assert.equal(blob(restoreDelta(file, restoreV13(file, fs.readFileSync(file)), homePins[file])), entry.after, 'approved V6 bytes: ' + file);
   }
 }
 
@@ -35,7 +55,7 @@ function restoreDelta(file, bytes, entry) {
 }
 
 function restoreBytes(file, bytes) {
-  const beforeHome = restoreDelta(file, bytes, homePins[file]);
+  const beforeHome = restoreDelta(file, restoreV13(file, bytes), homePins[file]);
   return restoreDelta(file, beforeHome, files[file]);
 }
 
@@ -45,4 +65,4 @@ function restore(file, text) {
   return bytes === null ? null : bytes.toString('utf8');
 }
 
-module.exports = {files, verifyCurrent, restore, restoreBytes};
+module.exports = {files, verifyCurrent, restore, restoreBytes, restoreV15, restoreV16};

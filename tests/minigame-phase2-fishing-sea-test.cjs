@@ -23,9 +23,13 @@ function fakeCtx(log) {
 }
 
 // 投げて、あたりで あわせ、巻く だけの 決まった 操作。cast(frame) が ためる 時間(ms)を かえす
-function play(id, seed, {ctx = true, strike = true, cast = () => 500, limit = 40000, onFrame} = {}) {
+function play(id, seed, {replayTime, ctx = true, strike = true, cast = () => 500, limit = 40000, onFrame} = {}) {
   const log = [];
-  const h = harness({seed, ...(ctx ? {canvasContext: fakeCtx(log)} : {})});
+  const h = harness({
+    seed,
+    ...(replayTime === undefined ? {} : {pinDate: true, clockNow: replayTime}),
+    ...(ctx ? {canvasContext: fakeCtx(log)} : {}),
+  });
   const game = h.api.games.find((g) => g.id === id);
   assert.ok(game, id);
   let score = null;
@@ -158,9 +162,11 @@ const BEFORE = {
   'fishing-deepsea': '948dc266a7245590',
 };
 test('real-fishing, fishing-river and fishing-deepsea play exactly as before', () => {
+  // The daily roster also consumes seeded draws. Replay the local date verified on main.
+  const replayTime = new Date(2026, 10, 30, 14, 30).getTime();
   const got = {};
   for (const id of Object.keys(BEFORE)) {
-    const runs = [1, 2, 3, 4].map((seed) => { const r = play(id, seed, {cast: (f) => 300 + (f.t % 700)}); return [r.score, r.t, r.hints]; });
+    const runs = [1, 2, 3, 4].map((seed) => { const r = play(id, seed, {replayTime, cast: (f) => 300 + (f.t % 700)}); return [r.score, r.t, r.hints]; });
     const sig = createHash('sha256').update(JSON.stringify(runs)).digest('hex').slice(0, 16);
     if (process.env.PRINT_SIG) console.log(id, sig, JSON.stringify(runs.map((r) => r[0])));
     got[id] = sig;

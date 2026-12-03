@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>水面の比較 | なおとっち</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#102125;color:#f3f3e8}
+body{max-width:56rem;margin:auto;padding:1rem}h1{font-size:1.4rem}
+form{display:flex;align-items:end;gap:.6rem;flex-wrap:wrap;margin:1rem 0}
+label{display:grid;gap:.22rem;font-size:.85rem}
+select,button{font:inherit;padding:.4rem;border:1px solid #739493;border-radius:.4rem;background:#173032;color:inherit}
+figure{margin:0;position:relative}canvas{display:block;background:#111b20;border-radius:.6rem;width:100%;height:auto}
+figcaption{display:flex;justify-content:space-between;margin-top:.45rem}input{accent-color:#89c6b8}
+</style>
+<main><h1>水面の比較</h1>
+<p>同じ原画・同じ時刻で、水流と反射を見比べられます。境界を動かすと、それぞれの版を全幅で表示できます。</p>
+<form id="controls">
+<label>地域<select name="region"><option value="sea">うみ</option><option value="river_lake">かわ</option><option value="memory_lake">きおくのみずうみ</option><option value="jungle">ジャングル</option><option value="countryside">いなか</option><option value="deepsea">しんかい</option><option value="mountain">やま</option><option value="desert">さばく</option></select></label>
+<label>季節<select name="season"><option value="spring">春</option><option value="summer" selected>夏</option><option value="autumn">秋</option><option value="winter">冬</option></select></label>
+<label>時間<select name="time"><option value="morning">朝</option><option value="day" selected>昼</option><option value="evening">夕</option><option value="night">夜</option></select></label>
+<label>天気<select name="weather"><option value="sunny">晴れ</option><option value="cloudy">曇り</option><option value="rain">雨</option><option value="snow">雪</option></select></label>
+<label>風<select name="wind"><option value=".22">微風</option><option value="1" selected>通常</option><option value="1.45">強風</option></select></label>
+<label>範囲<select name="framing"><option value="detail">水域の拡大</option><option value="full">原画全体</option></select></label>
+<button type="button" id="play">一時停止</button></form>
+<figure><canvas width="800" height="400" aria-label="左にv13、右にv14の水面を表示"></canvas><figcaption><span>v13</span><span>v14</span></figcaption></figure>
+<label>比較境界<input type="range" id="split" min="0" max="100" value="50"></label><p id="status" role="status"></p>
+</main>
+<script type="module">
+import {paintSeasonalWaterLight as oldWater} from '../../home-environment/living/painted-water.mjs';
+import {paintSeasonalWaterLight as newWater} from '../../home-environment/living/painted-water-v14.mjs';
+import {PAINTED_FEATURES} from '../../home-environment/living/painted-features.mjs';
+const controls=document.querySelector('form'), split=document.querySelector('#split');
+const canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d');
+const play=document.querySelector('#play'), status=document.querySelector('#status');
+let image, seconds=6, last=0, playing=!matchMedia('(prefers-reduced-motion: reduce)').matches, serial=0;
+const value=name=>controls.elements.namedItem(name).value;
+function view() {
+  if(value('framing')==='full') return {left:0,top:0,width:320,height:480};
+  const index=['spring','summer','autumn','winter'].indexOf(value('season'))*4+['morning','day','evening','night'].indexOf(value('time'));
+  const encoded=PAINTED_FEATURES[value('region')]?.[index]?.[0];
+  if(!encoded) return {left:0,top:0,width:320,height:480};
+  const points=encoded.match(/\d+,\d+/g).map(p=>p.split(',').map(Number));
+  const xs=points.map(p=>p[0]), ys=points.map(p=>p[1]);
+  const cx=(Math.min(...xs)+Math.max(...xs))/2, cy=(Math.min(...ys)+Math.max(...ys))/2;
+  const width=Math.max(80,Math.min(240,Math.max(...xs)-Math.min(...xs)+12)), height=width/2;
+  return {left:Math.max(0,Math.min(320-width,cx-width/2)),top:Math.max(0,Math.min(480-height,cy-height/2)),width,height};
+}
+let crop;
+function size() {
+  crop=view();
+  canvas.width=Math.round(Math.min(960,Math.max(320,canvas.clientWidth*devicePixelRatio)));
+  canvas.height=Math.round(canvas.width*crop.height/crop.width);
+}
+function paint() {
+  if(!image) return;
+  const cut=Math.round(canvas.width*Number(split.value)/100), scale=canvas.width/crop.width;
+  const env={weather:value('weather'),season:value('season')}, wind=Number(value('wind'));
+  const rect={left:0,top:0,width:320,height:480};
+  for(const [from,to,render] of [[0,cut,oldWater],[cut,canvas.width,newWater]]) {
+    if(from===to) continue;
+    ctx.save();ctx.beginPath();ctx.rect(from,0,to-from,canvas.height);ctx.clip();
+    ctx.setTransform(scale,0,0,scale,-crop.left*scale,-crop.top*scale);
+    ctx.drawImage(image,0,0,320,480);
+    render(ctx,rect,image,seconds,env,1,0,document,env.weather==='sunny'?1:.65,1,wind);
+    ctx.restore();
+  }
+  if(cut>0 && cut<canvas.width){ctx.fillStyle='rgba(255,255,255,.7)';ctx.fillRect(cut,0,1,canvas.height)}
+}
+async function load() {
+  const ticket=++serial, next=new Image();
+  next.src='../../assets/home-seasons/'+value('season')+'/'+value('region')+'-'+value('time')+'.webp';
+  image=null;ctx.clearRect(0,0,canvas.width,canvas.height);status.textContent='原画を読み込み中…';
+  try { await next.decode(); if(ticket===serial){image=next;status.textContent='';size();paint()} }
+  catch { if(ticket===serial) status.textContent='原画を読み込めませんでした。'; }
+}
+function frame(now) {
+  if(playing && image && !document.hidden && now-last>=40) {
+    seconds+=Math.min(.12,(now-last)/1000);last=now;paint();
+  }
+  requestAnimationFrame(frame);
+}
+function label(){play.textContent=playing?'一時停止':'再生'}
+play.onclick=()=>{playing=!playing;last=performance.now();label()};
+controls.onchange=e=>{if(['region','season','time'].includes(e.target.name))load();else{size();paint()}};
+window.addEventListener('resize',()=>{size();paint()});split.oninput=paint;
+label();load();requestAnimationFrame(frame);
+</script></html>

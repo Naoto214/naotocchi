@@ -51,6 +51,36 @@
     // Continuous drag endpoints can lie anywhere in the original 8px grid cell.
     return [Math.max(top,y-8),y,Math.min(bottom,y+8)].map(y=>{const depth=navigation?.depthScale?.({x,y})||1;return [y,up*depth+5,down*depth+3];});
   }
+  // Up/down extents are nonnegative. At each sampled height the deepest
+  // legal cell therefore reserves the most space for *both* ink envelopes.
+  function residentGrid(b,navigation,depthAware){
+    const extent={left:Infinity,right:-Infinity,top:Infinity,bottom:-Infinity,maxDepth:1};
+    const bands=new Map();
+    for(let y=b.top;y<=b.bottom+.001;y+=Math.min(8,Math.max(1,b.bottom-y))){
+      const before=Math.max(b.top,y-8),after=Math.min(b.bottom,y+8);
+      let near=-Infinity,above=-Infinity,below=-Infinity;
+      for(let x=b.left;x<=b.right+.001;x+=Math.min(8,Math.max(1,b.right-x))){
+        if(navigation&&!navigation.valid({x,y}))continue;
+        extent.left=Math.min(extent.left,x);extent.right=Math.max(extent.right,x);
+        const depth=navigation?.depthScale?.({x,y})||1;
+        near=Math.max(near,depth);
+        if(depthAware){
+          above=Math.max(above,before===y?depth:navigation?.depthScale?.({x,y:before})||1);
+          below=Math.max(below,after===y?depth:navigation?.depthScale?.({x,y:after})||1);
+        }
+      }
+      if(near===-Infinity)continue;
+      extent.maxDepth=Math.max(extent.maxDepth,near);
+      extent.top=Math.min(extent.top,depthAware?before:y);
+      extent.bottom=Math.max(extent.bottom,depthAware?after:y);
+      if(depthAware){
+        for(const [sy,depth] of [[before,above],[y,near],[after,below]]){
+          bands.set(sy,Math.max(bands.get(sy)??-Infinity,depth));
+        }
+      }
+    }
+    return {extent,bands};
+  }
   // Home presentation boundary. Raw feedback, history and state remain canonical.
   function homeText(text, preserveMilestone = false, hideTransientCounts = false) {
     const prose = String(text || '').replace(hideTransientCounts ? /(?:うんち|おかね|コイン)\s*[+＋−-]\s*\d+(?:\.\d+)?/g : /$^/g, '');
@@ -305,7 +335,7 @@
     function ensureWorld(){
       const M=getMeguru();if(!M||worldLoading||world||!doc.body)return;
       worldLoading=true;const generation=++loadGeneration;worldHost=doc.createElement('div');worldHost.className='home-living-world';worldHost.setAttribute('aria-hidden','true');doc.body.appendChild(worldHost);
-      import('./home-production-world.mjs?v=0508f848b656').then(mod=>{if(generation!==loadGeneration||dead||!enabled)return;
+      import('./home-production-world.mjs?v=fa930b039cc1').then(mod=>{if(generation!==loadGeneration||dead||!enabled)return;
         world=mod.createHomeWorld({M,container:worldHost,document:doc,window:env,
           getGroundAnchor:()=>scene?displayRect(stage).top-displayRect(worldHost).top+scene.floor*.8:undefined,
           onStatus:(mode,error)=>{stage.dataset.worldRenderer=mode;if(error)stage.dataset.worldError=error;else delete stage.dataset.worldError;doc.body.dataset.livingHome=mode;}});
@@ -328,7 +358,22 @@
       return occlusionCache.get(key);
     }
     const displayBoundsCache=new Map();
+    // No DOM or camera writes occur during the model's synchronous seating
+    // search. Discard these measurements before the next paint or input event.
+    function syncModel(list,settings){
+      const prior=seating;
+      seating={bounds:new Map(),visible:new Map()};
+      try {model.sync(list,settings);} finally {seating=prior;}
+    }
     function actorBounds(a,b){
+      if(!seating)return measureActorBounds(a,b);
+      const old=seating.bounds.get(a.key);
+      if(old&&old.base.left===b.left&&old.base.right===b.right&&old.base.top===b.top&&old.base.bottom===b.bottom)return old.value;
+      const value=measureActorBounds(a,b);
+      seating.bounds.set(a.key,{base:b,value});
+      return value;
+    }
+    function measureActorBounds(a,b){
       const v=env.NaotocchiHomeViewport,p=v?.residentPresentation?.(),row=rows.get(a.key),ink=row?.relationshipInk||row?.paintExtent;
       if(doc.body?.dataset.homeDisplayVersion==='18'&&p&&!p.landscape){
         const base=portraitWalkingBounds(b,scene,false),frame=stage.closest?.('.screen-frame');
@@ -363,9 +408,15 @@
     }
     function paintForeground(a,row){
       if(!world||!scene?.navigation||!env.DOMMatrix)return;
+      const source=polygonsAt(a);
+      const paintedNodes=[...row.owner.querySelectorAll('.character-asset'),...(row.attachments||[])];
+      if(!source.length){
+        for(const n of paintedNodes)if(n.style.maskImage)n.style.maskImage=n.style.webkitMaskImage='';
+        return;
+      }
       const vp=env.NaotocchiHomeViewport,p=vp?.residentPresentation?.(),host=displayRect(worldHost);
-      const polygons=polygonsAt(a).map(poly=>poly.map(([x,y])=>p?[p.x+(host.left+x-p.x)*p.scaleX,p.y+(host.top+y-p.y)*p.scaleY]:[host.left+x,host.top+y]));
-      for(const n of [...row.owner.querySelectorAll('.character-asset'),...(row.attachments||[])]){
+      const polygons=source.map(poly=>poly.map(([x,y])=>p?[p.x+(host.left+x-p.x)*p.scaleX,p.y+(host.top+y-p.y)*p.scaleY]:[host.left+x,host.top+y]));
+      for(const n of paintedNodes){
         const r=env.NaotocchiHomeZoom?.rect(n)||n.getBoundingClientRect();
         const near=polygons.filter(poly=>Math.max(...poly.map(q=>q[0]))>=r.left&&Math.min(...poly.map(q=>q[0]))<=r.right&&Math.max(...poly.map(q=>q[1]))>=r.top&&Math.min(...poly.map(q=>q[1]))<=r.bottom);
         if(!near.length){if(n.style.maskImage){n.style.maskImage=n.style.webkitMaskImage='';}continue;}
@@ -385,6 +436,7 @@
       }
     }
     const inside=(x,y,poly)=>{let yes=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const u=poly[i],v=poly[j];if((u[1]>y)!==(v[1]>y)&&x<(v[0]-u[0])*(y-u[1])/(v[1]-u[1])+u[0])yes=!yes;}return yes;};
+    let seating=null;
     function visibilityTest(polys,a){
       if(!polys.length)return ()=>true;
       const stageRect=displayRect(stage),host=displayRect(worldHost);
@@ -399,6 +451,11 @@
     }
     function visibleAt(p,a){
       if(!world||!scene?.navigation)return true;
+      if(seating&&world.pointIndependentOcclusion){
+        let test=seating.visible.get(a.key);
+        if(!test){test=visibilityTest(polygonsAt(p),a);seating.visible.set(a.key,test);}
+        return test(p);
+      }
       return visibilityTest(polygonsAt(p),a)(p);
     }
     function planVisibility(a){
@@ -526,7 +583,7 @@
       // Only the five-resident landscape sizing candidate needs the same
       // open walking lane as a larger household.
       scene.fiveResidentExit=next.size===5&&doc.body?.dataset.homePopulationProfile==='v1'&&!!env.NaotocchiHomeViewport?.residentPresentation?.()?.landscape;
-      rows=next;view.hidden=!enabled||rows.size<=5;model.sync([...rows.values()].map(({key,kind,id,x,y,w,h,extent,temperament})=>({key,kind,id,x,y,w,h,extent:{...extent,top:Math.max(extent?.top||h,h)+12},temperament})),{...scene,newbornPoint});
+      rows=next;view.hidden=!enabled||rows.size<=5;syncModel([...rows.values()].map(({key,kind,id,x,y,w,h,extent,temperament})=>({key,kind,id,x,y,w,h,extent:{...extent,top:Math.max(extent?.top||h,h)+12},temperament})),{...scene,newbornPoint});
       if(newbornPoint)newbornPending=false;
       const previousEnvelope=stage.__homeResidentEnvelope;
       publishPaintEnvelope();
@@ -538,7 +595,7 @@
       // 320px screens). Wait for that fit, then apply the same safety bounds.
       if(presentation&&env.CustomEvent&&(!env.visualViewport||env.visualViewport.scale===1)&&previousEnvelope!==stage.__homeResidentEnvelope){pendingResidentPresentation=true;return;}
       if(presentation&&(doc.body?.dataset.homeDisplayVersion==='18'||doc.body?.dataset.homeDisplayVersion==='17'&&presentation.landscape)&&model.snapshot().some(a=>{const b=model.bounds(a);return a.x<b.left||a.x>b.right||a.y<b.top||a.y>b.bottom;})){
-        model.sync([...rows.values()].map(({key,kind,id,x,y,w,h,extent,temperament})=>({key,kind,id,x,y,w,h,extent:{...extent,top:Math.max(extent?.top||h,h)+12},temperament})),{...scene,newbornPoint:null});
+        syncModel([...rows.values()].map(({key,kind,id,x,y,w,h,extent,temperament})=>({key,kind,id,x,y,w,h,extent:{...extent,top:Math.max(extent?.top||h,h)+12},temperament})),{...scene,newbornPoint:null});
       }
       paint();
     }
@@ -551,49 +608,55 @@
       const v15=['15','16','17','18'].includes(doc.body.dataset.homeDisplayVersion),depthAware=v15||doc.body.dataset.homeDisplayVersion==='14',vertical=new Map(),fitVertical=new Map();
       const key=JSON.stringify([doc.body.dataset.homeDisplayVersion==='18'?env.NaotocchiHomeViewport?.residentPresentation?.()?.landscape:null,scene.width,scene.height,world?.stats().projectionRevision,...[...rows.values()].map(r=>[r.key,r.asset,r.w,r.h,r.extent])]);
       if(key===residentEnvelopeKey)return;residentEnvelopeKey=key;
+      const grids=new Map();
       let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity,above=0,below=0,side=0;
       for(const a of model.snapshot()){
         const row=rows.get(a.key);if(!row)continue;
         const base=modelAPI.bounds(a,{...scene,actorBounds:null}),b=doc.body.dataset.homeDisplayVersion==='18'?portraitWalkingBounds(base,scene,env.NaotocchiHomeViewport?.residentPresentation?.()?.landscape!==false):base,h=parseFloat(row.owner.style.height)||row.h,foot=row.y-(parseFloat(row.owner.style.top)||0);
         let up=Math.max(a.extent?.top||a.h,a.h*1.08+a.w*.12),down=Math.max(8,a.extent?.bottom||0),wide=Math.max(a.extent?.left||a.w/2,a.extent?.right||a.w/2);
-        if(a.kind==='pet')for(const kind of Object.keys(accentCenters)){
-          const html=env.NaotocchiPetExpression?.accentFor?.(row.asset,kind)||'',m=html.match(/translate\(\s*[-\d.]+[ ,]+([-\d.]+)/);if(!m)continue;
+        const accents=a.kind==='pet'?Object.keys(accentCenters).map(kind=>env.NaotocchiPetExpression?.accentFor?.(row.asset,kind)||'').filter(Boolean):[];
+        for(const html of accents){
+          const m=html.match(/translate\(\s*[-\d.]+[ ,]+([-\d.]+)/);if(!m)continue;
           up=Math.max(up,foot-(2+Number(m[1]))*h/104);down=Math.max(down,(46+Number(m[1]))*h/104-foot);
           wide=Math.max(wide,h*.55);
         }
         let paint={up,down};
-        if(v15&&a.kind==='pet'&&doc.createElement){
-          // Measure the approved SVG paths, including their existing translations.
-          // Keep this independent of the currently visible expression and model bounds.
-          const probe=doc.createElement('div');probe.style.cssText='position:absolute;visibility:hidden;pointer-events:none';
-          const boxes=[];let measurable=true;stage.appendChild(probe);
-          try{for(const kind of Object.keys(accentCenters)){
-            const html=env.NaotocchiPetExpression?.accentFor?.(row.asset,kind)||'';if(!html)continue;
-            probe.innerHTML=html;const svg=probe.querySelector?.('svg');if(!svg?.getBBox){measurable=false;break;}
-            const b=svg.getBBox();boxes.push({y:b.y,height:b.height});
-          }}catch(_){measurable=false;}finally{probe.remove();}
+        if(v15&&accents.length&&doc.createElement){
+          // Insert all ten possible expression samples before measuring any SVG.
+          // getBBox then sees one settled layout; each probe has the same parent
+          // and style as the single-expression probe used by earlier versions.
+          const probes=[],boxes=[];let measurable=true;
+          try{
+            for(const html of accents){
+              const probe=doc.createElement('div');
+              probe.style.cssText='position:absolute;visibility:hidden;pointer-events:none';
+              probe.innerHTML=html;probes.push(probe);stage.appendChild(probe);
+            }
+            for(const probe of probes){
+              const svg=probe.querySelector?.('svg');if(!svg?.getBBox){measurable=false;break;}
+              const b=svg.getBBox();boxes.push({y:b.y,height:b.height});
+            }
+          }catch(_){measurable=false;}finally{for(const probe of probes)probe.remove();}
           paint=residentPaintExtent(row,h,foot,measurable?boxes:null,paint);
         }
         // A sibling attachment is not reflected with the body. Reserve each side
         // independently while retaining the existing body/expression motion space.
         const bodySide=Math.max(a.w/2,a.kind==='pet'?h*.55:0);
         row.paintExtent={...paint,side:wide,left:Math.max(bodySide,a.extent?.left||0),right:Math.max(bodySide,a.extent?.right||0)};
-        let maxDepth=1;
-        // Camera reservation uses the original navigation grid, not added ground.
-        for(let y=b.top;y<=b.bottom+.001;y+=Math.min(8,Math.max(1,b.bottom-y))) {
-          for(let x=b.left;x<=b.right+.001;x+=Math.min(8,Math.max(1,b.right-x))){
-            if(!layoutNavigation||layoutNavigation.valid({x,y})){
-              left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);
-              const depth=layoutNavigation?.depthScale?.({x,y})||1;
-              maxDepth=Math.max(maxDepth,depth);
-              if(v15)for(const [sy,sup,sdown]of residentInkBand({x,y,top:b.top,bottom:b.bottom,up:paint.up,down:paint.down},layoutNavigation)){
-                const ink=fitVertical.get(sy)||[0,0];fitVertical.set(sy,[Math.max(ink[0],sup),Math.max(ink[1],sdown)]);
-              }
-              if(depthAware)for(const [sy,sup,sdown]of residentInkBand({x,y,top:b.top,bottom:b.bottom,up,down},layoutNavigation)){
-                const ink=vertical.get(sy)||[0,0];vertical.set(sy,[Math.max(ink[0],sup),Math.max(ink[1],sdown)]);top=Math.min(top,sy);bottom=Math.max(bottom,sy);
-              }
-            }
+        // Residents with the same native bounds share the same camera grid.
+        const gridKey=[b.left,b.right,b.top,b.bottom].join(':');
+        let grid=grids.get(gridKey);
+        if(!grid){grid=residentGrid(b,layoutNavigation,depthAware);grids.set(gridKey,grid);}
+        const {extent,bands}=grid,maxDepth=extent.maxDepth;
+        left=Math.min(left,extent.left);right=Math.max(right,extent.right);
+        top=Math.min(top,extent.top);bottom=Math.max(bottom,extent.bottom);
+        for(const [sy,depth] of bands){
+          if(v15){
+            const ink=fitVertical.get(sy)||[0,0];
+            fitVertical.set(sy,[Math.max(ink[0],paint.up*depth+5),Math.max(ink[1],paint.down*depth+3)]);
           }
+          const ink=vertical.get(sy)||[0,0];
+          vertical.set(sy,[Math.max(ink[0],up*depth+5),Math.max(ink[1],down*depth+3)]);
         }
         above=Math.max(above,up*maxDepth+5);below=Math.max(below,down*maxDepth+3);side=Math.max(side,wide*maxDepth+5);
       }
@@ -796,6 +859,6 @@
     doc.addEventListener('visibilitychange',visibility);media?.addEventListener?.('change',preference);
     return {model,update,sync,interrupt,prepareNewborn(){newbornPending=true;},overview:()=>overview,replayGuide(){guideWalk=null;guide.replay();showGuide();},dismissGuide(){guideWalk=null;guide.dismiss();showGuide();},destroy(){env.removeEventListener?.('dayparts-qa-change',refreshDayparts);placeHomeSlots(false);dead=true;stop();clearWorld();clearGesture();for(const row of rows.values())restore(row);rows.clear();for(const [n,fn]of Object.entries(listeners))stage.removeEventListener(n,fn);doc.removeEventListener('visibilitychange',visibility);media?.removeEventListener?.('change',preference);view.remove();selectedLabel.remove();art.remove();overlay.remove();hint.remove();clearStage();}};
   }
-  return {displayWalkingBounds,portraitWalkingBounds,localOcclusionPolygons,residentPaintExtent,residentInkBand,noticeChunks,textLayout,homeText,homeWarnings,sceneFor,createGestureGuide,createController,facingScale,crowdScale,scaleLayout,layoutTerrainCast,sleepAccentShift,effectPosition,effectTrajectory,placeActorEffects,speechPlacement,speechTail,placeGroundProps};
+  return {displayWalkingBounds,portraitWalkingBounds,localOcclusionPolygons,residentPaintExtent,residentInkBand,residentGrid,noticeChunks,textLayout,homeText,homeWarnings,sceneFor,createGestureGuide,createController,facingScale,crowdScale,scaleLayout,layoutTerrainCast,sleepAccentShift,effectPosition,effectTrajectory,placeActorEffects,speechPlacement,speechTail,placeGroundProps};
 });
 

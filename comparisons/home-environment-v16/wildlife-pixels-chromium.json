@@ -1,0 +1,27 @@
+{
+  "engine": "chromium",
+  "version": "156.0.8078.79",
+  "scenes": 832,
+  "frames": 3328,
+  "changed": 18596,
+  "above8": 3,
+  "maxRGB": 9,
+  "summedRGB": 67342,
+  "activeFrames": 1183,
+  "activePixels": 39555,
+  "zoom": {
+    "frames": 208,
+    "changed": 6056,
+    "maxRGB": 3,
+    "above8": 0
+  },
+  "worst": {
+    "region": "desert",
+    "season": "winter",
+    "time": "day",
+    "weather": "cloudy",
+    "sec": 6,
+    "x": 239,
+    "y": 84
+  }
+}

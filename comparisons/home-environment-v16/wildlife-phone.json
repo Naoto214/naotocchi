@@ -1,0 +1,266 @@
+[
+  {
+    "seed": 1,
+    "tier": 1,
+    "time": 6,
+    "zoom": 1,
+    "region": "forest",
+    "bounds": [
+      9,
+      288,
+      17,
+      293
+    ],
+    "count": 36,
+    "peak": 175,
+    "visibleChangedPixels": 36,
+    "visibleMaxRGB": 175,
+    "season": "spring",
+    "timeOfDay": "day",
+    "specimen": "wildlife"
+  },
+  {
+    "seed": 1,
+    "tier": 1,
+    "time": 7,
+    "zoom": 1,
+    "region": "countryside",
+    "bounds": [
+      380,
+      281,
+      385,
+      286
+    ],
+    "count": 20,
+    "peak": 61,
+    "visibleChangedPixels": 20,
+    "visibleMaxRGB": 61,
+    "season": "summer",
+    "timeOfDay": "day",
+    "specimen": "wildlife"
+  },
+  {
+    "seed": 4,
+    "tier": 1,
+    "time": 7,
+    "zoom": 1,
+    "region": "memory_lake",
+    "bounds": [
+      229,
+      260,
+      335,
+      297
+    ],
+    "count": 47,
+    "peak": 121,
+    "visibleChangedPixels": 33,
+    "visibleMaxRGB": 121,
+    "season": "spring",
+    "timeOfDay": "day",
+    "specimen": "wildlife"
+  },
+  {
+    "seed": 4,
+    "tier": 1,
+    "time": 6.5,
+    "zoom": 1,
+    "region": "city",
+    "bounds": [
+      188,
+      68,
+      191,
+      70
+    ],
+    "count": 9,
+    "peak": 94,
+    "visibleChangedPixels": 9,
+    "visibleMaxRGB": 92,
+    "season": "autumn",
+    "timeOfDay": "day",
+    "specimen": "wildlife"
+  },
+  {
+    "seed": 1,
+    "tier": 1,
+    "time": 8.5,
+    "zoom": 1,
+    "region": "deepsea",
+    "bounds": [
+      238,
+      90,
+      244,
+      101
+    ],
+    "count": 65,
+    "peak": 90,
+    "visibleChangedPixels": 33,
+    "visibleMaxRGB": 90,
+    "season": "summer",
+    "timeOfDay": "night",
+    "specimen": "wildlife",
+    "attempts": [
+      {
+        "seed": 1,
+        "tier": 1,
+        "time": 4,
+        "zoom": 1,
+        "region": "deepsea",
+        "bounds": [
+          236,
+          104,
+          242,
+          114
+        ],
+        "count": 57,
+        "peak": 90,
+        "visibleChangedPixels": 0,
+        "visibleMaxRGB": 0,
+        "season": "summer",
+        "timeOfDay": "night",
+        "specimen": "wildlife"
+      },
+      {
+        "seed": 1,
+        "tier": 1,
+        "time": 8.5,
+        "zoom": 1,
+        "region": "deepsea",
+        "bounds": [
+          238,
+          90,
+          244,
+          101
+        ],
+        "count": 65,
+        "peak": 90,
+        "visibleChangedPixels": 33,
+        "visibleMaxRGB": 90,
+        "season": "summer",
+        "timeOfDay": "night",
+        "specimen": "wildlife"
+      }
+    ]
+  },
+  {
+    "seed": 4,
+    "tier": 1,
+    "time": 5,
+    "zoom": 1,
+    "region": "sea",
+    "bounds": [
+      183,
+      263,
+      193,
+      267
+    ],
+    "count": 32,
+    "peak": 85,
+    "visibleChangedPixels": 32,
+    "visibleMaxRGB": 85,
+    "season": "summer",
+    "timeOfDay": "day",
+    "specimen": "wildlife",
+    "attempts": [
+      {
+        "seed": 2,
+        "tier": 1,
+        "time": 5,
+        "zoom": 1,
+        "region": "sea",
+        "bounds": [
+          236,
+          276,
+          245,
+          282
+        ],
+        "count": 12,
+        "peak": 59,
+        "visibleChangedPixels": 0,
+        "visibleMaxRGB": 0,
+        "season": "summer",
+        "timeOfDay": "day",
+        "specimen": "wildlife"
+      },
+      {
+        "seed": 4,
+        "tier": 1,
+        "time": 5,
+        "zoom": 1,
+        "region": "sea",
+        "bounds": [
+          183,
+          263,
+          193,
+          267
+        ],
+        "count": 32,
+        "peak": 85,
+        "visibleChangedPixels": 32,
+        "visibleMaxRGB": 85,
+        "season": "summer",
+        "timeOfDay": "day",
+        "specimen": "wildlife"
+      }
+    ]
+  },
+  {
+    "seed": 1,
+    "tier": 1,
+    "time": 5,
+    "zoom": 1,
+    "region": "star_stop",
+    "bounds": [
+      108,
+      446,
+      115,
+      450
+    ],
+    "count": 28,
+    "peak": 53,
+    "visibleChangedPixels": 28,
+    "visibleMaxRGB": 53,
+    "season": "autumn",
+    "timeOfDay": "night",
+    "specimen": "wildlife"
+  },
+  {
+    "seed": 4,
+    "tier": 1,
+    "time": 4,
+    "zoom": 1,
+    "region": "jungle",
+    "bounds": [
+      152,
+      470,
+      158,
+      474
+    ],
+    "count": 23,
+    "peak": 103,
+    "visibleChangedPixels": 23,
+    "visibleMaxRGB": 103,
+    "season": "summer",
+    "timeOfDay": "day",
+    "specimen": "wildlife"
+  },
+  {
+    "seed": 1,
+    "tier": null,
+    "time": 5,
+    "zoom": 1,
+    "region": "forest",
+    "bounds": [
+      0,
+      11,
+      392,
+      351
+    ],
+    "count": 13460,
+    "peak": 239,
+    "visibleChangedPixels": 9420,
+    "visibleMaxRGB": 225,
+    "season": "summer",
+    "timeOfDay": "night",
+    "specimen": "fireflies"
+  }
+]
