@@ -11,8 +11,14 @@ const environmentV15Pins = require('./home-environment-v15-pins.json');
 
 const environmentV16Pins = require('./home-environment-v16-pins.json');
 
+const forestPins = require('./home-restored-forest-pins.json');
+
+function restoreV16(file, bytes) {
+  return restoreDelta(file, bytes, forestPins[file]);
+}
+
 function restoreV15(file, bytes) {
-  return restoreDelta(file, bytes, environmentV16Pins[file]);
+  return restoreDelta(file, restoreV16(file, bytes), environmentV16Pins[file]);
 }
 
 function restoreV13(file, bytes) {
@@ -59,4 +65,4 @@ function restore(file, text) {
   return bytes === null ? null : bytes.toString('utf8');
 }
 
-module.exports = {files, verifyCurrent, restore, restoreBytes, restoreV15};
+module.exports = {files, verifyCurrent, restore, restoreBytes, restoreV15, restoreV16};

@@ -8,8 +8,8 @@ import {createWildlife} from './home-environment/v16/wildlife.mjs';
 import {layersFor,createClimate} from './home-environment/home-climate.mjs';
 import {ART_CANDIDATES,selectRecoveredScene} from './home-production-manifest.mjs';
 import {artTransform,paintBackdrop,backdropComposition} from './home-production-transform.mjs';
-import {createRecoveredNavigation} from './home-recovered-navigation.mjs?v=57267701d610';
-// Use the ground line shared by each region's four daypart paintings. Keep
+import {createRecoveredNavigation} from './home-recovered-navigation.mjs?v=b6b05c357480';
+// Earlier BEST framing, retained for its original comparison and regression checks. Keep
 // the artwork uniform across the complete walking frame. Only the remaining
 // source foreground under the controls can be resampled, by at most 1.4×.
 export function forestGroundCrop(host,frameTop,frameBottom){
@@ -67,7 +67,6 @@ export function createHomeWorld(options){
  const dayparts=createDayparts(win);let fade=null,fxKey='',fxRect='',lastShadow='';
  const fx=doc.createElement('div');fx.className='home-dayparts-fx';container.appendChild(fx);
  const canvas=doc.createElement('canvas');canvas.className='home-art-canvas';container.appendChild(canvas);const screen=canvas.getContext('2d');
- let portraitCrop=null;
  let env={},spec=null,img=null,loaded=false,error=null,generation=0,time=0,dead=false,nav=null,navKey='',revision=0,lastPaint='';
  const displayRect=e=>win.NaotocchiHomeViewport?.presentationRect?.(e)||e.getBoundingClientRect();
  const geometry=()=>{const host=displayRect(container),r=displayRect(doc.getElementById('castStage'));return {host,stage:{left:r.left-host.left,top:r.top-host.top,width:r.width,height:r.height}};};
@@ -79,7 +78,7 @@ export function createHomeWorld(options){
   const selected=selectRecoveredScene(e.region);
   canvas.style.display='';fx.hidden=false;dayparts.select(e.region,e.time,e.season);
   if(spec===selected)return;
-  spec=selected;portraitCrop=null;error=null;nav=null;navKey='';lastPaint='';revision++;const token=++generation;
+  spec=selected;error=null;nav=null;navKey='';lastPaint='';revision++;const token=++generation;
   // Keep the previous successful painting visible while either new image loads.
   const next=new win.Image();next.decoding='async';next.onload=()=>{if(dead||token!==generation||dayparts.frame(0).image)return;img=next;loaded=true;lastPaint='';onStatus('art-25d');};
   next.onerror=()=>{if(dead||token!==generation)return;error='旧背景画像を読み込めませんでした';};
@@ -93,18 +92,14 @@ export function createHomeWorld(options){
   const p=win.NaotocchiHomeViewport?.residentPresentation?.(),real=container.getBoundingClientRect();
   const addVisible=stableGrid&&p&&!p.landscape&&doc.body.dataset.homeViewportVersion==='12'&&doc.body.dataset.homeTinyOverview==='true';
   const width=Math.max(real.width,real.height/1.5),height=width*1.5,cover={left:real.left+(real.width-width)/2,top:real.top+(real.height-height)/2,width,height};
-  const selectedLayout=win.homeForestLayout;
-  const crop=addVisible&&spec.region==='forest'&&(!selectedLayout||selectedLayout==='BEST')
-   ?forestGroundCrop(real,p.y,doc.querySelector?.('.screen-frame')?.getBoundingClientRect().bottom):null;
-  const floorCover=crop?{...crop,left:real.left+crop.left,top:real.top+crop.top}:cover;
-  const key=JSON.stringify([env.region,host.width,host.height,stage,stableGrid,addVisible&&[p.x,p.y,p.scaleX,p.scaleY,floorCover]]);
+  const key=JSON.stringify([env.region,host.width,host.height,stage,stableGrid,addVisible&&[p.x,p.y,p.scaleX,p.scaleY,cover]]);
   if(key!==navKey){
-   navKey=key;portraitCrop=crop;const paintedProjection=addVisible ? q=>({
-     x:(p.x+(rect.left+q.x-p.x)*p.scaleX-floorCover.left)/floorCover.width,
-     z:(p.y+(rect.top+q.y-p.y)*p.scaleY-floorCover.top)/floorCover.height
-   }) : null;
-   const legacy=createRecoveredNavigation(spec,host,stage,{stableGrid,expandCity:stableGrid,staticGeometry:true,paintedProjection});
-   nav=addVisible?extendVisibleGroundNavigation(legacy,{spec,stage:rect,presentation:p,cover:floorCover}):legacy;
+   navKey=key;
+   // The historical forest uses the manifest seats on the original terrain.
+   // Its visible-ground extension follows the same centered cover as the painting.
+   const legacy=createRecoveredNavigation(spec,host,stage,{stableGrid,expandCity:stableGrid,staticGeometry:true,
+    forestLayout:spec.region==='forest'?'A':undefined});
+   nav=addVisible?extendVisibleGroundNavigation(legacy,{spec,stage:rect,presentation:p,cover}):legacy;
    revision++;lastPaint='';
   }
   return nav;
@@ -131,7 +126,7 @@ export function createHomeWorld(options){
   const native=geometry(),host=fullBackdrop?container.getBoundingClientRect():native.host,stage=native.stage;
   const v15=['15','16','17','18'].includes(doc.body.dataset.homeDisplayVersion),v14=v15||doc.body.dataset.homeDisplayVersion==='14';
   const contain=fullBackdrop&&['13','14','15','16','17','18'].includes(doc.body.dataset.homeDisplayVersion)&&win.NaotocchiHomeViewport?.residentPresentation?.()?.landscape;
-  const cover=(fullBackdrop&&!contain&&portraitCrop)||backdropComposition(host,stage).cover,cw=v14?host.height/1.5:Math.min(host.width,host.height/1.5);
+  const cover=backdropComposition(host,stage).cover,cw=v14?host.height/1.5:Math.min(host.width,host.height/1.5);
   const t=contain?{width:cw,height:cw*1.5,left:(host.width-cw)/2,top:(host.height-cw*1.5)/2}:fullBackdrop?cover:artTransform(host,stage),stamp=JSON.stringify([fullBackdrop,contain,host.width,host.height,t.top,t.footer,env.time,env.weather,env.season,loaded,img?.src,img?.tagName===undefined,fade.alpha,flags.reducedMotion,quality,living&&!flags.reducedMotion?Math.floor(time/PACES[quality]):0]),frame=falls?String(Math.floor(time/(strained?66:33))):'';if(stamp===lastPaint&&frame===lastFrame)return;
   const dpr=Math.min(2,win.devicePixelRatio||1),W=Math.round(host.width*dpr),H=Math.round(host.height*dpr);if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H;lastPaint='';}
   if(stamp!==lastPaint){lastPaint=stamp;if(backdrop.width!==W||backdrop.height!==H){backdrop.width=W;backdrop.height=H;}
@@ -195,7 +190,7 @@ export function createHomeWorld(options){
     // Native navigation, floor polygons and sprite foot coordinates are unchanged.
     const real=container.getBoundingClientRect(),vp=win.NaotocchiHomeViewport;
     const landscape=vp?.residentPresentation?.()?.landscape;
-    const terrain=portraitCrop||backdropComposition(real,stage).cover;
+    const terrain=backdropComposition(real,stage).cover;
     const width=landscape?real.height/1.5:terrain.width,height=width*1.5;
     const left=real.left+(real.width-width)/2,top=real.top+(landscape?(real.height-height)/2:terrain.top);
     return spec.foreground.map(poly=>poly.map(([x,z])=>{const p=vp.unscalePoint({x:left+x*width,y:top+z*height});return [p.x-host.left,p.y-host.top];}));

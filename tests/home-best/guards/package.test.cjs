@@ -137,3 +137,33 @@ for (const file of ['home-recovered-navigation.mjs', 'tests/home-production-test
     assert.notEqual(blob(notation.restoreBytes(file, appended)), expected);
   });
 }
+
+test('the forest restoration retains the frozen v16 package and rejects independent byte changes', () => {
+  const {restoreV16} = require('../../helpers/approved-notation-v6.cjs');
+  const approved = {
+    'index.html': 'f0dbaef28667b6de5a5f44fc669cb66e8c5d923dafd38d6cb5f362ca638c65b2',
+    'tools/pages/allowlist.json': '60673e3e6c7560b32b7b761ec089e07ecac27b5be4d75f968f8bfe96bbe54dfa',
+    'home-production-diorama.js': '4913a64fea83fc764c59a8b13f72d10654dae67b23a23752c10bd4784e7bb187',
+    'home-production-world.mjs': '5531dac826b94e176adfeff86a1e9d90328ed6427d865bcaf21eb6c1963347b8',
+    'home-recovered-navigation.mjs': '57267701d610814d29edbb07129b7ddc96fd6ad779e595f328bdc1f7275ca23e',
+  };
+  const manifest = JSON.parse(readFileSync('tools/pages/allowlist.json'));
+  const prior = JSON.parse(restoreV16('tools/pages/allowlist.json', readFileSync('tools/pages/allowlist.json')));
+  const runtime = Object.keys(approved).filter(file => file !== 'tools/pages/allowlist.json');
+  for (const file of runtime) {
+    assert.equal(hash(readFileSync(file)), manifest.reviewed_runtime_sources[file], file);
+    assert.equal(prior.reviewed_runtime_sources[file], approved[file], file);
+    assert.equal(manifest.files.filter(entry => entry === file).length, 1, file);
+  }
+  // The four source digests are the only permitted changes to the release manifest.
+  const originalPins = Object.fromEntries(runtime.map(file => [file, prior.reviewed_runtime_sources[file]]));
+  assert.deepEqual({...manifest, reviewed_runtime_sources: {...manifest.reviewed_runtime_sources, ...originalPins}}, prior);
+  for (const [file, digest] of Object.entries(approved)) {
+    const bytes = readFileSync(file);
+    assert.equal(hash(restoreV16(file, bytes)), digest, file);
+    const changed = Buffer.from(bytes);
+    changed[0] ^= 1;
+    assert.notEqual(hash(restoreV16(file, changed)), digest, file);
+    assert.notEqual(hash(restoreV16(file, Buffer.concat([bytes, Buffer.from([0xff])]))), digest, file);
+  }
+});
