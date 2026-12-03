@@ -4,7 +4,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { createHash } = require('node:crypto');
 const { readFileSync } = require('node:fs');
-const { restoreStartupRelease } = require('./helpers/approved-notation-v6.cjs');
+const { restoreApprovedEnvironment, restoreStartupRelease } = require('./helpers/approved-notation-v6.cjs');
 
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const manifestPath = 'tools/pages/allowlist.json';
@@ -17,7 +17,7 @@ test('approved environment edits and additions reconstruct the complete #611 dep
   const delta = readFileSync(pinsPath);
   assert.equal(sha256(delta), reviewedDelta);
   const pins = JSON.parse(delta);
-  const currentBytes = readFileSync(manifestPath);
+  const currentBytes = restoreApprovedEnvironment(manifestPath, readFileSync(manifestPath));
   const originalBytes = restoreStartupRelease(manifestPath, currentBytes);
   assert.equal(sha256(originalBytes), baselineManifest);
   const original = JSON.parse(originalBytes);
@@ -34,7 +34,7 @@ test('approved environment edits and additions reconstruct the complete #611 dep
   const additions = [];
   const priorPins = {...current.reviewed_runtime_sources};
   for (const [file, pin] of Object.entries(pins)) {
-    const bytes = readFileSync(file);
+    const bytes = restoreApprovedEnvironment(file, readFileSync(file));
     const prior = restoreStartupRelease(file, bytes);
     if (file !== manifestPath) {
       assert.equal(current.files.filter(entry => entry === file).length, 1, file);

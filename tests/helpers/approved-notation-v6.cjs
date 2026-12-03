@@ -17,8 +17,14 @@ const startupPins = require('./home-startup-grounding-pins.json');
 
 const approvedEnvironmentPins = require('./home-approved-environment-pins.json');
 
+const performancePins = require('./home-performance-pins.json');
+
+function restoreApprovedEnvironment(file, bytes) {
+  return restoreDelta(file, bytes, performancePins[file]);
+}
+
 function restoreStartupRelease(file, bytes) {
-  return restoreDelta(file, bytes, approvedEnvironmentPins[file]);
+  return restoreDelta(file, restoreApprovedEnvironment(file, bytes), approvedEnvironmentPins[file]);
 }
 
 function restoreForestRelease(file, bytes) {
@@ -77,4 +83,4 @@ function restore(file, text) {
   return bytes === null ? null : bytes.toString('utf8');
 }
 
-module.exports = {files, verifyCurrent, restore, restoreBytes, restoreV15, restoreV16, restoreForestRelease, restoreStartupRelease};
+module.exports = {files, verifyCurrent, restore, restoreBytes, restoreV15, restoreV16, restoreForestRelease, restoreStartupRelease, restoreApprovedEnvironment};

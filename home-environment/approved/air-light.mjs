@@ -2,7 +2,7 @@
 import {SKY, SKY_W, SKY_H} from '../living/skyline.mjs';
 import {skyFound} from '../living/clouds.mjs';
 import {fireflies, NIGHT_STARS, meteorsAt} from '../living/maximum.mjs';
-import {paintClouds, cloudVeil} from './clouds.mjs?v=dd8d68c9c8a4';
+import {paintClouds, cloudVeil} from './clouds.mjs?v=9249cbb840f3';
 
 const canopyMasks = new WeakMap();
 function cloudMask(opening, region) {

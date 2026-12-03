@@ -4,7 +4,7 @@ import {usesAutumnLeaves as hasLegacyLeaves, paintAutumnLeaves as paintLegacyLea
 import {extendVisibleGroundNavigation} from './home-visible-ground-navigation.mjs?v=3a36d9ce7eab';
 import {createDayparts,atmosphere,seasonalArtPath} from './home-dayparts.mjs?v=0ec3a0be16c6';
 import {paintWeatherVeil} from './home-environment/home-atmosphere-fx.mjs';
-import {paintLiving} from './home-environment/approved/living.mjs?v=1331e3a66ae4';
+import {paintLiving} from './home-environment/approved/living.mjs?v=d9368e4e1b56';
 import {createWildlife} from './home-environment/v16/wildlife.mjs';
 import {layersFor,createClimate} from './home-environment/home-climate.mjs';
 import {ART_CANDIDATES,selectRecoveredScene} from './home-production-manifest.mjs';

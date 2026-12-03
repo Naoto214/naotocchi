@@ -6,7 +6,7 @@ import {drawRiverHomeCountry} from '../living/river-home-country.mjs';
 import {drawSnowCityLake} from '../living/snow-city-lake.mjs';
 import {riverFlow, waterGlints} from '../living/maximum.mjs';
 import {PAINTED_FEATURES} from '../living/painted-features.mjs';
-export {paintPlantTips} from './plant-water-tips.mjs?v=6d9611faef11';
+export {paintPlantTips} from './plant-water-tips.mjs?v=d7cde1d4022f';
 
 const painters = {sea:drawSeaE, river_lake:drawRiverHomeCountry, memory_lake:drawSnowCityLake};
 const seasons = ['spring', 'summer', 'autumn', 'winter'];

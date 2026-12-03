@@ -1,6 +1,6 @@
 // The #592 inpainting and overlapping bilinear tiles from living/foliage.mjs,
 // supplied with the seasonal illustrator's alpha matte instead of a green-leaf test.
-import {rimWindow, SOFT_NODES} from '../living/foliage.mjs';
+import {rimWindow, SOFT_NODES} from '../living/foliage.mjs?v=1c61ce45816e';
 
 function makeCanvas(doc, width, height) {
   const canvas = typeof OffscreenCanvas === 'function' ? new OffscreenCanvas(width, height) : doc.createElement('canvas');

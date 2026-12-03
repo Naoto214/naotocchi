@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const {createHash} = require('node:crypto');
 const {readFileSync} = require('node:fs');
 const hash = value => createHash('sha256').update(value).digest('hex');
-const {restoreStartupRelease} = require('../../helpers/approved-notation-v6.cjs');
+const {restoreApprovedEnvironment, restoreStartupRelease} = require('../../helpers/approved-notation-v6.cjs');
 const startupManifest = () => {
   const file = 'tools/pages/allowlist.json';
   return JSON.parse(restoreStartupRelease(file, readFileSync(file)));
@@ -102,11 +102,16 @@ test('the integrated home ships every approved painting, mask and renderer byte 
   assert.equal(hash(readFileSync(registryPath)), 'd498665d2a0edcc88bc8603c3f70b620707aa42ba4f561b52470523cfcacdb43');
   assert.equal(hash(v13Inventory(manifest.files).sort().join('\n') + '\n'),
     '28a4f84d639168f33e38e3babbb54036ea0f67c67163491727614fdd8f6d581c');
+  const currentSources = JSON.parse(readFileSync('tools/pages/allowlist.json')).reviewed_runtime_sources;
   const shipped = new Set(manifest.files);
   for (const [file, expected] of Object.entries(environmentFiles)) {
     assert.ok(shipped.has(file), 'missing approved file: ' + file);
-    assert.equal(hash(readFileSync(file)), expected, file);
-    if (file.endsWith('.mjs')) assert.equal(manifest.reviewed_runtime_sources[file], expected, file);
+    const bytes = readFileSync(file);
+    assert.equal(hash(restoreApprovedEnvironment(file, bytes)), expected, file);
+    if (file.endsWith('.mjs')) {
+      assert.equal(manifest.reviewed_runtime_sources[file], expected, file);
+      assert.equal(hash(bytes), currentSources[file], file);
+    }
   }
 });
 

@@ -9,8 +9,8 @@ import {FINAL_EFFECTS, paintSway, paintFoliage} from '../living/final.mjs';
 import {seasonalPainting} from '../living/painted-water.mjs';
 import {paintDuneSand} from '../v14/dune-sand.mjs';
 import {paintRegionalAccent} from '../v15/regional-accents.mjs';
-import {paintApprovedSky, paintApprovedLights} from './air-light.mjs?v=d3e18a9d375c';
-import {paintRegionalLayer, paintPlantTips, paintWaterHighlights} from './plant-water.mjs?v=f87e4df1064e';
+import {paintApprovedSky, paintApprovedLights} from './air-light.mjs?v=bbe7353a9f7c';
+import {paintRegionalLayer, paintPlantTips, paintWaterHighlights} from './plant-water.mjs?v=86ffe859c6df';
 
 const painters = {
   forest:drawForestE, home:drawRiverHomeCountry, countryside:drawRiverHomeCountry,

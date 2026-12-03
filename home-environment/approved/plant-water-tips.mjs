@@ -1,9 +1,9 @@
 // The B2 leaf-tip renderer from #592. Leaves are lifted off an inpainted
 // plate, deformed on a 5 × 5 soft mesh, and returned in their original pigment.
 import {FOLIAGE_B2, daylightOf, b2Air, boughWind, leafShift} from '../living/final.mjs';
-import {SOFT_NODES, separateFoliageSoft} from '../living/foliage.mjs';
+import {SOFT_NODES, rimWindow, separateFoliageSoft} from '../living/foliage.mjs?v=1c61ce45816e';
 import {foliageBoxes, foliageScenes} from '../living/foliage-placements.mjs';
-import {prepareMattedSpot} from './plant-water-mattes.mjs?v=52e086ea5917';
+import {prepareMattedSpot} from './plant-water-mattes.mjs?v=04fa28a380aa';
 
 const seasonal = new WeakMap();
 let scratch = null;
@@ -53,6 +53,33 @@ function originalParts(image,scene,doc,daySource) {
     region==='desert' || region==='mountain' ? 'dry' : 'day')};
 }
 
+// B2 uses additive, premultiplied tiles. Nodes outside its elliptical rim
+// always have exactly zero displacement. Compose those at their integer
+// source positions once; the inner nodes still sample the original wave.
+const compositions = new WeakMap();
+function composition(part, spot, doc) {
+  let saved = compositions.get(part);
+  if (saved) return saved;
+  const fixed = typeof OffscreenCanvas === 'function'
+    ? new OffscreenCanvas(part.width, part.height) : doc.createElement('canvas');
+  fixed.width = part.width;
+  fixed.height = part.height;
+  const ctx = fixed.getContext('2d');
+  ctx.globalCompositeOperation = 'lighter';
+  const moving = [];
+  const [cx, cy, rx, ry] = spot;
+  for (let b=0;b<SOFT_NODES;b++) for (let a=0;a<SOFT_NODES;a++) {
+    const tile=part.tiles[b*SOFT_NODES+a];
+    if (!tile) continue;
+    const x=cx-rx+2*rx*a/(SOFT_NODES-1), y=cy-ry+2*ry*b/(SOFT_NODES-1);
+    if (rimWindow((x-cx)/rx,(y-cy)/ry) === 0) ctx.drawImage(tile.canvas,tile.x,tile.y);
+    else moving.push({tile,x,y});
+  }
+  saved = {fixed,moving};
+  compositions.set(part,saved);
+  return saved;
+}
+
 export function paintPlantTips(ctx,image,scene,seconds,doc,boost=0,daySource=null,level=1,under=null) {
   if (!image || !scene || level<=0 || scene.region==='snow') return;
   // The green summer paintings retain the original B2 placements and daylight
@@ -78,10 +105,9 @@ export function paintPlantTips(ctx,image,scene,seconds,doc,boost=0,daySource=nul
     sc.globalCompositeOperation='source-over';
     sc.clearRect(0,0,w,h);
     sc.globalCompositeOperation='lighter';
-    for (let b=0;b<SOFT_NODES;b++) for (let a=0;a<SOFT_NODES;a++) {
-      const tile=part.tiles[b*SOFT_NODES+a];
-      if (!tile) continue;
-      const x=cx-rx+2*rx*a/(SOFT_NODES-1), y=cy-ry+2*ry*b/(SOFT_NODES-1);
+    const {fixed,moving}=composition(part,spot,doc);
+    sc.drawImage(fixed,margin,margin);
+    for (const {tile,x,y} of moving) {
       const shift=leafShift(spot,wind,seconds,phase,x,y,strength);
       sc.drawImage(tile.canvas,margin+tile.x+shift.dx*scale,margin+tile.y+shift.dy*scaleY);
     }

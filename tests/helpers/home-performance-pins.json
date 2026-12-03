@@ -1,0 +1,249 @@
+{
+  "home-environment/approved/air-light.mjs": {
+    "before": "c20973e09c8b1663dd5e16ab2488d3e360505bc0",
+    "after": "4e7c9f08c4d2f40c3d6fe80736c0effa96c7b20e",
+    "size": 6151,
+    "reverse": [
+      [
+        266,
+        334,
+        "import {paintClouds, cloudVeil} from './clouds.mjs?v=dd8d68c9c8a4';\n"
+      ]
+    ]
+  },
+  "home-environment/approved/clouds.mjs": {
+    "before": "0b20f704910024c6061a7ccd77f82bfe5ff8e35f",
+    "after": "dffb18fe016fa8d1dc126bb849e5b433be57c222",
+    "size": 10360,
+    "reverse": [
+      [
+        9517,
+        9583,
+        "        const below = cloudField(u, d + .05, seconds, l, look), above = cloudField(u, d - .05, seconds, l, look);\n"
+      ],
+      [
+        9189,
+        9265,
+        "        const n = cloudField(u, d, seconds, l, look), here = solid(n, cover);\n"
+      ],
+      [
+        9111,
+        9111,
+        "      const u = (i / W - x0) / (x1 - x0);\n"
+      ],
+      [
+        8898,
+        9054,
+        "    for (let i = ix0; i < ix1; i++) {\n"
+      ],
+      [
+        8605,
+        8815,
+        ""
+      ],
+      [
+        8426,
+        8537,
+        ""
+      ],
+      [
+        3446,
+        4601,
+        ""
+      ],
+      [
+        2214,
+        2307,
+        ""
+      ],
+      [
+        1898,
+        2040,
+        "function field(u, v) {\n  const t = noiseTile(), fx = ((u % 1) + 1) % 1 * N, fy = ((v % 1) + 1) % 1 * N, ix = fx | 0, iy = fy | 0, tx = fx - ix, ty = fy - iy;\n"
+      ]
+    ]
+  },
+  "home-environment/approved/living.mjs": {
+    "before": "2e5d52ff59cded25deeff09b33ffa853b3956d41",
+    "after": "7a7602b39577a2f0da108ce94cd1d0d064ba2085",
+    "size": 4788,
+    "reverse": [
+      [
+        737,
+        930,
+        "import {paintApprovedSky, paintApprovedLights} from './air-light.mjs?v=d3e18a9d375c';\nimport {paintRegionalLayer, paintPlantTips, paintWaterHighlights} from './plant-water.mjs?v=f87e4df1064e';\n"
+      ]
+    ]
+  },
+  "home-environment/approved/plant-water-mattes.mjs": {
+    "before": "eaf63bcbb82b87ce55e0e98554071fe76025862b",
+    "after": "60ac6f272d7ac6d97b5ecb55c65a747b2bb98338",
+    "size": 4966,
+    "reverse": [
+      [
+        165,
+        241,
+        "import {rimWindow, SOFT_NODES} from '../living/foliage.mjs';\n"
+      ]
+    ]
+  },
+  "home-environment/approved/plant-water-tips.mjs": {
+    "before": "1c1b98af019a4452bd03bc266671f3f9b921120c",
+    "after": "2091a8bd0bc5cef10d761c701d7d9e5c8a36895e",
+    "size": 5747,
+    "reverse": [
+      [
+        5264,
+        5395,
+        "    for (let b=0;b<SOFT_NODES;b++) for (let a=0;a<SOFT_NODES;a++) {\n      const tile=part.tiles[b*SOFT_NODES+a];\n      if (!tile) continue;\n      const x=cx-rx+2*rx*a/(SOFT_NODES-1), y=cy-ry+2*ry*b/(SOFT_NODES-1);\n"
+      ],
+      [
+        2577,
+        3679,
+        ""
+      ],
+      [
+        420,
+        495,
+        "import {prepareMattedSpot} from './plant-water-mattes.mjs?v=52e086ea5917';\n"
+      ],
+      [
+        245,
+        342,
+        "import {SOFT_NODES, separateFoliageSoft} from '../living/foliage.mjs';\n"
+      ]
+    ]
+  },
+  "home-environment/approved/plant-water.mjs": {
+    "before": "46597e4db68c0cd799c97ed0c81cfc9aeba311d2",
+    "after": "99ee92fff2995259967967d2326c81619c0fc7aa",
+    "size": 4074,
+    "reverse": [
+      [
+        532,
+        602,
+        "export {paintPlantTips} from './plant-water-tips.mjs?v=6d9611faef11';\n"
+      ]
+    ]
+  },
+  "home-environment/living/foliage.mjs": {
+    "before": "9a4257aa9004a03e336f3d08a2b672e5b2b562cd",
+    "after": "f7e02eccbd95f83065e0f75c42b821507250c846",
+    "size": 15593,
+    "reverse": [
+      [
+        15537,
+        15566,
+        "    if (now() - began > budget) break;\n"
+      ],
+      [
+        15400,
+        15519,
+        "    parts.list[parts.next] = separateSpot(image, spots[parts.next], time, doc, twigs, reference, palette);\n"
+      ],
+      [
+        15311,
+        15362,
+        ""
+      ],
+      [
+        13160,
+        13205,
+        "  paintOut(pixels, alpha, w, h);\n"
+      ],
+      [
+        11135,
+        11222,
+        "function separateSpot(image, spot, time, doc, twigs, reference, palette = 'day') {\n"
+      ],
+      [
+        5227,
+        5507,
+        ""
+      ],
+      [
+        3616,
+        3678,
+        "function paintOut(pixels, alpha, width, height) {\n"
+      ],
+      [
+        2067,
+        3517,
+        ""
+      ]
+    ]
+  },
+  "home-production-diorama.js": {
+    "before": "fea80edbd6ed04f341648182e739074a66320eb5",
+    "after": "94493a1ca2d631716276ef36df4fc5cb0f391872",
+    "size": 71286,
+    "reverse": [
+      [
+        25719,
+        25844,
+        "      import('./home-production-world.mjs?v=1f5071bf8844').then(mod=>{if(generation!==loadGeneration||dead||!enabled)return;\n"
+      ]
+    ]
+  },
+  "home-production-world.mjs": {
+    "before": "b68949dccc82c29f4a3610754691535f6122ad04",
+    "after": "706525612f243d1e340e110c87b7e5a35e73589e",
+    "size": 16846,
+    "reverse": [
+      [
+        572,
+        655,
+        "import {paintLiving} from './home-environment/approved/living.mjs?v=1331e3a66ae4';\n"
+      ]
+    ]
+  },
+  "index.html": {
+    "before": "49df6edacccf8293b0e1419ab6e0a4f9938c164c",
+    "after": "e709fe953818f99e8c06355c35b6db7fafb67fc5",
+    "size": 73358,
+    "reverse": [
+      [
+        72613,
+        72681,
+        "  <script src=\"home-production-diorama.js?v=d56356326f1e\"></script>\n"
+      ]
+    ]
+  },
+  "tools/pages/allowlist.json": {
+    "before": "3f29f2c2c7f88be6686515914189e7c8b0041aa4",
+    "after": "3cd52f90eba3272563b48cfcbfabbdfdf8ee3b14",
+    "size": 327442,
+    "reverse": [
+      [
+        325962,
+        326437,
+        "    \"home-environment/approved/living.mjs\": \"1331e3a66ae4f1d66f783e248fb2101323ad384a659f53c0b5e92ff02ff1f7e8\",\n    \"home-environment/approved/plant-water-mattes.mjs\": \"52e086ea5917ab691bacf310d4c7a59d29753cc3f5a75d3e90775f9401940889\",\n    \"home-environment/approved/plant-water-tips.mjs\": \"6d9611faef1140c199559a9eccceaf71991b9e4b4df8c59d9d26ffd73b0f6b38\",\n    \"home-environment/approved/plant-water.mjs\": \"f87e4df1064ec03e90349a9a03f8818985f3c315074a34f1d7c60a6f7747cb80\",\n"
+      ],
+      [
+        325622,
+        325849,
+        "    \"home-environment/approved/air-light.mjs\": \"d3e18a9d375c70c77a9fc77e3285b58e1de103ff2e19ea3059a6fa09b73782ca\",\n    \"home-environment/approved/clouds.mjs\": \"dd8d68c9c8a44d416e55baa8af7d78f4fb802cec910c042aeb678ac61288eaab\",\n"
+      ],
+      [
+        320856,
+        320967,
+        "    \"home-environment/living/foliage.mjs\": \"a8e03a24cf22771e3f03d807b75db4bad2963804a5cc5a7c0aef43aa35757c05\",\n"
+      ],
+      [
+        291704,
+        291790,
+        "    \"index.html\": \"d08f71e5e05338dbf4af03907d6fffd1a1729ad8c4a86a24b434fe887390fa4e\",\n"
+      ],
+      [
+        290847,
+        290948,
+        "    \"home-production-world.mjs\": \"1f5071bf8844afaa60caa6e1b5e38bc88873149c409760c0828680d11255bdaf\",\n"
+      ],
+      [
+        290135,
+        290237,
+        "    \"home-production-diorama.js\": \"d56356326f1ea372e0b9fedada83eb837d34f509fd29a637b460e839e81b340e\",\n"
+      ]
+    ]
+  }
+}

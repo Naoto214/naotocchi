@@ -35,8 +35,38 @@ function makeCanvas(doc, width, height) {
   canvas.width = width; canvas.height = height;
   return canvas;
 }
+// A summed-area table gives each clipped 5 × 5 box exactly the same integer RGB
+// totals as scanning its neighbours. The table is rebuilt before any pixel of a
+// pass is changed. Each mean is rounded to Float32 before the canvas byte conversion.
+function finishBlur(pixels, lifted, width, height, passes) {
+  const stride = 3 * (width + 1);
+  const sums = new Uint32Array(stride * (height + 1));
+  for (let pass = 0; pass < passes; pass++) {
+    for (let y = 0; y < height; y++) {
+      let r = 0, g = 0, b = 0, p = 4 * y * width, k = (y + 1) * stride + 3;
+      for (let x = 0; x < width; x++, p += 4, k += 3) {
+        r += pixels[p]; g += pixels[p + 1]; b += pixels[p + 2];
+        sums[k] = sums[k - stride] + r;
+        sums[k + 1] = sums[k - stride + 1] + g;
+        sums[k + 2] = sums[k - stride + 2] + b;
+      }
+    }
+    for (const i of lifted) {
+      const x = i % width, y = (i - x) / width;
+      const left = Math.max(0, x - 2), right = Math.min(width, x + 3);
+      const top = Math.max(0, y - 2), bottom = Math.min(height, y + 3);
+      const n = (right - left) * (bottom - top);
+      const tl = top * stride + left * 3, tr = top * stride + right * 3;
+      const bl = bottom * stride + left * 3, br = bottom * stride + right * 3;
+      for (let c = 0; c < 3; c++) {
+        const total = (sums[br + c] - sums[tr + c] - sums[bl + c] + sums[tl + c]) >>> 0;
+        pixels[4 * i + c] = Math.fround(total / n);
+      }
+    }
+  }
+}
 // Fills the leaf pixels of `pixels` from their surroundings, ring by ring, then softens the fill.
-function paintOut(pixels, alpha, width, height) {
+function paintOut(pixels, alpha, width, height, overBudget) {
   const known = new Uint8Array(width * height);
   for (let i = 0; i < known.length; i++) known[i] = alpha[i] < .12 ? 1 : 0;
   let frontier = [];
@@ -68,6 +98,12 @@ function paintOut(pixels, alpha, width, height) {
   for (let i = 0; i < alpha.length; i++) if (alpha[i] >= .12) lifted.push(i);
   const buffer = new Float32Array(lifted.length * 3);
   for (let pass = 0; pass < 10; pass++) {
+    // Once this spot already exceeds the frame budget, the caller must yield
+    // after it. Shorten the remaining blur without advancing another spot.
+    if (overBudget?.() && lifted.length > 0) {
+      finishBlur(pixels, lifted, width, height, 10 - pass);
+      break;
+    }
     lifted.forEach((i, k) => {
       const x = i % width, y = (i - x) / width;
       let r = 0, g = 0, b = 0, n = 0;
@@ -168,7 +204,7 @@ const softPrepared = new WeakMap();
 // `reference` is the same scene in daylight. Plants stand in the same place at every hour, and
 // daylight is where leaves are easiest to tell from everything else, so when it is given the
 // leaf shapes are read from it and the colours from the painting on screen.
-function separateSpot(image, spot, time, doc, twigs, reference, palette = 'day') {
+function separateSpot(image, spot, time, doc, twigs, reference, palette, overBudget) {
   const width = image.naturalWidth || image.width, height = image.naturalHeight || image.height;
   const sx = width / 1000, sy = height / 1500, [cx, cy, rx, ry] = spot;
   const w = Math.max(8, Math.round(2 * rx * sx)), h = Math.max(8, Math.round(2 * ry * sy));
@@ -197,7 +233,7 @@ function separateSpot(image, spot, time, doc, twigs, reference, palette = 'day')
     const thin = thinBark(bark, w, h);
     for (let i = 0; i < thin.length; i++) if (thin[i]) alpha[i] = 1;
   }
-  paintOut(pixels, alpha, w, h);
+  paintOut(pixels, alpha, w, h, overBudget);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const i = y * w + x, win = rimWindow((x + .5) / w * 2 - 1, (y + .5) / h * 2 - 1);
     pixels[4 * i + 3] = Math.round(255 * alpha[i] * Math.min(1, win * 4));
@@ -230,10 +266,11 @@ export function separateFoliageSoft(image, spots, time, doc, budget = 5, twigs =
   let parts = cache.get(spots);
   if (!parts) cache.set(spots, parts = {list:new Array(spots.length), next:0});
   const now = () => globalThis.performance?.now?.() ?? 0, began = now();
+  const overBudget = () => now() - began > budget;
   while (parts.next < spots.length) {
-    parts.list[parts.next] = separateSpot(image, spots[parts.next], time, doc, twigs, reference, palette);
+    parts.list[parts.next] = separateSpot(image, spots[parts.next], time, doc, twigs, reference, palette, overBudget);
     parts.next++;
-    if (now() - began > budget) break;
+    if (overBudget()) break;
   }
   return parts.list;
 }

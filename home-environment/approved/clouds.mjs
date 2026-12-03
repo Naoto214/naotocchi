@@ -32,10 +32,14 @@ function noiseTile() {
   for (let i = 0; i < tile.length; i++) tile[i] = (tile[i] - lo) / (hi - lo);
   return tile;
 }
-function field(u, v) {
-  const t = noiseTile(), fx = ((u % 1) + 1) % 1 * N, fy = ((v % 1) + 1) % 1 * N, ix = fx | 0, iy = fy | 0, tx = fx - ix, ty = fy - iy;
+const tileCoordinate = v => ((v % 1) + 1) % 1 * N;
+function sample(t, fx, fy) {
+  const ix = fx | 0, iy = fy | 0, tx = fx - ix, ty = fy - iy;
   const x1 = (ix + 1) % N, y1 = (iy + 1) % N;
   return (t[iy * N + ix] * (1 - tx) + t[iy * N + x1] * tx) * (1 - ty) + (t[y1 * N + ix] * (1 - tx) + t[y1 * N + x1] * tx) * ty;
+}
+function field(u, v) {
+  return sample(noiseTile(), tileCoordinate(u), tileCoordinate(v));
 }
 // Two layers: high, small and slow behind; low, large and quicker in front.
 const LAYERS = [{scale:1.9, speed:.0022, seed:.37, weight:.8}, {scale:1.05, speed:.0052, seed:.81, weight:1}];
@@ -50,6 +54,29 @@ function cloudField(u, d, seconds, layer, look) {
   const a = field(u * scale * 2 + wind + L.seed + ox, d * scale * squeeze * .8 + L.seed * 3 + oy);
   const b = field(u * scale * 3.1 - wind * .6 + L.seed * 7 + oy, d * scale * squeeze * 1.3 + seconds * .0011 + ox);
   return a * .82 + b * .18;
+}
+// A raster row shares its vertical noise coordinates, including the two samples used for
+// lighting. Each column shares its horizontal coordinates across all three samples and rows.
+function gridLayer(layer, seconds, look, x0, x1, first, end) {
+  const L = LAYERS[layer], scale = L.scale / (look?.size || 1), wind = (look?.travel ?? seconds) * L.speed;
+  const ox = look?.shift?.[layer * 2] || 0, oy = look?.shift?.[layer * 2 + 1] || 0;
+  const ax = new Float64Array(W), bx = new Float64Array(W), ay = new Float64Array(3), by = new Float64Array(3);
+  const t = noiseTile();
+  for (let i = first; i < end; i++) {
+    const u = (i / W - x0) / (x1 - x0);
+    ax[i] = tileCoordinate(u * scale * 2 + wind + L.seed + ox);
+    bx[i] = tileCoordinate(u * scale * 3.1 - wind * .6 + L.seed * 7 + oy);
+  }
+  return {
+    setRow(d, index) {
+      const squeeze = 1 + 1.3 * d * d;
+      ay[index] = tileCoordinate(d * scale * squeeze * .8 + L.seed * 3 + oy);
+      by[index] = tileCoordinate(d * scale * squeeze * 1.3 + seconds * .0011 + ox);
+    },
+    at(i, index) {
+      return sample(t, ax[i], ay[index]) * .82 + sample(t, bx[i], by[index]) * .18;
+    }
+  };
 }
 // More cover lowers the level the field must clear, and overcast leaves no gaps.
 const solid = (n, cover) => smooth((n - (.78 - .62 * cover - .4 * smooth((cover - .75) / .25))) / (.2 + .1 * cover));
@@ -96,21 +123,29 @@ export function paintClouds(ctx, day, region, time, seconds, cover, doc, look, m
   const [lit, shade] = cloudTone(time, bright), glow = GLOW[time], out = pixels.data;
   const [x0, x1] = sky.box || [0, 1], top = (sky.from || 0), span = sky.to - top, dense = opacity(look) * (sky.soft || 1), dark = 1 - bright;
   const rows = Math.ceil(sky.to * H) + 1, ix0 = Math.floor(x0 * W), ix1 = Math.ceil(x1 * W);
+  const threshold = .78 - .62 * cover - .4 * smooth((cover - .75) / .25), width = .2 + .1 * cover;
+  let grid;
   out.fill(0);
   for (let j = Math.floor(top * H); j < rows; j++) {
+    let first = ix0;
+    while (first < ix1 && !mask[j * W + first]) first++;
+    if (first === ix1) continue;
+    if (!grid) grid = LAYERS.map((_, layer) => gridLayer(layer, seconds, look, x0, x1, ix0, ix1));
     const d = clamp((j / H - top) / span), warm = glow ? .55 * d * d * bright : 0;
-    for (let i = ix0; i < ix1; i++) {
+    for (const layer of grid) {
+      layer.setRow(d, 0); layer.setRow(d + .05, 1); layer.setRow(d - .05, 2);
+    }
+    for (let i = first; i < ix1; i++) {
       const m = mask[j * W + i];
       if (!m) continue;
-      const u = (i / W - x0) / (x1 - x0);
       let r = 0, g = 0, b = 0, alpha = 0;
       for (let l = 0; l < 2; l++) {
-        const n = cloudField(u, d, seconds, l, look), here = solid(n, cover);
+        const n = grid[l].at(i, 0), here = smooth((n - threshold) / width);
         if (here < .01) continue;
         // Light comes from above: where the cloud thickens downward we are looking at its lit
         // top, where it thins we are under it. A dark cloud is darkest at its heart; a bright
         // one glows there.
-        const below = cloudField(u, d + .05, seconds, l, look), above = cloudField(u, d - .05, seconds, l, look);
+        const below = grid[l].at(i, 1), above = grid[l].at(i, 2);
         const light = clamp(.5 + 2.6 * (below - above) + .9 * (n - .5) * (.4 - 1.4 * dark) - .1 * dark + (l === 0 ? -.1 : 0));
         const a = here * LAYERS[l].weight * (l === 0 ? .8 : .94) * dense, k = a * (1 - alpha);
         r += k * (shade[0] + (lit[0] - shade[0]) * light); g += k * (shade[1] + (lit[1] - shade[1]) * light); b += k * (shade[2] + (lit[2] - shade[2]) * light);
