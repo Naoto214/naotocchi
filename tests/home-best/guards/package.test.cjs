@@ -140,6 +140,8 @@ for (const file of ['home-recovered-navigation.mjs', 'tests/home-production-test
 
 test('the forest restoration retains the frozen v16 package and rejects independent byte changes', () => {
   const {restoreV16} = require('../../helpers/approved-notation-v6.cjs');
+  assert.equal(hash(readFileSync('tests/helpers/home-restored-forest-pins.json')),
+    '3e39bcbc93168cafb6c904c499c838dadf602c699c6d572049d2765324f87eab');
   const approved = {
     'index.html': 'f0dbaef28667b6de5a5f44fc669cb66e8c5d923dafd38d6cb5f362ca638c65b2',
     'tools/pages/allowlist.json': '60673e3e6c7560b32b7b761ec089e07ecac27b5be4d75f968f8bfe96bbe54dfa',
