@@ -6,6 +6,7 @@
 .v8-header{position:absolute;top:5cqw;left:5cqw;right:5cqw;height:24cqw;z-index:3}
 .v8-classification{display:inline-flex;align-items:center;gap:1.4cqw;border:1px solid #b8a77c;background:#fffae9e8;border-radius:6cqw;padding:.35cqw 1.6cqw .35cqw .5cqw;font:600 3.6cqw/1.3 sans-serif;color:#34483f;white-space:nowrap;max-width:70cqw}
 .v8-classification .icon{width:7cqw;height:7cqw;padding:1cqw;border:1px solid #a99461;background:var(--card-color);color:var(--mark-ink);border-radius:50%;flex:none}
+.v8-egg .v8-classification>span{transform:translateY(.08em)}
 .v8-title{position:absolute;top:13.5cqw;left:0;width:88cqw;margin:0;padding:0;border:0;background:none;box-shadow:none;color:#101a14;font:700 7.4cqw/1.1 "Hiragino Mincho ProN","Yu Mincho","Noto Serif CJK JP",serif;letter-spacing:0;white-space:nowrap;overflow:visible;text-overflow:clip;text-align:left}
 .v8-aux{position:absolute;top:22.1cqw;left:0;width:86cqw;margin:0;padding:0;font:400 2.8cqw/1.2 sans-serif;white-space:nowrap;color:#536151;background:none;border:0}
 .v8-cost{position:absolute;right:1cqw;top:.6cqw;width:12.5cqw;height:12.5cqw;display:grid;place-items:center;border:1px solid #bca66f;border-radius:50%;outline:1px solid #d5c9a1;outline-offset:0;background:radial-gradient(circle at 35% 25%,#fffdf3,#e9dfbd);box-shadow:inset 0 0 0 1px #fff9dd;color:#3a493c;font:600 8.5cqw/1 Georgia,"Noto Serif",serif}
