@@ -16,14 +16,42 @@
     let scene = null, track = null, nextNoteTime = 0, step = 0, schedTimer = null, sceneGain = null;
     const sfxOn = () => { const state = getState(); return !state || !state.lifetime || state.lifetime.soundSfx !== false; };
     const bgmOn = () => { const state = getState(); return !state || !state.lifetime || state.lifetime.soundBgm !== false; };
+    let sfxLevel, bgmLevel, ambience, loadingAmbience;
+    function volume(key, fallback) {
+      const value = getState()?.lifetime?.[key];
+      return Number.isFinite(value) ? Math.max(0, Math.min(1,value)) : fallback;
+    }
+    function syncLevels() {
+      sfxLevel.gain.value = volume('sfxVolume',1);
+      bgmLevel.gain.value = volume('bgmVolume',1);
+    }
+    function readAmbience() {
+      if (document.hidden || getState()?.lifetime?.soundAmbience === false) return null;
+      const scene = currentScene();
+      if (scene !== 'home' && scene !== 'night') return null;
+      const volumeValue = volume('ambienceVolume',.32);
+      const state = volumeValue && window.NaotocchiHomeSoundscape?.();
+      return state && {...state,volume:volumeValue};
+    }
+    function syncAmbience() {
+      if (!S.homeAmbience || !unlocked) return;
+      if (ambience) { ambience.tick(); return; }
+      if (!loadingAmbience && getState()?.lifetime?.soundAmbience !== false) {
+        loadingAmbience = import('./home-ambience.mjs').then(module => {
+          ambience = module.startAmbience(ctx, master, readAmbience);
+        }).catch(()=>{}).finally(()=>{loadingAmbience=null;});
+      }
+    }
     function ensure() {
       if (ctx) return ctx;
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
       try { ctx = new AC(); } catch (err) { return null; }
       master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination);
-      sfxBus = ctx.createGain(); sfxBus.gain.value = 0.9; sfxBus.connect(master);
-      bgmBus = ctx.createGain(); bgmBus.gain.value = 0.28; bgmBus.connect(master);
+      sfxLevel=ctx.createGain(); bgmLevel=ctx.createGain();
+      sfxLevel.connect(master); bgmLevel.connect(master); syncLevels();
+      sfxBus = ctx.createGain(); sfxBus.gain.value = 0.9; sfxBus.connect(sfxLevel);
+      bgmBus = ctx.createGain(); bgmBus.gain.value = 0.28; bgmBus.connect(bgmLevel);
       if (!fileFailed) {
         // bgmBus の 下に つなぐ（よみあげ中の ダッキングが そのまま 効く）。0.28 で 割って 実際の 音量を FILE_LEVEL に する
         fileBus = ctx.createGain(); fileBus.gain.value = FILE_LEVEL / 0.28; fileBus.connect(bgmBus);
@@ -37,6 +65,7 @@
       const c = ensure(); if (!c) return;
       if (c.state === 'suspended') { try { c.resume(); } catch (err) {} }
       unlocked = true;
+      syncAmbience();
       if (fileBgm) fileBgm.unlock();
       startScheduler();
       voiceUnlock();
@@ -341,6 +370,7 @@
     function bgmMoment(id, ms) { if (!fileBgm || fileFailed) return; moment = id; momentUntil = Date.now() + ms; startScheduler(); }
     function settingsChanged() {
       if (!ctx) return;
+      syncLevels(); syncAmbience();
       if (!bgmOn() && scene) switchScene(null);
       if (fileBgm && !bgmOn()) fileBgm.stop();
       startScheduler();
@@ -349,6 +379,12 @@
     const unlockHandler = () => { unlock(); if (unlocked) { document.removeEventListener('pointerdown', unlockHandler, true); document.removeEventListener('keydown', unlockHandler, true); } };
     document.addEventListener('pointerdown', unlockHandler, true);
     document.addEventListener('keydown', unlockHandler, true);
+    // Touch Safari may grant activation only when the finger lifts.
+    const resumeOnGesture = () => {
+      if (ctx && ctx.state !== 'running' && !document.hidden) ctx.resume()?.catch(()=>{});
+    };
+    document.addEventListener('pointerup', resumeOnGesture, true);
+
     document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) { try { ctx.suspend(); } catch (err) {} } else if (unlocked) { try { ctx.resume(); } catch (err) {} } });
     // --- こえ(クイックモードの 指示「よけろ!」など) ---
     // モード(state.lifetime.quickVoice): 'pico' = キャラボイス(音の つぶで しゃべる)、

@@ -336,13 +336,16 @@
       const M=getMeguru();if(!M||worldLoading||world||!doc.body)return;
       worldLoading=true;const generation=++loadGeneration;worldHost=doc.createElement('div');worldHost.className='home-living-world';worldHost.setAttribute('aria-hidden','true');doc.body.appendChild(worldHost);
       import('./home-production-world.mjs?v=4069e81072a3').then(mod=>{if(generation!==loadGeneration||dead||!enabled)return;
-        world=mod.createHomeWorld({M,container:worldHost,document:doc,window:env,
+        let climate;
+        env.NaotocchiHomeSoundscape=()=>climate && enabled && !dead && isVisible()
+          ? {env:env.NaotocchiDaypartsQA ? {...environment,...env.NaotocchiDaypartsQA} : environment, air:climate} : null;
+        world=mod.createHomeWorld({M,container:worldHost,document:doc,window:env,onClimate:air=>{climate=air;},
           getGroundAnchor:()=>scene?displayRect(stage).top-displayRect(worldHost).top+scene.floor*.8:undefined,
           onStatus:(mode,error)=>{stage.dataset.worldRenderer=mode;if(error)stage.dataset.worldError=error;else delete stage.dataset.worldError;doc.body.dataset.livingHome=mode;}});
         worldLoading=false;world.setEnvironment(environment);if(scene){scene.navigation=world.navigation(displayRect(stage));scene.visualPoints=world.observationPoints?.(scene.navigation)||[];scene.visible=visibleAt;scene.planVisibility=planVisibility;sync();}
       }).catch(error=>{if(generation!==loadGeneration)return;worldLoading=false;stage.dataset.worldRenderer='unavailable';stage.dataset.worldError=String(error.message);});
     }
-    function clearWorld(){pendingResidentPresentation=false;loadGeneration++;worldLoading=false;world?.destroy();world=null;worldHost?.remove();worldHost=null;if(doc.body)delete doc.body.dataset.livingHome;}
+    function clearWorld(){delete env.NaotocchiHomeSoundscape;pendingResidentPresentation=false;loadGeneration++;worldLoading=false;world?.destroy();world=null;worldHost?.remove();worldHost=null;if(doc.body)delete doc.body.dataset.livingHome;}
 
     const blocked=()=>pendingResidentPresentation||!enabled||doc.visibilityState==='hidden'||!!flags.paused||isBlocked();
     function clearGesture(){if(gesture){try{stage.releasePointerCapture(gesture.pointerId);}catch(_){}gesture=null;}marker.hidden=true;}

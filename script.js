@@ -14792,6 +14792,8 @@
   const failedCastAssets = new Set();
   let currentLocationIntent = 0;
   const SFX_CHOICES = { on: ['🔔', 'こうかおん ON'], off: ['🔕', 'OFF'] };
+  const AMBIENCE_CHOICES = { on: ['🍃', '環境音 ON'], off: ['🔇', 'OFF'] };
+  const volumeDefaults = { sfxVolume: 1, bgmVolume: 1, ambienceVolume: .32 };
   const BGM_CHOICES = { on: ['🎵', 'BGM ON'], off: ['🔇', 'OFF'] };
   const QUICK_VOICE_CHOICES = { tts: ['📣', 'よみあげ'], pico: ['🎤', 'ぴこぴこ（ことばなし）'], off: ['🔕', 'こえなし'] };
   const TIME_CHOICES = {auto:['🕐','げんざい'],morning:['🌅','あさ'],day:['☀️','ひる'],evening:['🌇','ゆう'],night:['🌙','よる']};
@@ -15573,6 +15575,12 @@
       renderEnvironmentChoices(el.weatherModeGrid,WEATHER_CHOICES,weatherMode,'weather');
       if (el.difficultyModeGrid) renderEnvironmentChoices(el.difficultyModeGrid, DIFFICULTY_CHOICES, minigameDifficultyMode());
       if (el.gameLengthGrid) renderEnvironmentChoices(el.gameLengthGrid, GAME_LENGTH_CHOICES, minigameLengthMode());
+      const ambienceGrid = document.getElementById('ambienceModeGrid');
+      if (ambienceGrid) renderEnvironmentChoices(ambienceGrid, AMBIENCE_CHOICES, state.lifetime.soundAmbience === false ? 'off' : 'on');
+      for (const [key, fallback] of Object.entries(volumeDefaults)) {
+        const input = document.getElementById(key);
+        if (input) input.value = Math.round((state.lifetime[key] ?? fallback) * 100);
+      }
       if (el.sfxModeGrid) renderEnvironmentChoices(el.sfxModeGrid, SFX_CHOICES, state.lifetime.soundSfx === false ? 'off' : 'on');
       if (el.bgmModeGrid) renderEnvironmentChoices(el.bgmModeGrid, BGM_CHOICES, state.lifetime.soundBgm === false ? 'off' : 'on');
       if (el.quickVoiceGrid) renderEnvironmentChoices(el.quickVoiceGrid, QUICK_VOICE_CHOICES, QUICK_VOICE_CHOICES[state.lifetime.quickVoice] ? state.lifetime.quickVoice : 'tts');
@@ -18437,6 +18445,7 @@
   // ================================================================
   // おと(効果音/BGM)は audio.js。場面を きめる じょうたいは getter で わたす
   const audio = installNaotocchiAudio({
+    homeAmbience: true,
     nativeSetTimeout: typeof nativeSetTimeout === 'function' ? nativeSetTimeout : null,
     getState: () => state,
     STAGE,
@@ -19110,6 +19119,20 @@
       state.lifetime.minigameDifficulty = btn.dataset.id; saveState(); renderEnvironment();
       setMessage(btn.dataset.id === 'easy' ? '🌱ミニゲームをやさしくした(時間も長め)' : btn.dataset.id === 'hard' ? '🔥ミニゲームをむずかしくした' : '🙂ミニゲームをふつうにした');
     });
+  }
+  document.getElementById('ambienceModeGrid')?.addEventListener('click', e => {
+    const id = e.target.closest('.theme-swatch')?.dataset.id;
+    if (!AMBIENCE_CHOICES[id]) return;
+    state.lifetime.soundAmbience = id === 'on';
+    saveState(); renderEnvironment(); audioSettingsChanged();
+  });
+  for (const key of Object.keys(volumeDefaults)) {
+    const input = document.getElementById(key);
+    input?.addEventListener('input', () => {
+      state.lifetime[key] = Number(input.value) / 100;
+      audioSettingsChanged();
+    });
+    input?.addEventListener('change', () => saveState());
   }
   if (el.sfxModeGrid) {
     el.sfxModeGrid.addEventListener('click', (e) => {
