@@ -14,6 +14,7 @@ export const escapeHTML = value => String(value??'').replaceAll('&','&amp;').rep
 const h=escapeHTML;
 // Unified line motifs are independent replaceable parts, not emoji/font glyphs.
 const MOTIFS={
+ egg:'M16 3C12 3 6 13 6 20C6 26 10 29 16 29S26 26 26 20C26 13 20 3 16 3Z',
  'ひと':'M16 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM8 27v-6a8 8 0 0 1 16 0v6M12 19v8m8-8v8',
  'けもの':'M9 20c-6 9 20 9 14 0l-4-4c-2-2-4-2-6 0ZM7 10a2 3 0 1 0 0 .1M13 6a2 3 0 1 0 0 .1M21 6a2 3 0 1 0 0 .1M27 11a2 3 0 1 0 0 .1',
  'みずべ':'M16 3C12 9 7 14 7 19a9 9 0 0 0 18 0c0-5-5-10-9-16ZM11 20q1 4 5 4M3 29q4-3 8 0t8 0t10 0',
@@ -135,7 +136,7 @@ const egg='<img class="egg-image" src="../../assets/characters/egg/intact.png" a
 // Render the visible top layer; a future approved egg layer can be selected here.
 export const EGG_PRINTED_TEXT='自分のターン開始時、通常ドローの後にさらに1枚引き、手札1枚を山札の一番下に戻す。';
 export function eggCardMarkup({detail=false}={}){
- return renderCard(null,{detail,egg:true,eggData:{title:'たまご',color:'#84a8c1',image:'card-design/assets/egg-art.png',rulesHTML:`<p class="v10-effect">${EGG_PRINTED_TEXT}</p>`}});
+ return renderCard(null,{detail,egg:true,eggData:{title:'たまご',mark:icon('egg'),color:'#84a8c1',image:'card-design/assets/egg-art.png',rulesHTML:`<p class="v10-effect">${EGG_PRINTED_TEXT}</p>`}});
 }
 export function eggDetailMarkup(){
  return `<header class="detail-toolbar"><span>たまご · 状態の説明</span><button type="button" class="dialog-close" data-close>閉じる ×</button></header><div class="detail-layout"><div class="detail-image"><div class="detail-card-canvas">${eggCardMarkup({detail:true})}</div></div></div>`;

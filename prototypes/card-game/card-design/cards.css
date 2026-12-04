@@ -70,8 +70,8 @@
 .v11-card .v8-glyph{font-weight:600;font-kerning:none}
 .v11-card .v8-number{white-space:nowrap}
 /* Restore egg to the ordinary full-text face, using its actual printed effect. */
-.v11-card.v10-detail:has(.v8-egg) .v8-art{height:49cqw}
-.v11-card .v10-egg-copy{top:85cqw;font-size:3.7cqw;line-height:1.45;padding:2.4cqw 2.8cqw}
+.v11-card.v10-detail:has(.v8-egg) .v8-art{height:69cqw}
+.v11-card .v10-egg-copy{top:105cqw;font-size:3.7cqw;line-height:1.45;padding:2.4cqw 2.8cqw}
 
 .v11-card .v8-art img{position:relative;z-index:1}.v11-card .v8-art img[hidden]{display:none}
 
