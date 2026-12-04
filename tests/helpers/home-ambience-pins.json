@@ -99,7 +99,7 @@
   },
   "tools/pages/allowlist.json": {
     "before": "32e3cccf038848115456d88041e72167fa80d918",
-    "after": "d1be3796daeef4f3234da7842d1fa8a4194c6c72",
+    "after": "fa057dc54fb157dcb3ee740e811170a14b232922",
     "size": 328458,
     "reverse": [
       [
@@ -133,9 +133,14 @@
         "    \"assets/environment-masks/foliage/*/*.png\"\n"
       ],
       [
-        283977,
-        284896,
-        "    \"world-software.mjs\"\n"
+        196832,
+        196857,
+        ""
+      ],
+      [
+        533,
+        1402,
+        ""
       ]
     ]
   },
