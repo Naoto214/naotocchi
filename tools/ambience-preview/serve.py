@@ -27,6 +27,14 @@ class Preview(SimpleHTTPRequestHandler):
             </script>"""
             text = text.replace('<head>', '<head>'+seed, 1)
             mime = 'text/html'
+        elif route == '/script.js':
+            # Keep the view running while comparing mixes. An encounter dialog
+            # otherwise covers the home and (correctly) silences it after a few minutes.
+            listening = "document.getElementById('listening')?.open"
+            text = (root/'script.js').read_text().replace(
+                'if (isTimePaused()) {', f'if ({listening} || isTimePaused()) {{', 1
+            ).replace('const canEncounter = !gameActive', f'const canEncounter = !{listening} && !gameActive', 1)
+            mime = 'text/javascript'
         elif route == '/audio.js':
             text = (root/'audio.js').read_text().replace(' getState, STAGE', ' getState: originalState, STAGE',1)
             text = text.replace('    const BGM2', '''    const getState = () => {
