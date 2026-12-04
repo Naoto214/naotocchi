@@ -1,0 +1,90 @@
+{
+  "home-production-model.js": {
+    "before": "2d45a8eedde6f9415422b67a6d7587dabff25334",
+    "after": "e69ff5674b462ba791e204d6b1013d9147930e7a",
+    "size": 29615,
+    "reverse": [
+      [
+        12553,
+        13195,
+        "            const allowed=candidates.filter(p=>(!scene.navigation||scene.navigation.valid(p))&&visible(a,p)&&exit.every(q=>separated(lead,q,{...a,x:p.x,y:p.y})));\n            const overlap=p=>seated.reduce((sum,b)=>sum+Math.max(0,1-clearance(a,p,b))**2,0);\n            allowed.sort((p,q)=>overlap(p)-overlap(q)||p.d-q.d);best=allowed[0];\n"
+      ],
+      [
+        11802,
+        11945,
+        "            const p=limit(a,{x,y},scene);candidates.push({...p,d:Math.hypot(p.x-a.x,p.y-a.y)});\n"
+      ],
+      [
+        11386,
+        11555,
+        "        const fits=p=>(!scene.navigation||scene.navigation.valid(p))&&seated.every(b=>separated(a,p,b))&&visible(a,p)&&(a===lead||exit.every(q=>separated(lead,q,{...a,x:p.x,y:p.y})));\n"
+      ],
+      [
+        1004,
+        1192,
+        "  function clearance(a,p,b){return Math.hypot((p.x-b.x)/((a.w+b.w)*.5+10),(p.y-b.y)/((a.h+b.h)*.38+10));}\n  function separated(a,p,b){return clearance(a,p,b)>=1;}\n"
+      ]
+    ]
+  },
+  "index.html": {
+    "before": "0272936945cc4c16ab1950b47b5c430f1cce0d2c",
+    "after": "dd8adbeda072801654bff50dedac5686307ca0d5",
+    "size": 73358,
+    "reverse": [
+      [
+        72681,
+        72732,
+        "  <script src=\"script.js?v=09d81ee334ad\"></script>\n"
+      ],
+      [
+        72547,
+        72613,
+        "  <script src=\"home-production-model.js?v=12e7a718bde7\"></script>\n"
+      ]
+    ]
+  },
+  "script.js": {
+    "before": "e2efe6105eb89fea40b99f554467e0ec225b5246",
+    "after": "1504090c72d10a5ca4e985794ee6c8e6b10a01dc",
+    "size": 1207877,
+    "reverse": [
+      [
+        889183,
+        889288,
+        "      ? window.NaotocchiHomeDiorama.layoutTerrainCast(args) : baseLayout;\n"
+      ],
+      [
+        889027,
+        889027,
+        "    const baseLayout = window.NaotocchiCast.layoutHomeCast(args);\n"
+      ],
+      [
+        887187,
+        887513,
+        "    el.device.dataset.castCrowded = String(recruited.length > 0);\n    el.device.dataset.homeHousehold = 1 + Number(!!p) + recruited.length > 5 ? 'crowded' : 'small';\n"
+      ]
+    ]
+  },
+  "tools/pages/allowlist.json": {
+    "before": "43dbc427247dcfd20c26e331aa92176da529db17",
+    "after": "792e189123bd20fb3daa052c6590407cb2cf1ddf",
+    "size": 326134,
+    "reverse": [
+      [
+        305501,
+        305586,
+        "    \"script.js\": \"09d81ee334ad86e053fc179b1330187ad7fcee5186bde51457bd59bf51aae8b5\",\n"
+      ],
+      [
+        291322,
+        291408,
+        "    \"index.html\": \"3db3b1a3d3afc2c77169cbe83e05e1767ff6ecb2ebc7104b825a7bc8ab985c4c\",\n"
+      ],
+      [
+        290160,
+        290260,
+        "    \"home-production-model.js\": \"12e7a718bde7c1dce5001d9cbe063a2dfaed24549684e975c28c39599919d54b\",\n"
+      ]
+    ]
+  }
+}

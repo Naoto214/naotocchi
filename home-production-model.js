@@ -9,8 +9,8 @@
     const b={left,right,top,bottom};return s.actorBounds?s.actorBounds(a,b):b;
   }
   function limit(a,p,s){const b=bounds(a,s);return {x:clamp(p.x,b.left,b.right),y:clamp(p.y,b.top,b.bottom)};}
-  function clearance(a,p,b){return Math.hypot((p.x-b.x)/((a.w+b.w)*.5+10),(p.y-b.y)/((a.h+b.h)*.38+10));}
-  function separated(a,p,b){return clearance(a,p,b)>=1;}
+  function clearance(a,p,b,foot=b){return Math.hypot((p.x-foot.x)/((a.w+b.w)*.5+10),(p.y-foot.y)/((a.h+b.h)*.38+10));}
+  function separated(a,p,b,foot=b){return clearance(a,p,b,foot)>=1;}
   function safeMovementStep(a,p,b,from=a){
     const rx=(a.w+b.w)*.5+10,ry=(a.h+b.h)*.38+10;
     if(Math.max(from.x,p.x)<=b.x-rx||Math.min(from.x,p.x)>=b.x+rx||
@@ -132,11 +132,12 @@
       // Keep established actors stable; seat new/reshaped arrivals in the nearest free spot.
       const seated=[];
       for(const a of [...actors].sort((a,b)=>Number(retained.has(b.key))-Number(retained.has(a.key)))){
-        const fits=p=>(!scene.navigation||scene.navigation.valid(p))&&seated.every(b=>separated(a,p,b))&&visible(a,p)&&(a===lead||exit.every(q=>separated(lead,q,{...a,x:p.x,y:p.y})));
+        const fits=p=>(!scene.navigation||scene.navigation.valid(p))&&seated.every(b=>separated(a,p,b))&&visible(a,p)&&(a===lead||exit.every(q=>separated(lead,q,a,p)));
         if(!fits(a)&&(arrange||!retained.has(a.key)||!visible(a,a)||scene.navigation&&!scene.navigation.valid(a))){
           const b=bounds(a,scene),candidates=[];
           for(let y=b.top;y<=b.bottom+7;y+=8)for(let x=b.left;x<=b.right+7;x+=8){
-            const p=limit(a,{x,y},scene);candidates.push({...p,d:Math.hypot(p.x-a.x,p.y-a.y)});
+            const px=clamp(x,b.left,b.right),py=clamp(y,b.top,b.bottom);
+            candidates.push({x:px,y:py,d:Math.hypot(px-a.x,py-a.y)});
           }
           // Test nearest candidates first. Visibility involves projected mesh
           // triangles; scanning every closer candidate from the top was costly
@@ -146,9 +147,18 @@
           // Keep every foot on the path and preserve the pet's reserved exit;
           // among those seats minimize overlap with already seated residents.
           if(!best&&a!==lead&&exit.length){
-            const allowed=candidates.filter(p=>(!scene.navigation||scene.navigation.valid(p))&&visible(a,p)&&exit.every(q=>separated(lead,q,{...a,x:p.x,y:p.y})));
-            const overlap=p=>seated.reduce((sum,b)=>sum+Math.max(0,1-clearance(a,p,b))**2,0);
-            allowed.sort((p,q)=>overlap(p)-overlap(q)||p.d-q.d);best=allowed[0];
+            // Candidates already follow distance, then grid order. Keep the first
+            // minimum to preserve both ties without rescoring seats in a sort.
+            let leastOverlap=Infinity;
+            for(const p of candidates){
+              if(scene.navigation&&!scene.navigation.valid(p)||!visible(a,p)||!exit.every(q=>separated(lead,q,a,p)))continue;
+              let overlap=0;
+              for(const b of seated){
+                overlap+=Math.max(0,1-clearance(a,p,b))**2;
+                if(overlap>=leastOverlap)break;
+              }
+              if(overlap<leastOverlap){leastOverlap=overlap;best=p;}
+            }
           }
           if(best){Object.assign(a,{x:best.x,y:best.y});a.target=null;a.activity='rest';}
         }

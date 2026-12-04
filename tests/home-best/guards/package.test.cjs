@@ -3,6 +3,11 @@ const assert = require('node:assert/strict');
 const {createHash} = require('node:crypto');
 const {readFileSync} = require('node:fs');
 const hash = value => createHash('sha256').update(value).digest('hex');
+const {restoreApprovedEnvironment, restoreStartupRelease} = require('../../helpers/approved-notation-v6.cjs');
+const startupManifest = () => {
+  const file = 'tools/pages/allowlist.json';
+  return JSON.parse(restoreStartupRelease(file, readFileSync(file)));
+};
 const registryPath = 'tests/helpers/approved-home-environment.json';
 const environmentFiles = JSON.parse(readFileSync(registryPath));
 const v14RegistryPath = 'tests/helpers/home-environment-v14.json';
@@ -16,7 +21,7 @@ const v14Inventory = files => v15Inventory(files).filter(file => !Object.hasOwn(
 const v13Inventory = files => v14Inventory(files).filter(file => !Object.hasOwn(v14Files, file));
 
 test('v16 sources match their reviewed bytes and extend the complete v15 inventory', () => {
-  const manifest = JSON.parse(readFileSync('tools/pages/allowlist.json'));
+  const manifest = startupManifest();
   assert.equal(hash(readFileSync(v16RegistryPath)), '6dbd42b770554b245e8a4228f1a67980a42cda79befea474c28ed9bf354ba5b7');
   assert.equal(hash(v15Inventory(manifest.files).sort().join('\n') + '\n'),
     '9f14a492c01216e72b707ef7cbad53f2186999516d487a9c6581d8b1a133e8dd');
@@ -48,7 +53,7 @@ test('v16 deltas restore the approved v15 deployment and reject independent byte
 });
 
 test('the v15 additions match their reviewed bytes and retain the entire v14 inventory', () => {
-  const manifest = JSON.parse(readFileSync('tools/pages/allowlist.json'));
+  const manifest = startupManifest();
   assert.equal(hash(readFileSync(v15RegistryPath)), 'aad9871fa9cc317409377924353496ad31fdf6e2d1abacbae1648ae02d281b59');
   assert.equal(hash(v14Inventory(manifest.files).sort().join('\n') + '\n'),
     '861481e6028f86858c281b99fabb338055ffd2d3f0a1dd7dd4cd23a95feeec1f');
@@ -80,7 +85,7 @@ const pinchZoomDigest = '21e721f028b09c84c6375fbd53398e0a540857f353b4b6a1c24a761
 
 test('the seasonal renderer adds the reviewed archived source to the pinned package', () => {
   const file = 'home-autumn-leaves.mjs';
-  const manifest = JSON.parse(readFileSync('tools/pages/allowlist.json'));
+  const manifest = startupManifest();
   assert.equal(manifest.files.filter(entry => entry === file).length, 1);
   // Compare exactly the pre-BEST inventory against its original frozen digest.
   // Only the individually pinned additions may leave this projection.
@@ -93,15 +98,20 @@ test('the seasonal renderer adds the reviewed archived source to the pinned pack
 });
 
 test('the integrated home ships every approved painting, mask and renderer byte for byte', () => {
-  const manifest = JSON.parse(readFileSync('tools/pages/allowlist.json'));
+  const manifest = startupManifest();
   assert.equal(hash(readFileSync(registryPath)), 'd498665d2a0edcc88bc8603c3f70b620707aa42ba4f561b52470523cfcacdb43');
   assert.equal(hash(v13Inventory(manifest.files).sort().join('\n') + '\n'),
     '28a4f84d639168f33e38e3babbb54036ea0f67c67163491727614fdd8f6d581c');
+  const currentSources = JSON.parse(readFileSync('tools/pages/allowlist.json')).reviewed_runtime_sources;
   const shipped = new Set(manifest.files);
   for (const [file, expected] of Object.entries(environmentFiles)) {
     assert.ok(shipped.has(file), 'missing approved file: ' + file);
-    assert.equal(hash(readFileSync(file)), expected, file);
-    if (file.endsWith('.mjs')) assert.equal(manifest.reviewed_runtime_sources[file], expected, file);
+    const bytes = readFileSync(file);
+    assert.equal(hash(restoreApprovedEnvironment(file, bytes)), expected, file);
+    if (file.endsWith('.mjs')) {
+      assert.equal(manifest.reviewed_runtime_sources[file], expected, file);
+      assert.equal(hash(bytes), currentSources[file], file);
+    }
   }
 });
 
@@ -139,7 +149,7 @@ for (const file of ['home-recovered-navigation.mjs', 'tests/home-production-test
 }
 
 test('the forest restoration retains the frozen v16 package and rejects independent byte changes', () => {
-  const {restoreV16} = require('../../helpers/approved-notation-v6.cjs');
+  const {restoreForestRelease, restoreV16} = require('../../helpers/approved-notation-v6.cjs');
   assert.equal(hash(readFileSync('tests/helpers/home-restored-forest-pins.json')),
     '3e39bcbc93168cafb6c904c499c838dadf602c699c6d572049d2765324f87eab');
   const approved = {
@@ -149,11 +159,12 @@ test('the forest restoration retains the frozen v16 package and rejects independ
     'home-production-world.mjs': '5531dac826b94e176adfeff86a1e9d90328ed6427d865bcaf21eb6c1963347b8',
     'home-recovered-navigation.mjs': '57267701d610814d29edbb07129b7ddc96fd6ad779e595f328bdc1f7275ca23e',
   };
-  const manifest = JSON.parse(readFileSync('tools/pages/allowlist.json'));
+  const forestBytes = file => restoreForestRelease(file, readFileSync(file));
+  const manifest = JSON.parse(forestBytes('tools/pages/allowlist.json'));
   const prior = JSON.parse(restoreV16('tools/pages/allowlist.json', readFileSync('tools/pages/allowlist.json')));
   const runtime = Object.keys(approved).filter(file => file !== 'tools/pages/allowlist.json');
   for (const file of runtime) {
-    assert.equal(hash(readFileSync(file)), manifest.reviewed_runtime_sources[file], file);
+    assert.equal(hash(forestBytes(file)), manifest.reviewed_runtime_sources[file], file);
     assert.equal(prior.reviewed_runtime_sources[file], approved[file], file);
     assert.equal(manifest.files.filter(entry => entry === file).length, 1, file);
   }

@@ -15327,8 +15327,10 @@
     const recruited = homeResidentCompanions().map(sc => allCompanionsById(sc.id)).filter(Boolean);
     // Let sparse scenes share more of the available height with the care keys.
     // Measure after changing this attribute, before starting a speech reaction.
-    el.device.dataset.castCrowded = String(recruited.length > 0);
-    el.device.dataset.homeHousehold = 1 + Number(!!p) + recruited.length > 5 ? 'crowded' : 'small';
+    const crowded = String(recruited.length > 0);
+    const household = 1 + Number(!!p) + recruited.length > 5 ? 'crowded' : 'small';
+    if (el.device.dataset.castCrowded !== crowded) el.device.dataset.castCrowded = crowded;
+    if (el.device.dataset.homeHousehold !== household) el.device.dataset.homeHousehold = household;
     const stageRect = (document.body.dataset.homeViewportVersion==='12' && window.NaotocchiHomeViewport?.presentationRect?.(el.castStage)) || el.castStage.getBoundingClientRect();
     const width = document.body.dataset.homeViewportVersion==='12'?Math.round(stageRect.width):Math.floor(stageRect.width);
     const conversationHeight = terrainNoticeMode() ? 44 : el.speechSlot.getBoundingClientRect().height || 44;
@@ -15342,9 +15344,8 @@
     if (key === homeCastLayoutKey) { pointHomeSpeech(); renderRelationshipReactions(); renderHomeDiorama(); return; }
     homeCastLayoutKey = key;
     castMotion?.clear();
-    const baseLayout = window.NaotocchiCast.layoutHomeCast(args);
     const layout = window.NaotocchiHomeDioramaModel?.supported(currentEnvironment().region) && ![STAGE.EGG,STAGE.DEAD,STAGE.FAREWELL].includes(state.stage)
-      ? window.NaotocchiHomeDiorama.layoutTerrainCast(args) : baseLayout;
+      ? window.NaotocchiHomeDiorama.layoutTerrainCast(args) : window.NaotocchiCast.layoutHomeCast(args);
     relationshipCastFrames={layout,recruited,args};
     for(const actor of homeCastActors())relationshipMotionTokens.delete(actor.node);
     const area=layout.conversation;

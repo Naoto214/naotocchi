@@ -1,0 +1,155 @@
+{
+  "home-environment/approved/air-light.mjs": {
+    "before": null,
+    "after": "c20973e09c8b1663dd5e16ab2488d3e360505bc0",
+    "size": 6151
+  },
+  "home-environment/approved/clouds.mjs": {
+    "before": null,
+    "after": "0b20f704910024c6061a7ccd77f82bfe5ff8e35f",
+    "size": 8781
+  },
+  "home-environment/approved/falling.mjs": {
+    "before": null,
+    "after": "9a03bda6e0b5f804597979be5e5c8449b6c7c9e8",
+    "size": 4660
+  },
+  "home-environment/approved/living.mjs": {
+    "before": null,
+    "after": "2e5d52ff59cded25deeff09b33ffa853b3956d41",
+    "size": 4788
+  },
+  "home-environment/approved/plant-water-mattes.mjs": {
+    "before": null,
+    "after": "eaf63bcbb82b87ce55e0e98554071fe76025862b",
+    "size": 4951
+  },
+  "home-environment/approved/plant-water-tips.mjs": {
+    "before": null,
+    "after": "1c1b98af019a4452bd03bc266671f3f9b921120c",
+    "size": 4702
+  },
+  "home-environment/approved/plant-water.mjs": {
+    "before": null,
+    "after": "46597e4db68c0cd799c97ed0c81cfc9aeba311d2",
+    "size": 4074
+  },
+  "home-environment/approved/sea-e.mjs": {
+    "before": null,
+    "after": "9c2bc9105b6e848db7f51359280a19c0768c670d",
+    "size": 14025
+  },
+  "home-production-diorama.js": {
+    "before": "e82c219aae0f694d507be6e518f481b251d98e3f",
+    "after": "fea80edbd6ed04f341648182e739074a66320eb5",
+    "size": 71286,
+    "reverse": [
+      [
+        25719,
+        25844,
+        "      import('./home-production-world.mjs?v=fa930b039cc1').then(mod=>{if(generation!==loadGeneration||dead||!enabled)return;\n"
+      ]
+    ]
+  },
+  "home-production-world.mjs": {
+    "before": "0323209d5dcfed9182466d8a592eae1294c9e318",
+    "after": "b68949dccc82c29f4a3610754691535f6122ad04",
+    "size": 16846,
+    "reverse": [
+      [
+        15092,
+        15195,
+        "  const seasonal=fade.image?.src?.includes('/assets/home-seasons/');\n  paintWindborne(screen,t,env,mood,time/1000,{...fallingOptions,image:fade.image,fade,quality,rainAmount:air.rain,lively:maximum,layers:seasonal&&layers.rings ? {...layers,rings:false} : layers,amount});\n"
+      ],
+      [
+        14766,
+        14864,
+        "     paintAutumnLeaves(screen,t,scene[1],scene[2],time/1000,opacity,at=>share*amount('leaf',at),fallingOptions);\n"
+      ],
+      [
+        14446,
+        14446,
+        "  const fallingOptions={\n    wind:air.wind, seed:air.sky.shift?.[0], viewport:host, document:doc, weather:env.weather,\n    tier:Math.min(2,Math.max(flags.tier||0,quality-1))\n  };\n"
+      ],
+      [
+        13712,
+        14072,
+        "  const contactRain=!flags.reducedMotion && (ownsRainContacts(env,fade.image) ||\n    (fade.alpha<1 && ownsRainContacts(env,fade.previous)));\n  if(living&&fade.image)paintLiving(ctx,t,fade,time/1000,env,flags.reducedMotion,{maximum,final,quality,rainAmount:contactRain ? 0 : air.rain,treeSway:treeSway(),wind:windBoost(),daySource:region=>seasonalArtPath(region,env.season,'day'),layers,level:air.wind,sky:air.sky,clouds:((typeof options.cloudStyle==='function'?options.cloudStyle():options.cloudStyle)||win.NaotocchiCloudStyle)!=='none',document:doc});\n"
+      ],
+      [
+        12652,
+        12702,
+        "  if(fade.image && !fade.image.src?.includes('/assets/home-seasons/'))paintWeatherVeil(ctx,t,env,mood);\n"
+      ],
+      [
+        4446,
+        4563,
+        "  if(slowFor>1.6&&level<PACES.length){level++;slowFor=0;fastFor=0;if(clock-raised<20)holdUp=Math.min(120,holdUp*2);}\n"
+      ],
+      [
+        4308,
+        4366,
+        "  if(clock<1.5)return;\n  pace=pace*.94+Math.min(dt,.18)*60;\n"
+      ],
+      [
+        2732,
+        2732,
+        " const maximum=false, final=true;\n"
+      ],
+      [
+        572,
+        655,
+        "import {paintLiving} from './home-environment/living/living-v15.mjs';\n"
+      ],
+      [
+        0,
+        170,
+        "import {ownsRainContacts,paintAutumnLeaves,paintWindborne} from './home-environment/v16/particles.mjs';\n"
+      ]
+    ]
+  },
+  "index.html": {
+    "before": "dd8adbeda072801654bff50dedac5686307ca0d5",
+    "after": "49df6edacccf8293b0e1419ab6e0a4f9938c164c",
+    "size": 73358,
+    "reverse": [
+      [
+        72613,
+        72681,
+        "  <script src=\"home-production-diorama.js?v=09f045312f90\"></script>\n"
+      ]
+    ]
+  },
+  "tools/pages/allowlist.json": {
+    "before": "792e189123bd20fb3daa052c6590407cb2cf1ddf",
+    "after": "3f29f2c2c7f88be6686515914189e7c8b0041aa4",
+    "size": 327442,
+    "reverse": [
+      [
+        325524,
+        326547,
+        "    \"home-pinch-zoom-v16.js\": \"98c456fad481695bca8c5981f6b127db1c5b41308b44c16afdf183a92e1ca891\"\n"
+      ],
+      [
+        291704,
+        291790,
+        "    \"index.html\": \"e3d992416bdeafe313d1d4990647361a29ac1af0116df4b743571488ee587e2e\",\n"
+      ],
+      [
+        290847,
+        290948,
+        "    \"home-production-world.mjs\": \"fa930b039cc126d9fa19cbecfd18b4e515b69fd126011158f05726f42af1ec98\",\n"
+      ],
+      [
+        290135,
+        290237,
+        "    \"home-production-diorama.js\": \"09f045312f90f01eeec36b506b1d8a4fe178c7e7c158284d76dc9a1d5ecf7107\",\n"
+      ],
+      [
+        196226,
+        196608,
+        ""
+      ]
+    ]
+  }
+}
