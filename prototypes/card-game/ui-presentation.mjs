@@ -135,8 +135,8 @@ const egg='<img class="egg-image" src="../../assets/characters/egg/intact.png" a
 // State display only: no catalog ID, card instance, command or saved stack.
 // Render the visible top layer; a future approved egg layer can be selected here.
 export const EGG_PRINTED_TEXT='自分のターン開始時、通常ドローの後にさらに1枚引き、手札1枚を山札の一番下に戻す。';
-export function eggCardMarkup({detail=false}={}){
- return renderCard(null,{detail,egg:true,eggData:{title:'たまご',mark:icon('egg'),color:'#84a8c1',image:'card-design/assets/egg-art.png',rulesHTML:`<p class="v10-effect">${EGG_PRINTED_TEXT}</p>`}});
+export function eggCardMarkup({detail=false,title='たまご',image='card-design/assets/egg-art.png',text=EGG_PRINTED_TEXT}={}){
+ return renderCard(null,{detail,egg:true,eggData:{title,mark:icon('egg'),color:'#84a8c1',image,rulesHTML:`<p class="v10-effect">${h(text)}</p>`}});
 }
 export function eggDetailMarkup(){
  return `<header class="detail-toolbar"><span>たまご · 状態の説明</span><button type="button" class="dialog-close" data-close>閉じる ×</button></header><div class="detail-layout"><div class="detail-image"><div class="detail-card-canvas">${eggCardMarkup({detail:true})}</div></div></div>`;
