@@ -21,7 +21,10 @@ const performancePins = require('./home-performance-pins.json');
 
 const eggDisplayPins = require('./egg-card-display-pins.json');
 
+const ambiencePins = require('./home-ambience-pins.json');
+
 function restoreApprovedEnvironment(file, bytes) {
+  bytes = restoreDelta(file, bytes, ambiencePins[file]);
   bytes = restoreDelta(file, bytes, eggDisplayPins[file]);
   return restoreDelta(file, bytes, performancePins[file]);
 }
