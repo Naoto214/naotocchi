@@ -19,7 +19,10 @@ const approvedEnvironmentPins = require('./home-approved-environment-pins.json')
 
 const performancePins = require('./home-performance-pins.json');
 
+const eggDisplayPins = require('./egg-card-display-pins.json');
+
 function restoreApprovedEnvironment(file, bytes) {
+  bytes = restoreDelta(file, bytes, eggDisplayPins[file]);
   return restoreDelta(file, bytes, performancePins[file]);
 }
 
