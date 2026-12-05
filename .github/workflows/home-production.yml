@@ -129,7 +129,25 @@ jobs:
       - name: V15 environment motion and wildlife
         run: node --test tests/home-v15-*.test.mjs
       - name: V16 environment, input and startup regressions
-        run: node --test tests/home-v16-*.test.mjs tests/home-v16-*.test.cjs
+        run: |
+          historical=tests/home-v16-performance-release.test.cjs
+          live=()
+          for file in tests/home-v16-*.test.mjs tests/home-v16-*.test.cjs; do
+            if [[ "$file" != "$historical" ]]; then live+=("$file"); fi
+          done
+          node --test "${live[@]}"
+      - name: Verify the historical performance release and current packaged bytes
+        env:
+          APPROVED_COMMIT: 861c250a0bb15f23c2d51392d42aa87f00b1941f
+        run: |
+          approved="$RUNNER_TEMP/home-pr613"
+          python tools/work/checkout.py "$approved" --ref "$APPROVED_COMMIT"
+          test "$(git -C "$approved" rev-parse HEAD)" = "$APPROVED_COMMIT"
+          historical=tests/home-v16-performance-release.test.cjs
+          cmp "$historical" "$approved/$historical"
+          (cd "$approved" && node --test "$historical")
+          python tools/pages/package.py --out "$RUNNER_TEMP/home-contracts" --report "$RUNNER_TEMP/home-contracts.json"
+          node tools/verify-home-ambience-release.cjs "$approved" "$RUNNER_TEMP/home-contracts"
       - name: Compare cached routes with the shipped terrain planner
         run: |
           git fetch --no-tags --filter=blob:none --depth=1 origin 384730f1f2b1ef287a2bc4d17df35b861de9f2ae

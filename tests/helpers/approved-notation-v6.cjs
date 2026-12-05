@@ -23,9 +23,13 @@ const eggDisplayPins = require('./egg-card-display-pins.json');
 
 const ambiencePins = require('./home-ambience-pins.json');
 
-function restoreApprovedEnvironment(file, bytes) {
+function restorePerformanceRelease(file, bytes) {
   bytes = restoreDelta(file, bytes, ambiencePins[file]);
-  bytes = restoreDelta(file, bytes, eggDisplayPins[file]);
+  return restoreDelta(file, bytes, eggDisplayPins[file]);
+}
+
+function restoreApprovedEnvironment(file, bytes) {
+  bytes = restorePerformanceRelease(file, bytes);
   return restoreDelta(file, bytes, performancePins[file]);
 }
 
@@ -89,4 +93,4 @@ function restore(file, text) {
   return bytes === null ? null : bytes.toString('utf8');
 }
 
-module.exports = {files, verifyCurrent, restore, restoreBytes, restoreV15, restoreV16, restoreForestRelease, restoreStartupRelease, restoreApprovedEnvironment};
+module.exports = {files, verifyCurrent, restore, restoreBytes, restoreV15, restoreV16, restoreForestRelease, restoreStartupRelease, restoreApprovedEnvironment, restorePerformanceRelease};
