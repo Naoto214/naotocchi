@@ -1,0 +1,61 @@
+{
+  "home-ambience.mjs": {
+    "before": "a24e19b34d0af015c92c0e42647a2a68101fe909",
+    "after": "c8f6f9d064bf87b92e54700a4a911feb939f5e3f",
+    "size": 7452,
+    "reverse": [
+      [
+        7017,
+        7450,
+        "  return {tick, destroy(){clearInterval(timer);clear();document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pagehide',clear);}};\n"
+      ],
+      [
+        6282,
+        7007,
+        "  window.addEventListener('pagehide',clear);\n"
+      ],
+      [
+        5335,
+        5395,
+        "    const state=read();\n"
+      ],
+      [
+        4453,
+        4477,
+        ""
+      ],
+      [
+        2654,
+        3375,
+        "      const res = await fetch(new URL('./assets/ambience/'+name+'.mp3',import.meta.url),{signal:v.abort.signal});\n      if (!res.ok) throw Error(res.status);\n      const buffer = await ctx.decodeAudioData(await res.arrayBuffer());\n"
+      ],
+      [
+        2587,
+        2622,
+        "    const v = {name,abort:new AbortController(),level,cutoff};\n"
+      ],
+      [
+        2174,
+        2198,
+        "    v.abort.abort();\n"
+      ],
+      [
+        2082,
+        2125,
+        ""
+      ]
+    ]
+  },
+  "tools/pages/allowlist.json": {
+    "before": "fa057dc54fb157dcb3ee740e811170a14b232922",
+    "after": "1b8727623a703910667b56fc8bb21514bd6eba57",
+    "size": 328458,
+    "reverse": [
+      [
+        327471,
+        327563,
+        "    \"home-ambience.mjs\": \"1f44cb26f33958441649c6dc3df530807d4de38e687f3dc176371d3cf3a02be2\"\n"
+      ]
+    ]
+  }
+}
