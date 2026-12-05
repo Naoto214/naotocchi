@@ -5211,7 +5211,7 @@
     "home-environment/approved/plant-water-tips.mjs": "d7cde1d4022f4bd5e8c10e9cb0211824d1f3db7970d647b44491b667916ee914",
     "home-environment/approved/plant-water.mjs": "86ffe859c6df1cd3403850fb7121ee6f23ab99b753baaa02fa811df4a0ab6857",
     "home-environment/approved/sea-e.mjs": "9cb75e9dd794fc9d1470a21bb0ff5f5e642b6156def49e9bee25a54f9d8ec1db",
-    "home-ambience.mjs": "1f44cb26f33958441649c6dc3df530807d4de38e687f3dc176371d3cf3a02be2"
+    "home-ambience.mjs": "0a8815ef87f2ae4e89af7608ab9dafab3b3decaf16aab72f53660f7c2216087c"
   },
   "forbidden_patterns": [
     "^(?:docs|tests|tools|\\.github)/",

@@ -12,7 +12,7 @@ const current = readFileSync(manifest);
 const original = readFileSync(path.join(approved, manifest));
 assert.ok(restorePerformanceRelease(manifest, current).equals(original), 'approved release manifest');
 const originalFiles = new Set(JSON.parse(original).files);
-const currentFiles = JSON.parse(current).files;
+const {files: currentFiles, reviewed_runtime_sources: runtimeHashes} = JSON.parse(current);
 const shipped = readdirSync(artifact, {recursive: true, withFileTypes: true})
   .filter(entry => !entry.isDirectory())
   .map(entry => path.relative(artifact, path.join(entry.parentPath, entry.name)));
@@ -22,11 +22,15 @@ assert.equal(readFileSync(path.join(artifact, '.nojekyll')).length, 0);
 const extra = createHash('sha256');
 for (const file of [...currentFiles].sort()) {
   const bytes = readFileSync(path.join(artifact, file));
+  if (runtimeHashes[file]) {
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), runtimeHashes[file], file);
+  }
   if (originalFiles.delete(file)) {
     const prior = readFileSync(path.join(approved, file));
     assert.ok(restorePerformanceRelease(file, bytes).equals(prior), file);
   } else {
-    const digest = createHash('sha256').update(bytes).digest('hex');
+    const reviewed = restorePerformanceRelease(file, bytes);
+    const digest = createHash('sha256').update(reviewed).digest('hex');
     extra.update(file + '\0' + digest + '\n');
   }
 }

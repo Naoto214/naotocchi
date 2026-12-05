@@ -35,9 +35,10 @@ export function soundscape({env, air}) {
 export function startAmbience(ctx, output, read) {
   const slots = new Map();
   let tail, nextCall = 0, lastBase;
+  let leaving = false, pageHidden = false;
   function retire(v, fade) {
     if (!v) return;
-    v.abort.abort();
+    v.request?.abort();
     if (!v.source) return;
     const now = ctx.currentTime;
     v.gain.gain.cancelScheduledValues(now);
@@ -51,12 +52,22 @@ export function startAmbience(ctx, output, read) {
     return voice;
   }
   async function load(key,name,level,cutoff,loop) {
-    const v = {name,abort:new AbortController(),level,cutoff};
+    const v = {name,level,cutoff};
     slots.set(key,v);
     try {
-      const res = await fetch(new URL('./assets/ambience/'+name+'.mp3',import.meta.url),{signal:v.abort.signal});
-      if (!res.ok) throw Error(res.status);
-      const buffer = await ctx.decodeAudioData(await res.arrayBuffer());
+      // XHR can cancel its own transfer before WebKit tears down the document.
+      const bytes = await new Promise((resolve, reject) => {
+        const request = new XMLHttpRequest();
+        v.request = request;
+        request.open('GET',new URL('./assets/ambience/'+name+'.mp3',import.meta.url));
+        request.responseType = 'arraybuffer';
+        request.onload = () => request.status === 200 ? resolve(request.response) : reject(Error(request.status));
+        request.onerror = request.onabort = () => reject(Error('Sound transfer interrupted'));
+        request.send();
+      });
+      v.request = null;
+      if (slots.get(key)!==v || leaving) return;
+      const buffer = await ctx.decodeAudioData(bytes);
       if (slots.get(key)!==v || !read() || ctx.state!=='running') return;
       const source = ctx.createBufferSource(), filter = ctx.createBiquadFilter(), gain = ctx.createGain();
       v.source=source; v.filter=filter; v.gain=gain;
@@ -77,6 +88,7 @@ export function startAmbience(ctx, output, read) {
       v.retry=ctx.currentTime+30;
       if (key==='base' && slots.get(key)===v) retire(tail,1.5);
     } finally {
+      v.request = null;
       if(!v.source && !v.retry && slots.get(key)===v) slots.delete(key);
     }
   }
@@ -104,7 +116,7 @@ export function startAmbience(ctx, output, read) {
     retire(tail,.06); tail=null; lastBase=null;
   }
   function tick() {
-    const state=read();
+    const state=leaving || document.hidden ? null : read();
     if(!state || ctx.state!=='running') { clear(); return; }
     const s=soundscape(state), now=ctx.currentTime;
     const gain=state.volume;
@@ -121,7 +133,23 @@ export function startAmbience(ctx, output, read) {
   const timer=setInterval(tick,500);
   const visibility=()=>{if(document.hidden) clear(); else tick();};
   document.addEventListener('visibilitychange',visibility);
-  window.addEventListener('pagehide',clear);
+  const beforeUnload = () => {
+    leaving = true;
+    clear();
+    // A cancelled navigation keeps the old page alive.
+    setTimeout(() => { leaving = pageHidden; },0);
+  };
+  const hide = () => { pageHidden = leaving = true; clear(); };
+  const show = () => { pageHidden = leaving = false; tick(); };
+  window.addEventListener('beforeunload',beforeUnload,true);
+  window.addEventListener('pagehide',hide);
+  window.addEventListener('pageshow',show);
   tick();
-  return {tick, destroy(){clearInterval(timer);clear();document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pagehide',clear);}};
+  return {tick, destroy(){
+    clearInterval(timer); clear();
+    document.removeEventListener('visibilitychange',visibility);
+    window.removeEventListener('beforeunload',beforeUnload,true);
+    window.removeEventListener('pagehide',hide);
+    window.removeEventListener('pageshow',show);
+  }};
 }
