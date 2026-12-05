@@ -1,17 +1,17 @@
 {
   "home-ambience.mjs": {
     "before": "a24e19b34d0af015c92c0e42647a2a68101fe909",
-    "after": "65c6992a961c1cc50ae87b8cd2776d79a652867a",
-    "size": 7044,
+    "after": "c8f6f9d064bf87b92e54700a4a911feb939f5e3f",
+    "size": 7452,
     "reverse": [
       [
-        6745,
-        7042,
+        7017,
+        7450,
         "  return {tick, destroy(){clearInterval(timer);clear();document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pagehide',clear);}};\n"
       ],
       [
         6282,
-        6735,
+        7007,
         "  window.addEventListener('pagehide',clear);\n"
       ],
       [
@@ -48,7 +48,7 @@
   },
   "tools/pages/allowlist.json": {
     "before": "fa057dc54fb157dcb3ee740e811170a14b232922",
-    "after": "8dea3a8bacff134a2ad6d4848b50ef9114c1646e",
+    "after": "1b8727623a703910667b56fc8bb21514bd6eba57",
     "size": 328458,
     "reverse": [
       [

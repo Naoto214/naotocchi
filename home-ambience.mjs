@@ -136,11 +136,16 @@ export function startAmbience(ctx, output, read) {
   const beforeUnload = () => {
     leaving = true;
     clear();
-    // A cancelled navigation keeps the old page alive.
-    setTimeout(() => { leaving = pageHidden; },0);
   };
   const hide = () => { pageHidden = leaving = true; clear(); };
   const show = () => { pageHidden = leaving = false; tick(); };
+  // WebKit continues running timers between beforeunload and pagehide.
+  // Interaction with the same document also recovers a cancelled navigation.
+  const resumeInteraction = event => {
+    if (leaving && !pageHidden && event.isTrusted) show();
+  };
+  window.addEventListener('pointerdown',resumeInteraction,true);
+  window.addEventListener('keydown',resumeInteraction,true);
   window.addEventListener('beforeunload',beforeUnload,true);
   window.addEventListener('pagehide',hide);
   window.addEventListener('pageshow',show);
@@ -148,6 +153,8 @@ export function startAmbience(ctx, output, read) {
   return {tick, destroy(){
     clearInterval(timer); clear();
     document.removeEventListener('visibilitychange',visibility);
+    window.removeEventListener('pointerdown',resumeInteraction,true);
+    window.removeEventListener('keydown',resumeInteraction,true);
     window.removeEventListener('beforeunload',beforeUnload,true);
     window.removeEventListener('pagehide',hide);
     window.removeEventListener('pageshow',show);

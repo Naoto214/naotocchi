@@ -66,5 +66,9 @@ test('Pending sound requests stop during navigation and restart once on return',
   window.dispatchEvent(new Event('beforeunload'));
   await new Promise(resolve=>setTimeout(resolve,5));
   instance.tick();
-  assert.equal(requests.length,6,'cancelled navigation resumes the original page');
+  assert.equal(requests.length,4,'a slow destination leaves the old document alive between events');
+  const gesture = new Event('pointerdown');
+  Object.defineProperty(gesture,'isTrusted',{value:true});
+  window.dispatchEvent(gesture);
+  assert.equal(requests.length,6,'cancelled navigation resumes on interaction with the original page');
 });
