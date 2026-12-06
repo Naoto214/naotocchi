@@ -59,6 +59,68 @@ function observePlayback() {
   };
 }
 
+// Hold one imported dependency across navigation, before the player can attach listeners.
+async function checkAmbienceStartup(browser, engine) {
+  for (const restore of ['cancelled navigation', 'pageshow']) {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    const errors = [], recordings = [];
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('request', request => {
+      if (request.url().includes('/assets/ambience/')) recordings.push(request.url());
+    });
+    let release;
+    const held = new Promise(resolve => { release = resolve; });
+    await page.route('**/home-environment/ambience/calls.mjs', async route => {
+      await held;
+      await route.continue();
+    });
+    await page.addInitScript(() => localStorage.setItem('naotocchi-save-v1', JSON.stringify({
+      stage:'growing', speciesLine:'dog', ageTicks:12, lastSavedAt:Date.now(), regionId:'sea',
+      lifetime:{seasonMode:'summer', timeMode:'day', weatherMode:'sunny'},
+    })));
+    await page.addInitScript(observePlayback);
+    try {
+      await page.goto(base);
+      await page.waitForFunction(() => window.NaotocchiHomeSoundscape?.()?.env.region === 'sea');
+      const requested = page.waitForRequest('**/home-environment/ambience/calls.mjs');
+      await page.keyboard.press('a');
+      await requested;
+      if (restore === 'cancelled navigation') {
+        const dialog = page.waitForEvent('dialog');
+        await page.evaluate(() => {
+          addEventListener('beforeunload', event => { event.preventDefault(); event.returnValue = ''; }, {once:true});
+          setTimeout(() => location.assign('?leave'), 0);
+        });
+        await (await dialog).dismiss();
+      } else {
+        await page.evaluate(() => {
+          dispatchEvent(new Event('beforeunload'));
+          dispatchEvent(new Event('pagehide'));
+        });
+      }
+      release();
+      await page.evaluate(async () => {
+        await import('./home-ambience.mjs');
+        await new Promise(resolve => setTimeout(resolve, 300)); // Include a scheduler tick.
+      });
+      assert.deepEqual(recordings, [], 'finishing the delayed import during departure stays silent');
+      await page.keyboard.press('a');
+      if (restore === 'pageshow') {
+        assert.deepEqual(recordings, [], 'input cannot resume a parked page');
+        await page.evaluate(() => dispatchEvent(new Event('pageshow')));
+      }
+      await page.waitForFunction(() => qaAudio.active('surf'));
+      assert.equal(recordings.filter(url => url.endsWith('/surf.mp3')).length, 1);
+      assert.deepEqual(errors, []);
+      console.log(engine, 'delayed import resumed one surf bed after', restore);
+    } finally {
+      release();
+      await context.close();
+    }
+  }
+}
+
 async function check(browser, engine) {
   // Represents a returning player from before environmental audio shipped.
   const save = {
@@ -263,6 +325,7 @@ async function checkSummerChime(browser, engine) {
   for (const engine of (process.env.HOME_RELEASE_ENGINES || 'chromium,webkit').split(',')) {
     const browser = await playwright[engine].launch();
     try {
+      await checkAmbienceStartup(browser, engine);
       await checkSummerChime(browser, engine);
       await check(browser, engine);
     } finally {

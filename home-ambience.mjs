@@ -9,10 +9,11 @@ function sceneKey({region, season, time, weather}) {
   return [region, season, time, weather].join('/');
 }
 
-export function startAmbience(ctx, output, read) {
+export function startAmbience(ctx, output, read, departure = null) {
   const slots = new Map(), fading = new Set(), shortClips = new Map();
   const signals = seasonalSignals();
-  let tail, scene, nextCall, nextChime, leaving = false, pageHidden = false;
+  let tail, scene, nextCall, nextChime;
+  let leaving = !!departure, pageHidden = departure === 'pagehide';
 
   function retire(voice, fade) {
     if (!voice) return;

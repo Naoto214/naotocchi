@@ -1,0 +1,70 @@
+{
+  "audio.js": {
+    "before": "c91f4e535e904226faabe3a5b8e69292ff168cc2",
+    "after": "d628952fa1a3cf7b1d7e971d95dc51e5464712ed",
+    "size": 38977,
+    "reverse": [
+      [
+        3720,
+        3733,
+        "import('./home-ambience.mjs').then(module => {\n          ambience = module.startAmbience(ctx, master, readAmbience);\n        }"
+      ],
+      [
+        2568,
+        3488,
+        ""
+      ]
+    ]
+  },
+  "home-ambience.mjs": {
+    "before": "3b5b7b7a3c7ae3be6d27029083922ea48924d74a",
+    "after": "76ee1665dab7c40c944fdd60f5190c03897346e7",
+    "size": 8318,
+    "reverse": [
+      [
+        672,
+        740,
+        ", leaving = false, pageHidden = false"
+      ],
+      [
+        504,
+        522,
+        ""
+      ]
+    ]
+  },
+  "index.html": {
+    "before": "3dc899c443fec7a8b83c71ac74ca82cf09b2cb38",
+    "after": "67f9288b5f0dc548cde442b72928334c8838a4ec",
+    "size": 73915,
+    "reverse": [
+      [
+        71843,
+        71853,
+        "4-c406a258"
+      ]
+    ]
+  },
+  "tools/pages/allowlist.json": {
+    "before": "5b5175806dd5fa703cb29112c7b76b6bb25acaec",
+    "after": "9a9a6b0df1da79f649d3c79f738f8bb11055d345",
+    "size": 330042,
+    "reverse": [
+      [
+        328415,
+        328479,
+        "8a735fd07fe4400b7a3ca7cd8de766760264043b6fb59db67565e1b720836ef8"
+      ],
+      [
+        293565,
+        293628,
+        "7ab2fef8e581fbcfe995f6cf128ac9596c4dcfdf2eddf61c741d1dd1a641d31"
+      ],
+      [
+        286160,
+        286224,
+        "5ade1cb308202ffa5969bdd0d2522f54fa6552b77823f7a38beee32edb0915cb"
+      ]
+    ]
+  }
+}

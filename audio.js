@@ -33,13 +33,30 @@
       const state = volumeValue && window.NaotocchiHomeSoundscape?.();
       return state && {...state,volume:volumeValue};
     }
+    async function loadAmbience() {
+      // WebKit can finish a lazy import after beforeunload, while the old page is
+      // still visible. Remember navigation until the player installs its listeners.
+      const startup = new AbortController();
+      let departure = null;
+      function observe(event) {
+        if (event.type === 'pagehide' || event.type === 'beforeunload') departure = event.type;
+        else if (event.type === 'pageshow' || departure === 'beforeunload' && event.isTrusted) departure = null;
+      }
+      for (const name of ['beforeunload','pagehide','pageshow','pointerdown','keydown']) {
+        window.addEventListener(name, observe, {capture:true, signal:startup.signal});
+      }
+      try {
+        const module = await import('./home-ambience.mjs');
+        ambience = module.startAmbience(ctx, master, readAmbience, departure);
+      } finally {
+        startup.abort();
+      }
+    }
     function syncAmbience() {
       if (!S.homeAmbience || !unlocked) return;
       if (ambience) { ambience.tick(); return; }
       if (!loadingAmbience && getState()?.lifetime?.soundAmbience !== false) {
-        loadingAmbience = import('./home-ambience.mjs').then(module => {
-          ambience = module.startAmbience(ctx, master, readAmbience);
-        }).catch(()=>{}).finally(()=>{loadingAmbience=null;});
+        loadingAmbience = loadAmbience().catch(()=>{}).finally(()=>{loadingAmbience=null;});
       }
     }
     function ensure() {
