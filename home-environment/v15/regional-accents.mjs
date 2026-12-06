@@ -167,6 +167,7 @@ export function paintRegionalAccent(ctx,image,scene,seconds,weather,wind,quality
           const gust=clamp((Math.sin(t*.64-x*.105)+.37*Math.sin(t*.38-x*.055)-.12)*1.2);
           if(!gust) break;
           if(i%3===0){
+            if (i < 9) globalThis.homeSoundSignals?.grass?.(seconds,alpha*gust);
             const tile=state.blades ||= bladeAtlas(image,state.points,doc);
             ctx.globalAlpha=alpha*gust*.79;
             ctx.drawImage(tile,0,i/3*14,28,14,x-7+.3*gust,y-3.5,14,7);
@@ -217,6 +218,7 @@ export function paintRegionalAccent(ctx,image,scene,seconds,weather,wind,quality
             ctx.globalAlpha=alpha*.67*clamp(age/.18);
             dot(ctx,x,y-7+7*fall*fall,.30,.38+.63*fall);
           } else if(state.clip) {
+            if (age < 1.02) globalThis.homeSoundSignals?.leafDrop(i,Math.floor(t*(.075+.012*(i%3))+seed),x/320);
             const p=(age-.84)/.86;
             ctx.save();ctx.clip(state.clip);ctx.lineWidth=.28;
             ctx.globalAlpha=alpha*(1-p)*.64;arc(ctx,x,y,.35+2.5*p,.18+.55*p,.16,TAU-.32);ctx.restore();

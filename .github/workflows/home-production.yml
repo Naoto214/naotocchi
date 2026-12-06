@@ -39,6 +39,15 @@ jobs:
           HOME_SAFE_BASELINE: ${{ runner.temp }}/safe-area-before.js
       - run: python tools/pages/package.py --out "${{ runner.temp }}/fixed-controls" --report "${{ runner.temp }}/fixed-package.json"
       - run: python tools/pages/verify.py --artifact "${{ runner.temp }}/fixed-controls" --package-report "${{ runner.temp }}/fixed-package.json" --report "${{ runner.temp }}/fixed-http.json"
+      - name: Verify soundscape playback and lifecycle in the packaged game
+        env:
+          HOME_RELEASE_ENGINES: ${{ matrix.engine }}
+        run: |
+          python -m http.server 8000 --bind 127.0.0.1 --directory "$RUNNER_TEMP/fixed-controls" > "$RUNNER_TEMP/ambience-http.log" 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --fail --silent --output /dev/null --retry 10 --retry-connrefused http://127.0.0.1:8000/
+          node tests/home-ambience-browser.cjs http://127.0.0.1:8000/
       - name: V7 actual character comments and native wrapping
         run: |
           node tools/home-production-v7-qa.cjs "${{ runner.temp }}/fixed-controls"
@@ -136,9 +145,10 @@ jobs:
             if [[ "$file" != "$historical" ]]; then live+=("$file"); fi
           done
           node --test "${live[@]}"
-      - name: Verify the historical performance release and current packaged bytes
+      - name: Verify historical performance and original soundscape releases
         env:
           APPROVED_COMMIT: 861c250a0bb15f23c2d51392d42aa87f00b1941f
+          ORIGINAL_AMBIENCE: 4523e79a5f6a2319dc2ed8190054663e82d8c686
         run: |
           approved="$RUNNER_TEMP/home-pr613"
           python tools/work/checkout.py "$approved" --ref "$APPROVED_COMMIT"
@@ -146,8 +156,15 @@ jobs:
           historical=tests/home-v16-performance-release.test.cjs
           cmp "$historical" "$approved/$historical"
           (cd "$approved" && node --test "$historical")
-          python tools/pages/package.py --out "$RUNNER_TEMP/home-contracts" --report "$RUNNER_TEMP/home-contracts.json"
-          node tools/verify-home-ambience-release.cjs "$approved" "$RUNNER_TEMP/home-contracts"
+          original="$RUNNER_TEMP/home-original-ambience"
+          python tools/work/checkout.py "$original" --ref "$ORIGINAL_AMBIENCE"
+          test "$(git -C "$original" rev-parse HEAD)" = "$ORIGINAL_AMBIENCE"
+          cmp tools/verify-home-ambience-v1-release.cjs "$original/tools/verify-home-ambience-release.cjs"
+          cmp tests/home-ambience.test.mjs "$original/tests/home-ambience.test.mjs"
+          cd "$original"
+          node --test tests/home-ambience.test.mjs tests/home-best/guards/package.test.cjs
+          python tools/pages/package.py --out "$RUNNER_TEMP/original-soundscape" --report "$RUNNER_TEMP/original-soundscape.json"
+          node tools/verify-home-ambience-release.cjs "$approved" "$RUNNER_TEMP/original-soundscape"
       - name: Compare cached routes with the shipped terrain planner
         run: |
           git fetch --no-tags --filter=blob:none --depth=1 origin 384730f1f2b1ef287a2bc4d17df35b861de9f2ae

@@ -335,11 +335,10 @@
     function ensureWorld(){
       const M=getMeguru();if(!M||worldLoading||world||!doc.body)return;
       worldLoading=true;const generation=++loadGeneration;worldHost=doc.createElement('div');worldHost.className='home-living-world';worldHost.setAttribute('aria-hidden','true');doc.body.appendChild(worldHost);
-      import('./home-production-world.mjs?v=4069e81072a3').then(mod=>{if(generation!==loadGeneration||dead||!enabled)return;
-        let climate;
-        env.NaotocchiHomeSoundscape=()=>climate && enabled && !dead && isVisible()
-          ? {env:env.NaotocchiDaypartsQA ? {...environment,...env.NaotocchiDaypartsQA} : environment, air:climate} : null;
-        world=mod.createHomeWorld({M,container:worldHost,document:doc,window:env,onClimate:air=>{climate=air;},
+      import('./home-production-world.mjs?v=536912fdce87').then(mod=>{if(generation!==loadGeneration||dead||!enabled)return;
+        let soundscape;
+        env.NaotocchiHomeSoundscape=()=>enabled && !dead && isVisible() ? soundscape || null : null;
+        world=mod.createHomeWorld({M,container:worldHost,document:doc,window:env,onClimate:(air,frameEnv)=>{soundscape={env:frameEnv,air};},
           getGroundAnchor:()=>scene?displayRect(stage).top-displayRect(worldHost).top+scene.floor*.8:undefined,
           onStatus:(mode,error)=>{stage.dataset.worldRenderer=mode;if(error)stage.dataset.worldError=error;else delete stage.dataset.worldError;doc.body.dataset.livingHome=mode;}});
         worldLoading=false;world.setEnvironment(environment);if(scene){scene.navigation=world.navigation(displayRect(stage));scene.visualPoints=world.observationPoints?.(scene.navigation)||[];scene.visible=visibleAt;scene.planVisibility=planVisibility;sync();}
@@ -789,7 +788,6 @@
     function resume(){if(!raf&&!dead&&enabled&&doc.visibilityState!=='hidden')raf=env.requestAnimationFrame(frame);}
     function update(e,f={}){
       environment=e;flags=f;
-      if(env.NaotocchiDaypartsQA)e={...e,...env.NaotocchiDaypartsQA};
       const next=modelAPI.supported(e.region)&&f.available!==false;
       if(!next){placeHomeSlots(false);enabled=false;view.hidden=true;selectedLabel.hidden=true;showGuide();stop();clearWorld();clearGesture();for(const row of rows.values())restore(row);rows.clear();model.sync([],{...e,width:350,height:240,tags:[]});clearStage();art.hidden=true;overlay.hidden=true;hint.hidden=true;return;}
       enabled=true;placeHomeSlots(true);stage.dataset.diorama=e.region;stage.dataset.dioramaReduced=String(!!media?.matches);stage.dataset.dioramaTier=String(f.tier||0);stage.dataset.dioramaTime=e.time;stage.dataset.dioramaWeather=e.weather;
@@ -803,8 +801,6 @@
       if(blocked()&&!wasBlocked){interrupt();wasBlocked=true;}
       if(!blocked()){wasBlocked=false;model.step(0,{blocked:false,reducedMotion:!!media?.matches,heldActor:gesture?(gesture.key||model.selected()):null});}resume();
     }
-    const refreshDayparts=()=>{if(environment)update(environment,flags);};
-    env.addEventListener?.('dayparts-qa-change',refreshDayparts);
     function point(e){const r=displayRect(stage);const c=env.NaotocchiHomeZoom?.point({x:e.clientX,y:e.clientY})||{x:e.clientX,y:e.clientY};const p=env.NaotocchiHomeViewport?.unscalePoint?.(c)||c;return {x:p.x-r.left,y:p.y-r.top};}
     function hit(p,target){
       const items=model.snapshot().sort((a,b)=>b.y-a.y);
@@ -860,7 +856,7 @@
     const listeners={'home-presentation':presentationChanged,pointerdown:down,pointermove:move,pointerup:up,pointercancel:clearGesture,lostpointercapture:clearGesture,keydown};
     for(const [name,fn]of Object.entries(listeners))stage.addEventListener(name,fn);
     doc.addEventListener('visibilitychange',visibility);media?.addEventListener?.('change',preference);
-    return {model,update,sync,interrupt,prepareNewborn(){newbornPending=true;},overview:()=>overview,replayGuide(){guideWalk=null;guide.replay();showGuide();},dismissGuide(){guideWalk=null;guide.dismiss();showGuide();},destroy(){env.removeEventListener?.('dayparts-qa-change',refreshDayparts);placeHomeSlots(false);dead=true;stop();clearWorld();clearGesture();for(const row of rows.values())restore(row);rows.clear();for(const [n,fn]of Object.entries(listeners))stage.removeEventListener(n,fn);doc.removeEventListener('visibilitychange',visibility);media?.removeEventListener?.('change',preference);view.remove();selectedLabel.remove();art.remove();overlay.remove();hint.remove();clearStage();}};
+    return {model,update,sync,interrupt,prepareNewborn(){newbornPending=true;},overview:()=>overview,replayGuide(){guideWalk=null;guide.replay();showGuide();},dismissGuide(){guideWalk=null;guide.dismiss();showGuide();},destroy(){placeHomeSlots(false);dead=true;stop();clearWorld();clearGesture();for(const row of rows.values())restore(row);rows.clear();for(const [n,fn]of Object.entries(listeners))stage.removeEventListener(n,fn);doc.removeEventListener('visibilitychange',visibility);media?.removeEventListener?.('change',preference);view.remove();selectedLabel.remove();art.remove();overlay.remove();hint.remove();clearStage();}};
   }
   return {displayWalkingBounds,portraitWalkingBounds,localOcclusionPolygons,residentPaintExtent,residentInkBand,residentGrid,noticeChunks,textLayout,homeText,homeWarnings,sceneFor,createGestureGuide,createController,facingScale,crowdScale,scaleLayout,layoutTerrainCast,sleepAccentShift,effectPosition,effectTrajectory,placeActorEffects,speechPlacement,speechTail,placeGroundProps};
 });

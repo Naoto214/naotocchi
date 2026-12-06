@@ -70,6 +70,7 @@ function rings(ctx, rect, scene, seconds, opacity, {tier = 0, document:doc, amou
       impacts[i] = wet(u, v) ? {turn, u, v} : {turn, u:x, v:y};
     }
     const {u, v} = impacts[i];
+    if (i < 3 && p < .16 && opacity > .55) globalThis.homeSoundSignals?.impact(scene.region,i,turn,u,depth);
     const radius = H * (.011 + .034 * depth * (.8 + .4 * hash(i + 4153))) * (.12 + 1.08 * p) * .5;
     ctx.globalAlpha = opacity * (.42 + .5 * depth) * gain * Math.min(1, p / .12) * (1 - p) ** 1.3;
     ctx.lineWidth = 1 + .6 * depth;

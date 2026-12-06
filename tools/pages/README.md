@@ -55,6 +55,24 @@ unsafe paths, duplicates, forbidden originals/evidence and capacity overflow fai
 the build. Static links cover imports, script/style/img URLs, CSS URLs and literal
 fetches. Runtime source hash guards complement the reviewed dynamic contracts.
 
+## Home soundscape release
+
+Before archiving Pages, CI compares each packaged file with the deployed
+`b62605e6` (#616) checkout. The exact exceptions and the allowlist digest are
+in `tests/helpers/home-ambience-release.json`. They cover the recordings and
+credits, the playback and mixing rules, the observers of rendered motion, and
+the four summer chime-strip images. Original recordings and strip adjustments
+are identified in `assets/ambience/sources.json` and `assets/ambience/README.md`.
+
+A change to the approved soundscape requires explicit approval from @Naoto214.
+Record which sounds, conditions, timing, levels or visual synchronization
+changed and the listening and playback checks used for that decision.
+`.github/CODEOWNERS` assigns the affected implementation, pins and CI gates
+to the owner for review. Keep the historical tests and their expected hashes
+when introducing a later approved release. The `home-production` workflow runs
+the original #613 performance check and the pre-recordings soundscape tests on
+their pinned source checkouts.
+
 ## Release prerequisite — separate approval required
 
 Current production uses **Deploy from a branch → main / (root)** with default

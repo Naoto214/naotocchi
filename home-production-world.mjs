@@ -1,10 +1,11 @@
-import {paintApprovedFalling} from './home-environment/approved/falling.mjs?v=997ee5fd0bf5';
+import {paintSummerChime} from './home-environment/ambience/chime-motion.mjs';
+import {paintApprovedFalling} from './home-environment/approved/falling.mjs?v=e4fb49a50516';
 import {paintAutumnLeaves} from './home-environment/home-autumn-leaves.mjs';
 import {usesAutumnLeaves as hasLegacyLeaves, paintAutumnLeaves as paintLegacyLeaves} from './home-autumn-leaves.mjs?v=059657479bfe';
 import {extendVisibleGroundNavigation} from './home-visible-ground-navigation.mjs?v=3a36d9ce7eab';
 import {createDayparts,atmosphere,seasonalArtPath} from './home-dayparts.mjs?v=0ec3a0be16c6';
 import {paintWeatherVeil} from './home-environment/home-atmosphere-fx.mjs';
-import {paintLiving} from './home-environment/approved/living.mjs?v=d9368e4e1b56';
+import {paintLiving} from './home-environment/approved/living.mjs?v=41cf1d293248';
 import {createWildlife} from './home-environment/v16/wildlife.mjs';
 import {layersFor,createClimate} from './home-environment/home-climate.mjs';
 import {ART_CANDIDATES,selectRecoveredScene} from './home-production-manifest.mjs';
@@ -119,7 +120,7 @@ export function createHomeWorld(options){
   const gale=climate.wind(clock,env,held),eased=air.at===undefined?gale:air.wind+(gale-air.wind)*Math.min(1,Math.max(0,clock-air.at)*.45);
   // Clouds travel with the wind of the moment, so their path is summed, never recomputed.
   const look=climate.sky(clock,env,held),travel=(air.travel??clock*.6)+Math.max(0,air.at===undefined?0:clock-air.at)*(.35+.65*eased)*(held.speed||1),cloud=look.cover;
-  air={at:clock,cloud,sky:{...look,travel},travel,wind:eased,rain:amount('rain',clock),snow:amount('snow',clock),petal:amount('petal',clock),leaf:amount('leaf',clock),layers};options.onClimate?.(air);
+  air={at:clock,cloud,sky:{...look,travel},travel,wind:eased,rain:amount('rain',clock),snow:amount('snow',clock),petal:amount('petal',clock),leaf:amount('leaf',clock),layers};options.onClimate?.(air,env);
   const leafScene=!flags.reducedMotion&&layers.leaves>0,falls=!flags.reducedMotion&&(leafScene||!!layers.precipitation||layers.petals>0);
   const living=!strained;
   const fullBackdrop=doc.body.dataset.homeViewportVersion==='12'&&doc.body.dataset.homeTinyOverview==='true';
@@ -142,6 +143,9 @@ export function createHomeWorld(options){
    ctx.save();if(contain||fullBackdrop)paintCover(ctx,fade.previous,t,host);else paintBackdrop(ctx,fade.previous,host,stage);ctx.restore();
    ctx.save();ctx.globalAlpha=fade.alpha;ctx.drawImage(painting,0,0,host.width,host.height);ctx.restore();
   }else ctx.drawImage(painting,0,0,host.width,host.height);
+  if(living && !flags.reducedMotion && env.region==='home' && env.season==='summer' && fade.alpha>=1){
+   paintSummerChime(ctx,t,img,env.time,air,win);
+  }
   const shadow=mood.cloud?'.48':'.8';
   if(shadow!==lastShadow){lastShadow=shadow;doc.body.style.setProperty('--dayparts-shadow',shadow);}
   // A pale, graduated weather veil preserves luminous highlights at night.

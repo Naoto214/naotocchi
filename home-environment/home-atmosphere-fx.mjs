@@ -199,6 +199,7 @@ function paintKind(ctx, rect, env, kind, seconds, {tier = 0, document:doc, livel
       const p = unit(seconds / d.duration + d.phase), swing = Math.sin(TAU * (seconds / d.swayPeriod + d.swayPhase));
       if (absent(i, seconds - p * d.duration)) continue;
       const x = rect.left + d.x * W + (d.drift * (p - .5) + d.sway * swing) * H, y = rect.top + (d.y0 + (d.y1 - d.y0) * p) * H;
+      if (i < 3 && p > .08 && p < .9 && x >= rect.left && x <= rect.left+W) globalThis.homeSoundSignals?.petal?.(env.region,seconds,i,(x-rect.left)/H);
       // The petal tips over its long axis: full face, edge-on, then the reverse.
       const flip = Math.cos(TAU * (seconds / d.flipPeriod + d.flipPhase));
       const image = blossom(doc, tone.petals[d.tone]), size = d.size * px;

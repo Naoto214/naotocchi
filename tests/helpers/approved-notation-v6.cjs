@@ -25,7 +25,10 @@ const ambiencePins = require('./home-ambience-pins.json');
 
 const lifecyclePins = require('./home-ambience-lifecycle-pins.json');
 
+const soundscapePins = require('./home-acoustic-observer-pins.json');
+
 function restorePerformanceRelease(file, bytes) {
+  bytes = restoreDelta(file, bytes, soundscapePins[file]);
   bytes = restoreDelta(file, bytes, lifecyclePins[file]);
   bytes = restoreDelta(file, bytes, ambiencePins[file]);
   return restoreDelta(file, bytes, eggDisplayPins[file]);

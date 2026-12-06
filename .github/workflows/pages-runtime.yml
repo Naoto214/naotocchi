@@ -31,6 +31,17 @@ jobs:
           python tools/pages/package.py
           --out "${{ runner.temp }}/pages-runtime"
           --report "${{ runner.temp }}/pages-reports/package-report.json"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Compare every shipped file with main and the individual soundscape pins
+        env:
+          APPROVED_MAIN: b62605e6a8a599a8500a33ac976e27d9a7a27da8
+        run: |
+          approved="$RUNNER_TEMP/home-before-soundscape"
+          python tools/work/checkout.py "$approved" --ref "$APPROVED_MAIN"
+          test "$(git -C "$approved" rev-parse HEAD)" = "$APPROVED_MAIN"
+          node tools/verify-home-ambience-release.cjs "$approved" "$RUNNER_TEMP/pages-runtime"
       # Match the GNU tar layout used by the last successful Pages deployment.
       # The staged directory contains only verified allowlist files and .nojekyll.
       - name: Archive and verify Pages deployment payload

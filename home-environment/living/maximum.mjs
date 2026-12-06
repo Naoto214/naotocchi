@@ -132,6 +132,7 @@ export function riverFlow(ctx, time, weather, seconds, {gain = 1, every = 1} = {
     const travel = (70 + 130 * depth) * p, length = (22 + 46 * depth) * (.6 + .8 * hash(i + 631));
     const x = u * 1000 - .86 * travel, y = v * 1500 + .34 * travel + 3 * Math.sin(seconds * 2.3 + i);
     ctx.globalAlpha = gain * (.3 + .5 * depth) * dull * Math.sin(Math.PI * p) ** 1.5 * (time === 'night' ? .7 : 1);
+    if (i === 0) globalThis.homeSoundSignals?.current(seconds,Math.sin(Math.PI*p));
     ctx.lineWidth = (1.2 + 2.2 * depth) * (gain < 1 ? .7 : 1);
     ctx.beginPath(); ctx.moveTo(x, y);
     ctx.quadraticCurveTo(x - .43 * length, y + .17 * length - 3, x - .86 * length, y + .34 * length);

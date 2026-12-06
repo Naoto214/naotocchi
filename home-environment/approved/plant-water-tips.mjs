@@ -97,13 +97,17 @@ export function paintPlantTips(ctx,image,scene,seconds,doc,boost=0,daySource=nul
     const {spot,phase}=prepared.locations[i], [cx,cy,rx,ry]=spot;
     const wind=boughWind(scene.region,phase,spot,seconds,boost);
     wind.stir=.35+(wind.stir-.35)*Math.min(1.5,level);
+    if (i < 3) globalThis.homeSoundSignals?.plant(scene.region,seconds,wind.stir,cx/1000);
+    if (i >= 3) globalThis.homeSoundSignals?.bough?.(scene.region,seconds,wind.stir);
     const w=part.width+2*margin,h=part.height+2*margin;
     if (!scratch) scratch=typeof OffscreenCanvas==='function' ? new OffscreenCanvas(w,h) : doc.createElement('canvas');
     if (scratch.width<w) scratch.width=w;
     if (scratch.height<h) scratch.height=h;
     const sc=scratch.getContext('2d');
     sc.globalCompositeOperation='source-over';
-    sc.clearRect(0,0,w,h);
+    // At fractional zoom the window can sample stale texels just beyond a leaf crop.
+    const home = scene.region === 'home';
+    sc.clearRect(0,0,home ? scratch.width : w,home ? scratch.height : h);
     sc.globalCompositeOperation='lighter';
     const {fixed,moving}=composition(part,spot,doc);
     sc.drawImage(fixed,margin,margin);

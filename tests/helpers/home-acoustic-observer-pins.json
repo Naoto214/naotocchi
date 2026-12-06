@@ -1,0 +1,588 @@
+{
+  "index.html": {
+    "before": "2c0c7c84e29269c04cd1c86d16f62475c235edea",
+    "after": "3dc899c443fec7a8b83c71ac74ca82cf09b2cb38",
+    "size": 73915,
+    "reverse": [
+      [
+        73214,
+        73277,
+        "fb8af5c4e179\"></script>\n  <script src=\"script.js?v=ecacdfd628cc"
+      ],
+      [
+        40946,
+        41084,
+        ""
+      ]
+    ]
+  },
+  "script.js": {
+    "before": "89c27437a76fea207ab22bcc2faee56bab41bb10",
+    "after": "bd920f39354cd0f54a29c95691ac49e0e4ecb8fb",
+    "size": 1209860,
+    "reverse": [
+      [
+        908124,
+        908129,
+        "currentEnvironment()"
+      ],
+      [
+        907545,
+        907577,
+        ""
+      ],
+      [
+        907453,
+        907495,
+        ");\n    renderHomeDiorama("
+      ],
+      [
+        906082,
+        906087,
+        "currentEnvironment()"
+      ],
+      [
+        905205,
+        905393,
+        "eff.source === 'underwater' ? 'ここは水の中。地上の天気は届きません。' : eff.s"
+      ],
+      [
+        904539,
+        904557,
+        ""
+      ],
+      [
+        903283,
+        903895,
+        "currentRegionId());\n    const weatherText = weather ? WEATHER_CHOICES[weather].join(' ') + (eff.source === 'sim' ? '(よそう)' : '') : environmentContextLabel(eff.source);\n    el.environmentLabel.innerHTML = `${environmentIconHTML('time',time,TIME_CHOICES[time][0])} ${TIME_CHOICES[time][1]}・${weather ? environmentIconHTML('weather',weather,WEATHER_CHOICES[weather][0]) + ' ' + WEATHER_CHOICES[weather][1] + (eff.source === 'sim' ? '(よそう)' : '') : escapeHtml(weatherText)"
+      ],
+      [
+        902945,
+        903014,
+        "eff = effectiveWeather();\n    const weather = eff.weather;\n    const visualTime = eff.source === 'underwater' ? 'underwater' : eff.s"
+      ],
+      [
+        902788,
+        902826,
+        "time = window.NaotocchiEnvironment?.timeOfDay(mode) || 'day'"
+      ],
+      [
+        902155,
+        902634,
+        ""
+      ],
+      [
+        901345,
+        901606,
+        "currentEnvironment(),{tier:mgPerfTier,available:![STAGE.EGG,STAGE.DEAD,STAGE.FAREWELL].includes(state.stage)});\n    window.HomeV6Egg?.update({active:state.stage===STAGE.EGG&&currentEnvironment().region==='home',stage:el.castStage,sprite:el.petSprite,asset:currentVisualStage().asset,...currentEnvironment()"
+      ],
+      [
+        900267,
+        900342,
+        "HomeDiorama());\n  function renderHomeDiorama("
+      ],
+      [
+        864419,
+        864479,
+        ""
+      ],
+      [
+        863570,
+        863573,
+        ""
+      ],
+      [
+        860504,
+        860533,
+        ") {\n    const env = currentEnvironment();"
+      ],
+      [
+        858595,
+        858975,
+        ""
+      ],
+      [
+        858122,
+        858499,
+        ") {\n    const w = effectiveWeather();\n    const environment = { time: currentTimeOfDay(), weather: w.weather, weatherSource: w.source, season: getEffectiveSeason(), region: currentRegionId() };\n    const locality ="
+      ],
+      [
+        856818,
+        856970,
+        "currentRegionId() === 'home') return { weather: observed.mode, source: 'observed' };\n    const sim = window.NaotocchiEnvironment?.simulatedWeather?.(currentRegionId(), getEffectiveSeason()"
+      ],
+      [
+        856214,
+        856513,
+        ") {\n    if (state.regionId === 'deepsea') return { weather: null, source: 'underwater' };\n    if (state.regionId === 'star_stop') return { weather: null, source: 'starry' };\n    const weatherMode = WEATHER_CHOICES[state.lifetime.weatherMode] ? state.lifetime.weatherM"
+      ],
+      [
+        738239,
+        738239,
+        "    const region = applyRegion();\n    setHTMLIfChanged(el.regionLabel, `${environmentIconHTML('region',region.id,region.emoji)} ${escapeHtml(region.label)}`);\n    const effectiveSeason = getEffectiveSeason();\n    const seasonInfo = SEASON_INFO[effectiveSeason];\n    setHTMLIfChanged(el.seasonLabel, seasonInfo ? `${environmentIconHTML('season',effectiveSeason,seasonInfo.emoji)} ${escapeHtml(seasonInfo.label)}` : '');\n"
+      ],
+      [
+        730804,
+        730804,
+        "    const season = getEffectiveSeason();\n"
+      ],
+      [
+        730606,
+        730656,
+        ") {\n    const region = findRegion(state."
+      ]
+    ]
+  },
+  "home-production-world.mjs": {
+    "before": "706525612f243d1e340e110c87b7e5a35e73589e",
+    "after": "634e576f0505ad194628774cf2f38e88ff083ae7",
+    "size": 17085,
+    "reverse": [
+      [
+        12520,
+        12676,
+        ""
+      ],
+      [
+        9636,
+        9640,
+        ""
+      ],
+      [
+        719,
+        731,
+        "d9368e4e1b56"
+      ],
+      [
+        13,
+        169,
+        "ApprovedFalling} from './home-environment/approved/falling.mjs?v=997ee5fd0bf5"
+      ]
+    ]
+  },
+  "home-production-diorama.js": {
+    "before": "474377ef741cc1a9c54885b4ac814ddd77f2e9ee",
+    "after": "2d78436d919fe2a887fcae45abb392ffb5b2ccc2",
+    "size": 71230,
+    "reverse": [
+      [
+        70435,
+        70435,
+        "env.removeEventListener?.('dayparts-qa-change',refreshDayparts);"
+      ],
+      [
+        64840,
+        64840,
+        "    const refreshDayparts=()=>{if(environment)update(environment,flags);};\n    env.addEventListener?.('dayparts-qa-change',refreshDayparts);\n"
+      ],
+      [
+        63083,
+        63083,
+        "      if(env.NaotocchiDaypartsQA)e={...e,...env.NaotocchiDaypartsQA};\n"
+      ],
+      [
+        25763,
+        26106,
+        "4069e81072a3').then(mod=>{if(generation!==loadGeneration||dead||!enabled)return;\n        let climate;\n        env.NaotocchiHomeSoundscape=()=>climate && enabled && !dead && isVisible()\n          ? {env:env.NaotocchiDaypartsQA ? {...environment,...env.NaotocchiDaypartsQA} : environment, air:climate} : null;\n        world=mod.createHomeWorld({M,container:worldHost,document:doc,window:env,onClimate:air=>{climate=air"
+      ]
+    ]
+  },
+  "home-ambience.mjs": {
+    "before": "c8f6f9d064bf87b92e54700a4a911feb939f5e3f",
+    "after": "3b5b7b7a3c7ae3be6d27029083922ea48924d74a",
+    "size": 8269,
+    "reverse": [
+      [
+        7801,
+        8254,
+        "{\n    clearInterval(timer); clear();\n    document.removeEventListener('visibilitychange',visibility);\n    window.removeEventListener('pointerdown',resumeInteraction,true);\n    window.removeEventListener('keydown',resumeInteraction,true);\n    window.removeEventListener('beforeunload',beforeUnload,true);\n    window.removeEventListener('pagehide',hide);\n    window.removeEventListener('pageshow',"
+      ],
+      [
+        7424,
+        7759,
+        "window.addEventListener('pointerdown',resumeInteraction,true);\n  window.addEventListener('keydown',resumeInteraction,true);\n  window.addEventListener('beforeunload',beforeUnload,true);\n  window.addEventListener('pagehide',hide);\n  window.addEventListener('pageshow',"
+      ],
+      [
+        7168,
+        7306,
+        "ontinues running timers between beforeunload and pagehide.\n  // Interaction with the same document also recovers a cancelled"
+      ],
+      [
+        6864,
+        7023,
+        "  const timer=setInterval(tick,500);\n  const visibility=()=>{if(document.hidden) clear(); else tick();};\n  document.addEventListener('visibilitychange',visibility);\n  const beforeUnload = () => {\n    leaving = true;\n    clear();\n "
+      ],
+      [
+        5880,
+        6860,
+        ""
+      ],
+      [
+        5720,
+        5873,
+        "=leaving || document.hidden ? null : read();\n    if(!state || ctx.state!=='running') { clear(); return; }\n    const s=soundscape(state), now=ctx.currentTime;\n    const gain=state.volume;\n    layer('base',s.base,gain*s.level,s.cutoff);\n    layer('breeze',s.breeze || null,gain*s.breezeLevel,s.cutoff);\n    layer('rain',s.rain?'rain':null,gain*.38*s.rain,s.cutoff);\n    if(lastBase!==s.base) { nextCall=now+2+Math.random()*7; remove('animal',.35); lastBase=s.base; }\n    if(now>=nextCall) {\n      nextCall=now+s.interval*(.55+Math.random()*1.5);\n      const animal=s.calls[Math.floor(Math.random()*s.calls.length)];\n      if(animal) { remove('animal',.1); load('animal',animal+Math.floor(Math.random()*2),gain*(s.base==='room' ? .13 : .32),s.cutoff,false); }"
+      ],
+      [
+        5287,
+        5675,
+        "for(const key of slots.keys()) remove(key,.06);\n    retire(tail,.06); tail=null; lastBase="
+      ],
+      [
+        5218,
+        5255,
+        "(name) load(key,name,level,cutoff,true"
+      ],
+      [
+        5121,
+        5200,
+        "audible during a slow fetch. Fade it once the new bed starts.\n        tail=v;\n      }\n      else remove(key,"
+      ],
+      [
+        4978,
+        5060,
+        "(v) {\n      if(key==='base' && name && v.source) {\n        retire(tail,"
+      ],
+      [
+        4332,
+        4951,
+        "  function layer(key,name,level,cutoff) {\n    const v=slots.get(key);\n    if(v && v.name===name && !(v.retry<=ctx.currentTime)) {\n      v.level=level; v.cutoff=cutoff;\n      v.gain?.gain.setTargetAtTime(level,ctx.currentTime,.65);\n      v.filter?.frequency.setTargetAtTime(cutoff,ctx.currentTime,.8);"
+      ],
+      [
+        4213,
+        4301,
+        ".request = null;\n      if(!v.source && !v.retry && slots.get(key)===v"
+      ],
+      [
+        4073,
+        4184,
+        "// Missing audio never blocks game input. Retry on the next scene or after a delay.\n      v.retry=ctx.currentTime+30;\n      if (key==='base' && slots.get(key)===v) retire(tail,"
+      ],
+      [
+        3868,
+        4047,
+        "playbackRate.value=loop?1:.88+Math.random()*.22;\n      source.start(0,loop?Math.random()*buffer.duration:0);\n      if(key==='base' && tail) retire(tail,"
+      ],
+      [
+        2960,
+        3840,
+        "v.source=source; v.filter=filter; v.gain=gain;\n      source.buffer=buffer; source.loop=loop;\n      filter.frequency.value=v.cutoff; gain.gain.value=0;\n      source.connect(filter); filter.connect(gain); gain.connect(output);\n      gain.gain.setTargetAtTime(v.level,ctx.currentTime,loop ? .5 : .025);\n      source.onended=()=>{\n        source.disconnect(); filter.disconnect(); gain.disconnect(); v.source=null;\n        if(slots.get(key)===v) slots.delete(key);\n        if(tail===v) tail="
+      ],
+      [
+        2162,
+        2846,
+        "// XHR can cancel its own transfer before WebKit tears down the document.\n      const bytes = await new Promise((resolve, reject) => {\n        const request = new XMLHttpRequest();\n        v.request = request;\n        request.open('GET',new URL('./assets/ambience/'+name+'.mp3',import.meta.url));\n        request.responseType = 'arraybuffer';\n        request.onload = () => request.status === 200 ? resolve(request.response) : reject(Error(request.status));\n        request.onerror = request.onabort = () => reject(Error('Sound transfer interrupted'));\n        request.send();\n      });\n      v.request = null;\n      if (slots.get(key)!==v || leaving) return;\n      const buffer = await ctx.decodeAudioData(bytes);\n      if (slots.get(key)!==v || !read() || ctx.state!=='running') return;"
+      ],
+      [
+        1312,
+        2143,
+        "async function load(key,name,level,cutoff,loop) {\n    const v = {name,level,cutoff};\n    slots.set(key,v"
+      ],
+      [
+        1298,
+        1304,
+        "fade);\n    return voice"
+      ],
+      [
+        1215,
+        1216,
+        ""
+      ],
+      [
+        1035,
+        1182,
+        ".gain.gain.cancelScheduledValues(now);\n    v.gain.gain.setTargetAtTime(.00001,now,Math.max(.008,fade/5));\n    v.source.stop(now+"
+      ],
+      [
+        533,
+        995,
+        ";\n  let tail, nextCall = 0, lastBase;\n  let leaving = false, pageHidden = false;\n  function retire(v, fade) {\n    if (!v) return;\n    v.request?.abort();\n    if (!v.source) return"
+      ],
+      [
+        457,
+        457,
+        "// One buffer per live voice. Replacements retain only the last fading base.\n"
+      ],
+      [
+        281,
+        452,
+        "function soundscape({env, air}) {\n  const {region, season, time, weather} = env;\n  const [base, ...animals] = habitats[region] || habitats.home;\n  const sealed = ['deepsea','star_stop','memory_lake'].includes(region);\n  const rain = air.layers?.precipitation === 'rain' ? air.rain : 0;\n  const snow = air.layers?.precipitation === 'snow';\n  const quiet = sealed ? 1 : snow ? .58 : weather === 'cloudy' ? .83 : 1;\n  const wind = ['deepsea','star_stop'].includes(region) ? .5 : air.wind;\n  const dark = time === 'night' || time === 'evening';\n  const calls = animals.filter(animal => {\n    if (animal === 'insect') return dark && ['summer','autumn'].includes(season);\n    if (animal === 'cicada') return time === 'day' && season === 'summer';\n    if (animal === 'frog') return dark && season === 'summer';\n    return time !== 'night';\n  });\n  const interval = (time === 'morning' ? 9 : 16) * (rain || snow ? 3 : 1)\n    * (season === 'winter' || ['desert','home','snow'].includes(region) ? 2 : 1);\n  const breeze = {brook:'leaves',lake:'leaves',surf:'ridge',traffic:'leaves',room:'meadow'}[base];\n  const hush = season === 'winter' && !sealed ? .83 : 1;\n  return {base, calls, interval, rain, breeze, breezeLevel:Math.max(0,wind-.18)*.2,\n    level:quiet*(.46+.25*wind)*(dark ? .83 : 1)*hush,\n    cutoff:region === 'home' ? 790 : season === 'autumn' ? 6400 : 4900}"
+      ],
+      [
+        0,
+        271,
+        "// Base texture and the animals that can be heard in each painting.\nexport const habitats = {\n  forest: ['leaves','bird','insect','cicada'], countryside: ['meadow','bird','frog','insect','cicada'],\n  river_lake: ['brook','bird','frog'], mountain: ['ridge','bird'], home: ['room','bird'],\n  city: ['traffic','bird'], jungle: ['jungle','tropic','insect','frog'], snow: ['snow','bird'],\n  desert: ['sand','bird'], sea: ['surf','gull'], deepsea: ['abyss'],\n  memory_lake: ['lake','bird','insect'], star_stop: ['stars']\n}"
+      ]
+    ]
+  },
+  "home-environment/approved/falling.mjs": {
+    "before": "9a03bda6e0b5f804597979be5e5c8449b6c7c9e8",
+    "after": "97294161419e9f6d20509b3b096153c5ac3fd22d",
+    "size": 4769,
+    "reverse": [
+      [
+        3562,
+        3671,
+        ""
+      ]
+    ]
+  },
+  "home-environment/approved/plant-water-tips.mjs": {
+    "before": "2091a8bd0bc5cef10d761c701d7d9e5c8a36895e",
+    "after": "02f5326ba511dd5388f6e4ad910315618db09f67",
+    "size": 6099,
+    "reverse": [
+      [
+        5375,
+        5569,
+        "sc.clearRect(0,0,w,"
+      ],
+      [
+        4846,
+        5023,
+        ""
+      ]
+    ]
+  },
+  "home-environment/approved/sea-e.mjs": {
+    "before": "9c2bc9105b6e848db7f51359280a19c0768c670d",
+    "after": "e2b65e8d941d202675c49eb3d3f8ae3149358234",
+    "size": 14157,
+    "reverse": [
+      [
+        13262,
+        13394,
+        ""
+      ]
+    ]
+  },
+  "home-environment/approved/plant-water.mjs": {
+    "before": "99ee92fff2995259967967d2326c81619c0fc7aa",
+    "after": "fb1b71e17b580549a225887b86e61c955e810ce3",
+    "size": 4074,
+    "reverse": [
+      [
+        587,
+        599,
+        "d7cde1d4022f"
+      ],
+      [
+        256,
+        268,
+        "9cb75e9dd794"
+      ]
+    ]
+  },
+  "home-environment/approved/living.mjs": {
+    "before": "7a7602b39577a2f0da108ce94cd1d0d064ba2085",
+    "after": "de8060130adf99d9e1830d6697cb7f4358d70320",
+    "size": 4788,
+    "reverse": [
+      [
+        915,
+        927,
+        "86ffe859c6df"
+      ]
+    ]
+  },
+  "home-environment/home-atmosphere-fx.mjs": {
+    "before": "52e6fbb811c81a4b0c07d0d4f00e42757a51aea2",
+    "after": "487913209ffdeb22c9c5f66bb7581c4c6500fc86",
+    "size": 16639,
+    "reverse": [
+      [
+        14499,
+        14651,
+        ""
+      ]
+    ]
+  },
+  "home-environment/home-autumn-leaves.mjs": {
+    "before": "8545e94aaf3e1226a4b460889a19cbfe1b5aa703",
+    "after": "d74aee85e7cc7ea64a18687aef01e36608eecf4f",
+    "size": 16003,
+    "reverse": [
+      [
+        12678,
+        12781,
+        ""
+      ]
+    ]
+  },
+  "home-environment/living/maximum.mjs": {
+    "before": "c40fb90129bd05fc7ac21c0b135ed911396133b7",
+    "after": "466e59f570ddd6ae8f5aa8b7a76f759ba3b8e0f4",
+    "size": 25130,
+    "reverse": [
+      [
+        11345,
+        11429,
+        ""
+      ]
+    ]
+  },
+  "home-environment/v14/dune-sand.mjs": {
+    "before": "9f101254154d9bb78c7186387e911e971c3ef66d",
+    "after": "5153430b2a56b274bc3e662b937178eace4b8f37",
+    "size": 2627,
+    "reverse": [
+      [
+        1715,
+        1771,
+        ""
+      ]
+    ]
+  },
+  "home-environment/v15/regional-accents.mjs": {
+    "before": "9d95c434bd1151696aa31bd989360b64ac2123cf",
+    "after": "81c459eca52f7f5e8ac456559667de3c859c61fa",
+    "size": 11727,
+    "reverse": [
+      [
+        10306,
+        10419,
+        ""
+      ],
+      [
+        7932,
+        8013,
+        ""
+      ]
+    ]
+  },
+  "home-environment/v16/wildlife.mjs": {
+    "before": "618583ae2ce9dd3a42fe37efc2ef2623bed785b8",
+    "after": "0f5d8ea30aab0fa7eb880b4ce0c5a568473ba4de",
+    "size": 14284,
+    "reverse": [
+      [
+        10798,
+        10988,
+        ""
+      ]
+    ]
+  },
+  "tools/pages/allowlist.json": {
+    "before": "1b8727623a703910667b56fc8bb21514bd6eba57",
+    "after": "5b5175806dd5fa703cb29112c7b76b6bb25acaec",
+    "size": 330042,
+    "reverse": [
+      [
+        328094,
+        329144,
+        "d7cde1d4022f4bd5e8c10e9cb0211824d1f3db7970d647b44491b667916ee914\",\n    \"home-environment/approved/plant-water.mjs\": \"86ffe859c6df1cd3403850fb7121ee6f23ab99b753baaa02fa811df4a0ab6857\",\n    \"home-environment/approved/sea-e.mjs\": \"9cb75e9dd794fc9d1470a21bb0ff5f5e642b6156def49e9bee25a54f9d8ec1db\",\n    \"home-ambience.mjs\": \"824a7accdf53bc70502be6d440d8c3f7956f150404813f7e8f8c7b16279033b"
+      ],
+      [
+        327736,
+        327912,
+        "997ee5fd0bf5c4a91d398f6f62ddcacb5b266e04d45d34f3baa16638d7eae18f\",\n    \"home-environment/approved/living.mjs\": \"d9368e4e1b56ae43cb7612ff4e9b5dc3203aa91164b9fb8ee0dd3d81cedd9bd0"
+      ],
+      [
+        327298,
+        327362,
+        "6f30d071a08304df545bd4618c213127bc00c94e343293adb64d7195dcd15a89"
+      ],
+      [
+        326291,
+        326355,
+        "d3245ceed0d622431cb038ca115a0763a5d0612b8cb65f941ec041dfaafb61ec"
+      ],
+      [
+        325396,
+        325460,
+        "ce1f56833018533183246ee21daa4965e90d8b7f5da1f151be7fed3535bd79cb"
+      ],
+      [
+        323190,
+        323253,
+        "d6e354c78bcd2df840f58e279a131401b1eb216ddc65375927f18bf7c67146b"
+      ],
+      [
+        321713,
+        321892,
+        "2c604a753577b278267dcc6f19899003db9e9a5d0970ca35d91d5703f03a7001\",\n    \"home-environment/home-autumn-leaves.mjs\": \"158ce6f1c365d70fe2147d3eef21e0c6d976e39b931ef6484354c15327a5cbf4"
+      ],
+      [
+        307742,
+        307806,
+        "ecacdfd628cce8da989da62938d0bf6bb69d5ad02f5ee80382b5e4530e9eff16"
+      ],
+      [
+        293564,
+        293628,
+        "dec9060c1fb64fc5ee8c36a287f004213c611cf6f9d85dcf11f7da20355a8ab4"
+      ],
+      [
+        292722,
+        292786,
+        "4069e81072a3e2cf0b36f960e101ac65805dced8e584b98e4793009a65f33e56"
+      ],
+      [
+        292011,
+        292074,
+        "fb8af5c4e1793d7b2b1d6e9813cc288f92b960109ad89afa6e840a1331403d1"
+      ],
+      [
+        286045,
+        286082,
+        ""
+      ],
+      [
+        197779,
+        198001,
+        ""
+      ],
+      [
+        2023,
+        2061,
+        ""
+      ],
+      [
+        1817,
+        1853,
+        ""
+      ],
+      [
+        1715,
+        1785,
+        ""
+      ],
+      [
+        1405,
+        1611,
+        "rain"
+      ],
+      [
+        1143,
+        1180,
+        ""
+      ],
+      [
+        940,
+        1011,
+        ""
+      ],
+      [
+        831,
+        870,
+        ""
+      ],
+      [
+        533,
+        699,
+        ""
+      ]
+    ]
+  },
+  "package.json": {
+    "before": "d470fade43cc2aed7ce8dc9d02009731eed06ad6",
+    "after": "7bf2d047515d026d49f514d4596f9515e6823808",
+    "size": 8379,
+    "reverse": [
+      [
+        165,
+        173,
+        ""
+      ]
+    ]
+  }
+}
