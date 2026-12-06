@@ -281,6 +281,7 @@ function getSprite(key, lobed, colors, ctx) {
 
 function drawAutumnLeaf(ctx, i, p, x, y, baseSize, alpha, state) {
   if (p.alpha <= 0 || alpha <= 0) return;
+  if (i < 5 && alpha*p.alpha > .15) globalThis.homeSoundSignals?.drift?.(state.region,state.t,p.gust);
   const g = sampleAutumnLeaf(i,p,baseSize,state);
   const hue = state.region === 'countryside' && i === 5 ? 'orchardRed' : mix[i % mix.length];
   const reverse = g.face < 0, lobed = i % 3 !== 1;

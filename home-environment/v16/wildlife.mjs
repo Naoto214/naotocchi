@@ -221,6 +221,7 @@ function paintVisit(ctx,rect,visit,age,limit,opacity,seconds,wind,weather,viewpo
     if(viewport && (rect.left+scaleX*(x+radius)<0 || rect.left+scaleX*(x-radius)>viewport.width ||
       rect.top+scaleY*(y+radius)<0 || rect.top+scaleY*(y-radius)>viewport.height))continue;
     ctx.save();
+    if (i === 0 && fade > .45 && (kind === 'bird' || kind === 'kingfisher')) globalThis.homeSoundSignals?.bird(style.region,visit,(rect.left+scaleX*x)/(viewport?.width || rect.width),rest);
     if(needsClip(shape,x,y,radius))ctx.clip(shape.path);
     ctx.translate(x,y);
     ctx.scale(visit.site || right || kind==='jelly' ? size : -size,size);

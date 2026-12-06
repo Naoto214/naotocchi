@@ -10,7 +10,7 @@ import {seasonalPainting} from '../living/painted-water.mjs';
 import {paintDuneSand} from '../v14/dune-sand.mjs';
 import {paintRegionalAccent} from '../v15/regional-accents.mjs';
 import {paintApprovedSky, paintApprovedLights} from './air-light.mjs?v=bbe7353a9f7c';
-import {paintRegionalLayer, paintPlantTips, paintWaterHighlights} from './plant-water.mjs?v=86ffe859c6df';
+import {paintRegionalLayer, paintPlantTips, paintWaterHighlights} from './plant-water.mjs?v=b2cef0df2152';
 
 const painters = {
   forest:drawForestE, home:drawRiverHomeCountry, countryside:drawRiverHomeCountry,

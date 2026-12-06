@@ -12821,12 +12821,11 @@
   // なので、どんな いろの くみあわせと あわせても 衝突しない
   let lastVisualKey = null;
 
-  function applyRegion() {
-    const region = findRegion(state.regionId);
+  function applyRegion(regionId, season) {
+    const region = findRegion(regionId);
     REGIONS.concat(SPECIAL_REGIONS).forEach((r) => {
       document.body.classList.toggle(`region-${r.id}`, r.id === region.id);
     });
-    const season = getEffectiveSeason();
     const visualKey = `${region.id}|${season}`;
     if (visualKey !== lastVisualKey) {
       applySeasonRegionVisuals(region.id, season);
@@ -12941,11 +12940,6 @@
     el.farewellBar.classList.toggle('hidden', state.stage !== STAGE.FAREWELL || !!grandGoalPending || lifeCardVisible);
     applyTheme();
 
-    const region = applyRegion();
-    setHTMLIfChanged(el.regionLabel, `${environmentIconHTML('region',region.id,region.emoji)} ${escapeHtml(region.label)}`);
-    const effectiveSeason = getEffectiveSeason();
-    const seasonInfo = SEASON_INFO[effectiveSeason];
-    setHTMLIfChanged(el.seasonLabel, seasonInfo ? `${environmentIconHTML('season',effectiveSeason,seasonInfo.emoji)} ${escapeHtml(seasonInfo.label)}` : '');
     setHTMLIfChanged(el.partnerLabel, state.partner
       ? `<span class="name-heart" aria-hidden="true">${state.partner.mismatched ? '💔' : '💖'}</span> <span class="partner-name">${escapeHtml(compactJapaneseText(state.partner.label))}</span>${state.partner.married ? ' 💍' : ''}${state.partner.mismatched ? '(すれ違い)' : ''}<span class="partner-affection" aria-label="なかよし度 ${Math.round(clamp(state.partner.affection || 0,0,100))}">♡ ${Math.round(clamp(state.partner.affection || 0,0,100))}</span>`
       : '');
@@ -14792,6 +14786,8 @@
   const failedCastAssets = new Set();
   let currentLocationIntent = 0;
   const SFX_CHOICES = { on: ['🔔', 'こうかおん ON'], off: ['🔕', 'OFF'] };
+  const AMBIENCE_CHOICES = { on: ['🍃', '環境音 ON'], off: ['🔇', 'OFF'] };
+  const volumeDefaults = { sfxVolume: 1, bgmVolume: 1, ambienceVolume: .32 };
   const BGM_CHOICES = { on: ['🎵', 'BGM ON'], off: ['🔇', 'OFF'] };
   const QUICK_VOICE_CHOICES = { tts: ['📣', 'よみあげ'], pico: ['🎤', 'ぴこぴこ（ことばなし）'], off: ['🔕', 'こえなし'] };
   const TIME_CHOICES = {auto:['🕐','げんざい'],morning:['🌅','あさ'],day:['☀️','ひる'],evening:['🌇','ゆう'],night:['🌙','よる']};
@@ -14867,16 +14863,16 @@
 
   // いまの てんき。じゅんばんに: 手で えらんだ もの → 現在地の 観測(2時間いない)
   // → 地域の 気候からの 予想(simulatedWeather)。source で どれかを かえす
-  function effectiveWeather() {
-    if (state.regionId === 'deepsea') return { weather: null, source: 'underwater' };
-    if (state.regionId === 'star_stop') return { weather: null, source: 'starry' };
-    const weatherMode = WEATHER_CHOICES[state.lifetime.weatherMode] ? state.lifetime.weatherMode : 'auto';
+  function effectiveWeather(region = currentRegionId(), season = getEffectiveSeason(), mode = state.lifetime.weatherMode) {
+    if (region === 'deepsea') return { weather: null, source: 'underwater' };
+    if (region === 'star_stop') return { weather: null, source: 'starry' };
+    const weatherMode = WEATHER_CHOICES[mode] ? mode : 'auto';
     if (weatherMode !== 'auto') return { weather: weatherMode, source: 'manual' };
     const snapshot = environmentTracker?.snapshot();
     const observed = snapshot?.weather;
     const fresh = observed && Date.now() - Date.parse(observed.measuredAt) <= 2 * 60 * 60 * 1000;
-    if (fresh && currentRegionId() === 'home') return { weather: observed.mode, source: 'observed' };
-    const sim = window.NaotocchiEnvironment?.simulatedWeather?.(currentRegionId(), getEffectiveSeason());
+    if (fresh && region === 'home') return { weather: observed.mode, source: 'observed' };
+    const sim = window.NaotocchiEnvironment?.simulatedWeather?.(region, season);
     return sim ? { weather: sim.mode, source: 'sim' } : { weather: null, source: 'none' };
   }
   function currentTimeOfDay() {
@@ -14903,12 +14899,24 @@
     const live = resolve(environmentTracker?.snapshot().municipality);
     return saved || live || null;
   }
-  function currentEnvironment() {
-    const w = effectiveWeather();
-    const environment = { time: currentTimeOfDay(), weather: w.weather, weatherSource: w.source, season: getEffectiveSeason(), region: currentRegionId() };
-    const locality = selectedLocality();
+  function currentEnvironment(selection) {
+    const region = selection?.region || currentRegionId();
+    const season = selection?.season || getEffectiveSeason();
+    const w = effectiveWeather(region, season, selection?.weather);
+    const environment = { time: selection?.time || currentTimeOfDay(), weather: w.weather, weatherSource: w.source, season, region };
+    const locality = region === 'home' && selectedLocality();
     if (locality) environment.locality = locality;
     return environment;
+  }
+  // HUD, paintings and ambience use the same resolved location and weather.
+  // The existing dayparts controls affect presentation only.
+  function homeSceneEnvironment() {
+    const scene = currentEnvironment(window.NaotocchiDaypartsQA);
+    if (scene.region === 'memory_lake') {
+      scene.weather = null;
+      scene.weatherSource = 'sheltered';
+    }
+    return scene;
   }
   function hasSurfaceSeasons(regionId) {
     return regionId !== 'deepsea' && regionId !== 'star_stop';
@@ -14939,8 +14947,7 @@
     return w;
   }
   // てんき/じかんたいの ジャンル補正を、せかい画面に 出す ための みじかい 文
-  function environmentGenreSummary() {
-    const env = currentEnvironment();
+  function environmentGenreSummary(env = currentEnvironment()) {
     const totals = {};
     for (const [kind, key] of [['weather', env.weather], ['time', env.time], ['season', env.season], ['region', env.region]]) {
       if (kind === 'season' && !hasSurfaceSeasons(env.region)) continue;
@@ -14977,7 +14984,7 @@
       ['season', hasSurfaceSeasons(env.region) ? env.season : null, season.emoji],
       ['region', env.region, region.emoji],
     ].map(([kind, key, icon]) => { const e = key && ENV_EFFECTS[kind][key]; return e && e.text ? `<div class="world-now-effect"><span class="icon">${environmentIconHTML(kind,key,icon)}</span><span>${e.text}</span></div>` : ''; }).join('');
-    const g = environmentGenreSummary();
+    const g = environmentGenreSummary(env);
     const games = g.up.length || g.down.length
       ? `<div class="world-now-games">ゲームの出やすさ: ${g.up.map((t) => `<span class="up">${t}↑</span>`).join(' ')} ${g.down.map((t) => `<span class="down">${t}↓</span>`).join(' ')}</div>`
       : '';
@@ -14987,7 +14994,7 @@
   // てんき・じかんたい・動きを減らす設定・軽量モードの 変更時だけ つくりなおす
   let weatherFxKey = '';
   function environmentContextLabel(source) {
-    return source === 'underwater' ? '🫧水の中' : source === 'starry' ? '✨いつも星空' : '🌫️てんきがわからない';
+    return source === 'sheltered' ? '地上の天気は届かない' : source === 'underwater' ? '🫧水の中' : source === 'starry' ? '✨いつも星空' : '🌫️てんきがわからない';
   }
   function applyWeatherFx(weather, time, regionId) {
     if (!el.weatherFx) return;
@@ -15502,8 +15509,8 @@
         && !(idleSpeech && ['bounce','settle','shy','wiggle'].includes(a.node.dataset.reaction)));
   }
   window.addEventListener('home-v6-egg-ready',()=>renderHomeCast());
-  window.addEventListener('dayparts-qa-change',()=>renderHomeDiorama());
-  function renderHomeDiorama() {
+  window.addEventListener('dayparts-qa-change',()=>renderEnvironment());
+  function renderHomeDiorama(scene = homeSceneEnvironment()) {
     if (!window.NaotocchiHomeDiorama) return;
     if (!homeDiorama) homeDiorama=window.NaotocchiHomeDiorama.createController({
       stage:el.castStage,document,env:window,guideKey:SAVE_KEY+':home-guide-v1',getActors:dioramaActors,isBlocked:homeDioramaBlocked,
@@ -15516,8 +15523,8 @@
         if(anchor&&(anchor.dioramaX!==dx||anchor.dioramaY!==dy)){anchor.dioramaX=dx;anchor.dioramaY=dy;pointHomeSpeech();}
       },
     });
-    homeDiorama?.update(currentEnvironment(),{tier:mgPerfTier,available:![STAGE.EGG,STAGE.DEAD,STAGE.FAREWELL].includes(state.stage)});
-    window.HomeV6Egg?.update({active:state.stage===STAGE.EGG&&currentEnvironment().region==='home',stage:el.castStage,sprite:el.petSprite,asset:currentVisualStage().asset,...currentEnvironment()});
+    homeDiorama?.update(scene,{tier:mgPerfTier,available:![STAGE.EGG,STAGE.DEAD,STAGE.FAREWELL].includes(state.stage)});
+    window.HomeV6Egg?.update({active:state.stage===STAGE.EGG&&scene.region==='home',stage:el.castStage,sprite:el.petSprite,asset:currentVisualStage().asset,...scene});
   }
 
   function renderEnvironmentChoices(grid,choices,mode,kind = '') {
@@ -15528,20 +15535,25 @@
   }
 
   function renderEnvironment() {
+    const scene = homeSceneEnvironment();
+    const region = applyRegion(scene.region, scene.season);
+    setHTMLIfChanged(el.regionLabel, `${environmentIconHTML('region',region.id,region.emoji)} ${escapeHtml(region.label)}`);
+    const effectiveSeason = scene.season;
+    const seasonInfo = SEASON_INFO[effectiveSeason];
+    setHTMLIfChanged(el.seasonLabel, seasonInfo ? `${environmentIconHTML('season',effectiveSeason,seasonInfo.emoji)} ${escapeHtml(seasonInfo.label)}` : '');
     const snapshot = environmentTracker?.snapshot();
     const mode = TIME_CHOICES[state.lifetime.timeMode] ? state.lifetime.timeMode : 'auto';
-    const time = window.NaotocchiEnvironment?.timeOfDay(mode) || 'day';
+    const {time, weather, weatherSource} = scene;
     const weatherMode = WEATHER_CHOICES[state.lifetime.weatherMode] ? state.lifetime.weatherMode : 'auto';
-    const eff = effectiveWeather();
-    const weather = eff.weather;
-    const visualTime = eff.source === 'underwater' ? 'underwater' : eff.source === 'starry' ? 'night' : time;
+    const visualTime = weatherSource === 'underwater' ? 'underwater' : weatherSource === 'starry' ? 'night' : time;
     el.screen.dataset.time = visualTime;
     el.screen.dataset.weather = weather || 'unknown';
     document.body.dataset.time = visualTime;
     document.body.dataset.weather = weather || 'unknown';
-    applyWeatherFx(weather, time, currentRegionId());
-    const weatherText = weather ? WEATHER_CHOICES[weather].join(' ') + (eff.source === 'sim' ? '(よそう)' : '') : environmentContextLabel(eff.source);
-    el.environmentLabel.innerHTML = `${environmentIconHTML('time',time,TIME_CHOICES[time][0])} ${TIME_CHOICES[time][1]}・${weather ? environmentIconHTML('weather',weather,WEATHER_CHOICES[weather][0]) + ' ' + WEATHER_CHOICES[weather][1] + (eff.source === 'sim' ? '(よそう)' : '') : escapeHtml(weatherText)}`;
+    applyWeatherFx(weather, time, scene.region);
+    const weatherText = weather ? WEATHER_CHOICES[weather].join(' ') + (weatherSource === 'sim' ? '(よそう)' : '') : environmentContextLabel(weatherSource);
+    const snowNote = weather === 'snow' && ['jungle','desert'].includes(scene.region) ? '（降雪なし）' : '';
+    el.environmentLabel.innerHTML = `${environmentIconHTML('time',time,TIME_CHOICES[time][0])} ${TIME_CHOICES[time][1]}・${weather ? environmentIconHTML('weather',weather,WEATHER_CHOICES[weather][0]) + ' ' + WEATHER_CHOICES[weather][1] + (weatherSource === 'sim' ? '(よそう)' : '') : escapeHtml(weatherText)}${snowNote}`;
     const selected = selectedLocality();
     const observed = window.NaotocchiLocalScenery?.resolveLocality?.(snapshot?.municipality) || null;
     const locality = selected || observed;
@@ -15552,14 +15564,14 @@
     const currentSelected = !!selected;
     el.currentLocationBtn.classList.toggle('selected', currentSelected);
     el.currentLocationBtn.setAttribute('aria-pressed', String(currentSelected));
-    if (currentSelected) setHTMLIfChanged(el.regionLabel, `${displayIconHTML('📍')}${escapeHtml(locationLabel)}`);
+    if (currentSelected && scene.locality) setHTMLIfChanged(el.regionLabel, `${displayIconHTML('📍')}${escapeHtml(locationLabel)}`);
     const loading = snapshot?.status === 'loading';
     el.locationRefreshBtn.disabled = loading;
     el.currentLocationBtn.disabled = loading;
     const status = loading ? '現在地とてんきを調べています…' : snapshot?.error || (city || weather ?
       `${city ? locationLabel : ''}${city && weather ? '・' : ''}${weather ? weatherText : ''}` : '現在地を調べると、近くのてんきにあわせられます。');
     const sceneryStatus = locality ? `${locality.description}（街のイメージ）` : '';
-    const contextNote = eff.source === 'underwater' ? 'ここは水の中。地上の天気は届きません。' : eff.source === 'starry' ? 'ここでは、いつでも星空が見えます。' : '';
+    const contextNote = weatherSource === 'sheltered' ? 'ここには地上の天気は届きません。' : weatherSource === 'underwater' ? 'ここは水の中。地上の天気は届きません。' : weatherSource === 'starry' ? 'ここでは、いつでも星空が見えます。' : '';
     el.environmentStatus.textContent = contextNote ? `${contextNote} 選んだ天気は地上へ戻ると反映されます。` : status;
     el.travelLocationStatus.textContent = loading
       ? `${status}${selected ? ` ${sceneryStatus}を表示中。` : ''}`
@@ -15567,29 +15579,35 @@
         ? `${status}${selected ? ` ${sceneryStatus}を表示しています。` : observed ? ` ${sceneryStatus}を選べます。` : ''}`
         : selected ? sceneryStatus : observed ? `${sceneryStatus}を選べます。` : '市区町村まで調べられます。';
     if (overlayIs('world')) {
-      renderWorldNowCard(currentEnvironment());
+      renderWorldNowCard(scene);
       renderEnvironmentChoices(el.timeModeGrid,TIME_CHOICES,mode,'time');
       renderSeasonModeGrid();
       renderEnvironmentChoices(el.weatherModeGrid,WEATHER_CHOICES,weatherMode,'weather');
       if (el.difficultyModeGrid) renderEnvironmentChoices(el.difficultyModeGrid, DIFFICULTY_CHOICES, minigameDifficultyMode());
       if (el.gameLengthGrid) renderEnvironmentChoices(el.gameLengthGrid, GAME_LENGTH_CHOICES, minigameLengthMode());
+      const ambienceGrid = document.getElementById('ambienceModeGrid');
+      if (ambienceGrid) renderEnvironmentChoices(ambienceGrid, AMBIENCE_CHOICES, state.lifetime.soundAmbience === false ? 'off' : 'on');
+      for (const [key, fallback] of Object.entries(volumeDefaults)) {
+        const input = document.getElementById(key);
+        if (input) input.value = Math.round((state.lifetime[key] ?? fallback) * 100);
+      }
       if (el.sfxModeGrid) renderEnvironmentChoices(el.sfxModeGrid, SFX_CHOICES, state.lifetime.soundSfx === false ? 'off' : 'on');
       if (el.bgmModeGrid) renderEnvironmentChoices(el.bgmModeGrid, BGM_CHOICES, state.lifetime.soundBgm === false ? 'off' : 'on');
       if (el.quickVoiceGrid) renderEnvironmentChoices(el.quickVoiceGrid, QUICK_VOICE_CHOICES, QUICK_VOICE_CHOICES[state.lifetime.quickVoice] ? state.lifetime.quickVoice : 'tts');
     }
     maybeRefreshEnvironment();
-    renderWorldScene();
-    renderHomeDiorama();
+    renderWorldScene(false, scene);
+    renderHomeDiorama(scene);
   }
 
-  function renderWorldScene(paused = false) {
+  function renderWorldScene(paused = false, scene = homeSceneEnvironment()) {
     const notice = CARE_STATUS?.assess(state, {immortal:isImmortal(), petAvailable:state.affectionStreak < affectionSpamThreshold()});
     renderCareAttention(notice, !paused && careNoticeVisible());
     if (!WORLD_SCENE) return;
     if (!worldRenderer) worldRenderer = WORLD_SCENE.createRenderer(document, window);
     const blocked = paused || gameActive || !!state.transformOptions || isAnyMenuOverlayOpen()
       || !el.lifeCardOverlay.classList.contains('hidden') || !el.storyFlash.classList.contains('hidden');
-    worldRenderer?.update(currentEnvironment(), {paused:blocked, tier:mgPerfTier});
+    worldRenderer?.update(scene, {paused:blocked, tier:mgPerfTier});
   }
 
   function requestEnvironment() {
@@ -18437,6 +18455,7 @@
   // ================================================================
   // おと(効果音/BGM)は audio.js。場面を きめる じょうたいは getter で わたす
   const audio = installNaotocchiAudio({
+    homeAmbience: true,
     nativeSetTimeout: typeof nativeSetTimeout === 'function' ? nativeSetTimeout : null,
     getState: () => state,
     STAGE,
@@ -19110,6 +19129,20 @@
       state.lifetime.minigameDifficulty = btn.dataset.id; saveState(); renderEnvironment();
       setMessage(btn.dataset.id === 'easy' ? '🌱ミニゲームをやさしくした(時間も長め)' : btn.dataset.id === 'hard' ? '🔥ミニゲームをむずかしくした' : '🙂ミニゲームをふつうにした');
     });
+  }
+  document.getElementById('ambienceModeGrid')?.addEventListener('click', e => {
+    const id = e.target.closest('.theme-swatch')?.dataset.id;
+    if (!AMBIENCE_CHOICES[id]) return;
+    state.lifetime.soundAmbience = id === 'on';
+    saveState(); renderEnvironment(); audioSettingsChanged();
+  });
+  for (const key of Object.keys(volumeDefaults)) {
+    const input = document.getElementById(key);
+    input?.addEventListener('input', () => {
+      state.lifetime[key] = Number(input.value) / 100;
+      audioSettingsChanged();
+    });
+    input?.addEventListener('change', () => saveState());
   }
   if (el.sfxModeGrid) {
     el.sfxModeGrid.addEventListener('click', (e) => {

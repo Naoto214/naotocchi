@@ -1,0 +1,751 @@
+{
+  "siteRevision": "314702a8bc44053b72860873dac2aa4a9eca51d6",
+  "rights": [
+    "CC0 1.0 の原録音は、商用利用・加工・再配布ができます。",
+    "CC BY の原録音は、作者名・出典・ライセンス・変更内容を表示して商用利用・加工・再配布ができます。再配布するときは該当するクレジットと利用条件を引き継いでください。",
+    "宮地嶽神社の風鈴は、録音者が radio aporee への投稿時に PUBLIC-DOMAIN を選択した音源です。Internet Archive でも Public Domain Mark 1.0 が付されています。録音を抜粋・編集した通常の三打と突風時の六打を配布しています。"
+  ],
+  "recordings": {
+    "leaves": {
+      "file": "leaves.mp3",
+      "label": "もりの葉と枝",
+      "sitePath": "dist/listening/audio/leaves.mp3",
+      "sha256": "efbb9d47ba8e3b76e8c2e060f42c8bbc1b0c49b5790964c62e9bb7f1734352f7",
+      "sources": [
+        {
+          "title": "Forest, close up of trees rustling in the wind.wav",
+          "author": "Anya_Media",
+          "url": "https://freesound.org/people/Anya_Media/sounds/523389/",
+          "license": "CC0 1.0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceSha256": "80eb06d3a6b4d8e00f89d9cd20f4d0262b90714ca7bf4603238ec5e51d8e5b2c"
+        },
+        {
+          "title": "Park ambiences / park_ambience_wind.wav",
+          "author": "Thimras",
+          "url": "https://opengameart.org/content/park-ambiences",
+          "license": "CC0 1.0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceSha256": "5c381856745b4706e7eba55eb9271a61a530e90c05df8126adb2db89ecfa6c5a"
+        }
+      ],
+      "edit": "近くで録った枝と葉の擦れに、アデレードの公園で録った風を少し重ねた。"
+    },
+    "meadow": {
+      "file": "meadow.mp3",
+      "label": "いなかの草地",
+      "sitePath": "dist/listening/audio/meadow.mp3",
+      "sha256": "bd0cfbb63de0ccd48a9c7be89c336dbc8ece6c6b0c76edc4f1387bbc038820ad",
+      "sources": [
+        {
+          "title": "Park ambiences / park_ambience_wind.wav",
+          "author": "Thimras",
+          "url": "https://opengameart.org/content/park-ambiences",
+          "license": "CC0 1.0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceSha256": "5c381856745b4706e7eba55eb9271a61a530e90c05df8126adb2db89ecfa6c5a"
+        },
+        {
+          "title": "Forest, close up of trees rustling in the wind.wav",
+          "author": "Anya_Media",
+          "url": "https://freesound.org/people/Anya_Media/sounds/523389/",
+          "license": "CC0 1.0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceSha256": "80eb06d3a6b4d8e00f89d9cd20f4d0262b90714ca7bf4603238ec5e51d8e5b2c"
+        }
+      ],
+      "edit": "アデレードの公園で録った風に高い葉擦れを重ね、田園の風に仕上げた。"
+    },
+    "brook": {
+      "file": "brook.mp3",
+      "label": "かわのせせらぎ",
+      "sitePath": "dist/listening/audio/brook.mp3",
+      "sha256": "a6b96c08e416a590621eec6b428b7794dfc508e4d2e95898911ef12fda710470",
+      "sources": [
+        {
+          "title": "stream2.wav",
+          "author": "gluckose",
+          "url": "https://freesound.org/people/gluckose/sounds/333987/",
+          "license": "CC0 1.0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "title": "Park ambiences · river",
+          "author": "Thimras",
+          "url": "https://opengameart.org/content/park-ambiences",
+          "license": "CC0 1.0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "edit": "小川と遠方の落水を重ね、低域と距離、ループの継ぎ目を調整。"
+    },
+    "ridge": {
+      "file": "ridge.mp3",
+      "label": "やまの風",
+      "sitePath": "dist/listening/field/ridge.mp3",
+      "sha256": "be4a17036dfdeea8ad177686f182a83b8f4193d8b20d88a592ada096ec2bace9",
+      "sources": [
+        {
+          "title": "Tramontane Wind on Top of the Canigou Mountain (French Pyrenees)",
+          "author": "davidlagarde",
+          "url": "https://freesound.org/people/davidlagarde/sounds/759918/",
+          "license": "CC0 1.0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceSha256": "03904aac216e3ade825328cfaddce42ad10033a6ce0390071533465a75b6f8ca"
+        }
+      ],
+      "edit": "フランス・ピレネーのカニグー山頂で岩の間を抜ける風。開始75秒から36秒を使い、旗や会話を含む後半を避けた。マイクの極低域をカット。"
+    },
+    "room": {
+      "file": "room.mp3",
+      "label": "おうちの室内",
+      "sitePath": "dist/listening/field/room.mp3",
+      "sha256": "ef6299ad6ca7320f97a11671b37260c598cb88d9a1534e5e1d3dd7e46ea63692",
+      "sources": [
+        {
+          "title": "A quiet bedroom room tone with an ambient background",
+          "author": "leonelmail",
+          "url": "https://freesound.org/people/leonelmail/sounds/579571/",
+          "license": "CC0 1.0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceSha256": "e9a27f9890c9c05916aa84e8084bc455dcd3c23ac54b52ac1f51ca6edc924975"
+        },
+        {
+          "title": "Forest, close up of trees rustling in the wind.wav",
+          "author": "Anya_Media",
+          "url": "https://freesound.org/people/Anya_Media/sounds/523389/",
+          "license": "CC0 1.0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceSha256": "80eb06d3a6b4d8e00f89d9cd20f4d0262b90714ca7bf4603238ec5e51d8e5b2c"
+        }
+      ],
+      "edit": "寝室の実録を近景に、実録の葉擦れを狭い帯域でわずかに重ね、窓外に置いた。"
+    },
+    "traffic": {
+      "file": "traffic.mp3",
+      "label": "とかいの街路",
+      "sitePath": "dist/listening/audio/traffic.mp3",
+      "sha256": "b99d220ec4bdb2cbb8118d6166381b0f6bf698298bd7e6889bfc2f50351c340a",
+      "sources": [
+        {
+          "title": "NYC_street leve02l.wav",
+          "author": "gezortenplotz",
+          "url": "https://freesound.org/people/gezortenplotz/sounds/44796/",
+          "license": "CC BY 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+          "sourceSha256": "3e9a574a0d93f75872e0f37304c622e6cb76b28714deb1a50af666293105ae75",
+          "priorEditor": "Porrumentzio (Blanket)",
+          "licenseEvidence": "https://github.com/rafaelmardojai/blanket/blob/0555c2f8df2c3e250279703e79cecf9c349fd7db/SOUNDS_LICENSING.md"
+        },
+        {
+          "title": "Forest, close up of trees rustling in the wind.wav",
+          "author": "Anya_Media",
+          "url": "https://freesound.org/people/Anya_Media/sounds/523389/",
+          "license": "CC0 1.0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceSha256": "80eb06d3a6b4d8e00f89d9cd20f4d0262b90714ca7bf4603238ec5e51d8e5b2c"
+        }
+      ],
+      "edit": "Blanket の Porrumentzio が編集したニューヨーク街路の録音を抜粋。帯域とステレオ幅を整えて遠くに置き、近くの葉擦れを重ねた。"
+    },
+    "jungle": {
+      "file": "jungle.mp3",
+      "label": "ジャングルの林内",
+      "sitePath": "dist/listening/field/jungle.mp3",
+      "sha256": "416c7767a15c95f356605cfcf99107b0250858dd2f05a61b2c44ed97a725aefb",
+      "sources": [
+        {
+          "title": "Forest Ambience, Chiang Mai, Thailand (March 7, 2019)",
+          "author": "marc.om",
+          "url": "https://freesound.org/people/marc.om/sounds/804709/",
+          "license": "CC0 1.0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceSha256": "0415e970eed0985bcb31d29be704c0cfb4c5844fb8e2441665546c926b377374"
+        }
+      ],
+      "edit": "タイ北部チェンマイの林で2019年3月7日に収録した虫・遠い鳥・葉。近い声や強い低域の少ない区間を選び、耳につく高域を穏やかにした。"
+    },
+    "snow": {
+      "file": "snow.mp3",
+      "label": "ゆきぐにの空気",
+      "sitePath": "dist/listening/field/snow.mp3",
+      "sha256": "ec0f4cb07dbe08cc1134431729248b22ffecca91e757c550e1f8ae5a870faed9",
+      "sources": [
+        {
+          "title": "Wind during snow storm #2.m4a",
+          "author": "guyburns",
+          "url": "https://freesound.org/people/guyburns/sounds/473816/",
+          "license": "CC0 1.0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceSha256": "56980bfbe5b480ac9332ab463dfe773a13838f20d4b0f372be1998656ead6c30"
+        }
+      ],
+      "edit": "タスマニアのクレイドル山・ダブ湖の雪嵐。防風装備で収録した前半を切り出し、低い突風成分と高い笛音を抑えた。"
+    },
+    "sand": {
+      "file": "sand.mp3",
+      "label": "さばくの風と砂",
+      "sitePath": "dist/listening/field/sand.mp3",
+      "sha256": "bd6e041a0c6b543e5a5f50f63cc55e9a5b09ba5acb5a9d92ac6d46b91434c3aa",
+      "sources": [
+        {
+          "title": "Desert sand - Dune atmosphere",
+          "author": "Vrymaa",
+          "url": "https://freesound.org/people/Vrymaa/sounds/825860/",
+          "license": "CC0 1.0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceSha256": "077abd6e63e97c67245b2bd2ed622d8691c70029feb353859c6a4d8ed855d915"
+        },
+        {
+          "title": "Wind blowing into some cactus spine, on the top of the mountain, in the desert of Atacama (Chile).",
+          "author": "felix.blume",
+          "url": "https://freesound.org/people/felix.blume/sounds/156414/",
+          "license": "CC0 1.0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceSha256": "dd473fb7cc0474adc3adcccb0edd40b41b8929d59c044f0dab024faa0e0b23ce"
+        }
+      ],
+      "edit": "近くを流れる砂粒の録音に、チリ・アタカマの山頂でサボテンの棘を抜ける風を奥に小さく配置。"
+    },
+    "surf": {
+      "file": "surf.mp3",
+      "label": "うみの寄せ波と引き波",
+      "sitePath": "dist/listening/audio/surf.mp3",
+      "sha256": "9a33dfa9bbf2063f0e63e4456381bcc63497c8fea29a9750fdcb0c06339b21ad",
+      "sources": [
+        {
+          "title": "alkaibeach.aif",
+          "author": "jasinski",
+          "url": "https://freesound.org/people/jasinski/sounds/18363/",
+          "license": "CC0 1.0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "edit": "シアトルの海岸の連続録音を抜粋。高域と左右の広がりを整え、ループ化。"
+    },
+    "abyss": {
+      "file": "abyss.mp3",
+      "label": "しんかいの水中音",
+      "sitePath": "dist/listening/field/abyss.mp3",
+      "sha256": "5b5213706c88e3dbd9d88b1af60c1b1f406b8b33e182e5c8589085d6470bb831",
+      "sources": [
+        {
+          "title": "Aquatic sound of the sea from the boat close to Punta Allen recife in the Sian Ka'an Biosphere Reserve",
+          "author": "Félix Blume (felix.blume)",
+          "url": "https://freesound.org/people/felix.blume/sounds/328306/",
+          "license": "CC0 1.0 Universal",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceSha256": "ea2a96bf5083bb1d25abf94b9c24c217a51c9614ff437a003834b1ba2be6017d"
+        }
+      ],
+      "edit": "メキシコのシアン・カアン生物圏保護区、プンタ・アレン沖の船から、水中マイク2本で採った海の水音。両チャンネルを残し、超低域の圧力揺れと高いクリックを抑えてループ化。"
+    },
+    "lake": {
+      "file": "lake.mp3",
+      "label": "きおくのみずうみの岸",
+      "sitePath": "dist/listening/field/lake.mp3",
+      "sha256": "efbc5b8640f39cc91a73c752ce2a515906998e0d255eb6a67aa768828a7e3de1",
+      "sources": [
+        {
+          "title": "200906 Water waves lapping, lake, gentle, close, PEC 9am.flac",
+          "author": "TRP",
+          "url": "https://freesound.org/people/TRP/sounds/568819/",
+          "license": "CC0 1.0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceSha256": "256c55aff55fed78e4ad2c5251f2a5d2ec91ea20b6d729010ee10fc15e1a7a3f"
+        }
+      ],
+      "edit": "岩の湖岸に寄せる小波を近くで収めたステレオ録音から43秒を抜粋。低域の揺れと高域の鋭い水はねを抑え、3.5秒のクロスフェードでつなぎました。"
+    },
+    "stars": {
+      "file": "stars.mp3",
+      "label": "ほしぞらの共鳴",
+      "sitePath": "dist/listening/field/stars.mp3",
+      "sha256": "b726a209956da87ac377c8ca024a7b4012bf1ef4e43795b86b431ef19f28cf5e",
+      "sources": [
+        {
+          "title": "Aeolian wind harp sounding in Elqui Valley (Chile)",
+          "author": "Félix Blume (felix.blume)",
+          "url": "https://freesound.org/people/felix.blume/sounds/147260/",
+          "license": "CC0 1.0 Universal",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceSha256": "01ce0e6522c6b94ecaf7f5e758dbcb5298a23803b55e9a5f1ae612268a514f28"
+        }
+      ],
+      "edit": "チリ・エルキ渓谷のプクラロ貯水池で、風が彫刻「Imagenes Eolicas del Elqui」の4本の弦を鳴らす現象をM/Sステレオで録音。音程と再生速度を原音の80%にし、強い高域と左右幅を抑えてループ化。"
+    },
+    "rain-leaves": {
+      "file": "rain-leaves.mp3",
+      "label": "葉に当たる雨",
+      "sitePath": "dist/listening/field/rain-leaves.mp3",
+      "sha256": "14e09b75e0b4116faae0514dec06b5a7c5057ec8370344c3a3063dba40221a71",
+      "sources": [
+        {
+          "title": "Rain on leaves",
+          "author": "SamsterBirdies",
+          "url": "https://freesound.org/people/SamsterBirdies/sounds/584272/",
+          "license": "CC0 1.0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceSha256": "98937a7ce64e973dbaa3d7879f41500d4e15e3b8b4ea30f6b927af5bf0d53977"
+        }
+      ],
+      "edit": "葉と灌木に当たる雨をTascam DR-100MKIIIで収録。葉に触れる小さな粒の高域を少し丸め、ステレオの揺らぎを残してループに編集。"
+    },
+    "rain-soil": {
+      "file": "rain-soil.mp3",
+      "label": "地面に当たる雨",
+      "sitePath": "dist/listening/field/rain-soil.mp3",
+      "sha256": "d90dab4e96008249d2df6900eba20c4f36cb6d4eaead47f067ca0c12b0c8a401",
+      "sources": [
+        {
+          "title": "rain rws natural 3-23-2019 151am.wav",
+          "author": "Andron827",
+          "url": "https://freesound.org/people/Andron827/sounds/464334/",
+          "license": "CC0 1.0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceSha256": "ebf3ab59c140a5d44f939f3f871a58ed205377dcccb02fe6d0147d29535fcadb"
+        }
+      ],
+      "edit": "カリフォルニア州レッドウッドショアーズ。土の地面、倒木、大きな葉に雨が当たる夜の実録から、土に落ちる低い粒音を中心にした区間を抜粋。裸土だけの分離録音ではありません。"
+    },
+    "rain-water": {
+      "file": "rain-water.mp3",
+      "label": "水面に当たる雨",
+      "sitePath": "dist/listening/field/rain-water.mp3",
+      "sha256": "d980e235330649877de26dd9b4c062c43c325438dd0b9788bc42f6843b86ae7b",
+      "sources": [
+        {
+          "title": "Rain on pond",
+          "author": "Mjeno",
+          "url": "https://freesound.org/people/Mjeno/sounds/399281/",
+          "license": "CC0 1.0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceSha256": "17cb406fdda26ad1f661d161ac564c3cd35924be3a86aac6ef8ed6317293d426"
+        }
+      ],
+      "edit": "雨滴が池の水面に落ちる音を録音した素材。水滴の膨らみを残して低い雑音と強いピークを抑え、前後を重ねたループに編集。"
+    },
+    "rain-window": {
+      "file": "rain-window.mp3",
+      "label": "窓に当たる雨",
+      "sitePath": "dist/listening/field/rain-window.mp3",
+      "sha256": "69864e9a3e1e6dd1a8d4a0adddd3c782c8f31461518bcdda7d3c62de7c5b5803",
+      "sources": [
+        {
+          "title": "Raindrops on Window",
+          "author": "clif_creates",
+          "url": "https://freesound.org/people/clif_creates/sounds/381417/",
+          "license": "CC0 1.0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceSha256": "480aa677ff428727c1d7c6c37e8f0400f59ad16d8f13c0eb64c33c8bfb0d5364"
+        }
+      ],
+      "edit": "カリフォルニア州カーソンの寝室。Zoom H6のXYマイクを窓ガラスに当てて記録した雨滴とガラスの共鳴を、音量と帯域を整えてループ化。"
+    },
+    "canopy-drop": {
+      "file": "canopy-drop.mp3",
+      "label": "葉から落ちるしずく",
+      "sitePath": "dist/listening/field/canopy-drop.mp3",
+      "sha256": "89c71bfdeb27a6134f6a1d6d9e1e4bdc23537cc905f7bfcb639e176339f6c6e4",
+      "sources": [
+        {
+          "title": "Tropical Rain - light in a forest with drop hitting the leaves",
+          "author": "nyoz",
+          "url": "https://freesound.org/people/nyoz/sounds/615747/",
+          "license": "CC0 1.0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceSha256": "4fadb719575f381717bb6010be940c5a9917ba574cad30a237426503ea51b15c"
+        }
+      ],
+      "edit": "レユニオン島サント＝ローズ周辺の熱帯林で、葉や幹に当たる軽い雨を実地収録した音から、目立つ一粒を短く切り出してフェード。"
+    },
+    "water-drop": {
+      "file": "water-drop.mp3",
+      "label": "着水の音",
+      "sitePath": "dist/listening/field/water-drop.mp3",
+      "sha256": "03888d961d31a0585a937c19c61e1038e48ce10aaff2da18817b9b54101ad8df",
+      "sources": [
+        {
+          "title": "Water drops 3.wav",
+          "author": "Zaziesound",
+          "url": "https://freesound.org/people/Zaziesound/sounds/496304/",
+          "license": "CC0 1.0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceSha256": "3c7d2cdd963eb8d4975edce5339aec1d05b1efb44b8077ec0ea5320819ccff60"
+        }
+      ],
+      "edit": "実際の水滴をスプーンで鉢の水に落とし、Zoom H4Nとコンデンサーマイクで収録。間隔の空いた一粒を切り出し、小さな水面の着水音としてレベルを調整。"
+    },
+    "shore-a": {
+      "file": "shore-a.mp3",
+      "label": "波打ち際 A",
+      "sitePath": "dist/listening/audio/shore-a.mp3",
+      "sha256": "75ebb2f74cea88ef78a0db60fbda8458c741fd875cb516ae71c7c63fb7543f47",
+      "sources": [
+        {
+          "title": "alkaibeach.aif",
+          "author": "jasinski",
+          "url": "https://freesound.org/people/jasinski/sounds/18363/",
+          "license": "CC0 1.0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "title": "Beach Ocean Waves",
+          "author": "qubodup（抜粋）",
+          "url": "https://opengameart.org/content/beach-ocean-waves",
+          "license": "CC0 1.0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "edit": "別々の寄せ波を抜粋し、輪郭を保って帯域・定位・音量を調整。"
+    },
+    "shore-b": {
+      "file": "shore-b.mp3",
+      "label": "波打ち際 B",
+      "sitePath": "dist/listening/audio/shore-b.mp3",
+      "sha256": "3d49e70a4573408509fa18aab3394e26afd29cf3959154441949363d5aaef279",
+      "sources": [
+        {
+          "title": "alkaibeach.aif",
+          "author": "jasinski",
+          "url": "https://freesound.org/people/jasinski/sounds/18363/",
+          "license": "CC0 1.0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+        },
+        {
+          "title": "Beach Ocean Waves",
+          "author": "qubodup（抜粋）",
+          "url": "https://opengameart.org/content/beach-ocean-waves",
+          "license": "CC0 1.0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ],
+      "edit": "別々の寄せ波を抜粋し、輪郭を保って帯域・定位・音量を調整。"
+    },
+    "bird0": {
+      "file": "bird0.mp3",
+      "label": "小鳥 A",
+      "sitePath": "dist/listening/audio/bird0.mp3",
+      "sha256": "dba6a048ee1a66cc586d5ebe8b792139815fbb84aac39064360bdf26e3f6c188",
+      "sources": [
+        {
+          "title": "Black-capped Chickadee 201947598.wav",
+          "author": "*ngoomie",
+          "url": "https://commons.wikimedia.org/wiki/File:Black-capped_Chickadee_201947598.wav",
+          "license": "CC0 1.0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceSha256": "d1e91cf8eb937e4468a08125ef4dcd1af95e8ec02cdf83bdcb7d8b1d939b8be0"
+        }
+      ],
+      "edit": "原録音の0.04秒から約1.64秒を抜粋。帯域・距離・立ち上がりと余韻を調整。"
+    },
+    "bird1": {
+      "file": "bird1.mp3",
+      "label": "小鳥 B",
+      "sitePath": "dist/listening/audio/bird1.mp3",
+      "sha256": "4bc2ae702974cf7208836d2c17a6998eb0c531f70efd7b5e75c7a7f67456e4b5",
+      "sources": [
+        {
+          "title": "Black-capped Chickadee 201947598.wav",
+          "author": "*ngoomie",
+          "url": "https://commons.wikimedia.org/wiki/File:Black-capped_Chickadee_201947598.wav",
+          "license": "CC0 1.0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceSha256": "d1e91cf8eb937e4468a08125ef4dcd1af95e8ec02cdf83bdcb7d8b1d939b8be0"
+        }
+      ],
+      "edit": "原録音の6.12秒から約1.52秒を抜粋。帯域・距離・立ち上がりと余韻を調整。"
+    },
+    "gull0": {
+      "file": "gull0.mp3",
+      "label": "海鳥 A",
+      "sitePath": "dist/listening/audio/gull0.mp3",
+      "sha256": "3ff773cc1c0f6efcee2715c416ec8b3ac21546f4b993b14695e8b1bf0afb9a2d",
+      "sources": [
+        {
+          "title": "XC707075 - European Herring Gull - Larus argentatus.mp3",
+          "author": "Sonothèque ADVL",
+          "url": "https://commons.wikimedia.org/wiki/File:XC707075_-_European_Herring_Gull_-_Larus_argentatus.mp3",
+          "license": "CC0 1.0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceSha256": "ae6efd68b13693c81b875720af6783eea5281a6606d27c67673d420424d59fea",
+          "origin": "https://xeno-canto.org/707075"
+        }
+      ],
+      "edit": "原録音の4.42秒から約2.47秒を抜粋。帯域・距離・立ち上がりと余韻を調整。"
+    },
+    "gull1": {
+      "file": "gull1.mp3",
+      "label": "海鳥 B",
+      "sitePath": "dist/listening/audio/gull1.mp3",
+      "sha256": "6a629e68082f8bb254cb7d377b33a7cd892c86200b1a6fa4415412cf16fca21d",
+      "sources": [
+        {
+          "title": "XC707075 - European Herring Gull - Larus argentatus.mp3",
+          "author": "Sonothèque ADVL",
+          "url": "https://commons.wikimedia.org/wiki/File:XC707075_-_European_Herring_Gull_-_Larus_argentatus.mp3",
+          "license": "CC0 1.0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceSha256": "ae6efd68b13693c81b875720af6783eea5281a6606d27c67673d420424d59fea",
+          "origin": "https://xeno-canto.org/707075"
+        }
+      ],
+      "edit": "原録音の10.54秒から約1.28秒を抜粋。帯域・距離・立ち上がりと余韻を調整。"
+    },
+    "tropic0": {
+      "file": "tropic0.mp3",
+      "label": "熱帯の鳥 A",
+      "sitePath": "dist/listening/audio/tropic0.mp3",
+      "sha256": "6f47d8d3e7ac9bed9bd3a68021250b75119b2bf2de8d134a0021f5075a683bf0",
+      "sources": [
+        {
+          "title": "404114 felix-blume toucans-singing-in-the-amazonian-rainforest-brazil.ogg",
+          "author": "Felix Blume",
+          "url": "https://commons.wikimedia.org/wiki/File:404114_felix-blume_toucans-singing-in-the-amazonian-rainforest-brazil.ogg",
+          "license": "CC0 1.0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceSha256": "ae89c56723bb7cff19a239232ed7b160d913b66b1ffcf59f167efedf80730c42",
+          "origin": "https://freesound.org/people/felix.blume/sounds/404114/"
+        }
+      ],
+      "edit": "原録音の43.96秒から約2.93秒を抜粋。帯域・距離・立ち上がりと余韻を調整。"
+    },
+    "tropic1": {
+      "file": "tropic1.mp3",
+      "label": "熱帯の鳥 B",
+      "sitePath": "dist/listening/audio/tropic1.mp3",
+      "sha256": "170849ad3a2d285251bdeaa52c66819afe851a5e25780d6d77e95dd1d0bdb858",
+      "sources": [
+        {
+          "title": "20191014 102654 phylloscopus thiru.ogg",
+          "author": "Shyamal",
+          "url": "https://commons.wikimedia.org/wiki/File:20191014_102654_phylloscopus_thiru.ogg",
+          "license": "CC0 1.0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceSha256": "474f8e7f7b186edecc3e6079d73970f3646bee975896370070c15758579e6884"
+        }
+      ],
+      "edit": "原録音の10.59秒から約3.03秒を抜粋。帯域・距離・立ち上がりと余韻を調整。"
+    },
+    "frog0": {
+      "file": "frog0.mp3",
+      "label": "カエル A",
+      "sitePath": "dist/listening/audio/frog0.mp3",
+      "sha256": "624b43f02f66080904fda08890991fa341544f29635583264e80115ff171086d",
+      "sources": [
+        {
+          "title": "Frog Croak Ambient",
+          "author": "Sojan",
+          "url": "https://freesound.org/people/Sojan/sounds/397568/",
+          "license": "CC0 1.0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceSha256": "51164311f7480412fa2f735c0ad96070324b1ea6c3ba05b53900a189cef231d3"
+        }
+      ],
+      "edit": "原録音の2.11秒から約3.68秒を抜粋。帯域・距離・立ち上がりと余韻を調整。"
+    },
+    "frog1": {
+      "file": "frog1.mp3",
+      "label": "カエル B",
+      "sitePath": "dist/listening/audio/frog1.mp3",
+      "sha256": "e0e5bea7d8cf5299c53f7acf52f14e93e8b87d4f756cdec8decf4fb90aa725eb",
+      "sources": [
+        {
+          "title": "Frog Croak Ambient",
+          "author": "Sojan",
+          "url": "https://freesound.org/people/Sojan/sounds/397568/",
+          "license": "CC0 1.0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceSha256": "51164311f7480412fa2f735c0ad96070324b1ea6c3ba05b53900a189cef231d3"
+        }
+      ],
+      "edit": "原録音の18.49秒から約2.05秒を抜粋。帯域・距離・立ち上がりと余韻を調整。"
+    },
+    "insect0": {
+      "file": "insect0.mp3",
+      "label": "スズムシ A",
+      "sitePath": "dist/listening/audio/insect0.mp3",
+      "sha256": "fed715b2649c9d5bba57a4e7525ee9fec13b532cdce3eca5b08ff297d8a0d0b4",
+      "sources": [
+        {
+          "title": "Suzumushi 06z3286.ogg",
+          "author": "Cory (ISAKA Yoji)",
+          "url": "https://commons.wikimedia.org/wiki/File:Suzumushi_06z3286.ogg",
+          "license": "CC BY 2.1 JP",
+          "licenseUrl": "https://creativecommons.org/licenses/by/2.1/jp/",
+          "sourceSha256": "ca483e519845458f458af35fcba35c26ee84f1691ddce73a8cd319a072a467be",
+          "licenseEvidence": "https://commons.wikimedia.org/w/index.php?oldid=569739347"
+        }
+      ],
+      "edit": "原録音の2.21秒から約4.36秒を抜粋。帯域・距離・立ち上がりと余韻を調整。"
+    },
+    "insect1": {
+      "file": "insect1.mp3",
+      "label": "スズムシ B",
+      "sitePath": "dist/listening/audio/insect1.mp3",
+      "sha256": "49d3424faf4c0ecfbe3c1f86c26a62103ede8efb9902835f067104a4a9c034bb",
+      "sources": [
+        {
+          "title": "Suzumushi 06z3310.ogg",
+          "author": "Cory (ISAKA Yoji)",
+          "url": "https://commons.wikimedia.org/wiki/File:Suzumushi_06z3310.ogg",
+          "license": "CC BY 2.1 JP",
+          "licenseUrl": "https://creativecommons.org/licenses/by/2.1/jp/",
+          "sourceSha256": "6a3305fef82fc101a21dab2917899fcaa9bfe0bbf03deb826fefa500fc97476a",
+          "licenseEvidence": "https://commons.wikimedia.org/w/index.php?oldid=899376181"
+        }
+      ],
+      "edit": "原録音の3.17秒から約3.48秒を抜粋。帯域・距離・立ち上がりと余韻を調整。"
+    },
+    "cicada0": {
+      "file": "cicada0.mp3",
+      "label": "セミ A",
+      "sitePath": "dist/listening/audio/cicada0.mp3",
+      "sha256": "959c8fc573ea6d6719ae49eac4464aef05b8c11280b19a2dd14f8b0fc0f068bf",
+      "sources": [
+        {
+          "title": "Chorus Cicada singing.ogg",
+          "author": "Siobhan Leachman",
+          "url": "https://commons.wikimedia.org/wiki/File:Chorus_Cicada_singing.ogg",
+          "license": "CC0 1.0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceSha256": "b58bb6545ec080fd75eb68e9f580a96b4a1217c6294e80233f56b49fc6d8b250"
+        }
+      ],
+      "edit": "原録音の0.13秒から約5.5秒を抜粋。帯域・距離・立ち上がりと余韻を調整。"
+    },
+    "cicada1": {
+      "file": "cicada1.mp3",
+      "label": "セミ B",
+      "sitePath": "dist/listening/audio/cicada1.mp3",
+      "sha256": "f0849d980001c351217235b7b58ad744edb8fa63749cfca216d69d6549a1a7d6",
+      "sources": [
+        {
+          "title": "Cicada 20200619.wav",
+          "author": "Shyamal",
+          "url": "https://commons.wikimedia.org/wiki/File:Cicada_20200619.wav",
+          "license": "CC0 1.0",
+          "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+          "sourceSha256": "18edd93e319b07d26a39346860f857a9f9e05b6f9804b8fe5927c226dc19369d"
+        }
+      ],
+      "edit": "原録音の18.86秒から約5.45秒を抜粋。帯域・距離・立ち上がりと余韻を調整。"
+    },
+    "higurashi": {
+      "file": "higurashi.mp3",
+      "label": "ヒグラシ",
+      "sitePath": "dist/listening/seasonal/higurashi.mp3",
+      "sha256": "095c53f3320118d70cdf180ef1f4d8ab65bdb0c02039e2b4ff2f8f43cdbc01bf",
+      "sources": [
+        {
+          "title": "Tanna japonensis v01.ogg",
+          "author": "Σ64",
+          "url": "https://commons.wikimedia.org/wiki/File:Tanna_japonensis_v01.ogg",
+          "license": "CC BY 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "recorded": "2011-07-17",
+          "place": "神奈川県川崎市麻生区",
+          "licenseEvidence": "https://commons.wikimedia.org/w/index.php?oldid=1184369341",
+          "sourceSha256": "a2e3e32db6ab8c8b0d8bb5d9e02ddbbf3493e5c2f5d207381f8457dfb34b658e"
+        }
+      ],
+      "edit": "元の音程・拍間隔を保った一節を切り出し、低域ノイズ、ステレオ幅、音量、前後のフェードを調整。",
+      "species": "Tanna japonensis"
+    },
+    "cricket": {
+      "file": "cricket.mp3",
+      "label": "エンマコオロギ",
+      "sitePath": "dist/listening/seasonal/cricket.mp3",
+      "sha256": "a1d97fc01864ad61dfe1ca222b816e2d98238f6be9af448b5283929920fa0ac8",
+      "sources": [
+        {
+          "title": "Emma Field Cricket / iNaturalist observation 320615402, sound 1666460",
+          "author": "© WATANABE Hitoshi 渡辺仁 (tbc_watanabe)",
+          "url": "https://www.inaturalist.org/sounds/1666460",
+          "license": "CC BY 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "recorded": "2025-10-13",
+          "place": "東京都多摩市",
+          "licenseEvidence": "https://api.inaturalist.org/v1/observations/320615402",
+          "sourceSha256": "d0712df24c96380f7d42ba112cdb4cdf7487cdc919851c05b306e5e9be3c099b"
+        }
+      ],
+      "edit": "元の音程・拍間隔を保った一節を切り出し、低域ノイズ、ステレオ幅、音量、前後のフェードを調整。",
+      "species": "Teleogryllus emma"
+    },
+    "miyajidake": {
+      "file": "miyajidake.mp3",
+      "label": "福岡・宮地嶽神社のガラス風鈴",
+      "sitePath": "dist/listening/seasonal-v8/v10/timbres/miyajidake.mp3",
+      "sha256": "3cd6b9e7914775d86c15b9b58ff61a3fc896634df67668ef719ba6887bfcca04",
+      "sources": [
+        {
+          "title": "Miyajidake Wind Chimes",
+          "author": "thomasmartinnutt",
+          "url": "https://aporee.org/maps/?loc=65280&snd=75384",
+          "license": "Public domain (creator-selected)",
+          "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+          "publisher": "radio aporee",
+          "recorded": "2024-08-01T20:45:00+09:00",
+          "place": "福岡県福津市・宮地嶽神社",
+          "licenseEvidence": "https://aporee.org/api/maps/getLocationInfo?locid=65280",
+          "archive": "https://archive.org/details/aporee_65280_75384",
+          "uploadTerms": "https://aporee.org/maps/info/",
+          "sourceSha256": "d66aa1734ceb29ba3da2fad08701599c154ee7d05e92d34e817980b27135656b",
+          "rightsSelection": "PUBLIC-DOMAIN"
+        }
+      ],
+      "edit": "七夕の現地録音から個別の打音を選び、余韻が聞こえる間隔に編集。背景を抑えて実音の高い共鳴を残し、原音の音高・速度を維持。",
+      "sourceContactSeconds": [
+        366.17,
+        397.65,
+        408.25
+      ],
+      "onsetSeconds": [
+        0.078,
+        0.37,
+        0.848
+      ]
+    },
+    "miyajidake-gust": {
+      "file": "miyajidake-gust.mp3",
+      "label": "福岡・宮地嶽神社のガラス風鈴・六打",
+      "sitePath": "dist/listening/seasonal-v8/v10/timbres/miyajidake-gust.mp3",
+      "sha256": "fba0d6a85f543e17d13ad2b744511ad7c018e4c96a92ac9617895353acc6dcf9",
+      "sources": [
+        {
+          "title": "Miyajidake Wind Chimes",
+          "author": "thomasmartinnutt",
+          "url": "https://aporee.org/maps/?loc=65280&snd=75384",
+          "license": "Public domain (creator-selected)",
+          "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+          "publisher": "radio aporee",
+          "recorded": "2024-08-01T20:45:00+09:00",
+          "place": "福岡県福津市・宮地嶽神社",
+          "licenseEvidence": "https://aporee.org/api/maps/getLocationInfo?locid=65280",
+          "archive": "https://archive.org/details/aporee_65280_75384",
+          "uploadTerms": "https://aporee.org/maps/info/",
+          "sourceSha256": "d66aa1734ceb29ba3da2fad08701599c154ee7d05e92d34e817980b27135656b",
+          "rightsSelection": "PUBLIC-DOMAIN"
+        }
+      ],
+      "edit": "七夕の現地録音から個別の打音を選び、余韻が聞こえる間隔に編集。背景を抑えて実音の高い共鳴を残し、原音の音高・速度を維持。",
+      "sourceContactSeconds": [
+        447.935,
+        462.585,
+        508.505,
+        307.665,
+        366.17,
+        408.25
+      ],
+      "onsetSeconds": [
+        0.078,
+        0.22,
+        0.358,
+        0.632,
+        0.788,
+        1.032
+      ]
+    }
+  }
+}

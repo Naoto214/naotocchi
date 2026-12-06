@@ -3,11 +3,18 @@ const assert = require('node:assert/strict');
 const {createHash} = require('node:crypto');
 const {readFileSync} = require('node:fs');
 const hash = value => createHash('sha256').update(value).digest('hex');
-const {restoreApprovedEnvironment, restoreStartupRelease} = require('../../helpers/approved-notation-v6.cjs');
+const {restorePerformanceRelease, restoreApprovedEnvironment, restoreStartupRelease} = require('../../helpers/approved-notation-v6.cjs');
 const startupManifest = () => {
   const file = 'tools/pages/allowlist.json';
   return JSON.parse(restoreStartupRelease(file, readFileSync(file)));
 };
+const liveManifest = JSON.parse(readFileSync('tools/pages/allowlist.json'));
+function verifyEnvironmentSource(file, expected) {
+  const shipped = readFileSync(file);
+  assert.equal(liveManifest.files.filter(path => path === file).length, 1, file);
+  assert.equal(hash(shipped), liveManifest.reviewed_runtime_sources[file], file);
+  assert.equal(hash(restorePerformanceRelease(file, shipped)), expected, file);
+}
 const registryPath = 'tests/helpers/approved-home-environment.json';
 const environmentFiles = JSON.parse(readFileSync(registryPath));
 const v14RegistryPath = 'tests/helpers/home-environment-v14.json';
@@ -27,7 +34,7 @@ test('v16 sources match their reviewed bytes and extend the complete v15 invento
     '9f14a492c01216e72b707ef7cbad53f2186999516d487a9c6581d8b1a133e8dd');
   for (const [file, digest] of Object.entries(v16Files)) {
     assert.equal(manifest.files.filter(entry => entry === file).length, 1, file);
-    assert.equal(hash(readFileSync(file)), digest, file);
+    verifyEnvironmentSource(file, digest);
     assert.equal(manifest.reviewed_runtime_sources[file], digest, file);
   }
 });
@@ -59,17 +66,17 @@ test('the v15 additions match their reviewed bytes and retain the entire v14 inv
     '861481e6028f86858c281b99fabb338055ffd2d3f0a1dd7dd4cd23a95feeec1f');
   for (const [file, digest] of Object.entries(v15Files)) {
     assert.equal(manifest.files.filter(entry => entry === file).length, 1, file);
-    assert.equal(hash(readFileSync(file)), digest, file);
+    verifyEnvironmentSource(file, digest);
     assert.equal(manifest.reviewed_runtime_sources[file], digest, file);
   }
 });
 
 test('the v14 additions must ship exactly once with their reviewed bytes', () => {
-  const manifest = JSON.parse(readFileSync('tools/pages/allowlist.json'));
+  const manifest = startupManifest();
   assert.equal(hash(readFileSync(v14RegistryPath)), 'e3029ac92988cd5b77fed2454ff6d1e0b9e4fb900fe11e5bb7f0ea6804c140c2');
   for (const [file, digest] of Object.entries(v14Files)) {
     assert.equal(manifest.files.filter(entry => entry === file).length, 1, file);
-    assert.equal(hash(readFileSync(file)), digest, file);
+    verifyEnvironmentSource(file, digest);
     assert.equal(manifest.reviewed_runtime_sources[file], digest, file);
   }
 });

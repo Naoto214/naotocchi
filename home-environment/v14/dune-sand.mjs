@@ -34,6 +34,7 @@ export function paintDuneSand(ctx, scene, weather, wind, seconds, visit, quality
     const travel = (seconds+visit*41)/(5.6-j*.65)+j*.38;
     const p = frac(travel);
     const opacity = daylight*dryness*gust*smooth(p/.2)*smooth((1-p)/.37);
+    globalThis.homeSoundSignals?.sand(seconds,opacity);
     // A patch of grains repeatedly lifts and settles while advancing downslope.
     // Both ends of its traverse fade before the source moves to the next patch.
     const start = seeded(Math.floor(travel)*23+j)*46;

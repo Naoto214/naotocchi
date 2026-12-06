@@ -1,12 +1,12 @@
 // The E3 painters and final current/glitter are the versions used by Claude's #592.
 // Only the water footprint and the breaking edge change with the seasonal print.
 import {FINAL_EFFECTS} from '../living/final.mjs';
-import {drawSeaE} from './sea-e.mjs?v=9cb75e9dd794';
+import {drawSeaE} from './sea-e.mjs?v=83b6f9b1f419';
 import {drawRiverHomeCountry} from '../living/river-home-country.mjs';
 import {drawSnowCityLake} from '../living/snow-city-lake.mjs';
 import {riverFlow, waterGlints} from '../living/maximum.mjs';
 import {PAINTED_FEATURES} from '../living/painted-features.mjs';
-export {paintPlantTips} from './plant-water-tips.mjs?v=d7cde1d4022f';
+export {paintPlantTips} from './plant-water-tips.mjs?v=1f6c21ad57f2';
 
 const painters = {sea:drawSeaE, river_lake:drawRiverHomeCountry, memory_lake:drawSnowCityLake};
 const seasons = ['spring', 'summer', 'autumn', 'winter'];

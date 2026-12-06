@@ -512,7 +512,7 @@
             <section class="profile-section"><h3>きせつ</h3><div class="environment-choices" id="seasonModeGrid"></div></section>
             <section class="profile-section"><h3>ゲームのむずかしさ</h3><div class="environment-choices" id="difficultyModeGrid"></div><p class="profile-hint">「やさしい」は、年齢によって上がるむずかしさをおさえ、制限時間も長くなります。</p></section>
             <section class="profile-section"><h3>ゲームのながさ</h3><div class="environment-choices" id="gameLengthGrid"></div><p class="profile-hint">「みじかめ」は、20秒以上の制限時間を元の70%にします。ボード・カーリング・すごろくなど、手番で進むゲームの長さは変わりません。</p></section>
-            <section class="profile-section"><h3>おと</h3><div class="environment-choices" id="sfxModeGrid"></div><div class="environment-choices" id="bgmModeGrid"></div><p class="profile-hint">クイックモードのこえ</p><div class="environment-choices" id="quickVoiceGrid"></div></section>
+            <section class="profile-section"><h3>おと</h3><div class="environment-choices" id="sfxModeGrid"></div><label class="profile-hint">効果音の音量 <input type="range" id="sfxVolume" min="0" max="100" value="100"></label><div class="environment-choices" id="bgmModeGrid"></div><label class="profile-hint">BGMの音量 <input type="range" id="bgmVolume" min="0" max="100" value="100"></label><div class="environment-choices" id="ambienceModeGrid"></div><label class="profile-hint">環境音の音量 <input type="range" id="ambienceVolume" min="0" max="100" value="32"></label><p class="profile-hint">クイックモードのこえ</p><div class="environment-choices" id="quickVoiceGrid"></div><p class="profile-hint"><a href="assets/ambience/credits.html" target="_blank" rel="noopener">環境音の出典とライセンス</a></p></section>
             <div class="location-card"><div id="worldLocationLabel">げんざいち：まだわからない</div><p class="profile-hint" id="environmentStatus" role="status">現在地を調べると、近くのてんきにあわせられます。</p><button type="button" class="profile-code-btn" id="locationRefreshBtn">📍げんざいち・てんきをしらべる</button><p class="profile-hint">表示は市区町村まで。位置情報の数値はセーブに残しません。旅先に選んだ市区町村名は、景色を表示するために保存します。</p><div class="environment-credit">住所：<a href="https://geoapi.heartrails.com/" target="_blank" rel="noopener noreferrer">HeartRails Geo API</a> ／ 天気：<a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a></div></div>
           </div>
         </div>
@@ -912,7 +912,7 @@
   <script src="assets/bgm/catalog.js?v=20261114-0fdff208"></script>
   <script src="assets/bgm/placement.js?v=20261114-5d9381bd"></script>
   <script src="bgm-v2.js?v=20261114-072fe9b2"></script>
-  <script src="audio.js?v=20261114-88e1443d"></script>
+  <script src="audio.js?v=20261206-cd47a6dd"></script>
   <script src="care-status.js?v=886aa9482705"></script>
   <script src="emotion-state.js?v=d341ed6e7fe0"></script>
   <script src="relationship-expression.js?v=5fdba60b9155"></script>
@@ -933,8 +933,8 @@
   <script src="individuality.js?v=58f2b79761d4"></script>
   <script src="minigame-reactions.js?v=b610f680bcab"></script>
   <script src="home-production-model.js?v=77d4a1cb1528"></script>
-  <script src="home-production-diorama.js?v=485f3dcc11e1"></script>
-  <script src="script.js?v=a35e15e9b1f2"></script>
+  <script src="home-production-diorama.js?v=6ededf14e60e"></script>
+  <script src="script.js?v=dc5f6ddea634"></script>
   <script src="home-production-touch.js?v=32002260d912"></script>
   <script src="home-pinch-zoom-v16.js?v=98c456fad481"></script>
 <div id="individualityDialog" class="individual-dialog hidden" role="dialog" aria-modal="true" aria-labelledby="individualityTitle"><div class="individual-panel"><span id="individualitySpeaker" class="lane-speaker hidden"></span><h2 id="individualityTitle"></h2><p id="individualityText"></p><div id="individualityChoices"></div><button type="button" id="individualityLater">あとで</button></div></div>
