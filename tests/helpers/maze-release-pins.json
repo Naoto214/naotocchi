@@ -1,0 +1,73 @@
+{
+  "games.js": {
+    "before": "733c460a9c1e5ec520440f8ae532b656146baa72",
+    "after": "87e1cc0ee03bf6e1ebcb6b40306c3b65cee8892e",
+    "size": 1046401,
+    "reverse": [
+      [
+        222062,
+        222062,
+        "        const holes = [];\n        const floor = [];\n        for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) if (map[y][x] === '.' && d0[y][x] >= 3) floor.push({ x, y });\n        floor.sort(() => Math.random() - 0.5);\n        const holeCount = Math.round(lerp(2, 4, difficulty));\n        for (const c of floor) {\n          if (holes.length >= holeCount) break;\n          if ([goal, ...holes].some((p) => Math.abs(p.x - c.x) + Math.abs(p.y - c.y) < 3)) continue;\n          holes.push(c);\n        }\n"
+      ],
+      [
+        222013,
+        222013,
+        "        const goal = pickFarCell(map, [d0], [start]);\n        // 進み具合(失敗した ときの 点)は「ゴールまでの 道のり」で はかる。スタートでは dG = d0[goal] なので 0、ゴールで 1。\n        // 以前は 更新だけ マンハッタン距離で、スタートに いるだけで 進み具合が 約半分(=30点台)に なっていた(監査 2026-11-24 P1)\n"
+      ],
+      [
+        221897,
+        221974,
+        ""
+      ],
+      [
+        221775,
+        221775,
+        "        const map = generateMaze(N, N, 2);\n"
+      ],
+      [
+        218723,
+        221588,
+        ""
+      ],
+      [
+        112023,
+        112280,
+        "{ const m = map.map((row) => Array.from(row)); m[c.y][c.x] = '#'; const d = mazeBfs(m, start.x, start.y); if ([exit, ...chests].some((p) => d[p.y][p.x] < 0 || d[p.y][p.x] > d0[p.y][p.x] + 2)) continue;"
+      ],
+      [
+        111424,
+        111485,
+        ""
+      ]
+    ]
+  },
+  "index.html": {
+    "before": "67f9288b5f0dc548cde442b72928334c8838a4ec",
+    "after": "7d896e978ea3e10893c5a600910527661efd0f47",
+    "size": 73915,
+    "reverse": [
+      [
+        71592,
+        71604,
+        "d718beadbad3"
+      ]
+    ]
+  },
+  "tools/pages/allowlist.json": {
+    "before": "9a9a6b0df1da79f649d3c79f738f8bb11055d345",
+    "after": "6b607db4ed285bb59deed81cfc67f1c92f4388b5",
+    "size": 330042,
+    "reverse": [
+      [
+        293564,
+        293628,
+        "42c91fc1b8703367bab6737f4b1d6b8c7b7f7866e2f59f545e6f99123a52ec64"
+      ],
+      [
+        291158,
+        291222,
+        "d718beadbad3aa1af953a3ccebb0f794494f1035ec86b69f5bd95edf3d83828e"
+      ]
+    ]
+  }
+}
