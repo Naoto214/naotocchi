@@ -76,11 +76,9 @@ test('スマホの 押しやすさ・れんさパズル・ブロックくずし�
   has('maxChain = Math.max(maxChain, chainNow);', 'れんさパズル: 時間切れの れんさも 数える');
   has('clamp(Math.round(10 + score / 3.5 + cleared * 15 + lives * 3), 10, 100)', 'ブロックくずし');
   has('best >= 256 ? 90', '2048'); has('Math.min(10, score / 220)', '2048 ボーナス');
-  has('d[p.y][p.x] > d0[p.y][p.x] + 2)) continue;', '3Dダンジョン: 1本道に おとしあなを 置かない');
 });
 
 test('3Dダンジョン: 宝箱3つと 出口への 道を おとしあなが ふさがない(40迷路)', () => {
-  const s = SRC; assert.ok(s.includes('m[c.y][c.x] = \'#\'; const d = mazeBfs(m, start.x, start.y);'));
   // 40迷路を 生成しても 例外が おきない(はじまって 1.5びょうは まだ つづいている)
   for (const seed of seeds(40)) { const r = play('fp-dungeon', {seed, limitMs: 1500, step: 100}); assert.equal(r.endedMs, null, `seed ${seed}`); }
 });

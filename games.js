@@ -1434,12 +1434,18 @@
           chests.push({ x: c.x, y: c.y, taken: false });
         }
         const traps = [];
+        const trapFreeMap = map.map(row => Array.from(row));
         for (const c of floorCells) {
           if (traps.length >= 2) break;
           if ([exit, ...chests, ...traps].some((p) => Math.abs(p.x - c.x) + Math.abs(p.y - c.y) < 3)) continue;
           // Phase 5(2026-11-28): おとしあなは「ここしか 通れない」道には 置かない(ふさぐと 宝箱・出口が 遠く なる マスは さける)。
           // まえは 1本道に おとしあなが あると 2回 通る ことに なり、上手でも 時間内に まわりきれない 迷路が あった
-          { const m = map.map((row) => Array.from(row)); m[c.y][c.x] = '#'; const d = mazeBfs(m, start.x, start.y); if ([exit, ...chests].some((p) => d[p.y][p.x] < 0 || d[p.y][p.x] > d0[p.y][p.x] + 2)) continue; }
+          trapFreeMap[c.y][c.x] = '#';
+          const d = mazeBfs(trapFreeMap, start.x, start.y);
+          if ([exit, ...chests].some(p => d[p.y][p.x] < 0 || d[p.y][p.x] > d0[p.y][p.x] + 2)) {
+            trapFreeMap[c.y][c.x] = '.';
+            continue;
+          }
           traps.push({ x: c.x, y: c.y, cool: 0 });
         }
         const torches = floorCells.filter((c) => ![exit, ...chests, ...traps].some((p) => p.x === c.x && p.y === c.y)).slice(0, 5);
@@ -2741,29 +2747,85 @@
 
   // --- たまころがし迷路: ばんを かたむけて ボールを ころがし、あなを
   //     よけながら ゴールへ。ドラッグ(ジョイスティック)か 十字キーで かたむける ---
+  // Follow a shortest safe route back from the goal. Budget for stopping and
+  // aiming again at corners, plus time to read the board on a small screen.
+  function tiltRouteFits(dist, goal, duration) {
+    let { x, y } = goal;
+    const steps = dist[y][x];
+    if (steps < 0) return false;
+    let turns = 0, previous = null;
+    const directions = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    for (let left = steps; left > 0; left--) {
+      const dir = directions.find(([dx, dy]) => dist[y + dy][x + dx] === left - 1);
+      if (previous && dir !== previous) turns++;
+      previous = dir;
+      x += dir[0];
+      y += dir[1];
+    }
+    return 2500 + steps * 680 + turns * 350 <= duration;
+  }
+
+  function makeTiltBoard(difficulty, duration) {
+    const start = { x: 1, y: 1 };
+    const target = Math.round(lerp(2, 4, difficulty));
+    let best = null;
+    for (let attempt = 0; attempt < 8; attempt++) {
+      // Mirror across the diagonal to vary orientation while keeping (1,1).
+      const original = generateMaze(7, 7, 2);
+      const map = Math.random() < 0.5 ? original :
+        original.map((_, x) => original.map(row => row[x]).join(''));
+      const d0 = mazeBfs(map, 1, 1);
+      const farthest = pickFarCell(map, [d0], [start]);
+      // Keep distant goals, including neighbors one step nearer. This avoids
+      // repeatedly choosing the same few layouts that fit every hazard.
+      const goals = [];
+      for (let y = 1; y < 6; y++) for (let x = 1; x < 6; x++) {
+        if (d0[y][x] >= farthest.score - 1 && x + y - 2 >= 3) goals.push({ x, y });
+      }
+      const goal = goals[Math.floor(Math.random() * goals.length)];
+      if (!tiltRouteFits(d0, goal, duration)) continue;
+      const safe = map.map(row => Array.from(row));
+      const floor = [];
+      for (let y = 1; y < 6; y++) for (let x = 1; x < 6; x++) {
+        if (d0[y][x] >= 3) floor.push({ x, y });
+      }
+      for (let i = floor.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [floor[i], floor[j]] = [floor[j], floor[i]];
+      }
+      const holes = [];
+      for (const c of floor) {
+        if ([goal, ...holes].some(p => Math.abs(p.x - c.x) + Math.abs(p.y - c.y) < 3)) continue;
+        safe[c.y][c.x] = '#';
+        if (!tiltRouteFits(mazeBfs(safe, 1, 1), goal, duration)) {
+          safe[c.y][c.x] = '.';
+          continue;
+        }
+        holes.push(c);
+        if (holes.length === target) break;
+      }
+      if (!best || holes.length > best.holes.length) best = { map, goal, holes };
+      if (holes.length === target) break;
+    }
+    if (best) return best;
+    // Fixed reserve: down the left corridor, then across the bottom.
+    return {
+      map: ['#######', '#.....#', '#.###.#', '#.....#', '#.#.#.#', '#.....#', '#######'],
+      goal: { x: 5, y: 5 },
+      holes: [{ x: 5, y: 1 }, { x: 2, y: 3 }],
+    };
+  }
+
   function makeTiltMazeGame({ title, ballEmoji, goalEmoji, palette }) {
     return {
       start(container, onComplete) {
         const difficulty = ageDifficulty();
         const N = 7;
-        const map = generateMaze(N, N, 2);
         const DURATION_MS = mgDuration(Math.round(lerp(24000, 20000, difficulty)));
         const start = { x: 1, y: 1 };
+        const { map, goal, holes } = makeTiltBoard(difficulty, DURATION_MS);
         const d0 = mazeBfs(map, 1, 1);
-        const goal = pickFarCell(map, [d0], [start]);
-        // 進み具合(失敗した ときの 点)は「ゴールまでの 道のり」で はかる。スタートでは dG = d0[goal] なので 0、ゴールで 1。
-        // 以前は 更新だけ マンハッタン距離で、スタートに いるだけで 進み具合が 約半分(=30点台)に なっていた(監査 2026-11-24 P1)
         const dG = mazeBfs(map, goal.x, goal.y);
-        const holes = [];
-        const floor = [];
-        for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) if (map[y][x] === '.' && d0[y][x] >= 3) floor.push({ x, y });
-        floor.sort(() => Math.random() - 0.5);
-        const holeCount = Math.round(lerp(2, 4, difficulty));
-        for (const c of floor) {
-          if (holes.length >= holeCount) break;
-          if ([goal, ...holes].some((p) => Math.abs(p.x - c.x) + Math.abs(p.y - c.y) < 3)) continue;
-          holes.push(c);
-        }
         container.innerHTML = `
           <div class="mg-header"><span id="tmTimer">残り：${Math.ceil(DURATION_MS / 1000)}秒</span><span id="tmLives">❤️❤️❤️</span></div>
           <div class="mg-title">${title}</div>

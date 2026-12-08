@@ -12,6 +12,7 @@ on:
       - 'script.js'
       - 'index.html'
       - 'tests/minigame-phase5-*.cjs'
+      - 'tests/maze-*.cjs'
       - 'tests/helpers/**'
       - 'package*.json'
       - '.github/workflows/minigame-phase5.yml'
@@ -23,6 +24,7 @@ on:
       - 'script.js'
       - 'index.html'
       - 'tests/minigame-phase5-*.cjs'
+      - 'tests/maze-*.cjs'
       - 'tests/helpers/**'
       - 'package*.json'
       - '.github/workflows/minigame-phase5.yml'
@@ -44,6 +46,10 @@ jobs:
       - run: npx playwright install --with-deps chromium webkit
       - name: Scoring regressions (harness)
         run: node --test tests/minigame-phase5-test.cjs
+      - name: Maze routes and touchscreen clears
+        run: |
+          node --test tests/maze-routes-test.cjs
+          node tests/maze-touch-browser.cjs
       - name: Real page, phone size, touch (Chromium and WebKit)
         run: |
           mkdir -p test-results/minigame-phase5
