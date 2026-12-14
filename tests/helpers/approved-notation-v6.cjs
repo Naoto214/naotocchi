@@ -35,6 +35,8 @@ const cardLayoutPins = require('./card-layout-release-pins.json');
 
 const groundingPins = require('./meguru-grounding-pins.json');
 
+const shoreSoundPins = require('./meguru-shore-sound-pins.json');
+
 const seasonPins = require('./meguru-seasons-pins.json');
 
 const atmospherePins = require('./meguru-atmosphere-pins.json');
@@ -45,7 +47,12 @@ const minigameQualityPins2 = require('./minigame-quality-release-pins-2.json');
 
 const reunionPins = require('./reunion-release-pins.json');
 
+function restoreBeforeShoreSound(file, bytes) {
+  return restoreDelta(file, bytes, shoreSoundPins[file]);
+}
+
 function restorePerformanceRelease(file, bytes) {
+  bytes = restoreBeforeShoreSound(file, bytes);
   bytes = restoreDelta(file, bytes, reunionPins[file]);
   bytes = restoreDelta(file, bytes, minigameQualityPins2[file]);
   bytes = restoreDelta(file, bytes, seasonPins[file]);
@@ -126,4 +133,4 @@ function restore(file, text) {
   return bytes === null ? null : bytes.toString('utf8');
 }
 
-module.exports = {files, verifyCurrent, restore, restoreBytes, restoreV15, restoreV16, restoreForestRelease, restoreStartupRelease, restoreApprovedEnvironment, restorePerformanceRelease};
+module.exports = {restoreBeforeShoreSound, files, verifyCurrent, restore, restoreBytes, restoreV15, restoreV16, restoreForestRelease, restoreStartupRelease, restoreApprovedEnvironment, restorePerformanceRelease};

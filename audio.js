@@ -30,7 +30,7 @@
       const scene = currentScene();
       if (scene !== 'home' && scene !== 'night') return null;
       const volumeValue = volume('ambienceVolume',.32);
-      const state = volumeValue && window.NaotocchiHomeSoundscape?.();
+      const state = volumeValue && (S.walkSoundscape?.() ?? window.NaotocchiHomeSoundscape?.());
       return state && {...state,volume:volumeValue};
     }
     async function loadAmbience() {

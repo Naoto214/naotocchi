@@ -33,11 +33,13 @@ export function soundscape({env, air}, signals) {
   const cloudy = weather === 'cloudy' && exposed && region !== 'memory_lake';
   let level = beds[base] * (snow ? .62 : cloudy ? .90 : 1) * (night ? .89 : 1);
   if (windBeds.has(base)) level *= .09 + .96 * wind;
-  if (base === 'brook') level *= .87 + .18 * motion.current;
-  if (base === 'surf') level *= .57 + .50 * (motion.shore ?? .45);
+  if (base === 'brook') level *= .87 + .18 * (air.current ?? motion.current);
+  const shore = air.shore ?? motion.shore;
+  if (base === 'surf') level *= .57 + .50 * (shore ?? .45);
+  if (base === 'surf' || base === 'brook') level *= air.water ?? 1;
   if (base === 'lake') level *= .90 + .10 * strength;
 
-  return {base, level, wind, windBed: windBeds.has(base), windExposure, shore: motion.shore, rain,
+  return {base, level, wind, windBed: windBeds.has(base), windExposure, shore, rain,
     breeze: rustles[region], breezeLevel: (region === 'home' ? .22 : .34) * wind * (season === 'autumn' ? 1.12 : 1),
     surface: surfaces[region] || 'soil', rainLevel: (region === 'home' ? .34 : .39) * clamp(rain / 1.45) ** .83,
     cutoff: (baseCutoffs[base] || 7700) * (snow ? .70 : night ? .91 : 1),
