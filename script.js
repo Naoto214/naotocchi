@@ -20580,7 +20580,7 @@
     hiddenSince = 0;
     const recorded = recordAbsence(Date.now(), since);
     saveState();
-    if (recorded) render();
+    if (recorded || state.isSleeping) render();
   }
   window.addEventListener('pageshow', resumeAbsence);
   document.addEventListener('visibilitychange', () => {
