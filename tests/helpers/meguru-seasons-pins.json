@@ -1,0 +1,123 @@
+{
+  "meguru-3d.mjs": {
+    "before": "837e202fbdf828a8490c2d4a80ba8da4018aab01",
+    "after": "a15de8da42ed40ce31cc73807e2f1bb2d62dcd78",
+    "size": 161553,
+    "reverse": [
+      [
+        150123,
+        150232,
+        "        const m = b.meshes[shape], it = b.inst[shape] && b.inst[shape][i]; if (!m || !it) continue;\n"
+      ],
+      [
+        147005,
+        147218,
+        "    for (const oc of b.hidden) for (const rf of oc.refs) { const key = oc.ob.id + ':' + rf.shape + ':' + rf.i; wanted.push(key); refOf.set(key, rf); ocOf.set(key, oc); }\n"
+      ],
+      [
+        144422,
+        144485,
+        "      const m = b.meshes[rf.shape]; if (!m) continue;\n"
+      ],
+      [
+        132926,
+        133362,
+        ""
+      ],
+      [
+        131190,
+        132170,
+        ""
+      ],
+      [
+        130844,
+        130951,
+        ""
+      ],
+      [
+        130578,
+        130778,
+        "    const skey = sk + (snowy ? ':snow' : '') + (coneSnow ? ':c' : '') + (peakSnow ? ':p' : '');\n"
+      ],
+      [
+        126556,
+        126653,
+        ""
+      ],
+      [
+        120373,
+        120721,
+        "    return { atmosphere, aquatic, livingClock, homeCars, homeWheels, homeWindowMaterial:MAT.homewindowwpanel, rid: world.regionId, motion: world.motion || null, sc, hemi, sun, amb, meshes, boards, actorGeo, shadows, actors: new Map(), disposables, objects: count, lastYaw: null, seasonKey: null, refreshGround, water, waterAnim,\n"
+      ],
+      [
+        95300,
+        97245,
+        "          case 'crown': push(pt.small ? 'crownSmall' : ob.type === 'bigtree' ? 'crownBig' : 'crown', { x: px, y: pt.y, z: pz, sx: pt.r, sy: pt.r * pt.sy, sz: pt.r, ry: t * TAU + (pt.spin || 0), tint: t, color: pt.color || shadeOf(FOL.crown, pt.shade), leafy: !pt.color && !jungle3d && (ob.type === 'broadleaf' || ob.type === 'bigtree') }); break;\n"
+      ],
+      [
+        93811,
+        94056,
+        ""
+      ],
+      [
+        92053,
+        92690,
+        ""
+      ],
+      [
+        89255,
+        89300,
+        ""
+      ],
+      [
+        89198,
+        89233,
+        ""
+      ],
+      [
+        88768,
+        89093,
+        "    const MAT_ALIAS = { wtrunk: 'wbox', wnut: 'wbox', snowcap: 'snowcone', trunk2: 'trunk', crownSmall: 'crown', frond: 'kelp', wpanel: 'wbox', nut8: 'nut', gable: 'wroof', wcone4: 'wcone', wcone6: 'wcone', roof6: 'wroof', roof8: 'wroof', roof4: 'wroof', glowcone6: 'glowcone', glowcone4: 'glowcone' };\n"
+      ],
+      [
+        1588,
+        1735,
+        "import { createWorldAtmosphere, windMaterial, shoreMaterial, environmentControls } from './world-atmosphere.mjs';\n"
+      ]
+    ]
+  },
+  "index.html": {
+    "before": "9f6efc9752f4512a97c08dcaa1d26130102d1a94",
+    "after": "e48c15d62328c56c994bc683cf30ddf77b918e26",
+    "size": 73915,
+    "reverse": [
+      [
+        71319,
+        71403,
+        "  <template id=\"meguru3dModule\" data-src=\"meguru-3d.mjs?v=c954ff317d50\"></template>\n"
+      ]
+    ]
+  },
+  "tools/pages/allowlist.json": {
+    "before": "14394b699f96af67fb256aca61a2c8cd6a0b62a1",
+    "after": "a1626fc699acaae3bc1df12328d394b7f196903a",
+    "size": 330166,
+    "reverse": [
+      [
+        308403,
+        308499,
+        "    \"world-atmosphere.mjs\": \"5ba03edfdf8bbef054455b8a2fd817e58d69517858fe90bce6a675631f47317a\",\n"
+      ],
+      [
+        294313,
+        294402,
+        "    \"meguru-3d.mjs\": \"c954ff317d501b8bfd6574709c5ebdc9eaafc6139ac5a213c1392ce926460328\",\n"
+      ],
+      [
+        293573,
+        293659,
+        "    \"index.html\": \"8125c0eb9279ee56ab0971b5b1bd5c97b67e66119dd8fbefecc08c67590c644b\",\n"
+      ]
+    ]
+  }
+}

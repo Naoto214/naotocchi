@@ -35,7 +35,10 @@ const groundingPins = require('./meguru-grounding-pins.json');
 
 const atmospherePins = require('./meguru-atmosphere-pins.json');
 
+const seasonPins = require('./meguru-seasons-pins.json');
+
 function restorePerformanceRelease(file, bytes) {
+  bytes = restoreDelta(file, bytes, seasonPins[file]);
   bytes = restoreDelta(file, bytes, atmospherePins[file]);
   bytes = restoreDelta(file, bytes, groundingPins[file]);
   bytes = restoreDelta(file, bytes, mazePins[file]);

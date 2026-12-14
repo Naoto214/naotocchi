@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createClimate } from '../home-environment/home-climate.mjs';
-import { localAir } from '../world-atmosphere.mjs';
+import { localAir, roofSnowDepth } from '../world-atmosphere.mjs';
 
 test('海風は地域境界で補間され、手動の無風と夜間の星空を再現できる', () => {
   const regions = { sea: { climate: 'mild-coast' }, jungle: { climate: 'tropical' } };
@@ -22,4 +22,14 @@ test('降雪のある山と積雪しないジャングルはホームの降水�
   assert.equal(sample('mountain').layers.precipitation, 'snow');
   assert.equal(sample('jungle').layers.precipitation, null);
   assert.equal(sample('deepsea').layers.precipitation, null);
+});
+
+test('積雪の厚みは亜寒帯・高山・温帯を区別し、海岸と熱帯の屋根には積もらない', () => {
+  assert.equal(roofSnowDepth('alpine', 'winter', null), 4.5);
+  assert.equal(roofSnowDepth('subarctic', 'autumn', null), 4.5);
+  assert.equal(roofSnowDepth('temperate', 'winter', 'snow'), 2.8);
+  assert.equal(roofSnowDepth('temperate', 'winter', 'rain'), 0);
+  for (const climate of ['tropical', 'arid', 'mild-coast']) {
+    assert.equal(roofSnowDepth(climate, 'winter', 'snow'), 0);
+  }
 });
