@@ -1,0 +1,152 @@
+// ミニゲーム共通品質基準(docs/minigame-quality/STANDARDS.md)の 回帰テスト。
+// 基準を 足したら ここにも 番人を 足す。DOM と 時計・canvas は ハーネスの 代用品(実機の 指の 証拠は
+// tests/road-run-quality-browser.cjs)。
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const {harness} = require('./helpers/runtime-harness.cjs');
+
+const RECT = () => ({left: 0, top: 0, right: 300, bottom: 100, width: 300, height: 100, x: 0, y: 0});
+function halvesPad(h, opts) {
+  const host = h.document.createElement('div');
+  const pad = h.api.createTouchPad(host, Object.assign({mode: 'halves'}, opts));
+  pad.el.getBoundingClientRect = RECT;
+  return pad;
+}
+const down = (h, pad, x, id = 1) => h.dispatch(pad.el, 'pointerdown', {pointerId: id, clientX: x, clientY: 50});
+const move = (h, pad, x, id = 1) => h.dispatch(pad.el, 'pointermove', {pointerId: id, clientX: x, clientY: 50});
+const up = (h, pad, x, id = 1) => h.dispatch(pad.el, 'pointerup', {pointerId: id, clientX: x, clientY: 50});
+
+test('Q-IN-1 halves pad: one touch on a half is one lane, without moving the finger or waiting for release', () => {
+  const h = harness();
+  const steps = [];
+  const pad = halvesPad(h, {onStep: (dx) => steps.push(dx)});
+  down(h, pad, 40);
+  assert.deepEqual(steps, [-1], 'left half fires on pointerdown');
+  down(h, pad, 260, 2); // 1本目を はなす前の 2本目
+  assert.deepEqual(steps, [-1, 1], 'a second finger before the first lifts still counts');
+  up(h, pad, 40); up(h, pad, 260, 2);
+  assert.deepEqual(steps, [-1, 1], 'release adds nothing');
+  for (let i = 0; i < 6; i++) { h.advance(30); down(h, pad, i % 2 ? 290 : 10, 3); up(h, pad, i % 2 ? 290 : 10, 3); }
+  assert.deepEqual(steps.slice(2), [-1, 1, -1, 1, -1, 1], 'rapid alternating taps (30ms) each count once');
+  // 真ん中の すぐ 左右も はんぶんで きまる(デッドゾーンなし)
+  steps.length = 0; down(h, pad, 149); up(h, pad, 149); down(h, pad, 151); up(h, pad, 151);
+  assert.deepEqual(steps, [-1, 1]);
+  // PC の やじるしキーは 実ブラウザで 確認(tests/road-run-quality-browser.cjs。ハーネスの DOM は data-key を 読めない)
+  pad.destroy();
+});
+
+test('Q-IN-1 halves pad (hold): placing a finger steers at once, sliding switches, lifting stops, newest finger wins', () => {
+  const h = harness();
+  const v = [];
+  const pad = halvesPad(h, {hold: true, onVector: (x) => v.push(x)});
+  down(h, pad, 30);
+  assert.deepEqual(v, [-1], 'steers left without any movement');
+  assert.equal(pad.held.left, true);
+  h.advance(500);
+  assert.equal(pad.held.left, true, 'keeps steering while the finger rests');
+  move(h, pad, 250);
+  assert.deepEqual(v, [-1, 1], 'sliding to the other half switches');
+  up(h, pad, 250);
+  assert.deepEqual(v, [-1, 1, 0], 'lifting stops');
+  down(h, pad, 30, 1); down(h, pad, 270, 2);
+  assert.equal(v[v.length - 1], 1, 'the newest finger wins');
+  up(h, pad, 270, 2);
+  assert.equal(v[v.length - 1], -1, 'the remaining finger takes over');
+  up(h, pad, 30, 1);
+  assert.equal(v[v.length - 1], 0);
+  pad.destroy();
+});
+
+test('Q-IN-1 no left/right game still needs a swipe on the pad to steer', () => {
+  const src = fs.readFileSync('games.js', 'utf8');
+  // 押しているだけで 左右に 動く ゲームは mode:'halves'(hold:true)。なぞらないと 動かない 'vector' + axis:'x' に もどさない
+  assert.doesNotMatch(src, /mgPad\(container, \{ mode: 'vector', axis: 'x'/);
+  // ロードラン(と 同じ 本体の 5本)は 1タップで 1レーン
+  assert.match(src, /function makeRoadGame[\s\S]{0,4000}mgPad\(container, \{ mode: 'halves', onStep/);
+  // 説明文に「なぞって」左右の 案内が のこっていない(halves の ゲーム)
+  for (const m of src.matchAll(/mode: 'halves'/g)) {
+    const before = src.slice(Math.max(0, m.index - 1600), m.index);
+    const hint = before.slice(before.lastIndexOf('class="mg-hint"'));
+    assert.doesNotMatch(hint, /パッドを左右になぞ/, 'hint still says swipe: ' + hint.slice(0, 60));
+  }
+});
+
+// --- ロードラン(レーンラッシュ 本体) ---
+function fakeCtx(log) {
+  const grad = {addColorStop() {}};
+  return new Proxy({}, {
+    get(t, k) {
+      if (k in t) return t[k];
+      if (k === 'createLinearGradient' || k === 'createRadialGradient' || k === 'createPattern') return () => grad;
+      if (k === 'measureText') return () => ({width: 0});
+      return (...a) => { log.push({op: k, a, stroke: t.strokeStyle, fill: t.fillStyle}); };
+    },
+    set(t, k, v) { t[k] = v; return true; },
+  });
+}
+function playRoad(id, seed, {lanes = () => null, limit = 30000, onFrame} = {}) {
+  const log = [];
+  const h = harness({seed, canvasContext: fakeCtx(log)});
+  const game = h.api.games.find((g) => g.id === id);
+  let score = null;
+  h.api.startMinigame({id: game.id, start(c, done) { game.start(c, (s) => { score = s; done(s); }); }});
+  const view = h.get('minigameOverlay'), canvas = view.querySelector('#lrCanvas');
+  let t = 0, cur = 1;
+  while (score === null && t < limit) {
+    log.length = 0; h.advance(16); t += 16;
+    if (onFrame) onFrame(t, log);
+    const want = lanes(t);
+    if (want !== null && want !== cur) { h.dispatch(canvas, 'pointerdown', {pointerId: 1, clientX: [50, 150, 250][want], clientY: 150}); cur = want; }
+  }
+  return {score, t, view};
+}
+const ROADS = ['road-themed', 'road-city', 'road-jungle', 'road-desert', 'p3-drive', 'p3-space'];
+
+test('Q-VI-1 every lane-rush item carries a shape mark: round ring for good, spiky ring for bad; a legend shows at the start', () => {
+  for (const id of ROADS) {
+    let good = 0, bad = 0, legendAt = null, legendLast = 0;
+    const r = playRoad(id, 4, {limit: 9000, onFrame: (t, log) => {
+      if (log.some((e) => e.op === 'fillText' && e.a[0] === 'よける')) { legendAt ??= t; legendLast = t; }
+      for (const e of log) if (e.op === 'stroke') { if (e.stroke === '#1f9d55') good++; else if (e.stroke === '#e8262b') bad++; }
+    }});
+    assert.ok(good > 0 && bad > 0, `${id}: marks good ${good} bad ${bad}`);
+    assert.ok(legendAt !== null && legendAt < 200, id + ': legend from the first frame');
+    assert.ok(legendLast >= 3000 && legendLast < 4600, id + ': legend stays about 3.5s then goes, ' + legendLast);
+    assert.equal(r.view.querySelector('.mg-pad-halves') ? 1 : 0, 1, id + ': halves pad');
+  }
+});
+
+test('Q-SC-1 lane-rush score: idle play scores low, steady play scores well, always 8..100', () => {
+  const idle = [1, 2, 3].map((s) => playRoad('road-themed', s).score);
+  for (const s of idle) assert.ok(s >= 8 && s <= 40, 'idle ' + idle);
+  const busy = [1, 2, 3].map((s) => playRoad('road-city', s, {lanes: (t) => [1, 0, 1, 2][Math.floor(t / 700) % 4]}).score);
+  for (const s of busy) assert.ok(s >= 8 && s <= 100, 'busy ' + busy);
+});
+
+test('Q-DF-1 lane-rush pace: slow at first, faster later, and it never puts two bad items on one row', () => {
+  const src = fs.readFileSync('games.js', 'utf8');
+  const body = src.slice(src.indexOf('function makeRoadGame'), src.indexOf('const ROAD_GAME_VARIANTS'));
+  assert.match(body, /START_SPEED = SEG_LEN \* 15/, 'start speed');
+  assert.match(body, /GAP_START = 1\.15/, 'first gap 1.15s');
+  assert.match(body, /placeItem\(z, other, !isBad\)/, 'a pair is always one good and one bad');
+});
+
+// --- 進捗台帳(docs/minigame-quality) ---
+test('Q-RG-3 the progress ledger lists every minigame exactly once and PROGRESS.md is regenerated', () => {
+  const h = harness();
+  const data = JSON.parse(fs.readFileSync('docs/minigame-quality/progress.json', 'utf8'));
+  const ids = data.games.map((g) => g.id);
+  assert.equal(new Set(ids).size, ids.length, 'no duplicates');
+  const normal = h.api.games.map((g) => g.id), quick = h.api.QUICK_GAMES.map((g) => g.id);
+  assert.deepEqual([...ids].sort(), [...normal, ...quick].sort(), 'every normal and Quick game is in progress.json');
+  for (const g of data.games) {
+    assert.ok(['yes', 'no', 'recheck'].includes(g.ownerPlay) && ['yes', 'no', 'recheck'].includes(g.ownerFinal), g.id);
+    // 本人の 確認と 自動テストは べつの 欄。自動テストだけで 本人確認済みに しない
+    if (g.ownerFinal === 'yes') assert.equal(g.ownerPlay, 'yes', g.id + ': final check needs an owner play');
+  }
+  const {render, mdPath} = require('../tools/minigame-quality/progress.cjs');
+  assert.equal(fs.readFileSync(mdPath, 'utf8'), render(data), 'run node tools/minigame-quality/progress.cjs');
+  const standards = fs.readFileSync('docs/minigame-quality/STANDARDS.md', 'utf8');
+  for (const r of data.rounds) for (const id of r.standards) assert.match(standards, new RegExp('\\*\\*' + id + '[ *]'), id + ' is defined');
+});
