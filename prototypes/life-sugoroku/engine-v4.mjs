@@ -3,7 +3,7 @@ import {stageFor} from './stage-registry.mjs';
 // New tournaments use only the isolated official game host.
 import * as legacy from './engine.mjs';
 import {BOARD,TILE_SCHEMA,branchChoices} from './tiles-v4.mjs';
-import {ITEMS,SCHEDULE} from './data.mjs';
+import {ITEMS,ITEM_IDS,historicalItem,restoreInventory,naturalGrowthDue} from './data.mjs';
 import {PLAYER_SPECIES} from './canonical.mjs';
 import * as rules from './rules-v4.mjs';
 import {chooseText} from './numeric-text-v4.mjs';
@@ -42,7 +42,7 @@ function land(s){
  if(['friend','partner','friend-farewell','partner-farewell','time','transform'].includes(type)){show(s,rules.offer(p,type,n=>int(s,n),s.round));return;}
  if(type==='shop'){s.phase='shop';s.pending={kind:'shop',tileId:p.pos};return;}
  if(type==='item'){
-  const id=Object.keys(ITEMS)[int(s,6)],full=p.items.length===3;if(!full)p.items.push(id);else p.money+=5;
+  const id=ITEM_IDS[int(s,ITEM_IDS.length)],full=p.items.length===3;if(!full)p.items.push(id);else p.money+=5;
   const text=full?'持ちものがいっぱい。贈りものをお金＋5にかえてもらった。':`贈りものは「${ITEMS[id].name}」。次の番から使えるよ。`;
   const r=result('届いた贈りもの',text,{sodachi:0,money:full?5:0});record(s,p,'item-gift',text,{item:id,delta:r.delta});show(s,r);return;
  }
@@ -65,7 +65,7 @@ function step(s,to){
 function drawDice(s,now=0){const p=active(s),dice=p.dieMode==='double'?[1+int(s,6),1+int(s,6)]:[1+int(s,p.dieMode==='slow'?3:6)];s.pending={dice,remaining:dice.reduce((a,b)=>a+b,0),path:[p.pos],staged:true,presentation:'rolling',deadline:clock(now)+15000};s.phase='dice';}
 function endTurn(s){
  const p=active(s);record(s,p,'day','今日の発見を、ひとつ胸にしまった。');
- if(SCHEDULE[s.rounds].includes(s.round)&&p.evolvedRound!==s.round&&s.round>p.suppressUntil&&p.stage<8){const before=p.stage;p.stage++;p.evolvedRound=s.round;record(s,p,'evolve',`自然の成長：第${before}段階 → 第${p.stage}段階`,{before,after:p.stage});}
+ if(naturalGrowthDue(p,s.round,s.rounds)){const before=p.stage;p.stage++;p.evolvedRound=s.round;record(s,p,'evolve',`自然の成長：第${before}段階 → 第${p.stage}段階`,{source:'natural',before,after:p.stage});}
  p.turns++;p.used=false;p.bought=false;p.dieMode=null;s.pending=null;s.cpuPresentation=null;
  if(s.active<s.players.length-1){s.active++;s.phase='turn';return;}
  if(s.round===s.rounds){s.phase='done';return;}s.round++;s.active=0;s.phase='turn';
@@ -86,7 +86,7 @@ export function dispatch(state,c){
   s.cpuPresentation=entries.length?{skipped:true,player:player.id,round:state.round,text:entries.map(h=>h.text).join(' ')}:null;
   return s;
  }
- // Legacy item handling is reused unchanged (prices, clock, charm, seed, box).
+ // Legacy item handling is reused unchanged (prices and effects).
  if(c.type==='item')return legacy.dispatch(state,c);
  const s=copy(state),p=active(s),board=stageFor(s.stageId).board;
  switch(c.type){
@@ -108,7 +108,7 @@ export function dispatch(state,c){
   case 'official-open':need(s.phase==='v4-game-request');s.pending=openTournament(s,s.pending.pool,n=>int(s,n));s.phase='official';break;
   case 'official-checkpoint':need(s.phase==='official'&&c.requestId===s.pending.requestId&&c.seat===s.pending.seat);checkpoint(s,s.pending,c.snapshot);if(s.pending.results)s.phase='official-result';break;
   case 'continue':need(['result','official-result'].includes(s.phase));endTurn(s);break;
-  default:throw Error('VERSION 4の未接続または不正な操作です');
+  default:throw Object.assign(Error(`Unsupported board action ${String(c.type)} in phase ${s.phase}`),{code:'UNKNOWN_BOARD_ACTION'});
  }
  s.revision++;return s;
 }
@@ -124,13 +124,13 @@ export function restore(raw){
  need(['turn','dice','reroll','moving','branch','result','shop','v4-choice','v4-game-request','v4-event-request','event','official','official-result','done'].includes(s.phase));
  for(const [id,p] of s.players.entries()){
   need(p.id===id&&rules.validate(p)&&PLAYER_SPECIES.some(c=>c.id===p.character?.id));
-  for(const [k,min,max]of[['pos',0,47],['stage',1,8],['sodachi',0,100],['money',0,100000],['turns',0,s.rounds],['suppressUntil',0,s.rounds+1],['evolvedRound',0,s.rounds],['youth',0,2]])need(integer(p[k],min,max));
+  for(const [k,min,max]of[['pos',0,board.length-1],['stage',1,8],['sodachi',0,100],['money',0,100000],['turns',0,s.rounds],['suppressUntil',0,s.rounds+1],['evolvedRound',0,s.rounds],['youth',0,2]])need(integer(p[k],min,max));
   need(typeof p.human==='boolean'&&['easy','normal'].includes(p.difficulty)&&['used','bought','charm'].every(k=>typeof p[k]==='boolean')&&[null,'double','slow'].includes(p.dieMode));
-  need(Array.isArray(p.items)&&p.items.length<=3&&p.items.every(id=>ITEMS[id])&&Array.isArray(p.history)&&p.history.length<=1000&&p.history.every(h=>h&&typeof h.text==='string'&&typeof h.type==='string'&&integer(h.round,1,s.rounds)));
+  p.items=restoreInventory(p.items);need(Array.isArray(p.history)&&p.history.length<=1000&&p.history.every(h=>h&&typeof h.text==='string'&&typeof h.type==='string'&&integer(h.round,1,s.rounds)));
   need(p.numericRecent&&typeof p.numericRecent==='object'&&!Array.isArray(p.numericRecent));
-  need(Array.isArray(p.walkPath)&&p.walkPath.length>0&&p.walkPath.length<=14&&p.walkPath.at(-1)===p.pos&&p.walkPath.every((n,i)=>integer(n,0,47)&&(i===0||board[p.walkPath[i-1]].next.includes(n))));
+  need(Array.isArray(p.walkPath)&&p.walkPath.length>0&&p.walkPath.length<=14&&p.walkPath.at(-1)===p.pos&&p.walkPath.every((n,i)=>integer(n,0,board.length-1)&&(i===0||board[p.walkPath[i-1]].next.includes(n))));
   need(Array.isArray(p.routes)&&Array.isArray(p.seen)&&Array.isArray(p.redone));
-  for(const book of [p.purchases,p.uses])need(book&&typeof book==='object'&&!Array.isArray(book)&&Object.entries(book).every(([id,count])=>Object.hasOwn(ITEMS,id)&&integer(count,0,100)));
+  for(const book of [p.purchases,p.uses])need(book&&typeof book==='object'&&!Array.isArray(book)&&Object.entries(book).every(([id,count])=>historicalItem(id)&&integer(count,0,100)));
   need(p.turns===(s.phase==='done'?s.rounds:s.round-1+(id<s.active?1:0)));
   need(p.rerollLedger.every(h=>h.round<=s.round));
  }
@@ -139,7 +139,7 @@ export function restore(raw){
  const p=active(s),m=s.pending;
  if(['dice','reroll','moving','branch'].includes(s.phase)){
   need(m?.staged===true&&m.dice?.length===(p.dieMode==='double'?2:1)&&m.dice.every(v=>v<=(p.dieMode==='slow'?3:6))&&Array.isArray(m.dice)&&m.dice.length>=1&&m.dice.length<=2&&m.dice.every(v=>integer(v,1,6))&&integer(m.remaining,1,12));
-  need(Array.isArray(m.path)&&m.path.length>0&&m.path.at(-1)===p.pos&&m.path.every((n,i)=>integer(n,0,47)&&(i===0||board[m.path[i-1]].next.includes(n)))&&m.remaining+m.path.length-1===m.dice.reduce((a,b)=>a+b,0));
+  need(Array.isArray(m.path)&&m.path.length>0&&m.path.at(-1)===p.pos&&m.path.every((n,i)=>integer(n,0,board.length-1)&&(i===0||board[m.path[i-1]].next.includes(n)))&&m.remaining+m.path.length-1===m.dice.reduce((a,b)=>a+b,0));
   if(s.phase==='dice')need(['rolling','settling'].includes(m.presentation)&&Number.isFinite(m.deadline)&&m.path.length===1);
   if(s.phase==='reroll')need(p.rerolls>0&&m.path.length===1);
   if(s.phase==='moving')need(board[p.pos].next.length===1);
@@ -165,7 +165,7 @@ export function cpuAction(s){
  const pick=n=>int(copy(s),n),normal=p.difficulty==='normal';
  switch(s.phase){
   case 'turn':{
-   const id=!p.used&&p.items.find(id=>id==='clock'?s.rewind&&p.stage>=4&&s.round<=s.rounds-3:id==='charm'?!p.charm:id==='seed'?p.sodachi<=97:true);
+   const id=!p.used&&p.items.find(id=>Object.hasOwn(ITEMS,id)&&(id!=='charm'||!p.charm)&&(id!=='seed'||p.sodachi<=97));
    return id?act('item',{id}):act('dice-start');
   }
   case 'dice':return act(s.pending.presentation==='rolling'?'dice-stop':'dice-settle');
@@ -179,7 +179,7 @@ export function cpuAction(s){
    return act('choose',{index});
   }
   case 'shop':{
-   const ids=Object.keys(ITEMS).filter(id=>ITEMS[id].price<=p.money&&(id!=='clock'||s.rewind));
+   const ids=ITEM_IDS.filter(id=>ITEMS[id].price<=p.money);
    if(p.bought||p.items.length>=3||!ids.length)return act('leave-shop');
    const id=normal?(ids.includes('seed')&&p.sodachi<95?'seed':ids.includes('charm')&&!p.charm?'charm':ids[pick(ids.length)]):ids[pick(ids.length)];
    return act('buy',{id});

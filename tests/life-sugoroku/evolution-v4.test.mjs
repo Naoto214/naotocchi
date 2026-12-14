@@ -6,18 +6,15 @@ import {evolutionPresentation} from '../../prototypes/life-sugoroku/evolution-v4
 function game(){
  return createGame({seed:31,rounds:10,stageId:'swiss',players:['dog','cat'].map((id,i)=>({character:{id},human:i===0}))});
 }
-test('all seats start with an independent clock and restore preserves a spent clock',()=>{
- const s=game();
- assert.deepEqual(s.players.map(p=>p.items),[['clock'],['clock']]);
+test('old match codes retire only held clocks and preserve settled effects',()=>{
+ const s=game(),p=s.players[0];
+ p.stage=3;p.items=['clock','seed','clock'];p.suppressUntil=2;p.youth=1;p.uses.clock=1;p.purchases.clock=2;
+ p.history.push({round:1,type:'item',text:'ときもどし時計を使った。'});
+ const next=restore(serialize(s));
+ assert.deepEqual(next.players[0],{...p,items:['seed']});
+ assert.deepEqual(restore(serialize(next)),next);
  assert.throws(()=>dispatch(s,{type:'item',id:'clock',revision:0}));
- s.players[0].stage=3;
- const command={type:'item',id:'clock',revision:0},next=dispatch(s,command);
- assert.deepEqual(restore(serialize(next)).players.map(p=>p.items),[[],['clock']]);
- const change=evolutionPresentation(s,next,command);
- assert.equal(change.title,'若返り');
- assert.match(change.reason,/ときもどし時計/);
- assert.equal(change.before.image,'assets/characters/dog/03.png');
- assert.equal(change.after.image,'assets/characters/dog/01.png');
+ next.phase='shop';assert.throws(()=>dispatch(next,{type:'buy',id:'clock',revision:0}));
 });
 test('natural growth shows the seat that just finished and its scheduled round',()=>{
  const s=game();s.round=2;s.phase='result';s.active=1;
