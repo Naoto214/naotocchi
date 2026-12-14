@@ -51,11 +51,14 @@ const stops = `
 チューリッヒ帰還 8.546 47.366 growth-minus`.trim().split('\n');
 const forks={2:5,7:12,21:25,26:34,35:44,41:44};
 export const width=7200,height=4800;
+// Separate adjacent station markers at local scale, retaining the geographic anchor.
+const offsets={0:[-14,-18],47:[16,20],8:[-18,12],9:[20,-16],38:[-20,-16],39:[20,18]};
 export function project(lon,lat){return {x:(lon-5.85)*width/4.8,y:(47.85-lat)*height/2.07};}
 export const board=stops.map((row,id)=>{
  const [label,lon,lat,type]=row.split(' '),region=id<6?'中央スイス':id<14?'ベルナーオーバーラント':id<19?'西スイス':id<26?'ヴァレー':id<29?'ゴッタルド':id<34?'ティチーノ':id<46?'グラウビュンデン':'チューリッヒ湖';
  const next=[(id+1)%48];if(id in forks)next.push(forks[id]);
- return {id,label,lon:+lon,lat:+lat,...project(lon,lat),type,region,worldRegion:region,next};
+ const anchor=project(lon,lat),[dx,dy]=offsets[id]||[0,0];
+ return {id,label,lon:+lon,lat:+lat,anchor,x:anchor.x+dx,y:anchor.y+dy,type,region,worldRegion:region,next};
 });
 const hergiswil=[8.31,46.98],wildi=[7.87,46.665],spiez=[7.68,46.687],reichenau=[9.41,46.82],oberalp=[8.67,46.66],samedan=[9.87,46.53],pontresina=[9.90,46.49];
 const via={
@@ -75,7 +78,7 @@ const via={
 export function route(from,to){return [from,...(via[from+'-'+to]||[]),to].map(v=>Array.isArray(v)?project(...v):board[v]);}
 export function landscape(){
  const paths=board.flatMap(n=>n.next.map(to=>route(n.id,to).map(p=>p.x+','+p.y).join(' ')));
- return '<image href="./swiss/map.jpg" width="7200" height="4800"/>'+paths.map(points=>'<polyline points="'+points+'" fill="none" stroke="#fff7e4" stroke-width="9"/><polyline points="'+points+'" fill="none" stroke="#a13e38" stroke-width="4" stroke-dasharray="12 5"/>').join('')+scenery(board)+overviewLayer(paths);
+ return '<image href="./swiss/map.jpg" width="7200" height="4800"/>'+paths.map(points=>'<polyline points="'+points+'" fill="none" stroke="#fff7e4" stroke-width="9"/><polyline points="'+points+'" fill="none" stroke="#a13e38" stroke-width="4" stroke-dasharray="12 5"/>').join('')+scenery(board)+board.map(n=>`<text x="${n.x}" y="${n.y+37}" text-anchor="middle" font-size="13" font-weight="bold" fill="#33483e" stroke="#fff7e5" stroke-width="4" paint-order="stroke">${n.label}</text>`).join('')+overviewLayer(paths);
 }
 function overviewLayer(paths){
  const lines=paths.map(points=>`<polyline points="${points}" fill="none" stroke="#a74039" stroke-width="17"/>`).join('');

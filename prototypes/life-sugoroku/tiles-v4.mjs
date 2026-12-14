@@ -30,9 +30,9 @@ export function tileDefinition(type){const def=TILE_SCHEMA[type];if(!def)throw n
 
 // The board camera translates and positively scales this coordinate space; it
 // never rotates/mirrors the map. IDs/order do not describe screen directions.
-export function branchChoices(id){
- const from=BOARD[id];if(!from)throw new RangeError('Unknown branch');
- const destinations=from.next.map(to=>BOARD[to]);
+export function branchChoices(id,board=BOARD){
+ const from=board[id];if(!from)throw new RangeError('Unknown branch');
+ const destinations=from.next.map(to=>board[to]);
  const straddles=destinations.some(n=>n.x<from.x)&&destinations.some(n=>n.x>from.x);
  return destinations.slice().sort((a,b)=>a.x-b.x||a.y-b.y).map(n=>{
   const horizontal=n.x<from.x?'left':n.x>from.x?'right':'';

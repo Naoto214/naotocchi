@@ -15,13 +15,24 @@ function pointBack(path,distance){
  const start=path[0];return {x:start.x-Math.min(96,distance)*.35,y:start.y+Math.min(96,distance)*.35};
 }
 function beside(path){const n=path.at(-1),previous=path.at(-2)||{x:n.x-1,y:n.y};const dx=n.x-previous.x,dy=n.y-previous.y,len=Math.hypot(dx,dy)||1;return {x:n.x-dy/len*32,y:n.y+dx/len*32};}
-export function followerPositions(p,board){
- const path=(p.walkPath?.length?p.walkPath:[p.pos]).map(id=>board[id]);
+export function followerPositions(p,board,route){
+ const stops=p.walkPath?.length?p.walkPath:[p.pos];
+ const path=[board[stops[0]],...stops.slice(1).flatMap((id,i)=>route?route(stops[i],id).slice(1):[board[id]])];
+ return partyOnPath(p,path);
+}
+function partyOnPath(p,path){
  const out=(p.friends||[]).map((id,i)=>({slot:`friend-${i}`,id,marker:'',...pointBack(path,32*(i+1))}));
  if(p.partner)out.push({slot:'partner',id:p.partner,marker:p.married?'💍':'♥',...beside(path)});
  return out;
 }
-export function followerMotion(p,board,to){
+export function followerMotion(p,board,to,route){
+ if(route){
+  const stops=p.walkPath?.length?p.walkPath:[p.pos];
+  const history=[board[stops[0]],...stops.slice(1).flatMap((id,i)=>route(stops[i],id).slice(1))];
+  const points=route(p.pos,to);
+  const positions=points.map((point,i)=>partyOnPath(p,[...history,...points.slice(1,i+1)]));
+  return positions[0].map((f,j)=>({slot:f.slot,frames:positions.map(row=>({transform:`translate(${row[j].x-f.x}px,${row[j].y-f.y}px)`}))}));
+ }
  const path=[...(p.walkPath||[p.pos]),to].map(id=>board[id]),length=Math.hypot(board[to].x-board[p.pos].x,board[to].y-board[p.pos].y);
  const start=followerPositions(p,board),end=followerPositions({...p,pos:to,walkPath:[...(p.walkPath||[p.pos]),to]},board);
  return start.map((f,i)=>{
