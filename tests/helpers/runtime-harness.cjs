@@ -296,7 +296,7 @@ function createHarness({storage, resume = false, geolocation, fetcher, reducedMo
         : typeof ticketEncounterOptions !== 'undefined' && Array.isArray(ticketEncounterOptions) ? [...ticketEncounterOptions] : [],
       now: () => Date.now(),
       STORY_EVENT_POOLS, MIDLIFE_EVENTS, maybeMidlifeEvent, checkStoryEvents, onAgeChanged, onBirthday,
-      applyOfflineProgress, OFFLINE_CAP_TICKS,
+      recordAbsence: typeof recordAbsence === "function" ? recordAbsence : undefined,
       renderDex, renderTravelRegionGrid, REGIONS, ALL_LINES, decayRelationship, decayCompanionBonds, reinforceRelationship, goOnDate, closeDateOverlay, renderItemOverlay, renderItemMemories, renderNaotoItemGrid,
       computeSeasonVisual, effectiveWeather, envModifiers, environmentGameWeight, isRegionExclusiveGame,
       scheduleEnvironmentMoment, REGION_MOMENTS, REGION_MOMENT_HINTS, REGION_RUNTIME_META, SPECIAL_REGIONS, REGION_BASE_FX, ITEM_REGION_SCENES, STICKER_BACKGROUND_THEMES, ENV_GAME_WEIGHTS, ENV_EFFECTS, REGION_MINIGAMES, resolveRegionId, currentRegionId, SECRET_LINES, SECRET_LINE, isSecretLine, canonicalSpeciesId, canonicalDexKey, knownDexKeys, dexFoundCount, dexElderCount, dexTotalCount, GOAL_TIER_IDS, GOAL_TIER, ENDING_TIERS, ENDING_TIER_ICONS, ENDING_TIER_UNLOCK_LABELS, ENDING_CELEBRATIONS, achievedGoalTiers, getEndingTier, NAOTO_ITEMS, COLOR_THEMES, renderDexSummary, triggerLegendEncounter, maybeLegendEncounter,
