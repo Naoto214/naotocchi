@@ -1,5 +1,5 @@
 {
-  "manifest": "b05e0cbd6816b0b3c4d478c948b2dc6c9d8f877513754f50c1934efa8104ae18",
+  "manifest": "8224b028c99082e3ba90c1c3e46b0dcb0dd388251b9ed33bbe55e1bf9d436873",
   "files": {
     "assets/ambience-motion/day.webp": "9ae2fc0aff4d499d5797e9108cd604e41cffd9e4d1ca3229a5db371f48ec6d82",
     "assets/ambience-motion/evening.webp": "41b2b5847f831b406d339438d283c41c2864476c57e07fc90f4ea7ea30f5b817",
@@ -45,7 +45,7 @@
     "assets/ambience/tropic1.mp3": "170849ad3a2d285251bdeaa52c66819afe851a5e25780d6d77e95dd1d0bdb858",
     "assets/ambience/water-drop.mp3": "03888d961d31a0585a937c19c61e1038e48ce10aaff2da18817b9b54101ad8df",
     "audio.js": "cd18b543140b618ef34b6b61c293c9b2f1ec53c15c2b5c802c1ba1b4dadfd8ad",
-    "games.js": "008ab9e2e144d26629724dbeaebd68ed804d3db81fcf6bacbc24c798adada49b",
+    "games.js": "6948934ae9698d2dbcf0ba4991356c230cf0fdde56cddb6b43774a82ce82df85",
     "home-ambience.mjs": "e0b0e3a53d9aad7ee69efb5dbfe59c113f4c9d2c394dfdbc4cd32969bb468ee5",
     "home-environment/ambience/calls.mjs": "d35be413c472b1778bb0913016ae1b4472b82816c4227dd07a24082c08e25fbd",
     "home-environment/ambience/chime-motion.mjs": "7db3eb705bcd6e13295a5e41666aabb680b4ca30f0e82e5446d541e5a4a5ffe2",
@@ -65,9 +65,10 @@
     "home-environment/v16/wildlife.mjs": "08997e75429432ff99511a0523951d118bfa3ef3631797f5735cfee2f1501d21",
     "home-production-diorama.js": "6ededf14e60e2fe8e66404b27088bf307ddcd411ed6761479ae5040999db8f07",
     "home-production-world.mjs": "536912fdce877d0c7568e5fc53f7cc8a9e9aa201063806c463f8ae20825b07cb",
-    "index.html": "0f1f0eb8205aa8ebff8a0f65c21ee025fd104e8fef1d0c7216e115342c8e6860",
+    "index.html": "afab6d0e2c698dc32d0a37a8470188e50859401fdf5237aecc17ba33a09a365e",
     "meguru-3d.mjs": "cf103bcb546b6cb27b54bd8dd78c3737fe5737b465f2a579e417b3e2834c0f91",
     "meguru.js": "6d938c952f095b8d988d7c1703e4f49ee6ff91465eadfa43055eee5d86c430bb",
+    "quick.js": "94c0406f516e2c21bf9e4056772dcc0b94f198ec2317b5ff18e44edf461c4f8c",
     "script.js": "803307dcd4b051b42939ef02b818b430796d7138b81eda737098017f7811ea5a",
     "style.css": "ab51a308cc7bc8ef496426332a9dce95ad5d3cde7f079e74c6f7b534aa90d19b",
     "ui.css": "d67bcd99128a0dfc4ec0c60a43e21469c4670dfecc71f1bafa4145fd0599446d",
