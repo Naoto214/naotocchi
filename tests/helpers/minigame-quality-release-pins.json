@@ -371,6 +371,28 @@
    ]
   ]
  },
+ "tests/helpers/home-ambience-release.json": {
+  "size": 7170,
+  "after": "8300d4ce130e508e949a5046e827c8c80bc8b7b7",
+  "before": "9be308616f87d9a6eb16df3e7d1f9e3ac9d8f0d0",
+  "reverse": [
+   [
+    6827,
+    7083,
+    "    \"index.html\": \"3a74b1eb47e0a740ca7e467e66cbfa8d9e95c0d072d0adbd9825915da63502e1\",\n    \"script.js\": \"dc5f6ddea63441bfcd6cee67526e2b7d5ec31a52fba59930119bb9be8006c82a\",\n    \"style.css\": \"54fd72abc22990fb641f4f894ef72fd7c857d4527b6cf3f9f99b649bbe133e11\",\n"
+   ],
+   [
+    4633,
+    4717,
+    "    \"games.js\": \"ea1a7166d40e4fc57d5433d73fb476c24ff19d6d3fa770afb7bdf8ca32743870\",\n"
+   ],
+   [
+    2,
+    84,
+    "  \"manifest\": \"bef2be9821286ac8cab480f67ac02c5bb7090cabf18234966cdb96a6ea670665\",\n"
+   ]
+  ]
+ },
  "tests/minigame-phase2-space-meteor-test.cjs": {
   "size": 11016,
   "after": "32c9966b5846609be7a2b7219ca71b63348c0c2d",
