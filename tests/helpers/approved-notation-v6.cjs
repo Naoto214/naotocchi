@@ -33,7 +33,10 @@ const mazePins = require('./maze-release-pins.json');
 
 const cardLayoutPins = require('./card-layout-release-pins.json');
 
+const minigameQualityPins = require('./minigame-quality-release-pins.json');
+
 function restorePerformanceRelease(file, bytes) {
+  bytes = restoreDelta(file, bytes, minigameQualityPins[file]);
   bytes = restoreDelta(file, bytes, cardLayoutPins[file]);
   bytes = restoreDelta(file, bytes, mazePins[file]);
   bytes = restoreDelta(file, bytes, transferPins[file]);

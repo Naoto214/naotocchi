@@ -1,0 +1,435 @@
+{
+ "games.js": {
+  "size": 1052114,
+  "after": "00fc5bc1bce2d3689977087cd27aaf9972395dca",
+  "before": "87e1cc0ee03bf6e1ebcb6b40306c3b65cee8892e",
+  "reverse": [
+   [
+    999017,
+    999290,
+    "        const { pad } = mgPad(container, { mode: 'vector', axis: 'x', sticky: true, onVector: (x) => { held.l = x < -0.4; held.r = x > 0.4; if (held.l || held.r) stroke(); } }, `<button class=\"mg-tap-btn primary mg-hold-btn\" id=\"bvAttack\" data-key=\"action\">🏐アタック</button>`);\n"
+   ],
+   [
+    998636,
+    998943,
+    "          <div class=\"mg-hint\" id=\"bvHint\">すなの○がボールの落ちる場所。画面下のパッドを左右になぞって、そこへ走ろう。ふれると高く上がる（うけ）。🏐アタックをおしながらふれるとスパイク!先に${TARGET}点取ろう。</div>\n"
+   ],
+   [
+    971189,
+    971462,
+    "        const { pad } = mgPad(container, { mode: 'vector', axis: 'x', holdMs: 150, onVector: (x) => { held.l = x < -0.4; held.r = x > 0.4; if (held.l || held.r) stroke(); } }, `<button class=\"mg-tap-btn primary mg-hold-btn\" id=\"llThrust\" data-key=\"action\">🔥ふんしゃ</button>`);\n"
+   ],
+   [
+    970844,
+    971115,
+    "          <div class=\"mg-hint\" id=\"llHint\">画面下のパッドを左右になぞってかたむけ、🔥で逆噴射。平らなパッド（×2/×3）に、まっすぐ、ゆっくり降りよう。速すぎたり、ななめだとクラッシュ。</div>\n"
+   ],
+   [
+    646614,
+    646884,
+    "        const { pad } = mgPad(container, { mode: 'vector', axis: 'x', holdMs: 150, onVector: (x) => { leftHeld = x < -0.4; rightHeld = x > 0.4; if (leftHeld || rightHeld) meter.act(); } }, `<button class=\"mg-tap-btn primary\" id=\"tnSwing\" data-key=\"action\">スイング!</button>`);\n"
+   ],
+   [
+    646211,
+    646540,
+    "          <div class=\"mg-hint\" id=\"tnHint\">画面下のパッドを左右になぞって動き、ボールが近づいたらスイング（画面タップでもOK）!低い場所で打つと速いドライブ、高い場所で打つとロブ。相手のコートに落とそう。${WIN}ポイント先取り。</div>\n"
+   ],
+   [
+    496434,
+    496664,
+    "        const { pad } = mgPad(container, { mode: 'vector', axis: 'x', holdMs: 150, onVector: (x) => { leftHeld = x < -0.4; rightHeld = x > 0.4; } }, `<button class=\"mg-tap-btn primary\" id=\"bbSwing\" data-key=\"action\">スイング!</button>`);\n"
+   ],
+   [
+    496087,
+    496360,
+    "          <div class=\"mg-hint\" id=\"bbHint\">下のパッドかゲーム画面を横になぞって、バットを球のコースへ。球がホームベースに来る瞬間にスイング!真ん中で当てるとホームラン。</div>\n"
+   ],
+   [
+    407777,
+    408054,
+    "        const { pad } = mgPad(container, { mode: 'vector', axis: 'x', sticky: true, onVector: (x) => { leftHeld = x < -0.4; rightHeld = x > 0.4; if (leftHeld || rightHeld) stroke(); } }, `<button class=\"mg-tap-btn mg-hold-btn primary\" id=\"jqJump\" data-key=\"action\">ジャンプ</button>`);\n"
+   ],
+   [
+    407489,
+    407703,
+    "          <div class=\"mg-hint\" id=\"jqHint\">画面下のパッドを左右になぞって走り、ジャンプは長押しで高く。敵は上からふみ、とげは飛びこえて、🚩まで!</div>\n"
+   ],
+   [
+    380308,
+    380588,
+    "        const { pad } = mgPad(container, { mode: 'vector', axis: 'x', holdMs: 150, onVector: (x) => { leftHeld = x < -0.4; rightHeld = x > 0.4; if (leftHeld || rightHeld) steerAct(); } }, `<button class=\"mg-tap-btn mg-hold-btn primary\" id=\"gpAccel\" data-key=\"action\">アクセル</button>`);\n"
+   ],
+   [
+    379865,
+    380118,
+    "          <div class=\"mg-hint\" id=\"gpHint\">アクセルを長押し、画面下のパッドを左右になぞってハンドル操作。青いパッドでブースト、オイルはすべる。ライバルをぬいて1位をめざせ!</div>\n"
+   ],
+   [
+    323332,
+    323744,
+    "        const { pad } = mgPad(container, { mode: 'vector', axis: 'x', sticky: true, onVector: (x) => { leftHeld = x < -0.4; rightHeld = x > 0.4; } }, `<button class=\"mg-tap-btn punch\" id=\"sfPunch\" data-key=\"action\">👊パンチ</button><button class=\"mg-tap-btn kick\" id=\"sfKick\" data-key=\"action2\">🦵キック</button><button class=\"mg-tap-btn mg-hold-btn guard\" id=\"sfGuard\" data-key=\"down\">🛡️ガード</button>`);\n"
+   ],
+   [
+    323012,
+    323258,
+    "          <div class=\"mg-hint\" id=\"sfHint\">画面下のパッドを左右になぞって動く。パンチは速い。キックは強くて、相手をふき飛ばす。相手が光ったらガード（長押し）!</div>\n"
+   ],
+   [
+    203644,
+    203922,
+    "        const { pad } = mgPad(container, { mode: 'vector', axis: 'x', holdMs: 150, onVector: (x) => { leftHeld = x < -0.4; rightHeld = x > 0.4; if (leftHeld || rightHeld) stroke(); } }, `<button class=\"mg-tap-btn mg-hold-btn primary\" id=\"rcAccel\" data-key=\"action\">アクセル</button>`);\n"
+   ],
+   [
+    203358,
+    203570,
+    "          <div class=\"mg-hint\" id=\"rcHint\">アクセルを押しっぱなしで加速。カーブでは外にふられるので、画面下のパッドを左右になぞっておさえよう。</div>\n"
+   ],
+   [
+    126494,
+    126723,
+    "        const { pad } = mgPad(container, { mode: 'vector', axis: 'x', holdMs: 150, onVector: (x) => { leftHeld = x < -0.4; rightHeld = x > 0.4; } }, `<button class=\"mg-tap-btn primary\" id=\"dhJump\" data-key=\"action\">ジャンプ!</button>`);\n"
+   ],
+   [
+    126202,
+    126420,
+    "          <div class=\"mg-hint\" id=\"dhHint\">画面下のパッドを左右になぞるか、画面のドラッグでハンドル操作。🚩🚩の間を通り、🪵はジャンプでこえよう。</div>\n"
+   ],
+   [
+    53857,
+    53999,
+    "        const { pad } = mgPad(container, { mode: 'vector', axis: 'x', holdMs: 150, onVector: (x) => { leftHeld = x < -0.4; rightHeld = x > 0.4; } }, '');\n"
+   ],
+   [
+    53528,
+    53783,
+    "          <div class=\"mg-hint\" id=\"bwHint\">ボールから上へスワイプ!速くはらうほど強く、ななめにはらうとねらいが変わる。画面下のパッドを左右になぞって立ち位置を変えよう。</div>\n"
+   ],
+   [
+    35951,
+    36268,
+    "          const score = clamp(Math.round(8 + points * 0.3 + bestCombo * 2), 8, 100);\n"
+   ],
+   [
+    34802,
+    34976,
+    ""
+   ],
+   [
+    33626,
+    33651,
+    ""
+   ],
+   [
+    33392,
+    33584,
+    ""
+   ],
+   [
+    31940,
+    32321,
+    "                if (it.bad) { bad++; combo = 0; points = Math.max(0, points - 8); flash = 0.5; say('💥ぶつかった!'); }\n                else { sfx('coin'); good++; combo++; bestCombo = Math.max(bestCombo, combo); points += 8 + Math.min(6, combo * 1.5); sparkle = 1; say(combo >= 3 ? '✨ ' + combo + '連続!' : 'ゲット!', 600); }\n"
+   ],
+   [
+    31218,
+    31424,
+    ""
+   ],
+   [
+    30868,
+    31130,
+    "            if (it.z >= pz - SEG_LEN && it.z < pz + SEG_LEN * 60) { const seg = road.findSegment(((it.z % TRACK_LEN) + TRACK_LEN) % TRACK_LEN); if (it.tail) seg.dynamic.push(it.tail); seg.dynamic.push(it); }\n"
+   ],
+   [
+    29896,
+    30153,
+    "          playerX += (LANES[lane] - playerX) * Math.min(1, dt * 12);\n          const gap = SEG_LEN * lerp(18, 14, difficulty);\n"
+   ],
+   [
+    29566,
+    29730,
+    "          speed = Math.min(MAX_SPEED, speed + MAX_SPEED * dt / 1.2);\n"
+   ],
+   [
+    29418,
+    29531,
+    "        if (METEOR) { spawn(PLAYER_Z + SEG_LEN * 42); nextSpawnZ = PLAYER_Z + SEG_LEN * (42 + lerp(18, 14, difficulty)); }\n"
+   ],
+   [
+    28470,
+    29241,
+    ""
+   ],
+   [
+    27944,
+    28184,
+    "          const laneIdx = Math.floor(Math.random() * 3);\n          const it = { z, lane: laneIdx, offset: LANES[laneIdx], bad: isBad, emoji: pool[Math.floor(Math.random() * pool.length)], size: 0.3, done: false };\n"
+   ],
+   [
+    27463,
+    27891,
+    "        function spawn(z = position + PLAYER_Z + SEG_LEN * AHEAD) {\n          const isBad = Math.random() < BAD_CHANCE;\n"
+   ],
+   [
+    25916,
+    26010,
+    "        const setLane = (n) => { lane = clamp(n, 0, 2); meter.act(); };\n"
+   ],
+   [
+    24355,
+    24960,
+    "        const MAX_SPEED = SEG_LEN * lerp(26, 34, difficulty);\n"
+   ],
+   [
+    23815,
+    23917,
+    "        const { pad } = mgPad(container, { mode: 'steps', axis: 'x', stepPx: 30, onStep: (dx) => setLane(lane + dx) }, '');\n"
+   ],
+   [
+    23543,
+    23741,
+    "          <div class=\"mg-hint\" id=\"lrHint\">画面下のパッドを左右になぞるか、画面の左・中・右をタップしてレーンを移動。よいものは取って、わるいものはよけよう。</div>\n"
+   ],
+   [
+    22991,
+    23129,
+    "        let good = 0, bad = 0, points = 0, combo = 0, bestCombo = 0, nextSpawnZ = 0;\n"
+   ],
+   [
+    22502,
+    22559,
+    "        const BAD_CHANCE = lerp(0.34, 0.46, difficulty);\n"
+   ],
+   [
+    22052,
+    22433,
+    "        const DURATION_MS = mgDuration(duration || Math.round(lerp(18000, 15000, difficulty)));\n"
+   ],
+   [
+    19411,
+    21840,
+    ""
+   ],
+   [
+    18549,
+    18907,
+    "    sea: { sky: ['#4fb3ff', '#d2efff'], ground: ['#1f6fb5', '#2378bf'], road: ['#2a8fd6', '#3197dc'], rumble: ['#bfe9ff', '#1b5f9a'], scenery: ['🪸', '🐚', '🌊', '⛵'] },\n    space: { sky: ['#03061a', '#1b1f4a'], ground: ['#0b0f2a', '#0e1230'], road: ['#1c2350', '#212858'], rumble: ['#6f7cff', '#c46fff'], scenery: ['🪐', '🌟', '🛰️', '✨'] },\n"
+   ],
+   [
+    17464,
+    17610,
+    ""
+   ]
+  ]
+ },
+ "index.html": {
+  "size": 73939,
+  "after": "9e78b91012ad6faa73cdb26c1db5cddebd5baedd",
+  "before": "f73521099e9b0a94fa0aad49884b7c7330993430",
+  "reverse": [
+   [
+    73262,
+    73313,
+    "  <script src=\"script.js?v=dc5f6ddea634\"></script>\n"
+   ],
+   [
+    71590,
+    71640,
+    "  <script src=\"games.js?v=ea1a7166d40e\"></script>\n"
+   ],
+   [
+    5632,
+    5690,
+    "  <link rel=\"stylesheet\" href=\"style.css?v=54fd72abc229\">\n"
+   ]
+  ]
+ },
+ "package.json": {
+  "size": 8448,
+  "after": "70d9a0844ff38d15c3605d7eca9731ba2ea875d5",
+  "before": "8a93f8ce00b4f136d5103345786efa88f3c78732",
+  "reverse": [
+   [
+    121,
+    8370,
+    "    \"test\": \"node --test tests/maze-routes-test.cjs tests/home-ambience-current.test.mjs tests/transform-new-badge-test.cjs tests/home-production-comments-v7-test.cjs tests/home-production-notice-v6-test.cjs && node --test tests/home-production-birth-test.cjs tests/menu-12-test.cjs tests/story-navigation-test.cjs tests/individuality-test.cjs tests/individuality-runtime-test.cjs && node --test tests/home-participant-speaker-test.cjs tests/home-manual-dialogue-test.cjs tests/home-terrain-conversation-test.cjs tests/home-social-approach-test.cjs tests/home-frame-measurement-test.cjs tests/social-expression-integration-test.cjs tests/relationship-free-life-test.cjs tests/relationship-free-life-runtime-test.cjs && node tests/smoke-test.js && node tests/dialogue-test.js && node tests/visual-qa-test.cjs && node --test tests/character-expression-complete-test.cjs tests/meguru-default-3d-test.cjs tests/motion-v2-test.cjs tests/motion-l2-test.cjs tests/item-art-unification-test.cjs tests/naoto-lantern-ring-test.cjs tests/naoto-crown-test.cjs tests/consumables-v2-migration-test.cjs tests/consumables-v2-eggs-test.cjs tests/consumables-v2-life-test.cjs tests/consumables-v2-forms-test.cjs tests/consumables-v2-encounters-test.cjs tests/movie-test.cjs tests/clownfish-romance-test.cjs tests/local-scenery-test.cjs tests/world-scene-test.cjs tests/minigame-lifecycle-test.cjs tests/minigame-phase1-core-test.cjs tests/minigame-phase1-locks-generators-test.cjs tests/minigame-phase1-timing-display-test.cjs tests/minigame-phase1-wording-test.cjs tests/minigame-phase2-scoring-test.cjs tests/minigame-phase2-space-meteor-test.cjs tests/minigame-phase2-fishing-sea-test.cjs tests/minigame-phase2-timers-test.cjs tests/push-puzzle-levels-test.cjs tests/minigame-scoring-p1-test.cjs tests/minigame-failure-penalty-test.cjs tests/minigame-scoring-p2-test.cjs tests/minigame-scoring-p3-test.cjs tests/minigame-participation-test.cjs tests/minigame-phase4-test.cjs tests/minigame-phase5-test.cjs tests/minigame-phase2-quick-avgskill-test.cjs tests/minigame-phase2-bugfix-test.cjs tests/minigame-phase2-randomization-test.cjs tests/quick-phase2-result-anim-test.cjs tests/quick-phase2-judgement-test.cjs tests/minigame-phase2-family-streak-test.cjs tests/growth-balance-test.cjs tests/item-inventory-test.cjs tests/equipment-notation-test.cjs tests/item-care-game-test.cjs tests/items-v2-care-automation-test.cjs tests/items-v2-ease-automation-test.cjs tests/item-relations-travel-test.cjs tests/item-experiences-test.cjs tests/item-collections-economy-test.cjs tests/item-economy-sources-v2-test.cjs tests/economy-test.cjs tests/lucky-coin-test.cjs tests/midlife-test.cjs tests/offline-test.cjs tests/screens-test.cjs tests/scoring-shop-test.cjs tests/album-test.cjs tests/input-polish-test.cjs tests/migration-test.cjs tests/overlay-test.cjs tests/sticker-test.cjs tests/quick-mode-test.cjs tests/quick-daily-economy-v2-test.cjs tests/meguru-test.cjs tests/meguru-resident-expression-test.cjs tests/meguru-audit-test.cjs tests/meguru-fauna-test.cjs tests/meguru-world-design-test.cjs tests/meguru-motion-test.cjs tests/time-pause-test.cjs tests/asset-versions-test.cjs tests/minigame-illustrations-test.cjs tests/save-recovery-test.cjs tests/ui-integration-test.cjs tests/cast-layout-test.cjs tests/cast-motion-test.cjs tests/world-environment-test.cjs tests/region-identity-test.cjs tests/viewport-design-test.cjs tests/home-touch-test.cjs tests/egg-hatching-test.cjs tests/audio-regression-test.cjs tests/post-integration-audit-test.cjs tests/care-status-test.cjs tests/care-status-integration-test.cjs tests/ui-illustrations-test.cjs tests/comment-illustrations-test.cjs tests/notice-food-illustrations-test.cjs tests/prop-illustrations-test.cjs tests/life-display-test.cjs tests/life-stage-profiles-test.cjs tests/display-illustrations-test.cjs tests/canvas-illustrations-test.cjs tests/illustration-catalog-test.cjs tests/meguru-region-identity-test.cjs tests/meguru-map-test.cjs tests/meguru-collision-test.cjs tests/meguru-life-test.cjs tests/meguru-world-map-test.cjs tests/meguru-transition-test.cjs tests/meguru-transition-polish-test.cjs tests/meguru-explore-ux-test.cjs tests/meguru-discovery-test.cjs tests/meguru-scenery-polish-test.cjs tests/meguru-scenery-polish2-test.cjs tests/meguru-scenery-final-qa-test.cjs tests/meguru-visual-completion-test.cjs tests/meguru-sea-route-test.cjs tests/meguru-phase3a-audit-test.cjs tests/meguru-phase3b0-test.cjs tests/meguru-phase3b1-test.cjs tests/meguru-phase3b2-test.cjs tests/meguru-phase3b3-test.cjs tests/meguru-phase3b4-test.cjs tests/meguru-phase3b-final-test.cjs tests/meguru-phase4b-test.cjs tests/meguru-phase4c-test.cjs tests/meguru-phase4d1-test.cjs tests/meguru-phase4d2-test.cjs tests/meguru-phase4d2b-test.cjs tests/meguru-phase4d2c-test.cjs tests/meguru-phase4e1-test.cjs tests/meguru-phase4e2-test.cjs tests/meguru-party-formation-test.cjs tests/meguru-party-lod-test.cjs tests/meguru-phase4e3-test.cjs tests/meguru-phase4e4a-test.cjs tests/meguru-phase4e4b-test.cjs tests/meguru-phase4e4c-test.cjs tests/save-integrity-test.cjs tests/progress-counts-test.cjs tests/harness-determinism-test.cjs tests/asset-integrity-test.cjs tests/region-registry-test.cjs tests/content-registry-test.cjs tests/meguru-denominators-test.cjs tests/test-helpers-test.cjs tests/meguru-party-arrival-test.cjs tests/meguru-party-player-collision-test.cjs tests/meguru-3d-prototype-test.cjs tests/character-3d-test.cjs tests/character-3d-quality-test.cjs tests/character-3d-quality2-test.cjs tests/character-3d-quality3-test.cjs tests/character-3d-rollout-inventory-test.cjs tests/character-3d-rollout-test.cjs tests/character-3d-fish-wave-test.cjs tests/character-3d-performance-mix-test.cjs tests/character-3d-humanoid-wave-test.cjs tests/character-3d-plant-wave-test.cjs tests/character-3d-emergence-wave-test.cjs tests/character-3d-fungus-wave-test.cjs tests/character-3d-starfish-wave-test.cjs tests/character-3d-shell-wave-test.cjs tests/character-3d-crouch-wave-test.cjs tests/character-3d-aquatic-wave-test.cjs tests/character-3d-qa-state-test.cjs tests/character-3d-jelly-wave-test.cjs tests/character-3d-armored-wave-test.cjs tests/character-3d-stage-evidence-test.cjs tests/character-3d-candidate-spec-test.cjs tests/meguru-render-cost-test.cjs tests/save-compat-test.cjs tests/session-safety-test.cjs tests/nav-a11y-test.cjs tests/release-hygiene-test.cjs tests/emotion-state-test.cjs tests/hunger-profile-test.cjs tests/pet-expression-test.cjs tests/pet-expression-assets-test.cjs tests/cat-expression-preview-test.cjs tests/emotion-integration-test.cjs tests/pet-expression-integration-test.cjs tests/meguru-3d-foundation-v2-test.cjs tests/meguru-3d-art-direction-test.cjs tests/meguru-3d-geometry-terrain-test.cjs tests/meguru-3d-geometry-audit-test.cjs tests/meguru-3d-visual-quality-test.cjs tests/world-character-integration-test.cjs tests/world-character-routing-test.cjs tests/world-character-browser-runner-test.cjs tests/world-character-2d-protection-test.cjs && node --test tests/relationship-expression-test.cjs tests/relationship-expression-integration-test.cjs tests/relationship-reaction-test.cjs tests/conversation-hygiene-test.cjs tests/conversation-director-test.cjs tests/conversation-director-integration-test.cjs tests/conversation-v2-test.cjs tests/conversation-v2-integration-test.cjs tests/conversation-postgame-test.cjs tests/conversation-quick-test.cjs tests/conversation-full-rollout-test.cjs && node --test tests/home-v22-test.cjs tests/home-v21-test.cjs tests/home-v20-test.cjs tests/home-v19-test.cjs tests/home-v17-test.cjs tests/home-v16-test.cjs tests/home-v15-test.cjs tests/home-v14-test.cjs tests/home-v13-test.cjs tests/home-v12-layout-test.cjs tests/home-v12-conversation-test.cjs tests/home-v12-partner-test.cjs tests/home-household-test.cjs tests/home-household-conversation-test.cjs tests/home-v8-test.cjs tests/home-terrain-navigation-test.cjs tests/home-information-test.cjs tests/home-iphone-qa-test.cjs tests/home-world-test.cjs tests/home-diorama-test.cjs tests/home-diorama-adapter-test.cjs tests/home-diorama-runtime-test.cjs && node --test tests/care-pace-v3-test.cjs tests/care-pace-plans-test.cjs\"\n"
+   ]
+  ]
+ },
+ "script.js": {
+  "size": 1215410,
+  "after": "b3a8b9d8ef891f76ccf7c107fd10ffe0213ee213",
+  "before": "bd920f39354cd0f54a29c95691ac49e0e4ecb8fb",
+  "reverse": [
+   [
+    990654,
+    990996,
+    "    \"road-jungle\": \"画面下のパッドを左右になぞるか、画面の左・中・右をタップしてレーンを移動。よいものは取って、わるいものはよけよう。\",\n    \"road-desert\": \"画面下のパッドを左右になぞるか、画面の左・中・右をタップしてレーンを移動。よいものは取って、わるいものはよけよう。\",\n"
+   ],
+   [
+    990059,
+    990252,
+    "    \"downhill-snow\": \"画面下のパッドを左右になぞるか、画面のドラッグでハンドル操作。🚩🚩の間を通り、🪵はジャンプでこえよう。\",\n"
+   ],
+   [
+    989105,
+    989274,
+    "    \"road-city\": \"画面下のパッドを左右になぞるか、画面の左・中・右をタップしてレーンを移動。よいものは取って、わるいものはよけよう。\",\n"
+   ],
+   [
+    988232,
+    988505,
+    "    \"beach-volley\": \"すなの○がボールの落ちる場所。画面下のパッドを左右になぞって、そこへ走ろう。ふれると高く上がる（うけ）。🏐アタックをおしながらふれるとスパイク!先に4点取ろう。\",\n"
+   ],
+   [
+    987795,
+    988040,
+    "    \"lunar-lander\": \"画面下のパッドを左右になぞってかたむけ、🔥で逆噴射。平らなパッド（×2/×3）に、まっすぐ、ゆっくり降りよう。速すぎたり、ななめだとクラッシュ。\",\n"
+   ],
+   [
+    981117,
+    981415,
+    "    \"tennis-rally\": \"画面下のパッドを左右になぞって動き、ボールが近づいたらスイング（画面タップでもOK）!低い場所で打つと速いドライブ、高い場所で打つとロブ。相手のコートに落とそう。3ポイント先取り。\",\n"
+   ],
+   [
+    978429,
+    978680,
+    "    \"baseball-batting\": \"下のパッドかゲーム画面を横になぞって、バットを球のコースへ。球がホームベースに来る瞬間にスイング!真ん中で当てるとホームラン。\",\n"
+   ],
+   [
+    977155,
+    977341,
+    "    \"jump-quest\": \"画面下のパッドを左右になぞって走り、ジャンプは長押しで高く。敵は上からふみ、とげは飛びこえて、🚩まで!\",\n"
+   ],
+   [
+    976749,
+    976977,
+    "    \"grand-prix-3d\": \"アクセルを長押し、画面下のパッドを左右になぞってハンドル操作。青いパッドでブースト、オイルはすべる。ライバルをぬいて1位をめざせ!\",\n"
+   ],
+   [
+    975990,
+    976210,
+    "    \"street-fight\": \"画面下のパッドを左右になぞって動く。パンチは速い。キックは強くて、相手をふき飛ばす。相手が光ったらガード（長押し）!\",\n"
+   ],
+   [
+    974509,
+    974690,
+    "    \"race-3d\": \"アクセルを押しっぱなしで加速。カーブでは外にふられるので、画面下のパッドを左右になぞっておさえよう。\",\n"
+   ],
+   [
+    973326,
+    973662,
+    "    \"p3-space\": \"画面下のパッドを左右になぞるか、画面の左・中・右をタップしてレーンを移動。よいものは取って、わるいものはよけよう。\",\n    \"p3-drive\": \"画面下のパッドを左右になぞるか、画面の左・中・右をタップしてレーンを移動。よいものは取って、わるいものはよけよう。\",\n"
+   ],
+   [
+    972259,
+    972486,
+    "    \"bowling-3d\": \"ボールから上へスワイプ!速くはらうほど強く、ななめにはらうとねらいが変わる。画面下のパッドを左右になぞって立ち位置を変えよう。\",\n"
+   ],
+   [
+    971551,
+    971722,
+    "    \"road-themed\": \"画面下のパッドを左右になぞるか、画面の左・中・右をタップしてレーンを移動。よいものは取って、わるいものはよけよう。\",\n"
+   ],
+   [
+    217199,
+    217267,
+    ""
+   ],
+   [
+    211696,
+    217154,
+    ""
+   ]
+  ]
+ },
+ "style.css": {
+  "size": 154804,
+  "after": "dff4306d6b61fd2405f0964a90194bdcf9364294",
+  "before": "a41118e8ad2a7b9ec6ffeed0cd82fd3ab7b9906a",
+  "reverse": [
+   [
+    136105,
+    137111,
+    ""
+   ]
+  ]
+ },
+ "tests/helpers/approved-notation-v6.cjs": {
+  "size": 4512,
+  "after": "dae0fa51fa08845dd37ee3ffa01230c9ce5818d2",
+  "before": "a99f093adc071a610fa1621609a00095793d32a3",
+  "reverse": [
+   [
+    1456,
+    1520,
+    ""
+   ],
+   [
+    1328,
+    1406,
+    ""
+   ]
+  ]
+ },
+ "tests/minigame-phase2-space-meteor-test.cjs": {
+  "size": 11016,
+  "after": "32c9966b5846609be7a2b7219ca71b63348c0c2d",
+  "before": "5675fac60b117eec3b4bec2974f34eeefc1bc8b7",
+  "reverse": [
+   [
+    10112,
+    10292,
+    "  'p3-drive': '9a4e49efe90f061e',\n  'road-themed': '9aad8a7fbbe01583',\n  'road-city': '9a4e49efe90f061e',\n  'road-jungle': '9a4e49efe90f061e',\n  'road-desert': '9a4e49efe90f061e',\n"
+   ],
+   [
+    9789,
+    10095,
+    "// 修正前の main(0b3bb1fe)で 記録した 値。p3-drive / road-themed / 地域3本は 1つも かわらない\n"
+   ],
+   [
+    7751,
+    8142,
+    "    // 流れ星が とおりすぎる ころまでで うちきって、ぶつかった かいすうを くらべる(ほかの いんせきも ふくむ)\n    const hitsWhen = (lane) => { const r = play('p3-space', seed, {limit: info.t + 2200, lanes: () => lane}); return r.hints.filter((x) => /ぶつかった/.test(x)).length; };\n"
+   ]
+  ]
+ },
+ "tests/prop-illustrations-test.cjs": {
+  "size": 9447,
+  "after": "eb74076d5b12ea5b3d41dece97d4e3ff62e0994f",
+  "before": "1cbbd688f42f11ee5c6e8870af152f66baacc2bd",
+  "reverse": [
+   [
+    9201,
+    9324,
+    "  r.h.advance(1500);lane(10);r.h.advance(4500);lane(290);r.h.advance(14000);\n"
+   ]
+  ]
+ },
+ "tools/pages/allowlist.json": {
+  "size": 330042,
+  "after": "2d322c642fc5df7e3155402f98e91a8dd74c9b3e",
+  "before": "9ff34a9a8051ffc018ddcbb3f7209f616a5584c3",
+  "reverse": [
+   [
+    307904,
+    307989,
+    "    \"style.css\": \"54fd72abc22990fb641f4f894ef72fd7c857d4527b6cf3f9f99b649bbe133e11\",\n"
+   ],
+   [
+    307724,
+    307809,
+    "    \"script.js\": \"dc5f6ddea63441bfcd6cee67526e2b7d5ec31a52fba59930119bb9be8006c82a\",\n"
+   ],
+   [
+    293545,
+    293631,
+    "    \"index.html\": \"3a74b1eb47e0a740ca7e467e66cbfa8d9e95c0d072d0adbd9825915da63502e1\",\n"
+   ],
+   [
+    291141,
+    291225,
+    "    \"games.js\": \"ea1a7166d40e4fc57d5433d73fb476c24ff19d6d3fa770afb7bdf8ca32743870\",\n"
+   ]
+  ]
+ }
+}

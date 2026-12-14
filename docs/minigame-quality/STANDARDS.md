@@ -99,6 +99,7 @@
 - **Q-RG-2** `npm test`（Runtime smoke test）と、変更に関係するブラウザ検査（`tests/road-run-quality-browser.cjs` など）を通してからマージする。
 - **Q-RG-3** 共通処理を変えたら、`progress.json` の該当ゲームを「再確認が必要」にする。
 - **Q-RG-4** 他のPRの修正を上書きしない。`index.html` のキャッシュ版は、変更したファイルの分だけ更新する。
+- **Q-RG-5** 公開・保護の固定値も同じPRで更新する：`tools/pages/allowlist.json` の `reviewed_runtime_sources`（新しい外部ファイル参照がないことを確認してから）、`python3 tools/music/sync_pages.py --write`、最後に `python3 tools/minigame-quality/release-pins.py origin/main tests/helpers/minigame-quality-release-pins.json`（変更前後のバイト差分。過去リリースの保護テストが使う）。次の回では、ファイル名を回ごとに分けて `approved-notation-v6.cjs` の先頭につなぐ。
 
 ## 確認チェックリスト（新規・改善時）
 
@@ -112,7 +113,7 @@
 8. 点数：Q-SC-1〜3
 9. 演出：Q-FX-1〜2
 10. 面白さ：Q-FN-1〜3
-11. 回帰：Q-RG-1〜4
+11. 回帰：Q-RG-1〜5
 
 ## 事例集
 
