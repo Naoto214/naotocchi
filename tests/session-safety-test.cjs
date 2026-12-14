@@ -38,34 +38,34 @@ test('a hidden tab does not tick, age, or run encounters / moments / idle talk',
   assert.ok(h.api.isAnyMenuOverlayOpen() || s.lifetime.envMoments > before.envMoments, 'visible: an encounter or a moment happens');
 });
 
-test('coming back runs the same gentle absence processing once (existing caps: ≤30 drop, floor 20, no aging)', () => {
+test('coming back records one absence and preserves care meters', () => {
   const h = harness({ deterministic: true }), s = growing(h);
   const age = s.ageTicks;
   hide(h);
   h.advance(3 * 60 * MIN);
   show(h);
   assert.equal(s.ageTicks, age, 'absence never ages');
-  assert.equal(s.hunger, 60, 'dropped by the existing cap (30)');
+  assert.equal(s.hunger, 90);
   assert.deepEqual(lastLog(s), ['るすばん：3時間']);
   // もう一度 見えても 2 回目は ない
   show(h);
   assert.deepEqual(lastLog(s), ['るすばん：3時間']);
 });
 
-test('a short hide (< 2 minutes) changes nothing', () => {
+test('a minute away records a reunion without hunger changes', () => {
   const h = harness({ deterministic: true }), s = growing(h);
   hide(h); h.advance(MIN); show(h);
   assert.equal(s.hunger, 90);
-  assert.deepEqual(lastLog(s), []);
+  assert.deepEqual(lastLog(s), ['るすばん：1分']);
 });
 
-test('absence time is recorded without a cap (days and hours), while the game effect keeps its cap', () => {
+test('absence time is recorded without a cap (days and hours), and care stays paused', () => {
   const h = harness({ deterministic: true }), s = growing(h);
   hide(h);
   h.advance((7 * 24 + 3) * 60 * MIN);
   show(h);
   assert.deepEqual(lastLog(s), ['るすばん：7日3時間']);
-  assert.equal(s.hunger, 60, 'a week is no harsher than the cap');
+  assert.equal(s.hunger, 90);
   assert.equal(s.stage, 'growing');
   const h2 = harness({ deterministic: true }), s2 = growing(h2);
   hide(h2); h2.advance(2 * 24 * 60 * MIN); show(h2);
@@ -140,6 +140,7 @@ test('reunion text follows elapsed wall time across a suspended page', () => {
     [1380, '23時間'], [1440, '1日'], [3180, '2日と5時間'],
     [4320, '3日'], [10080, '7日'], [43200, '30日も'],
     [144000, '100日も'], [525600, '365日も'],
+    [1000 * 1440, '1000日も'], [3650 * 1440, '3650日も'], [36500 * 1440, '36500日も'],
   ]) {
     const h = harness({ deterministic: true }), s = growing(h);
     hide(h);
@@ -152,6 +153,20 @@ test('reunion text follows elapsed wall time across a suspended page', () => {
     const suffix = minutes >= 144000 ? '久しぶり！' : minutes >= 10080 ? '会えてうれしい！' : '';
     assert.equal(h.get('storyFlashText').textContent, expected + '留守番してたよ！' + suffix);
     show(h);
-    assert.equal(lastLog(s).length, minutes >= 2 ? 1 : 0);
+    assert.equal(lastLog(s).length, 1);
   }
+});
+
+test('screen lock pauses sleep recovery and care ticks until the home is visible', () => {
+  const h = harness({ deterministic: true }), s = growing(h);
+  Object.assign(s, {isSleeping:true, energy:35, isSick:true});
+  hide(h);
+  h.api.recoverSleepStep();
+  h.api.tick();
+  assert.equal(s.energy, 35);
+  assert.equal(s.ageTicks, 600);
+  show(h);
+  assert.equal(s.energy, 35);
+  h.api.recoverSleepStep();
+  assert.ok(s.energy > 35);
 });
