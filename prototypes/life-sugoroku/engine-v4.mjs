@@ -80,8 +80,11 @@ export function dispatch(state,c){
    const action=cpuAction(s);need(action&&count++<256);s=dispatch(s,action);
   }
   // An already visible result advances once, just like its normal continue.
-  if(count===0&&['result','official-result'].includes(s.phase))return dispatch(s,{type:'continue',revision:s.revision});
-  s.cpuPresentation={skipped:true,text:active(s).history.filter(h=>h.round===s.round).map(h=>h.text).join(' ')};return s;
+  if(count===0&&['result','official-result'].includes(s.phase))s=dispatch(s,{type:'continue',revision:s.revision});
+  const player=active(state);
+  const entries=s.players[player.id].history.slice(player.history.length).filter(h=>h.type!=='day');
+  s.cpuPresentation=entries.length?{skipped:true,player:player.id,round:state.round,text:entries.map(h=>h.text).join(' ')}:null;
+  return s;
  }
  // Legacy item handling is reused unchanged (prices, clock, charm, seed, box).
  if(c.type==='item')return legacy.dispatch(state,c);

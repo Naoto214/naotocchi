@@ -1,4 +1,8 @@
+import {evolutionPresentation} from '../../prototypes/life-sugoroku/evolution-v4.mjs';
+import {tileIllustration} from '../../prototypes/life-sugoroku/tile-art-v4.mjs';
+import {journeyVehicle} from '../../prototypes/life-sugoroku/journey-art.mjs';
 import * as registry from '../../prototypes/life-sugoroku/stage-registry.mjs';
+import {OFFICIAL_GUIDE} from '../../prototypes/life-sugoroku/official-guide.mjs';
 import * as minis from '../../prototypes/life-sugoroku/tournament-v4.mjs';
 import * as events from '../../prototypes/life-sugoroku/events-v4.mjs';
 import * as tiles from '../../prototypes/life-sugoroku/tiles-v4.mjs';
@@ -10,7 +14,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import fs f
 import * as engine from '../../prototypes/life-sugoroku/engine-v4.mjs';import * as data from '../../prototypes/life-sugoroku/data.mjs';import * as adapter from '../../prototypes/life-sugoroku/adapter.mjs';import * as storage from '../../prototypes/life-sugoroku/storage.mjs';import * as actions from '../../prototypes/life-sugoroku/actions.mjs';
 // These render-only DOMs do not navigate. The browser suite exercises the real home link and save guard.
 const guardHomeReturn = () => {};
-function ui(mountOfficialFrame=()=>new Promise(()=>{})){const elements=new Map;const el=key=>{const id=key.startsWith('#')?key:'#'+key;if(!elements.has(id))elements.set(id,{innerHTML:'',textContent:'',style:{},dataset:{},value:'',classList:{add(){},contains(){return false}},listeners:{},addEventListener(type,fn){(this.listeners[type]??=[]).push(fn)},click(){for(const fn of this.listeners.click||[])fn({target:this});this.onclick?.({target:this});},querySelectorAll(){return []},querySelector(sel){return el(sel)},append(){},remove(){},clientWidth:320,clientHeight:245,getBoundingClientRect:()=>({top:0,bottom:49})});return elements.get(id)};const saved=new Map;const context=vm.createContext({...registry,JAPAN_SAVE_KEY:data.SAVE_KEY,SHARED_ALBUM_KEY:data.ALBUM_KEY,guardHomeReturn,mountOfficialFrame,...boardArt,...presentation,...minis,...tiles,...relations,...canonical,...engine,...data,...tiles,...events,...adapter,...storage,...actions,console,URLSearchParams,structuredClone,performance,crypto,Uint32Array,setTimeout:()=>0,clearTimeout(){},location:{search:''},navigator:{},localStorage:{getItem:k=>saved.get(k)??null,setItem:(k,v)=>saved.set(k,v)},document:{hidden:false,querySelector:el,getElementById:el,querySelectorAll:()=>[],createElement:()=>el('modal'),body:{append(){}},listeners:{},addEventListener(type,fn){this.listeners[type]=fn}},window:{innerHeight:844,addEventListener(){}}});vm.runInContext(fs.readFileSync(new URL('../../character-world-master.v1.js',import.meta.url),'utf8'),context);const source=fs.readFileSync(new URL('../../prototypes/life-sugoroku/main-v4.mjs',import.meta.url),'utf8').replace(/^import .*;\n/gm,'');vm.runInContext(source,context);return {context,elements};}
+function ui(mountOfficialFrame=()=>new Promise(()=>{})){const elements=new Map;const el=key=>{const id=key.startsWith('#')?key:'#'+key;if(!elements.has(id))elements.set(id,{innerHTML:'',textContent:'',style:{},dataset:{},parentElement:{dataset:{}},value:'',classList:{add(){},contains(){return false}},listeners:{},addEventListener(type,fn){(this.listeners[type]??=[]).push(fn)},click(){for(const fn of this.listeners.click||[])fn({target:this});this.onclick?.({target:this});},querySelectorAll(){return []},querySelector(sel){return el(sel)},append(){},remove(){},clientWidth:320,clientHeight:245,getBoundingClientRect:()=>({top:0,bottom:49})});return elements.get(id)};const saved=new Map;const context=vm.createContext({evolutionPresentation,tileIllustration,journeyVehicle,OFFICIAL_GUIDE,...registry,JAPAN_SAVE_KEY:data.SAVE_KEY,SHARED_ALBUM_KEY:data.ALBUM_KEY,guardHomeReturn,mountOfficialFrame,...boardArt,...presentation,...minis,...tiles,...relations,...canonical,...engine,...data,...tiles,...events,...adapter,...storage,...actions,console,URLSearchParams,structuredClone,performance,crypto,Uint32Array,setTimeout:()=>0,clearTimeout(){},location:{search:''},navigator:{},localStorage:{getItem:k=>saved.get(k)??null,setItem:(k,v)=>saved.set(k,v)},document:{hidden:false,querySelector:el,getElementById:el,querySelectorAll:()=>[],createElement:()=>el('modal'),body:{append(){}},listeners:{},addEventListener(type,fn){this.listeners[type]=fn}},window:{innerHeight:844,addEventListener(){}}});vm.runInContext(fs.readFileSync(new URL('../../character-world-master.v1.js',import.meta.url),'utf8'),context);const source=fs.readFileSync(new URL('../../prototypes/life-sugoroku/main-v4.mjs',import.meta.url),'utf8').replace(/^import .*;\n/gm,'');vm.runInContext(source,context);return {context,elements};}
 
 test('V4 title and selection remove affinity settings and expose two to four seats',()=>{const {context,elements}=ui();assert.match(elements.get('#app').innerHTML,/VERSION 6/);assert.match(elements.get('#app').innerHTML,/seat-count/);vm.runInContext("screen='select';seatCount=2;render()",context);const h=elements.get('#app').innerHTML;assert.match(h,/この2人で/);assert.doesNotMatch(h,/profile-gender|profile-orientation|恋愛タイプ/);});
 test('V4 core controls render real states, official results and no independent game UI',()=>{
@@ -40,7 +44,7 @@ test('bound official inventory and players work after checkpoints without replac
  const host=fakeHost();let callbacks;const {context,elements}=ui(async(parent,options)=>{callbacks=options;return host});officialFixture(context);elements.get('#official-start').click();await flush();
  const snapshot=vm.runInContext("({gameId:state.pending.gameId,seed:state.pending.seed,cpu:false,difficulty:'normal',frame:12,inputs:[{frame:3,type:'pointerdown',x:80,y:90}],done:false})",context);callbacks.onSnapshot(snapshot);
  const before=vm.runInContext('JSON.stringify(state.pending.attempt)',context),revision=vm.runInContext('state.revision',context);assert.ok(before);assert.equal(JSON.parse(before).inputs.length,1);
- for(const id of ['inventory','players']){elements.get('#'+id).click();assert.equal(vm.runInContext('paused',context),true);assert.match(elements.get('#modal').innerHTML,id==='inventory'?/出発前のもちもの/:/みんな/);elements.get('#close-official-info').click();assert.equal(vm.runInContext('paused',context),false);}
+ for(const id of ['inventory','players']){elements.get('#'+id).click();assert.equal(vm.runInContext('paused',context),true);assert.match(elements.get('#modal').innerHTML,id==='inventory'?/1Pのもちもの/:/みんな/);elements.get('#close-official-info').click();assert.equal(vm.runInContext('paused',context),false);}
  assert.equal(host.calls.start,1);assert.equal(host.calls.destroy,0);assert.equal(host.calls.resume,2);assert.equal(host.calls.snapshot,2);assert.equal(vm.runInContext('state.revision',context),revision);assert.equal(vm.runInContext('JSON.stringify(state.pending.attempt)',context),before);
 });
 
@@ -60,8 +64,8 @@ test('CPU official seat brings an offscreen minigame below the home bar and star
 });
 
 test('transformation presentation names the selected species at the retained stage',()=>{
- const {context,elements}=ui();vm.runInContext("transition={character:seats[0],nextCharacter:seats[1],before:1,after:1,human:true};evolutionModal()",context);
- const expected=vm.runInContext('seats[1].stages[0]',context);assert.ok(elements.get('#modal').innerHTML.includes('<p>'+expected+'</p>'));
+ const {context,elements}=ui();vm.runInContext("const prior=createGame({seed:405,players:seats.map(character=>({character,human:true}))}),current=structuredClone(prior);current.players[0].character=seats[1]; transition=evolutionPresentation(prior,current,{type:'choose'});evolutionModal()",context);
+ const expected=vm.runInContext('seats[1].stages[0]',context);assert.ok(elements.get('#modal').innerHTML.includes('<strong>'+expected+'</strong>'));
 });
 
 test('CPU skip during iframe readiness waits until the formal game starts',async()=>{
@@ -70,4 +74,23 @@ test('CPU skip during iframe readiness waits until the formal game starts',async
  vm.runInContext("state=createGame({seed:405,players:seats.map(character=>({character,human:false}))});screen='game';while(state.phase!=='official')state=dispatch(state,cpuAction(state));persist();render()",context);
  await flush();vm.runInContext("go({type:'skip-cpu'})",context);assert.deepEqual(speeds,[],'no speed message before start');
  ready();await flush();assert.equal(host.calls.start,1);assert.equal(speeds.at(-1),60,'queued skip applies after start');
+});
+
+test('restored human minigame waits at its saved frame until explicit resume',async()=>{
+ const host=fakeHost();let mounts=0;
+ const {context,elements}=ui(async()=>{mounts++;return host;});
+ officialFixture(context);
+ vm.runInContext(`{
+   const m=state.pending;
+   state=dispatch(state,{type:'official-checkpoint',revision:state.revision,
+     requestId:m.requestId,seat:m.seat,snapshot:{gameId:m.gameId,seed:m.seed,
+       cpu:false,difficulty:'normal',frame:78,inputs:[],done:false}});
+   persist();render();
+ }`,context);
+ await flush();
+ assert.equal(mounts,0);
+ assert.equal(vm.runInContext('state.pending.attempt.frame',context),78);
+ assert.match(elements.get('#app').innerHTML,/プレイを再開/);
+ elements.get('#official-start').click();await flush();
+ assert.equal(host.calls.start,1);
 });

@@ -1,0 +1,4 @@
+.evolve-art figure { margin: 0; flex: 1 1 0; min-width: 0; text-align: center; }
+.evolve-art figure img { max-width: 100%; display: block; margin: auto; }
+.evolve-art figcaption { font-size: .85em; }
+.inventory button[data-item]:disabled { opacity: 1; background-color: #f1eee6; color: #575b50; border-style: dashed; }

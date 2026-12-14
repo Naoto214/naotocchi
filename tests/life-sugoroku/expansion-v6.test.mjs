@@ -95,3 +95,19 @@ test('batched native pad move/up replays exactly despite document capture releas
  }
  assert.equal(run(true),46);
 });
+
+test('each selectable game has a control guide and all official canvas motifs resolve to official artwork',async()=>{
+ const {POOLS}=await import('../../prototypes/life-sugoroku/tournament-v4.mjs');
+ const {OFFICIAL_GUIDE}=await import('../../prototypes/life-sugoroku/official-guide.mjs');
+ const base=new URL('../../prototypes/life-sugoroku/',import.meta.url);
+ const games=['quick.js','games.js'].map(file=>fs.readFileSync(new URL('official/'+file,base),'utf8')).join('\n');
+ const vm=await import('node:vm');
+ const realm=vm.createContext({});
+ vm.runInContext(fs.readFileSync(new URL('official/art-v6.js',base),'utf8'),realm);
+ const {descriptors}=realm.NAOKORO_ART_V6;
+ for(const id of Object.values(POOLS).flat())assert.ok(OFFICIAL_GUIDE[id],id);
+ for(const token of new Set(games.match(/\uE000|\p{Regional_Indicator}{2}|[#*0-9][\uFE0E\uFE0F]?\u20E3|\p{Extended_Pictographic}[\uFE0E\uFE0F]?\p{Emoji_Modifier}?(?:\u200D\p{Extended_Pictographic}[\uFE0E\uFE0F]?\p{Emoji_Modifier}?)*/gu)))assert.ok(descriptors[token],token);
+ assert.ok(descriptors['👻'].svg);
+ assert.ok(descriptors['🐣'].asset);
+ assert.match(OFFICIAL_GUIDE.flee,/反対.*スワイプ/);
+});

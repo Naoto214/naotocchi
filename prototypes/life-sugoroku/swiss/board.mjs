@@ -1,4 +1,4 @@
-import {scenery} from './scenery.mjs';
+import {scenery, waysides} from './scenery.mjs';
 // WGS84, north up. The raster uses the same geographic bounding box.
 const stops = `
 チューリッヒ 8.540 47.378 shop
@@ -79,9 +79,28 @@ const via={
  '45-46':[[9.44,47.05],[9.08,47.13],[8.98,47.2]],'46-47':[[8.77,47.23],[8.72,47.241],[8.643,47.269],[8.582,47.318],[8.548,47.366]]
 };
 export function route(from,to){return [from,...(via[from+'-'+to]||[]),to].map(v=>Array.isArray(v)?project(...v):board[v]);}
+let localMap;
 export function landscape(){
+ if(localMap)return localMap;
  const paths=board.flatMap(n=>n.next.map(to=>route(n.id,to).map(p=>p.x+','+p.y).join(' ')));
- return '<image href="./swiss/aerial.webp" width="7200" height="4800"/><rect width="7200" height="4800" fill="#fff5cf" opacity=".19"/>'+paths.map(points=>'<polyline points="'+points+'" fill="none" stroke="#fff7e4" stroke-width="9"/><polyline points="'+points+'" fill="none" stroke="#a13e38" stroke-width="4" stroke-dasharray="12 5"/>').join('')+scenery(board)+board.map(n=>`<text x="${n.x}" y="${n.y+37}" text-anchor="middle" font-size="13" font-weight="bold" fill="#33483e" stroke="#fff7e5" stroke-width="4" paint-order="stroke">${n.label}</text>`).join('')+overviewLayer(paths);
+ // Retraced legs share track. Tessellate the mixed Titlis descent at Engelberg.
+ const segments=new Map();
+ for(const n of board)for(const to of n.next){
+  const points=route(n.id,to);
+  for(let i=1;i<points.length;i++){
+   const pair=points.slice(i-1,i+1).map(p=>p.x+','+p.y);
+   const key=pair.slice().sort().join(' ');
+   if(segments.has(key))continue;
+   const cable=n.id===3&&to===4||n.id===4&&to===5&&i<=3;
+   const road=n.id===30&&to===31||n.id===31&&to===32&&i===1;
+   const walk=transport(n.id,to).mode==='walk';
+   const stroke=(color,width,dash='')=>`<polyline points="${pair.join(' ')}" fill="none" stroke="${color}" stroke-width="${width}" ${dash?'stroke-dasharray="'+dash+'"':''}/>`;
+   const track=cable?stroke('#fff2d2',5)+stroke('#57685e',2):road||walk?stroke('#fff3d5',8)+stroke('#a97752',3,'3 6'):stroke('#fcf0ce',10)+stroke('#99725a',8,'2 5')+stroke('#975d4a',4)+stroke('#f1c79b',1.8);
+   segments.set(key,track);
+  }
+ }
+ localMap='<image href="./swiss/painted-terrain.webp" width="7200" height="4800"/>'+waysides(board,route)+[...segments.values()].join('')+scenery(board)+board.map(n=>`<text x="${n.x}" y="${n.y+37}" text-anchor="middle" font-size="13" font-weight="bold" fill="#33483e" stroke="#fff7e5" stroke-width="4" paint-order="stroke">${n.label}</text>`).join('')+overviewLayer(paths);
+ return localMap;
 }
 function overviewLayer(paths){
  const lines=paths.map(points=>`<polyline points="${points}" fill="none" stroke="#a74039" stroke-width="17"/>`).join('');
@@ -100,19 +119,23 @@ export const transfers={
  '43-44':'ベルニナ線をポントレジーナへ戻り、サメーダン・フィリズール経由'
 };
 const transportGroups=[
- ['山岳ゴンドラ','🚡',[[3,4]]],
- ['登山鉄道','🚞',[[8,9],[9,10],[10,11],[11,12],[23,24],[24,25]]],
- ['氷河特急の沿線','🚞',[[25,26],[26,34],[34,35]]],
- ['ゴッタルド線','🚆',[[27,28],[28,29]]],
- ['アルブラ線','🚞',[[36,37],[37,38],[38,39],[39,40],[40,41]]],
- ['ベルニナ線','🚞',[[41,42],[42,43]]],
- ['湖畔の道','🥾',[[17,18],[30,31],[47,0]]],
- ['湖畔バス・鉄道','🚌',[[31,32]]],
- ['下山・鉄道乗換','🚡',[[4,5]]],
- ['鉄道乗換','🚆',[[33,34],[41,44],[43,44]]]
+ ['山岳ゴンドラ','cable',[[3,4]]],
+ ['登山鉄道','rail',[[8,9],[9,10],[10,11],[11,12],[23,24],[24,25]]],
+ ['氷河特急の沿線','rail',[[25,26],[26,34],[34,35]]],
+ ['ゴッタルド線','rail',[[27,28],[28,29]]],
+ ['アルブラ線','rail',[[36,37],[37,38],[38,39],[39,40],[40,41]]],
+ ['ベルニナ線','rail',[[41,42],[42,43]]],
+ ['湖畔の道','walk',[[17,18],[30,31],[47,0]]],
+ ['湖畔バス・鉄道','mixed',[[31,32]]],
+ ['下山・鉄道乗換','mixed',[[4,5]]],
+ ['鉄道乗換','rail',[[33,34],[41,44],[43,44]]]
 ];
-const transportByEdge=new Map(transportGroups.flatMap(([label,icon,edges])=>edges.map(([from,to])=>[from+'-'+to,{label,icon}])));
-export function transport(from,to){return transportByEdge.get(from+'-'+to)||{label:'鉄道の旅',icon:'🚆'};}
+// A single die step can include a change of vehicle. Show a vehicle on the pawn
+// only on single-mode legs; the transfer caption covers the complete itinerary.
+const transportByEdge=new Map(transportGroups.flatMap(([label,mode,edges])=>
+ edges.map(([from,to])=>[from+'-'+to,{label,mode}])
+));
+export function transport(from,to){return transportByEdge.get(from+'-'+to)||{label:'鉄道の旅',mode:'rail'};}
 export const forkNames={
  2:{3:'ティトリス山岳観光',5:'ブリューニック峠へ直行'},
  7:{8:'ユングフラウ登山鉄道',12:'グリンデルワルトへ直行'},

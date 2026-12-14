@@ -6,7 +6,8 @@ test('formal bytes match the main runtime and retain their historical pins after
  for(const [file,hash] of [['quick.js','9ec166e8e5fdb36474cdf2062dde3ca7774fd797'],['games.js','2b3a6ccdbd3ec3bde991fa06409b9016dbdda6a5']]){
   const bytes=await fs.readFile(new URL('official/'+file,base));
   const source='prototypes/life-sugoroku/official/'+file;
-  assert.deepEqual(bytes,await fs.readFile(new URL('../../'+file,base)));
+  const original=await fs.readFile(new URL('../../'+file,base));
+  assert.ok(bytes.equals(original),file+' differs from the main runtime');
   assert.equal(blob(bytes),notation.files[source].after);
   assert.equal(blob(notation.restoreBytes(source,bytes)),hash);
  }
@@ -35,7 +36,9 @@ test('CPU host consumes trusted pointer events without changing the CPU journal'
  const vm=await import('node:vm');const source=await fs.readFile(new URL('official-host-v4.js',base),'utf8');
  const capture=source.slice(source.indexOf('function capture(e)'),source.indexOf(' let ticks='));
  for(const cpu of [false,true]){const inputs=[],event={isTrusted:true,type:'pointerdown',clientX:10,clientY:20,preventDefault(){},stopImmediatePropagation(){}};
- const realm=vm.createContext({runtime:{snapshot:()=>({cpu}),input:e=>inputs.push(e)},dirty:false,box:{querySelector:()=>({getBoundingClientRect:()=>({left:0,top:0,width:320,height:300}),height:300,setPointerCapture(){}})},event});
+ const canvas={getBoundingClientRect:()=>({left:0,top:0,width:320,height:300}),height:300,setPointerCapture(){}};
+ event.target={closest:selector=>selector.includes('.mg-canvas')?canvas:null};
+ const realm=vm.createContext({runtime:{snapshot:()=>({cpu}),input:e=>inputs.push(e)},dirty:false,event});
  vm.runInContext(capture+';capture(event)',realm);assert.equal(inputs.length,cpu?0:1);
  }
 });
