@@ -16,8 +16,21 @@ export function localAir(env, world, geography, clock, seconds, overrides = {}) 
   const layers = layersFor({ ...env, region: t < 0.5 ? from : to });
   const wind = clock.wind(seconds, env, overrides) * mix(multiplier(from), multiplier(to), t);
   const angle = 0.38 + 0.48 * Math.sin(seconds / 85);
-  return { wind, x: Math.cos(angle), z: Math.sin(angle), layers,
+  const precipitation = layers.precipitation;
+  const density = precipitation ? clock.density(precipitation, seconds, env, overrides) : 0;
+  return { at: seconds, region: t < 0.5 ? from : to, rain: precipitation === 'rain' ? density : 0,
+    density, current: .78 + .35 * wind + .22 * (precipitation === 'rain' ? density : 0), wind, x: Math.cos(angle), z: Math.sin(angle), layers,
     cover: clock.sky(seconds, env, overrides).cover, body: bodies[env.time] || bodies.day };
+}
+
+// Three waves travel as a group. The same phase drives the beach mesh and the surf mix.
+export function shorelinePulse(seconds) {
+  return .55 * Math.sin(seconds * .94 + .72 * Math.sin(seconds * .16))
+    + .30 * Math.sin(seconds * 1.42) + .15 * Math.sin(seconds * .51 + .8);
+}
+
+export function waterPresence(distance) {
+  return .16 + .84 / (1 + (Math.max(0, distance) / 300) ** 2);
 }
 
 export function createWorldAtmosphere(THREE, world, scene, keep, geography) {
@@ -25,6 +38,8 @@ export function createWorldAtmosphere(THREE, world, scene, keep, geography) {
   if (['deepsea', 'star_stop', 'memory_lake'].includes(rid)) return null;
   const climate = createClimate(214);
   const wind = { value: new THREE.Vector2() }, clock = { value: 0 };
+  const pulse = { value: 0 }, rainfall = { value: 0 };
+  let flow = 0;
   const target = new THREE.Vector3();
   const direction = new THREE.Vector3();
   const group = new THREE.Group();
@@ -66,7 +81,8 @@ export function createWorldAtmosphere(THREE, world, scene, keep, geography) {
   const drops = createPrecipitation(THREE, scene, keep);
   let previous, sampleAt, air, key, screenDrift = 0;
   return {
-    wind, clock,
+    wind, clock, pulse, rainfall,
+    get flow() { return flow; },
     get screenDrift() { return screenDrift; },
     update(env, now, camera, light, animationLevel, overrides) {
       const active = animationLevel > 0;
@@ -89,6 +105,8 @@ export function createWorldAtmosphere(THREE, world, scene, keep, geography) {
       starField.material.opacity = air.layers.twinkle * (1 - air.cover * .7);
       if (active) {
         clock.value += dt;
+        flow += dt * air.current;
+        pulse.value = shorelinePulse(clock.value);
         const m = camera.matrixWorld.elements;
         screenDrift += dt * air.wind * (air.x * m[0] + air.z * m[2]);
         cloudOffset.x += dt * air.wind * air.x * 0.0017;
@@ -98,6 +116,7 @@ export function createWorldAtmosphere(THREE, world, scene, keep, geography) {
       clouds.count = 3 * Math.round(2 + 8 * air.cover);
       clouds.visible = env.time !== 'night';
       wind.value.set(air.x, air.z).multiplyScalar(active ? air.wind : 0);
+      rainfall.value = active ? air.rain : 0;
       drops.update(camera, air, animationLevel, dt);
       return air;
     }
@@ -115,7 +134,7 @@ export function windMaterial(material, atmosphere, kind) {
     shader.vertexShader = shader.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
       #ifdef USE_INSTANCING
         vec2 base = instanceMatrix[3].xz;
-        float gust = sin(airSeconds*1.6 + dot(base,vec2(.008,.005)));
+        float gust = .68*sin(airSeconds*1.6 + dot(base,vec2(.008,.005))) + .32*sin(airSeconds*2.37 + dot(base,vec2(-.011,.009)) + position.y);
         float weight = ${weight};
         vec2 drift = airWind * gust * weight * weight * ${kind === 'frond' ? '7.' : '3.'};
         mvPosition.xyz += mat3(viewMatrix) * vec3(drift.x,0.,drift.y);
@@ -130,18 +149,29 @@ export function shoreMaterial(material, atmosphere, side, foam) {
   const previous = material.onBeforeCompile;
   material.onBeforeCompile = function(shader, renderer) {
     previous.call(this, shader, renderer);
+    shader.uniforms.shorePulse = atmosphere.pulse; shader.uniforms.rainfall = atmosphere.rainfall;
     shader.uniforms.shoreTime = atmosphere.clock; shader.uniforms.shoreWind = atmosphere.wind;
-    shader.vertexShader = 'uniform float shoreTime; uniform vec2 shoreWind; varying vec2 waterXZ;\n' + shader.vertexShader;
+    shader.vertexShader = 'uniform float shorePulse; uniform float shoreTime; uniform vec2 shoreWind; varying vec2 waterXZ;\n' + shader.vertexShader;
     if (!foam) {
-      shader.fragmentShader = 'uniform float shoreTime; uniform vec2 shoreWind; varying vec2 waterXZ;\n' + shader.fragmentShader;
+      shader.fragmentShader = 'uniform float rainfall; uniform float shoreTime; uniform vec2 shoreWind; varying vec2 waterXZ;\n' + shader.fragmentShader;
       shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         float ripple = sin(dot(waterXZ,vec2(.045,.032))-shoreTime*2.);
         float swell = sin(dot(waterXZ,vec2(.018,-.026))+shoreTime*1.3);
-        normal = normalize(normal + mat3(viewMatrix) * vec3(ripple*.10,0.,swell*.13)*(0.4+length(shoreWind)));`);
+        vec2 slope = vec2(ripple*.10,swell*.13)*(0.4+length(shoreWind));
+        if (rainfall > .01) {
+          vec2 tile = waterXZ / 28.;
+          float seed = fract(sin(dot(floor(tile),vec2(32.1,71.7)))*4375.54);
+          vec2 delta = fract(tile)-.5 + .18*vec2(sin(27.*seed),cos(19.*seed));
+          float age = fract(shoreTime*(.78+.3*seed)+seed);
+          float radius = length(delta);
+          float ring = 1.-smoothstep(.015,.09,abs(radius-.4*age));
+          slope += delta/max(radius,.01)*ring*(1.-age)*rainfall*.30;
+        }
+        normal = normalize(normal + mat3(viewMatrix) * vec3(slope.x,0.,slope.y));`);
     }
     shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       waterXZ = position.xz;
-      float crest = sin(shoreTime * .94 + position.z * .003) + .32*sin(shoreTime * 1.42 - position.z*.005);
+      float crest = shorePulse + .24*sin(shoreTime * 1.17 + position.z*.006);
       float offset = (7. + 4.*length(shoreWind)) * crest;
       transformed.x += ${side < 0 ? '-1.' : '1.'} * offset * ${foam ? '1.' : '(1.-smoothstep(0.,.28,uv.x))'};
       transformed.y += .38 * crest;`);
@@ -225,7 +255,7 @@ function createPrecipitation(THREE, scene, keep) {
       const kind = air.layers.precipitation;
       mesh.visible = !!kind && level > 0;
       if (!mesh.visible) return;
-      geometry.setDrawRange(0, level === 1 ? 120 : capacity);
+      geometry.setDrawRange(0, Math.round((level === 1 ? 120 : capacity) * clamp(air.density / 1.45, 0, 1)));
       const snow = kind === 'snow';
       uniforms.center.value.copy(camera.position);
       uniforms.snowfall.value = snow ? 1 : 0;

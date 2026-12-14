@@ -18456,6 +18456,7 @@
   // おと(効果音/BGM)は audio.js。場面を きめる じょうたいは getter で わたす
   const audio = installNaotocchiAudio({
     homeAmbience: true,
+    walkSoundscape: () => meguruRun?.renderer.soundscape?.(),
     nativeSetTimeout: typeof nativeSetTimeout === 'function' ? nativeSetTimeout : null,
     getState: () => state,
     STAGE,

@@ -1,0 +1,223 @@
+{
+  "audio.js": {
+    "before": "d628952fa1a3cf7b1d7e971d95dc51e5464712ed",
+    "after": "e971f84f4990f12838e904925c8017648598b87e",
+    "size": 39003,
+    "reverse": [
+      [
+        2438,
+        2535,
+        "      const state = volumeValue && window.NaotocchiHomeSoundscape?.();\n"
+      ]
+    ]
+  },
+  "script.js": {
+    "before": "bd920f39354cd0f54a29c95691ac49e0e4ecb8fb",
+    "after": "dc71c88dd69ffb4a256bfe03bbffad7b2cafeb33",
+    "size": 1209922,
+    "reverse": [
+      [
+        1103210,
+        1103272,
+        ""
+      ]
+    ]
+  },
+  "meguru-3d.mjs": {
+    "before": "80de218e1c382399b9427f46f233cac44072c256",
+    "after": "eaf4082334ca04408a5a5e42f1627c481dce4db7",
+    "size": 162927,
+    "reverse": [
+      [
+        157077,
+        158274,
+        ""
+      ],
+      [
+        135271,
+        135491,
+        "      for (const a of built.waterAnim) { if (a.map) { a.map.offset.x = (s * a.dx) % 1; a.map.offset.y = (s * a.dy) % 1; } if (a.foam) a.foam.opacity = 0.42 + 0.2 * Math.sin(s * 1.9); }\n"
+      ],
+      [
+        134753,
+        135068,
+        "      const s = (now || 0) / 1000; built.anim.fall.offset.y = (s * 0.9) % 1; built.anim.foam.opacity = 0.6 + 0.1 * Math.sin(s * 3.1); built.anim.mist.opacity = 0.22 + 0.06 * Math.sin(s * 1.7); built.anim.spark.opacity = 0.7 + 0.25 * Math.sin(s * 2.6);\n"
+      ],
+      [
+        14067,
+        14131,
+        ""
+      ],
+      [
+        1588,
+        1750,
+        "import { createWorldAtmosphere, windMaterial, shoreMaterial, environmentControls, roofSnowMaterial, roofSnowDepth } from './world-atmosphere.mjs';\n"
+      ]
+    ]
+  },
+  "world-atmosphere.mjs": {
+    "before": "219689c22e8a4122fb791796343a72cbb9f804a9",
+    "after": "43ad90797d02aca7b1aa8437190e0941422e2c89",
+    "size": 15642,
+    "reverse": [
+      [
+        13609,
+        13719,
+        "      geometry.setDrawRange(0, level === 1 ? 120 : capacity);\n"
+      ],
+      [
+        9755,
+        9833,
+        "      float crest = sin(shoreTime * .94 + position.z * .003) + .32*sin(shoreTime * 1.42 - position.z*.005);\n"
+      ],
+      [
+        8988,
+        9614,
+        "        normal = normalize(normal + mat3(viewMatrix) * vec3(ripple*.10,0.,swell*.13)*(0.4+length(shoreWind)));`);\n"
+      ],
+      [
+        8563,
+        8717,
+        "      shader.fragmentShader = 'uniform float shoreTime; uniform vec2 shoreWind; varying vec2 waterXZ;\\n' + shader.fragmentShader;\n"
+      ],
+      [
+        8396,
+        8546,
+        "    shader.vertexShader = 'uniform float shoreTime; uniform vec2 shoreWind; varying vec2 waterXZ;\\n' + shader.vertexShader;\n"
+      ],
+      [
+        8202,
+        8301,
+        ""
+      ],
+      [
+        7422,
+        7565,
+        "        float gust = sin(airSeconds*1.6 + dot(base,vec2(.008,.005)));\n"
+      ],
+      [
+        6472,
+        6518,
+        ""
+      ],
+      [
+        5881,
+        5966,
+        ""
+      ],
+      [
+        4502,
+        4569,
+        "    wind, clock,\n"
+      ],
+      [
+        2200,
+        2271,
+        ""
+      ],
+      [
+        1501,
+        1889,
+        ""
+      ],
+      [
+        1027,
+        1408,
+        "  return { wind, x: Math.cos(angle), z: Math.sin(angle), layers,\n"
+      ]
+    ]
+  },
+  "home-environment/ambience/mix.mjs": {
+    "before": "7598cf02a64e8f27dabd4f435af26b86b0e9c8c6",
+    "after": "10509c1d91b4aaf2ece3536c2ee0983634bba1a3",
+    "size": 3197,
+    "reverse": [
+      [
+        2658,
+        2743,
+        "  return {base, level, wind, windBed: windBeds.has(base), windExposure, shore: motion.shore, rain,\n"
+      ],
+      [
+        2354,
+        2603,
+        "  if (base === 'brook') level *= .87 + .18 * motion.current;\n  if (base === 'surf') level *= .57 + .50 * (motion.shore ?? .45);\n"
+      ]
+    ]
+  },
+  "home-environment/ambience/calls.mjs": {
+    "before": "db281d50b8556826cfd196984a400195b0b13f0c",
+    "after": "fa90cb550e8dc5035e9c72af62351b9128d09868",
+    "size": 4795,
+    "reverse": [
+      [
+        3103,
+        3305,
+        "          return {name:random() < .5 ? 'shore-a' : 'shore-b', expires:now + .70, level:.39,\n            cutoff:5600, pan:between(-.42, .42), rate:between(.98, 1.02)};\n"
+      ]
+    ]
+  },
+  "index.html": {
+    "before": "fd6e678a789da4f497fc03f66499b733b5906b56",
+    "after": "6925ea011246cd434d94339630eb16ccdb78bfb5",
+    "size": 73934,
+    "reverse": [
+      [
+        73257,
+        73308,
+        "  <script src=\"script.js?v=dc5f6ddea634\"></script>\n"
+      ],
+      [
+        71834,
+        71884,
+        "  <script src=\"audio.js?v=20261206-cd47a6dd\"></script>\n"
+      ],
+      [
+        71343,
+        71427,
+        "  <template id=\"meguru3dModule\" data-src=\"meguru-3d.mjs?v=0f2b77a7c868\"></template>\n"
+      ]
+    ]
+  },
+  "tools/pages/allowlist.json": {
+    "before": "e412e9435f4bc533af722bdc1433e1603a062fb0",
+    "after": "7bbca90684b7c5c39fda07b135c6cd4ff6f6f354",
+    "size": 330166,
+    "reverse": [
+      [
+        328828,
+        328939,
+        "    \"home-environment/ambience/calls.mjs\": \"a75dd0ab94ce0c113a942a9abd03f9d996e00544138363fccffd58bdabd56a29\",\n"
+      ],
+      [
+        328606,
+        328715,
+        "    \"home-environment/ambience/mix.mjs\": \"02f4a4516245d82f437b415845ff6e88ae72c1732947dae187ba02700b03de32\",\n"
+      ],
+      [
+        308403,
+        308499,
+        "    \"world-atmosphere.mjs\": \"f8d603bcec9e3feb38b6903f482ad2b1b669b6b019ffdbe96bd0f68d31f91a28\",\n"
+      ],
+      [
+        307752,
+        307837,
+        "    \"script.js\": \"dc5f6ddea63441bfcd6cee67526e2b7d5ec31a52fba59930119bb9be8006c82a\",\n"
+      ],
+      [
+        294313,
+        294402,
+        "    \"meguru-3d.mjs\": \"0f2b77a7c868a0997ee90c342cbe11415a4c27e0160958a53f8aadfda6ff7e22\",\n"
+      ],
+      [
+        293573,
+        293659,
+        "    \"index.html\": \"7ccdaf56b86d458addc84adc11db81b4b0199d307e973af234f5d2dbc29c8308\",\n"
+      ],
+      [
+        286171,
+        286255,
+        "    \"audio.js\": \"b27a9a0a1e1087bf6a12189255a677b3d26b43c34db1f8e99b074c4e810c3826\",\n"
+      ]
+    ]
+  }
+}

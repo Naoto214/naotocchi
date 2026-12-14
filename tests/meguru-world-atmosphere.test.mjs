@@ -33,3 +33,18 @@ test('積雪の厚みは亜寒帯・高山・温帯を区別し、海岸と熱�
     assert.equal(roofSnowDepth(climate, 'winter', 'snow'), 0);
   }
 });
+
+test('海岸では波と距離が波音だけに作用し、雨密度は描画と雨音で共通', async () => {
+  const { shorelinePulse, waterPresence } = await import('../world-atmosphere.mjs');
+  const { soundscape } = await import('../home-environment/ambience/mix.mjs');
+  const env = { region: 'sea', season: 'summer', time: 'evening', weather: 'rain' };
+  const air = localAir(env, { regionId: 'sea' }, {}, createClimate(214), 12);
+  assert.equal(air.rain, air.density);
+  const sample = (distance, time) => soundscape({env, air: {
+    ...air, water: waterPresence(distance), shore: .5 + .5 * shorelinePulse(time)
+  }});
+  assert.ok(sample(10, 1).level > 3 * sample(1200, 1).level);
+  assert.equal(sample(10, 1).rainLevel, sample(1200, 1).rainLevel);
+  assert.notEqual(sample(10, 1).level, sample(10, 3).level);
+  assert.equal(localAir({...env, weather:'sunny'}, {regionId:'sea'}, {}, createClimate(214), 12).rain, 0);
+});

@@ -12,7 +12,7 @@ import {configureHomeCamera,rotateWheelPoint,homeTrailPartition,homePartitionHei
 import {projectHomeOcclusion} from './home-occlusion.mjs';
 import * as THREE from './vendor/three-0.170.0/three.module.min.js';
 import { createSoftwareRenderer } from './world-software.mjs';
-import { createWorldAtmosphere, windMaterial, shoreMaterial, environmentControls, roofSnowMaterial, roofSnowDepth } from './world-atmosphere.mjs';
+import { createWorldAtmosphere, windMaterial, shoreMaterial, waterPresence, environmentControls, roofSnowMaterial, roofSnowDepth } from './world-atmosphere.mjs';
 import { installWind, drawProjectedLife, createAquaticLife } from './world-ambient.mjs';
 
 export const THREE_REVISION = THREE.REVISION;
@@ -208,6 +208,7 @@ function createHybridRenderer(M, o, opts) {
     project: (x, z) => (r2d.project ? r2d.project(x, z) : null),
     get spriteStats() { return r2d.spriteStats; },
     get is3D() { return active; },
+    soundscape() { return active ? r3d?.soundscape() : null; },
     get failed() { return failed; },
     stats3d() { return r3d ? r3d.stats() : null; },
     probeNow() { return r3d && active ? r3d.probeNow() : null; },   // QA(Geometry pass HQ-2)
@@ -1507,9 +1508,10 @@ function create3DRenderer(M, o, onLost) {
     }
     // たきの 水: ながれ・あわ・しぶき(うごきを へらす 設定では とめる)
     if (animLv > 0) {
-      const s = (now || 0) / 1000; built.anim.fall.offset.y = (s * 0.9) % 1; built.anim.foam.opacity = 0.6 + 0.1 * Math.sin(s * 3.1); built.anim.mist.opacity = 0.22 + 0.06 * Math.sin(s * 1.7); built.anim.spark.opacity = 0.7 + 0.25 * Math.sin(s * 2.6);
+      const time = (now || 0) / 1000; built.anim.fall.offset.y = (time * 0.9) % 1; built.anim.foam.opacity = 0.6 + 0.1 * Math.sin(time * 3.1); built.anim.mist.opacity = 0.22 + 0.06 * Math.sin(time * 1.7); built.anim.spark.opacity = 0.7 + 0.25 * Math.sin(time * 2.6);
+      const s = built.atmosphere?.flow ?? time;
       // Water v2: 川は ながれ(v を ずらす)、海は 岸へ よせる 波(u を ずらす)+ 岸の あわの 明滅。頂点の simulation は しない(かるい material の アニメ だけ)
-      for (const a of built.waterAnim) { if (a.map) { a.map.offset.x = (s * a.dx) % 1; a.map.offset.y = (s * a.dy) % 1; } if (a.foam) a.foam.opacity = 0.42 + 0.2 * Math.sin(s * 1.9); }
+      for (const a of built.waterAnim) { if (a.map) { a.map.offset.x = (s * a.dx) % 1; a.map.offset.y = (s * a.dy) % 1; } if (a.foam) a.foam.opacity = 0.42 + 0.2 * (built.atmosphere?.pulse.value ?? Math.sin(s * 1.9)); }
     }
     // キャラ
     for (const m of built.actors.values()) m.visible = false;
@@ -1774,6 +1776,30 @@ function create3DRenderer(M, o, onLost) {
   }
   return {
     draw,
+    soundscape() {
+      if (o.home || !built || !lastView) return null;
+      const { env, world, player } = lastView;
+      const air = built.air;
+      const region = air?.region || world.regionId;
+      let water = 1, waterPan;
+      if (region === 'sea') {
+        const bank = M.shoreX(world, player.z);
+        if (bank != null) {
+          water = waterPresence(Math.abs(player.x - bank));
+          waterPan = .72 * Math.sign(bank - player.x) * Math.cos(lastView.camera.yaw);
+        }
+      } else if (region === 'river_lake') {
+        const stream = M.streamDist3d(world, player.x, player.z);
+        const bank = M.shoreX(world, player.z);
+        let distance = Math.min(stream.d - stream.w, bank == null ? Infinity : Math.abs(bank - player.x));
+        for (const spot of world.spots) {
+          if (spot.kind === 'water') distance = Math.min(distance, Math.hypot(player.x - spot.x, player.z - spot.z) - spot.r);
+        }
+        water = waterPresence(distance);
+      }
+      return { env: { ...env, region }, air: { at: 0, wind: 0, rain: 0, ...air,
+        water, waterPan, shore: region === 'sea' && built.atmosphere ? .5 + .5 * built.atmosphere.pulse.value : null } };
+    },
     homeOcclusion(point){
       if(!o.home||!built)return [];
       const instances=[];
