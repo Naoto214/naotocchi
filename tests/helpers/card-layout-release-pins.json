@@ -111,5 +111,17 @@
         "f511fed4a5ac7e906df0ad474c2fe887a87b76c890df8cc785ae78b88a3f3d02"
       ]
     ]
+  },
+  "tests/home-production-test.cjs": {
+    "before": "2e4a5fac7b41f599684f32caa1ace2eba8d6d318",
+    "after": "b69f15df4f8cbe0097d475a58405c60e2679dad8",
+    "size": 15832,
+    "reverse": [
+      [
+        8629,
+        9169,
+        " const polishFiles=new Set(['games.js','quick.js','script.js','style.css',\n"
+      ]
+    ]
   }
 }
