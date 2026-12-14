@@ -1457,6 +1457,8 @@ function create3DRenderer(M, o, onLost) {
       if (built.meshes.snowcap) built.meshes.snowcap.visible = peakSnow;
       for (const k of CROWN_SHAPES) {
         const m = built.meshes[k]; if (!m) continue;
+        const cs = m.userData.colors, aut = sk === 'autumn' && cs;
+        if (cs) { m.instanceColor.array.set(aut ? cs.autumn : cs.base); m.instanceColor.needsUpdate = true; }
         const crowns = built.inst[k];
         if (crowns) {
           const size = sk === 'winter' ? .012 : sk === 'spring' ? .68 : sk === 'autumn' ? .88 : 1;
@@ -1476,8 +1478,6 @@ function create3DRenderer(M, o, onLost) {
           }
           if (changed) m.instanceMatrix.needsUpdate = true;
         }
-        const cs = m.userData.colors, aut = sk === 'autumn' && cs;
-        if (cs) { m.instanceColor.array.set(aut ? cs.autumn : cs.base); m.instanceColor.needsUpdate = true; }
         // 秋は instance の いろ(葉の palette の かんむり)= tint は かけない(ジャングル / 色つきの 木は 秋も もとの いろ)。春 / 冬は 葉の tint。小さな かんむりは tint なし
         m.material.color.set(sk === 'autumn' || k === 'crownSmall' ? SEASON_CROWN.summer : SEASON_CROWN[sk] || SEASON_CROWN.summer);
       }
