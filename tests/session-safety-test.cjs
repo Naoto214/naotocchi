@@ -170,3 +170,14 @@ test('screen lock pauses sleep recovery and care ticks until the home is visible
   h.api.recoverSleepStep();
   assert.ok(s.energy > 35);
 });
+
+test('a minigame ending during screen lock cannot reward or penalize the pet', () => {
+  const h = harness({ deterministic: true }), s = growing(h);
+  h.api.startMinigame({id:'background-result',start(){}},{intro:false});
+  const meters = () => [s.hunger, s.happiness, s.energy, s.growth, s.lifetime.money, s.lifetime.minigamesPlayed];
+  const before = meters();
+  hide(h);
+  h.api.finishMinigame(20);
+  show(h);
+  assert.deepEqual(meters(), before);
+});
