@@ -12,13 +12,13 @@
     ]
   },
   "script.js": {
-    "before": "b3a8b9d8ef891f76ccf7c107fd10ffe0213ee213",
-    "after": "f56b7c816b4ba11cf68abe8c65d061d315b37e4e",
-    "size": 1215472,
+    "before": "33aeb558d69f5632ec7d735e722b914d7abb6199",
+    "after": "2591a2cf0ad6de0c14a916c81b6c54763d6802be",
+    "size": 1213641,
     "reverse": [
       [
-        1108760,
-        1108822,
+        1109166,
+        1109228,
         ""
       ]
     ]
@@ -152,14 +152,14 @@
     ]
   },
   "index.html": {
-    "before": "86b64e14fb6c3dcc6204926e955e35dd1f904535",
-    "after": "9d62b942304ae53e0eadc674413a5fb13f66ee1a",
+    "before": "63e67e256c78cff1d6828b22bbbc7799265c869e",
+    "after": "afa3001684f898a98ac2c202ad09286f90d6944e",
     "size": 73934,
     "reverse": [
       [
         73257,
         73308,
-        "  <script src=\"script.js?v=bcf07337a71e\"></script>\n"
+        "  <script src=\"script.js?v=dbe8ee0d9828\"></script>\n"
       ],
       [
         71834,
@@ -174,8 +174,8 @@
     ]
   },
   "tools/pages/allowlist.json": {
-    "before": "6e47ad1834e2804cedcaba26c21168e3a84dcae8",
-    "after": "63501664823e61edfacefa3039a979da79667f42",
+    "before": "e67ba6a328d2f9e455b4cc576038fb9c5fae63e2",
+    "after": "afeb6fbcccb6757299a40ebb5105d398bab27b30",
     "size": 330166,
     "reverse": [
       [
@@ -196,7 +196,7 @@
       [
         307752,
         307837,
-        "    \"script.js\": \"bcf07337a71e7635c003fbe571267361de7fa2af58a70990ff1ef37e94510f99\",\n"
+        "    \"script.js\": \"dbe8ee0d982824402a1ef3e0774f4fe2925987f98a7034ad015c8bc32005a9ba\",\n"
       ],
       [
         294313,
@@ -206,7 +206,7 @@
       [
         293573,
         293659,
-        "    \"index.html\": \"756f6999fb86ef023da6d3ce602cf7149cb8443d7194306a468e14a825e18c89\",\n"
+        "    \"index.html\": \"311c02d4dd8fd31cea786bff3d7b49f76498671892f1543d7215a130aa398877\",\n"
       ],
       [
         286171,
