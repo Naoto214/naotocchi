@@ -1619,7 +1619,7 @@
           <div class="mg-header"><span id="dhTimer">残り：${Math.ceil(TIME_LIMIT_MS / 1000)}秒</span><span id="dhScore">🚩 0/0／🪵 0</span></div>
           <div class="mg-title">${title}</div>
           <div class="mg-canvas-wrap"><canvas class="mg-canvas" id="dhCanvas"></canvas></div>
-          <div class="mg-hint" id="dhHint">画面下のパッドの左半分・右半分を押すか、画面のドラッグでハンドル操作。🚩🚩の間を通り、🪵はジャンプでこえよう。</div>
+          <div class="mg-hint" id="dhHint">画面下のパッドの左半分・右半分を押すか、画面のドラッグでハンドル操作。🚩🚩の間を通り、赤いトゲトゲの輪の木や岩はよけ、🪵はジャンプでこえよう。</div>
           `;
         const canvas = container.querySelector('#dhCanvas');
         const { pad } = mgPad(container, { mode: 'halves', hold: true, onVector: (x) => { leftHeld = x < -0.4; rightHeld = x > 0.4; } }, `<button class="mg-tap-btn primary" id="dhJump" data-key="action">ジャンプ!</button>`);
@@ -1636,6 +1636,7 @@
         road.addRoad(10, 20, 10, 0, -10);
         const FINISH_INDEX = segments.length - 12;
         const items = [];
+        const drawObstacleMark = (c, sx, sy, px) => drawRushMark(c, sx, sy - px * 0.42, px * 0.62, true, performance.now());
         for (let n = 8; n < FINISH_INDEX; n += 2) {
           if (Math.random() < 0.55) segments[n].sprites.push({ emoji: '🌲', offset: -1.3 - Math.random() * 1.4, size: 0.5 });
           if (Math.random() < 0.55) segments[n].sprites.push({ emoji: '🌲', offset: 1.3 + Math.random() * 1.4, size: 0.5 });
@@ -1652,7 +1653,8 @@
             const off = (Math.random() - 0.5) * 1.6;
             const item = { kind: 'obstacle', z: n * SEG_LEN, offset: off, done: false };
             items.push(item);
-            segments[n].sprites.push({ emoji: Math.random() < 0.5 ? '🌲' : '🪨', offset: off, size: 0.3, item });
+            // Q-VI-2(2026-12): コース上の 障害物は 景色の 🌲と おなじ 絵なので、赤い トゲトゲの 輪を 下に しく(当たり はば 0.28 と ほぼ おなじ)
+            segments[n].sprites.push({ offset: off, size: 0.3, draw: drawObstacleMark }, { emoji: Math.random() < 0.5 ? '🌲' : '🪨', offset: off, size: 0.3, item });
           } else {
             const item = { kind: 'log', z: n * SEG_LEN, done: false };
             items.push(item);
@@ -3045,9 +3047,9 @@
         function panY() { return (cy - H / 2) * 0.28; }
         function projectE(e) { const z = Math.max(0.25, e.z); return { sx: W / 2 + (e.x * F) / z - panX(), sy: H / 2 + (e.y * F) / z - panY(), size: F * 0.5 / z }; }
         function updateHud() { scoreEl.textContent = '🛡️'.repeat(Math.max(0, shields)) + '💔'.repeat(3 - Math.max(0, shields)) + '／撃破' + kills; }
-        function spawn(now) {
+        function spawn(now, pr = 1) {
           const boss = kills > 0 && kills % 6 === 0 && !enemies.some((e) => e.boss);
-          enemies.push({ x: (Math.random() - 0.5) * 2, y: (Math.random() - 0.5) * 1.2, z: 7.5, vz: -APPROACH * (boss ? 0.7 : 0.85 + Math.random() * 0.35), vx: (Math.random() - 0.5) * 0.5, vy: (Math.random() - 0.5) * 0.25, emoji: boss ? bossEmoji : enemyEmojis[Math.floor(Math.random() * enemyEmojis.length)], hp: boss ? 3 : 1, boss, state: 'approach', stateAt: now, hitFlash: 0 });
+          enemies.push({ x: (Math.random() - 0.5) * 2, y: (Math.random() - 0.5) * 1.2, z: 7.5, vz: -APPROACH * lerp(0.7, 1.08, pr) * (boss ? 0.7 : 0.85 + Math.random() * 0.35), vx: (Math.random() - 0.5) * 0.5, vy: (Math.random() - 0.5) * 0.25, emoji: boss ? bossEmoji : enemyEmojis[Math.floor(Math.random() * enemyEmojis.length)], hp: boss ? 3 : 1, boss, state: 'approach', stateAt: now, hitFlash: 0 });
         }
         function fire() {
           if (!running) return;
@@ -3071,7 +3073,9 @@
           const mv = 200 * dt;
           cx = clamp(cx + ((held.right ? 1 : 0) - (held.left ? 1 : 0)) * mv, 10, W - 10);
           cy = clamp(cy + ((held.down ? 1 : 0) - (held.up ? 1 : 0)) * mv, 10, H - 10);
-          if (now - lastSpawn > SPAWN_MS && enemies.length < 6) { spawn(now); lastSpawn = now; }
+          // 2026-12 品質改善(Q-DF-1): はじめは 敵が すくなく ゆっくり。時間とともに 本来の 間隔・同時数へ
+          const pr = clamp((now - startTime) / DURATION_MS, 0, 1);
+          if (now - lastSpawn > SPAWN_MS * lerp(1.55, 0.9, pr) && enemies.length < Math.round(lerp(3, 6, Math.min(1, pr * 1.5)))) { spawn(now, pr); lastSpawn = now; }
           for (const s of stars) { s.z -= dt * 2.2; if (s.z < 0.3) { s.z = 6.5; s.x = (Math.random() - 0.5) * 2.4; s.y = (Math.random() - 0.5) * 2.4; } }
           for (const e of enemies) {
             e.z += e.vz * dt; e.x += e.vx * dt; e.y += e.vy * dt;
@@ -7763,7 +7767,7 @@
           <div class="mg-header"><span id="fsTimer">残り：${Math.round(DURATION_MS / 1000)}秒</span><span id="fsScore">❤️❤️❤️／0点</span></div>
           <div class="mg-title">${title}</div>
           <div class="mg-canvas-wrap"><canvas class="mg-canvas" id="fsCanvas"></canvas></div>
-          <div class="mg-hint" id="fsHint">指で素早くなぞってフルーツを切る!1回のスワイプで何こも切るとコンボ。💣を切るとライフが減る。落としすぎにも注意。</div>`;
+          <div class="mg-hint" id="fsHint">指で素早くなぞってフルーツを切る!1回のスワイプで何こも切るとコンボ。赤いトゲトゲの輪の💣を切るとライフが減る。落としすぎにも注意。</div>`;
         const canvas = container.querySelector('#fsCanvas');
         const { ctx, W, H } = createMgCanvas(canvas, (w) => Math.round(w * 1.2));
         const timerEl = container.querySelector('#fsTimer'), scoreEl = container.querySelector('#fsScore'), hint = container.querySelector('#fsHint');
@@ -7784,12 +7788,18 @@
             for (let i = 0; i < 10; i++) splashes.push({ x: o.x, y: o.y, vx: (Math.random() - 0.5) * 300, vy: (Math.random() - 0.7) * 300, life: 0.5, color: o.color });
             if (combo >= 2) say(`✨ ${combo}コンボ!+${gain}`, 700); hud(); }
         }
+        // 2026-12 品質改善(Q-DF-1/Q-DF-2): はじめは 1こずつ ゆっくり。時間とともに 数・間隔を 本来の 強さへ。
+        // 以前は 開始直後から 2〜3こ同時・間隔一定で、初見だと 何を 切れば いいか 見る ひまが なかった。
+        // 💣は さいしょの 約1秒だけ 出さず、その あとは 1こあたりの 割合を すこし 上げる(物が へった ぶん)。
+        // 💣を へらすと「なにも 見ずに なぞりつづける」が 得に なる(tests/minigame-scoring-p3-test.cjs)
+        const progress = () => clamp((performance.now() - startTime) / DURATION_MS, 0, 1);
         function spawn() {
-          const n = 1 + (Math.random() < lerp(0.3, 0.55, difficulty) ? 1 : 0) + (Math.random() < 0.2 ? 1 : 0);
-          for (let i = 0; i < n; i++) { const bomb = Math.random() < lerp(0.12, 0.2, difficulty); const x = 30 + Math.random() * (W - 60); const k = Math.floor(Math.random() * FRUITS.length); objs.push({ x, y: H + 20, vx: (W / 2 - x) * 0.6 + (Math.random() - 0.5) * 60, vy: -(lerp(520, 560, difficulty) + Math.random() * 90), r: 20, emoji: bomb ? '💣' : FRUITS[k], bomb, color: ['#e63946', '#f77f00', '#d62839', '#ffd23f', '#e5383b', '#80b918', '#ffb703'][k], rot: (Math.random() - 0.5) * 4 }); }
+          const pr = progress(), multi = lerp(0.35, 1, Math.min(1, pr * 1.6));
+          const n = 1 + (Math.random() < lerp(0.3, 0.55, difficulty) * multi ? 1 : 0) + (pr > 0.4 && Math.random() < 0.2 ? 1 : 0);
+          for (let i = 0; i < n; i++) { const bomb = pr > 0.04 && Math.random() < lerp(0.12, 0.2, difficulty) * lerp(1.1, 1.2, pr); const x = 30 + Math.random() * (W - 60); const k = Math.floor(Math.random() * FRUITS.length); objs.push({ x, y: H + 20, vx: (W / 2 - x) * 0.6 + (Math.random() - 0.5) * 60, vy: -(lerp(520, 560, difficulty) + Math.random() * 90), r: 20, emoji: bomb ? '💣' : FRUITS[k], bomb, color: ['#e63946', '#f77f00', '#d62839', '#ffd23f', '#e5383b', '#80b918', '#ffb703'][k], rot: (Math.random() - 0.5) * 4 }); }
         }
         function update(dt, now) {
-          spawnCd -= dt; if (spawnCd <= 0) { spawn(); spawnCd = lerp(1.3, 0.9, difficulty) + Math.random() * 0.5; }
+          spawnCd -= dt; if (spawnCd <= 0) { spawn(); spawnCd = (lerp(1.3, 0.9, difficulty) + Math.random() * 0.5) * lerp(1.35, 0.92, progress()); }
           for (const o of objs) { o.vy += G * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.a = (o.a || 0) + o.rot * dt; if (o.y > H + 40 && o.vy > 0) { o.dead = true; if (!o.bomb) { missed++; combo = 0; if (missed % 3 === 0) say('おとした…', 600); } } }
           objs = objs.filter((o) => !o.dead);
           for (const h of halves) { h.vy += G * dt; h.x += h.vx * dt; h.y += h.vy * dt; h.rot += h.side * dt * 4; } halves = halves.filter((h) => h.y < H + 60);
@@ -7805,7 +7815,8 @@
           for (const s of splashes) { ctx.globalAlpha = clamp(s.life * 2, 0, 1); ctx.fillStyle = s.color; ctx.beginPath(); ctx.arc(s.x, s.y, 3, 0, Math.PI * 2); ctx.fill(); } ctx.globalAlpha = 1;
           ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           for (const h of halves) { ctx.save(); ctx.translate(h.x, h.y); ctx.rotate(h.ang + h.rot); ctx.beginPath(); ctx.rect(-30, h.side > 0 ? -30 : 0, 60, 30); ctx.clip(); ctx.font = '36px sans-serif'; ctx.fillText(h.emoji, 0, 1); ctx.restore(); }
-          for (const o of objs) { ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(o.a || 0); ctx.font = '36px sans-serif'; ctx.fillText(o.emoji, 0, 1); ctx.restore(); if (o.bomb) { ctx.fillStyle = `rgba(255,80,80,${0.4 + 0.3 * Math.sin(now / 100)})`; ctx.beginPath(); ctx.arc(o.x + 10, o.y - 14, 3, 0, Math.PI * 2); ctx.fill(); } }
+          // Q-VI-1: 💣は 赤い トゲトゲの 輪と ✕(ロードランと おなじ しるし)。色だけで なく 形でも 果物と わかる
+          for (const o of objs) { if (o.bomb) drawRushMark(ctx, o.x, o.y, 25, true, now); ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(o.a || 0); ctx.font = '36px sans-serif'; ctx.fillText(o.emoji, 0, 1); ctx.restore(); }
           if (trail.length > 1) { ctx.lineCap = 'round'; ctx.lineJoin = 'round'; for (let i = 1; i < trail.length; i++) { const a = i / trail.length; ctx.strokeStyle = `rgba(255,255,255,${a * 0.9})`; ctx.lineWidth = 2 + a * 5; ctx.beginPath(); ctx.moveTo(trail[i - 1].x, trail[i - 1].y); ctx.lineTo(trail[i].x, trail[i].y); ctx.stroke(); } }
           if (now < startTime) { ctx.font = 'bold 16px sans-serif'; ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(W / 2 - 80, H / 2 - 14, 160, 28); ctx.fillStyle = '#fff'; ctx.fillText('スタート!', W / 2, H / 2); }
           if (now < msgUntil) { ctx.font = 'bold 15px sans-serif'; ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(W / 2 - 80, 10, 160, 28); ctx.fillStyle = '#fff'; ctx.fillText(msg, W / 2, 24); }
@@ -8037,7 +8048,7 @@
           <div class="mg-header"><span id="sbTimer">残り：${Math.round(DURATION_MS / 1000)}秒</span><span id="sbScore">0点</span></div>
           <div class="mg-title">${title}</div>
           <div class="mg-canvas-wrap"><canvas class="mg-canvas" id="sbCanvas"></canvas></div>
-          <div class="mg-hint" id="sbHint">上の「注文」と同じネタのお皿を、レーンからタップして取る。ちがうお皿や🌶わさびはペナルティ。早くそろえるとボーナス。</div>`;
+          <div class="mg-hint" id="sbHint">上の「注文」と同じネタのお皿（金色に光る）を、レーンからタップして取る。ちがうお皿や赤いトゲトゲの🌶わさびはペナルティ。早くそろえるとボーナス。</div>`;
         const canvas = container.querySelector('#sbCanvas');
         const { ctx, W, H } = createMgCanvas(canvas, 240);
         const timerEl = container.querySelector('#sbTimer'), scoreEl = container.querySelector('#sbScore'), hint = container.querySelector('#sbHint');
@@ -8049,7 +8060,7 @@
         function spawn() { const lane = Math.floor(Math.random() * LANES.length); const L = LANES[lane]; const need = order.filter((o) => !o.done).map((o) => o.item); const wasabi = Math.random() < lerp(0.08, 0.14, difficulty); const item = wasabi ? '🌶' : (Math.random() < 0.45 && need.length ? need[Math.floor(Math.random() * need.length)] : MENU[Math.floor(Math.random() * Math.min(MENU.length, 4 + orderNo))]); plates.push({ lane, x: L.dir > 0 ? -30 : W + 30, item, taken: false, color: ['#e63946', '#3a86ff', '#ffd23f', '#2a9d8f', '#8338ec'][Math.floor(Math.random() * 5)] }); }
         canvas.addEventListener('pointerdown', (e) => {
           e.preventDefault(); if (!running || performance.now() < startTime) return; const p = mgPointerPos(canvas, e);
-          let best = null, bd = 1e9; for (const pl of plates) { if (pl.taken) continue; const L = LANES[pl.lane]; const d = Math.hypot(pl.x - p.x, L.y - 6 - p.y); if (d < 26 * L.scale && d < bd) { bd = d; best = pl; } }
+          let best = null, bd = 1e9; for (const pl of plates) { if (pl.taken) continue; const L = LANES[pl.lane]; const d = Math.hypot(pl.x - p.x, L.y - 6 - p.y); if (d < 32 * L.scale && d < bd) { bd = d; best = pl; } }
           if (!best) return; best.taken = true; best.takenAt = performance.now();
           if (best.item === '🌶') { score = Math.max(0, score - 15); combo = 0; sfx('bad'); say('🌶わさび!からい〜', 900); popups.push({ x: best.x, y: LANES[best.lane].y - 20, t: 'からい!', born: performance.now(), color: '#ff6b6b' }); hud(); return; }
           const o = order.find((q) => !q.done && q.item === best.item);
@@ -8066,8 +8077,13 @@
         function plate(pl, now) {
           const L = LANES[pl.lane]; const s = L.scale; let y = L.y; let a = 1;
           if (pl.taken) { const t = (now - pl.takenAt) / 300; y -= t * 30; a = 1 - t; }
-          ctx.globalAlpha = a; ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(pl.x, y + 8 * s, 22 * s, 6 * s, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(pl.x, y + 4 * s, 22 * s, 8 * s, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = pl.color; ctx.lineWidth = 2.5 * s; ctx.stroke();
+          ctx.globalAlpha = a;
+          // Q-VI-1(2026-12): 🌶わさびは 赤い トゲトゲの 輪と ✕、注文に ある ネタは 皿の 下が 金色に 光る(形と 光で わかる)
+          const wanted = !pl.taken && pl.item !== '🌶' && order.some((o) => !o.done && o.item === pl.item);
+          if (pl.item === '🌶' && !pl.taken) drawRushMark(ctx, pl.x, y - 2 * s, 21 * s, true, now);
+          if (wanted) { const glow = 0.55 + 0.3 * Math.sin(now / 160); ctx.fillStyle = `rgba(255,214,70,${glow})`; ctx.beginPath(); ctx.ellipse(pl.x, y + 5 * s, 28 * s, 12 * s, 0, 0, Math.PI * 2); ctx.fill(); }
+          ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(pl.x, y + 8 * s, 22 * s, 6 * s, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(pl.x, y + 4 * s, 22 * s, 8 * s, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = wanted ? '#e0a100' : pl.color; ctx.lineWidth = (wanted ? 3.5 : 2.5) * s; ctx.stroke();
           ctx.font = `${Math.round(22 * s)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(pl.item, pl.x, y - 6 * s); ctx.globalAlpha = 1;
         }
         function render(now) {
