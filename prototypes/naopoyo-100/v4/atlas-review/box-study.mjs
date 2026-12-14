@@ -5,7 +5,7 @@ import {changeWorld} from '../v6/model.mjs';
 import {worldNames} from '../v5/catalog.mjs';
 import {crateScene,paintCrate} from './crate-art.mjs';
 
-const designs=['現行｜条件と重量','A｜木の箱','B｜立体ブロック','C｜まるい小箱'];
+const designs=['現行｜条件と重量','採用済み A｜木の箱','不採用 B｜立体ブロック','不採用 C｜まるい小箱'];
 const notes=['上の押す条件と下の重量を個別に表示。','木目と四隅の補強を残した、これまでの単数字案。','明るい天面と濃い側面で厚みを見せる積み木。','丸いふたと短い留め具を持つ、はちみつ色の小箱。'];
 const $=id=>document.getElementById(id);
 for(let n=1;n<=8;n++) $('digit').add(new Option(n,n));
@@ -59,4 +59,4 @@ function draw(){
 }
 const failed=await loadArt();
 if(failed.length)document.querySelector('[role=status]').textContent='素材を読み込めませんでした。';
-else{draw();document.querySelector('.controls').onchange=draw;document.querySelector('[role=status]').textContent='未採用の比較展示。盤面は静止画です。';document.documentElement.dataset.ready='true'}
+else{draw();document.querySelector('.controls').onchange=draw;document.querySelector('[role=status]').textContent='箱の選定履歴。盤面は静止画です。';document.documentElement.dataset.ready='true'}
