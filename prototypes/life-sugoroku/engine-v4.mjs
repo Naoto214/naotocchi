@@ -54,7 +54,14 @@ function land(s){
 
 // V3 authoritative edge-by-edge journey, with V4 landing semantics.
 function journeyPhase(s){const m=s.pending;if(m.remaining===0){s.lastMove={player:s.active,path:[...m.path],dice:[...m.dice]};land(s);return;}s.phase=stageFor(s.stageId).board[active(s).pos].next.length>1?'branch':'moving';}
-function step(s,to){const p=active(s),m=s.pending;need(m?.staged&&m.remaining>0&&stageFor(s.stageId).board[p.pos].next.includes(to));if(s.stageId!=='meguru-japan')record(s,p,'visit',stageFor(s.stageId).board[to].label,{region:stageFor(s.stageId).board[to].region,tileId:to});p.pos=to;p.walkPath=[...(p.walkPath||[m.path.at(-1)]),to].slice(-14);m.path.push(to);m.remaining--;journeyPhase(s);}
+function step(s,to){
+ const p=active(s),m=s.pending,board=stageFor(s.stageId).board;
+ need(m?.staged&&m.remaining>0&&board[p.pos].next.includes(to));
+ if(s.stageId!=='meguru-japan')record(s,p,'visit',board[to].label,{region:board[to].region,tileId:to});
+ p.pos=to;
+ p.walkPath=[...(p.walkPath||[m.path.at(-1)]),to].slice(-14);
+ m.path.push(to);m.remaining--;journeyPhase(s);
+}
 function drawDice(s,now=0){const p=active(s),dice=p.dieMode==='double'?[1+int(s,6),1+int(s,6)]:[1+int(s,p.dieMode==='slow'?3:6)];s.pending={dice,remaining:dice.reduce((a,b)=>a+b,0),path:[p.pos],staged:true,presentation:'rolling',deadline:clock(now)+15000};s.phase='dice';}
 function endTurn(s){
  const p=active(s);record(s,p,'day','今日の発見を、ひとつ胸にしまった。');
@@ -78,17 +85,17 @@ export function dispatch(state,c){
  }
  // Legacy item handling is reused unchanged (prices, clock, charm, seed, box).
  if(c.type==='item')return legacy.dispatch(state,c);
- const s=copy(state),p=active(s);
+ const s=copy(state),p=active(s),board=stageFor(s.stageId).board;
  switch(c.type){
   case 'roll':case 'dice-start':need(s.phase==='turn');drawDice(s,c.now);break;
   case 'dice-stop':need(s.phase==='dice'&&s.pending.presentation==='rolling');s.pending.presentation='settling';s.pending.deadline=clock(c.now)+1100;break;
   case 'dice-settle':need(s.phase==='dice'&&s.pending.presentation==='settling');delete s.pending.presentation;delete s.pending.deadline;if(p.rerolls>0)s.phase='reroll';else journeyPhase(s);break;
   case 'reroll':need(s.phase==='reroll');rules.spendReroll(p,s.round);drawDice(s,c.now);break;
   case 'accept-dice':need(s.phase==='reroll');journeyPhase(s);break;
-  case 'step':need(s.phase==='moving'&&stageFor(s.stageId).board[p.pos].next.length===1);step(s,stageFor(s.stageId).board[p.pos].next[0]);break;
-  case 'branch':need(s.phase==='branch');need(stageFor(s.stageId).board[p.pos].next.includes(c.to));p.routes.push({round:s.round,region:stageFor(s.stageId).board[p.pos].region,to:c.to,branch:branchChoices(p.pos,stageFor(s.stageId).board).find(option=>option.to===c.to).direction});step(s,c.to);break;
-  case 'choose':need(s.phase==='event'&&stageFor(s.stageId).board[p.pos].type==='event');show(s,applyEvent(s,p,s.pending,c.index));break;
-  case 'select':need(s.phase==='v4-choice'&&stageFor(s.stageId).board[p.pos].type===s.pending.type);show(s,rules.select(p,s.pending,c.index,s.round));break;
+  case 'step':need(s.phase==='moving'&&board[p.pos].next.length===1);step(s,board[p.pos].next[0]);break;
+  case 'branch':need(s.phase==='branch');need(board[p.pos].next.includes(c.to));p.routes.push({round:s.round,region:board[p.pos].region,to:c.to,branch:branchChoices(p.pos,board).find(option=>option.to===c.to).direction});step(s,c.to);break;
+  case 'choose':need(s.phase==='event'&&board[p.pos].type==='event');show(s,applyEvent(s,p,s.pending,c.index));break;
+  case 'select':need(s.phase==='v4-choice'&&board[p.pos].type===s.pending.type);show(s,rules.select(p,s.pending,c.index,s.round));break;
   case 'buy':{
    need(s.phase==='shop'&&!p.bought&&p.items.length<3&&ITEMS[c.id]&&p.money>=ITEMS[c.id].price);
    p.money-=ITEMS[c.id].price;p.items.push(c.id);p.bought=true;p.purchases[c.id]=(p.purchases[c.id]||0)+1;

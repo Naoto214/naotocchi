@@ -1,0 +1,15 @@
+{
+  "stage": "swiss",
+  "phase": "done",
+  "round": 15,
+  "games": [
+    "order",
+    "lights-out",
+    "mole",
+    "flames",
+    "throw",
+    "stack-harvest"
+  ],
+  "error": null,
+  "errors": []
+}

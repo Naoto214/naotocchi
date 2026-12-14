@@ -10,11 +10,13 @@ import {terrainSvg,tileSvg} from './presentation-v4.mjs';
 import {diceMarkup,itemMarkup,cpuDelay,followerPositions,followerMotion} from './presentation-v4.mjs';
 import {bindRevision} from './actions.mjs';
 import {assertCurrentSave,readWithBackup} from './storage.mjs';
-import {ITEMS,REGION_NAMES,SAVE_KEY as JAPAN_SAVE_KEY,ALBUM_KEY} from './data.mjs';
+import {ITEMS,REGION_NAMES,SAVE_KEY as JAPAN_SAVE_KEY,ALBUM_KEY as SHARED_ALBUM_KEY} from './data.mjs';
 import {createGame,dispatch,cpuAction,rank,serialize,restore,album} from './engine-v4.mjs';
 import {catalog,playerCatalog,importPet,imageFor,voice} from './adapter.mjs';
 const stage=stageFor(stages.find(s=>s.id===new URLSearchParams(location.search).get('stage'))?.id);
-const BOARD=stage.board,SAVE_KEY=JAPAN_SAVE_KEY+(stage.id==='meguru-japan'?'':'-'+stage.id);
+const savePrefix=new URLSearchParams(location.search).has('trialQA')?'trial-qa-':'';
+const BOARD=stage.board,SAVE_KEY=savePrefix+JAPAN_SAVE_KEY+(stage.id==='meguru-japan'?'':'-'+stage.id);
+const ALBUM_KEY=savePrefix+SHARED_ALBUM_KEY;
 function restoreHere(raw){
  const saved=restore(raw);
  if(saved.stageId!==stage.id)throw Error('同じステージを選んで読み込んでください。');
@@ -46,7 +48,10 @@ function animateStep(to,command){
  journeyBusy=true;const epoch=playbackEpoch,revision=state.revision,p=state.players[state.active],from=BOARD[p.pos],next=BOARD[to],pawn=document.querySelector('#pawn-'+p.id);
  root.querySelectorAll('button:not(#cpu-skip)').forEach(b=>b.disabled=true);
  const transfer=stage.transfers?.[from.id+'-'+to];
- if(transfer)document.querySelector('.map-location').textContent=transfer;
+ if(stage.transport){
+  const ride=stage.transport(from.id,to);
+  document.querySelector('.map-location').textContent=ride.icon+' '+ride.label+' · '+(transfer||next.label+'へ');
+ }
  const duration=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?60:transfer&&p.human?1500:p.human?350:cpuSpeed==='normal'?520:180;
  document.querySelector('#tile-'+to)?.classList.add('next-step');
  if(follow&&stage.route){

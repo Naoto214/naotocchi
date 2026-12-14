@@ -78,14 +78,14 @@ const via={
 export function route(from,to){return [from,...(via[from+'-'+to]||[]),to].map(v=>Array.isArray(v)?project(...v):board[v]);}
 export function landscape(){
  const paths=board.flatMap(n=>n.next.map(to=>route(n.id,to).map(p=>p.x+','+p.y).join(' ')));
- return '<image href="./swiss/map.jpg" width="7200" height="4800"/>'+paths.map(points=>'<polyline points="'+points+'" fill="none" stroke="#fff7e4" stroke-width="9"/><polyline points="'+points+'" fill="none" stroke="#a13e38" stroke-width="4" stroke-dasharray="12 5"/>').join('')+scenery(board)+board.map(n=>`<text x="${n.x}" y="${n.y+37}" text-anchor="middle" font-size="13" font-weight="bold" fill="#33483e" stroke="#fff7e5" stroke-width="4" paint-order="stroke">${n.label}</text>`).join('')+overviewLayer(paths);
+ return '<image href="./swiss/aerial.webp" width="7200" height="4800"/><rect width="7200" height="4800" fill="#fff5cf" opacity=".19"/>'+paths.map(points=>'<polyline points="'+points+'" fill="none" stroke="#fff7e4" stroke-width="9"/><polyline points="'+points+'" fill="none" stroke="#a13e38" stroke-width="4" stroke-dasharray="12 5"/>').join('')+scenery(board)+board.map(n=>`<text x="${n.x}" y="${n.y+37}" text-anchor="middle" font-size="13" font-weight="bold" fill="#33483e" stroke="#fff7e5" stroke-width="4" paint-order="stroke">${n.label}</text>`).join('')+overviewLayer(paths);
 }
 function overviewLayer(paths){
  const lines=paths.map(points=>`<polyline points="${points}" fill="none" stroke="#a74039" stroke-width="17"/>`).join('');
  const cities=[0,2,7,14,16,23,29,35,41,44];
  const points=board.map(n=>`<circle cx="${n.x}" cy="${n.y}" r="${n.next.length>1?53:32}" fill="${n.next.length>1?'#e5ab45':'#fffbec'}" stroke="#734939" stroke-width="12"/>`).join('');
  const names=cities.map(i=>{const n=board[i];return `<text x="${n.x+45}" y="${n.y-55}" font-family="sans-serif" font-size="108" font-weight="bold" fill="#273d39" stroke="#fffbef" stroke-width="21" paint-order="stroke">${n.label}</text>`;}).join('');
- return `<g class="swiss-overview" style="display:none">${lines}${points}${names}</g>`;
+ return `<g class="swiss-overview" style="display:none"><image href="./swiss/map.jpg" width="7200" height="4800"/>${lines}${points}${names}</g>`;
 }
 export const transfers={
  '4-5':'ロープウェイでエンゲルベルクへ下り、ヘルギスヴィルで乗換',
@@ -96,3 +96,17 @@ export const transfers={
  '41-44':'アルブラ線をフィリズールへ戻り、ダヴォス方面へ乗換',
  '43-44':'ベルニナ線をポントレジーナへ戻り、サメーダン・フィリズール経由'
 };
+const transportGroups=[
+ ['山岳ゴンドラ','🚡',[[3,4]]],
+ ['登山鉄道','🚞',[[8,9],[9,10],[10,11],[11,12],[23,24],[24,25]]],
+ ['氷河特急の沿線','🚞',[[25,26],[26,34],[34,35]]],
+ ['ゴッタルド線','🚆',[[27,28],[28,29]]],
+ ['アルブラ線','🚞',[[36,37],[37,38],[38,39],[39,40],[40,41]]],
+ ['ベルニナ線','🚞',[[41,42],[42,43]]],
+ ['湖畔の道','🥾',[[17,18],[30,31],[47,0]]],
+ ['湖畔バス・鉄道','🚌',[[31,32]]],
+ ['下山・鉄道乗換','🚡',[[4,5]]],
+ ['鉄道乗換','🚆',[[33,34],[41,44],[43,44]]]
+];
+const transportByEdge=new Map(transportGroups.flatMap(([label,icon,edges])=>edges.map(([from,to])=>[from+'-'+to,{label,icon}])));
+export function transport(from,to){return transportByEdge.get(from+'-'+to)||{label:'鉄道の旅',icon:'🚆'};}
