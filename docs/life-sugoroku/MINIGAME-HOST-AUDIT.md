@@ -81,4 +81,6 @@
 
 ## 操作確認
 
+Chromiumでクイック45種・通常15種すべてが正式終了。共通seed 81、CPU標準で、60種すべての得点がNode隔離ホストの同じ試合と一致した。新規・再開の開始待ちと、時間・入力ジャーナル・得点のリプレイは自動テストでも確認した。
+
 ローカルHTTP配信中に `CHROMIUM_PATH=/usr/bin/chromium python tests/life-sugoroku/swiss/minigame-host-browser.py http://localhost:8000` で再実行できる。末尾にゲームIDを渡すとその種目だけを検査する。seed 81 の「にげろ！」で開始前に時間バーが存在しないこと、下側のおばけから離れる実ポインターの上スワイプで公式成功判定が出ることを検査し、その後各CPU戦の終了コールバックを待つ。iPhone実機の操作感は別途確認が必要。
