@@ -133,3 +133,25 @@ test('boot marks itself finished for the index.html rescue guard', () => {
   const h = harness({ deterministic: true });
   assert.equal(require('node:vm').runInContext('globalThis.__naotocchiBooted', h.sandbox), true);
 });
+
+test('reunion text follows elapsed wall time across a suspended page', () => {
+  for (const [minutes, expected] of [
+    [1, '1分'], [30, '30分'], [180, '3時間'], [200, '3時間20分'],
+    [1380, '23時間'], [1440, '1日'], [3180, '2日と5時間'],
+    [4320, '3日'], [10080, '7日'], [43200, '30日も'],
+    [144000, '100日も'], [525600, '365日も'],
+  ]) {
+    const h = harness({ deterministic: true }), s = growing(h);
+    hide(h);
+    const departure = s.savedAt;
+    h.advance(minutes * MIN);
+    h.dispatch(h.window, 'pagehide', { bubbles: false });
+    assert.equal(s.savedAt, departure);
+    h.document.visibilityState = 'visible';
+    h.dispatch(h.window, 'pageshow', { bubbles: false });
+    const suffix = minutes >= 144000 ? '久しぶり！' : minutes >= 10080 ? '会えてうれしい！' : '';
+    assert.equal(h.get('storyFlashText').textContent, expected + '留守番してたよ！' + suffix);
+    show(h);
+    assert.equal(lastLog(s).length, minutes >= 2 ? 1 : 0);
+  }
+});
