@@ -135,7 +135,7 @@ test('missing prop module keeps the complete original game and safe text fallbac
   assert.equal(h.api.commentTextHTML('🏞️🐦'),'🏞️🐦');
   assert.equal(h.api.commentTextHTML('<img onerror=x>🏞️'),'&lt;img onerror=x&gt;🏞️');
   const r=start('p3-space',{propIllustrations:false}),lane=(x)=>r.h.dispatch(r.h.get('minigameOverlay').querySelector('#lrCanvas'),'pointerdown',{pointerId:1,clientX:x,clientY:100});
-  r.h.advance(1500);lane(10);r.h.advance(4500);lane(290);r.h.advance(14000);
+  r.h.advance(1500);lane(10);r.h.advance(4500);lane(290);r.h.advance(17000); // 2026-12-14: ロードランは 20びょう
   assert.equal(r.h.api.state().lifetime.minigamesPlayed,1);
   assert.equal(r.calls.some(c=>c[0]==='drawImage'),false);
 });
