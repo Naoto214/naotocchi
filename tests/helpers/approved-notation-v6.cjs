@@ -43,7 +43,10 @@ const minigameQualityPins = require('./minigame-quality-release-pins.json');
 // 第2弾(2026-12-14): 回ごとに ファイルを わけ、あたらしい 回を 先に もどす
 const minigameQualityPins2 = require('./minigame-quality-release-pins-2.json');
 
+const reunionPins = require('./reunion-release-pins.json');
+
 function restorePerformanceRelease(file, bytes) {
+  bytes = restoreDelta(file, bytes, reunionPins[file]);
   bytes = restoreDelta(file, bytes, minigameQualityPins2[file]);
   bytes = restoreDelta(file, bytes, seasonPins[file]);
   bytes = restoreDelta(file, bytes, atmospherePins[file]);
@@ -118,7 +121,7 @@ function restoreBytes(file, bytes) {
 }
 
 function restore(file, text) {
-  if (!files[file] || text === null) return text;
+  if ((!files[file] && !reunionPins[file]) || text === null) return text;
   const bytes = restoreBytes(file, Buffer.from(text));
   return bytes === null ? null : bytes.toString('utf8');
 }
