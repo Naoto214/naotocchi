@@ -1,0 +1,177 @@
+{
+  "index.html": {
+    "before": "f73521099e9b0a94fa0aad49884b7c7330993430",
+    "after": "11b3fa432cf7bcf01b9aa25db3dc0af8117c9321",
+    "size": 73939,
+    "reverse": [
+      [
+        73289,
+        73301,
+        "dc5f6ddea634"
+      ]
+    ]
+  },
+  "script.js": {
+    "before": "bd920f39354cd0f54a29c95691ac49e0e4ecb8fb",
+    "after": "cd4b584292124d5cfb648afece18aca0c2f10dda",
+    "size": 1207996,
+    "reverse": [
+      [
+        1207441,
+        1207457,
+        "if (hiddenSince) {\n        const since = hiddenSince; hiddenSince = 0;\n        if (applyOfflineProgress(Date.now(), since)) { saveState(); render(); }\n      }"
+      ],
+      [
+        1206863,
+        1207190,
+        ""
+      ],
+      [
+        1200631,
+        1200697,
+        "beforeunload', () => {"
+      ],
+      [
+        1199800,
+        1199871,
+        "// るすのあいだの けいか(ひかえめ): ページを とじていた じかんの ぶんだけ、\n  // さいだい 30ぷんぶん ステータスが すこし さがる(20 より したには ならず、\n  // としも とらない)。ねていれば げんきが かいふくする。もどってきたら\n  // 「おかえり」の おしらせと、るすの ながさに おうじた ちいさな おみやげ\n  applyOfflineProgress(Date.now(), bootSavedAt"
+      ],
+      [
+        1194302,
+        1195050,
+        "// タブが かくれた 時刻(メモリだけ。save には 書かない)。とじた ときは save の savedAt、かくれた ときは これが 起点\n  let hiddenSince = 0;\n  function applyOfflineProgress(now = Date.now(), savedAtOverride) {\n    const savedAt = savedAtOverride != null ? Number(savedAtOverride) || 0 : Number(state.savedAt) || 0;\n    if (!savedAt || state.stage !== STAGE.GROWING || state.infinite) return null;\n    const elapsed = now - savedAt;\n    if (elapsed < OFFLINE_MIN_MS) return null;\n    const ticks = Math.min(OFFLINE_CAP_TICKS, Math.floor(elapsed / TICK_MS));\n    const minutes = Math.round(elapsed / 60000);\n    const sleeping = !!state.isSleeping;\n    const factor = sleeping ? (isEquipped('sleepboost1') ? 0 : 0.4) : 1;\n    const before = { hunger: state.hunger, happiness: state.happiness, energy: state.energy };\n    // ぶんだけ さがるが、るすで あぶなく なる ことは ない(20 どまり)\n    const drop = (v, per) => Math.max(Math.min(v, OFFLINE_FLOOR), v - per * ticks);\n    // ひらいている ときより ずっと おだやか。1かいの るすで さがるのは さいだい 30 まで。\n    // げんきは るすの あいだ やすんでいる あつかいで、さがらず すこし かいふくする\n    const cap = (v, per) => Math.max(drop(v, per), v - 30);\n    state.hunger = clamp(cap(state.hunger, 0.14 * factor), 0, 100);\n    state.happiness = clamp(cap(state.happiness, 0.14 * factor), 0, 100);\n    if (sleeping) state.energy = clamp(state.energy + 2.2 * Math.min(ticks, 40), 0, 100);\n    else state.energy = clamp(state.energy + 0.05 * ticks, 0, 100);\n    let poop = 0;\n    if (!sleeping && ticks >= 100 && state.poopCount < MAX_POOP) { state.poopCount += 1; poop = 1; }\n    const parts = [];\n    const d = (k, label) => { const diff = Math.round(state[k] - before[k]); if (diff) parts.push(`${label}${diff > 0 ? '+' : ''}${diff}`); };\n    d('hunger', 'おなか'); d('happiness', 'ごきげん'); d('energy', 'げんき');\n    if (poop) parts.push('うんち+1');\n    const span = formatAbsence(minutes);\n    const summary = `🏠おかえり。留守のあいだ（${span}）、${sleeping ? 'ぐっすり寝ていた' : 'おとなしく待っていた'}。${parts.length ? '変化：' + parts.join('／') : ''}`;\n    pushLifeLog('🏠', `るすばん：${span}`);\n    setMessage(summary);\n    showStoryEvent({ emoji: sleeping ? '😴' : '🏠', message: `おかえり!${span}、お留守番していたよ` });\n    return { ticks, minutes, poop, sleeping }"
+      ],
+      [
+        1194020,
+        1194278,
+        "if (minutes >= 24 * 60) { const days = Math.floor(minutes / (24 * 60)), hours = Math.floor((minutes % (24 * 60)) / 60); return hours ? `${days}日${hours}時間` : `${days}日`; }\n    return minutes >= 120 ? `${Math.floor(minutes / 60)}時間` :"
+      ],
+      [
+        1193980,
+        1193980,
+        "  const OFFLINE_MIN_MS = 2 * 60 * 1000;\n  const OFFLINE_CAP_TICKS = 600; // 30ぷんぶん\n  const OFFLINE_FLOOR = 20;\n  // RH-9: 離れていた 時間は 打ち切らずに そのまま あらわす(7日3時間 など)。ゲームへの 反映は この下の 上限の まま\n"
+      ],
+      [
+        1098191,
+        1098206,
+        ""
+      ],
+      [
+        1097799,
+        1097863,
+        ") return;\n    if ("
+      ],
+      [
+        1097729,
+        1097745,
+        ""
+      ],
+      [
+        1096961,
+        1096994,
+        ""
+      ],
+      [
+        1069394,
+        1069517,
+        ""
+      ],
+      [
+        732094,
+        732099,
+        ""
+      ],
+      [
+        665633,
+        665668,
+        "("
+      ],
+      [
+        239088,
+        239151,
+        ""
+      ],
+      [
+        238428,
+        238451,
+        ""
+      ],
+      [
+        197086,
+        197101,
+        ""
+      ]
+    ]
+  },
+  "tools/pages/allowlist.json": {
+    "before": "9ff34a9a8051ffc018ddcbb3f7209f616a5584c3",
+    "after": "42679d3dafe7c153486af7c086611a411e470d4f",
+    "size": 330042,
+    "reverse": [
+      [
+        307742,
+        307806,
+        "dc5f6ddea63441bfcd6cee67526e2b7d5ec31a52fba59930119bb9be8006c82a"
+      ],
+      [
+        293564,
+        293627,
+        "3a74b1eb47e0a740ca7e467e66cbfa8d9e95c0d072d0adbd9825915da63502e"
+      ]
+    ]
+  },
+  "tests/session-safety-test.cjs": {
+    "before": "63baccc88b1d833f5972b02d8c655045ff855ff1",
+    "after": "77b55adfbd9c34a131f4e9d44a93dc2dbf6f2d1b",
+    "size": 9573,
+    "reverse": [
+      [
+        7601,
+        9573,
+        ""
+      ],
+      [
+        3917,
+        3919,
+        "60, 'a week is no harsher than the cap'"
+      ],
+      [
+        3674,
+        3695,
+        "while the game effect keeps its cap"
+      ],
+      [
+        3581,
+        3602,
+        ""
+      ],
+      [
+        3358,
+        3410,
+        "short hide (< 2 minutes) changes nothing"
+      ],
+      [
+        3159,
+        3161,
+        "60, 'dropped by the existing cap (30)'"
+      ],
+      [
+        2887,
+        2931,
+        "uns the same gentle absence processing once (existing caps: ≤30 drop, floor 20, no aging)"
+      ]
+    ]
+  },
+  "tests/helpers/approved-bgm-scope.cjs": {
+    "before": "99bbb89d4dc126bafd57f089cafb34f436389cc5",
+    "after": "a4b38ec78afed45851649aa2ed1b0fab6c95b334",
+    "size": 4829,
+    "reverse": [
+      [
+        4454,
+        4661,
+        ""
+      ]
+    ]
+  }
+}

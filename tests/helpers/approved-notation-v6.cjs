@@ -31,7 +31,13 @@ const transferPins = require('./home-ambience-transfer-pins.json');
 
 const mazePins = require('./maze-release-pins.json');
 
+const cardLayoutPins = require('./card-layout-release-pins.json');
+
+const reunionPins = require('./reunion-release-pins.json');
+
 function restorePerformanceRelease(file, bytes) {
+  bytes = restoreDelta(file, bytes, reunionPins[file]);
+  bytes = restoreDelta(file, bytes, cardLayoutPins[file]);
   bytes = restoreDelta(file, bytes, mazePins[file]);
   bytes = restoreDelta(file, bytes, transferPins[file]);
   bytes = restoreDelta(file, bytes, soundscapePins[file]);

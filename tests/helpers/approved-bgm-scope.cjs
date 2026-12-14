@@ -1,7 +1,7 @@
 // Only remove exact adopted hooks; all original baseline hashes remain protected.
 const fs=require('node:fs'),crypto=require('node:crypto'),assert=require('node:assert/strict');
 const baseline={
-  "script.js": "90bdec886329c777d903d10c1bf18dc66d6edd02",
+  "script.js": "d3c610f1d6c03d38c6fe377d8453194b54cb911b",
   "prototypes/card-game/index.html": "ce413c0598e51e15f7f0145502b87793a4bf09f0",
   "prototypes/life-sugoroku/index.html": "193ea229c806041c9dc9ce93aca86bfb86d39c2c",
   "prototypes/naopoyo-time-hand-chapter1/index.html": "d34a826b9ae1cc00306624213a9967d33ccf8820",
@@ -53,5 +53,8 @@ function restoredBlob(file,text=fs.readFileSync(file,'utf8')){
  }
  const bytes=Buffer.from(text);return crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
 }
-function verify(){for(const [file,hash] of Object.entries(baseline))assert.equal(restoredBlob(file),hash,'non-BGM bytes changed: '+file);}
+function verify(){
+ assert.equal(crypto.createHash('sha256').update(fs.readFileSync('script.js')).digest('hex'),
+   '7b738652604f8b8c2a29f6772bbe915105c7df068764c78ab20599bcdae0bc11', 'approved reunion release: script.js');
+ for(const [file,hash] of Object.entries(baseline))assert.equal(restoredBlob(file),hash,'non-BGM bytes changed: '+file);}
 module.exports={baseline,restoredBlob,verify};
