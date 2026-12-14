@@ -12,7 +12,7 @@ import {configureHomeCamera,rotateWheelPoint,homeTrailPartition,homePartitionHei
 import {projectHomeOcclusion} from './home-occlusion.mjs';
 import * as THREE from './vendor/three-0.170.0/three.module.min.js';
 import { createSoftwareRenderer } from './world-software.mjs';
-import { createWorldAtmosphere, windMaterial, shoreMaterial, environmentControls } from './world-atmosphere.mjs';
+import { createWorldAtmosphere, windMaterial, shoreMaterial, environmentControls, roofSnowMaterial, roofSnowDepth } from './world-atmosphere.mjs';
 import { installWind, drawProjectedLife, createAquaticLife } from './world-ambient.mjs';
 
 export const THREE_REVISION = THREE.REVISION;
@@ -1034,9 +1034,11 @@ function create3DRenderer(M, o, onLost) {
     // 季節(2026-10-02・2D の 正本に あわせる): 針葉樹の 段ごとの 雪の ぼうし(snowcone)と 山の 頂の 雪(snowcap)。ふだんは かくす
     GEO_ALIAS.snowcone = 'wcone6'; GEO_ALIAS.snowcap = 'cap'; MAT.snowcone = flat('#f2f6fa');
     // Neutral aliases reuse existing geometry/material; raw nuts, flower centers and trees retain their palette.
-    const MAT_ALIAS = { wtrunk: 'wbox', wnut: 'wbox', snowcap: 'snowcone', trunk2: 'trunk', crownSmall: 'crown', frond: 'kelp', wpanel: 'wbox', nut8: 'nut', gable: 'wroof', wcone4: 'wcone', wcone6: 'wcone', roof6: 'wroof', roof8: 'wroof', roof4: 'wroof', glowcone6: 'glowcone', glowcone4: 'glowcone' };
+    const MAT_ALIAS = { winterBough: 'trunk', wtrunk: 'wbox', wnut: 'wbox', snowcap: 'snowcone', trunk2: 'trunk', crownSmall: 'crown', frond: 'kelp', wpanel: 'wbox', nut8: 'nut', gable: 'wroof', wcone4: 'wcone', wcone6: 'wcone', roof6: 'wroof', roof8: 'wroof', roof4: 'wroof', glowcone6: 'glowcone', glowcone4: 'glowcone' };
     const atmosphere = o.home ? null : createWorldAtmosphere(THREE, world, sc, keep, M.WORLD_GEOGRAPHY);
+    const roofSnow = { value: 0 };
     if (atmosphere) {
+      roofSnowMaterial(MAT.wroof, roofSnow);
       for (const shape of ['crown', 'blade', 'frond']) {
         // Fronds share the kelp material by default. Give rooted leaves their own shader.
         if (shape === 'frond') {
@@ -1074,6 +1076,16 @@ function create3DRenderer(M, o, onLost) {
       }
       l.push(it);
     };
+    const climate = M.WORLD_GEOGRAPHY?.regions[world.regionId]?.climate;
+    const hasDeciduousTrees = !o.home && ['temperate', 'cool-wet', 'alpine', 'subarctic', 'mild-coast'].includes(climate);
+    // A tapered cylinder's local +Y axis runs from the start point to the branch tip.
+    function woodSegment(x, y, z, vx, vy, vz, radius, tint) {
+      if (!GEO.winterBough) GEO.winterBough = up(new THREE.CylinderGeometry(.44, 1, 1, 4, 1, true));
+      push('winterBough', {
+        x, y, z, sx: radius, sy: Math.hypot(vx, vy, vz), sz: radius,
+        ry: Math.atan2(vz, -vx), rz: Math.atan2(Math.hypot(vx, vz), vy), tint
+      });
+    }
     let count = 0;
     for (const ob of objects) {
       count++;
@@ -1087,6 +1099,9 @@ function create3DRenderer(M, o, onLost) {
       curOy = gr.base;
       // あたりの 箱の hw 軸(せかい (sin a, cos a))を ローカル x へ: three では θ = π/2 − a
       const t = hash01(ob.id), ry = Math.PI / 2 - (ob.rot || 0);
+      const deciduous = hasDeciduousTrees && (ob.type === 'broadleaf' || ob.type === 'bigtree');
+      const trunkHeight = deciduous ? Math.max(0, ...ob.parts.filter(p => p.shape === 'trunk' && !p.tilt)
+        .map(p => (p.y || 0) + p.h)) : 0;
       for (const pt of ob.parts) {
         if (ob.field && pt.shape === 'wslab') continue;
         if(cur)cur.part=pt;
@@ -1098,7 +1113,32 @@ function create3DRenderer(M, o, onLost) {
           case 'gable': push('gable', { x: px, y: pt.y || 0, z: pz, sx: pt.rx, sy: pt.h, sz: pt.rz, ry: Math.PI / 2 - (pt.ang || 0), tint: t, color: pt.color }); break;
           case 'cone': push('cone', { x: px, y: pt.y, z: pz, sx: pt.r, sy: pt.h, sz: pt.r, ry: t * TAU, tint: t, color: pt.color || shadeOf(FOL.conifer, pt.shade) });
             push('snowcone', { x: px, y: pt.y + pt.h * 0.45, z: pz, sx: pt.r * 0.6, sy: pt.h * 0.6, sz: pt.r * 0.6, ry: t * TAU, tint: 0.5 }); break;   // 段の 上 半分の 雪(2D の 雪の 針葉樹: みどりの 段 + 白い ぼうし)
-          case 'crown': push(pt.small ? 'crownSmall' : ob.type === 'bigtree' ? 'crownBig' : 'crown', { x: px, y: pt.y, z: pz, sx: pt.r, sy: pt.r * pt.sy, sz: pt.r, ry: t * TAU + (pt.spin || 0), tint: t, color: pt.color || shadeOf(FOL.crown, pt.shade), leafy: !pt.color && !jungle3d && (ob.type === 'broadleaf' || ob.type === 'bigtree') }); break;
+          case 'crown': {
+            const seasonal = deciduous && !pt.color && trunkHeight > 0;
+            if (seasonal) {
+              // Grow the branch directly from the trunk to this leaf cluster. Crown centres
+              // are authored independently, including the rotated crowns of landmark trees.
+              const dx = px - ob.x, dz = pz + ob.z;
+              const start = Math.min(trunkHeight * .78, pt.y * .76), dy = pt.y - start;
+              const span = Math.hypot(dx, dz);
+              const leader = span < pt.r * .3;
+              const radius = leader ? Math.max(2, pt.r * .13) : Math.max(1.8, pt.r * .08);
+              // Carry the terminal leader above the cut end of the source trunk.
+              const rise = dy + pt.r * (leader ? .54 : .22);
+              const lean = leader ? pt.r * .18 : 0;
+              const vx = dx + Math.sin(t * TAU) * lean, vz = dz + Math.cos(t * TAU) * lean;
+              woodSegment(ob.x, start, -ob.z, vx, rise, vz, radius, t);
+              // A second tip grows from the same limb and lies within the summer crown.
+              const fork = .67, side = t > .5 ? 1 : -1;
+              const tx = span > 1 ? dz / span : Math.cos(t * TAU);
+              const tz = span > 1 ? -dx / span : Math.sin(t * TAU);
+              woodSegment(ob.x + vx * fork, start + rise * fork, -ob.z + vz * fork,
+                vx * .25 + tx * pt.r * .50 * side, rise * .26 + pt.r * .19,
+                vz * .25 + tz * pt.r * .50 * side, radius * .52, t);
+            }
+            push(pt.small ? 'crownSmall' : ob.type === 'bigtree' ? 'crownBig' : 'crown', { x: px, y: pt.y, z: pz, sx: pt.r, sy: pt.r * pt.sy, sz: pt.r, ry: t * TAU + (pt.spin || 0), tint: t, color: pt.color || shadeOf(FOL.crown, pt.shade), seasonalRadius: seasonal ? pt.r : 0, seasonalHeight: pt.r * pt.sy, leafy: !pt.color && !jungle3d && (ob.type === 'broadleaf' || ob.type === 'bigtree') });
+            break;
+          }
           case 'cap': push('cap', { x: px, y: pt.y, z: pz, sx: pt.r, sy: pt.r * pt.sy, sz: pt.r, ry: 0, tint: t }); break;
           case 'rock': push('rock', { x: px, y: 0, z: pz, sx: pt.rx, sy: pt.h, sz: pt.rz, ry: ry + t, tint: t }); break;
           case 'log': push('log', { x: px, y: pt.y || 0, z: pz, sx: pt.len, sy: pt.r, sz: pt.r, ry: pt.ang != null ? Math.PI / 2 - pt.ang : ry, tint: t, color: pt.color }); break;
@@ -1299,7 +1339,7 @@ function create3DRenderer(M, o, onLost) {
     const ghostGeo = (shape) => GEO[GEO_ALIAS[shape] || shape];
     for (const k of Object.keys(MAT_ALIAS)) ghostMat[k] = ghostMat[MAT_ALIAS[k]];
     const aquatic=o.home&&world.regionId==='river_lake'?createAquaticLife(THREE,sc,keep):null;
-    return { atmosphere, aquatic, livingClock, homeCars, homeWheels, homeWindowMaterial:MAT.homewindowwpanel, rid: world.regionId, motion: world.motion || null, sc, hemi, sun, amb, meshes, boards, actorGeo, shadows, actors: new Map(), disposables, objects: count, lastYaw: null, seasonKey: null, refreshGround, water, waterAnim,
+    return { atmosphere, climate, roofSnow, aquatic, livingClock, homeCars, homeWheels, homeWindowMaterial:MAT.homewindowwpanel, rid: world.regionId, motion: world.motion || null, sc, hemi, sun, amb, meshes, boards, actorGeo, shadows, actors: new Map(), disposables, objects: count, lastYaw: null, seasonKey: null, refreshGround, water, waterAnim,
       setGroundColors: (cols) => { const k = cols ? cols.join(',') : ''; if ((groundOverride ? groundOverride.join(',') : '') === k) return; groundOverride = cols; paintGround(); gt.needsUpdate = true; if (gt2) gt2.needsUpdate = true; },
       occluders, hidden: new Set(), ghostPool: [], ghostTint: new Map(), rayGrid: buildRayGrid(inst, NO_FADE), inst, terr, camY: null, ghostStat: { visible: 0, attached: 0, total: 0 }, ghostMat, ghostGeo, inst, anim: { fall: MAT.fall.map, foam: MAT.foam, mist: MAT.mist, spark: MAT.spark }, prof };
   }
@@ -1372,6 +1412,7 @@ function create3DRenderer(M, o, onLost) {
     if (built.atmosphere) {
       const air = built.atmosphere.update(env, now || 0, camera, built.sun, animLv, qa?.state);
       built.air = air;
+      built.roofSnow.value = roofSnowDepth(built.climate, env.season, air.layers.precipitation);
       built.sun.intensity *= 1 - 0.35 * air.cover;
     }
     // そら: 2D と おなじ 2 色の たてグラデーション。きり: 地平の いろに 場所の きぶんの いろ(mood.tint)を まぜる
@@ -1407,19 +1448,47 @@ function create3DRenderer(M, o, onLost) {
     const rid = built.rid, surf = rid !== 'deepsea' && rid !== 'star_stop';
     const sk = surf ? env.season || 'summer' : 'summer', SS = built.prof && built.prof.seasons3d, snowy = !!(SS && (sk === 'winter' || env.weather === 'snow'));
     const coneSnow = rid === 'snow' || sk === 'winter', peakSnow = coneSnow || env.weather === 'snow';
-    const skey = sk + (snowy ? ':snow' : '') + (coneSnow ? ':c' : '') + (peakSnow ? ':p' : '');
+    const snowyFloor = !!(built.atmosphere && built.roofSnow.value > 0);
+    const skey = sk + (snowyFloor ? ':frost' : '') + (snowy ? ':snow' : '') + (coneSnow ? ':c' : '') + (peakSnow ? ':p' : '');
     if (built.seasonKey !== skey) {
       built.seasonKey = skey;
+      if (built.meshes.winterBough) built.meshes.winterBough.visible = sk === 'winter' || sk === 'spring';
       if (built.meshes.snowcone) built.meshes.snowcone.visible = coneSnow;
       if (built.meshes.snowcap) built.meshes.snowcap.visible = peakSnow;
       for (const k of CROWN_SHAPES) {
         const m = built.meshes[k]; if (!m) continue;
         const cs = m.userData.colors, aut = sk === 'autumn' && cs;
         if (cs) { m.instanceColor.array.set(aut ? cs.autumn : cs.base); m.instanceColor.needsUpdate = true; }
+        const crowns = built.inst[k];
+        if (crowns) {
+          const size = sk === 'winter' ? .012 : sk === 'spring' ? .68 : sk === 'autumn' ? .88 : 1;
+          let changed = false;
+          for (let i = 0; i < crowns.length; i++) {
+            const it = crowns[i];
+            if (!it.seasonalRadius || it.sx === size * it.seasonalRadius) continue;
+            it.sx = it.sz = size * it.seasonalRadius;
+            it.sy = size * it.seasonalHeight;
+            // Keep an occluder's zero matrix until the existing fade transition restores it.
+            m.getMatrixAt(i, tmp.matrix);
+            if (tmp.matrix.elements[15] && tmp.matrix.determinant() !== 0) {
+              tmp.position.set(it.x, it.y, it.z); tmp.rotation.set(0, it.ry, 0);
+              tmp.scale.set(it.sx, it.sy, it.sz); tmp.updateMatrix(); m.setMatrixAt(i, tmp.matrix);
+              changed = true;
+            }
+          }
+          if (changed) m.instanceMatrix.needsUpdate = true;
+        }
         // 秋は instance の いろ(葉の palette の かんむり)= tint は かけない(ジャングル / 色つきの 木は 秋も もとの いろ)。春 / 冬は 葉の tint。小さな かんむりは tint なし
         m.material.color.set(sk === 'autumn' || k === 'crownSmall' ? SEASON_CROWN.summer : SEASON_CROWN[sk] || SEASON_CROWN.summer);
       }
       if (built.meshes.cone) built.meshes.cone.material.color.set(SEASON_CONIFER[sk] || SEASON_CONIFER.summer);   // 雪は 段の ぼうし(snowcone)で。段 そのものは みどりの まま(2D と おなじ)
+      if (!SS && built.atmosphere && ['cool-wet', 'temperate'].includes(built.climate)) {
+        const wooded = built.climate === 'cool-wet';
+        const winterFloor = wooded ? ['#96947d', '#6a6858'] : null;
+        const autumnFloor = wooded ? ['#a19c68', '#876c50'] : null;
+        built.setGroundColors(snowyFloor ? ['#e6e9e5', '#c4d4da']
+          : sk === 'winter' ? winterFloor : sk === 'autumn' ? autumnFloor : null);
+      }
       if (SS) {
         built.setGroundColors(snowy ? SS.winter : SS[sk] || null);
         for (const k of ['cliff', 'mound']) if (built.meshes[k]) built.meshes[k].material.color.set(snowy ? '#eef2f6' : '#c4c1b8');
@@ -1551,7 +1620,7 @@ function create3DRenderer(M, o, onLost) {
   const fadeTargets = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
   function rayHitsOccluder(b, oc) {
     for (const rf of oc.refs) {
-      const m = b.meshes[rf.shape]; if (!m) continue;
+      const m = b.meshes[rf.shape]; if (!m?.visible) continue;
       tmp.position.set(rf.it.x, rf.it.y, rf.it.z); tmp.rotation.set(rf.it.rx || 0, rf.it.ry, rf.it.rz || 0); tmp.scale.set(rf.it.sx, rf.it.sy, rf.it.sz); tmp.updateMatrix();
       probe.geometry = m.geometry; probe.material = m.material; probe.matrixWorld.copy(tmp.matrix);
       for (const tg of fadeTargets) { rdir.subVectors(tg, camera.position); const dist = rdir.length(); rdir.divideScalar(dist); rc.set(camera.position, rdir); rc.near = 0; rc.far = Math.max(0, dist - M.ACTOR_SIZE * 0.3); rayHits.length = 0; probe.raycast(rc, rayHits); if (rayHits.length) return true; }
@@ -1577,7 +1646,7 @@ function create3DRenderer(M, o, onLost) {
     diag.uploads = dirty.size ? diag.uploads + 1 : diag.uploads;
     // ghost: pool の 契約は ghostPoolStep(使った ものだけ visible・1 frame 使わなければ scene から はずす)
     const wanted = [], refOf = new Map(), ocOf = new Map();
-    for (const oc of b.hidden) for (const rf of oc.refs) { const key = oc.ob.id + ':' + rf.shape + ':' + rf.i; wanted.push(key); refOf.set(key, rf); ocOf.set(key, oc); }
+    for (const oc of b.hidden) for (const rf of oc.refs) { if (!b.meshes[rf.shape].visible) continue; const key = oc.ob.id + ':' + rf.shape + ':' + rf.i; wanted.push(key); refOf.set(key, rf); ocOf.set(key, oc); }
     b.ghostStat = ghostPoolStep(b.ghostPool, wanted, frame, {
       attach: (g) => { if (!g.mesh) { g.mesh = new THREE.Mesh(b.ghostGeo('box'), b.ghostMat.wbox); g.mesh.renderOrder = 2; } b.sc.add(g.mesh); },
       detach: (g) => { if (g.mesh) b.sc.remove(g.mesh); },
@@ -1615,7 +1684,7 @@ function create3DRenderer(M, o, onLost) {
       let hit = '';
       for (const [shape, i] of rayCandidates(b.rayGrid, cp.x, cp.z, rv.x, rv.z)) {
         if (hidden.has(shape + ':' + i)) continue;
-        const m = b.meshes[shape], it = b.inst[shape] && b.inst[shape][i]; if (!m || !it) continue;
+        const m = b.meshes[shape], it = b.inst[shape] && b.inst[shape][i]; if (!m?.visible || !it) continue;
         tmp.position.set(it.x, it.y, it.z); tmp.rotation.set(it.rx || 0, it.ry, it.rz || 0); tmp.scale.set(it.sx, it.sy, it.sz); tmp.updateMatrix();
         probe.geometry = m.geometry; probe.material = m.material; probe.matrixWorld.copy(tmp.matrix);
         rayHits.length = 0; probe.raycast(rc, rayHits);

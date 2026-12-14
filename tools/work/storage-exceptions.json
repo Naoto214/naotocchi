@@ -186,5 +186,17 @@
   "docs/qa/meguru-atmosphere/weather.mp4": {
     "sha256": "88448b49249d375d28d5023b6db24c341ced76e791e072c3ecb0b1763f3fe990",
     "reason": "めぐるの海岸での天体、波、天候切替を実際の3D画面で比較する検証資料。"
+  },
+  "docs/qa/meguru-seasonal-trees/snowfall.mp4": {
+    "sha256": "71bb4d70d0833445b74b7474f51d7eb2b404d22b498f1f44c3fe0ae66670d919",
+    "reason": "森の四季と農家の降雪を実機相当の画面で比較する検証資料。"
+  },
+  "docs/qa/meguru-seasonal-trees/forest.jpg": {
+    "sha256": "0ac08a9d5def9e8fe4867487b8f68b309074c914e8a8b26a07c3c468f8fd8b9d",
+    "reason": "森の四季と農家の降雪を実機相当の画面で比較する検証資料。"
+  },
+  "docs/qa/meguru-seasonal-trees/roof.jpg": {
+    "sha256": "158cf42b5a024a25084cae77a916accf341e4917c58dc5136c32373e9c2d4e22",
+    "reason": "森の四季と農家の降雪を実機相当の画面で比較する検証資料。"
   }
 }

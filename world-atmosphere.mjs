@@ -236,3 +236,29 @@ function createPrecipitation(THREE, scene, keep) {
     }
   };
 }
+
+// Snow lies on the upper roof slopes. Instanced houses use different roof heights,
+// so convert the world-space layer thickness into each instance's local units.
+export function roofSnowMaterial(material, depth) {
+  const compile = material.onBeforeCompile;
+  material.onBeforeCompile = function(shader, renderer) {
+    compile.call(this, shader, renderer);
+    shader.uniforms.snowDepth = depth;
+    shader.vertexShader = 'uniform float snowDepth; varying float snowCover;\n' + shader.vertexShader;
+    shader.fragmentShader = 'uniform float snowDepth; varying float snowCover;\n' + shader.fragmentShader;
+    shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      snowCover = smoothstep(.10,.65,normal.y);
+      #ifdef USE_INSTANCING
+        transformed.y += snowCover * snowDepth / max(1., length(instanceMatrix[1].xyz));
+      #endif`);
+    shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.87,.93,.97),snowCover*clamp(snowDepth*.52,0.,1.));`);
+  };
+  material.customProgramCacheKey = () => 'meguru-roof-snow';
+}
+
+export function roofSnowDepth(climate, season, precipitation) {
+  if (!['temperate', 'cool-wet', 'alpine', 'subarctic'].includes(climate)) return 0;
+  if (climate === 'subarctic' || (season === 'winter' && climate === 'alpine')) return 4.5;
+  return precipitation === 'snow' ? 2.8 : 0;
+}

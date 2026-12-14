@@ -481,8 +481,8 @@
  },
  "index.html": {
   "size": 73939,
-  "after": "7f3b2e7ca22909278ced2706deb889a4657d64fc",
-  "before": "3b3e9f3057f34f23ed0bb77d0fe4329d858b5bdc",
+  "after": "86b64e14fb6c3dcc6204926e955e35dd1f904535",
+  "before": "5cfd7aa5d17c593af1f2d75927f4069d10e2847e",
   "reverse": [
    [
     71540,
@@ -544,36 +544,36 @@
   ]
  },
  "tests/helpers/approved-notation-v6.cjs": {
-  "size": 5006,
-  "after": "5400771f444d7473f9002b5448d8208ef6cb3ef6",
-  "before": "404344a710b2a754c67b39306019a39aa25245b6",
+  "size": 5120,
+  "after": "0b0bc4bab74b956ea1ee50230eaec57eb1d3f84e",
+  "before": "dd386d8260328288752bef4debfc79de67cde1b4",
   "reverse": [
    [
-    1768,
-    1833,
+    1827,
+    1892,
     ""
    ],
    [
-    1535,
-    1717,
+    1594,
+    1776,
     ""
    ]
   ]
  },
  "tests/helpers/home-ambience-release.json": {
   "size": 7524,
-  "after": "e535fafceac25b48e581ca8bd5d14ce58d1082a7",
-  "before": "717805805ac4dcad508b01f1d1183aca9eae386a",
+  "after": "73248fdb56641c263fefd10740083a39dfddfee5",
+  "before": "a769336fc911567c222ca6adb7d8e0c4fd248f0a",
   "reverse": [
    [
     7339,
     7518,
-    "    \"world-atmosphere.mjs\": \"5ba03edfdf8bbef054455b8a2fd817e58d69517858fe90bce6a675631f47317a\"\n"
+    "    \"world-atmosphere.mjs\": \"f8d603bcec9e3feb38b6903f482ad2b1b669b6b019ffdbe96bd0f68d31f91a28\"\n"
    ],
    [
     6827,
     6913,
-    "    \"index.html\": \"98da2bc894ac89b780ce5f7135b9825dedea27ca096e965093b4817679a4da57\",\n"
+    "    \"index.html\": \"229127b2c01ef14553a1ade24fee5009a9281e9454607dc42d408f52855af1e8\",\n"
    ],
    [
     4633,
@@ -583,7 +583,7 @@
    [
     2,
     84,
-    "  \"manifest\": \"1722a2b9dc50fb12ed6f98a2845bb34e9935aa8872326083e5d736a4451497d9\",\n"
+    "  \"manifest\": \"6c1a1742aba6b83461963b596d5bbee3e40aeab4f9838db866e9c86f94bc419c\",\n"
    ]
   ]
  },
@@ -650,8 +650,8 @@
  },
  "tools/pages/allowlist.json": {
   "size": 330166,
-  "after": "4122ca1f0e96c46c3c7672c081b950c1928f62d7",
-  "before": "8376539351a86464156b9303e8e4a817424f7449",
+  "after": "6e47ad1834e2804cedcaba26c21168e3a84dcae8",
+  "before": "aefb726be9f4f50da1397013748fc34ee0addac5",
   "reverse": [
    [
     307372,
@@ -661,7 +661,7 @@
    [
     293573,
     293659,
-    "    \"index.html\": \"98da2bc894ac89b780ce5f7135b9825dedea27ca096e965093b4817679a4da57\",\n"
+    "    \"index.html\": \"229127b2c01ef14553a1ade24fee5009a9281e9454607dc42d408f52855af1e8\",\n"
    ],
    [
     291169,
