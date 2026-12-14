@@ -289,3 +289,51 @@ test('AD-18. 原則だけ: Nintendo / どうぶつの森 固有の 名まえ・a
   const docs = ['docs/qa/meguru-3d-art-direction-v1-status.md', 'docs/qa/meguru-3d-art-direction-v1/compare.html'].filter((f) => fs.existsSync(path.join(ROOT, f))).map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8'));
   for (const text of [SRC, SRC3D, ...docs]) for (const bad of ['Nintendo', 'nintendo', 'Animal Crossing', 'どうぶつの森', 'Tom Nook', 'Nook', 'Isabelle', 'しずえ', 'たぬきち']) assert.ok(!text.includes(bad), '固有の 名まえ ' + bad);
 });
+
+test('曲がったヤシの幹と葉が坂道でも連結する', async () => {
+  const { objectGround } = await mod3d();
+  const slope = { surfaceY: (x, z) => x * 0.3 - z * 0.2 };
+  const palms = REGIONS.flatMap(region => objsOf(region).objects.filter(o => o.type === 'palm'));
+  assert.ok(palms.length >= 5);
+  for (const palm of palms) {
+    const [root, upper] = palm.parts.filter(p => p.shape === 'trunk');
+    const crown = palm.parts.find(p => p.shape === 'crown');
+    const anchor = objectGround(slope, palm);
+    assert.equal(anchor.part, null, palm.id);
+    assert.ok(anchor.base <= slope.surfaceY(palm.x, palm.z));
+    assert.ok(root.h > upper.y && !upper.dx && !upper.dz, palm.id);
+    const [dx, dz] = upper.toward;
+    const reach = upper.h * Math.sin(upper.tilt), direction = Math.hypot(dx, dz);
+    assert.ok(Math.abs(crown.dx - reach * dx / direction) < 1e-6, palm.id);
+    assert.ok(Math.abs(crown.dz - reach * dz / direction) < 1e-6, palm.id);
+    const tipY = upper.y + upper.h * Math.cos(upper.tilt);
+    assert.ok(Math.abs(crown.y - tipY) < crown.r * crown.sy, palm.id);
+    for (const leaf of palm.parts.filter(p => p.shape === 'frond')) {
+      assert.equal(leaf.dx, crown.dx);
+      assert.equal(leaf.dz, crown.dz);
+      assert.ok(Math.abs(leaf.y - crown.y) < crown.r * crown.sy);
+    }
+  }
+});
+
+test('風車の羽根は共通軸から伸び、桟橋の端と杭は岸の高さに届く', async () => {
+  const mill = objsOf('countryside').objects.find(o => o.type === 'lm_windmill');
+  const blades = mill.parts.filter(pt => pt.rotor);
+  const hub = mill.parts.find(pt => pt.shape === 'nut');
+  assert.equal(blades.length, 4);
+  for (const [i, pt] of blades.entries()) {
+    assert.equal(pt.dx || 0, hub.dx || 0);
+    assert.equal(pt.dz, hub.dz);
+    assert.equal(pt.y, hub.y + hub.r * 0.5);
+    assert.equal(pt.spin - blades[0].spin, i * Math.PI / 2);
+  }
+  const { objectGround } = await mod3d();
+  const pier = objsOf('river_lake').objects.find(o => o.type === 'pier');
+  const slope = { surfaceY: (x, z) => -18 + (z - pier.z) * 0.2 };
+  const ground = objectGround(slope, pier);
+  for (const pt of pier.parts.filter(p => p.shape === 'wpost')) {
+    assert.ok(ground.part(pt) <= slope.surfaceY(pier.x + pt.dx, pier.z + pt.dz));
+    assert.ok(ground.base >= ground.part(pt));
+  }
+  assert.ok(ground.base >= 0);
+});
