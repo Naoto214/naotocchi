@@ -109,7 +109,7 @@ function restoreBytes(file, bytes) {
 }
 
 function restore(file, text) {
-  if (!files[file] || text === null) return text;
+  if ((!files[file] && !reunionPins[file]) || text === null) return text;
   const bytes = restoreBytes(file, Buffer.from(text));
   return bytes === null ? null : bytes.toString('utf8');
 }
