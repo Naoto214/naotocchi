@@ -2430,7 +2430,7 @@
       (state.lifetime.achievementUnlockedAt || (state.lifetime.achievementUnlockedAt = {}))[ach.id] = Date.now();
       // a minigame overlay owns the screen while gameActive - the unlock
       // is still recorded, just shown silently until it's safe to flash
-      if (!gameActive) showStoryEvent({ emoji: ach.emoji, achievement: ach, message: `じっせきたっせい!「${ach.label}」` });
+      if (!gameActive && !hiddenSince && pageVisible()) showStoryEvent({ emoji: ach.emoji, achievement: ach, message: `じっせきたっせい!「${ach.label}」` });
     }
   }
 

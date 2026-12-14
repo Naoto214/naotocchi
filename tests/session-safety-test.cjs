@@ -181,3 +181,15 @@ test('a minigame ending during screen lock cannot reward or penalize the pet', (
   show(h);
   assert.deepEqual(meters(), before);
 });
+
+test('a departing page saves newly earned achievements without starting their notifications', () => {
+  const storage = storageWith();
+  const h = harness({ deterministic: true, storage });
+  const s = h.api.state();
+  s.ageTicks = 10 * 20;
+  assert.ok(!s.achievementsUnlocked.includes('age-10'));
+  const previousNotice = h.get('storyFlashText').textContent;
+  h.dispatch(h.window, 'pagehide', { bubbles: false });
+  assert.ok(JSON.parse(storage.getItem(SAVE)).achievementsUnlocked.includes('age-10'));
+  assert.equal(h.get('storyFlashText').textContent, previousNotice);
+});
