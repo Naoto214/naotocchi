@@ -98,16 +98,22 @@ function simple(c,kind,on,style){
   }
   const oval=(x,y,rx,ry,fill)=>shape(()=>c.ellipse(x,y,rx,ry,0,0,Math.PI*2),fill);
   const rect=(x,y,w,h,r,fill)=>shape(()=>c.roundRect(x,y,w,h,r),fill);
+  const body=style==='body';
+  const activeBody=body && on;
   let markY=y;
   if(kind<2){
     if(kind===1){
       rect(22,68,56,11,3,'#677677');rect(45,48,10,22,2,'#84928e');
     }
-    oval(50,y+5,39,20,'#657574');oval(50,y,39,20,'#bac7bf');
+    // Leave the plate shoulders visible beside an opaque crate or character.
+    const radius=body?47:39;
+    oval(50,y+5,radius,20,activeBody?'#74ae83':'#657574');
+    oval(50,y,radius,20,activeBody?'#a7e7ac':'#bac7bf');
   }else{
     c.fillStyle='#c7c9b8';c.fillRect(20,19,60,66);
-    rect(12,10,9,79,2,'#586867');rect(79,10,9,79,2,'#586867');
-    rect(12,10,76,9,2,'#788783');
+    const frame=activeBody?'#96d7a0':'#586867';
+    rect(12,10,9,79,2,frame);rect(79,10,9,79,2,frame);
+    rect(12,10,76,9,2,activeBody?'#b3e8b6':'#788783');
     const bottom=on?30:79;
     for(const x of [25,39,55,69])rect(x,18,6,bottom-18,1,'#a7b5ae');
     rect(21,bottom-4,58,5,1,'#9baaa3');
@@ -128,12 +134,12 @@ function fixture(c,kind,on,design){
   else simple(c,kind,on,design);
 }
 const variants=[
-  ['前回のB改善案','previous'],['中央に直描き · 文字色','ink'],['中央に直描き · 文字の周囲','halo']
+  ['前回のB改善案','previous'],['中央に直描き · 文字色','ink'],['中央に直描き · 文字の周囲','halo'],['中央に直描き · 本体色','body']
 ];
 fixtures.forEach(([id,name,woodNote],kind)=>{
   const section=document.createElement('section'), heading=document.createElement('h2'), row=document.createElement('div');
   heading.textContent=name;row.className='row';section.append(heading,row);document.querySelector('#studies').append(section);
-  sample(lineup,48,name,(c,on)=>fixture(c,kind,on,'ink'));
+  sample(lineup,48,name,(c,on)=>fixture(c,kind,on,'body'));
   function card(parent,title,paint){
     const article=document.createElement('article'),h=document.createElement('h3'),samples=document.createElement('div');
     samples.className='samples';h.textContent=title;article.append(h,samples);parent.append(article);
