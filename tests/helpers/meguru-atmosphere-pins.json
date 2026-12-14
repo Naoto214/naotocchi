@@ -1,0 +1,123 @@
+{
+  "meguru-3d.mjs": {
+    "before": "caedf5ce2e230150234074bcad14eab945da1fc7",
+    "after": "837e202fbdf828a8490c2d4a80ba8da4018aab01",
+    "size": 157134,
+    "reverse": [
+      [
+        149430,
+        149678,
+        "        const y = ((i * 137 + nw * (0.10 + (i % 4) * 0.035) * 1.2) % (H + 60)) - 30, x = (((i * 211 + Math.sin(t * (0.7 + (i % 3) * 0.2) + i) * 34) % (W + 40)) + W + 40) % (W + 40) - 20, r = 3 + (i % 3);\n"
+      ],
+      [
+        147667,
+        147910,
+        "    const wx = view.env && view.env.weather, under = built && built.prof && built.prof.underwater;\n    if (animLv > 0 && !under && (wx === 'rain' || wx === 'snow')) {\n"
+      ],
+      [
+        126016,
+        126080,
+        ""
+      ],
+      [
+        123775,
+        123979,
+        ""
+      ],
+      [
+        121052,
+        121119,
+        ""
+      ],
+      [
+        117758,
+        118087,
+        "    return { aquatic, livingClock, homeCars, homeWheels, homeWindowMaterial:MAT.homewindowwpanel, rid: world.regionId, motion: world.motion || null, sc, hemi, sun, amb, meshes, boards, actorGeo, shadows, actors: new Map(), disposables, objects: count, lastYaw: null, seasonKey: null, refreshGround, water, waterAnim,\n"
+      ],
+      [
+        113021,
+        113090,
+        ""
+      ],
+      [
+        110891,
+        111191,
+        "      water.meshes.push(stripMesh(stripGeometryData(fr, [{ o: 0, y: 2.2, c: shallowC }, { o: 150, y: 2.2, c: shallowC }, { o: 520, y: 2.2, c: midC }, { o: 1400, y: 2.2, c: deepC }, { o: 9000, y: 2.2, c: deepC }], { along }), waterMat, 'water:' + water.kind));\n"
+      ],
+      [
+        110500,
+        110739,
+        ""
+      ],
+      [
+        110080,
+        110217,
+        "      pts.unshift([pts[0][0], pts[0][1] - 2500]); pts.push([pts[pts.length - 1][0], pts[pts.length - 1][1] + 2500]);\n"
+      ],
+      [
+        89038,
+        89503,
+        ""
+      ],
+      [
+        58079,
+        58187,
+        "    gr.addColorStop(0, top); gr.addColorStop(0.62, bottom); gr.addColorStop(1, bottom);\n"
+      ],
+      [
+        49629,
+        49653,
+        ""
+      ],
+      [
+        49312,
+        49510,
+        ""
+      ],
+      [
+        1588,
+        1702,
+        ""
+      ]
+    ]
+  },
+  "index.html": {
+    "before": "e78c03077d37221c71c8a479745a3967299ac7d2",
+    "after": "9f6efc9752f4512a97c08dcaa1d26130102d1a94",
+    "size": 73915,
+    "reverse": [
+      [
+        71319,
+        71403,
+        "  <template id=\"meguru3dModule\" data-src=\"meguru-3d.mjs?v=e1dc63d566c6\"></template>\n"
+      ]
+    ]
+  },
+  "tools/pages/allowlist.json": {
+    "before": "065a597778720509018a9b074f0ab215a58586c6",
+    "after": "14394b699f96af67fb256aca61a2c8cd6a0b62a1",
+    "size": 330166,
+    "reverse": [
+      [
+        308403,
+        308499,
+        ""
+      ],
+      [
+        294313,
+        294402,
+        "    \"meguru-3d.mjs\": \"e1dc63d566c6c3dbe5b29468c09a5e59dfff8be53b7aebddcc29e96612d541a8\",\n"
+      ],
+      [
+        293573,
+        293659,
+        "    \"index.html\": \"16d13075456cb0a6e3c351cfdb1992e736cf9388ae140e9f4db25e8f750f6822\",\n"
+      ],
+      [
+        285657,
+        285685,
+        ""
+      ]
+    ]
+  }
+}
