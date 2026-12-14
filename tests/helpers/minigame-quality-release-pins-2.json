@@ -481,8 +481,8 @@
  },
  "index.html": {
   "size": 73939,
-  "after": "e37da719962050aa8e085ea3db2cb07b48d7697d",
-  "before": "7e5e2fd25aa8be9a6f507acb71d7ace0f86f817d",
+  "after": "7f3b2e7ca22909278ced2706deb889a4657d64fc",
+  "before": "3b3e9f3057f34f23ed0bb77d0fe4329d858b5bdc",
   "reverse": [
    [
     71540,
@@ -544,36 +544,36 @@
   ]
  },
  "tests/helpers/approved-notation-v6.cjs": {
-  "size": 4881,
-  "after": "bf824eb9c175ce635029e8d4da977a80295517e6",
-  "before": "94ab22136a47eca9c6294ae7898ec3e49c0c6c67",
+  "size": 5006,
+  "after": "5400771f444d7473f9002b5448d8208ef6cb3ef6",
+  "before": "404344a710b2a754c67b39306019a39aa25245b6",
   "reverse": [
    [
-    1702,
-    1767,
+    1768,
+    1833,
     ""
    ],
    [
-    1469,
-    1651,
+    1535,
+    1717,
     ""
    ]
   ]
  },
  "tests/helpers/home-ambience-release.json": {
-  "size": 7428,
-  "after": "8a44b9ad923990e0522656d2754573aeb3fab5eb",
-  "before": "956a81d68326951822531798b7812e5040a85252",
+  "size": 7524,
+  "after": "e535fafceac25b48e581ca8bd5d14ce58d1082a7",
+  "before": "717805805ac4dcad508b01f1d1183aca9eae386a",
   "reverse": [
    [
-    7087,
-    7171,
-    ""
+    7339,
+    7518,
+    "    \"world-atmosphere.mjs\": \"5ba03edfdf8bbef054455b8a2fd817e58d69517858fe90bce6a675631f47317a\"\n"
    ],
    [
     6827,
     6913,
-    "    \"index.html\": \"8ed9e12ced28bce5e2b4a6ebac0d4bd26809b225308d4191e9cc178867a70330\",\n"
+    "    \"index.html\": \"98da2bc894ac89b780ce5f7135b9825dedea27ca096e965093b4817679a4da57\",\n"
    ],
    [
     4633,
@@ -583,7 +583,7 @@
    [
     2,
     84,
-    "  \"manifest\": \"c81406303a62da4ebbb7b24b5654423a9203f225886e53f1365c419454c87a43\",\n"
+    "  \"manifest\": \"1722a2b9dc50fb12ed6f98a2845bb34e9935aa8872326083e5d736a4451497d9\",\n"
    ]
   ]
  },
@@ -649,23 +649,23 @@
   ]
  },
  "tools/pages/allowlist.json": {
-  "size": 330042,
-  "after": "ab2035f160af04be202e713f0e93130bc566634b",
-  "before": "44a6703ee7ebfc18362e1d832b803086dc9067ed",
+  "size": 330166,
+  "after": "4122ca1f0e96c46c3c7672c081b950c1928f62d7",
+  "before": "8376539351a86464156b9303e8e4a817424f7449",
   "reverse": [
    [
-    307344,
-    307428,
+    307372,
+    307456,
     "    \"quick.js\": \"583d114bd8f485b8adcfd327dd4bdf73163df3b8de77e00b5b3129c9a2d57f5b\",\n"
    ],
    [
-    293545,
-    293631,
-    "    \"index.html\": \"8ed9e12ced28bce5e2b4a6ebac0d4bd26809b225308d4191e9cc178867a70330\",\n"
+    293573,
+    293659,
+    "    \"index.html\": \"98da2bc894ac89b780ce5f7135b9825dedea27ca096e965093b4817679a4da57\",\n"
    ],
    [
-    291141,
-    291225,
+    291169,
+    291253,
     "    \"games.js\": \"008ab9e2e144d26629724dbeaebd68ed804d3db81fcf6bacbc24c798adada49b\",\n"
    ]
   ]
