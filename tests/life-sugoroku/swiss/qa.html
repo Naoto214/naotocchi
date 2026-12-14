@@ -1,0 +1,30 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>なおころ。スイス試遊室</title>
+<style>body{margin:0;background:#f6f0df;color:#30463b;font:16px system-ui}header{padding:.6rem;display:flex;flex-wrap:wrap;gap:.5rem}select,button{font:inherit}iframe{width:100%;height:80dvh;border:0}label{display:grid}</style>
+<header><label>地域・地点<select id="place"></select></label><button id="visit">現在地へ</button><button id="branch">分岐を試す</button><label>出来事<select id="event"></select></label><button id="open">選択肢へ</button><output></output></header><iframe title="対戦盤面" src="/prototypes/life-sugoroku/?stage=swiss&qa=1"></iframe>
+<script type="module">
+import {stageFor} from '/prototypes/life-sugoroku/stage-registry.mjs';
+import {createGame} from '/prototypes/life-sugoroku/engine-v4.mjs';
+import {offer,select} from '/prototypes/life-sugoroku/rules-v4.mjs';
+const stage=stageFor('swiss'),place=document.querySelector('#place'),events=document.querySelector('#event'),frame=document.querySelector('iframe');
+for(const n of stage.board)place.add(new Option(n.region+' · '+n.label,n.id));
+for(const e of stage.events)events.add(new Option(e.title,e.id));
+function locate(mode){
+ const debug=frame.contentWindow.lifeDebug;if(!debug)return;
+ const s=createGame({stageId:'swiss',rounds:15,seed:17,players:['dog','cat'].map(id=>({character:{id,label:id},human:true}))}),p=s.players[0];
+ const e=stage.events.find(e=>e.id===events.value);
+ p.pos=mode==='event'?(e.tiles?.[0]??2):+place.value;p.walkPath=[p.pos];
+ if(mode==='branch'){
+  if(stage.board[p.pos].next.length!==2){document.querySelector('output').textContent='分岐のある地点を選んでください。';return}
+  s.phase='branch';s.pending={staged:true,remaining:1,dice:[1],path:[p.pos]};
+ }
+ if(mode==='event'){
+  if(['friend','partner'].includes(e.category))select(p,offer(p,e.category,()=>0,1),0,1);
+  s.phase='event';s.pending={kind:'event',eventId:e.id};
+ }
+ debug.setState(s);frame.contentDocument.querySelector('#follow')?.click();
+ document.querySelector('output').textContent=stage.board[p.pos].label;
+}
+document.querySelector('#visit').onclick=()=>locate('visit');
+document.querySelector('#branch').onclick=()=>locate('branch');
+document.querySelector('#open').onclick=()=>locate('event');
+</script></html>
