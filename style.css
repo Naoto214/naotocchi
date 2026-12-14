@@ -4568,6 +4568,17 @@ body[data-time="morning"] .time-tint { background: linear-gradient(180deg, rgba(
 .mg-pad-directions [data-key="right"] { grid-area: 2 / 3; }
 .mg-pad-directions [data-key="down"] { grid-area: 3 / 2; }
 .mg-pad-directions .mg-pad-label { bottom: 2px; font-size: 10px; }
+/* 左右2分割パッド(mode:'halves')。はんぶん ずつが そのまま 大きな ボタン(品質基準 Q-IN-1) */
+.mg-pad.mg-pad-halves { display: flex; min-height: 104px; padding: 0; cursor: pointer; }
+.mg-pad-half { flex: 1 1 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; pointer-events: none; transition: background-color 0.08s; }
+.mg-pad-half + .mg-pad-half { border-left: 2px dashed #d6c2a3; }
+.mg-pad-half b { font-size: 34px; line-height: 1; color: #6b5a47; }
+.mg-pad-half small { font-size: 11px; font-weight: bold; opacity: 0.8; }
+.minigame-overlay .mg-pad.mg-pad-halves.active { background: #f8f1e5; }
+.mg-pad-halves[data-dir="left"] .mg-pad-half[data-half="left"],
+.mg-pad-halves[data-dir="right"] .mg-pad-half[data-half="right"] { background: #e3cfa9; }
+.mg-pad-halves[data-dir="left"] .mg-pad-half[data-half="left"] b,
+.mg-pad-halves[data-dir="right"] .mg-pad-half[data-half="right"] b { color: #3f3126; transform: scale(1.12); }
 .mg-practice-btn { align-self: center; border: 1px solid #d5bd94; background: #fff5dc; color: #57472e; border-radius: 12px; padding: 10px 14px; min-height: 44px; font: inherit; cursor: pointer; }
 
 /* Shared game surfaces: readable over every regional background. */

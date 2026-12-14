@@ -82,8 +82,8 @@
     ]
   },
   "index.html": {
-    "before": "02b568b3741c23d07334cc48b570041146f2491d",
-    "after": "e4ac6ff7af61cc700c2ebc69e117c6ba7b9045a0",
+    "before": "7e5e2fd25aa8be9a6f507acb71d7ace0f86f817d",
+    "after": "3b3e9f3057f34f23ed0bb77d0fe4329d858b5bdc",
     "size": 73939,
     "reverse": [
       [
@@ -94,8 +94,8 @@
     ]
   },
   "tools/pages/allowlist.json": {
-    "before": "d72cdb8846fda9eadc7456ceb280863e13fe85bd",
-    "after": "cc65c3d77d3cd5b31cfb75237aa0cc1c3a084a80",
+    "before": "44a6703ee7ebfc18362e1d832b803086dc9067ed",
+    "after": "8376539351a86464156b9303e8e4a817424f7449",
     "size": 330166,
     "reverse": [
       [
@@ -111,7 +111,7 @@
       [
         293573,
         293659,
-        "    \"index.html\": \"3bea5ee3825d17387a532ef67d2538897804101986ad2b8c1595a2f80d18e6a4\",\n"
+        "    \"index.html\": \"8ed9e12ced28bce5e2b4a6ebac0d4bd26809b225308d4191e9cc178867a70330\",\n"
       ],
       [
         285657,
