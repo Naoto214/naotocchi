@@ -31,6 +31,8 @@ const transferPins = require('./home-ambience-transfer-pins.json');
 
 const mazePins = require('./maze-release-pins.json');
 
+const cardLayoutPins = require('./card-layout-release-pins.json');
+
 const groundingPins = require('./meguru-grounding-pins.json');
 
 const atmospherePins = require('./meguru-atmosphere-pins.json');
@@ -41,6 +43,7 @@ function restorePerformanceRelease(file, bytes) {
   bytes = restoreDelta(file, bytes, seasonPins[file]);
   bytes = restoreDelta(file, bytes, atmospherePins[file]);
   bytes = restoreDelta(file, bytes, groundingPins[file]);
+  bytes = restoreDelta(file, bytes, cardLayoutPins[file]);
   bytes = restoreDelta(file, bytes, mazePins[file]);
   bytes = restoreDelta(file, bytes, transferPins[file]);
   bytes = restoreDelta(file, bytes, soundscapePins[file]);

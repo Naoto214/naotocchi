@@ -87,20 +87,20 @@
     ]
   },
   "index.html": {
-    "before": "9f6efc9752f4512a97c08dcaa1d26130102d1a94",
-    "after": "f8fe20a01894c55bf41bc78b1689824328f7832c",
-    "size": 73915,
+    "before": "e4ac6ff7af61cc700c2ebc69e117c6ba7b9045a0",
+    "after": "fd6e678a789da4f497fc03f66499b733b5906b56",
+    "size": 73939,
     "reverse": [
       [
-        71319,
-        71403,
+        71343,
+        71427,
         "  <template id=\"meguru3dModule\" data-src=\"meguru-3d.mjs?v=c954ff317d50\"></template>\n"
       ]
     ]
   },
   "tools/pages/allowlist.json": {
-    "before": "14394b699f96af67fb256aca61a2c8cd6a0b62a1",
-    "after": "c8ef44c1897736f93485841400b9ce1f636be9e2",
+    "before": "cc65c3d77d3cd5b31cfb75237aa0cc1c3a084a80",
+    "after": "e412e9435f4bc533af722bdc1433e1603a062fb0",
     "size": 330166,
     "reverse": [
       [
@@ -116,7 +116,7 @@
       [
         293573,
         293659,
-        "    \"index.html\": \"8125c0eb9279ee56ab0971b5b1bd5c97b67e66119dd8fbefecc08c67590c644b\",\n"
+        "    \"index.html\": \"88c9599df47a8c9eadd1e26b3f02ab5bbe917a843594cc28871a7ec0e219530d\",\n"
       ]
     ]
   }
