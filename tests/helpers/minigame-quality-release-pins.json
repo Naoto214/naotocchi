@@ -223,8 +223,8 @@
  },
  "index.html": {
   "size": 73939,
-  "after": "9e78b91012ad6faa73cdb26c1db5cddebd5baedd",
-  "before": "f73521099e9b0a94fa0aad49884b7c7330993430",
+  "after": "7e5e2fd25aa8be9a6f507acb71d7ace0f86f817d",
+  "before": "02b568b3741c23d07334cc48b570041146f2491d",
   "reverse": [
    [
     73262,
@@ -355,31 +355,36 @@
   ]
  },
  "tests/helpers/approved-notation-v6.cjs": {
-  "size": 4512,
-  "after": "dae0fa51fa08845dd37ee3ffa01230c9ce5818d2",
-  "before": "a99f093adc071a610fa1621609a00095793d32a3",
+  "size": 4634,
+  "after": "94ab22136a47eca9c6294ae7898ec3e49c0c6c67",
+  "before": "ab7b4c85aa9f187b0d00acb06ad0dddc37c5dd9c",
   "reverse": [
    [
-    1456,
     1520,
+    1584,
     ""
    ],
    [
-    1328,
-    1406,
+    1392,
+    1470,
     ""
    ]
   ]
  },
  "tests/helpers/home-ambience-release.json": {
-  "size": 7170,
-  "after": "8300d4ce130e508e949a5046e827c8c80bc8b7b7",
-  "before": "9be308616f87d9a6eb16df3e7d1f9e3ac9d8f0d0",
+  "size": 7344,
+  "after": "956a81d68326951822531798b7812e5040a85252",
+  "before": "9ce6295855c8cdde6e9558fb90c15b474965fabc",
   "reverse": [
    [
+    7087,
+    7257,
+    "    \"script.js\": \"dc5f6ddea63441bfcd6cee67526e2b7d5ec31a52fba59930119bb9be8006c82a\",\n    \"style.css\": \"54fd72abc22990fb641f4f894ef72fd7c857d4527b6cf3f9f99b649bbe133e11\",\n"
+   ],
+   [
     6827,
-    7083,
-    "    \"index.html\": \"3a74b1eb47e0a740ca7e467e66cbfa8d9e95c0d072d0adbd9825915da63502e1\",\n    \"script.js\": \"dc5f6ddea63441bfcd6cee67526e2b7d5ec31a52fba59930119bb9be8006c82a\",\n    \"style.css\": \"54fd72abc22990fb641f4f894ef72fd7c857d4527b6cf3f9f99b649bbe133e11\",\n"
+    6913,
+    "    \"index.html\": \"3bea5ee3825d17387a532ef67d2538897804101986ad2b8c1595a2f80d18e6a4\",\n"
    ],
    [
     4633,
@@ -389,7 +394,7 @@
    [
     2,
     84,
-    "  \"manifest\": \"bef2be9821286ac8cab480f67ac02c5bb7090cabf18234966cdb96a6ea670665\",\n"
+    "  \"manifest\": \"6c8803f4911942b7f5bd41dab04f49dc8864da2586da52394f1c0b9f353fa6cb\",\n"
    ]
   ]
  },
@@ -429,8 +434,8 @@
  },
  "tools/pages/allowlist.json": {
   "size": 330042,
-  "after": "2d322c642fc5df7e3155402f98e91a8dd74c9b3e",
-  "before": "9ff34a9a8051ffc018ddcbb3f7209f616a5584c3",
+  "after": "44a6703ee7ebfc18362e1d832b803086dc9067ed",
+  "before": "d72cdb8846fda9eadc7456ceb280863e13fe85bd",
   "reverse": [
    [
     307904,
@@ -445,7 +450,7 @@
    [
     293545,
     293631,
-    "    \"index.html\": \"3a74b1eb47e0a740ca7e467e66cbfa8d9e95c0d072d0adbd9825915da63502e1\",\n"
+    "    \"index.html\": \"3bea5ee3825d17387a532ef67d2538897804101986ad2b8c1595a2f80d18e6a4\",\n"
    ],
    [
     291141,
