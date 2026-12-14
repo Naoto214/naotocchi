@@ -98,10 +98,33 @@ function simple(c,kind,on,style){
   }
   const oval=(x,y,rx,ry,fill)=>shape(()=>c.ellipse(x,y,rx,ry,0,0,Math.PI*2),fill);
   const rect=(x,y,w,h,r,fill)=>shape(()=>c.roundRect(x,y,w,h,r),fill);
-  const body=style==='body';
+  const pressedStudy=style==='press';
+  const body=style==='body' || pressedStudy;
   const activeBody=body && on;
   let markY=y;
-  if(kind<2){
+  if(pressedStudy && kind<2){
+    const floor=kind===0;
+    const face=on?'#a7e7ac':'#bac7bf';
+    const edge=on?'#74ae83':'#657574';
+    if(floor){
+      oval(50,67,47,21,'#63716e');
+      markY=on?65:40;
+      // The stone's lower rim stays in the socket as its exposed side shortens.
+      shape(()=>{
+        c.moveTo(7,markY);c.lineTo(7,65);
+        c.ellipse(50,65,43,18,0,Math.PI,0,true);
+        c.lineTo(93,markY);c.closePath();
+      },edge);
+      oval(50,markY,43,18,face);
+    }else{
+      rect(14,73,72,12,4,'#677677');
+      markY=on?53:28;
+      const stemTop=markY+10;
+      rect(43,stemTop,14,74-stemTop,2,'#84928e');
+      oval(50,markY+4,47,17,edge);
+      oval(50,markY,47,17,face);
+    }
+  }else if(kind<2){
     if(kind===1){
       rect(22,68,56,11,3,'#677677');rect(45,48,10,22,2,'#84928e');
     }
@@ -146,6 +169,7 @@ fixtures.forEach(([id,name,woodNote],kind)=>{
     for(const px of [96,36,48])sample(samples,px,px+'px',paint);
   }
   for(const [title,design] of variants)card(row,title,(c,on)=>fixture(c,kind,on,design));
+  if(kind<2)card(row,'本体色＋沈み込み強調',(c,on)=>fixture(c,kind,on,'press'));
   const history=document.querySelector('#history');
   card(history,name+' · 現行',(c,on)=>tile(c,id,kind===1?{active:on,exact:Number(weight.value)}:{active:on}));
   for(const [title,design,flags] of [[woodNote,1,{}],['B原案',2,{}],['数字・対応印',2,{mark:true}],['作動表示',2,{signal:true}]]){
