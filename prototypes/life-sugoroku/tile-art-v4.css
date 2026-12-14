@@ -1,0 +1,8 @@
+.legend .tile-illustration,
+.speech .tile-illustration {
+  display: inline-block;
+  vertical-align: middle;
+}
+.tile-preview-icon {
+  white-space: nowrap;
+}

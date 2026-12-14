@@ -22,6 +22,15 @@ test('double reroll replaces both dice before any movement; accepting preserves 
 test('shop is landing-only, keeps prices and cannot purchase twice',()=>{
  let s=game();assert.throws(()=>command(s,'buy',{id:'double'}));s=arrival(s,12);assert.equal(s.phase,'shop');assert.equal(s.players[0].money,20);s=command(s,'buy',{id:'slow'});assert.equal(s.players[0].money,12);assert.ok(s.players[0].items.includes('slow'));assert.equal(s.phase,'result');assert.throws(()=>command(s,'buy',{id:'slow'}));
 });
+test('item landings draw from every current shop item',()=>{
+ const seen=new Set();
+ for(let seed=1;seed<=32;seed++){
+  const s=game();s.rng=seed*9876543;
+  const next=arrival(s,4);
+  seen.add(next.players[0].items[0]);
+ }
+ assert.deepEqual(seen,new Set(['double','slow','charm','seed','box']));
+});
 test('round-end has no forced mini and final round completes exactly once',()=>{
  for(const n of [2,3,4]){let s=game(n);s.active=n-1;s.round=2;s.players.forEach((p,i)=>p.turns=i<n-1?2:1);s=arrival(s,1);s=command(s,'continue');assert.equal(s.phase,'turn');assert.equal(s.round,3);assert.equal(s.active,0);assert.deepEqual(E.restore(E.serialize(s)),s);
  s.round=s.rounds;s.active=n-1;s.players.forEach((p,i)=>p.turns=i<n-1?s.rounds:s.rounds-1);s=arrival(s,1);s=command(s,'continue');assert.equal(s.phase,'done');assert.deepEqual(E.restore(E.serialize(s)),s);assert.throws(()=>command(s,'continue'));}
@@ -68,7 +77,7 @@ test('CPU skip replays legal commands to result without redraw or double effects
  assert.throws(()=>command(game(),'skip-cpu'));
 });
 test('all protected item effects match V3 at 10/15/20 rounds',()=>{
- for(const rounds of [10,15,20])for(const id of ['double','slow','charm','clock','seed','box']){
+ for(const rounds of [10,15,20])for(const id of ['double','slow','charm','seed','box']){
   const opts={...config(4),rounds};let a=E.createGame(opts),b=V3.createGame(opts);
   for(const s of [a,b]){s.players[0].stage=4;s.players[0].items=[id];}
   a=E.dispatch(a,{type:'item',id,revision:a.revision});b=V3.dispatch(b,{type:'item',id,revision:b.revision});

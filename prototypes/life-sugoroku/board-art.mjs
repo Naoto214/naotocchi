@@ -65,7 +65,7 @@ export function terrainSvg(){
  for(const [x,y]of [[824,600],[847,673],[788,740],[728,785],[57,770],[859,762]])art+=`<path d="M${x} ${y}q12 5 23 0m6 0q10 5 21 0" fill="none" stroke="#d4e9d5" stroke-width="2" opacity=".65"/>`;
  art+=`<g transform="translate(835 697)"><ellipse cy="20" rx="25" ry="4" fill="#3d899450"/><path d="M-25 8H24L15 20H-12Z" fill="#bf9567"/><path d="M0-30V9" stroke="#657a68" stroke-width="2"/><path d="M-3-25L-3 4H-22Z" fill="#f5ebcf"/><path d="M3-21L18 4H3Z" fill="#dfd8b9"/></g>`;
  art+=`<rect width="900" height="800" fill="url(#jp-grain)" pointer-events="none"/>`;
- art+=label(151,58,'なおとっちの日本めぐり',19)+label(151,81,'山と川のあいだで、ひとめぐり。',10,'#708364');
+ art+=label(151,58,'日本編',19)+label(151,81,'山と川のあいだで、ひとめぐり。',10,'#708364');
  art+=label(660,246,'かわ・みずうみ',13,'#427e80')+label(625,394,'おうち',17)+label(360,164,'もり',18)+label(165,428,'いなか',18)+label(93,504,'とかい',18)+label(540,695,'うみ',18,'#4d8280')+label(321,455,'ぶんすいかい',10)+label(797,421,'ひがしのやまなみ',11)+label(440,53,'にしのやまち',11);
  art+=`<g transform="translate(849 72)" fill="#617965"><path d="M0-22L-8 5L0 1L8 5Z"/><path d="M0 1V23" stroke="#617965" stroke-width="1.5"/><text y="-30" text-anchor="middle" font-size="12" font-family="sans-serif">北</text></g></g>`;
  return art;

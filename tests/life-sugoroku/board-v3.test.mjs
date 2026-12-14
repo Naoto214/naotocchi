@@ -27,7 +27,7 @@ import {EVENTS} from '../../prototypes/life-sugoroku/data.mjs';
 import {createGame,dispatch} from '../../prototypes/life-sugoroku/engine.mjs';
 const landOn=(id,{rounds=15,charm=false,full=false}={})=>{
  const s=createGame({seed:103,rounds,players:Array.from({length:4},()=>({character:{id:'dog',label:'いぬ'},human:true}))});
- const before=BOARD.find(n=>n.next.includes(id)),p=s.players[0];p.pos=before.id;p.walkPath=[before.id];p.charm=charm;p.stage=4;if(full)p.items=['clock','slow','double'];
+ const before=BOARD.find(n=>n.next.includes(id)),p=s.players[0];p.pos=before.id;p.walkPath=[before.id];p.charm=charm;p.stage=4;if(full)p.items=['charm','slow','double'];
  s.phase=before.next.length===1?'moving':'branch';s.pending={dice:[1],remaining:1,path:[before.id],staged:true};
  return dispatch(s,{type:s.phase==='branch'?'branch':'step',to:id,revision:s.revision});
 };

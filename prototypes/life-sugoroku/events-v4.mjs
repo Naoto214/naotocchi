@@ -1,3 +1,4 @@
+import {stageFor} from './stage-registry.mjs';
 // V4 authored snapshots. V3 source and mechanics remain independent.
 import {BOARD} from './tiles-v4.mjs';
 import {JAPAN_STAGE} from './stages.mjs';
@@ -1391,8 +1392,9 @@ export const EVENTS=freeze([
 ]);
 
 export function eligibleEvents(s,p){
- const region=JAPAN_STAGE.events.regionPools[BOARD[p.pos]?.worldRegion];
- const pool=EVENTS.filter(e=>!(p.seen||[]).includes(e.id)&&p.stage>=e.stages[0]&&p.stage<=e.stages[1]&&e.regions.includes(region));
+ const stage=stageFor(s.stageId);
+ const region=stage.events?stage.board[p.pos].region:JAPAN_STAGE.events.regionPools[BOARD[p.pos]?.worldRegion];
+ const pool=(stage.events||EVENTS).filter(e=>!(p.seen||[]).includes(e.id)&&p.stage>=e.stages[0]&&p.stage<=e.stages[1]&&(!e.regions||e.regions.includes(region))&&(!stage.events||companions(e,p)));
  const fresh=pool.filter(e=>!(s.recent||[]).includes(e.id));
  return fresh.length?fresh:pool;
 }
@@ -1404,10 +1406,11 @@ export function offerEvent(s,p,draw){
  return {kind:'event',eventId:pool[index].id};
 }
 export function applyEvent(s,p,pending,index){
- const event=EVENTS.find(e=>e.id===pending?.eventId);
+ const event=(stageFor(s.stageId).events||EVENTS).find(e=>e.id===pending?.eventId);
  // Recheck stage and geography without rejecting a legitimate offered recent event.
- const region=JAPAN_STAGE.events.regionPools[BOARD[p.pos]?.worldRegion];
- if(pending?.kind!=='event'||!event||!Number.isInteger(index)||!event.choices[index]||(p.seen||[]).includes(event.id)||p.stage<event.stages[0]||p.stage>event.stages[1]||!event.regions.includes(region))throw Error('今はそのイベントを選べません');
+ const stage=stageFor(s.stageId);
+ const region=stage.events?stage.board[p.pos].region:JAPAN_STAGE.events.regionPools[BOARD[p.pos]?.worldRegion];
+ if(pending?.kind!=='event'||!event||!Number.isInteger(index)||!event.choices[index]||(p.seen||[]).includes(event.id)||p.stage<event.stages[0]||p.stage>event.stages[1]||(event.regions&&!event.regions.includes(region))||(stage.events&&!companions(event,p)))throw Error('今はそのイベントを選べません');
  const choice=event.choices[index];
  let sodachi=choice.sodachi+(p.youth>0?1:0),money=choice.money,text=choice.text;
  if((sodachi<0||money<0)&&p.charm){p.charm=false;sodachi=Math.max(0,sodachi);money=Math.max(0,money);text=`おまもりが守ってくれた。${text}`;}
@@ -1419,3 +1422,5 @@ export function applyEvent(s,p,pending,index){
  (p.history??=[]).push({round:s.round,type:'event',eventId:event.id,choice:index,title:event.title,text,category:event.category,npc:event.npc||null,album:event.album,stage:p.stage,sodachi:p.sodachi,money:p.money,delta});
  return {kind:'result',title:event.title,text,delta};
 }
+
+function companions(event,p){return (!event.tiles||event.tiles.includes(p.pos))&&(event.category!=='friend'||p.friends.length>0)&&(event.category!=='partner'||!!p.partner);}

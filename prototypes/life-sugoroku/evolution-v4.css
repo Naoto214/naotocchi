@@ -1,0 +1,7 @@
+.evolve-art figure { margin: 0; flex: 1 1 0; min-width: 0; text-align: center; }
+.evolve-art figure img { max-width: 100%; display: block; margin: auto; }
+.evolve-art figcaption { font-size: .85em; }
+.inventory button[data-item]:disabled { opacity: 1; background-color: #f1eee6; color: #575b50; border-style: dashed; }
+.natural-growth { display: grid; gap: .15rem; margin: .35rem 0 0; font-size: .8rem; color: #355745; }
+.natural-growth progress { width: 100%; max-width: 18rem; height: .6rem; accent-color: #427659; }
+.natural-growth small { font-size: .75rem; line-height: 1.45; }

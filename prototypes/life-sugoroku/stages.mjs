@@ -1,8 +1,8 @@
 export const WORLD_GEOGRAPHY_SOURCE=Object.freeze({path:'meguru.js',symbol:'WORLD_GEOGRAPHY',version:2,canon:'v1',plan:'D2',master:'character-world-master.v1.js'});
 export const WORLD_REGION_NAMES=Object.freeze({home:'おうち',river_lake:'かわ・みずうみ',mountain:'やま',forest:'もり',countryside:'いなか',city:'とかい',sea:'うみ'});
 export const JAPAN_STAGE=Object.freeze({
- id:'meguru-japan',version:3,name:'なおとっちの日本めぐり',shortName:'日本',country:{code:'JP',name:'日本'},status:'playable',
- description:'ふたつの山地のあいだのおうちから、森と里山を越え、町と海をめぐる。',
+ id:'meguru-japan',version:3,name:'日本編',shortName:'日本',country:{code:'JP',name:'日本'},status:'playable',
+ description:'ふたつの山地のあいだのおうちから、森と里山を越え、町を抜けて海へ向かう。',
  geography:{source:WORLD_GEOGRAPHY_SOURCE,orientation:'north-up',projection:'compressed-board-illustration',worldRegions:Object.keys(WORLD_REGION_NAMES),features:['west-range','east-range','source-lake','tenryu','divide','shonai','bay','coast'],watersheds:{tenryu:{source:'source-lake',via:['river_lake','home'],mouth:'open-sea',separateFrom:'shonai'},shonai:{source:'city-side-of-divide',via:['city'],mouth:'bay',separateFrom:'tenryu'}},abstractions:['48-node cyclic board; not a replacement for main-world travel connections','coast-to-home compresses the southern valley/canyon return','legacy region is an event pool; worldRegion is the actual landscape']},
  board:{module:'./data.mjs',export:'BOARD',nodeCount:48,startNode:0,forks:[1,13,25,37],branchArmLength:4,rounds:[10,15,20],tileSchema:'./tiles.mjs',coordinateSpace:{width:900,height:800}},
  events:{module:'./events.mjs',export:'EVENTS',poolKeys:['forest','sea','city','square'],selection:'worldRegion for V3; legacy region for migrated V2',regionPools:{home:'square',river_lake:'forest',mountain:'forest',forest:'forest',countryside:'square',city:'city',sea:'sea'},categories:['friend','fate'],regionalRewriteStatus:'canonical-geography-mapping'},
