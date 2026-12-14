@@ -2865,7 +2865,7 @@
     recordDiscovery();
     checkAchievements();
     checkGrandGoals();
-    state.savedAt = Date.now();
+    state.savedAt = hiddenSince || Date.now();
     state.lifetime.saveRevision = knownSaveRevision + 1;
     let raw;
     try { raw = JSON.stringify(state); } catch (e) { return; }
@@ -3555,12 +3555,14 @@
     return items[items.length - 1];
   }
 
+  let hiddenSince = 0;
   let state = loadState();
   // RH-9: あとから ひらいた タブが 引きつぐ(起動の save で 1 ふやす ので、まえの タブは 読みとり専用に なる)
   try { knownSaveRevision = Math.max(Number(state.lifetime.saveRevision) || 0, storedSaveRevision(localStorage.getItem(SAVE_KEY))); } catch (e) { knownSaveRevision = Number(state.lifetime.saveRevision) || 0; }
   // きどう中の さいしょの saveState() で savedAt が いまに なる まえに、
   // まえの セーブの じこくを とっておく(るすのあいだの けいさん用)
   const bootSavedAt = Number(state && state.savedAt) || 0;
+  if (!pageVisible()) hiddenSince = bootSavedAt || Date.now();
   // Presentation only: never saved, and never allowed to follow a replaced life.
   let eggVisualReaction = null;
 
@@ -20361,18 +20363,28 @@
   const OFFLINE_FLOOR = 20;
   // RH-9: 離れていた 時間は 打ち切らずに そのまま あらわす(7日3時間 など)。ゲームへの 反映は この下の 上限の まま
   function formatAbsence(minutes) {
-    if (minutes >= 24 * 60) { const days = Math.floor(minutes / (24 * 60)), hours = Math.floor((minutes % (24 * 60)) / 60); return hours ? `${days}日${hours}時間` : `${days}日`; }
-    return minutes >= 120 ? `${Math.floor(minutes / 60)}時間` : `${minutes}分`;
+    const hours = Math.floor(minutes / 60);
+    const days = Math.floor(hours / 24);
+    if (days) return hours % 24 ? `${days}日${hours % 24}時間` : `${days}日`;
+    if (hours) return `${hours}時間` + (minutes % 60 ? `${minutes % 60}分` : '');
+    return `${minutes}分`;
   }
-  // タブが かくれた 時刻(メモリだけ。save には 書かない)。とじた ときは save の savedAt、かくれた ときは これが 起点
-  let hiddenSince = 0;
+  function welcomeBack(minutes) {
+    const span = formatAbsence(minutes).replace(/日(?=\d)/, '日と');
+    const suffix = minutes >= 100 * 1440 ? '久しぶり！' : minutes >= 7 * 1440 ? '会えてうれしい！' : '';
+    showStoryEvent({ emoji: state.isSleeping ? '😴' : '🏠', message: span + (minutes >= 30 * 1440 ? 'も' : '') + '留守番してたよ！' + suffix });
+  }
   function applyOfflineProgress(now = Date.now(), savedAtOverride) {
     const savedAt = savedAtOverride != null ? Number(savedAtOverride) || 0 : Number(state.savedAt) || 0;
     if (!savedAt || state.stage !== STAGE.GROWING || state.infinite) return null;
     const elapsed = now - savedAt;
-    if (elapsed < OFFLINE_MIN_MS) return null;
+    if (!Number.isFinite(elapsed) || elapsed < 60000) return null;
+    const minutes = Math.floor(elapsed / 60000);
+    if (elapsed < OFFLINE_MIN_MS) {
+      welcomeBack(minutes);
+      return null;
+    }
     const ticks = Math.min(OFFLINE_CAP_TICKS, Math.floor(elapsed / TICK_MS));
-    const minutes = Math.round(elapsed / 60000);
     const sleeping = !!state.isSleeping;
     const factor = sleeping ? (isEquipped('sleepboost1') ? 0 : 0.4) : 1;
     const before = { hunger: state.hunger, happiness: state.happiness, energy: state.energy };
@@ -20395,7 +20407,7 @@
     const summary = `🏠おかえり。留守のあいだ（${span}）、${sleeping ? 'ぐっすり寝ていた' : 'おとなしく待っていた'}。${parts.length ? '変化：' + parts.join('／') : ''}`;
     pushLifeLog('🏠', `るすばん：${span}`);
     setMessage(summary);
-    showStoryEvent({ emoji: sleeping ? '😴' : '🏠', message: `おかえり!${span}、お留守番していたよ` });
+    welcomeBack(minutes);
     return { ticks, minutes, poop, sleeping };
   }
 
@@ -20471,7 +20483,7 @@
   // さいだい 30ぷんぶん ステータスが すこし さがる(20 より したには ならず、
   // としも とらない)。ねていれば げんきが かいふくする。もどってきたら
   // 「おかえり」の おしらせと、るすの ながさに おうじた ちいさな おみやげ
-  applyOfflineProgress(Date.now(), bootSavedAt);
+  if (pageVisible() && applyOfflineProgress(Date.now(), bootSavedAt)) saveState();
   restorePendingGrandGoal();
   render();
   showPendingClownfishTransition();
@@ -20494,7 +20506,8 @@
       saveState();
     }
   });
-  window.addEventListener('beforeunload', () => {
+  window.addEventListener('pagehide', () => {
+    if (!hiddenSince) hiddenSince = Date.now();
     saveState();
   });
   // RH-9: ほかの タブが save を 書いたら(セーブコードの よみこみ・もどす を ふくむ)すぐ 読みとり専用に する。
@@ -20592,13 +20605,19 @@
     if (gameActive) return; // ミニゲームの Escape は ミニゲームの keydown が うけもつ(確認の 出し入れ)
     if (closeTopLayer()) e.preventDefault();
   });
+  function resumeAbsence() {
+    if (!hiddenSince || !pageVisible() || otherTabTookOver) return;
+    const since = hiddenSince;
+    hiddenSince = 0;
+    const progress = applyOfflineProgress(Date.now(), since);
+    saveState();
+    if (progress) render();
+  }
+  window.addEventListener('pageshow', resumeAbsence);
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
       // RH-9: かくれて いた あいだの ぶんを、とじて いた ときと 同じ るすの 処理で 1 回だけ 反映する
-      if (hiddenSince) {
-        const since = hiddenSince; hiddenSince = 0;
-        if (applyOfflineProgress(Date.now(), since)) { saveState(); render(); }
-      }
+      resumeAbsence();
       renderEnvironment(); maybeRefreshEnvironment(); syncHomeEmotion();
       renderPetVisual();
     }
