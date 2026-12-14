@@ -885,6 +885,31 @@ function create3DRenderer(M, o, onLost) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
     return g;
   }
+  // The raised midrib arches out of the crown. Paired tapered leaflets meet it
+  // along its length; each blade stays a single instanced mesh.
+  function palmLeafGeometry() {
+    const positions = [], indices = [];
+    const height = t => .46 * Math.sin(t*Math.PI) - .82*t*t;
+    function vertex(x,y,z) { positions.push(x,y,z); return positions.length/3-1; }
+    const pairs = 7;
+    for (let i=0;i<=pairs;i++) {
+      const t=i/pairs, halfRib=.035*(1-t)+.007;
+      vertex(t,height(t),-halfRib); vertex(t,height(t),halfRib);
+      if (i) { const a=2*i-2; indices.push(a,a+1,a+2,a+1,a+3,a+2); }
+    }
+    for (let i=0;i<pairs;i++) {
+      const t=i/pairs, span=.48*Math.sin(Math.PI*(.13+.78*t));
+      for (const side of [-1,1]) {
+        const base=2*i+(side===1?1:0), next=base+2;
+        const reach=Math.min(1,t+.21), tip=vertex(reach,height(reach)-.13*span,side*span);
+        if (side>0) indices.push(base,tip,next); else indices.push(base,next,tip);
+      }
+    }
+    const geometry=new THREE.BufferGeometry();
+    geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+    geometry.setIndex(indices); geometry.computeVertexNormals();
+    return geometry;
+  }
   // 波の すじ(Water v2): 白地に うすい すじ。vertex color(あさい / ふかい)に かける。くりかえし・ずらして ながす
   function waveTexture() {
     const c = doc.createElement('canvas'); c.width = c.height = 128;
@@ -1100,7 +1125,7 @@ function create3DRenderer(M, o, onLost) {
       // Geometry pass(予算): 幹は ふたなし(上は かんむり、下は 地面 → 見えない面を つくらない。28 → 14 三角形)
       trunk: up(new THREE.CylinderGeometry(0.72, 1, 1, 7, 1, true)), cone: up(new THREE.ConeGeometry(1, 1, 8)), crown: keep(new THREE.IcosahedronGeometry(1, 1)),
       // Kit v2: ほそる 幹(taper 0.5)・えだはりの 小さな かたまり(20 三角形)・曲がった 昆布の は(帯)
-      trunk2: up(new THREE.CylinderGeometry(0.5, 1, 1, 7, 1, true)), crownSmall: keep(new THREE.IcosahedronGeometry(1, 0)), kelpblade: up(kelpBladeGeometry()), frond: keep(frondGeometry()),
+      trunk2: up(new THREE.CylinderGeometry(0.5, 1, 1, 7, 1, true)), crownSmall: keep(new THREE.IcosahedronGeometry(1, 0)), kelpblade: up(kelpBladeGeometry()), frond: keep(frondGeometry()), palmLeaf: keep(palmLeafGeometry()),
       cap: keep(new THREE.SphereGeometry(1, 6, 3, 0, TAU, 0, Math.PI / 2)), rock: (() => { const g = new THREE.DodecahedronGeometry(1, 0); g.scale(1, 1, 1); g.translate(0, 0.35, 0); return keep(g); })(),
       log: (() => { const g = new THREE.CylinderGeometry(1, 1, 1, 8); g.rotateZ(Math.PI / 2); g.translate(0, 1, 0); return keep(g); })(), stump: up(new THREE.CylinderGeometry(0.9, 1, 1, 9)),
       pool: (() => { const g = new THREE.CircleGeometry(1, 24); g.rotateX(-Math.PI / 2); g.translate(0, 2.4, 0); return keep(g); })(), plank: up(new THREE.BoxGeometry(1, 1, 1)), fall: up(new THREE.PlaneGeometry(1, 1)),
@@ -1148,6 +1173,7 @@ function create3DRenderer(M, o, onLost) {
         windMaterial(MAT[shape], atmosphere, shape);
       }
     }
+    MAT_ALIAS.palmLeaf = atmosphere ? 'frond' : 'kelp';
     const livingClock = {value:0};
     if(o.home) for(const shape of ['crown','cone','blade','kelp','petal']) if(MAT[shape]) installWind(MAT[shape],livingClock,shape==='crown'?4:2);
     const homeCars=[],homeWheels=[];
@@ -1281,7 +1307,7 @@ function create3DRenderer(M, o, onLost) {
           case 'wblade': push('wblade', { x: px, y: pt.y || 0, z: pz, sx: pt.r, sy: pt.h, sz: pt.r, ry: pt.lean != null ? Math.atan2(-Math.cos(pt.lean), -Math.sin(pt.lean)) : t * TAU, rz: pt.lean != null ? (pt.tilt || 0.95) : 0, tint: t, color: pt.color }); break;
           case 'kelp': push('kelp', { x: px, y: pt.y || 0, z: pz, sx: pt.w, sy: pt.h, sz: 1, ry: pt.spin != null ? pt.spin : t * TAU, rz: 0, tint: t, color: pt.color }); break;
           // frond: 根もと (px, pz) から せかいの 向き dir へ len だけ のびる は。y 回転 θ: x 軸を (sin dir, cos dir) へ → θ = atan2(-cos dir, sin dir)... three の z は −z なので θ = dir − π/2 を x 軸基準に
-          case 'frond': push('frond', { x: px, y: pt.y || 0, z: pz, ...frondPose(pt), tint: t, color: pt.color }); break;
+          case 'frond': push(!o.home && ob.type === 'palm' && o.tier !== 2 ? 'palmLeaf' : 'frond', { x: px, y: pt.y || 0, z: pz, ...frondPose(pt), tint: t, color: pt.color }); break;
           case 'wcone': push(pt.glow ? 'glowcone' : pt.seg === 4 ? 'wcone4' : pt.seg === 6 ? 'wcone6' : 'wcone', { x: px, y: pt.y || 0, z: pz, sx: pt.r, sy: pt.h, sz: pt.r, ry: t * TAU, tint: t, color: pt.color }); break;
           case 'wpost': push('wpost', { x: px, y: pt.y || 0, z: pz, sx: pt.r, sy: pt.h + (ob.type === 'pier' ? gr.base - curOy : 0), sz: pt.r, ry: 0, tint: t, color: pt.color }); break;
           case 'wstem': push('wstem', { x: px, y: pt.y || 0, z: pz, sx: pt.r, sy: pt.h, sz: pt.r, ry: 0, tint: t, color: pt.color }); break;
