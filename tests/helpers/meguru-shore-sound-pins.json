@@ -57,23 +57,23 @@
   },
   "world-atmosphere.mjs": {
     "before": "219689c22e8a4122fb791796343a72cbb9f804a9",
-    "after": "4ebeb9bbb14d78d9d875cecb7972c2917727e372",
-    "size": 17069,
+    "after": "adc8ef95e205d262768e92e95c5e6d46fa0bc277",
+    "size": 17232,
     "reverse": [
       [
-        15036,
-        15146,
+        15199,
+        15309,
         "      geometry.setDrawRange(0, level === 1 ? 120 : capacity);\n"
       ],
       [
-        11136,
-        11260,
+        11299,
+        11423,
         "      waterXZ = position.xz;\n      float crest = sin(shoreTime * .94 + position.z * .003) + .32*sin(shoreTime * 1.42 - position.z*.005);\n"
       ],
       [
-        10398,
-        11024,
-        "        normal = normalize(normal + mat3(viewMatrix) * vec3(ripple*.10,0.,swell*.13)*(0.4+length(shoreWind)));`);\n"
+        10255,
+        11187,
+        "        float ripple = sin(dot(waterXZ,vec2(.045,.032))-shoreTime*2.);\n        float swell = sin(dot(waterXZ,vec2(.018,-.026))+shoreTime*1.3);\n        normal = normalize(normal + mat3(viewMatrix) * vec3(ripple*.10,0.,swell*.13)*(0.4+length(shoreWind)));`);\n"
       ],
       [
         8396,
@@ -175,7 +175,7 @@
   },
   "tools/pages/allowlist.json": {
     "before": "e412e9435f4bc533af722bdc1433e1603a062fb0",
-    "after": "0d80f163668cea6a047a072646277b27f272c176",
+    "after": "2e2c77dbb4ee4456325bf380f2078322323fb1f2",
     "size": 330166,
     "reverse": [
       [

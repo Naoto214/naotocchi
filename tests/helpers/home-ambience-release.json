@@ -1,5 +1,5 @@
 {
-  "manifest": "2ed1fa1e8bf0a0ffcafc8515f4fd381e6bdb720d52f91edd4e4957ebdec8cb92",
+  "manifest": "f0c4ec710809ec6c1320e82fe6d5f63b21ed13a6d211042ee723e21d528c9641",
   "files": {
     "assets/ambience-motion/day.webp": "9ae2fc0aff4d499d5797e9108cd604e41cffd9e4d1ca3229a5db371f48ec6d82",
     "assets/ambience-motion/evening.webp": "41b2b5847f831b406d339438d283c41c2864476c57e07fc90f4ea7ea30f5b817",
@@ -71,6 +71,6 @@
     "script.js": "752b9c78355805d2e24563761a4c9e478869bcb453c449759adfa07047b70661",
     "style.css": "54fd72abc22990fb641f4f894ef72fd7c857d4527b6cf3f9f99b649bbe133e11",
     "ui.css": "d67bcd99128a0dfc4ec0c60a43e21469c4670dfecc71f1bafa4145fd0599446d",
-    "world-atmosphere.mjs": "b9dd7516433302fb861b4dde5a0361d8b806e8d89902ad2d16f5ec31fd925af0"
+    "world-atmosphere.mjs": "afa78848c4db5a82b8bbf95128bddf707db9b2da94191ce952ae2e9a0da60cc4"
   }
 }

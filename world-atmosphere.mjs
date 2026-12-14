@@ -172,14 +172,14 @@ export function shoreMaterial(material, atmosphere, side, foam) {
         outgoingLight += diffuseColor.rgb * nearBank * (.13 + .28*smoothstep(1.48,1.95,folds));
         #ifdef USE_FOG
           float grazing = pow(1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.),3.);
-          outgoingLight = mix(outgoingLight, fogColor, .30*grazing);
+          outgoingLight = mix(outgoingLight, fogColor, .20*grazing);
         #endif
         diffuseColor.a *= mix(.71,1.,smoothstep(.0,.40,offshore));
         #include <opaque_fragment>`);
       shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        float ripple = sin(dot(waterXZ,vec2(.045,.032))-shoreTime*2.);
-        float swell = sin(dot(waterXZ,vec2(.018,-.026))+shoreTime*1.3);
-        vec2 slope = vec2(ripple*.10,swell*.13)*(0.4+length(shoreWind));
+        float ripple = sin(dot(waterXZ,vec2(.045,.032)) - shoreTime*1.7 + 1.2*sin(waterXZ.y*.014 + shoreTime*.37));
+        float swell = sin(dot(waterXZ,vec2(.018,-.026)) + shoreTime*1.3 + .9*sin(waterXZ.x*.011 - shoreTime*.28));
+        vec2 slope = vec2(ripple*.07,swell*.09)*(0.4+length(shoreWind));
         if (rainfall > .01) {
           vec2 tile = waterXZ / 28.;
           float seed = fract(sin(dot(floor(tile),vec2(32.1,71.7)))*4375.54);
@@ -189,7 +189,8 @@ export function shoreMaterial(material, atmosphere, side, foam) {
           float ring = 1.-smoothstep(.015,.09,abs(radius-.4*age));
           slope += delta/max(radius,.01)*ring*(1.-age)*rainfall*.30;
         }
-        normal = normalize(normal + mat3(viewMatrix) * vec3(slope.x,0.,slope.y));`);
+        float detail = 1.-smoothstep(500.,2200.,vViewPosition.z);
+        normal = normalize(normal + mat3(viewMatrix) * vec3(slope.x,0.,slope.y) * detail);`);
     }
     shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       waterXZ = position.xz; offshore = uv.x;
