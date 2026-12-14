@@ -55,7 +55,7 @@ export const width=7200,height=4800;
 const offsets={0:[-14,-18],47:[16,20],8:[-18,12],9:[20,-16],38:[-20,-16],39:[20,18]};
 export function project(lon,lat){return {x:(lon-5.85)*width/4.8,y:(47.85-lat)*height/2.07};}
 export const board=stops.map((row,id)=>{
- const [label,lon,lat,type]=row.split(' '),region=id<6?'中央スイス':id<14?'ベルナーオーバーラント':id<19?'西スイス':id<26?'ヴァレー':id<29?'ゴッタルド':id<34?'ティチーノ':id<46?'グラウビュンデン':'チューリッヒ湖';
+ const [label,lon,lat,type]=row.split(' '),region=id===0?'チューリッヒ湖':id<6?'中央スイス':id<14?'ベルナーオーバーラント':id<19?'西スイス':id<26?'ヴァレー':id<29?'ゴッタルド':id<34?'ティチーノ':id<46?'グラウビュンデン':'チューリッヒ湖';
  const next=[(id+1)%48];if(id in forks)next.push(forks[id]);
  const anchor=project(lon,lat),[dx,dy]=offsets[id]||[0,0];
  return {id,label,lon:+lon,lat:+lat,anchor,x:anchor.x+dx,y:anchor.y+dy,type,region,worldRegion:region,next};

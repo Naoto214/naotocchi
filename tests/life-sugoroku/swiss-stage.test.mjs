@@ -25,7 +25,11 @@ test('Stage content, companion requirements and save migration',()=>{
  const s=make(),p=s.players[0];p.pos=12;p.walkPath=[12];
  assert.deepEqual(['daily','friend','partner','work','adventure','fate'].map(k=>ch.events.filter(e=>e.category===k).length),[12,8,6,6,10,4]);
  assert.equal(ch.events.length,46);assert.equal(new Set(ch.events.map(e=>e.title)).size,46);
- for(const rows of Object.values(ch.texts))assert.equal(rows.length,15);
+ for(const [type,rows] of Object.entries(ch.texts)){
+  const regions=new Set(board.filter(n=>n.type===type).map(n=>n.region));
+  assert.equal(rows.length,15);
+  assert.ok(rows.every(r=>r.regions.some(region=>regions.has(region))));
+ }
  assert.ok(eligibleEvents(s,p).every(e=>!['friend','partner'].includes(e.category)));
  delete s.stageId;assert.equal(restore(serialize(s)).stageId,'meguru-japan');
  s.stageId='unknown';assert.throws(()=>restore(serialize(s)));
