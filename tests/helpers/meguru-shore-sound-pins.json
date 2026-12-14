@@ -214,5 +214,17 @@
         "    \"audio.js\": \"b27a9a0a1e1087bf6a12189255a677b3d26b43c34db1f8e99b074c4e810c3826\",\n"
       ]
     ]
+  },
+  "tests/helpers/approved-bgm-scope.cjs": {
+    "before": "f2709653f5f66d1c9f7043e26c80120a8e3c0349",
+    "after": "b9855ab132429715fa2c18192101c0fdcfba5a35",
+    "size": 4943,
+    "reverse": [
+      [
+        4455,
+        4663,
+        " assert.equal(crypto.createHash('sha256').update(fs.readFileSync('script.js')).digest('hex'),\n"
+      ]
+    ]
   }
 }
