@@ -127,19 +127,17 @@ test('sticker tasks record completion once without points or coins', () => {
   assert.equal(h.api.checkStickerTasks().length,0);
   assert.equal(s.lifetime.money,BALANCE);
 });
-for(const minutes of [10,60,600]) test(`offline ${minutes} minutes preserves recovery and memory without money`, () => {
+for(const minutes of [10,60,600]) test(`offline ${minutes} minutes preserves meters and memory without money`, () => {
   const {h,s}=setup(); s.hunger=80; s.happiness=80; s.energy=30;
   const logs=s.lifeLog.length;
-  const result=h.api.applyOfflineProgress(1000,1000-minutes*60000);
-  assert.equal(result.ticks,minutes===10?200:600);
-  // VERSION 3: 閉じていた 間の 減りは 0.14/tick(10分で −28)。長い るすは いままでどおり −30 まで
-  assert.equal(s.hunger,minutes===10?52:50); assert.equal(s.happiness,minutes===10?52:50);
-  assert.equal(s.energy,minutes===10?40:60);
+  const result=h.api.recordAbsence(1000,1000-minutes*60000);
+  assert.equal(result,true);
+  assert.deepEqual([s.hunger,s.happiness,s.energy],[80,80,30]);
   assert.equal(s.lifeLog.length,logs+1);
   assert.match(s.lifeLog.at(-1).text,/るすばん/);
   assert.equal(s.lifetime.money,BALANCE);
   assert.doesNotMatch(h.api.getMessage()+h.get('storyFlashText').textContent,/💰|コイン/);
-  h.api.applyOfflineProgress(1000,1000-minutes*60000);
+  h.api.recordAbsence(1000,1000-minutes*60000);
   assert.equal(s.lifetime.money,BALANCE);
 });
 
