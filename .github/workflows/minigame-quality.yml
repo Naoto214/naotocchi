@@ -1,0 +1,57 @@
+name: Minigame quality standards
+
+# ミニゲーム共通品質基準(docs/minigame-quality/STANDARDS.md)。
+# 本物の ページを スマホ幅・タッチ/マウスで ひらき、Chromium と WebKit(iPhone の Safari と おなじ エンジン)で
+# 左右2分割パッドと ロードランを たしかめる。回帰テストは npm test の tests/minigame-quality-standards-test.cjs。
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'games.js'
+      - 'script.js'
+      - 'style.css'
+      - 'index.html'
+      - 'docs/minigame-quality/**'
+      - 'tools/minigame-quality/**'
+      - 'tests/minigame-quality-*.cjs'
+      - 'tests/road-run-quality-browser.cjs'
+      - 'package*.json'
+      - '.github/workflows/minigame-quality.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'games.js'
+      - 'script.js'
+      - 'style.css'
+      - 'docs/minigame-quality/**'
+      - 'tests/road-run-quality-browser.cjs'
+      - '.github/workflows/minigame-quality.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  minigame-quality-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm install --no-save --package-lock=false playwright@1.62.1
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Standards regressions and progress ledger (harness)
+        run: |
+          node --test tests/minigame-quality-standards-test.cjs
+          node tools/minigame-quality/progress.cjs --check
+      - name: Real page, phone size, touch and mouse (Chromium and WebKit)
+        run: |
+          mkdir -p test-results/minigame-quality
+          node tests/road-run-quality-browser.cjs --engines chromium,webkit --shots test-results/minigame-quality
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: minigame-quality
+          path: test-results/minigame-quality

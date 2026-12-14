@@ -3106,7 +3106,99 @@
   // どの mode でも onTap(みじかく さわって はなす)が つかえる。
   // パッドの なかに 見えない data-key ボタンを おき、PCの やじるしキー
   // (mgFindKeyButton → 合成 pointerdown)からも おなじ 入力が はいる
+  //  mode 'halves': パッドを まんなかで 2つに わけ、左はんぶん=左、右はんぶん=右(品質基準 Q-IN-1)。
+  //                 なぞる 量や 小さな ボタンの 位置を 気に しなくて よい。指を おいた しゅんかんに はいる。
+  //                 hold:false(既定) … さわるたびに onStep(-1|1, 0)。はなすのを またないので、
+  //                                    べつの 指で すばやく 左右を おしても 1回ずつ はいる
+  //                 hold:true          … おしている あいだ onVector(-1|1, 0)。指を となりの はんぶんへ
+  //                                    すべらせると むきが かわり、はなすと 0。指が 2本なら あとから おいた 指
+  function createHalvesPad(host, opts) {
+    const holdMode = !!opts.hold;
+    const pad = document.createElement('div');
+    pad.className = 'mg-pad mg-pad-halves' + (holdMode ? ' mg-pad-halves-hold' : '') + (opts.className ? ' ' + opts.className : '');
+    const labels = opts.halfLabels || (holdMode ? ['おすと左', 'おすと右'] : ['タップで左', 'タップで右']);
+    pad.innerHTML = `<span class="mg-pad-half" data-half="left" aria-hidden="true"><b>◀</b><small>${escapeHtml(labels[0])}</small></span>`
+      + `<span class="mg-pad-half" data-half="right" aria-hidden="true"><b>▶</b><small>${escapeHtml(labels[1])}</small></span>`
+      + ['left', 'right'].map((k) => `<button type="button" class="mg-pad-key" data-key="${k}"${holdMode ? '' : ' data-hold="step"'} tabindex="-1" aria-hidden="true">${k === 'left' ? '◀' : '▶'}</button>`).join('');
+    if (opts.height) pad.style.minHeight = opts.height + 'px';
+    if (opts.before && typeof host.insertBefore === 'function') host.insertBefore(pad, opts.before); else host.appendChild(pad);
+    const touches = new Map(); // pointerId → -1|1(hold のみ)
+    const keyHeld = { left: false, right: false };
+    let flashTimer = null, lastX = 0;
+    const sideOf = (e) => {
+      let r = null;
+      try { r = pad.getBoundingClientRect(); } catch (err) { r = null; }
+      if (!r || !r.width) return e.clientX < 0 ? -1 : 1;
+      return e.clientX < r.left + r.width / 2 ? -1 : 1;
+    };
+    const show = (x) => {
+      pad.dataset.dir = x < 0 ? 'left' : x > 0 ? 'right' : '';
+      pad.classList.toggle('active', !!x);
+    };
+    const flash = (x) => { show(x); clearTimeout(flashTimer); flashTimer = setTimeout(() => show(0), 140); };
+    function currentX() {
+      const k = (keyHeld.right ? 1 : 0) - (keyHeld.left ? 1 : 0);
+      if (k) return k;
+      let x = 0; for (const v of touches.values()) x = v; // Map は 入れた じゅん: さいごに おいた 指
+      return x;
+    }
+    function emitHold() {
+      const x = currentX();
+      show(x);
+      if (x === lastX) return;
+      lastX = x;
+      if (typeof opts.onVector === 'function') opts.onVector(x, 0, x ? 1 : 0);
+    }
+    const step = (x) => { flash(x); if (typeof opts.onStep === 'function') opts.onStep(x, 0); };
+    pad.addEventListener('pointerdown', (e) => {
+      if (e.mgSynthetic) return;
+      if (e.target && e.target !== pad && e.target.closest?.('button')) return;
+      if (e.preventDefault) e.preventDefault();
+      const x = sideOf(e);
+      if (!holdMode) { step(x); return; }
+      touches.delete(e.pointerId); touches.set(e.pointerId, x);
+      try { if (e.pointerId != null && pad.setPointerCapture) pad.setPointerCapture(e.pointerId); } catch (err) {}
+      emitHold();
+      if (typeof opts.onPress === 'function') opts.onPress();
+    });
+    pad.addEventListener('pointermove', (e) => {
+      if (!holdMode || !touches.has(e.pointerId)) return;
+      if (e.preventDefault) e.preventDefault();
+      const x = sideOf(e);
+      if (touches.get(e.pointerId) !== x) { touches.set(e.pointerId, x); emitHold(); }
+    });
+    const release = (e) => {
+      if (!holdMode || !e || !touches.has(e.pointerId)) return;
+      touches.delete(e.pointerId);
+      emitHold();
+      if (!touches.size && typeof opts.onRelease === 'function') opts.onRelease();
+    };
+    pad.addEventListener('pointerup', release);
+    pad.addEventListener('pointercancel', release);
+    document.addEventListener('pointerup', release, true);
+    document.addEventListener('pointercancel', release, true);
+    // PC の やじるしキー(mgFindKeyButton → 合成 pointerdown/up)
+    for (const btn of pad.querySelectorAll('.mg-pad-key')) {
+      const k = btn.dataset.key, x = k === 'left' ? -1 : 1;
+      btn.addEventListener('pointerdown', (e) => {
+        if (e.preventDefault) e.preventDefault();
+        if (e.stopPropagation) e.stopPropagation();
+        if (!holdMode) step(x); else { keyHeld[k] = true; emitHold(); }
+      });
+      const up = () => { if (holdMode && keyHeld[k]) { keyHeld[k] = false; emitHold(); } };
+      btn.addEventListener('pointerup', up); btn.addEventListener('pointercancel', up);
+    }
+    const vector = () => (holdMode ? { x: currentX(), y: 0 } : { x: 0, y: 0 });
+    return {
+      el: pad, vector,
+      held: { get left() { return vector().x < 0; }, get right() { return vector().x > 0; }, up: false, down: false },
+      get active() { return touches.size > 0; },
+      gliding: false,
+      destroy() { clearTimeout(flashTimer); document.removeEventListener('pointerup', release, true); document.removeEventListener('pointercancel', release, true); if (pad.remove) pad.remove(); },
+    };
+  }
   function createTouchPad(host, opts = {}) {
+    if (opts.mode === 'halves') return createHalvesPad(host, opts);
     const mode = opts.mode || 'vector';
     const stepPx = opts.stepPx || 26;
     const axis = opts.axis || 'xy';
@@ -16399,22 +16491,22 @@
   const MINIGAME_CONTROLS = {
     "quick-run": "「たべろ!」「よけろ!」などの指示が出たら、すぐそのとおりにタップ・れんだ・なぞる。1つ3〜5秒で○か✕。3回しっぱいでおわり、20こできたらパーフェクト!",
     "quick-solo": "えらんだ1本だけを10回くりかえす。2回ごとにレベルが上がる。3回しっぱいでおわり、10こできたらパーフェクト!",
-    "road-themed": "画面下のパッドを左右になぞるか、画面の左・中・右をタップしてレーンを移動。よいものは取って、わるいものはよけよう。",
+    "road-themed": "パッドの左半分をタップで左へ、右半分で右へ1レーン。まるく光るものは取って、赤いトゲトゲはよけよう。",
     "stack-themed": "上でゆれるブロックを、下のブロックに重なるタイミングでタップして落とす。はみ出た部分は切り落とされて、だんだん細くなる。ぴったり重ねると✨パーフェクトで幅がもどる!",
     "stack-snowman": "上でゆれるブロックを、下のブロックに重なるタイミングでタップして落とす。はみ出た部分は切り落とされて、だんだん細くなる。ぴったり重ねると✨パーフェクトで幅がもどる!",
-    "bowling-3d": "ボールから上へスワイプ!速くはらうほど強く、ななめにはらうとねらいが変わる。画面下のパッドを左右になぞって立ち位置を変えよう。",
+    "bowling-3d": "ボールから上へスワイプ!速くはらうほど強く、ななめにはらうとねらいが変わる。画面下のパッドの左半分・右半分を押している間、立ち位置が動く。",
     "archery-3d": "画面をおさえて後ろへ引っぱり、はなすと発射。○が当たるところ（風の分も入っている）。まっすぐ下へ、いっぱいに引くとよく当たる。",
     "breakout-classic": "ゲーム画面か下のパッドを横になぞってパドルを動かす。パドルのはしで打つと、ボールがななめに飛ぶ。落ちてくるあいてむ：⬌ワイドはパドルが広がる／●マルチボールはボールが増える／🐢スローはボールがゆっくりになる。",
     "dragDecorate-cake": "下のトッピングを指でドラッグして、点線の場所に置く。ヒントに合ったトッピングを選ぼう。",
     "dragDecorate-bento": "見本を覚えてね!見本が消えたら、同じ場所に具をドラッグしてもどそう。",
-    "p3-space": "画面下のパッドを左右になぞるか、画面の左・中・右をタップしてレーンを移動。よいものは取って、わるいものはよけよう。",
-    "p3-drive": "画面下のパッドを左右になぞるか、画面の左・中・右をタップしてレーンを移動。よいものは取って、わるいものはよけよう。",
+    "p3-space": "パッドの左半分をタップで左へ、右半分で右へ1レーン。まるく光るものは取って、赤いトゲトゲはよけよう。",
+    "p3-drive": "パッドの左半分をタップで左へ、右半分で右へ1レーン。まるく光るものは取って、赤いトゲトゲはよけよう。",
     "fp-dungeon": "画面下のパッドを左右になぞって向きを変え、上になぞって進む（下でさがる）。画面をドラッグしても見まわせる。",
     "falling-block-puzzle": "画面下のパッドを左右になぞって移動、下になぞると速く下がる。タップで回転。⏬で一気に落とそう。",
     "crane-game-3d": "ボタンを押している間、アームが動く。景品の真ん中で指を離そう。落ちても、左手前の落とし口に入ればゲット!",
     "pinball-physics": "「はっしゃ」を長押しでためて、指を離す。フリッパーは押しっぱなしで上がる。",
     "haunted-house-3d": "画面下のパッドを左右になぞって向きを変え、上になぞって進む。かぎを取ると、ゆうれいが追いかけてくる!",
-    "race-3d": "アクセルを押しっぱなしで加速。カーブでは外にふられるので、画面下のパッドを左右になぞっておさえよう。",
+    "race-3d": "アクセルを押しっぱなしで加速。カーブでは外にふられるので、画面下のパッドの左半分・右半分を押しておさえよう。",
     "rhythm-highway-3d": "ノーツが手前のラインに重なった瞬間に、そのレーンのボタンをタップ!",
     "tilt-maze-3d": "盤か画面下のパッドをなぞって、盤をかたむけよう。穴に落ちないようにゴールへ進もう。",
     "space-gunner-3d": "下のパッドかゲーム画面をなぞってねらいを合わせ、画面をタップするか「うつ!」で発射。赤くなった敵は攻撃直前!",
@@ -16423,20 +16515,20 @@
     "basketball-3d": "ボールを上へはらってシュート。はらっている間に出る白い輪が、ボールの落ちる場所。緑になったらリングの真上!",
     "pingpong-3d": "画面をなぞってラケットを動かす。ボールが来た場所にラケットを置くと返せる。先に4点取ろう!",
     "chain-puzzle": "画面下のパッドを左右になぞって動かし、タップで回転、下になぞると速く落ちる。同じ色を4こつなげると消える。消えたあとに落ちてつながれば、れんさ!",
-    "street-fight": "画面下のパッドを左右になぞって動く。パンチは速い。キックは強くて、相手をふき飛ばす。相手が光ったらガード（長押し）!",
+    "street-fight": "画面下のパッドの左半分・右半分を押している間、動く。パンチは速い。キックは強くて、相手をふき飛ばす。相手が光ったらガード（長押し）!",
     "free-kick-3d": "ボールから上へはらってシュート。速くはらうほど強く、ななめにはらうとねらいが変わる。途中で曲げるとカーブ!",
     "tower-defense": "茶色い道の外にタワーを建てよう。タワーを選び、もう一度タップすると強化。敵が来る前にそなえて!",
     "roguelike-dungeon": "画面下のパッドをなぞって1マス動くと敵も動く。敵にぶつかって攻撃。🧪は回復、⚔️は攻撃力アップ、🪜で次の階へ。",
-    "grand-prix-3d": "アクセルを長押し、画面下のパッドを左右になぞってハンドル操作。青いパッドでブースト、オイルはすべる。ライバルをぬいて1位をめざせ!",
+    "grand-prix-3d": "アクセルを長押し、画面下のパッドの左半分・右半分を押してハンドル操作。青いパッドでブースト、オイルはすべる。ライバルをぬいて1位をめざせ!",
     "sky-shooter": "下のパッドかゲーム画面をなぞって機体を動かそう。弾は自動で出るよ。Pを取るとパワーアップ。ピンチではボム!",
-    "jump-quest": "画面下のパッドを左右になぞって走り、ジャンプは長押しで高く。敵は上からふみ、とげは飛びこえて、🚩まで!",
+    "jump-quest": "画面下のパッドの左半分・右半分を押して走り、ジャンプは長押しで高く。敵は上からふみ、とげは飛びこえて、🚩まで!",
     "push-puzzle": "矢印を押すか、画面をなぞると1マス動くよ。箱の後ろに回って★まで押そう。引っぱれないから、困ったら「もどす」で1手前へ。",
     "reversi-6": "光っているマスをタップ。相手の石をはさむと、全部自分の色に変わる。角を取ると強い!",
     "billiards-6": "白いボールから後ろへ引っぱって、はなすとショット。引っぱる長さで強さが変わる。ガイド線を見てねらおう!",
     "animal-shogi": "こまをタップして、光ったマスへ。🦁を取るか、自分の🦁が一番奥まで行けば勝ち。取ったこまは、下の手持ちから打てる。",
     "minesweeper-8": "マスをタップで開く。数字は、まわり8マスにあるばくだんの数。あやしいマスは🚩モードか長押しで、旗を立てよう。",
     "snake-classic": "下のパッドかゲーム画面をスワイプして向きを変える。🍎でのびてスピードアップ。⭐は3こ分!かべと体にぶつからないで。",
-    "baseball-batting": "下のパッドかゲーム画面を横になぞって、バットを球のコースへ。球がホームベースに来る瞬間にスイング!真ん中で当てるとホームラン。",
+    "baseball-batting": "下のパッドの左半分・右半分を押すか、ゲーム画面を横になぞって、バットを球のコースへ。球がホームベースに来る瞬間にスイング!真ん中で当てるとホームラン。",
     "ring-flight-3d": "下のパッドかゲーム画面をなぞって飛行機を動かす。リングの真ん中をくぐると○。雲に当たるとスピードダウン。",
     "bubble-shooter": "画面をおさえてねらいを決め、はなすと発射。同じ色が3こつながると消える。かべではね返して、裏からねらうのもアリ。",
     "catapult-castle": "ボールをおさえて後ろへ引っぱり、はなすと発射。ブロックをくずして👻をたおそう。高い場所から落としてもOK。",
@@ -16449,7 +16541,7 @@
     "match-3": "となり合うフルーツを、スワイプか2回のタップで入れかえる。たて・横に3つ以上そろうと消える。4つ・5つや、れんさで大きくかせごう。",
     "gomoku-9": "マスをタップすると仮置き。同じ場所をもう一度タップで決定。たて・横・ななめに5つならべたら勝ち。相手の3つ・4つならびはふさごう。",
     "tank-battle": "画面下のパッドをなぞった向きに動き、🔥で発射（画面タップでもOK）。向いている方へ弾が飛ぶ。レンガのかべは、こわして道を作れる。",
-    "tennis-rally": "画面下のパッドを左右になぞって動き、ボールが近づいたらスイング（画面タップでもOK）!低い場所で打つと速いドライブ、高い場所で打つとロブ。相手のコートに落とそう。3ポイント先取り。",
+    "tennis-rally": "画面下のパッドの左半分・右半分を押して動き、ボールが近づいたらスイング（画面タップでもOK）!低い場所で打つと速いドライブ、高い場所で打つとロブ。相手のコートに落とそう。3ポイント先取り。",
     "picross-5": "数字は、その列で続けてぬるマスの数。「2 1」なら2つぬって、間を空けて1つぬる。タップでぬる。✕モードか長押しで、ぬらない印をつけよう。",
     "darts-board": "画面を押してねらいを動かそう。「おちつき」ゲージがたまったら指をはなして投げるよ。長く押しすぎると、また手がゆれるよ。真ん中のブルは50点！",
     "hang-glider-3d": "下のパッドかゲーム画面をなぞって左右に動き、上下で機首を上げ下げ。下げると速く進むけど、高さが減る。🌀の上昇気流で高さをかせぎ、🎈を集めよう。地面につくと終わり。",
@@ -16479,22 +16571,22 @@
     "area-claim": "画面下のパッドをなぞった向きにふちを動き、中へ線を引いてかこもう。60%取ればクリア。✨が線にふれると1ミス。",
     "solitaire-klondike": "カードをタップで選び、置きたい列か右上の台をタップ。選んだカードをもう1回タップすると台へ。山札はタップでめくる。",
     "hit-blow": "答えは6色のうち4色（同じ色は2つない）。色を4つ選んで「けってい」。🎯ヒット＝色も場所も当たり。💨ブロー＝色はあるけど場所がちがう。",
-    "lunar-lander": "画面下のパッドを左右になぞってかたむけ、🔥で逆噴射。平らなパッド（×2/×3）に、まっすぐ、ゆっくり降りよう。速すぎたり、ななめだとクラッシュ。",
+    "lunar-lander": "画面下のパッドの左半分・右半分を押してかたむけ、🔥で逆噴射。平らなパッド（×2/×3）に、まっすぐ、ゆっくり降りよう。速すぎたり、ななめだとクラッシュ。",
     "shanghai-tiles": "上に牌がなく、左か右が空いている牌だけ取れる。同じ絵の2枚をタップして消そう。必ず解ききれるならびになっている。",
-    "beach-volley": "すなの○がボールの落ちる場所。画面下のパッドを左右になぞって、そこへ走ろう。ふれると高く上がる（うけ）。🏐アタックをおしながらふれるとスパイク!先に4点取ろう。",
+    "beach-volley": "すなの○がボールの落ちる場所。画面下のパッドの左半分・右半分を押して、そこへ走ろう。ふれると高く上がる（うけ）。🏐アタックをおしながらふれるとスパイク!先に4点取ろう。",
     "slide-puzzle": "空いたマスのとなりのピースを、タップかスワイプですべらせる。左上から順番にならべて、絵を完成させよう。",
     "sugoroku-race": "「🎲とめる」をおすと、回っているサイコロが止まる。ねらって止めよう!➕は進む、➖はもどる、⭐はコイン、💤は1回休み。先にゴールへ!",
     "takoyaki-grill": "きつね色（緑のゾーン）になったら、タップでひっくり返す。裏もきつね色になったら、タップで取り出す。早いと生、おそいとこげ!",
-    "road-city": "画面下のパッドを左右になぞるか、画面の左・中・右をタップしてレーンを移動。よいものは取って、わるいものはよけよう。",
+    "road-city": "パッドの左半分をタップで左へ、右半分で右へ1レーン。まるく光るものは取って、赤いトゲトゲはよけよう。",
     "stack-harvest": "上でゆれるブロックを、下のブロックに重なるタイミングでタップして落とす。はみ出た部分は切り落とされて、だんだん細くなる。ぴったり重ねると✨パーフェクトで幅がもどる!",
     "stack-acorn": "上でゆれるブロックを、下のブロックに重なるタイミングでタップして落とす。はみ出た部分は切り落とされて、だんだん細くなる。ぴったり重ねると✨パーフェクトで幅がもどる!",
     "downhill-mountain": "◀▶か画面のタップで岩をえらぼう。針が緑のわくに入ったら「つかむ」!明るい岩はつかみやすい。3段ごとの休憩で、にぎる力がもどる。12段の山頂をめざそう。",
-    "downhill-snow": "画面下のパッドを左右になぞるか、画面のドラッグでハンドル操作。🚩🚩の間を通り、🪵はジャンプでこえよう。",
+    "downhill-snow": "画面下のパッドの左半分・右半分を押すか、画面のドラッグでハンドル操作。🚩🚩の間を通り、🪵はジャンプでこえよう。",
     "fishing-sea": "ボタンを長押しでためて、指を離すとキャスト。うきがしずんだら「あわせる」!",
     "fishing-deepsea": "ボタンを長押しでためて、指を離すとキャスト。うきがしずんだら「あわせる」!",
     "fishing-river": "ボタンを長押しでためて、指を離すとキャスト。うきがしずんだら「あわせる」!",
-    "road-jungle": "画面下のパッドを左右になぞるか、画面の左・中・右をタップしてレーンを移動。よいものは取って、わるいものはよけよう。",
-    "road-desert": "画面下のパッドを左右になぞるか、画面の左・中・右をタップしてレーンを移動。よいものは取って、わるいものはよけよう。",
+    "road-jungle": "パッドの左半分をタップで左へ、右半分で右へ1レーン。まるく光るものは取って、赤いトゲトゲはよけよう。",
+    "road-desert": "パッドの左半分をタップで左へ、右半分で右へ1レーン。まるく光るものは取って、赤いトゲトゲはよけよう。",
     "stack-sakura": "上でゆれるブロックを、下のブロックに重なるタイミングでタップして落とす。はみ出た部分は切り落とされて、だんだん細くなる。ぴったり重ねると✨パーフェクトで幅がもどる!",
     "ring-flight-summer": "下のパッドかゲーム画面をなぞって飛行機を動かす。リングの真ん中をくぐると○。雲に当たるとスピードダウン。",
     "stack-leaves": "上でゆれるブロックを、下のブロックに重なるタイミングでタップして落とす。はみ出た部分は切り落とされて、だんだん細くなる。ぴったり重ねると✨パーフェクトで幅がもどる!",

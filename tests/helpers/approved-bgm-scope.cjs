@@ -55,6 +55,6 @@ function restoredBlob(file,text=fs.readFileSync(file,'utf8')){
 }
 function verify(){
  assert.equal(crypto.createHash('sha256').update(fs.readFileSync('script.js')).digest('hex'),
-   '5fc42fdae10fc8ba9d4f97aa89d903f00f86786771ffa29058a05007213e3162', 'approved reunion release: script.js');
+   'dbe8ee0d982824402a1ef3e0774f4fe2925987f98a7034ad015c8bc32005a9ba', 'approved reunion release: script.js');
  for(const [file,hash] of Object.entries(baseline))assert.equal(restoredBlob(file),hash,'non-BGM bytes changed: '+file);}
 module.exports={baseline,restoredBlob,verify};

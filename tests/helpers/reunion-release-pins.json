@@ -1,99 +1,99 @@
 {
   "index.html": {
-    "before": "02b568b3741c23d07334cc48b570041146f2491d",
-    "after": "6f93cfe77d7aee83bf13cceabdef8541ddeb6265",
+    "before": "7e5e2fd25aa8be9a6f507acb71d7ace0f86f817d",
+    "after": "296d3b4fe0b2dce4e1983305de60cc2f3acc2472",
     "size": 73939,
     "reverse": [
       [
         73289,
         73301,
-        "dc5f6ddea634"
+        "bcf07337a71e"
       ]
     ]
   },
   "script.js": {
-    "before": "bd920f39354cd0f54a29c95691ac49e0e4ecb8fb",
-    "after": "58fb2224d65863c81bb7fc671b78f6412684fe58",
-    "size": 1208029,
+    "before": "b3a8b9d8ef891f76ccf7c107fd10ffe0213ee213",
+    "after": "33aeb558d69f5632ec7d735e722b914d7abb6199",
+    "size": 1213579,
     "reverse": [
       [
-        1207474,
-        1207490,
+        1213024,
+        1213040,
         "if (hiddenSince) {\n        const since = hiddenSince; hiddenSince = 0;\n        if (applyOfflineProgress(Date.now(), since)) { saveState(); render(); }\n      }"
       ],
       [
-        1206896,
-        1207223,
+        1212446,
+        1212773,
         ""
       ],
       [
-        1200664,
-        1200730,
+        1206214,
+        1206280,
         "beforeunload', () => {"
       ],
       [
-        1199833,
-        1199904,
+        1205383,
+        1205454,
         "// るすのあいだの けいか(ひかえめ): ページを とじていた じかんの ぶんだけ、\n  // さいだい 30ぷんぶん ステータスが すこし さがる(20 より したには ならず、\n  // としも とらない)。ねていれば げんきが かいふくする。もどってきたら\n  // 「おかえり」の おしらせと、るすの ながさに おうじた ちいさな おみやげ\n  applyOfflineProgress(Date.now(), bootSavedAt"
       ],
       [
-        1194335,
-        1195083,
+        1199885,
+        1200633,
         "// タブが かくれた 時刻(メモリだけ。save には 書かない)。とじた ときは save の savedAt、かくれた ときは これが 起点\n  let hiddenSince = 0;\n  function applyOfflineProgress(now = Date.now(), savedAtOverride) {\n    const savedAt = savedAtOverride != null ? Number(savedAtOverride) || 0 : Number(state.savedAt) || 0;\n    if (!savedAt || state.stage !== STAGE.GROWING || state.infinite) return null;\n    const elapsed = now - savedAt;\n    if (elapsed < OFFLINE_MIN_MS) return null;\n    const ticks = Math.min(OFFLINE_CAP_TICKS, Math.floor(elapsed / TICK_MS));\n    const minutes = Math.round(elapsed / 60000);\n    const sleeping = !!state.isSleeping;\n    const factor = sleeping ? (isEquipped('sleepboost1') ? 0 : 0.4) : 1;\n    const before = { hunger: state.hunger, happiness: state.happiness, energy: state.energy };\n    // ぶんだけ さがるが、るすで あぶなく なる ことは ない(20 どまり)\n    const drop = (v, per) => Math.max(Math.min(v, OFFLINE_FLOOR), v - per * ticks);\n    // ひらいている ときより ずっと おだやか。1かいの るすで さがるのは さいだい 30 まで。\n    // げんきは るすの あいだ やすんでいる あつかいで、さがらず すこし かいふくする\n    const cap = (v, per) => Math.max(drop(v, per), v - 30);\n    state.hunger = clamp(cap(state.hunger, 0.14 * factor), 0, 100);\n    state.happiness = clamp(cap(state.happiness, 0.14 * factor), 0, 100);\n    if (sleeping) state.energy = clamp(state.energy + 2.2 * Math.min(ticks, 40), 0, 100);\n    else state.energy = clamp(state.energy + 0.05 * ticks, 0, 100);\n    let poop = 0;\n    if (!sleeping && ticks >= 100 && state.poopCount < MAX_POOP) { state.poopCount += 1; poop = 1; }\n    const parts = [];\n    const d = (k, label) => { const diff = Math.round(state[k] - before[k]); if (diff) parts.push(`${label}${diff > 0 ? '+' : ''}${diff}`); };\n    d('hunger', 'おなか'); d('happiness', 'ごきげん'); d('energy', 'げんき');\n    if (poop) parts.push('うんち+1');\n    const span = formatAbsence(minutes);\n    const summary = `🏠おかえり。留守のあいだ（${span}）、${sleeping ? 'ぐっすり寝ていた' : 'おとなしく待っていた'}。${parts.length ? '変化：' + parts.join('／') : ''}`;\n    pushLifeLog('🏠', `るすばん：${span}`);\n    setMessage(summary);\n    showStoryEvent({ emoji: sleeping ? '😴' : '🏠', message: `おかえり!${span}、お留守番していたよ` });\n    return { ticks, minutes, poop, sleeping }"
       ],
       [
-        1194053,
-        1194311,
+        1199603,
+        1199861,
         "if (minutes >= 24 * 60) { const days = Math.floor(minutes / (24 * 60)), hours = Math.floor((minutes % (24 * 60)) / 60); return hours ? `${days}日${hours}時間` : `${days}日`; }\n    return minutes >= 120 ? `${Math.floor(minutes / 60)}時間` :"
       ],
       [
-        1194013,
-        1194013,
+        1199563,
+        1199563,
         "  const OFFLINE_MIN_MS = 2 * 60 * 1000;\n  const OFFLINE_CAP_TICKS = 600; // 30ぷんぶん\n  const OFFLINE_FLOOR = 20;\n  // RH-9: 離れていた 時間は 打ち切らずに そのまま あらわす(7日3時間 など)。ゲームへの 反映は この下の 上限の まま\n"
       ],
       [
-        1098224,
-        1098239,
+        1103774,
+        1103789,
         ""
       ],
       [
-        1097832,
-        1097896,
+        1103382,
+        1103446,
         ") return;\n    if ("
       ],
       [
-        1097762,
-        1097778,
+        1103312,
+        1103328,
         ""
       ],
       [
-        1096994,
-        1097027,
+        1102544,
+        1102577,
         ""
       ],
       [
-        1069427,
-        1069550,
+        1074977,
+        1075100,
         ""
       ],
       [
-        732127,
-        732132,
+        737653,
+        737658,
         ""
       ],
       [
-        665666,
-        665701,
+        671192,
+        671227,
         "("
       ],
       [
-        239121,
-        239184,
+        244647,
+        244710,
         ""
       ],
       [
-        238461,
-        238484,
+        243987,
+        244010,
         ""
       ],
       [
@@ -109,19 +109,19 @@
     ]
   },
   "tools/pages/allowlist.json": {
-    "before": "d72cdb8846fda9eadc7456ceb280863e13fe85bd",
-    "after": "ab3412b4da4cea6d5732d08162acf90586c7d2f4",
+    "before": "44a6703ee7ebfc18362e1d832b803086dc9067ed",
+    "after": "aa5f4dabd7ad1b992877aa162d18adb6864aa01a",
     "size": 330042,
     "reverse": [
       [
         307742,
         307806,
-        "dc5f6ddea63441bfcd6cee67526e2b7d5ec31a52fba59930119bb9be8006c82a"
+        "bcf07337a71e7635c003fbe571267361de7fa2af58a70990ff1ef37e94510f99"
       ],
       [
         293564,
         293628,
-        "3bea5ee3825d17387a532ef67d2538897804101986ad2b8c1595a2f80d18e6a4"
+        "8ed9e12ced28bce5e2b4a6ebac0d4bd26809b225308d4191e9cc178867a70330"
       ]
     ]
   },
@@ -169,7 +169,7 @@
   },
   "tests/helpers/approved-bgm-scope.cjs": {
     "before": "99bbb89d4dc126bafd57f089cafb34f436389cc5",
-    "after": "2edf358d812962f0abfa2284e3bbca7a45790685",
+    "after": "f2709653f5f66d1c9f7043e26c80120a8e3c0349",
     "size": 4829,
     "reverse": [
       [
