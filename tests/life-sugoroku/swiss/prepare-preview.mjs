@@ -11,4 +11,4 @@ copyFileSync('tests/life-sugoroku/swiss/qa.html',join(out,'qa.html'));
 
 mkdirSync(join(out,'qa'),{recursive:true});
 copyFileSync('tests/life-sugoroku/swiss/qa.html',join(out,'qa/index.html'));
-cpSync('docs/swiss-stage/qa2',join(out,'qa/gallery'),{recursive:true});
+cpSync('docs/jungfrau-stage/qa',join(out,'qa/gallery'),{recursive:true});
