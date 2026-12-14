@@ -151,9 +151,31 @@ export function shoreMaterial(material, atmosphere, side, foam) {
     previous.call(this, shader, renderer);
     shader.uniforms.shorePulse = atmosphere.pulse; shader.uniforms.rainfall = atmosphere.rainfall;
     shader.uniforms.shoreTime = atmosphere.clock; shader.uniforms.shoreWind = atmosphere.wind;
-    shader.vertexShader = 'uniform float shorePulse; uniform float shoreTime; uniform vec2 shoreWind; varying vec2 waterXZ;\n' + shader.vertexShader;
-    if (!foam) {
-      shader.fragmentShader = 'uniform float rainfall; uniform float shoreTime; uniform vec2 shoreWind; varying vec2 waterXZ;\n' + shader.fragmentShader;
+    const coastVaryings = 'varying vec2 waterXZ; varying float offshore;\n';
+    shader.vertexShader = coastVaryings + 'uniform float shorePulse; uniform float shoreTime; uniform vec2 shoreWind;\n' + shader.vertexShader;
+    shader.fragmentShader = coastVaryings + 'uniform float shoreTime; uniform float rainfall; uniform vec2 shoreWind;\n' + shader.fragmentShader;
+    if (foam) {
+      shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+        float lace = .55 + .16*sin(waterXZ.y*.037 + shoreTime*.74)
+          + .13*sin(waterXZ.y*.10 - shoreTime*.53);
+        float edge = abs(offshore - lace);
+        diffuseColor.a *= (1.-smoothstep(.04,.32,edge))
+          * (.45 + .55*smoothstep(-.5,.7,sin(waterXZ.y*.072+shoreTime*.9)));
+      `);
+    } else {
+      // Use metre-scale features; a texture stretched over the horizon forms long dark stripes.
+      shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', '');
+      shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
+        float nearBank = 1.-smoothstep(.02,.48,offshore);
+        float folds = sin(waterXZ.x*.06 + 1.7*sin(waterXZ.y*.041 + shoreTime*.5) - shoreTime*.83)
+                    + sin(waterXZ.y*.056 + waterXZ.x*.023 + shoreTime*.63);
+        outgoingLight += diffuseColor.rgb * nearBank * (.13 + .28*smoothstep(1.48,1.95,folds));
+        #ifdef USE_FOG
+          float grazing = pow(1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.),3.);
+          outgoingLight = mix(outgoingLight, fogColor, .30*grazing);
+        #endif
+        diffuseColor.a *= mix(.71,1.,smoothstep(.0,.40,offshore));
+        #include <opaque_fragment>`);
       shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         float ripple = sin(dot(waterXZ,vec2(.045,.032))-shoreTime*2.);
         float swell = sin(dot(waterXZ,vec2(.018,-.026))+shoreTime*1.3);
@@ -170,7 +192,7 @@ export function shoreMaterial(material, atmosphere, side, foam) {
         normal = normalize(normal + mat3(viewMatrix) * vec3(slope.x,0.,slope.y));`);
     }
     shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-      waterXZ = position.xz;
+      waterXZ = position.xz; offshore = uv.x;
       float crest = shorePulse + .24*sin(shoreTime * 1.17 + position.z*.006);
       float offset = (7. + 4.*length(shoreWind)) * crest;
       transformed.x += ${side < 0 ? '-1.' : '1.'} * offset * ${foam ? '1.' : '(1.-smoothstep(0.,.28,uv.x))'};

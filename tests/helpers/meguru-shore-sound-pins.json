@@ -57,33 +57,28 @@
   },
   "world-atmosphere.mjs": {
     "before": "219689c22e8a4122fb791796343a72cbb9f804a9",
-    "after": "43ad90797d02aca7b1aa8437190e0941422e2c89",
-    "size": 15642,
+    "after": "4ebeb9bbb14d78d9d875cecb7972c2917727e372",
+    "size": 17069,
     "reverse": [
       [
-        13609,
-        13719,
+        15036,
+        15146,
         "      geometry.setDrawRange(0, level === 1 ? 120 : capacity);\n"
       ],
       [
-        9755,
-        9833,
-        "      float crest = sin(shoreTime * .94 + position.z * .003) + .32*sin(shoreTime * 1.42 - position.z*.005);\n"
+        11136,
+        11260,
+        "      waterXZ = position.xz;\n      float crest = sin(shoreTime * .94 + position.z * .003) + .32*sin(shoreTime * 1.42 - position.z*.005);\n"
       ],
       [
-        8988,
-        9614,
+        10398,
+        11024,
         "        normal = normalize(normal + mat3(viewMatrix) * vec3(ripple*.10,0.,swell*.13)*(0.4+length(shoreWind)));`);\n"
       ],
       [
-        8563,
-        8717,
-        "      shader.fragmentShader = 'uniform float shoreTime; uniform vec2 shoreWind; varying vec2 waterXZ;\\n' + shader.fragmentShader;\n"
-      ],
-      [
         8396,
-        8546,
-        "    shader.vertexShader = 'uniform float shoreTime; uniform vec2 shoreWind; varying vec2 waterXZ;\\n' + shader.vertexShader;\n"
+        10127,
+        "    shader.vertexShader = 'uniform float shoreTime; uniform vec2 shoreWind; varying vec2 waterXZ;\\n' + shader.vertexShader;\n    if (!foam) {\n      shader.fragmentShader = 'uniform float shoreTime; uniform vec2 shoreWind; varying vec2 waterXZ;\\n' + shader.fragmentShader;\n"
       ],
       [
         8202,
@@ -180,7 +175,7 @@
   },
   "tools/pages/allowlist.json": {
     "before": "e412e9435f4bc533af722bdc1433e1603a062fb0",
-    "after": "7bbca90684b7c5c39fda07b135c6cd4ff6f6f354",
+    "after": "0d80f163668cea6a047a072646277b27f272c176",
     "size": 330166,
     "reverse": [
       [
