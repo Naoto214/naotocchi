@@ -178,5 +178,13 @@
   "docs/qa/meguru-palm-joints/after/far.jpg": {
     "sha256": "9f810e71243c23fa47b713769ed185b6569a4b723c0a5c24db31f23c430032f3",
     "reason": "PR #621 の3D接続・接地の目視検証用。本人依頼による固定視点の画像・動作記録。"
+  },
+  "docs/qa/meguru-atmosphere/conditions.jpg": {
+    "sha256": "45471c69d3605f40bfb3a93eec37b4c99c7e8aa59f9bfe8b05aaa799ec32c174",
+    "reason": "めぐるの海岸での天体、波、天候切替を実際の3D画面で比較する検証資料。"
+  },
+  "docs/qa/meguru-atmosphere/weather.mp4": {
+    "sha256": "88448b49249d375d28d5023b6db24c341ced76e791e072c3ecb0b1763f3fe990",
+    "reason": "めぐるの海岸での天体、波、天候切替を実際の3D画面で比較する検証資料。"
   }
 }

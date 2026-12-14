@@ -1,0 +1,238 @@
+// Exploration uses the home's resolved environment and the same gust/precipitation rules.
+import { createClimate, layersFor } from './home-environment/home-climate.mjs';
+
+const bodies = {
+  morning: [0.91, 0.22, -0.35], day: [0.24, 0.87, -0.43],
+  evening: [-0.89, 0.16, -0.43], night: [-0.56, 0.32, -0.76]
+};
+const exposure = { 'mild-coast': 1.25, alpine: 1.3, tropical: 0.72, 'cool-wet': 0.82 };
+const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
+const mix = (a, b, t) => a + (b - a) * t;
+
+export function localAir(env, world, geography, clock, seconds, overrides = {}) {
+  const from = world.chartFrom || world.regionId, to = world.corridorTo || from;
+  const t = world.corridor ? clamp(world.progress || 0, 0, 1) : 0;
+  const multiplier = id => exposure[geography?.regions?.[id]?.climate] || 1;
+  const layers = layersFor({ ...env, region: t < 0.5 ? from : to });
+  const wind = clock.wind(seconds, env, overrides) * mix(multiplier(from), multiplier(to), t);
+  const angle = 0.38 + 0.48 * Math.sin(seconds / 85);
+  return { wind, x: Math.cos(angle), z: Math.sin(angle), layers,
+    cover: clock.sky(seconds, env, overrides).cover, body: bodies[env.time] || bodies.day };
+}
+
+export function createWorldAtmosphere(THREE, world, scene, keep, geography) {
+  const rid = world.chartFrom || world.regionId;
+  if (['deepsea', 'star_stop', 'memory_lake'].includes(rid)) return null;
+  const climate = createClimate(214);
+  const wind = { value: new THREE.Vector2() }, clock = { value: 0 };
+  const target = new THREE.Vector3();
+  const direction = new THREE.Vector3();
+  const group = new THREE.Group();
+  scene.add(group);
+  const disc = new THREE.Sprite(keep(new THREE.SpriteMaterial({
+    map: discTexture(), color: 0xffffff, transparent: true, depthWrite: false, fog: false
+  })));
+  function discTexture() {
+    const canvas = document.createElement('canvas'); canvas.width = canvas.height = 64;
+    const ctx = canvas.getContext('2d'), g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, '#fff'); g.addColorStop(.56, '#fff'); g.addColorStop(.60, 'rgba(255,255,255,.3)');
+    g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, 64, 64);
+    return keep(new THREE.CanvasTexture(canvas));
+  }
+  group.add(disc);
+  const stars = [], count = 190;
+  for (let i = 0; i < count; i++) {
+    const y = (i + .5) / count, angle = i * 2.3999632297, r = Math.sqrt(1 - y * y);
+    stars.push(Math.cos(angle) * r * 8300, y * 8300, Math.sin(angle) * r * 8300);
+  }
+  const starGeo = keep(new THREE.BufferGeometry());
+  starGeo.setAttribute('position', new THREE.Float32BufferAttribute(stars, 3));
+  const starField = new THREE.Points(starGeo, keep(new THREE.PointsMaterial({
+    color: '#ffeed7', size: 17, transparent: true, depthWrite: false, fog: false
+  })));
+  group.add(starField);
+  const cloudGeometry = keep(new THREE.IcosahedronGeometry(1, 0));
+  const cloudMaterial = keep(new THREE.MeshLambertMaterial({ color: '#fff6eb', fog: false }));
+  const clouds = keep(new THREE.InstancedMesh(cloudGeometry, cloudMaterial, 30));
+  const lobe = new THREE.Object3D();
+  for (let i = 0; i < 30; i++) {
+    const bank = Math.floor(i / 3), offset = i % 3 - 1, angle = bank * 2.39996;
+    lobe.position.set(5800 * Math.cos(angle) + offset * 270, 620 + 130 * (bank % 4) - Math.abs(offset) * 45, 5800 * Math.sin(angle));
+    lobe.scale.set(340 + 90 * (bank % 3), 100 + 45 * (1 - Math.abs(offset)), 220);
+    lobe.updateMatrix(); clouds.setMatrixAt(i, lobe.matrix);
+  }
+  clouds.computeBoundingSphere(); group.add(clouds);
+  const cloudOffset = new THREE.Vector2();
+  const drops = createPrecipitation(THREE, scene, keep);
+  let previous, sampleAt, air, key, screenDrift = 0;
+  return {
+    wind, clock,
+    get screenDrift() { return screenDrift; },
+    update(env, now, camera, light, animationLevel, overrides) {
+      const active = animationLevel > 0;
+      const seconds = now / 1000, nextKey = [env.time, env.weather, env.season, overrides?.wind, world.regionId].join('/');
+      const dt = previous == null ? 0 : clamp(seconds - previous, 0, .25);
+      if (key !== nextKey || sampleAt == null || Math.abs(seconds - sampleAt) >= .25) {
+        air = localAir(env, world, geography, climate, seconds, overrides);
+        key = nextKey; sampleAt = seconds;
+      }
+      target.set(...air.body).normalize();
+      if (previous == null) direction.copy(target);
+      else direction.lerp(target, 1 - Math.exp(-dt * 1.25)).normalize();
+      previous = seconds;
+      light.position.copy(direction);
+      group.position.copy(camera.position); disc.position.copy(direction).multiplyScalar(8100);
+      disc.scale.setScalar(env.time === 'night' ? 475 : 625);
+      disc.material.color.set(env.time === 'night' ? '#dce9ff' : env.time === 'evening' ? '#ffcb7d' : '#fff2c6');
+      disc.material.opacity = clamp(1 - air.cover * 1.2, .05, 1);
+      starField.visible = air.layers.twinkle > 0;
+      starField.material.opacity = air.layers.twinkle * (1 - air.cover * .7);
+      if (active) {
+        clock.value += dt;
+        const m = camera.matrixWorld.elements;
+        screenDrift += dt * air.wind * (air.x * m[0] + air.z * m[2]);
+        cloudOffset.x += dt * air.wind * air.x * 0.0017;
+        cloudOffset.y += dt * air.wind * air.z * 0.0017;
+      }
+      clouds.position.set(800 * Math.sin(cloudOffset.x), 0, 800 * Math.sin(cloudOffset.y));
+      clouds.count = 3 * Math.round(2 + 8 * air.cover);
+      clouds.visible = env.time !== 'night';
+      wind.value.set(air.x, air.z).multiplyScalar(active ? air.wind : 0);
+      drops.update(camera, air, animationLevel, dt);
+      return air;
+    }
+  };
+}
+
+// Bend along a world-space wind vector after instancing; keep the stem or leaf base fixed.
+export function windMaterial(material, atmosphere, kind) {
+  const previous = material.onBeforeCompile;
+  material.onBeforeCompile = function(shader, renderer) {
+    previous.call(this, shader, renderer);
+    shader.uniforms.airWind = atmosphere.wind; shader.uniforms.airSeconds = atmosphere.clock;
+    shader.vertexShader = 'uniform vec2 airWind; uniform float airSeconds;\n' + shader.vertexShader;
+    const weight = kind === 'frond' ? 'clamp(position.x,0.,1.)' : kind === 'crown' ? 'smoothstep(-.65,1.,position.y)' : 'clamp(position.y,0.,1.)';
+    shader.vertexShader = shader.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+      #ifdef USE_INSTANCING
+        vec2 base = instanceMatrix[3].xz;
+        float gust = sin(airSeconds*1.6 + dot(base,vec2(.008,.005)));
+        float weight = ${weight};
+        vec2 drift = airWind * gust * weight * weight * ${kind === 'frond' ? '7.' : '3.'};
+        mvPosition.xyz += mat3(viewMatrix) * vec3(drift.x,0.,drift.y);
+        gl_Position = projectionMatrix * mvPosition;
+      #endif`);
+  };
+  material.customProgramCacheKey = () => 'meguru-air-' + kind;
+}
+
+// Both strips share the same shoreline phase, so the foam stays on the advancing water.
+export function shoreMaterial(material, atmosphere, side, foam) {
+  const previous = material.onBeforeCompile;
+  material.onBeforeCompile = function(shader, renderer) {
+    previous.call(this, shader, renderer);
+    shader.uniforms.shoreTime = atmosphere.clock; shader.uniforms.shoreWind = atmosphere.wind;
+    shader.vertexShader = 'uniform float shoreTime; uniform vec2 shoreWind; varying vec2 waterXZ;\n' + shader.vertexShader;
+    if (!foam) {
+      shader.fragmentShader = 'uniform float shoreTime; uniform vec2 shoreWind; varying vec2 waterXZ;\n' + shader.fragmentShader;
+      shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        float ripple = sin(dot(waterXZ,vec2(.045,.032))-shoreTime*2.);
+        float swell = sin(dot(waterXZ,vec2(.018,-.026))+shoreTime*1.3);
+        normal = normalize(normal + mat3(viewMatrix) * vec3(ripple*.10,0.,swell*.13)*(0.4+length(shoreWind)));`);
+    }
+    shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      waterXZ = position.xz;
+      float crest = sin(shoreTime * .94 + position.z * .003) + .32*sin(shoreTime * 1.42 - position.z*.005);
+      float offset = (7. + 4.*length(shoreWind)) * crest;
+      transformed.x += ${side < 0 ? '-1.' : '1.'} * offset * ${foam ? '1.' : '(1.-smoothstep(0.,.28,uv.x))'};
+      transformed.y += .38 * crest;`);
+  };
+  material.customProgramCacheKey = () => 'meguru-shore-' + side + '-' + foam;
+}
+
+export function environmentControls(doc, parent) {
+  const panel = doc.createElement('details');
+  const title = doc.createElement('summary');
+  title.textContent = '環境を検証'; panel.append(title);
+  const state = {};
+  const groups = [
+    ['time','時刻',{ morning:'朝', day:'昼', evening:'夕', night:'夜' }],
+    ['season','季節',{ spring:'春', summer:'夏', autumn:'秋', winter:'冬' }],
+    ['weather','天候',{ sunny:'晴れ', cloudy:'曇り', rain:'雨', snow:'雪' }],
+    ['wind','風',{ 0:'無風', 0.6:'そよ風', 1.45:'強風' }]
+  ];
+  for (const [key, name, options] of groups) {
+    const label = doc.createElement('label'), select = doc.createElement('select');
+    select.setAttribute('aria-label', name);
+    label.append(name, select); panel.append(label);
+    const auto = doc.createElement('option'); auto.value = ''; auto.textContent = '自動'; select.append(auto);
+    for (const [value, text] of Object.entries(options)) {
+      const option = doc.createElement('option');
+      option.value = value; option.textContent = text; select.append(option);
+    }
+    select.addEventListener('change', () => {
+      if (!select.value) delete state[key];
+      else state[key] = key === 'wind' ? Number(select.value) : select.value;
+    });
+  }
+  parent.after(panel);
+  return { state, panel };
+}
+
+// One camera-centred volume in world coordinates. Terrain and roofs occlude the drops.
+function createPrecipitation(THREE, scene, keep) {
+  const capacity = 320, points = new Float32Array(capacity * 3);
+  let seed = 214;
+  const random = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+  for (let i = 0; i < points.length; i++) points[i] = random();
+  const geometry = keep(new THREE.BufferGeometry());
+  geometry.setAttribute('position', new THREE.BufferAttribute(points, 3));
+  const uniforms = {
+    center: { value: new THREE.Vector3() }, drift: { value: new THREE.Vector3() },
+    snowfall: { value: 0 }, windRight: { value: 0 }
+  };
+  const material = keep(new THREE.ShaderMaterial({
+    uniforms, depthWrite: false, transparent: true,
+    vertexShader: `
+      uniform vec3 center, drift;
+      uniform float snowfall;
+      varying float fade;
+      void main() {
+        vec3 box = vec3(1260., 660., 1260.);
+        vec3 p = (fract(position + (drift-center)/box) - .5) * box + center;
+        p.x += snowfall * 9. * sin(p.y*.02 + position.x*12.);
+        vec4 eye = viewMatrix * vec4(p,1.);
+        fade = smoothstep(28.,100.,-eye.z) * (1.-smoothstep(460.,740.,-eye.z));
+        gl_Position = projectionMatrix * eye;
+        gl_PointSize = clamp(mix(1700.,1050.,snowfall)/max(20.,-eye.z),2.,13.);
+      }`,
+    fragmentShader: `
+      uniform float snowfall, windRight;
+      varying float fade;
+      void main() {
+        vec2 p = gl_PointCoord - .5;
+        p.x -= windRight * p.y * .25;
+        float shape = length(p * vec2(mix(3.9,1.,snowfall),1.));
+        float alpha = (1.-smoothstep(.30,.49,shape)) * fade * mix(.58,.92,snowfall);
+        if(alpha < .02) discard;
+        gl_FragColor = vec4(mix(vec3(.65,.79,.90),vec3(.98),snowfall),alpha);
+        #include <colorspace_fragment>
+      }`
+  }));
+  const mesh = new THREE.Points(geometry, material);
+  mesh.frustumCulled = false; mesh.visible = false; scene.add(mesh);
+  return {
+    update(camera, air, level, dt) {
+      const kind = air.layers.precipitation;
+      mesh.visible = !!kind && level > 0;
+      if (!mesh.visible) return;
+      geometry.setDrawRange(0, level === 1 ? 120 : capacity);
+      const snow = kind === 'snow';
+      uniforms.center.value.copy(camera.position);
+      uniforms.snowfall.value = snow ? 1 : 0;
+      uniforms.drift.value.x += air.x * air.wind * dt * 42;
+      uniforms.drift.value.z += air.z * air.wind * dt * 42;
+      uniforms.drift.value.y -= dt * (snow ? 48 : 340);
+      uniforms.windRight.value = air.wind * (air.x * camera.matrixWorld.elements[0] + air.z * camera.matrixWorld.elements[2]);
+    }
+  };
+}

@@ -1,7 +1,7 @@
 {
   "index.html": {
-    "before": "7e5e2fd25aa8be9a6f507acb71d7ace0f86f817d",
-    "after": "296d3b4fe0b2dce4e1983305de60cc2f3acc2472",
+    "before": "3b3e9f3057f34f23ed0bb77d0fe4329d858b5bdc",
+    "after": "a4e16d073eed67e6a4e5e6485b1599367c213aa3",
     "size": 73939,
     "reverse": [
       [
@@ -109,19 +109,19 @@
     ]
   },
   "tools/pages/allowlist.json": {
-    "before": "44a6703ee7ebfc18362e1d832b803086dc9067ed",
-    "after": "aa5f4dabd7ad1b992877aa162d18adb6864aa01a",
-    "size": 330042,
+    "before": "8376539351a86464156b9303e8e4a817424f7449",
+    "after": "17ca9713aa8f70ac8a0256269d66f2337d2a6138",
+    "size": 330166,
     "reverse": [
       [
-        307742,
-        307806,
+        307770,
+        307834,
         "bcf07337a71e7635c003fbe571267361de7fa2af58a70990ff1ef37e94510f99"
       ],
       [
-        293564,
-        293628,
-        "8ed9e12ced28bce5e2b4a6ebac0d4bd26809b225308d4191e9cc178867a70330"
+        293592,
+        293656,
+        "98da2bc894ac89b780ce5f7135b9825dedea27ca096e965093b4817679a4da57"
       ]
     ]
   },
