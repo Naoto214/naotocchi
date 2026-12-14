@@ -77,6 +77,27 @@
       ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w || 3; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
     }
     const hit = (x, y, ox, oy, r) => Math.hypot(x - ox, y - oy) <= r;
+    // 取る物・よける物の しるし(品質基準 Q-VI-1)。ふつうの ミニゲーム(games.js の drawRushMark)と おなじ 形・色:
+    // 取る物 = うすい 光の 円+みどりの ふち+「＋」、さわらない物 = 赤い トゲトゲの 輪+「✕」。色だけに たよらず 形で わける
+    function itemMark(ctx, x, y, r, bad) {
+      if (!ctx || r < 3) return;
+      const now = typeof performance !== 'undefined' ? performance.now() : 0;
+      ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      const bx = x + r * 0.8, by = y - r * 0.8, br = Math.max(5, r * 0.3);
+      if (!bad) {
+        ctx.fillStyle = 'rgba(255,253,225,.78)'; ctx.beginPath(); ctx.arc(x, y, r * (1 + Math.sin(now / 160) * 0.05), 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#1f9d55'; ctx.lineWidth = Math.max(2, r * 0.11); ctx.stroke();
+        ctx.fillStyle = '#1f9d55'; ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(1.5, br * 0.32); ctx.beginPath(); ctx.moveTo(bx - br * 0.55, by); ctx.lineTo(bx + br * 0.55, by); ctx.moveTo(bx, by - br * 0.55); ctx.lineTo(bx, by + br * 0.55); ctx.stroke();
+      } else {
+        const n = 10, rot = now / 900;
+        ctx.fillStyle = 'rgba(70,10,10,.35)'; ctx.strokeStyle = '#e8262b'; ctx.lineWidth = Math.max(2, r * 0.11);
+        ctx.beginPath(); for (let i = 0; i < n * 2; i++) { const a = rot + i * Math.PI / n, rr = r * (i % 2 ? 0.8 : 1.1); ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#e8262b'; ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(1.5, br * 0.32); ctx.beginPath(); ctx.moveTo(bx - br * 0.45, by - br * 0.45); ctx.lineTo(bx + br * 0.45, by + br * 0.45); ctx.moveTo(bx + br * 0.45, by - br * 0.45); ctx.lineTo(bx - br * 0.45, by + br * 0.45); ctx.stroke();
+      }
+      ctx.restore();
+    }
 
     // ---- ゲーム(1つ 3〜6びょう)。それぞれ:
     //  cue: 指示の 文字、say: こえ、dur: せいげん時間(ms、レベルで みじかくなる)
@@ -86,7 +107,7 @@
     //  g: { W, H, level, speed, extra, feint, win(), lose(), t: keisoku }
     const QUICK_PRESENTATION = {
   "eat": [
-    "食べものをタップ。うんち・石・くつ下は押さない。",
+    "＋の光る輪の食べものをタップ。赤いトゲトゲの輪（うんち・石・くつ下）は押さない。",
     "kitchen"
   ],
   "dodge": [
@@ -154,7 +175,7 @@
     "kitchen"
   ],
   "coins": [
-    "左右になぞってかごを動かす。コインを取り、他はよける。",
+    "左右になぞってかごを動かす。＋の輪のコインを取り、赤いトゲトゲの💩はよける。",
     "garden"
   ],
   "cliff": [
@@ -178,7 +199,7 @@
     "night"
   ],
   "mole": [
-    "穴から出たうんちを、画面に出た数だけタップしよう。花が出たら押さないでね。",
+    "穴から出たうんちを、画面に出た数だけタップしよう。赤いトゲトゲの輪の花は押さないでね。",
     "garden"
   ],
   "slice": [
@@ -190,7 +211,7 @@
     "stage"
   ],
   "bento": [
-    "食べものを弁当箱までドラッグ。うんちは入れない。",
+    "食べものを弁当箱までドラッグ。赤いトゲトゲの輪のうんちは入れない。",
     "kitchen"
   ],
   "spin": [
@@ -311,7 +332,7 @@
         let done = false;
         return {
           update(dt) { for (const it of items) { it.x = clamp(it.x + it.vx * dt, 40, W - 40); if (it.x <= 40 || it.x >= W - 40) it.vx = -it.vx; } },
-          draw(ctx) { bg(ctx, W, H, '#fff6e5', '#ffe2c4'); glyph(ctx, sprite(), W / 2, H * 0.9, 44); for (const it of items) { ring(ctx, it.x, it.y, it.r + 4, 'rgba(255,255,255,.8)', 3); glyph(ctx, it.ch, it.x, it.y, 46); } },
+          draw(ctx) { bg(ctx, W, H, '#fff6e5', '#ffe2c4'); glyph(ctx, sprite(), W / 2, H * 0.9, 44); for (const it of items) { itemMark(ctx, it.x, it.y, it.r, !it.good); glyph(ctx, it.ch, it.x, it.y, 46); } },
           onTap(x, y) { if (done) return; for (const it of items) if (hit(x, y, it.x, it.y, it.r + 6)) { done = true; if (it.good) { sfx('coin'); g.win(); } else { sfx('bad'); g.lose(); } return; } },
           target() { const it = items.find((i) => i.good); return { kind: 'tap', x: it.x, y: it.y }; },
         };
@@ -640,7 +661,7 @@
             for (const c of coins) if (!c.done && Math.abs(c.x - basket.x) < basket.w / 2 + 10 && Math.abs(c.y - basket.y) < 18) { c.done = true; if (c.bad) { sfx('bad'); g.lose(); return; } got++; sfx('coin'); if (got >= need) { g.win(); return; } }
             while (coins.length && coins[0].y > H + 30) coins.shift();
           },
-          draw(ctx) { bg(ctx, W, H, '#fff9dd', '#ffeeb0'); if (ctx) { ctx.fillStyle = 'rgba(0,0,0,.15)'; ctx.fillRect(W * 0.2, H * 0.1, W * 0.6, 12); ctx.fillStyle = '#ffb703'; ctx.fillRect(W * 0.2, H * 0.1, W * 0.6 * clamp(got / need, 0, 1), 12); } for (const c of coins) if (!c.done) glyph(ctx, c.bad ? '💩' : '🪙', c.x, c.y, 30); glyph(ctx, '🧺', basket.x, basket.y + 8, 52); glyph(ctx, sprite(), basket.x, basket.y - 34, 34); },
+          draw(ctx) { bg(ctx, W, H, '#fff9dd', '#ffeeb0'); if (ctx) { ctx.fillStyle = 'rgba(0,0,0,.15)'; ctx.fillRect(W * 0.2, H * 0.1, W * 0.6, 12); ctx.fillStyle = '#ffb703'; ctx.fillRect(W * 0.2, H * 0.1, W * 0.6 * clamp(got / need, 0, 1), 12); } for (const c of coins) if (!c.done) { itemMark(ctx, c.x, c.y, c.bad ? 22 : 19, c.bad); glyph(ctx, c.bad ? '💩' : '🪙', c.x, c.y, 30); } glyph(ctx, '🧺', basket.x, basket.y + 8, 52); glyph(ctx, sprite(), basket.x, basket.y - 34, 34); },
           onPress(x) { basket.x = clamp(x, 30, W - 30); },
           onDrag(x, y, dx) { basket.x = clamp(basket.x + dx * 1.3, 30, W - 30); },
           target() { const c = coins.filter((k) => !k.done && !k.bad && k.y < basket.y).sort((a, b) => b.y - a.y)[0]; let x = c ? c.x : basket.x; for (const b of coins) if (b.bad && !b.done && b.y > basket.y - 140 && b.y < basket.y + 18 && Math.abs(b.x - x) < 50) x = b.x < W / 2 ? b.x + 70 : b.x - 70; return { kind: 'follow', x: clamp(x, 30, W - 30), y: basket.y }; },
@@ -731,7 +752,7 @@
         return {
           // 🌷(おとり)は 2かい つづけて 出さない(たたく チャンスが へりすぎないように)
           update(dt) { t += dt; if (!mole && t >= nextAt) { const bad = g.feint && !lastBad && Math.random() < 0.2; lastBad = bad; mole = { h: pick(holes), until: t + up, bad }; } if (mole && t >= mole.until) { mole = null; nextAt = t + 0.2; } },
-          draw(ctx) { bg(ctx, W, H, '#e8f5d8', '#c9e5b0'); for (const h of holes) glyph(ctx, '🕳️', h.x, h.y + 8, 44); if (mole) glyph(ctx, mole.bad ? '🌷' : '💩', mole.h.x, mole.h.y - 8, 40); if (ctx) { ctx.fillStyle = '#333'; ctx.font = 'bold 18px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(`${hits}／${need}`, W / 2, H * 0.12); } glyph(ctx, sprite(), W * 0.85, H * 0.9, 34); },
+          draw(ctx) { bg(ctx, W, H, '#e8f5d8', '#c9e5b0'); for (const h of holes) glyph(ctx, '🕳️', h.x, h.y + 8, 44); if (mole) { itemMark(ctx, mole.h.x, mole.h.y - 8, 27, mole.bad); glyph(ctx, mole.bad ? '🌷' : '💩', mole.h.x, mole.h.y - 8, 40); } if (ctx) { ctx.fillStyle = '#333'; ctx.font = 'bold 18px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(`${hits}／${need}`, W / 2, H * 0.12); } glyph(ctx, sprite(), W * 0.85, H * 0.9, 34); },
           onTap(x, y) { if (mole && hit(x, y, mole.h.x, mole.h.y - 8, 34)) { if (mole.bad) { sfx('bad'); g.lose(); return; } hits++; sfx('hit'); mole = null; nextAt = t + 0.2; if (hits >= need) { sfx('good'); g.win(); } } },
           target() { return mole && !mole.bad ? { kind: 'tap', x: mole.h.x, y: mole.h.y - 8, repeat: true } : { kind: 'tap', x: W / 2, y: H / 2, ready: false }; },
         };
@@ -776,7 +797,7 @@
         if (g.feint) items.push({ ch: '💩', x: W * 0.5, y: H * 0.56, held: false, done: false, bad: true });
         let held = null;
         return {
-          draw(ctx) { bg(ctx, W, H, '#fff8e6', '#f7e6c4'); glyph(ctx, '🍱', box.x, box.y, 70); ring(ctx, box.x, box.y, 48, 'rgba(0,0,0,.25)', 2); for (const it of items) if (!it.done) glyph(ctx, it.ch, it.x, it.y, it.held ? 46 : 40); glyph(ctx, sprite(), W * 0.85, H * 0.9, 34); },
+          draw(ctx) { bg(ctx, W, H, '#fff8e6', '#f7e6c4'); glyph(ctx, '🍱', box.x, box.y, 70); ring(ctx, box.x, box.y, 48, 'rgba(0,0,0,.25)', 2); for (const it of items) if (!it.done) { if (it.bad) itemMark(ctx, it.x, it.y, 26, true); glyph(ctx, it.ch, it.x, it.y, it.held ? 46 : 40); } glyph(ctx, sprite(), W * 0.85, H * 0.9, 34); },
           onPress(x, y) { held = items.filter((it) => !it.done).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0] || null; if (held && Math.hypot(held.x - x, held.y - y) > 70) held = null; if (held) held.held = true; },
           onDrag(x, y) { if (!held) return; held.x = x; held.y = y; if (hit(x, y, box.x, box.y, 46)) { if (held.bad) { sfx('bad'); g.lose(); return; } held.done = true; held.held = false; held = null; sfx('pop'); if (items.every((it) => it.done || it.bad)) { sfx('good'); g.win(); } } },
           onRelease() { if (held) held.held = false; held = null; },

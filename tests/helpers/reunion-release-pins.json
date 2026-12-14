@@ -1,7 +1,7 @@
 {
   "index.html": {
-    "before": "5cfd7aa5d17c593af1f2d75927f4069d10e2847e",
-    "after": "ff351ebef107367580da2f65bd8977dd85289620",
+    "before": "86b64e14fb6c3dcc6204926e955e35dd1f904535",
+    "after": "63e67e256c78cff1d6828b22bbbc7799265c869e",
     "size": 73939,
     "reverse": [
       [
@@ -109,8 +109,8 @@
     ]
   },
   "tools/pages/allowlist.json": {
-    "before": "aefb726be9f4f50da1397013748fc34ee0addac5",
-    "after": "ee84171672b385b7cd2ca53cc229ea14a6a4871d",
+    "before": "6e47ad1834e2804cedcaba26c21168e3a84dcae8",
+    "after": "e67ba6a328d2f9e455b4cc576038fb9c5fae63e2",
     "size": 330166,
     "reverse": [
       [
@@ -119,9 +119,9 @@
         "bcf07337a71e7635c003fbe571267361de7fa2af58a70990ff1ef37e94510f99"
       ],
       [
-        293593,
+        293592,
         293656,
-        "29127b2c01ef14553a1ade24fee5009a9281e9454607dc42d408f52855af1e8"
+        "756f6999fb86ef023da6d3ce602cf7149cb8443d7194306a468e14a825e18c89"
       ]
     ]
   },

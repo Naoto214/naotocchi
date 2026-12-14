@@ -2,12 +2,13 @@ name: Minigame quality standards
 
 # ミニゲーム共通品質基準(docs/minigame-quality/STANDARDS.md)。
 # 本物の ページを スマホ幅・タッチ/マウスで ひらき、Chromium と WebKit(iPhone の Safari と おなじ エンジン)で
-# 左右2分割パッドと ロードランを たしかめる。回帰テストは npm test の tests/minigame-quality-standards-test.cjs。
+# 左右2分割パッドと ロードランを たしかめる。変更した ゲームは はじめから 点数・報酬まで 通して 遊ぶ(play-check)。回帰テストは npm test の tests/minigame-quality-standards-test.cjs。
 on:
   pull_request:
     branches: [main]
     paths:
       - 'games.js'
+      - 'quick.js'
       - 'script.js'
       - 'style.css'
       - 'index.html'
@@ -21,6 +22,7 @@ on:
     branches: [main]
     paths:
       - 'games.js'
+      - 'quick.js'
       - 'script.js'
       - 'style.css'
       - 'docs/minigame-quality/**'
@@ -50,6 +52,12 @@ jobs:
         run: |
           mkdir -p test-results/minigame-quality
           node tests/road-run-quality-browser.cjs --engines chromium,webkit --shots test-results/minigame-quality
+      - name: Play changed games from start to score and reward (Chromium and WebKit)
+        # 品質基準 Q-RG-6。本番公開の あとは 同じ スクリプトを --base https://naoto214.github.io/naotocchi/ で 走らせる
+        run: |
+          node tools/minigame-quality/play-check.cjs --engines chromium,webkit \
+            --games road-themed,fruit-slice,sushi-belt,space-gunner-3d,downhill-snow,quick:eat,quick:coins,quick:mole,quick:bento \
+            --shots test-results/minigame-quality/play --json test-results/minigame-quality/play-check.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:

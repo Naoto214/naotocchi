@@ -132,6 +132,99 @@ test('Q-DF-1 lane-rush pace: slow at first, faster later, and it never puts two 
   assert.match(body, /placeItem\(z, other, !isBad\)/, 'a pair is always one good and one bad');
 });
 
+// --- 第2弾(2026-12-14): しるしの 水平展開・難易度曲線 ---
+const GOOD = '#1f9d55', BAD = '#e8262b';
+// ふつうの ミニゲームを ハーネスで うごかし、毎フレームの 描画ログを onFrame に わたす
+function playGame(id, seed, {limit = 30000, onFrame} = {}) {
+  const log = [];
+  const h = harness({seed, canvasContext: fakeCtx(log)});
+  const game = h.api.games.find((g) => g.id === id);
+  assert.ok(game, id);
+  let score = null;
+  h.api.startMinigame({id: game.id, start(c, done) { game.start(c, (s) => { score = s; done(s); }); }});
+  let t = 0;
+  while (score === null && t < limit) { log.length = 0; h.advance(16); t += 16; if (onFrame) onFrame(t, log, h); }
+  return {score, t, h};
+}
+const texts = (log, ch) => log.filter((e) => e.op === 'fillText' && e.a[0] === ch).length;
+const strokes = (log, color) => log.filter((e) => e.op === 'stroke' && e.stroke === color).length;
+
+test('Q-VI-1 fruit slice: every bomb on screen wears the spiky red ring, and none come right at the start', () => {
+  let bombFrames = 0, markedFrames = 0, firstBomb = null, fruitEarly = 0;
+  const r = playGame('fruit-slice', 7, {onFrame: (t, log) => {
+    const bombs = texts(log, '💣');
+    if (bombs) { bombFrames++; firstBomb ??= t; if (strokes(log, BAD) >= bombs) markedFrames++; }
+    if (t < 4000) fruitEarly += ['🍎', '🍊', '🍉', '🍌', '🍓', '🥝', '🍍'].reduce((n, ch) => n + texts(log, ch), 0);
+  }});
+  assert.ok(bombFrames > 20, 'bombs appear later on: ' + bombFrames);
+  assert.equal(markedFrames, bombFrames, 'each drawn bomb has a red spiky ring');
+  assert.ok(firstBomb > 1500, 'no bomb right at the start: ' + firstBomb);
+  assert.ok(fruitEarly > 0, 'fruit still flies at the start');
+  assert.ok(r.score >= 10 && r.score <= 100);
+  const src = fs.readFileSync('games.js', 'utf8');
+  assert.doesNotMatch(src, /rgba\(255,80,80,\$\{0\.4 \+ 0\.3 \* Math\.sin\(now \/ 100\)\}\)/, 'the old tiny red dot is gone');
+});
+
+test('Q-DF-1 fruit slice and space gunner start calmer and build up over the round', () => {
+  const src = fs.readFileSync('games.js', 'utf8');
+  const fs1 = src.slice(src.indexOf('function makeFruitSliceGame'), src.indexOf('const FRUIT_SLICE_VARIANTS'));
+  assert.match(fs1, /lerp\(1\.35, 0\.92, progress\(\)\)/, 'spawn gap shrinks from 1.35x to 0.92x');
+  assert.match(fs1, /pr > 0\.04 && Math\.random\(\) < lerp\(0\.12, 0\.2, difficulty\) \* lerp\(1\.1, 1\.2, pr\)/, 'bombs keep their share so mindless swiping does not pay');
+  const sg = src.slice(src.indexOf('function makeSpaceGunnerGame'), src.indexOf('const SPACE_GUNNER_VARIANTS'));
+  assert.match(sg, /SPAWN_MS \* lerp\(1\.55, 0\.9, pr\)/, 'enemy gap shrinks over the round');
+  assert.match(sg, /lerp\(3, 6, Math\.min\(1, pr \* 1\.5\)\)/, 'at most 3 enemies at first');
+  assert.match(sg, /-APPROACH \* lerp\(0\.7, 1\.08, pr\)/, 'enemies close in slower at first');
+});
+
+test('Q-VI-1 sushi belt: wasabi wears the spiky ring and plates on the order glow gold', () => {
+  let wasabi = 0, wasabiMarked = 0, wanted = 0;
+  playGame('sushi-belt', 3, {limit: 20000, onFrame: (t, log) => {
+    const w = texts(log, '🌶'); if (w) { wasabi++; if (strokes(log, BAD) >= w) wasabiMarked++; }
+    if (strokes(log, '#e0a100')) wanted++;
+  }});
+  assert.ok(wasabi > 0, 'wasabi appears');
+  assert.equal(wasabiMarked, wasabi, 'each wasabi is marked');
+  assert.ok(wanted > 100, 'ordered plates are highlighted: ' + wanted);
+});
+
+test('Q-VI-2 downhill: obstacles on the course carry the spiky ring, scenery trees do not', () => {
+  let marked = 0;
+  playGame('downhill-snow', 5, {limit: 26000, onFrame: (t, log) => { if (strokes(log, BAD)) marked++; }});
+  assert.ok(marked > 50, 'course obstacles are marked: ' + marked);
+});
+
+test('Q-VI-1 Quick: food/coins/moles use the same good/bad marks as the normal games', () => {
+  const h = harness();
+  const make = (id, feint = true) => {
+    const def = h.api.QUICK_GAMES.find((g) => g.id === id);
+    return def.create({W: 300, H: 300, level: 4, speed: 1, extra: 1, feint, win() {}, lose() {}});
+  };
+  const drawLog = (game) => { const log = []; game.draw(fakeCtx(log)); return log; };
+  // たべろ: 食べもの 1こに ＋の 輪、ほかは トゲトゲ
+  for (let i = 0; i < 5; i++) {
+    const log = drawLog(make('eat'));
+    assert.equal(strokes(log, GOOD) >= 1, true, 'eat good');
+    assert.ok(strokes(log, BAD) >= 2, 'eat bad items marked');
+  }
+  // あつめろ: おちてくる 💩は かならず トゲトゲ
+  for (let s = 0; s < 6; s++) {
+    const g = make('coins'); let poop = 0, ok = 0;
+    for (let k = 0; k < 240; k++) { g.update(1 / 60); const log = drawLog(g); const p = texts(log, '💩'); if (p) { poop++; if (strokes(log, BAD) >= p) ok++; } }
+    assert.equal(ok, poop, 'every falling 💩 is marked');
+  }
+  // でたらたたけ: 🌷は トゲトゲ、💩は ＋の 輪
+  let tulip = 0, tulipOk = 0, poop = 0, poopOk = 0;
+  for (let s = 0; s < 20; s++) {
+    const g = make('mole');
+    for (let k = 0; k < 250; k++) { g.update(1 / 60); const log = drawLog(g); if (texts(log, '🌷')) { tulip++; if (strokes(log, BAD)) tulipOk++; } if (texts(log, '💩')) { poop++; if (strokes(log, GOOD)) poopOk++; } }
+  }
+  assert.ok(tulip > 0 && poop > 0);
+  assert.equal(tulipOk, tulip); assert.equal(poopOk, poop);
+  // つめろ: 💩は トゲトゲ
+  const bento = drawLog(make('bento'));
+  assert.ok(texts(bento, '💩') && strokes(bento, BAD) >= 1);
+});
+
 // --- 進捗台帳(docs/minigame-quality) ---
 test('Q-RG-3 the progress ledger lists every minigame exactly once and PROGRESS.md is regenerated', () => {
   const h = harness();

@@ -16,8 +16,27 @@
     "Q-FT-1",
     "Q-SC-1"
    ],
+   "pr": "#626",
+   "deploy": "live",
+   "verification": "自動テスト・手元ブラウザ（Chromium・WebKit）。本番操作（Chromium・スマホ幅・タッチ）：16本とも開始→終了→点数→コイン・記録まで確認（2026-12-14、第2弾の作業中に実施）。WebKitでの本番操作・スマートフォン実機：未実施"
+  },
+  {
+   "date": "2026-12-14",
+   "target": "第2弾：しるし・難易度曲線の水平展開",
+   "summary": "フルーツスライス・おすし・スペースガンナー3D・ゲレンデ・Quick（たべろ・あつめろ・でたらたたけ・つめろ）",
+   "standards": [
+    "Q-VI-1",
+    "Q-VI-2",
+    "Q-DF-1",
+    "Q-DF-2",
+    "Q-HT-2",
+    "Q-SC-1",
+    "Q-RG-6",
+    "Q-RG-7"
+   ],
    "pr": null,
-   "deploy": "pr"
+   "deploy": "pr",
+   "verification": "自動テスト・手元ブラウザ（通しプレイ）。本番操作は公開後に記録。実機：未実施"
   }
  ],
  "games": [
@@ -42,10 +61,11 @@
    "rolloutFrom": null,
    "autoTest": "pass",
    "browserTest": "pass",
-   "pr": null,
-   "deploy": "pr",
+   "pr": "#626",
+   "deploy": "live",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "prodTest": "pass"
   },
   {
    "id": "stack-themed",
@@ -151,10 +171,11 @@
    "rolloutFrom": "road-themed",
    "autoTest": "pass",
    "browserTest": "pass",
-   "pr": null,
-   "deploy": "pr",
+   "pr": "#626",
+   "deploy": "live",
    "ownerFinal": "recheck",
-   "notes": []
+   "notes": [],
+   "prodTest": "pass"
   },
   {
    "id": "archery-3d",
@@ -229,10 +250,11 @@
    "rolloutFrom": "road-themed",
    "autoTest": "pass",
    "browserTest": "pass",
-   "pr": null,
-   "deploy": "pr",
+   "pr": "#626",
+   "deploy": "live",
    "ownerFinal": "recheck",
-   "notes": []
+   "notes": [],
+   "prodTest": "pass"
   },
   {
    "id": "p3-drive",
@@ -246,10 +268,11 @@
    "rolloutFrom": "road-themed",
    "autoTest": "pass",
    "browserTest": "pass",
-   "pr": null,
-   "deploy": "pr",
+   "pr": "#626",
+   "deploy": "live",
    "ownerFinal": "recheck",
-   "notes": []
+   "notes": [],
+   "prodTest": "pass"
   },
   {
    "id": "fp-dungeon",
@@ -280,10 +303,11 @@
    "rolloutFrom": "road-themed",
    "autoTest": "pass",
    "browserTest": "pass",
-   "pr": null,
-   "deploy": "pr",
+   "pr": "#626",
+   "deploy": "live",
    "ownerFinal": "recheck",
-   "notes": []
+   "notes": [],
+   "prodTest": "pass"
   },
   {
    "id": "rhythm-highway-3d",
@@ -321,15 +345,17 @@
    "kind": "normal",
    "ownerPlay": "no",
    "issues": [
-    "（調査）出現間隔・接近速度が開始直後から一定（Q-DF-1）"
+    "（調査・第2弾で対応）出現間隔・接近速度が開始直後から一定（Q-DF-1）"
    ],
-   "improvements": [],
-   "rolloutFrom": null,
-   "autoTest": "none",
-   "browserTest": "none",
+   "improvements": [
+    "はじめは敵の間隔1.55倍・同時3機まで・接近0.7倍、終盤は0.9倍・6機・1.08倍"
+   ],
+   "rolloutFrom": "road-themed",
+   "autoTest": "pass",
+   "browserTest": "pass",
    "pr": null,
-   "deploy": "none",
-   "ownerFinal": "no",
+   "deploy": "pr",
+   "ownerFinal": "recheck",
    "notes": []
   },
   {
@@ -421,10 +447,11 @@
    "rolloutFrom": "road-themed",
    "autoTest": "pass",
    "browserTest": "pass",
-   "pr": null,
-   "deploy": "pr",
+   "pr": "#626",
+   "deploy": "live",
    "ownerFinal": "recheck",
-   "notes": []
+   "notes": [],
+   "prodTest": "pass"
   },
   {
    "id": "free-kick-3d",
@@ -485,10 +512,11 @@
    "rolloutFrom": "road-themed",
    "autoTest": "pass",
    "browserTest": "pass",
-   "pr": null,
-   "deploy": "pr",
+   "pr": "#626",
+   "deploy": "live",
    "ownerFinal": "recheck",
-   "notes": []
+   "notes": [],
+   "prodTest": "pass"
   },
   {
    "id": "sky-shooter",
@@ -519,10 +547,11 @@
    "rolloutFrom": "road-themed",
    "autoTest": "pass",
    "browserTest": "pass",
-   "pr": null,
-   "deploy": "pr",
+   "pr": "#626",
+   "deploy": "live",
    "ownerFinal": "recheck",
-   "notes": []
+   "notes": [],
+   "prodTest": "pass"
   },
   {
    "id": "push-puzzle",
@@ -628,10 +657,11 @@
    "rolloutFrom": "road-themed",
    "autoTest": "pass",
    "browserTest": "pass",
-   "pr": null,
-   "deploy": "pr",
+   "pr": "#626",
+   "deploy": "live",
    "ownerFinal": "recheck",
-   "notes": []
+   "notes": [],
+   "prodTest": "pass"
   },
   {
    "id": "ring-flight-3d",
@@ -768,7 +798,9 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [
+    "第2弾で確認：岩・クラゲは形と色の違う図形で描かれ、💎・🫧とは区別できるため見送り"
+   ]
   },
   {
    "id": "match-3",
@@ -829,10 +861,11 @@
    "rolloutFrom": "road-themed",
    "autoTest": "pass",
    "browserTest": "pass",
-   "pr": null,
-   "deploy": "pr",
+   "pr": "#626",
+   "deploy": "live",
    "ownerFinal": "recheck",
-   "notes": []
+   "notes": [],
+   "prodTest": "pass"
   },
   {
    "id": "picross-5",
@@ -930,16 +963,20 @@
    "kind": "normal",
    "ownerPlay": "no",
    "issues": [
-    "（調査）💣と果物の区別が赤い点だけ（Q-VI-1）",
-    "（調査）開始直後から一定の速さ（Q-DF-1）"
+    "（調査・第2弾で対応）💣と果物の区別が赤い点だけ（Q-VI-1）",
+    "（調査・第2弾で対応）開始直後から一定の速さ（Q-DF-1）"
    ],
-   "improvements": [],
-   "rolloutFrom": null,
-   "autoTest": "none",
-   "browserTest": "none",
+   "improvements": [
+    "💣に赤いトゲの輪＋✕（小さな赤い点をやめた）",
+    "はじめは1こずつゆっくり、間隔・同時数を時間で上げる（終盤は以前より少し速い）",
+    "💣は開始直後だけ出さず、割合は下げない（雑ななぞりが得にならないよう確認）"
+   ],
+   "rolloutFrom": "road-themed",
+   "autoTest": "pass",
+   "browserTest": "pass",
    "pr": null,
-   "deploy": "none",
-   "ownerFinal": "no",
+   "deploy": "pr",
+   "ownerFinal": "recheck",
    "notes": []
   },
   {
@@ -978,15 +1015,19 @@
    "kind": "normal",
    "ownerPlay": "no",
    "issues": [
-    "（調査）必要な皿・わさびの強調なし、皿のふち色が無意味（Q-VI-1）"
+    "（調査・第2弾で対応）必要な皿・わさびの強調なし、皿のふち色が無意味（Q-VI-1）"
    ],
-   "improvements": [],
-   "rolloutFrom": null,
-   "autoTest": "none",
-   "browserTest": "none",
+   "improvements": [
+    "注文にある皿は下が金色に光り、ふちも金色",
+    "🌶わさびに赤いトゲの輪＋✕",
+    "動く皿のタップ判定を広く（半径26→32）"
+   ],
+   "rolloutFrom": "road-themed",
+   "autoTest": "pass",
+   "browserTest": "pass",
    "pr": null,
-   "deploy": "none",
-   "ownerFinal": "no",
+   "deploy": "pr",
+   "ownerFinal": "recheck",
    "notes": []
   },
   {
@@ -1288,10 +1329,11 @@
    "rolloutFrom": "road-themed",
    "autoTest": "pass",
    "browserTest": "pass",
-   "pr": null,
-   "deploy": "pr",
+   "pr": "#626",
+   "deploy": "live",
    "ownerFinal": "recheck",
-   "notes": []
+   "notes": [],
+   "prodTest": "pass"
   },
   {
    "id": "shanghai-tiles",
@@ -1322,10 +1364,11 @@
    "rolloutFrom": "road-themed",
    "autoTest": "pass",
    "browserTest": "pass",
-   "pr": null,
-   "deploy": "pr",
+   "pr": "#626",
+   "deploy": "live",
    "ownerFinal": "recheck",
-   "notes": []
+   "notes": [],
+   "prodTest": "pass"
   },
   {
    "id": "slide-puzzle",
@@ -1384,10 +1427,11 @@
    "rolloutFrom": "road-themed",
    "autoTest": "pass",
    "browserTest": "pass",
-   "pr": null,
-   "deploy": "pr",
+   "pr": "#626",
+   "deploy": "live",
    "ownerFinal": "recheck",
-   "notes": []
+   "notes": [],
+   "prodTest": "pass"
   },
   {
    "id": "stack-harvest",
@@ -1425,7 +1469,7 @@
    "kind": "normal",
    "ownerPlay": "no",
    "issues": [
-    "（調査）障害物の🌲が景色の🌲と同じ絵（Q-VI-2）"
+    "（訂正）第1弾の調査メモは誤り：現在はロッククライミングで🌲は出ない"
    ],
    "improvements": [],
    "rolloutFrom": null,
@@ -1442,11 +1486,12 @@
    "kind": "normal",
    "ownerPlay": "no",
    "issues": [
-    "（調査）左右がなぞる方式で、指を置いただけでは動かない",
-    "（調査）障害物の🌲が景色の🌲と同じ絵（Q-VI-2）"
+    "（調査・第2弾で対応）左右がなぞる方式で、指を置いただけでは動かない",
+    "（調査・第2弾で対応）障害物の🌲が景色の🌲と同じ絵（Q-VI-2）"
    ],
    "improvements": [
-    "押している間動く左右2分割パッド（hold）"
+    "押している間動く左右2分割パッド（hold）",
+    "コース上の木・岩にだけ赤いトゲの輪（景色の🌲と区別）"
    ],
    "rolloutFrom": "road-themed",
    "autoTest": "pass",
@@ -1454,7 +1499,8 @@
    "pr": null,
    "deploy": "pr",
    "ownerFinal": "recheck",
-   "notes": []
+   "notes": [],
+   "prodTest": "pass"
   },
   {
    "id": "fishing-sea",
@@ -1513,10 +1559,11 @@
    "rolloutFrom": "road-themed",
    "autoTest": "pass",
    "browserTest": "pass",
-   "pr": null,
-   "deploy": "pr",
+   "pr": "#626",
+   "deploy": "live",
    "ownerFinal": "recheck",
-   "notes": []
+   "notes": [],
+   "prodTest": "pass"
   },
   {
    "id": "road-desert",
@@ -1530,10 +1577,11 @@
    "rolloutFrom": "road-themed",
    "autoTest": "pass",
    "browserTest": "pass",
-   "pr": null,
-   "deploy": "pr",
+   "pr": "#626",
+   "deploy": "live",
    "ownerFinal": "recheck",
-   "notes": []
+   "notes": [],
+   "prodTest": "pass"
   },
   {
    "id": "stack-sakura",
@@ -1601,15 +1649,17 @@
    "kind": "quick",
    "ownerPlay": "no",
    "issues": [
-    "（調査）食べ物と💩🪨🧦に同じ白い輪（Q-VI-1）"
+    "（調査・第2弾で対応）食べ物と💩🪨🧦に同じ白い輪（Q-VI-1）"
    ],
-   "improvements": [],
-   "rolloutFrom": null,
-   "autoTest": "none",
-   "browserTest": "none",
+   "improvements": [
+    "食べ物に＋の輪、うんち・石・くつ下に赤いトゲの輪（通常ゲームと同じしるし）"
+   ],
+   "rolloutFrom": "road-themed",
+   "autoTest": "pass",
+   "browserTest": "pass",
    "pr": null,
-   "deploy": "none",
-   "ownerFinal": "no",
+   "deploy": "pr",
+   "ownerFinal": "recheck",
    "notes": []
   },
   {
@@ -1640,7 +1690,9 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [
+    "第2弾で確認：本物は動き、おとりは止まっているので見分けられる。しるしは付けない"
+   ]
   },
   {
    "id": "mash",
@@ -1858,15 +1910,17 @@
    "kind": "quick",
    "ownerPlay": "no",
    "issues": [
-    "（調査）🪙と💩が同じ大きさ・しるしなし（Q-VI-1）"
+    "（調査・第2弾で対応）🪙と💩が同じ大きさ・しるしなし（Q-VI-1）"
    ],
-   "improvements": [],
-   "rolloutFrom": null,
-   "autoTest": "none",
-   "browserTest": "none",
+   "improvements": [
+    "🪙に＋の輪、💩に赤いトゲの輪"
+   ],
+   "rolloutFrom": "road-themed",
+   "autoTest": "pass",
+   "browserTest": "pass",
    "pr": null,
-   "deploy": "none",
-   "ownerFinal": "no",
+   "deploy": "pr",
+   "ownerFinal": "recheck",
    "notes": []
   },
   {
@@ -1950,15 +2004,17 @@
    "kind": "quick",
    "ownerPlay": "no",
    "issues": [
-    "（調査）たたかない🌷の見分けが絵文字だけ（Q-VI-1）"
+    "（調査・第2弾で対応）たたかない🌷の見分けが絵文字だけ（Q-VI-1）"
    ],
-   "improvements": [],
-   "rolloutFrom": null,
-   "autoTest": "none",
-   "browserTest": "none",
+   "improvements": [
+    "たたく💩に＋の輪、たたかない🌷に赤いトゲの輪"
+   ],
+   "rolloutFrom": "road-themed",
+   "autoTest": "pass",
+   "browserTest": "pass",
    "pr": null,
-   "deploy": "none",
-   "ownerFinal": "no",
+   "deploy": "pr",
+   "ownerFinal": "recheck",
    "notes": []
   },
   {
@@ -1996,14 +2052,18 @@
    "name": "つめろ！",
    "kind": "quick",
    "ownerPlay": "no",
-   "issues": [],
-   "improvements": [],
-   "rolloutFrom": null,
-   "autoTest": "none",
-   "browserTest": "none",
+   "issues": [
+    "（調査・第2弾で対応）入れてはいけない💩が絵文字だけ（Q-VI-1）"
+   ],
+   "improvements": [
+    "入れない💩に赤いトゲの輪"
+   ],
+   "rolloutFrom": "road-themed",
+   "autoTest": "pass",
+   "browserTest": "pass",
    "pr": null,
-   "deploy": "none",
-   "ownerFinal": "no",
+   "deploy": "pr",
+   "ownerFinal": "recheck",
    "notes": []
   },
   {
@@ -2199,7 +2259,9 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [
+    "第2弾で確認：ごはん／うんちの仕分けそのものが遊びのため、しるしは付けない"
+   ]
   },
   {
    "id": "rhythm",

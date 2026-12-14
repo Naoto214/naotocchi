@@ -53,7 +53,8 @@ test('フルーツ斬り: なぞりつづけても コンボが つづかない(
   const m = many('fruit-slice', S['fruit なぞりつづける'].bot, {seeds: seeds(5)});
   assert.ok(avg(m) < 35, `なぞりつづける ${m.scores}`);
   const good = many('fruit-slice', sk.fruitBot({every: 150}), {seeds: seeds(5)});
-  assert.deepEqual(good.scores, [53, 70, 51, 64, 47], 'ねらって 斬る(変更前と おなじ)');
+  // 2026-12 品質改善(序盤を ゆっくり・すくなめ)で 出る 順が かわった。平均は 57.0 → 56.8 で ほぼ おなじ
+  assert.deepEqual(good.scores, [54, 57, 55, 59, 59], 'ねらって 斬る');
 });
 
 test('アーチェリー: まっすぐ 引くだけ(風を 見ない)は 平均75点いか、照準を 的に あわせれば 95点いじょう', () => {

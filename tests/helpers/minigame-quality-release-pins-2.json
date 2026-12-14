@@ -1,0 +1,673 @@
+{
+ ".github/workflows/minigame-quality.yml": {
+  "size": 2693,
+  "after": "f526edf2233ed4990c73933da29164247478db93",
+  "before": "0da1706947e185c6e39a7ea6cdd93fb33e066f21",
+  "reverse": [
+   [
+    1970,
+    2538,
+    ""
+   ],
+   [
+    928,
+    947,
+    ""
+   ],
+   [
+    561,
+    580,
+    ""
+   ],
+   [
+    253,
+    490,
+    "# 左右2分割パッドと ロードランを たしかめる。回帰テストは npm test の tests/minigame-quality-standards-test.cjs。\n"
+   ]
+  ]
+ },
+ "docs/minigame-quality/PROGRESS.md": {
+  "size": 23435,
+  "after": "0f756298fdf1af81815d989626b8e119097783c4",
+  "before": "c290e077a3c932e61dc6ffce54feebcc163031e7",
+  "reverse": [
+   [
+    2291,
+    23435,
+    "| ID | 名前 | 本人プレイ | 発見された問題 | 実施した改善 | 水平展開 | 自動 | 実機 | PR | 本番 | 本人最終 |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| `road-themed` | ロードラン | ✅済 | 速すぎる（開始直後から最高速）<br>良い物・悪い物の区別がつきにくい<br>左右ボタンの反応が悪い（小さな矢印以外は無反応）<br>（調査）点数が物の数に依存 | 序盤ゆっくり→徐々に速く・後半は2こ組<br>丸い光＋／赤トゲ✕のしるし・開始時の見本<br>左右2分割パッド（押した瞬間に1レーン）<br>点数を割合で計算<br>海テーマの景色から🐚（取る物と同じ絵）を除外 | — | ✅ | ✅ | — | 📝PR中 | — |\n| `stack-themed` | つみあげタワー | — | — | — | — | — | — | — | — | — |\n| `stack-snowman` | ゆきだるまタワー | — | — | — | — | — | — | — | — | — |\n| `falling-block-puzzle` | ブロックパズル | — | — | — | — | — | — | — | — | — |\n| `crane-game-3d` | クレーンゲーム | — | — | — | — | — | — | — | — | — |\n| `pinball-physics` | ピンボール | — | — | — | — | — | — | — | — | — |\n| `haunted-house-3d` | おばけやしき3D | — | — | — | — | — | — | — | — | — |\n| `bowling-3d` | ボウリング | — | （調査）左右がなぞる方式で、指を置いただけでは動かない | 押している間動く左右2分割パッド（hold） | road-themedから | ✅ | ✅ | — | 📝PR中 | 🔁要再確認 |\n| `archery-3d` | アーチェリー | — | — | — | — | — | — | — | — | — |\n| `breakout-classic` | ブロックくずし | — | — | — | — | — | — | — | — | — |\n| `dragDecorate-cake` | ケーキデコレーション | — | — | — | — | — | — | — | — | — |\n| `dragDecorate-bento` | おべんとうづくり | — | — | — | — | — | — | — | — | — |\n| `p3-space` | うちゅうフライト3D | — | — | ロードランと同じ本体：速さ・しるし・2分割パッド・点数<br>景色から星（取る物と同じ絵）を除外 | road-themedから | ✅ | ✅ | — | 📝PR中 | 🔁要再確認 |\n| `p3-drive` | ハイウェイ3D | — | — | ロードランと同じ本体：速さ・しるし・2分割パッド・点数 | road-themedから | ✅ | ✅ | — | 📝PR中 | 🔁要再確認 |\n| `fp-dungeon` | ダンジョン3D | — | — | — | — | — | — | — | — | — |\n| `race-3d` | カーレース3D | — | （調査）左右がなぞる方式で、指を置いただけでは動かない | 押している間動く左右2分割パッド（hold） | road-themedから | ✅ | ✅ | — | 📝PR中 | 🔁要再確認 |\n| `rhythm-highway-3d` | リズムハイウェイ | — | — | — | — | — | — | — | — | — |\n| `tilt-maze-3d` | たまころがし迷路 | — | — | — | — | — | — | — | — | — |\n| `space-gunner-3d` | スペースガンナー | — | （調査）出現間隔・接近速度が開始直後から一定（Q-DF-1） | — | — | — | — | — | — | — |\n| `mini-golf-physics` | ミニゴルフ | — | — | — | — | — | — | — | — | — |\n| `real-fishing` | ほんかくさかなつり | — | — | — | — | — | — | — | — | — |\n| `basketball-3d` | バスケ3D | — | — | — | — | — | — | — | — | — |\n| `pingpong-3d` | 卓球3D | — | — | — | — | — | — | — | — | — |\n| `chain-puzzle` | れんさパズル | — | — | — | — | — | — | — | — | — |\n| `street-fight` | かくとうバトル | — | （調査）左右がなぞる方式で、指を置いただけでは動かない | 押している間動く左右2分割パッド（hold） | road-themedから | ✅ | ✅ | — | 📝PR中 | 🔁要再確認 |\n| `free-kick-3d` | フリーキック | — | — | — | — | — | — | — | — | — |\n| `tower-defense` | タワーディフェンス | — | — | — | — | — | — | — | — | — |\n| `roguelike-dungeon` | ローグライク | — | — | — | — | — | — | — | — | — |\n| `grand-prix-3d` | グランプリ | — | （調査）左右がなぞる方式で、指を置いただけでは動かない | 押している間動く左右2分割パッド（hold） | road-themedから | ✅ | ✅ | — | 📝PR中 | 🔁要再確認 |\n| `sky-shooter` | スカイシューター | — | — | — | — | — | — | — | — | — |\n| `jump-quest` | ジャンプクエスト | — | （調査）左右がなぞる方式で、指を置いただけでは動かない | 押している間動く左右2分割パッド（hold） | road-themedから | ✅ | ✅ | — | 📝PR中 | 🔁要再確認 |\n| `push-puzzle` | そうこばん | — | — | — | — | — | — | — | — | — |\n| `reversi-6` | オセロ | — | — | — | — | — | — | — | — | — |\n| `billiards-6` | ビリヤード | — | — | — | — | — | — | — | — | — |\n| `animal-shogi` | どうぶつしょうぎ | — | — | — | — | — | — | — | — | — |\n| `minesweeper-8` | マインスイーパー | — | — | — | — | — | — | — | — | — |\n| `snake-classic` | スネーク | — | — | — | — | — | — | — | — | — |\n| `baseball-batting` | やきゅう | — | （調査）左右がなぞる方式で、指を置いただけでは動かない | 押している間動く左右2分割パッド（hold） | road-themedから | ✅ | ✅ | — | 📝PR中 | 🔁要再確認 |\n| `ring-flight-3d` | リングフライト3D | — | — | — | — | — | — | — | — | — |\n| `bubble-shooter` | バブルシューター | — | — | — | — | — | — | — | — | — |\n| `catapult-castle` | カタパルト | — | — | — | — | — | — | — | — | — |\n| `connect-four` | コネクトフォー | — | — | — | — | — | — | — | — | — |\n| `puzzle-2048` | 2048 | — | — | — | — | — | — | — | — | — |\n| `frogger-road` | かえるのおうちがえり | — | — | — | — | — | — | — | — | — |\n| `ski-jump` | スキージャンプ | — | — | — | — | — | — | — | — | — |\n| `air-hockey` | エアホッケー | — | — | — | — | — | — | — | — | — |\n| `submarine-3d` | サブマリン3D | — | （調査）取る物と避ける物の凡例なし（Q-VI-1・軽度） | — | — | — | — | — | — | — |\n| `match-3` | フルーツマッチ3 | — | — | — | — | — | — | — | — | — |\n| `gomoku-9` | 五目ならべ | — | — | — | — | — | — | — | — | — |\n| `tank-battle` | タンクバトル | — | — | — | — | — | — | — | — | — |\n| `tennis-rally` | テニス | — | （調査）左右がなぞる方式で、指を置いただけでは動かない | 押している間動く左右2分割パッド（hold） | road-themedから | ✅ | ✅ | — | 📝PR中 | 🔁要再確認 |\n| `picross-5` | ピクロス | — | — | — | — | — | — | — | — | — |\n| `darts-board` | ダーツ | — | — | — | — | — | — | — | — | — |\n| `hang-glider-3d` | ハンググライダー3D | — | — | — | — | — | — | — | — | — |\n| `bomber-maze` | ボンバー | — | — | — | — | — | — | — | — | — |\n| `blackjack-21` | ブラックジャック | — | — | — | — | — | — | — | — | — |\n| `pipe-connect` | パイプつなぎ | — | — | — | — | — | — | — | — | — |\n| `fruit-slice` | フルーツ斬り | — | （調査）💣と果物の区別が赤い点だけ（Q-VI-1）<br>（調査）開始直後から一定の速さ（Q-DF-1） | — | — | — | — | — | — | — |\n| `track-field` | りくじょう | — | — | — | — | — | — | — | — | — |\n| `voxel-mine` | ボクセルマイニング | — | — | — | — | — | — | — | — | — |\n| `sushi-belt` | かいてんずし | — | （調査）必要な皿・わさびの強調なし、皿のふち色が無意味（Q-VI-1） | — | — | — | — | — | — | — |\n| `asteroids-classic` | アステロイド | — | — | — | — | — | — | — | — | — |\n| `yacht-dice` | ヨット | — | — | — | — | — | — | — | — | — |\n| `lights-out` | ライツアウト | — | — | — | — | — | — | — | — | — |\n| `doodle-jump` | ぴょんぴょんジャンプ | — | — | — | — | — | — | — | — | — |\n| `curling-ice` | カーリング | — | — | — | — | — | — | — | — | — |\n| `jenga-tower` | ジェンガ | — | — | — | — | — | — | — | — | — |\n| `line-trace` | せんなぞり | — | — | — | — | — | — | — | — | — |\n| `checkers-6` | チェッカー | — | — | — | — | — | — | — | — | — |\n| `memory-cards` | しんけいすいじゃく | — | — | — | — | — | — | — | — | — |\n| `halfpipe-skate` | ハーフパイプ | — | — | — | — | — | — | — | — | — |\n| `domino-run` | ドミノたおし | — | — | — | — | — | — | — | — | — |\n| `sudoku-mini` | ナンプレ | — | — | — | — | — | — | — | — | — |\n| `mancala-kalah` | マンカラ | — | — | — | — | — | — | — | — | — |\n| `plane-landing` | ひこうき着陸 | — | — | — | — | — | — | — | — | — |\n| `dot-eater` | ドットイーター | — | — | — | — | — | — | — | — | — |\n| `missile-command` | ミサイルコマンド | — | — | — | — | — | — | — | — | — |\n| `area-claim` | じんとり | — | — | — | — | — | — | — | — | — |\n| `solitaire-klondike` | ソリティア | — | — | — | — | — | — | — | — | — |\n| `hit-blow` | ヒット&ブロー | — | — | — | — | — | — | — | — | — |\n| `lunar-lander` | ルナランダー | — | （調査）左右がなぞる方式で、指を置いただけでは動かない | 押している間動く左右2分割パッド（hold） | road-themedから | ✅ | ✅ | — | 📝PR中 | 🔁要再確認 |\n| `shanghai-tiles` | 上海 | — | — | — | — | — | — | — | — | — |\n| `beach-volley` | ビーチバレー | — | （調査）左右がなぞる方式で、指を置いただけでは動かない | 押している間動く左右2分割パッド（hold） | road-themedから | ✅ | ✅ | — | 📝PR中 | 🔁要再確認 |\n| `slide-puzzle` | スライドパズル | — | — | — | — | — | — | — | — | — |\n| `sugoroku-race` | すごろく | — | — | — | — | — | — | — | — | — |\n| `takoyaki-grill` | たこやきやさん | — | — | — | — | — | — | — | — | — |\n| `road-city` | とかいラン | — | — | ロードランと同じ本体：速さ・しるし・2分割パッド・点数 | road-themedから | ✅ | ✅ | — | 📝PR中 | 🔁要再確認 |\n| `stack-harvest` | しゅうかくタワー | — | — | — | — | — | — | — | — | — |\n| `stack-acorn` | きのみタワー | — | — | — | — | — | — | — | — | — |\n| `downhill-mountain` | やまの岩場のぼり | — | （調査）障害物の🌲が景色の🌲と同じ絵（Q-VI-2） | — | — | — | — | — | — | — |\n| `downhill-snow` | ゆきのゲレンデ | — | （調査）左右がなぞる方式で、指を置いただけでは動かない<br>（調査）障害物の🌲が景色の🌲と同じ絵（Q-VI-2） | 押している間動く左右2分割パッド（hold） | road-themedから | ✅ | ✅ | — | 📝PR中 | 🔁要再確認 |\n| `fishing-sea` | うみのさかなつり | — | — | — | — | — | — | — | — | — |\n| `fishing-deepsea` | しんかいフィッシング | — | — | — | — | — | — | — | — | — |\n| `fishing-river` | みずべのさかなつり | — | — | — | — | — | — | — | — | — |\n| `road-jungle` | ジャングルラン | — | — | ロードランと同じ本体：速さ・しるし・2分割パッド・点数 | road-themedから | ✅ | ✅ | — | 📝PR中 | 🔁要再確認 |\n| `road-desert` | さばくラン | — | — | ロードランと同じ本体：速さ・しるし・2分割パッド・点数 | road-themedから | ✅ | ✅ | — | 📝PR中 | 🔁要再確認 |\n| `stack-sakura` | さくらタワー | — | — | — | — | — | — | — | — | — |\n| `ring-flight-summer` | なつのうみフライト | — | — | — | — | — | — | — | — | — |\n| `stack-leaves` | おちばタワー | — | — | — | — | — | — | — | — | — |\n| `curling-winter` | ふゆのカーリング大会 | — | — | — | — | — | — | — | — | — |\n| `eat` | たべろ！（Q） | — | （調査）食べ物と💩🪨🧦に同じ白い輪（Q-VI-1） | — | — | — | — | — | — | — |\n| `dodge` | よけろ！（Q） | — | — | — | — | — | — | — | — | — |\n| `catch` | つかまえろ！（Q） | — | — | — | — | — | — | — | — | — |\n| `mash` | れんだ！（Q） | — | — | — | — | — | — | — | — | — |\n| `clean` | そうじしろ！（Q） | — | — | — | — | — | — | — | — | — |\n| `stop` | とめろ！（Q） | — | — | — | — | — | — | — | — | — |\n| `swipe` | スワイプ！（Q） | — | — | — | — | — | — | — | — | — |\n| `medicine` | くすりをのませろ！（Q） | — | — | — | — | — | — | — | — | — |\n| `find` | さがせ！（Q） | — | — | — | — | — | — | — | — | — |\n| `charge` | ためて…はなせ！（Q） | — | — | — | — | — | — | — | — | — |\n| `partner` | こいびとは？（Q） | — | — | — | — | — | — | — | — | — |\n| `season` | きせつは？（Q） | — | — | — | — | — | — | — | — | — |\n| `jump` | とべ！（Q） | — | — | — | — | — | — | — | — | — |\n| `pull` | ひっぱれ！（Q） | — | — | — | — | — | — | — | — | — |\n| `pet` | なでろ！（Q） | — | — | — | — | — | — | — | — | — |\n| `button` | みどりでおせ！（Q） | — | — | — | — | — | — | — | — | — |\n| `flames` | けせ！（Q） | — | — | — | — | — | — | — | — | — |\n| `coins` | あつめろ！（Q） | — | （調査）🪙と💩が同じ大きさ・しるしなし（Q-VI-1） | — | — | — | — | — | — | — |\n| `cliff` | とまれ！（Q） | — | — | — | — | — | — | — | — | — |\n| `throw` | なげろ！（Q） | — | — | — | — | — | — | — | — | — |\n| `knock` | たたけ！（Q） | — | — | — | — | — | — | — | — | — |\n| `wait` | まて！（Q） | — | — | — | — | — | — | — | — | — |\n| `flee` | にげろ！（Q） | — | — | — | — | — | — | — | — | — |\n| `mole` | でたらたたけ！（Q） | — | （調査）たたかない🌷の見分けが絵文字だけ（Q-VI-1） | — | — | — | — | — | — | — |\n| `slice` | きれ！（Q） | — | — | — | — | — | — | — | — | — |\n| `guard` | まもれ！（Q） | — | — | — | — | — | — | — | — | — |\n| `bento` | つめろ！（Q） | — | — | — | — | — | — | — | — | — |\n| `spin` | まわせ！（Q） | — | — | — | — | — | — | — | — | — |\n| `lift` | もちあげろ！（Q） | — | — | — | — | — | — | — | — | — |\n| `tickle` | くすぐれ！（Q） | — | — | — | — | — | — | — | — | — |\n| `balance` | バランス！（Q） | — | — | — | — | — | — | — | — | — |\n| `color` | いろは？（Q） | — | — | — | — | — | — | — | — | — |\n| `count` | いくつ？（Q） | — | — | — | — | — | — | — | — | — |\n| `bigger` | おおきいほう！（Q） | — | — | — | — | — | — | — | — | — |\n| `odd` | ちがうの！（Q） | — | — | — | — | — | — | — | — | — |\n| `order` | じゅんばんに！（Q） | — | — | — | — | — | — | — | — | — |\n| `holdlid` | おさえろ！（Q） | — | — | — | — | — | — | — | — | — |\n| `umbrella` | あめがきたらかさ！（Q） | — | — | — | — | — | — | — | — | — |\n| `shutter` | とれ！（Q） | — | — | — | — | — | — | — | — | — |\n| `sort` | ごはんはひだり！（Q） | — | — | — | — | — | — | — | — | — |\n| `rhythm` | リズム！（Q） | — | — | — | — | — | — | — | — | — |\n| `trace` | なぞれ！（Q） | — | — | — | — | — | — | — | — | — |\n| `pushbox` | おしだせ！（Q） | — | — | — | — | — | — | — | — | — |\n| `fish` | ひいたら つれ！（Q） | — | — | — | — | — | — | — | — | — |\n| `stack` | つめ！（Q） | — | — | — | — | — | — | — | — | — |\n| `pair` | おなじの！（Q） | — | — | — | — | — | — | — | — | — |\n| `doors` | どっち？（Q） | — | — | — | — | — | — | — | — | — |\n| `sneak` | そっとはこべ！（Q） | — | — | — | — | — | — | — | — | — |\n| `feather` | ふけ！（Q） | — | — | — | — | — | — | — | — | — |\n| `weather` | てんきは？（Q） | — | — | — | — | — | — | — | — | — |\n"
+   ],
+   [
+    1173,
+    2267,
+    "| 日付 | 対象 | 内容 | 基準 | PR | 本番 |\n| --- | --- | --- | --- | --- | --- |\n| 2026-12-14 | ロードラン（road-themed） | 速さ・良い物/悪い物の識別・左右操作・点数。同じ本体5本と左右操作10本へ水平展開 | Q-IN-1, Q-IN-2, Q-IN-3, Q-VI-1, Q-VI-2, Q-DF-1, Q-DF-2, Q-FT-1, Q-SC-1 | — | 📝PR中 |\n"
+   ],
+   [
+    220,
+    1152,
+    "- 本人プレイ確認済み：1本／改善済み：16本／本人の最終確認済み：0本／要再確認：15本\n- 「自動」はハーネスの回帰テスト、「実機」は実ブラウザ（Chromium・WebKit）の操作検証。どちらも本人のプレイ確認とは別。\n"
+   ]
+  ]
+ },
+ "docs/minigame-quality/STANDARDS.md": {
+  "size": 18173,
+  "after": "246ce88fe6e9f12489827ecb06a7dc8a67b9337f",
+  "before": "199b2bf7988c70f1aee1ee8e1590c48dd18427be",
+  "reverse": [
+   [
+    16011,
+    18173,
+    ""
+   ],
+   [
+    14325,
+    14406,
+    "11. 回帰：Q-RG-1〜5\n"
+   ],
+   [
+    11823,
+    13724,
+    "- **Q-RG-5** 公開・保護の固定値も同じPRで更新する：`tools/pages/allowlist.json` の `reviewed_runtime_sources`（新しい外部ファイル参照がないことを確認してから）、`python3 tools/music/sync_pages.py --write`、`tests/helpers/home-ambience-release.json`（`manifest` は allowlist.json の sha256、変えた公開ファイルの sha256。`node tools/verify-home-ambience-release.cjs` で確認）、最後に `python3 tools/minigame-quality/release-pins.py origin/main tests/helpers/minigame-quality-release-pins.json`（変更前後のバイト差分。過去リリースの保護テストが使う）。次の回では、ファイル名を回ごとに分けて `approved-notation-v6.cjs` の先頭につなぐ。\n"
+   ],
+   [
+    9563,
+    10134,
+    "- **Q-SC-1 点数は「うまさ」の割合で決める。** 速さや物の数を調整しても、同じうまさなら同じ点になるようにする（例：届いた取る物を全部連続で取った点との割合）。放置では低い点、ノーミスで100点。起点：ロードラン。\n"
+   ],
+   [
+    8754,
+    9000,
+    "- **Q-HT-2** 取る物は広め、避ける物は狭めに判定する（かすっただけで当たりにしない）。\n"
+   ],
+   [
+    6604,
+    7612,
+    "- **Q-DF-1 序盤はゆっくり始め、時間とともに難しくする。** 開始直後から最高速にしない。物が見えてから届くまで、序盤は2.5秒以上を目安にする。起点：ロードラン（開始直後から約1.4秒・0.5秒おき）。\n"
+   ],
+   [
+    5371,
+    6347,
+    "- **Q-VI-1 取る物・避ける物は、色だけでなく形でも一瞬で区別できる。** 取る物＝丸い光の輪と「＋」、避ける物＝赤いトゲトゲの輪と「✕」（`drawRushMark`）。小さく見える遠くの物にも輪郭を付ける。起点：ロードラン。\n- **Q-VI-2** 背景・景色に、そのゲームの取る物・避ける物と同じ絵を使わない。起点：ロードラン（宇宙の🌟・海の🐚が景色にもあった）。\n"
+   ],
+   [
+    741,
+    2223,
+    ""
+   ]
+  ]
+ },
+ "docs/minigame-quality/progress.json": {
+  "size": 51313,
+  "after": "510df989a28c8dd6ab597c110533be148f79f1c9",
+  "before": "fc74bdf6df8eda3b4dd5743c12952c20ef178629",
+  "reverse": [
+   [
+    51311,
+    51313,
+    "}"
+   ],
+   [
+    48312,
+    48447,
+    "   \"notes\": []\n"
+   ],
+   [
+    44520,
+    44567,
+    "   \"deploy\": \"none\",\n   \"ownerFinal\": \"no\",\n"
+   ],
+   [
+    44235,
+    44505,
+    "   \"issues\": [],\n   \"improvements\": [],\n   \"rolloutFrom\": null,\n   \"autoTest\": \"none\",\n   \"browserTest\": \"none\",\n"
+   ],
+   [
+    43514,
+    43561,
+    "   \"deploy\": \"none\",\n   \"ownerFinal\": \"no\",\n"
+   ],
+   [
+    43315,
+    43499,
+    "   \"improvements\": [],\n   \"rolloutFrom\": null,\n   \"autoTest\": \"none\",\n   \"browserTest\": \"none\",\n"
+   ],
+   [
+    43210,
+    43309,
+    "    \"（調査）たたかない🌷の見分けが絵文字だけ（Q-VI-1）\"\n"
+   ],
+   [
+    41619,
+    41666,
+    "   \"deploy\": \"none\",\n   \"ownerFinal\": \"no\",\n"
+   ],
+   [
+    41444,
+    41604,
+    "   \"improvements\": [],\n   \"rolloutFrom\": null,\n   \"autoTest\": \"none\",\n   \"browserTest\": \"none\",\n"
+   ],
+   [
+    41341,
+    41438,
+    "    \"（調査）🪙と💩が同じ大きさ・しるしなし（Q-VI-1）\"\n"
+   ],
+   [
+    37068,
+    37212,
+    "   \"notes\": []\n"
+   ],
+   [
+    36449,
+    36496,
+    "   \"deploy\": \"none\",\n   \"ownerFinal\": \"no\",\n"
+   ],
+   [
+    36207,
+    36434,
+    "   \"improvements\": [],\n   \"rolloutFrom\": null,\n   \"autoTest\": \"none\",\n   \"browserTest\": \"none\",\n"
+   ],
+   [
+    36109,
+    36201,
+    "    \"（調査）食べ物と💩🪨🧦に同じ白い輪（Q-VI-1）\"\n"
+   ],
+   [
+    34745,
+    34783,
+    "   \"notes\": []\n"
+   ],
+   [
+    34679,
+    34717,
+    "   \"pr\": null,\n   \"deploy\": \"pr\",\n"
+   ],
+   [
+    34323,
+    34361,
+    "   \"notes\": []\n"
+   ],
+   [
+    34257,
+    34295,
+    "   \"pr\": null,\n   \"deploy\": \"pr\",\n"
+   ],
+   [
+    32974,
+    33012,
+    "   \"notes\": []\n"
+   ],
+   [
+    32674,
+    32824,
+    "    \"押している間動く左右2分割パッド（hold）\"\n"
+   ],
+   [
+    32445,
+    32647,
+    "    \"（調査）左右がなぞる方式で、指を置いただけでは動かない\",\n    \"（調査）障害物の🌲が景色の🌲と同じ絵（Q-VI-2）\"\n"
+   ],
+   [
+    32032,
+    32140,
+    "    \"（調査）障害物の🌲が景色の🌲と同じ絵（Q-VI-2）\"\n"
+   ],
+   [
+    31258,
+    31296,
+    "   \"notes\": []\n"
+   ],
+   [
+    31192,
+    31230,
+    "   \"pr\": null,\n   \"deploy\": \"pr\",\n"
+   ],
+   [
+    29944,
+    29982,
+    "   \"notes\": []\n"
+   ],
+   [
+    29878,
+    29916,
+    "   \"pr\": null,\n   \"deploy\": \"pr\",\n"
+   ],
+   [
+    29162,
+    29200,
+    "   \"notes\": []\n"
+   ],
+   [
+    29096,
+    29134,
+    "   \"pr\": null,\n   \"deploy\": \"pr\",\n"
+   ],
+   [
+    23019,
+    23066,
+    "   \"deploy\": \"none\",\n   \"ownerFinal\": \"no\",\n"
+   ],
+   [
+    22717,
+    23004,
+    "   \"improvements\": [],\n   \"rolloutFrom\": null,\n   \"autoTest\": \"none\",\n   \"browserTest\": \"none\",\n"
+   ],
+   [
+    22592,
+    22711,
+    "    \"（調査）必要な皿・わさびの強調なし、皿のふち色が無意味（Q-VI-1）\"\n"
+   ],
+   [
+    21810,
+    21857,
+    "   \"deploy\": \"none\",\n   \"ownerFinal\": \"no\",\n"
+   ],
+   [
+    21369,
+    21795,
+    "   \"improvements\": [],\n   \"rolloutFrom\": null,\n   \"autoTest\": \"none\",\n   \"browserTest\": \"none\",\n"
+   ],
+   [
+    21189,
+    21363,
+    "    \"（調査）💣と果物の区別が赤い点だけ（Q-VI-1）\",\n    \"（調査）開始直後から一定の速さ（Q-DF-1）\"\n"
+   ],
+   [
+    19255,
+    19293,
+    "   \"notes\": []\n"
+   ],
+   [
+    19189,
+    19227,
+    "   \"pr\": null,\n   \"deploy\": \"pr\",\n"
+   ],
+   [
+    17776,
+    17925,
+    "   \"notes\": []\n"
+   ],
+   [
+    14986,
+    15024,
+    "   \"notes\": []\n"
+   ],
+   [
+    14920,
+    14958,
+    "   \"pr\": null,\n   \"deploy\": \"pr\",\n"
+   ],
+   [
+    12723,
+    12761,
+    "   \"notes\": []\n"
+   ],
+   [
+    12657,
+    12695,
+    "   \"pr\": null,\n   \"deploy\": \"pr\",\n"
+   ],
+   [
+    11922,
+    11960,
+    "   \"notes\": []\n"
+   ],
+   [
+    11856,
+    11894,
+    "   \"pr\": null,\n   \"deploy\": \"pr\",\n"
+   ],
+   [
+    10523,
+    10561,
+    "   \"notes\": []\n"
+   ],
+   [
+    10457,
+    10495,
+    "   \"pr\": null,\n   \"deploy\": \"pr\",\n"
+   ],
+   [
+    8522,
+    8569,
+    "   \"deploy\": \"none\",\n   \"ownerFinal\": \"no\",\n"
+   ],
+   [
+    8291,
+    8507,
+    "   \"improvements\": [],\n   \"rolloutFrom\": null,\n   \"autoTest\": \"none\",\n   \"browserTest\": \"none\",\n"
+   ],
+   [
+    8181,
+    8285,
+    "    \"（調査）出現間隔・接近速度が開始直後から一定（Q-DF-1）\"\n"
+   ],
+   [
+    7398,
+    7436,
+    "   \"notes\": []\n"
+   ],
+   [
+    7332,
+    7370,
+    "   \"pr\": null,\n   \"deploy\": \"pr\",\n"
+   ],
+   [
+    6615,
+    6653,
+    "   \"notes\": []\n"
+   ],
+   [
+    6549,
+    6587,
+    "   \"pr\": null,\n   \"deploy\": \"pr\",\n"
+   ],
+   [
+    6194,
+    6232,
+    "   \"notes\": []\n"
+   ],
+   [
+    6128,
+    6166,
+    "   \"pr\": null,\n   \"deploy\": \"pr\",\n"
+   ],
+   [
+    4483,
+    4521,
+    "   \"notes\": []\n"
+   ],
+   [
+    4417,
+    4455,
+    "   \"pr\": null,\n   \"deploy\": \"pr\",\n"
+   ],
+   [
+    2180,
+    2218,
+    "   \"notes\": []\n"
+   ],
+   [
+    2119,
+    2157,
+    "   \"pr\": null,\n   \"deploy\": \"pr\",\n"
+   ],
+   [
+    1185,
+    1340,
+    "   \"deploy\": \"pr\"\n"
+   ],
+   [
+    401,
+    1170,
+    ""
+   ]
+  ]
+ },
+ "games.js": {
+  "size": 1054429,
+  "after": "6e3a0c8296278f66b25a6f64766df01989c54f07",
+  "before": "00fc5bc1bce2d3689977087cd27aaf9972395dca",
+  "reverse": [
+   [
+    759862,
+    760852,
+    "          ctx.globalAlpha = a; ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(pl.x, y + 8 * s, 22 * s, 6 * s, 0, 0, Math.PI * 2); ctx.fill();\n          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(pl.x, y + 4 * s, 22 * s, 8 * s, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = pl.color; ctx.lineWidth = 2.5 * s; ctx.stroke();\n"
+   ],
+   [
+    757780,
+    758000,
+    "          let best = null, bd = 1e9; for (const pl of plates) { if (pl.taken) continue; const L = LANES[pl.lane]; const d = Math.hypot(pl.x - p.x, L.y - 6 - p.y); if (d < 26 * L.scale && d < bd) { bd = d; best = pl; } }\n"
+   ],
+   [
+    755911,
+    756180,
+    "          <div class=\"mg-hint\" id=\"sbHint\">上の「注文」と同じネタのお皿を、レーンからタップして取る。ちがうお皿や🌶わさびはペナルティ。早くそろえるとボーナス。</div>`;\n"
+   ],
+   [
+    728686,
+    729066,
+    "          for (const o of objs) { ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(o.a || 0); ctx.font = '36px sans-serif'; ctx.fillText(o.emoji, 0, 1); ctx.restore(); if (o.bomb) { ctx.fillStyle = `rgba(255,80,80,${0.4 + 0.3 * Math.sin(now / 100)})`; ctx.beginPath(); ctx.arc(o.x + 10, o.y - 14, 3, 0, Math.PI * 2); ctx.fill(); } }\n"
+   ],
+   [
+    726271,
+    726420,
+    "          spawnCd -= dt; if (spawnCd <= 0) { spawn(); spawnCd = lerp(1.3, 0.9, difficulty) + Math.random() * 0.5; }\n"
+   ],
+   [
+    725483,
+    726226,
+    "          const n = 1 + (Math.random() < lerp(0.3, 0.55, difficulty) ? 1 : 0) + (Math.random() < 0.2 ? 1 : 0);\n          for (let i = 0; i < n; i++) { const bomb = Math.random() < lerp(0.12, 0.2, difficulty); const x = 30 + Math.random() * (W - 60); const k = Math.floor(Math.random() * FRUITS.length); objs.push({ x, y: H + 20, vx: (W / 2 - x) * 0.6 + (Math.random() - 0.5) * 60, vy: -(lerp(520, 560, difficulty) + Math.random() * 90), r: 20, emoji: bomb ? '💣' : FRUITS[k], bomb, color: ['#e63946', '#f77f00', '#d62839', '#ffd23f', '#e5383b', '#80b918', '#ffb703'][k], rot: (Math.random() - 0.5) * 4 }); }\n"
+   ],
+   [
+    724787,
+    725456,
+    ""
+   ],
+   [
+    721429,
+    721676,
+    "          <div class=\"mg-hint\" id=\"fsHint\">指で素早くなぞってフルーツを切る!1回のスワイプで何こも切るとコンボ。💣を切るとライフが減る。落としすぎにも注意。</div>`;\n"
+   ],
+   [
+    245231,
+    245607,
+    "          if (now - lastSpawn > SPAWN_MS && enemies.length < 6) { spawn(now); lastSpawn = now; }\n"
+   ],
+   [
+    243409,
+    243813,
+    "          enemies.push({ x: (Math.random() - 0.5) * 2, y: (Math.random() - 0.5) * 1.2, z: 7.5, vz: -APPROACH * (boss ? 0.7 : 0.85 + Math.random() * 0.35), vx: (Math.random() - 0.5) * 0.5, vy: (Math.random() - 0.5) * 0.25, emoji: boss ? bossEmoji : enemyEmojis[Math.floor(Math.random() * enemyEmojis.length)], hp: boss ? 3 : 1, boss, state: 'approach', stateAt: now, hitFlash: 0 });\n"
+   ],
+   [
+    243286,
+    243324,
+    "        function spawn(now) {\n"
+   ],
+   [
+    129016,
+    129378,
+    "            segments[n].sprites.push({ emoji: Math.random() < 0.5 ? '🌲' : '🪨', offset: off, size: 0.3, item });\n"
+   ],
+   [
+    127823,
+    127948,
+    ""
+   ],
+   [
+    126202,
+    126468,
+    "          <div class=\"mg-hint\" id=\"dhHint\">画面下のパッドの左半分・右半分を押すか、画面のドラッグでハンドル操作。🚩🚩の間を通り、🪵はジャンプでこえよう。</div>\n"
+   ]
+  ]
+ },
+ "index.html": {
+  "size": 73939,
+  "after": "86b64e14fb6c3dcc6204926e955e35dd1f904535",
+  "before": "5cfd7aa5d17c593af1f2d75927f4069d10e2847e",
+  "reverse": [
+   [
+    71540,
+    71640,
+    "  <script src=\"quick.js?v=583d114bd8f4\"></script>\n  <script src=\"games.js?v=008ab9e2e144\"></script>\n"
+   ]
+  ]
+ },
+ "quick.js": {
+  "size": 99678,
+  "after": "53cbdf25b860f88df16f79f1f4f435b1bb94ac2c",
+  "before": "3e56fd02d858ff1e776121257cd65c6251b02c40",
+  "reverse": [
+   [
+    54401,
+    54738,
+    "          draw(ctx) { bg(ctx, W, H, '#fff8e6', '#f7e6c4'); glyph(ctx, '🍱', box.x, box.y, 70); ring(ctx, box.x, box.y, 48, 'rgba(0,0,0,.25)', 2); for (const it of items) if (!it.done) glyph(ctx, it.ch, it.x, it.y, it.held ? 46 : 40); glyph(ctx, sprite(), W * 0.85, H * 0.9, 34); },\n"
+   ],
+   [
+    49816,
+    50301,
+    "          draw(ctx) { bg(ctx, W, H, '#e8f5d8', '#c9e5b0'); for (const h of holes) glyph(ctx, '🕳️', h.x, h.y + 8, 44); if (mole) glyph(ctx, mole.bad ? '🌷' : '💩', mole.h.x, mole.h.y - 8, 40); if (ctx) { ctx.fillStyle = '#333'; ctx.font = 'bold 18px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(`${hits}／${need}`, W / 2, H * 0.12); } glyph(ctx, sprite(), W * 0.85, H * 0.9, 34); },\n"
+   ],
+   [
+    41679,
+    42171,
+    "          draw(ctx) { bg(ctx, W, H, '#fff9dd', '#ffeeb0'); if (ctx) { ctx.fillStyle = 'rgba(0,0,0,.15)'; ctx.fillRect(W * 0.2, H * 0.1, W * 0.6, 12); ctx.fillStyle = '#ffb703'; ctx.fillRect(W * 0.2, H * 0.1, W * 0.6 * clamp(got / need, 0, 1), 12); } for (const c of coins) if (!c.done) glyph(ctx, c.bad ? '💩' : '🪙', c.x, c.y, 30); glyph(ctx, '🧺', basket.x, basket.y + 8, 52); glyph(ctx, sprite(), basket.x, basket.y - 34, 34); },\n"
+   ],
+   [
+    15529,
+    15739,
+    "          draw(ctx) { bg(ctx, W, H, '#fff6e5', '#ffe2c4'); glyph(ctx, sprite(), W / 2, H * 0.9, 44); for (const it of items) { ring(ctx, it.x, it.y, it.r + 4, 'rgba(255,255,255,.8)', 3); glyph(ctx, it.ch, it.x, it.y, 46); } },\n"
+   ],
+   [
+    11556,
+    11663,
+    "    \"食べものを弁当箱までドラッグ。うんちは入れない。\",\n"
+   ],
+   [
+    11163,
+    11300,
+    "    \"穴から出たうんちを、画面に出た数だけタップしよう。花が出たら押さないでね。\",\n"
+   ],
+   [
+    10489,
+    10612,
+    "    \"左右になぞってかごを動かす。コインを取り、他はよける。\",\n"
+   ],
+   [
+    8564,
+    8692,
+    "    \"食べものをタップ。うんち・石・くつ下は押さない。\",\n"
+   ],
+   [
+    5865,
+    7883,
+    ""
+   ]
+  ]
+ },
+ "tests/helpers/approved-notation-v6.cjs": {
+  "size": 5120,
+  "after": "0b0bc4bab74b956ea1ee50230eaec57eb1d3f84e",
+  "before": "dd386d8260328288752bef4debfc79de67cde1b4",
+  "reverse": [
+   [
+    1827,
+    1892,
+    ""
+   ],
+   [
+    1594,
+    1776,
+    ""
+   ]
+  ]
+ },
+ "tests/helpers/home-ambience-release.json": {
+  "size": 7524,
+  "after": "73248fdb56641c263fefd10740083a39dfddfee5",
+  "before": "a769336fc911567c222ca6adb7d8e0c4fd248f0a",
+  "reverse": [
+   [
+    7339,
+    7518,
+    "    \"world-atmosphere.mjs\": \"f8d603bcec9e3feb38b6903f482ad2b1b669b6b019ffdbe96bd0f68d31f91a28\"\n"
+   ],
+   [
+    6827,
+    6913,
+    "    \"index.html\": \"229127b2c01ef14553a1ade24fee5009a9281e9454607dc42d408f52855af1e8\",\n"
+   ],
+   [
+    4633,
+    4717,
+    "    \"games.js\": \"008ab9e2e144d26629724dbeaebd68ed804d3db81fcf6bacbc24c798adada49b\",\n"
+   ],
+   [
+    2,
+    84,
+    "  \"manifest\": \"6c1a1742aba6b83461963b596d5bbee3e40aeab4f9838db866e9c86f94bc419c\",\n"
+   ]
+  ]
+ },
+ "tests/minigame-quality-standards-test.cjs": {
+  "size": 14202,
+  "after": "e93dbb0d17153fa56db9fff52959039b13c992de",
+  "before": "89fd8943924e466b68cd4cba5e3cb5bbf2879f47",
+  "reverse": [
+   [
+    7368,
+    12814,
+    ""
+   ]
+  ]
+ },
+ "tests/minigame-scoring-p3-test.cjs": {
+  "size": 9052,
+  "after": "5f4390a10ac48879c982766c760b86f2ccd3bf92",
+  "before": "6f296f3a481ff138d975a397c5757f9f7c36e10c",
+  "reverse": [
+   [
+    4020,
+    4240,
+    "  assert.deepEqual(good.scores, [53, 70, 51, 64, 47], 'ねらって 斬る(変更前と おなじ)');\n"
+   ]
+  ]
+ },
+ "tools/minigame-quality/progress.cjs": {
+  "size": 5129,
+  "after": "170bac8c0b8586af7b3cc8b94181c277f2cc0569",
+  "before": "f8ad01f1f51e9f9352ce73f9658c01807ddf022b",
+  "reverse": [
+   [
+    4019,
+    4509,
+    "    lines.push(`| \\`${g.id}\\` | ${g.name}${g.kind === 'quick' ? '（Q）' : ''} | ${OWNER[g.ownerPlay]} | ${cell(g.issues)} | ${cell(g.improvements)} | ${g.rolloutFrom ? g.rolloutFrom + 'から' : '—'} | ${AUTO[g.autoTest]} | ${AUTO[g.browserTest]} | ${g.pr || '—'} | ${DEPLOY[g.deploy]} | ${OWNER[g.ownerFinal]} |`);\n"
+   ],
+   [
+    3643,
+    3928,
+    "  lines.push('| ID | 名前 | 本人プレイ | 発見された問題 | 実施した改善 | 水平展開 | 自動 | 実機 | PR | 本番 | 本人最終 |');\n  lines.push('| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |');\n"
+   ],
+   [
+    3272,
+    3596,
+    "  lines.push('| 日付 | 対象 | 内容 | 基準 | PR | 本番 |', '| --- | --- | --- | --- | --- | --- |');\n  for (const r of data.rounds) lines.push(`| ${r.date} | ${r.target} | ${r.summary} | ${r.standards.join(', ')} | ${r.pr || '—'} | ${DEPLOY[r.deploy] || r.deploy} |`);\n"
+   ],
+   [
+    2290,
+    3232,
+    "  lines.push('- 「自動」はハーネスの回帰テスト、「実機」は実ブラウザ（Chromium・WebKit）の操作検証。どちらも本人のプレイ確認とは別。', '');\n"
+   ],
+   [
+    1362,
+    1426,
+    ""
+   ],
+   [
+    376,
+    1012,
+    "// 「自動テスト済み(autoTest)」と「本人のプレイ確認(ownerPlay / ownerFinal)」は 別の 欄。\n"
+   ]
+  ]
+ },
+ "tools/pages/allowlist.json": {
+  "size": 330166,
+  "after": "6e47ad1834e2804cedcaba26c21168e3a84dcae8",
+  "before": "aefb726be9f4f50da1397013748fc34ee0addac5",
+  "reverse": [
+   [
+    307372,
+    307456,
+    "    \"quick.js\": \"583d114bd8f485b8adcfd327dd4bdf73163df3b8de77e00b5b3129c9a2d57f5b\",\n"
+   ],
+   [
+    293573,
+    293659,
+    "    \"index.html\": \"229127b2c01ef14553a1ade24fee5009a9281e9454607dc42d408f52855af1e8\",\n"
+   ],
+   [
+    291169,
+    291253,
+    "    \"games.js\": \"008ab9e2e144d26629724dbeaebd68ed804d3db81fcf6bacbc24c798adada49b\",\n"
+   ]
+  ]
+ }
+}
