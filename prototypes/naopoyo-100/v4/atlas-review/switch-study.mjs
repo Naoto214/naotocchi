@@ -1,6 +1,8 @@
 import {tile, loadArt} from '../../render.mjs';
 
-import {paintCrate} from './crate-art.mjs';
+import {renderDraft} from '../v6/render.mjs';
+import {drawActors} from '../../../naopoyo-chapter1/render.mjs';
+import {crateScene,paintCrate} from './crate-art.mjs';
 
 const fixtures = [
   ['fixture.plate.hold','床スイッチ','木目を通した細長い踏板','浅いくぼみにはめた円い踏石'],
@@ -89,26 +91,85 @@ function sample(parent,px,label,paint){
 const failures=await loadArt();
 const lineup=document.querySelector('#lineup');
 sample(lineup,48,'木箱',c=>paintCrate(c,Number(weight.value)));
+function simple(c,kind,on,style){
+  const y=(kind===0?51:42)+(on?3:0);
+  function shape(path,fill){
+    c.beginPath();path();c.fillStyle=fill;c.fill();c.lineWidth=2.5;c.strokeStyle='#475754';c.stroke();
+  }
+  const oval=(x,y,rx,ry,fill)=>shape(()=>c.ellipse(x,y,rx,ry,0,0,Math.PI*2),fill);
+  const rect=(x,y,w,h,r,fill)=>shape(()=>c.roundRect(x,y,w,h,r),fill);
+  let markY=y;
+  if(kind<2){
+    if(kind===1){
+      rect(22,68,56,11,3,'#677677');rect(45,48,10,22,2,'#84928e');
+    }
+    oval(50,y+5,39,20,'#657574');oval(50,y,39,20,'#bac7bf');
+  }else{
+    c.fillStyle='#c7c9b8';c.fillRect(20,19,60,66);
+    rect(12,10,9,79,2,'#586867');rect(79,10,9,79,2,'#586867');
+    rect(12,10,76,9,2,'#788783');
+    const bottom=on?30:79;
+    for(const x of [25,39,55,69])rect(x,18,6,bottom-18,1,'#a7b5ae');
+    rect(21,bottom-4,58,5,1,'#9baaa3');
+    // The inscription sits on the fixed stone sill, visible through the open gate.
+    markY=51;
+  }
+  const glyph=kind===1?weight.value:link.value;
+  c.font='800 37px sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
+  c.lineWidth=on && style==='halo'?8:3;
+  c.strokeStyle=on && style==='halo'?'#bcf5bb':on && style==='ink'?'#28483a':'#d5ded1';
+  c.fillStyle=on && style==='ink'?'#99f394':'#324840';
+  c.strokeText(glyph,50,markY+2);c.fillText(glyph,50,markY+2);
+}
+
+function fixture(c,kind,on,design){
+  c.scale(.01,.01);
+  if(design==='previous')illustration(c,kind,2,on,{mark:true,signal:true});
+  else simple(c,kind,on,design);
+}
 const variants=[
-  ['現行',0,{}],['B原案 · 石と鉄',2,{}],['B＋数字・対応印',2,{mark:true}],
-  ['B＋作動表示',2,{signal:true}],['B＋数字・対応印＋作動表示',2,{mark:true,signal:true}]
+  ['前回のB改善案','previous'],['中央に直描き · 文字色','ink'],['中央に直描き · 文字の周囲','halo']
 ];
 fixtures.forEach(([id,name,woodNote],kind)=>{
   const section=document.createElement('section'), heading=document.createElement('h2'), row=document.createElement('div');
   heading.textContent=name;row.className='row';section.append(heading,row);document.querySelector('#studies').append(section);
-  function paint(c,on,design,flags){
-    if(!design){tile(c,id,kind===1?{active:on,exact:Number(weight.value)}:{active:on});return}
-    c.scale(.01,.01);illustration(c,kind,design,on,flags);
+  sample(lineup,48,name,(c,on)=>fixture(c,kind,on,'ink'));
+  function card(parent,title,paint){
+    const article=document.createElement('article'),h=document.createElement('h3'),samples=document.createElement('div');
+    samples.className='samples';h.textContent=title;article.append(h,samples);parent.append(article);
+    for(const px of [96,36,48])sample(samples,px,px+'px',paint);
   }
-  sample(lineup,48,name,(c,on)=>paint(c,on,2,{mark:true,signal:true}));
-  for(const [title,design,flags] of [...variants,[name+' · '+woodNote,1,{}]]){
-    const card=document.createElement('article'),h=document.createElement('h3'),samples=document.createElement('div');
-    samples.className='samples';h.textContent=title;card.append(h,samples);
-    (design===1?document.querySelector('#history'):row).append(card);
-    for(const px of [96,36,48])sample(samples,px,px+'px',(c,on)=>paint(c,on,design,flags));
+  for(const [title,design] of variants)card(row,title,(c,on)=>fixture(c,kind,on,design));
+  const history=document.querySelector('#history');
+  card(history,name+' · 現行',(c,on)=>tile(c,id,kind===1?{active:on,exact:Number(weight.value)}:{active:on}));
+  for(const [title,design,flags] of [[woodNote,1,{}],['B原案',2,{}],['数字・対応印',2,{mark:true}],['作動表示',2,{signal:true}]]){
+    card(history,name+' · '+title,(c,on)=>{c.scale(.01,.01);illustration(c,kind,design,on,flags)});
   }
 });
-function draw(){for(const view of views)view(phase.selectedIndex===1)}
-for(const control of [phase,weight,link])control.onchange=draw;
+const scene=crateScene(),board=document.querySelector('#scene');
+const cover=document.querySelector('#cover'),design=document.querySelector('#design'),cell=document.querySelector('#cell');
+function drawBoard(on){
+  const px=Number(cell.value);board.style.width=board.style.height=8*px+'px';
+  renderDraft(board,scene.d,scene.state,{now:1,reduced:true},{gimmicks:false,actors:false});
+  const c=board.getContext('2d'),unit=board.width/8;
+  const sprite=document.createElement('canvas');sprite.width=sprite.height=unit;
+  const layer=sprite.getContext('2d');
+  for(const [kind,x] of [2,4,6].entries()){
+    layer.setTransform(1,0,0,1,0,0);layer.clearRect(0,0,unit,unit);
+    layer.setTransform(unit,0,0,unit,0,0);fixture(layer,kind,on,design.value);
+    c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(sprite,x*unit,3*unit);c.restore();
+    if(kind===2 || cover.value==='empty')continue;
+    c.save();
+    if(cover.value==='crate'){
+      c.setTransform(unit,0,0,unit,x*unit,3*unit);paintCrate(c,Number(weight.value));
+    }else{
+      c.setTransform(1,0,0,1,0,0);
+      drawActors(c,{actors:[{...scene.state.actors[0],x,y:3}]},null,unit,board.width,[],1,true);
+    }
+    c.restore();
+  }
+}
+function draw(){const on=phase.selectedIndex===1;for(const view of views)view(on);drawBoard(on)}
+for(const control of [phase,weight,link,cover,design,cell])control.onchange=draw;
 draw();
 document.querySelector('[role=status]').textContent=failures.length?'一部素材を読み込めませんでした。':'イラスト選定用の静止画です。';
