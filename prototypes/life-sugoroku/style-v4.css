@@ -6,3 +6,9 @@ html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
 .stage-list a{display:grid;gap:.3rem;color:inherit;text-decoration:none;background:#fff9ec;border:2px solid #c7c7ae;border-radius:14px;overflow:hidden;padding-bottom:.5rem}
 .stage-list [aria-current=true]{border-color:#457866}
 .stage-list img{width:100%;height:68px;object-fit:cover}
+
+.board-wrap.swiss-board {background:#ebe7d5}
+.board-wrap.swiss-board[data-overview="true"] {aspect-ratio:3 / 2;height:auto;max-height:55svh;padding-bottom:42px;box-sizing:content-box}
+.swiss-board[data-overview="true"] .board-controls {background:#f7f2e5e8;border-radius:14px}
+
+.route-name{display:block;color:#305b50;margin-bottom:3px;font-size:1.03em}

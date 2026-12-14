@@ -61,19 +61,22 @@ export const board=stops.map((row,id)=>{
  return {id,label,lon:+lon,lat:+lat,anchor,x:anchor.x+dx,y:anchor.y+dy,type,region,worldRegion:region,next};
 });
 const hergiswil=[8.31,46.98],wildi=[7.87,46.665],spiez=[7.68,46.687],reichenau=[9.41,46.82],oberalp=[8.67,46.66],samedan=[9.87,46.53],pontresina=[9.90,46.49];
+// Intermediate junctions and valleys shape one die step. Returning trains retrace them.
+const berninaClimb=[[9.957,46.452],[9.991,46.436],[10.011,46.409]];
+const poschiavoDescent=[[10.004,46.392],[9.997,46.374],[10.044,46.364],[10.041,46.347],[10.065,46.338]];
 const via={
  '2-3':[hergiswil,[8.36,46.91]],'2-5':[hergiswil,[8.24,46.89],[8.16,46.8]],
- '4-5':[3,[8.36,46.91],hergiswil,[8.24,46.89],[8.16,46.8]],'5-6':[[8.18,46.73]],
- '7-8':[wildi],'7-12':[wildi,[7.9,46.63]],'11-12':[[7.974,46.574],10],
- '12-13':[wildi,7,spiez],'18-19':[[6.95,46.34],[7,46.22]],'21-22':[[7.8,46.18]],'24-25':[23,22,[7.8,46.18],21],
+ '4-5':[[8.424,46.782],[8.400,46.798],3,[8.36,46.91],hergiswil,[8.24,46.89],[8.16,46.8]],'5-6':[[8.18,46.73]],
+ '3-4':[[8.400,46.798],[8.424,46.782]],'7-8':[wildi],'7-12':[wildi,[7.9,46.63]],'11-12':[[7.974,46.574],10,[7.997,46.599],[8.021,46.621]],
+ '12-13':[[7.90,46.633],wildi,7,[7.858,46.685],[7.775,46.666],[7.70,46.662],spiez],'18-19':[[6.95,46.34],[7,46.22]],'21-22':[[7.8,46.18]],'24-25':[23,22,[7.8,46.18],21],
  '25-26':[[8.15,46.40],[8.35,46.53],[8.52,46.60]],'26-34':[oberalp],
  '28-29':[[8.7,46.48],[8.97,46.36]],'31-32':[30,[8.98,46.16],[8.92,46.12]],'32-33':[[8.97,45.93],[8.98,45.87]],
  '33-34':[[8.98,45.87],[8.97,45.93],32,29,[8.97,46.36],[8.7,46.48],28,27,26,oberalp],
  '34-35':[[9.20,46.77],reichenau],'35-36':[reichenau],'35-44':[45,[9.71,46.91],[9.88,46.87]],
- '40-41':[[9.84,46.59],[9.89,46.58],samedan],'41-42':[pontresina,[10,46.43]],
- '42-43':[[10.03,46.374]],'43-44':[[10.03,46.374],42,pontresina,samedan,[9.89,46.58],[9.84,46.59],40,39,[9.77,46.72]],
+ '39-40':[[9.695,46.651],[9.720,46.637]],'40-41':[[9.84,46.59],[9.89,46.58],samedan],'41-42':[[9.865,46.509],pontresina,...berninaClimb],
+ '42-43':poschiavoDescent,'43-44':[...poschiavoDescent.slice().reverse(),42,...berninaClimb.slice().reverse(),pontresina,samedan,[9.89,46.58],[9.84,46.59],40,39,[9.77,46.72]],
  '41-44':[samedan,[9.89,46.58],[9.84,46.59],40,39,[9.77,46.72]],'44-45':[[9.88,46.87],[9.71,46.91]],
- '45-46':[[9.44,47.05],[9.08,47.13],[8.98,47.2]],'46-47':[[8.64,47.26]]
+ '45-46':[[9.44,47.05],[9.08,47.13],[8.98,47.2]],'46-47':[[8.77,47.23],[8.72,47.241],[8.643,47.269],[8.582,47.318],[8.548,47.366]]
 };
 export function route(from,to){return [from,...(via[from+'-'+to]||[]),to].map(v=>Array.isArray(v)?project(...v):board[v]);}
 export function landscape(){
@@ -82,10 +85,10 @@ export function landscape(){
 }
 function overviewLayer(paths){
  const lines=paths.map(points=>`<polyline points="${points}" fill="none" stroke="#a74039" stroke-width="17"/>`).join('');
- const cities=[0,2,7,14,16,23,29,35,41,44];
+ const cities=[[0,40,-110,'start'],[7,-80,210,'end'],[14,-80,-95,'end'],[16,-60,270,'middle'],[23,-40,240,'middle'],[29,80,220,'middle'],[35,-120,-125,'end'],[41,-40,260,'end']];
  const points=board.map(n=>`<circle cx="${n.x}" cy="${n.y}" r="${n.next.length>1?53:32}" fill="${n.next.length>1?'#e5ab45':'#fffbec'}" stroke="#734939" stroke-width="12"/>`).join('');
- const names=cities.map(i=>{const n=board[i];return `<text x="${n.x+45}" y="${n.y-55}" font-family="sans-serif" font-size="108" font-weight="bold" fill="#273d39" stroke="#fffbef" stroke-width="21" paint-order="stroke">${n.label}</text>`;}).join('');
- return `<g class="swiss-overview" style="display:none"><image href="./swiss/map.jpg" width="7200" height="4800"/>${lines}${points}${names}</g>`;
+ const names=cities.map(([id,dx,dy,anchor])=>{const n=board[id];return `<text text-anchor="${anchor}" x="${n.x+dx}" y="${n.y+dy}" font-family="sans-serif" font-size="195" font-weight="bold" fill="#273d39" stroke="#fffbef" stroke-width="21" paint-order="stroke">${n.label}</text>`;}).join('');
+ return `<g class="swiss-overview" style="display:none"><image href="./swiss/relief.webp" width="7200" height="4800"/>${lines}${points}${names}</g>`;
 }
 export const transfers={
  '4-5':'ロープウェイでエンゲルベルクへ下り、ヘルギスヴィルで乗換',
@@ -110,3 +113,11 @@ const transportGroups=[
 ];
 const transportByEdge=new Map(transportGroups.flatMap(([label,icon,edges])=>edges.map(([from,to])=>[from+'-'+to,{label,icon}])));
 export function transport(from,to){return transportByEdge.get(from+'-'+to)||{label:'鉄道の旅',icon:'🚆'};}
+export const forkNames={
+ 2:{3:'ティトリス山岳観光',5:'ブリューニック峠へ直行'},
+ 7:{8:'ユングフラウ登山鉄道',12:'グリンデルワルトへ直行'},
+ 21:{22:'ゴルナーグラート展望台',25:'ブリークへ直行'},
+ 26:{27:'ゴッタルド経由でティチーノへ',34:'オーバーアルプ峠越え'},
+ 35:{36:'アルブラ線でエンガディンへ',44:'ラントクアルト経由でダヴォスへ'},
+ 41:{42:'ベルニナ線でポスキアーヴォへ',44:'フィリズール経由でダヴォスへ'}
+};
