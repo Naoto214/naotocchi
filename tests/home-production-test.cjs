@@ -105,7 +105,15 @@ test('latest-main game catalogs, conversations, formal images and other games st
  // Owner approved PR #516 with FIRST START on 2026-11-04. Permit only
  // these exact files at that immutable merge, not future minigame edits.
  const polish='e834ae10f2f26aec7c99c7bb8cd3744acce184dc';
- const polishFiles=new Set(['games.js','quick.js','script.js','style.css',
+ // Compare the reconstructed sheets to the same immutable release, so an
+ // unrelated edit still fails even when the current main includes this fix.
+ for (const file of ['style.css', 'ui.css']) {
+  const restored = notation.restorePerformanceRelease(file, fs.readFileSync(file));
+  const historical = cp.execFileSync('git', ['show', polish + ':' + file]);
+  assert.deepEqual(restored, historical, 'card layout delta only: ' + file);
+  unchanged.push(':(exclude)' + file);
+ }
+ const polishFiles=new Set(['games.js','quick.js','script.js',
   'prototypes/life-sugoroku/official-host-v4.js',
   'prototypes/life-sugoroku/official/controls.css',
   'prototypes/life-sugoroku/official/controls.js',
