@@ -130,5 +130,53 @@
   "docs/qa/home-v5-production/webkit-430-28.png": {
     "sha256": "7953209d456b6bc13ed4f33666858157f101f2412d4805ce74b98b5f91974668",
     "reason": "PR #561の統合前確認として本人が要求した4画面幅・Chromium/WebKit・1/28体とmain会話対照の固定証拠。配信対象外。"
+  },
+  "docs/qa/meguru-palm-joints/ground-before.jpg": {
+    "sha256": "c04a23cb8143e688bc02b613ce362eef210e5f6dd3ba85a73f2a7c58e1141ad2",
+    "reason": "PR #621 の3D接続・接地の目視検証用。本人依頼による固定視点の画像・動作記録。"
+  },
+  "docs/qa/meguru-palm-joints/comparison.jpg": {
+    "sha256": "386a5a38b839440ec0dc8f3f283e65ae574dd6c194fda8c01cafff50143e1199",
+    "reason": "PR #621 の3D接続・接地の目視検証用。本人依頼による固定視点の画像・動作記録。"
+  },
+  "docs/qa/meguru-palm-joints/orbit.mp4": {
+    "sha256": "bc559e07d958b76cb81f3bb1c1e3d4b8c6ebaa576b9fda352d6ae2aab69056a5",
+    "reason": "PR #621 の3D接続・接地の目視検証用。本人依頼による固定視点の画像・動作記録。"
+  },
+  "docs/qa/meguru-palm-joints/windmill.jpg": {
+    "sha256": "8969d9fa654e14c0f40c619ab175a9289ada10419704b711854f6afc9c1e3a5d",
+    "reason": "PR #621 の3D接続・接地の目視検証用。本人依頼による固定視点の画像・動作記録。"
+  },
+  "docs/qa/meguru-palm-joints/beach.jpg": {
+    "sha256": "c265b1c056e094f9d430801ff081ffa49b5e7856b110615ac2ce5ea1ff8b536e",
+    "reason": "PR #621 の3D接続・接地の目視検証用。本人依頼による固定視点の画像・動作記録。"
+  },
+  "docs/qa/meguru-palm-joints/ground-changes.jpg": {
+    "sha256": "2b23938c20dbc9ae698db4d6b640ea6bf5cfe957ce99f21d2c22a13d435fbe4b",
+    "reason": "PR #621 の3D接続・接地の目視検証用。本人依頼による固定視点の画像・動作記録。"
+  },
+  "docs/qa/meguru-palm-joints/before/side.jpg": {
+    "sha256": "3c3d129039299cf5036af1255a29b6560cc318c1b895fb03764a4b45ac3f836d",
+    "reason": "PR #621 の3D接続・接地の目視検証用。本人依頼による固定視点の画像・動作記録。"
+  },
+  "docs/qa/meguru-palm-joints/before/close.jpg": {
+    "sha256": "d867b088086c9584ebccc56afe541a380b4cdd498d5f7e6571bb1e291a5ef90b",
+    "reason": "PR #621 の3D接続・接地の目視検証用。本人依頼による固定視点の画像・動作記録。"
+  },
+  "docs/qa/meguru-palm-joints/before/far.jpg": {
+    "sha256": "fe1b35ae9ffa6d7ec174b821e40c9c2b9e402b5a590d46d0c2fa273af5af18f5",
+    "reason": "PR #621 の3D接続・接地の目視検証用。本人依頼による固定視点の画像・動作記録。"
+  },
+  "docs/qa/meguru-palm-joints/after/side.jpg": {
+    "sha256": "5a86ff37f15cf4d5247f1f2b9bfff1e6e5ccb346626a2763ab9b6baff1777e6e",
+    "reason": "PR #621 の3D接続・接地の目視検証用。本人依頼による固定視点の画像・動作記録。"
+  },
+  "docs/qa/meguru-palm-joints/after/close.jpg": {
+    "sha256": "3447126fbd855d3eda7bc64efe2a655f7585b841d960e88cf43b452c482e6a1b",
+    "reason": "PR #621 の3D接続・接地の目視検証用。本人依頼による固定視点の画像・動作記録。"
+  },
+  "docs/qa/meguru-palm-joints/after/far.jpg": {
+    "sha256": "9f810e71243c23fa47b713769ed185b6569a4b723c0a5c24db31f23c430032f3",
+    "reason": "PR #621 の3D接続・接地の目視検証用。本人依頼による固定視点の画像・動作記録。"
   }
 }

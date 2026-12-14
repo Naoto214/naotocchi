@@ -122,7 +122,7 @@ function contactMaterial(material, texture, bounds) {
     shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', `
       #include <color_fragment>
       vec2 contactUV = (vec2(vWorldContact.x, -vWorldContact.y) - worldContactBounds.xy) / worldContactBounds.zw;
-      diffuseColor.rgb *= max(0.64, texture2D(worldContact, contactUV).r);`);
+      diffuseColor.rgb *= max(vec3(0.64), texture2D(worldContact, contactUV).rgb);`);
   };
   material.customProgramCacheKey = () => 'world-contact-v1';
   return material;
@@ -484,6 +484,14 @@ export function objectGround(terr, ob) {
   if (ob.type === 'palm') {
     const root = parts.find(pt => pt.shape === 'trunk' && grounded(pt));
     if (root) return { base: own(root), part: null };
+  }
+  if (ob.type === 'pier') {
+    const deck = parts.find(pt => pt.shape === 'plank');
+    if (deck) {
+      const dx = Math.sin(deck.ang) * deck.len / 2, dz = Math.cos(deck.ang) * deck.len / 2;
+      const shore = Math.max(0, base, sy(ob.x - dx, ob.z - dz), sy(ob.x + dx, ob.z + dz));
+      return { base: shore, part: pt => pt.shape === 'wpost' ? Math.min(shore, own(pt)) : shore };
+    }
   }
   if (STRUCT_RE.test(ob.type)) {
     // 構造物の まわりの 石 / 盛り土 / 花(つみ上げない 物)は parts ごと(遺跡の がれきが 坂の 上で うまらない)
@@ -851,6 +859,18 @@ function create3DRenderer(M, o, onLost) {
     const contactCtx = contactCanvas.getContext('2d'), contactBounds = new THREE.Vector4(lo - 400, -400, hi - lo + 800, world.len + 800);
     contactCtx.fillStyle = '#ffffff'; contactCtx.fillRect(0, 0, 1024, 1024);
     contactCtx.scale(1024 / contactBounds.z, 1024 / contactBounds.w);
+    // Bake soil onto the same terrain triangles as the grass, including slopes.
+    for (const ob of objects) {
+      if (!ob.field) continue;
+      const bed = ob.parts.find(pt => pt.shape === 'wslab');
+      if (!bed) continue;
+      contactCtx.save();
+      contactCtx.translate(ob.x - contactBounds.x, ob.z - contactBounds.y);
+      contactCtx.rotate(Math.PI / 2 - bed.ang);
+      contactCtx.fillStyle = '#f1b791';
+      contactCtx.fillRect(-bed.len / 2, -bed.w / 2, bed.len, bed.w);
+      contactCtx.restore();
+    }
     for (const p of contactFootprints(objects)) {
       contactCtx.save(); contactCtx.translate(p.x - contactBounds.x, p.z - contactBounds.y);
       contactCtx.rotate(Math.PI / 2 - p.angle); contactCtx.scale(p.rx, p.rz);
@@ -1052,6 +1072,7 @@ function create3DRenderer(M, o, onLost) {
       // あたりの 箱の hw 軸(せかい (sin a, cos a))を ローカル x へ: three では θ = π/2 − a
       const t = hash01(ob.id), ry = Math.PI / 2 - (ob.rot || 0);
       for (const pt of ob.parts) {
+        if (ob.field && pt.shape === 'wslab') continue;
         if(cur)cur.part=pt;
         const px = ob.x + (pt.dx || 0), pz = -(ob.z + (pt.dz || 0));
         if (gr.part) curOy = gr.part(pt);
@@ -1092,7 +1113,7 @@ function create3DRenderer(M, o, onLost) {
           case 'flower': push('blade', { x: px, y: pt.y || 0, z: pz, sx: 3, sy: pt.h, sz: 3, ry: 0, tint: t, color: '#5fae4c' }); push('petal', { x: px, y: (pt.y || 0) + pt.h, z: pz, sx: pt.r, sy: 1, sz: pt.r, ry: t * TAU, tint: 0.5, color: pt.color }); push('nut8', { x: px, y: (pt.y || 0) + pt.h + 1.5, z: pz, sx: pt.r * 0.28, sy: pt.r * 0.2, sz: pt.r * 0.28, ry: 0, tint: 0.5, color: '#ffe066' }); break;   // 花の まんなか: 8 三角形(20 → 8)
           case 'petal': push('petal', { x: px, y: pt.y || 0, z: pz, sx: pt.r, sy: 1, sz: pt.r, ry: t * TAU, tint: 0.5, color: pt.color }); break;
           case 'post': push('post', { x: px, y: 0, z: pz, sx: pt.r, sy: pt.h, sz: pt.r, ry: t * TAU, tint: t }); break;
-          case 'board': push(pt.glow ? 'glowboard' : 'board', { x: px, y: pt.y, z: pz, sx: pt.w, sy: pt.h, sz: 1, ry: o.home&&pt.homeWind?0:pt.spin != null ? pt.spin : Math.PI - pt.ang, tint: t, color: pt.color, rz: pt.spin != null ? pt.spin : 0 }); break;   // いたは 道の むきを 向く
+          case 'board': push(pt.glow ? 'glowboard' : 'board', { x: px, y: pt.y, z: pz, sx: pt.w, sy: pt.h, sz: 1, ry: pt.rotor || (o.home && pt.homeWind) ? 0 : pt.spin != null ? pt.spin : Math.PI - pt.ang, tint: t, color: pt.color, rz: pt.spin != null ? pt.spin : 0 }); break;   // いたは 道の むきを 向く
           case 'slab': push('slab', { x: px, y: pt.y || 0, z: pz, sx: pt.len, sy: 10, sz: pt.w, ry: Math.PI / 2 - pt.ang, tint: t }); break;
           case 'rail': { const sdx = Math.cos(pt.ang) * pt.side, sdz = -Math.sin(pt.ang) * pt.side; push('rail', { x: px + sdx, y: pt.y, z: pz - sdz, sx: pt.len, sy: pt.r, sz: pt.r, ry: Math.PI / 2 - pt.ang, tint: t, color: pt.color }); break; }
           case 'pebble': push('pebble', { x: px, y: 0, z: pz, sx: pt.r, sy: pt.r * 0.7, sz: pt.r * 0.85, ry: t * TAU, tint: t }); break;
@@ -1106,7 +1127,7 @@ function create3DRenderer(M, o, onLost) {
           // frond: 根もと (px, pz) から せかいの 向き dir へ len だけ のびる は。y 回転 θ: x 軸を (sin dir, cos dir) へ → θ = atan2(-cos dir, sin dir)... three の z は −z なので θ = dir − π/2 を x 軸基準に
           case 'frond': push('frond', { x: px, y: pt.y || 0, z: pz, ...frondPose(pt), tint: t, color: pt.color }); break;
           case 'wcone': push(pt.glow ? 'glowcone' : pt.seg === 4 ? 'wcone4' : pt.seg === 6 ? 'wcone6' : 'wcone', { x: px, y: pt.y || 0, z: pz, sx: pt.r, sy: pt.h, sz: pt.r, ry: t * TAU, tint: t, color: pt.color }); break;
-          case 'wpost': push('wpost', { x: px, y: pt.y || 0, z: pz, sx: pt.r, sy: pt.h, sz: pt.r, ry: 0, tint: t, color: pt.color }); break;
+          case 'wpost': push('wpost', { x: px, y: pt.y || 0, z: pz, sx: pt.r, sy: pt.h + (ob.type === 'pier' ? gr.base - curOy : 0), sz: pt.r, ry: 0, tint: t, color: pt.color }); break;
           case 'wstem': push('wstem', { x: px, y: pt.y || 0, z: pz, sx: pt.r, sy: pt.h, sz: pt.r, ry: 0, tint: t, color: pt.color }); break;
           case 'wslab': push('wslab', { x: px, y: pt.y || 0, z: pz, sx: pt.len, sy: pt.h || 8, sz: pt.w, ry: Math.PI / 2 - (pt.ang || 0), tint: t, color: pt.color }); break;
           case 'arch': push('wring', { x: px, y: pt.y, z: pz, sx: pt.r, sy: pt.r, sz: pt.r, ry: Math.PI / 2 - (pt.ang || 0), rx: 0, tint: t, color: pt.color }); break;   // Bridge v4: 石の はしの アーチ(たての わ。下 半分は 川底の 下)

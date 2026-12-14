@@ -315,3 +315,25 @@ test('曲がったヤシの幹と葉が坂道でも連結する', async () => {
     }
   }
 });
+
+test('風車の羽根は共通軸から伸び、桟橋の端と杭は岸の高さに届く', async () => {
+  const mill = objsOf('countryside').objects.find(o => o.type === 'lm_windmill');
+  const blades = mill.parts.filter(pt => pt.rotor);
+  const hub = mill.parts.find(pt => pt.shape === 'nut');
+  assert.equal(blades.length, 4);
+  for (const [i, pt] of blades.entries()) {
+    assert.equal(pt.dx || 0, hub.dx || 0);
+    assert.equal(pt.dz, hub.dz);
+    assert.equal(pt.y, hub.y + hub.r * 0.5);
+    assert.equal(pt.spin - blades[0].spin, i * Math.PI / 2);
+  }
+  const { objectGround } = await mod3d();
+  const pier = objsOf('river_lake').objects.find(o => o.type === 'pier');
+  const slope = { surfaceY: (x, z) => -18 + (z - pier.z) * 0.2 };
+  const ground = objectGround(slope, pier);
+  for (const pt of pier.parts.filter(p => p.shape === 'wpost')) {
+    assert.ok(ground.part(pt) <= slope.surfaceY(pier.x + pt.dx, pier.z + pt.dz));
+    assert.ok(ground.base >= ground.part(pt));
+  }
+  assert.ok(ground.base >= 0);
+});

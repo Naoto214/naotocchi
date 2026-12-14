@@ -1,0 +1,107 @@
+{
+  "index.html": {
+    "before": "7d896e978ea3e10893c5a600910527661efd0f47",
+    "after": "e78c03077d37221c71c8a479745a3967299ac7d2",
+    "size": 73915,
+    "reverse": [
+      [
+        71465,
+        71516,
+        "  <script src=\"meguru.js?v=cc66b39d3079\"></script>\n"
+      ],
+      [
+        71319,
+        71403,
+        "  <template id=\"meguru3dModule\" data-src=\"meguru-3d.mjs?v=fd360e51b32d\"></template>\n"
+      ]
+    ]
+  },
+  "tools/pages/allowlist.json": {
+    "before": "6b607db4ed285bb59deed81cfc67f1c92f4388b5",
+    "after": "065a597778720509018a9b074f0ab215a58586c6",
+    "size": 330042,
+    "reverse": [
+      [
+        294285,
+        294459,
+        "    \"meguru-3d.mjs\": \"fd360e51b32dafc913d018ce468afe97d3d994b6444d823ff98de62b0aaf6f55\",\n    \"meguru.js\": \"cc66b39d3079c4261a196f60e2d3783cd24cbee62f80a10d0170c346fc0fd50a\",\n"
+      ],
+      [
+        293545,
+        293631,
+        "    \"index.html\": \"f511fed4a5ac7e906df0ad474c2fe887a87b76c890df8cc785ae78b88a3f3d02\",\n"
+      ]
+    ]
+  },
+  "meguru.js": {
+    "before": "bc6ff46ee4fb52a96ca633fd02f11509776b6048",
+    "after": "19d3ffa9145634ddef0f5b470fc41a7436c9463e",
+    "size": 1069130,
+    "reverse": [
+      [
+        305103,
+        305780,
+        "        case 'lm_windmill': { const h = Math.max(size * 0.7, OBJ3D_HEAD * 2), out = [{ shape: 'box', rx: r, rz: r * 0.8, h, y: 0, ang: 0, color: '#e8e2d2' }, { shape: 'roof', r: r * 1.3, h: size * 0.2, y: h, ang: 0, color: '#8a4b3c', seg: 4 }]; for (let i = 0; i < 4; i++) out.push({ shape: 'board', w: 16, h: size * 0.5, y: h - 10, ang: 0, color: '#d9c9a8', dx: Math.cos(i * Math.PI / 2) * size * 0.25, dz: -r - 6, spin: i * Math.PI / 2 }); return out; }\n"
+      ],
+      [
+        282915,
+        283376,
+        "          const out = [{ shape: 'trunk', r: pr, h: h * 0.55, y: 0, taper: 0.7 }, { shape: 'trunk', r: pr * 0.85, h: h * 0.5, y: h * 0.5, taper: 0.6, dx: bx, dz: bz }];\n"
+      ]
+    ]
+  },
+  "meguru-3d.mjs": {
+    "before": "85e4cc0fb01236d2067cc705c11bcc5291d5bb63",
+    "after": "caedf5ce2e230150234074bcad14eab945da1fc7",
+    "size": 155478,
+    "reverse": [
+      [
+        100980,
+        101166,
+        "          case 'wpost': push('wpost', { x: px, y: pt.y || 0, z: pz, sx: pt.r, sy: pt.h, sz: pt.r, ry: 0, tint: t, color: pt.color }); break;\n"
+      ],
+      [
+        98193,
+        98509,
+        "          case 'board': push(pt.glow ? 'glowboard' : 'board', { x: px, y: pt.y, z: pz, sx: pt.w, sy: pt.h, sz: 1, ry: o.home&&pt.homeWind?0:pt.spin != null ? pt.spin : Math.PI - pt.ang, tint: t, color: pt.color, rz: pt.spin != null ? pt.spin : 0 }); break;   // いたは 道の むきを 向く\n"
+      ],
+      [
+        92253,
+        92309,
+        ""
+      ],
+      [
+        67087,
+        67610,
+        ""
+      ],
+      [
+        40001,
+        40633,
+        ""
+      ],
+      [
+        7809,
+        7895,
+        "      diffuseColor.rgb *= max(0.64, texture2D(worldContact, contactUV).r);`);\n"
+      ]
+    ]
+  },
+  "tests/fixtures/world-character-protected-source.json": {
+    "before": "b6bdf9414c8346c5241e8b6304db90211739736c",
+    "after": "449d96e212b1ccae86b275276ee84ff4ddcf9a52",
+    "size": 262,
+    "reverse": [
+      [
+        201,
+        256,
+        "    \"sha1\": \"2fe7ed3981ab82cc4f2f1fe5a3d6188ac622ff7c\"\n"
+      ],
+      [
+        56,
+        168,
+        "  \"note\": \"Authorized PR #382 integration: free life events and optional expression presentation; model/World geometry/save unchanged. V6 updates the approved event text; tests/helpers/approved-notation-v6.json verifies the exact pre-V6 bytes.\",\n"
+      ]
+    ]
+  }
+}
