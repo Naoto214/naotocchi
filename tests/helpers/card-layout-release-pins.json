@@ -1,0 +1,127 @@
+{
+  "index.html": {
+    "before": "7d896e978ea3e10893c5a600910527661efd0f47",
+    "after": "f73521099e9b0a94fa0aad49884b7c7330993430",
+    "size": 73939,
+    "reverse": [
+      [
+        43141,
+        43153,
+        ""
+      ],
+      [
+        42857,
+        42869,
+        ""
+      ],
+      [
+        5844,
+        5856,
+        "31c57b61de3f"
+      ],
+      [
+        5675,
+        5687,
+        "64a21f8c6ff3"
+      ]
+    ]
+  },
+  "style.css": {
+    "before": "7703ad6374d0b2be6fe57547f0d34f626b2f6145",
+    "after": "a41118e8ad2a7b9ec6ffeed0cd82fd3ab7b9906a",
+    "size": 153798,
+    "reverse": [
+      [
+        127758,
+        127758,
+        "overflow: hidden; max-height: 2.3em; "
+      ],
+      [
+        126891,
+        126917,
+        "display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); "
+      ],
+      [
+        118130,
+        118171,
+        "#travelRegionGrid.theme-grid, #travelSpecialGrid.theme-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); "
+      ],
+      [
+        108399,
+        108399,
+        ".daily-card .game-cell-desc { display: block; -webkit-line-clamp: unset; overflow: visible; }\n"
+      ],
+      [
+        103781,
+        103804,
+        "display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden"
+      ],
+      [
+        52364,
+        52381,
+        "display: grid;\n  grid-template-columns: repeat(2, 1fr);\n  gap: 8px"
+      ],
+      [
+        50959,
+        51282,
+        ""
+      ],
+      [
+        50619,
+        50955,
+        ".theme-grid {\n  display: grid;\n  grid-template-columns: repeat(5, 1fr);\n  gap: 8px"
+      ]
+    ]
+  },
+  "ui.css": {
+    "before": "f326825ac138427fbb3b80532cbef4f4199ad310",
+    "after": "479fb1ffc959c7da133ba3912e3f1c91568ba934",
+    "size": 30673,
+    "reverse": [
+      [
+        18105,
+        18105,
+        ".environment-choices {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}\n"
+      ],
+      [
+        17659,
+        17659,
+        ".theme-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}\n"
+      ]
+    ]
+  },
+  "tools/pages/allowlist.json": {
+    "before": "6b607db4ed285bb59deed81cfc67f1c92f4388b5",
+    "after": "9ff34a9a8051ffc018ddcbb3f7209f616a5584c3",
+    "size": 330042,
+    "reverse": [
+      [
+        308192,
+        308255,
+        "31c57b61de3f4d699acec902199527ca823ccd876a4663f2339f8924b8a550d"
+      ],
+      [
+        307922,
+        307986,
+        "64a21f8c6ff3fb9ee5afbac5fec292881ea4eae9887ddedcbedfa73c582cbb09"
+      ],
+      [
+        293564,
+        293628,
+        "f511fed4a5ac7e906df0ad474c2fe887a87b76c890df8cc785ae78b88a3f3d02"
+      ]
+    ]
+  },
+  "tests/home-production-test.cjs": {
+    "before": "2e4a5fac7b41f599684f32caa1ace2eba8d6d318",
+    "after": "b69f15df4f8cbe0097d475a58405c60e2679dad8",
+    "size": 15832,
+    "reverse": [
+      [
+        8629,
+        9169,
+        " const polishFiles=new Set(['games.js','quick.js','script.js','style.css',\n"
+      ]
+    ]
+  }
+}
