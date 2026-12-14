@@ -16066,7 +16066,7 @@
       state.lifetime.currentLocation = null;
       if (first) {
         list.push(region.id);
-        const how = opts.by === 'gondola' ? 'ゴンドラで' : opts.by === 'dive' ? 'もぐって' : 'あるいて';
+        const how = opts.by === 'boat' ? 'ふねで' : opts.by === 'gondola' ? 'ゴンドラで' : opts.by === 'dive' ? 'もぐって' : 'あるいて';
         pushLifeLog(region.emoji, `${how}${region.label}までいった`);
       }
       saveState();

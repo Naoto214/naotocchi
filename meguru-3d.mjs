@@ -210,6 +210,10 @@ function createHybridRenderer(M, o, opts) {
     get is3D() { return active; },
     soundscape() { return active ? r3d?.soundscape() : null; },
     get failed() { return failed; },
+    drawFerry(view, now, progress, island, reduced) {
+      if (!active || !r3d) return false;
+      try { r3d.drawFerry(view,now,progress,island,reduced); return true; } catch (err) { fail(err); return false; }
+    },
     stats3d() { return r3d ? r3d.stats() : null; },
     probeNow() { return r3d && active ? r3d.probeNow() : null; },   // QA(Geometry pass HQ-2)
     frames3d() { return r3d ? r3d.frames() : 0; },
@@ -600,6 +604,101 @@ const shadeOf = (list, k) => list[Math.max(0, Math.min(list.length - 1, k == nul
 // Home shares the complete scene builder; camera, cast and input remain Home-owned.
 export function createHomeEnvironmentRenderer(M, o) {
   return create3DRenderer(M, {...o, home:true}, () => o.onLost?.());
+}
+
+// The voyage borrows the active renderer. Only the vessel, water and shores live for the crossing.
+function ferryScene(islandAhead, geography) {
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(48, 1, .1, 10000);
+  const resources = new Set(), keep = value => (resources.add(value), value);
+  const box = keep(new THREE.BoxGeometry()), rock = keep(new THREE.IcosahedronGeometry(1, 1));
+  const pine = keep(new THREE.ConeGeometry(1, 1, 7)), materials = new Map();
+  function piece(parent, geometry, color, x, y, z, width, height, depth) {
+    if (!materials.has(color)) materials.set(color, keep(new THREE.MeshStandardMaterial({ color, roughness: .72 })));
+    const mesh = new THREE.Mesh(geometry, materials.get(color));
+    mesh.position.set(x,y,z); mesh.scale.set(width,height,depth); parent.add(mesh); return mesh;
+  }
+  function shore(z, island) {
+    const bank = new THREE.Group(); scene.add(bank); bank.position.set(-15,0,z);
+    piece(bank, rock, '#bca078', -38,-4,0, 53,9,39);
+    piece(bank, rock, '#547963', -52,0,-8, 42,island ? 34 : 14,28);
+    for (let i=0; i<9; i++) {
+      const x = -15-i*4, height = island ? 8+4*Math.sin(i) : 4;
+      piece(bank, island ? pine : box, island ? '#316b50' : '#ddc6a0', x,6+height/2,8*Math.sin(i),4,height,4);
+    }
+    piece(bank, box, '#936c49', 2,1.3,3, 20,.65,3);
+    for (const x of [-6,4,11]) piece(bank,box,'#704d38',x,-.3,3,1,4,1);
+  }
+  shore(0,!islandAhead); shore(-185,islandAhead);
+  const boat = new THREE.Group(); scene.add(boat);
+  const outline = new THREE.Shape();
+  outline.moveTo(-2.8,4); outline.lineTo(2.8,4); outline.quadraticCurveTo(3.7,-2,0,-6);
+  outline.quadraticCurveTo(-3.7,-2,-2.8,4);
+  const hull = keep(new THREE.ExtrudeGeometry(outline,{ depth:1.1, bevelSize:.3, bevelThickness:.35, bevelSegments:2, curveSegments:8 }));
+  hull.rotateX(-Math.PI/2); hull.rotateY(Math.PI);
+  piece(boat,hull,'#734d3b',0,-.48,0,1,1,1);
+  piece(boat,box,'#f3d9a1',0,1.6,-1,3.7,2.2,3.4);
+  piece(boat,box,'#588c91',0,1.95,.72,2.9,.95,.07);
+  piece(boat,box,'#b45b42',0,2.84,-1,4.3,.38,3.9);
+  for (const side of [-1,1]) {
+    piece(boat, box, '#577c80', side*1.87,1.94,-.95, .06,.75,2.5);
+    for(const z of [1.3,2.7]) piece(boat, box, '#d8b077',0,.87,z,3.8,.25,.48);
+    for(const z of [-3.3,.7,3.4]) piece(boat, box, '#d4c59e',side*2.32,1.17,z,.12,1,.12);
+    piece(boat, box, '#e3caa0',side*2.32,1.66,.05,.13,.12,6.8);
+  }
+  piece(boat,box,'#695844',.56,3.18,-1.5,.48,.65,.5);
+  const wake = [-1,1].map(side=>{
+    const foam=piece(scene,rock,'#a9cdc2',0,0,0,.36,.055,3.6);
+    foam.rotation.y=side*.34; return foam;
+  });
+  const sea = keep(new THREE.PlaneGeometry(900,900,88,88)); sea.rotateX(-Math.PI/2);
+  const water = piece(scene,sea,'#378993',0,0,-90,1,1,1);
+  water.material.roughness=.28; const clock = {value:0}, strength={value:.3};
+  water.material.onBeforeCompile = shader => {
+    shader.uniforms.voyageTime=clock; shader.uniforms.voyageWind=strength;
+    shader.vertexShader='uniform float voyageTime;\nuniform float voyageWind;\n'+shader.vertexShader;
+    shader.vertexShader=shader.vertexShader.replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
+      float a=position.x*.21+position.z*.13+voyageTime*1.3;
+      float b=position.z*.33-voyageTime*.92;
+      objectNormal=normalize(vec3(-voyageWind*.21*cos(a),1.,-voyageWind*(.13*cos(a)+.14*cos(b))));`)
+      .replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed.y+=voyageWind*(sin(a)+.42*sin(b));');
+  };
+  const hemi = new THREE.HemisphereLight(0xfff1d6,0x78989b,1.5), sun=new THREE.DirectionalLight(0xffe6bd,2);
+  scene.add(hemi,sun);
+  const airSystem=createWorldAtmosphere(THREE,{regionId:'sea'},scene,keep,geography);
+  const gulls = [];
+  for (let i=0;i<3;i++) {
+    const bird=new THREE.Group(); scene.add(bird);
+    gulls.push({bird,wings:[-1,1].map(side=>piece(bird,rock,'#fff4d8',side*.52,0,0,.65,.09,.22))});
+  }
+  scene.fog=new THREE.FogExp2(0xcadfd9,.007);
+  return {
+    draw(renderer,view,now,k,level,overrides,width,height,sky) {
+      const env={...view.env,...overrides}, s=k*k*(3-2*k), t=now/1000;
+      boat.position.z=-181*s;
+      camera.aspect=width/height; camera.updateProjectionMatrix();
+      camera.position.set(9,6.8,boat.position.z+14.5); camera.lookAt(-2,1.7,boat.position.z-9); camera.updateMatrixWorld();
+      scene.background=sky || scene.fog.color;
+      const air=airSystem.update(env,now,camera,sun,level,overrides);
+      wake.forEach((foam,i)=>{
+        foam.position.set((i?1:-1)*2.7,.12,boat.position.z+6.2);
+        foam.scale.x=.30+.09*Math.sin(clock.value*1.5+i);
+      });
+      const night=env.time==='night';
+      scene.fog.color.set(night ? '#303e5a' : env.time==='evening' ? '#dfac92' : '#c3dce0');
+      scene.fog.density=.005+air.cover*.005;
+      hemi.intensity=night?.42:1.45; sun.intensity=(night?.42:2)*(1-air.cover*.55);
+      strength.value=.12+.42*air.wind; clock.value=level ? t : 0;
+      const localZ=boat.position.z+90;
+      boat.position.y=strength.value*(Math.sin(localZ*.13+clock.value*1.3)+.42*Math.sin(localZ*.33-clock.value*.92));
+      boat.rotation.z=level ? strength.value*.045*Math.cos(localZ*.13+t*1.3) : 0;
+      for (const [i,{bird,wings}] of gulls.entries()) {
+        bird.visible=!night; bird.position.set(-8+i*4+Math.sin(clock.value*.38+i)*3,7+i,boat.position.z-16-i*5);
+        wings.forEach((wing,j)=>{wing.rotation.z=(j?1:-1)*(.1+.36*Math.sin(clock.value*4+i));});
+      }
+      renderer.render(scene,camera); return air;
+    },
+    dispose(){ for(const item of resources)item.dispose(); }
+  };
 }
 
 function create3DRenderer(M, o, onLost) {
@@ -1378,7 +1477,10 @@ function create3DRenderer(M, o, onLost) {
   // ---------------- まいフレーム
   const frameMs = [];
   let lastView = null;
+  let voyage=null, voyageAir=null;
+  function endVoyage() { if(voyage) voyage.dispose(); voyage=null; voyageAir=null; }
   function draw(view, now) {
+    if(voyage) endVoyage();
     if (lost) throw new Error('webgl context lost');
     if (qa) view = { ...view, env: { ...view.env, ...qa.state } };
     lastView = view;
@@ -1776,7 +1878,13 @@ function create3DRenderer(M, o, onLost) {
   }
   return {
     draw,
+    drawFerry(view,now,k,island,reduced) {
+      if(!voyage) voyage=ferryScene(island,M.WORLD_GEOGRAPHY);
+      ctx.clearRect(0,0,W,H);
+      voyageAir=voyage.draw(renderer,view,now,k,reduced?0:animLv,qa?.state,W,H,built?.skyTex);
+    },
     soundscape() {
+      if(voyageAir) return {env:{...lastView.env,...qa?.state,region:"sea"},air:{...voyageAir,water:1,shore:null}};
       if (o.home || !built || !lastView) return null;
       const { env, world, player } = lastView;
       const air = built.air;
@@ -1841,6 +1949,7 @@ function create3DRenderer(M, o, onLost) {
     setAdaptiveDpr(on) { diag.adaptive = !!on; },
     destroy() {
       try {
+      endVoyage();
       if (built) disposeScene(built);
       charPresenter = null;
       for (const t of texCache.values()) if (t && t.tex) t.tex.dispose();

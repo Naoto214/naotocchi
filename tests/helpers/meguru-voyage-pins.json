@@ -1,0 +1,152 @@
+{
+  "meguru.js": {
+    "before": "19d3ffa9145634ddef0f5b470fc41a7436c9463e",
+    "after": "caf5d2349fc86efcc99a3453fa32d785cceb78dd",
+    "size": 1069849,
+    "reverse": [
+      [
+        1062651,
+        1062750,
+        ""
+      ],
+      [
+        1038335,
+        1038403,
+        "          if (trans) drawTransition(ctx2d, trans);\n"
+      ],
+      [
+        1037990,
+        1038293,
+        "          stepTransition(dt);\n"
+      ],
+      [
+        1000796,
+        1000919,
+        "          const by = plan.way === 'walk' ? 'walk' : plan.way === 'up' ? 'gondola' : 'dive';\n"
+      ],
+      [
+        1000645,
+        1000735,
+        "        if (!trans.swapped && trans.t >= plan.swapAt) {\n"
+      ],
+      [
+        999819,
+        999902,
+        ""
+      ],
+      [
+        999664,
+        999797,
+        "        trans = { g, plan, t: 0, phase: plan.phases[0], swapped: false, released: false, first: false, keep: pad.vector() };\n"
+      ],
+      [
+        999405,
+        999632,
+        "        const plan = transitionPlan(g, { repeat: crossedBefore.has(key) || knownTo, reduced: reducedMotion, tier });\n"
+      ],
+      [
+        494156,
+        494220,
+        ""
+      ]
+    ]
+  },
+  "script.js": {
+    "before": "f56b7c816b4ba11cf68abe8c65d061d315b37e4e",
+    "after": "72cd91c9868c40e69d05c8676974c5c197e2cd5d",
+    "size": 1215507,
+    "reverse": [
+      [
+        938947,
+        939100,
+        "        const how = opts.by === 'gondola' ? 'ゴンドラで' : opts.by === 'dive' ? 'もぐって' : 'あるいて';\n"
+      ]
+    ]
+  },
+  "meguru-3d.mjs": {
+    "before": "eaf4082334ca04408a5a5e42f1627c481dce4db7",
+    "after": "23447569822efb699cbf7492016ae6a964d93700",
+    "size": 169243,
+    "reverse": [
+      [
+        168713,
+        168732,
+        ""
+      ],
+      [
+        163277,
+        163393,
+        ""
+      ],
+      [
+        163020,
+        163258,
+        ""
+      ],
+      [
+        129627,
+        129655,
+        ""
+      ],
+      [
+        129478,
+        129598,
+        ""
+      ],
+      [
+        48575,
+        54151,
+        ""
+      ],
+      [
+        14168,
+        14387,
+        ""
+      ]
+    ]
+  },
+  "index.html": {
+    "before": "47f0ee313d187847132e2e9b1dfe3575d22ddd2c",
+    "after": "99ac0fd347a8fffe529156f9c53a5a219d4ced3b",
+    "size": 73934,
+    "reverse": [
+      [
+        73257,
+        73308,
+        "  <script src=\"script.js?v=803307dcd4b0\"></script>\n"
+      ],
+      [
+        71489,
+        71540,
+        "  <script src=\"meguru.js?v=6d938c952f09\"></script>\n"
+      ],
+      [
+        71343,
+        71427,
+        "  <template id=\"meguru3dModule\" data-src=\"meguru-3d.mjs?v=cf103bcb546b\"></template>\n"
+      ]
+    ]
+  },
+  "tools/pages/allowlist.json": {
+    "before": "917ce451d3a07943cadbc544e68cf2c24b17d5d7",
+    "after": "8c419761d6b12fc70c43daacafbc8293dbbffee5",
+    "size": 330166,
+    "reverse": [
+      [
+        307752,
+        307837,
+        "    \"script.js\": \"803307dcd4b051b42939ef02b818b430796d7138b81eda737098017f7811ea5a\",\n"
+      ],
+      [
+        294313,
+        294487,
+        "    \"meguru-3d.mjs\": \"cf103bcb546b6cb27b54bd8dd78c3737fe5737b465f2a579e417b3e2834c0f91\",\n    \"meguru.js\": \"6d938c952f095b8d988d7c1703e4f49ee6ff91465eadfa43055eee5d86c430bb\",\n"
+      ],
+      [
+        293573,
+        293659,
+        "    \"index.html\": \"0f1f0eb8205aa8ebff8a0f65c21ee025fd104e8fef1d0c7216e115342c8e6860\",\n"
+      ]
+    ]
+  }
+}
