@@ -4141,6 +4141,7 @@
       const reduced = !!opts.reduced;
       const tier = Math.max(0, Math.min(2, opts.tier || 0));
       let scale = 1;
+      if (opts.voyage && way === 'sail' && !reduced) scale = 5;
       if (repeat) scale *= TRANSITION.repeat;
       if (reduced) scale *= TRANSITION.reduced;
       let at = 0; const phases = [];
@@ -9620,10 +9621,12 @@
         // 「はじめて しまを 見つける」ながい えんしゅつを まいかい 出さない(§17)
         const knownTo = g.way === 'sail' && typeof S.worldRegions === 'function'
           && (S.worldRegions() || []).indexOf(g.to) >= 0;
-        const plan = transitionPlan(g, { repeat: crossedBefore.has(key) || knownTo, reduced: reducedMotion, tier });
+        const voyage = g.way === 'sail' && renderer.is3D && typeof renderer.drawFerry === 'function';
+        const plan = transitionPlan(g, { voyage, repeat: crossedBefore.has(key) || knownTo, reduced: reducedMotion, tier });
         crossedBefore.add(key);
-        trans = { g, plan, t: 0, phase: plan.phases[0], swapped: false, released: false, first: false, keep: pad.vector() };
+        trans = { g, plan, voyage, t: 0, phase: plan.phases[0], swapped: false, released: false, first: false, keep: pad.vector() };
         setAct(null);
+        if (voyage) setAct({kind:"skipVoyage",label:"入港まで スキップ"});
         hideFound();                                         // こえて いる あいだ は しらせを かさねない(§9)
         travelBtn.disabled = true; mapBtn.disabled = true; homeBtn.disabled = true;  // §30/§32
         transCue(plan.phases[0]);
@@ -9636,10 +9639,10 @@
         if (ph !== trans.phase) { trans.phase = ph; transCue(ph); }
         // cross の あたまで 世界を 入れかえる。その あいだ だけ まっくらに して、
         // 到着さきが すけて 見える ことを なくす(§6)
-        if (!trans.swapped && trans.t >= plan.swapAt) {
+        if (!trans.swapped && trans.t >= (trans.voyage ? plan.releaseAt : plan.swapAt)) {
           trans.swapped = true;
           const g = trans.g;
-          const by = plan.way === 'walk' ? 'walk' : plan.way === 'up' ? 'gondola' : 'dive';
+          const by = plan.way === 'walk' ? 'walk' : plan.way === 'up' ? 'gondola' : plan.way === 'sail' ? 'boat' : 'dive';
           const carry = sim.carry();
           const r = typeof S.enterRegionByMove === 'function' ? S.enterRegionByMove(g.to, { by }) : { ok: false };
           trans.first = !!(r && r.first);
@@ -10107,9 +10110,12 @@
             else if (ev.type === 'mark' && ev.first) newMarks.push(ev.mark.mid);
           }
           flushMarks();
-          stepTransition(dt);
+          stepTransition(trans.voyage ? Math.min(.25, (now-last0)/1000) : dt);
+          if (trans?.voyage && !trans.swapped && renderer.drawFerry(sim.view(), now, trans.t/trans.plan.releaseAt, trans.plan.isleTo, reducedMotion)) {
+            rafId = requestAnimationFrame(frameFn); return;
+          }
           renderer.draw(sim.view(), now);
-          if (trans) drawTransition(ctx2d, trans);
+          if (trans && !trans.voyage) drawTransition(ctx2d, trans);
           rafId = requestAnimationFrame(frameFn);
           return;
         }
@@ -10438,6 +10444,7 @@
         if (persistOk && typeof S.recordTalk === 'function') S.recordTalk(r.actor.key);
       }
       actBtn.addEventListener('click', () => {
+        if (trans?.voyage && act?.kind === 'skipVoyage') { trans.t=trans.plan.releaseAt; return; }
         if (!act || trans) return;
         if (act.kind === 'talk') return talk();
         const g = sim.gateHere ? sim.gateHere() : null;
