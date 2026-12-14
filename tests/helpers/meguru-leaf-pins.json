@@ -1,0 +1,75 @@
+{
+  "world-atmosphere.mjs": {
+    "before": "adc8ef95e205d262768e92e95c5e6d46fa0bc277",
+    "after": "5bd68b8d2fa9e38882dc10663595446a2f25effa",
+    "size": 17411,
+    "reverse": [
+      [
+        7690,
+        7940,
+        "        mvPosition.xyz += mat3(viewMatrix) * vec3(drift.x,0.,drift.y);\n"
+      ]
+    ]
+  },
+  "meguru-3d.mjs": {
+    "before": "23447569822efb699cbf7492016ae6a964d93700",
+    "after": "32af8410002639224cdf60f948b3306a383799ac",
+    "size": 170591,
+    "reverse": [
+      [
+        111233,
+        111416,
+        "          case 'frond': push('frond', { x: px, y: pt.y || 0, z: pz, ...frondPose(pt), tint: t, color: pt.color }); break;\n"
+      ],
+      [
+        96743,
+        96799,
+        ""
+      ],
+      [
+        88572,
+        88798,
+        "      trunk2: up(new THREE.CylinderGeometry(0.5, 1, 1, 7, 1, true)), crownSmall: keep(new THREE.IcosahedronGeometry(1, 0)), kelpblade: up(kelpBladeGeometry()), frond: keep(frondGeometry()),\n"
+      ],
+      [
+        66578,
+        67773,
+        ""
+      ]
+    ]
+  },
+  "index.html": {
+    "before": "99ac0fd347a8fffe529156f9c53a5a219d4ced3b",
+    "after": "67277cd4b099f1c3d8a5e60af011d2cb7af74fed",
+    "size": 73934,
+    "reverse": [
+      [
+        71343,
+        71427,
+        "  <template id=\"meguru3dModule\" data-src=\"meguru-3d.mjs?v=fea75af5a64b\"></template>\n"
+      ]
+    ]
+  },
+  "tools/pages/allowlist.json": {
+    "before": "8c419761d6b12fc70c43daacafbc8293dbbffee5",
+    "after": "6d5bb52b2313814dfe4fdbed2744cea4d7275c3a",
+    "size": 330166,
+    "reverse": [
+      [
+        308403,
+        308499,
+        "    \"world-atmosphere.mjs\": \"afa78848c4db5a82b8bbf95128bddf707db9b2da94191ce952ae2e9a0da60cc4\",\n"
+      ],
+      [
+        294313,
+        294402,
+        "    \"meguru-3d.mjs\": \"fea75af5a64bce1f69d89fc3c250389b95dddaa43bbb58c31dcd6e2b3e94ff99\",\n"
+      ],
+      [
+        293573,
+        293659,
+        "    \"index.html\": \"a1689bee6d9e56fa56582a4977bdbd716d6c5c96d0e45ecb3e823fd0f4e2b5ed\",\n"
+      ]
+    ]
+  }
+}

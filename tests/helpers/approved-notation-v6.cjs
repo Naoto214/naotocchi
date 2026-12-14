@@ -35,6 +35,8 @@ const cardLayoutPins = require('./card-layout-release-pins.json');
 
 const groundingPins = require('./meguru-grounding-pins.json');
 
+const palmLeafPins = require('./meguru-leaf-pins.json');
+
 const voyagePins = require('./meguru-voyage-pins.json');
 
 const shoreSoundPins = require('./meguru-shore-sound-pins.json');
@@ -46,6 +48,7 @@ const atmospherePins = require('./meguru-atmosphere-pins.json');
 const minigameQualityPins = require('./minigame-quality-release-pins.json');
 
 function restorePerformanceRelease(file, bytes) {
+  bytes = restoreDelta(file, bytes, palmLeafPins[file]);
   bytes = restoreDelta(file, bytes, voyagePins[file]);
   bytes = restoreDelta(file, bytes, shoreSoundPins[file]);
   bytes = restoreDelta(file, bytes, seasonPins[file]);

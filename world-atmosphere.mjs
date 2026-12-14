@@ -137,7 +137,8 @@ export function windMaterial(material, atmosphere, kind) {
         float gust = .68*sin(airSeconds*1.6 + dot(base,vec2(.008,.005))) + .32*sin(airSeconds*2.37 + dot(base,vec2(-.011,.009)) + position.y);
         float weight = ${weight};
         vec2 drift = airWind * gust * weight * weight * ${kind === 'frond' ? '7.' : '3.'};
-        mvPosition.xyz += mat3(viewMatrix) * vec3(drift.x,0.,drift.y);
+        float flutter = ${kind === 'frond' ? 'sin(airSeconds*3.2+position.x*5.+instanceMatrix[0].z*.07) * abs(position.z) * weight * min(1.6,length(airWind)) * 2.7' : '0.'};
+        mvPosition.xyz += mat3(viewMatrix) * vec3(drift.x,flutter,drift.y);
         gl_Position = projectionMatrix * mvPosition;
       #endif`);
   };

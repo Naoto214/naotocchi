@@ -1,5 +1,5 @@
 {
-  "manifest": "7b80d3e84f9fed2cbfc29b1619ce60f8a2d8855a84f257592659578a3d13b82b",
+  "manifest": "c5d9334bc2b116e6e88768ef0f7a216fd0aceb78aa49be06b0795141709e1b2b",
   "files": {
     "assets/ambience-motion/day.webp": "9ae2fc0aff4d499d5797e9108cd604e41cffd9e4d1ca3229a5db371f48ec6d82",
     "assets/ambience-motion/evening.webp": "41b2b5847f831b406d339438d283c41c2864476c57e07fc90f4ea7ea30f5b817",
@@ -65,12 +65,12 @@
     "home-environment/v16/wildlife.mjs": "08997e75429432ff99511a0523951d118bfa3ef3631797f5735cfee2f1501d21",
     "home-production-diorama.js": "6ededf14e60e2fe8e66404b27088bf307ddcd411ed6761479ae5040999db8f07",
     "home-production-world.mjs": "536912fdce877d0c7568e5fc53f7cc8a9e9aa201063806c463f8ae20825b07cb",
-    "index.html": "a1689bee6d9e56fa56582a4977bdbd716d6c5c96d0e45ecb3e823fd0f4e2b5ed",
-    "meguru-3d.mjs": "fea75af5a64bce1f69d89fc3c250389b95dddaa43bbb58c31dcd6e2b3e94ff99",
+    "index.html": "d09dca2a1d0b3585a36dc9efa48fb0bbf6e91993712b6dbf666593d92917a978",
+    "meguru-3d.mjs": "0422e6d0972246025409d273f746ed2274a67015d8334076ec5100b1f7f83290",
     "meguru.js": "4bfdf4c28445e9d91bc0be33d08ef1f5785d22d4be3cb1ef2b86a7ff59ffd132",
     "script.js": "333fafa13edccdec2a23fccc2c3dd8955d1b9ba56b8a9e88415a5edad516523f",
     "style.css": "ab51a308cc7bc8ef496426332a9dce95ad5d3cde7f079e74c6f7b534aa90d19b",
     "ui.css": "d67bcd99128a0dfc4ec0c60a43e21469c4670dfecc71f1bafa4145fd0599446d",
-    "world-atmosphere.mjs": "afa78848c4db5a82b8bbf95128bddf707db9b2da94191ce952ae2e9a0da60cc4"
+    "world-atmosphere.mjs": "3a9ff058ba55629fbc48e9a9f1d622f732466cae3fecdeb6a85c1eb70ba8c996"
   }
 }
