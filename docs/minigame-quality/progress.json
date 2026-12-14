@@ -34,9 +34,9 @@
     "Q-RG-6",
     "Q-RG-7"
    ],
-   "pr": null,
-   "deploy": "pr",
-   "verification": "自動テスト・手元ブラウザ（通しプレイ）。本番操作は公開後に記録。実機：未実施"
+   "pr": "#630",
+   "deploy": "live",
+   "verification": "自動テスト（npm test）・手元ブラウザ（Chromium）とCI（Chromium・WebKit）で8本を開始→点数→報酬まで通しプレイ。本番操作（Chromium・スマホ幅・タッチ）：8本とも開始→終了→点数→コイン・記録まで確認、しるしの表示も確認（2026-12-14）。WebKitでの本番操作・スマートフォン実機：未実施"
   }
  ],
  "games": [
@@ -353,10 +353,11 @@
    "rolloutFrom": "road-themed",
    "autoTest": "pass",
    "browserTest": "pass",
-   "pr": null,
-   "deploy": "pr",
+   "pr": "#630",
+   "deploy": "live",
    "ownerFinal": "recheck",
-   "notes": []
+   "notes": [],
+   "prodTest": "pass"
   },
   {
    "id": "mini-golf-physics",
@@ -974,10 +975,11 @@
    "rolloutFrom": "road-themed",
    "autoTest": "pass",
    "browserTest": "pass",
-   "pr": null,
-   "deploy": "pr",
+   "pr": "#630",
+   "deploy": "live",
    "ownerFinal": "recheck",
-   "notes": []
+   "notes": [],
+   "prodTest": "pass"
   },
   {
    "id": "track-field",
@@ -1025,10 +1027,11 @@
    "rolloutFrom": "road-themed",
    "autoTest": "pass",
    "browserTest": "pass",
-   "pr": null,
-   "deploy": "pr",
+   "pr": "#630",
+   "deploy": "live",
    "ownerFinal": "recheck",
-   "notes": []
+   "notes": [],
+   "prodTest": "pass"
   },
   {
    "id": "asteroids-classic",
@@ -1496,8 +1499,8 @@
    "rolloutFrom": "road-themed",
    "autoTest": "pass",
    "browserTest": "pass",
-   "pr": null,
-   "deploy": "pr",
+   "pr": "#630",
+   "deploy": "live",
    "ownerFinal": "recheck",
    "notes": [],
    "prodTest": "pass"
@@ -1657,10 +1660,11 @@
    "rolloutFrom": "road-themed",
    "autoTest": "pass",
    "browserTest": "pass",
-   "pr": null,
-   "deploy": "pr",
+   "pr": "#630",
+   "deploy": "live",
    "ownerFinal": "recheck",
-   "notes": []
+   "notes": [],
+   "prodTest": "pass"
   },
   {
    "id": "dodge",
@@ -1918,10 +1922,11 @@
    "rolloutFrom": "road-themed",
    "autoTest": "pass",
    "browserTest": "pass",
-   "pr": null,
-   "deploy": "pr",
+   "pr": "#630",
+   "deploy": "live",
    "ownerFinal": "recheck",
-   "notes": []
+   "notes": [],
+   "prodTest": "pass"
   },
   {
    "id": "cliff",
@@ -2012,10 +2017,11 @@
    "rolloutFrom": "road-themed",
    "autoTest": "pass",
    "browserTest": "pass",
-   "pr": null,
-   "deploy": "pr",
+   "pr": "#630",
+   "deploy": "live",
    "ownerFinal": "recheck",
-   "notes": []
+   "notes": [],
+   "prodTest": "pass"
   },
   {
    "id": "slice",
@@ -2061,10 +2067,11 @@
    "rolloutFrom": "road-themed",
    "autoTest": "pass",
    "browserTest": "pass",
-   "pr": null,
-   "deploy": "pr",
+   "pr": "#630",
+   "deploy": "live",
    "ownerFinal": "recheck",
-   "notes": []
+   "notes": [],
+   "prodTest": "pass"
   },
   {
    "id": "spin",
