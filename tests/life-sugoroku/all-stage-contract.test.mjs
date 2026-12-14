@@ -12,7 +12,7 @@ for (const stage of stages) {
    {human:false,character:{id:'cat',label:'ねこ'}}
   ]});
   assert.deepEqual(new Set(stage.board.map(n=>n.type)),new Set(Object.keys(TILE_SCHEMA)));
-  for (const p of game.players) assert.deepEqual(p.items,['clock']);
+  for (const p of game.players) assert.deepEqual(p.items,[]);
   assert.deepEqual(restore(serialize(game)),game);
   assert.equal(game.stageId,stage.id);
  });

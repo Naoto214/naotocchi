@@ -1,14 +1,16 @@
 // Run with Node. Official-game scores are fixtures to isolate route decisions.
 import {createGame,dispatch,cpuAction,serialize,restore,rank} from '../../../prototypes/life-sugoroku/engine-v4.mjs';
-import {board} from '../../../prototypes/life-sugoroku/swiss/board.mjs';
-if(process.argv.includes('--original')){
+import {stageFor} from '../../../prototypes/life-sugoroku/stage-registry.mjs';
+const stageId=process.argv.includes('--jungfrau')?'jungfrau':'swiss';
+const {board}=stageFor(stageId);
+if(stageId==='swiss'&&process.argv.includes('--original')){
  for(const [a,b] of [[3,20],[37,47]])[board[a].type,board[b].type]=[board[b].type,board[a].type];
 }
 const results=[];
 for(const seats of [2,3,4])for(const rounds of [10,15,20]){
  const totals=['観光','直行'].map(policy=>({policy,players:0,wins:0,growth:0,money:0,stops:{},destinations:Array(48).fill(0),married:0,outcomes:{}}));
  for(let seed=1;seed<=48;seed++){
-  let s=createGame({stageId:'swiss',seed,rounds,players:['dog','cat','frog','penguin'].slice(0,seats).map(id=>({character:{id,label:id},human:false,difficulty:'normal'}))});
+  let s=createGame({stageId,seed,rounds,players:['dog','cat','frog','penguin'].slice(0,seats).map(id=>({character:{id,label:id},human:false,difficulty:'normal'}))});
   const policy=id=>(id+seed)%2;
   while(s.phase!=='done'){
    if(seed===1)s=restore(serialize(s));

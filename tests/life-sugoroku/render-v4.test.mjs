@@ -1,4 +1,4 @@
-import {evolutionPresentation} from '../../prototypes/life-sugoroku/evolution-v4.mjs';
+import {evolutionPresentation,naturalGrowthGauge} from '../../prototypes/life-sugoroku/evolution-v4.mjs';
 import {tileIllustration} from '../../prototypes/life-sugoroku/tile-art-v4.mjs';
 import {journeyVehicle} from '../../prototypes/life-sugoroku/journey-art.mjs';
 import * as registry from '../../prototypes/life-sugoroku/stage-registry.mjs';
@@ -14,7 +14,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import fs f
 import * as engine from '../../prototypes/life-sugoroku/engine-v4.mjs';import * as data from '../../prototypes/life-sugoroku/data.mjs';import * as adapter from '../../prototypes/life-sugoroku/adapter.mjs';import * as storage from '../../prototypes/life-sugoroku/storage.mjs';import * as actions from '../../prototypes/life-sugoroku/actions.mjs';
 // These render-only DOMs do not navigate. The browser suite exercises the real home link and save guard.
 const guardHomeReturn = () => {};
-function ui(mountOfficialFrame=()=>new Promise(()=>{})){const elements=new Map;const el=key=>{const id=key.startsWith('#')?key:'#'+key;if(!elements.has(id))elements.set(id,{innerHTML:'',textContent:'',style:{},dataset:{},parentElement:{dataset:{}},value:'',classList:{add(){},contains(){return false}},listeners:{},addEventListener(type,fn){(this.listeners[type]??=[]).push(fn)},click(){for(const fn of this.listeners.click||[])fn({target:this});this.onclick?.({target:this});},querySelectorAll(){return []},querySelector(sel){return el(sel)},append(){},remove(){},clientWidth:320,clientHeight:245,getBoundingClientRect:()=>({top:0,bottom:49})});return elements.get(id)};const saved=new Map;const context=vm.createContext({evolutionPresentation,tileIllustration,journeyVehicle,OFFICIAL_GUIDE,...registry,JAPAN_SAVE_KEY:data.SAVE_KEY,SHARED_ALBUM_KEY:data.ALBUM_KEY,guardHomeReturn,mountOfficialFrame,...boardArt,...presentation,...minis,...tiles,...relations,...canonical,...engine,...data,...tiles,...events,...adapter,...storage,...actions,console,URLSearchParams,structuredClone,performance,crypto,Uint32Array,setTimeout:()=>0,clearTimeout(){},location:{search:''},navigator:{},localStorage:{getItem:k=>saved.get(k)??null,setItem:(k,v)=>saved.set(k,v)},document:{hidden:false,querySelector:el,getElementById:el,querySelectorAll:()=>[],createElement:()=>el('modal'),body:{append(){}},listeners:{},addEventListener(type,fn){this.listeners[type]=fn}},window:{innerHeight:844,addEventListener(){}}});vm.runInContext(fs.readFileSync(new URL('../../character-world-master.v1.js',import.meta.url),'utf8'),context);const source=fs.readFileSync(new URL('../../prototypes/life-sugoroku/main-v4.mjs',import.meta.url),'utf8').replace(/^import .*;\n/gm,'');vm.runInContext(source,context);return {context,elements};}
+function ui(mountOfficialFrame=()=>new Promise(()=>{}),search=''){const elements=new Map;const el=key=>{const id=key.startsWith('#')?key:'#'+key;if(!elements.has(id))elements.set(id,{innerHTML:'',textContent:'',style:{},dataset:{},parentElement:{dataset:{}},value:'',classList:{add(){},contains(){return false}},listeners:{},addEventListener(type,fn){(this.listeners[type]??=[]).push(fn)},click(){for(const fn of this.listeners.click||[])fn({target:this});this.onclick?.({target:this});},querySelectorAll(){return []},querySelector(sel){return el(sel)},append(){},remove(){},clientWidth:320,clientHeight:245,getBoundingClientRect:()=>({top:0,bottom:49})});return elements.get(id)};const saved=new Map;const context=vm.createContext({evolutionPresentation,naturalGrowthGauge,tileIllustration,journeyVehicle,OFFICIAL_GUIDE,...registry,JAPAN_SAVE_KEY:data.SAVE_KEY,SHARED_ALBUM_KEY:data.ALBUM_KEY,guardHomeReturn,mountOfficialFrame,...boardArt,...presentation,...minis,...tiles,...relations,...canonical,...engine,...data,...tiles,...events,...adapter,...storage,...actions,console,URLSearchParams,structuredClone,performance,crypto,Uint32Array,setTimeout:()=>0,clearTimeout(){},location:{search},navigator:{},localStorage:{getItem:k=>saved.get(k)??null,setItem:(k,v)=>saved.set(k,v)},document:{hidden:false,querySelector:el,getElementById:el,querySelectorAll:()=>[],createElement:()=>el('modal'),body:{append(){}},listeners:{},addEventListener(type,fn){this.listeners[type]=fn}},window:{innerHeight:844,addEventListener(){}}});vm.runInContext(fs.readFileSync(new URL('../../character-world-master.v1.js',import.meta.url),'utf8'),context);const source=fs.readFileSync(new URL('../../prototypes/life-sugoroku/main-v4.mjs',import.meta.url),'utf8').replace(/^import .*;\n/gm,'');vm.runInContext(source,context);return {context,elements};}
 
 test('V4 title and selection remove affinity settings and expose two to four seats',()=>{const {context,elements}=ui();assert.match(elements.get('#app').innerHTML,/VERSION 6/);assert.match(elements.get('#app').innerHTML,/seat-count/);vm.runInContext("screen='select';seatCount=2;render()",context);const h=elements.get('#app').innerHTML;assert.match(h,/この2人で/);assert.doesNotMatch(h,/profile-gender|profile-orientation|恋愛タイプ/);});
 test('V4 core controls render real states, official results and no independent game UI',()=>{
@@ -93,4 +93,42 @@ test('restored human minigame waits at its saved frame until explicit resume',as
  assert.match(elements.get('#app').innerHTML,/プレイを再開/);
  elements.get('#official-start').click();await flush();
  assert.equal(host.calls.start,1);
+});
+
+test('the Swiss national map offers a regional match and only resumes an existing national save',()=>{
+ const {context,elements}=ui(undefined,'?stage=swiss');
+ const html=()=>elements.get('#app').innerHTML;
+ assert.match(html(),/class="region-map"/);
+ assert.match(html(),/href="\?stage=jungfrau"/);
+ assert.doesNotMatch(html(),/id="new"|id="resume"/);
+ vm.runInContext("state=createGame({stageId:'swiss',seed:17,players:seats.map(character=>({character,human:true}))});persist();state=null;title()",context);
+ assert.match(html(),/旧スイス全国編のつづきから/);
+ elements.get('#resume').click();
+ assert.equal(vm.runInContext('state.stageId',context),'swiss');
+ assert.match(html(),/id="board-wrap"/);
+});
+test('Jungfrau starts in its own save slot and records its stage in the album',()=>{
+ const {context,elements}=ui(undefined,'?stage=jungfrau');
+ assert.match(elements.get('#app').innerHTML,/スイス編・ユングフラウ地方/);
+ elements.get('#new').click();elements.get('#start').click();
+ const saved=JSON.parse(vm.runInContext('localStorage.getItem(SAVE_KEY)',context));
+ assert.equal(saved.stageId,'jungfrau');
+ assert.match(vm.runInContext('SAVE_KEY',context),/-jungfrau$/);
+ assert.equal(vm.runInContext("localStorage.getItem(saveKey('swiss'))",context),null);
+ assert.equal(vm.runInContext("album({...state,phase:'done'}).stageId",context),'jungfrau');
+});
+
+test('a rejected command preserves the current turn timer and reports the command for diagnosis',()=>{
+ const {context,elements}=ui();
+ const logs=[],cleared=[];
+ context.console={...console,error:(...args)=>logs.push(args)};
+ context.clearTimeout=timer=>cleared.push(timer);
+ vm.runInContext("state=createGame({seed:405,rounds:20,players:seats.map(character=>({character,human:true}))});screen='game';cpuTimer=912;go({type:'follow'});",context);
+ assert.equal(vm.runInContext('state.revision',context),0);
+ assert.ok(!cleared.includes(912));
+ assert.match(elements.get('#notice').textContent,/画面のボタン/);
+ assert.equal(logs.length,1);
+ assert.equal(logs[0][1].type,'follow');
+ assert.equal(logs[0][1].phase,'turn');
+ assert.equal(logs[0][2].code,'UNKNOWN_BOARD_ACTION');
 });
