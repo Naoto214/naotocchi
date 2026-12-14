@@ -11718,7 +11718,7 @@
   }
 
   function tick() {
-    if(individualityDialogOpen) return;
+    if (!pageVisible() || hiddenSince || individualityDialogOpen) return;
     // さいごの じかん(FAREWELL)は そだち・ねんれい・いのち・ステータスの
     // すべてが とまる - お別れを ゆっくり すごす ための じかんな ので、
     // ここで なにも すすめない(§12)。♾️の せかいも ねんれいは とまる
@@ -12850,7 +12850,7 @@
     temporaryFormTimer = temporaryRemaining > 0 ? setTimeout(() => render(), temporaryRemaining) : null;
     if (temporaryRemaining <= 0) clearTemporaryForm();
 
-    if (state.isSleeping && !sleepRecoveryTimer) startSleepRecovery();
+    if (state.isSleeping && !sleepRecoveryTimer) startSleepRecovery(false);
     const isDead = state.stage === STAGE.DEAD;
     const isEgg = state.stage === STAGE.EGG;
     const isOver = isDead;
@@ -17822,6 +17822,11 @@
   function finishMinigame(score, customMessage, play) {
     const game = activeMinigame;
     if (!gameActive || !game || !Number.isFinite(score)) return;
+    if (!pageVisible() || hiddenSince) {
+      closeMinigameScreen();
+      pendingCompanionId = null;
+      return;
+    }
     // T7: 参加なしは 記録・コイン・そだち・個性・会話の まえで「途中で やめた」へ(play は onComplete から くる)
     if (mgNotParticipated(game, play)) { retireMinigame(mgIdleMessage(play)); return; }
     // ここから さきの ふつうの がめんの タイマー(えもーと/ふきだし など)に
@@ -18297,7 +18302,7 @@
   // かいふくして いた)
   let sleepStepBusy = false;
   function recoverSleepStep() {
-    if (sleepStepBusy) return;
+    if (sleepStepBusy || hiddenSince || !pageVisible()) return;
     if (!state.isSleeping || !isLiveLife()) {
       stopSleepRecovery();
       return;
@@ -18315,17 +18320,17 @@
     if (state.energy >= 100) stopSleepRecovery();
   }
 
-  function startSleepRecovery() {
+  function startSleepRecovery(immediate = true) {
     stopSleepRecovery();
-    if (!state.isSleeping) return;
-    if (isEquipped('sleepboost1')) {
+    if (!state.isSleeping || !pageVisible() || hiddenSince) return;
+    if (immediate && isEquipped('sleepboost1')) {
       const changed = state.energy < 100;
       state.energy = 100;
       if (changed) itemContextReaction('sleepboost1', 'ふかふかのまくらで、すぐにげんきまんたん。');
       return;
     }
     if (state.energy < 100) sleepRecoveryTimer = setInterval(recoverSleepStep, 100);
-    recoverSleepStep();
+    if (immediate) recoverSleepStep();
   }
 
   const ACTION_RESULT_MESSAGES = {
@@ -20358,10 +20363,6 @@
     render();
   });
 
-  const OFFLINE_MIN_MS = 2 * 60 * 1000;
-  const OFFLINE_CAP_TICKS = 600; // 30ぷんぶん
-  const OFFLINE_FLOOR = 20;
-  // RH-9: 離れていた 時間は 打ち切らずに そのまま あらわす(7日3時間 など)。ゲームへの 反映は この下の 上限の まま
   function formatAbsence(minutes) {
     const hours = Math.floor(minutes / 60);
     const days = Math.floor(hours / 24);
@@ -20374,41 +20375,13 @@
     const suffix = minutes >= 100 * 1440 ? '久しぶり！' : minutes >= 7 * 1440 ? '会えてうれしい！' : '';
     showStoryEvent({ emoji: state.isSleeping ? '😴' : '🏠', message: span + (minutes >= 30 * 1440 ? 'も' : '') + '留守番してたよ！' + suffix });
   }
-  function applyOfflineProgress(now = Date.now(), savedAtOverride) {
-    const savedAt = savedAtOverride != null ? Number(savedAtOverride) || 0 : Number(state.savedAt) || 0;
-    if (!savedAt || state.stage !== STAGE.GROWING || state.infinite) return null;
-    const elapsed = now - savedAt;
-    if (!Number.isFinite(elapsed) || elapsed < 60000) return null;
-    const minutes = Math.floor(elapsed / 60000);
-    if (elapsed < OFFLINE_MIN_MS) {
-      welcomeBack(minutes);
-      return null;
-    }
-    const ticks = Math.min(OFFLINE_CAP_TICKS, Math.floor(elapsed / TICK_MS));
-    const sleeping = !!state.isSleeping;
-    const factor = sleeping ? (isEquipped('sleepboost1') ? 0 : 0.4) : 1;
-    const before = { hunger: state.hunger, happiness: state.happiness, energy: state.energy };
-    // ぶんだけ さがるが、るすで あぶなく なる ことは ない(20 どまり)
-    const drop = (v, per) => Math.max(Math.min(v, OFFLINE_FLOOR), v - per * ticks);
-    // ひらいている ときより ずっと おだやか。1かいの るすで さがるのは さいだい 30 まで。
-    // げんきは るすの あいだ やすんでいる あつかいで、さがらず すこし かいふくする
-    const cap = (v, per) => Math.max(drop(v, per), v - 30);
-    state.hunger = clamp(cap(state.hunger, 0.14 * factor), 0, 100);
-    state.happiness = clamp(cap(state.happiness, 0.14 * factor), 0, 100);
-    if (sleeping) state.energy = clamp(state.energy + 2.2 * Math.min(ticks, 40), 0, 100);
-    else state.energy = clamp(state.energy + 0.05 * ticks, 0, 100);
-    let poop = 0;
-    if (!sleeping && ticks >= 100 && state.poopCount < MAX_POOP) { state.poopCount += 1; poop = 1; }
-    const parts = [];
-    const d = (k, label) => { const diff = Math.round(state[k] - before[k]); if (diff) parts.push(`${label}${diff > 0 ? '+' : ''}${diff}`); };
-    d('hunger', 'おなか'); d('happiness', 'ごきげん'); d('energy', 'げんき');
-    if (poop) parts.push('うんち+1');
-    const span = formatAbsence(minutes);
-    const summary = `🏠おかえり。留守のあいだ（${span}）、${sleeping ? 'ぐっすり寝ていた' : 'おとなしく待っていた'}。${parts.length ? '変化：' + parts.join('／') : ''}`;
-    pushLifeLog('🏠', `るすばん：${span}`);
-    setMessage(summary);
+  function recordAbsence(now, departedAt) {
+    if (!departedAt || state.stage !== STAGE.GROWING || state.infinite) return false;
+    const minutes = Math.floor((now - departedAt) / 60000);
+    if (!Number.isFinite(minutes) || minutes < 1) return false;
+    pushLifeLog('🏠', `るすばん：${formatAbsence(minutes)}`);
     welcomeBack(minutes);
-    return { ticks, minutes, poop, sleeping };
+    return true;
   }
 
   function loop() {
@@ -20479,11 +20452,7 @@
       ? 'きろくを読みこめませんでした。前のきろくを守るため、いまは保存を止めています'
       : '前のきろくから元にもどしました。内容をたしかめてください'), 250);
   }
-  // るすのあいだの けいか(ひかえめ): ページを とじていた じかんの ぶんだけ、
-  // さいだい 30ぷんぶん ステータスが すこし さがる(20 より したには ならず、
-  // としも とらない)。ねていれば げんきが かいふくする。もどってきたら
-  // 「おかえり」の おしらせと、るすの ながさに おうじた ちいさな おみやげ
-  if (pageVisible() && applyOfflineProgress(Date.now(), bootSavedAt)) saveState();
+  if (pageVisible() && recordAbsence(Date.now(), bootSavedAt)) saveState();
   restorePendingGrandGoal();
   render();
   showPendingClownfishTransition();
@@ -20609,9 +20578,9 @@
     if (!hiddenSince || !pageVisible() || otherTabTookOver) return;
     const since = hiddenSince;
     hiddenSince = 0;
-    const progress = applyOfflineProgress(Date.now(), since);
+    const recorded = recordAbsence(Date.now(), since);
     saveState();
-    if (progress) render();
+    if (recorded) render();
   }
   window.addEventListener('pageshow', resumeAbsence);
   document.addEventListener('visibilitychange', () => {
