@@ -1683,7 +1683,13 @@
         case 'fence': { const n = Math.max(2, Math.round(bw / 50)), h = sm.low ? 24 : Math.min(60, size * 0.35), out = [{ shape: 'rail', len: bw * 2, r: 3, y: h - 6, ang, side: 0, color: c }]; if (!sm.low) out.push({ shape: 'rail', len: bw * 2, r: 3, y: h * 0.5, ang, side: 0, color: c }); for (let i = 0; i < n; i++) { const t = (i / (n - 1) - 0.5) * 2 * (bw - 4); out.push({ shape: 'wpost', r: 4, h, y: 0, dx: Math.sin(ang) * t, dz: Math.cos(ang) * t, color: c }); } return out; }
         case 'palm': {   // Art Direction v1: 明るい 黄緑の 大きな は 5〜8 まい(放射状・たれる)、ふとめで すこし 曲がった 幹(2 段)、高さ ばらつき。海岸 / さばくの 目じるし
           const v = (ctx && ctx.v) || 0, h = Math.max(OBJ3D_HEAD + 40, size * (sm.big ? 0.95 : 0.8) * (0.9 + v * 0.25)), pr = Math.min(Math.max(r, 10), 15), bend = 0.18 + v * 0.2, bx = Math.sin(v * 6.28) * pr * 2.2 * bend * 4, bz = Math.cos(v * 6.28) * pr * 2.2 * bend * 4;
-          const out = [{ shape: 'trunk', r: pr, h: h * 0.55, y: 0, taper: 0.7 }, { shape: 'trunk', r: pr * 0.85, h: h * 0.5, y: h * 0.5, taper: 0.6, dx: bx, dz: bz }];
+          const jointY = h * 0.5, rise = h - jointY, reach = Math.hypot(bx, bz);
+          // 上段は継ぎ目を原点にして、葉の中心までの長さと傾きを求める。
+          const out = [
+            { shape: 'trunk', r: pr, h: jointY + pr * 0.35, y: 0, taper: 0.7 },
+            { shape: 'trunk', r: pr * 0.85, h: Math.hypot(rise, reach), y: jointY,
+              taper: 0.6, tilt: Math.atan2(reach, rise), toward: [bx, bz] }
+          ];
           const n = 5 + Math.round(v * 3);
           for (let i = 0; i < n; i++) { const a = i * Math.PI * 2 / n + v * 6.28, len = Math.min(size * (0.5 + 0.08 * (i % 2)), 170); out.push({ shape: 'frond', len, w: Math.max(26, len * 0.3) + (i % 2) * 6, y: h - 4, dx: bx, dz: bz, dir: a, droop: 0.45 + (i % 2) * 0.2, color: i % 3 === 0 ? '#9fd84a' : i % 3 === 1 ? '#7fc63f' : '#b4e35a' }); }   // は の はばは 長さに 比例(ほそい すじに しない)・長さは 170 まで
           out.push({ shape: 'crown', small: true, r: Math.min(26, pr * 1.8), sy: 0.55, y: h + 2, dx: bx, dz: bz, color: '#8fd14f' }); return out; }

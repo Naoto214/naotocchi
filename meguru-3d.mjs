@@ -480,6 +480,11 @@ export function objectGround(terr, ob) {
     const x = ob.x + (pt.dx || 0), z = ob.z + (pt.dz || 0), c = (pt.dx || pt.dz) ? sy(x, z) : base, thick = pt.h || (pt.r ? pt.r * 2 : 10);
     return Math.max(c - thick * PART_SINK_K, footprintMin(sy, x, z, partFootprint(pt)));
   };
+  // The entire palm follows its root on slopes, including the joint and crown.
+  if (ob.type === 'palm') {
+    const root = parts.find(pt => pt.shape === 'trunk' && grounded(pt));
+    if (root) return { base: own(root), part: null };
+  }
   if (STRUCT_RE.test(ob.type)) {
     // 構造物の まわりの 石 / 盛り土 / 花(つみ上げない 物)は parts ごと(遺跡の がれきが 坂の 上で うまらない)
     let lo = base;
