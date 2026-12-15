@@ -2569,7 +2569,12 @@
         const walls = [rect((left+a)/2,front,a-left,9),rect((right+b)/2,front,right-b,9),
           rect(x,front+depth,width,9),rect(left,z,9,depth),rect(right,z,9,depth)];
         const fixtures = [rect(right-47,z+8,65,depth*.52),rect(x-30,front+depth-39,width*.47,54)];
-        return {spot:id,label,x,z,width,depth,roof,use,doorX,opening,walls,fixtures,
+        const exhibits=(use==='fish' ? [
+          ['鮮魚をみる','銀色の魚と赤い魚が、木箱に一尾ずつ並んでいる。'],['木箱をみる','奥の棚には、朝市で使う小さな木箱が積んである。']
+        ] : use==='home' ? [
+          ['寝台をみる','海の色の掛け布と、ふっくらした枕。'],['本棚をみる','背表紙の色が違う本が、手の届く棚に並んでいる。']
+        ] : [['品物をみる','窓ぎわの台に、色とりどりの包みが並んでいる。'],['棚をみる','棚には持ち帰り用の小箱が並んでいる。']]);
+        return {spot:id,label,x,z,width,depth,roof,use,exhibits,doorX,opening,walls,fixtures,
           eaveHeight:ACTOR_SIZE*1.86,roofWidth:width+18,roofDepth:depth+22,roofHeight:12};
       }
       const facilities = island ? [
@@ -9646,7 +9651,7 @@
       //   ride  ゴンドラの のりば / もぐる ところ(gate の action を そのまま つかう)
       // actKey は はじめ null。そう すると さいしょの setAct(null) が かならず
       // 1 回 はしり、ボタンの じょうたいを マークアップに たよらず きめられる
-      let act = null, actKey = null;
+      let act = null, actKey = null, lastInterior = null;
       const setAct = (next) => {
         const key = next ? `${next.kind}:${next.label}` : '';
         if (key === actKey) return;
@@ -10526,11 +10531,10 @@
         const shelf=room ? room.fixtures.findIndex(r => Math.hypot(
           Math.max(0,Math.abs(sim.player.x-r.x)-r.width/2),
           Math.max(0,Math.abs(sim.player.z-r.z)-r.depth/2))<75) : -1;
-        const exhibits=room && (room.use==='fish' ? [
-          ['鮮魚をみる','銀色の魚と赤い魚が、木箱に一尾ずつ並んでいる。'],['木箱をみる','奥の棚には、朝市で使う小さな木箱が積んである。']
-        ] : room.use==='home' ? [
-          ['寝台をみる','海の色の掛け布と、ふっくらした枕。'],['本棚をみる','背表紙の色が違う本が、手の届く棚に並んでいる。']
-        ] : [['品物をみる','窓ぎわの台に、色とりどりの包みが並んでいる。'],['棚をみる','棚には持ち帰り用の小箱が並んでいる。']]);
+        if(room && spotEl.textContent!==room.label) showSpot(room);
+        else if(!room && lastInterior) showSpot(sim.spot);
+        lastInterior=room;
+        const exhibits=room?.exhibits;
         setAct(ride ? { kind: 'ride', label: ride.way==='sail' && sim.world.harbour ? (ride.to==='jungle'?'島行き':'本土行き')+'のふねに のる' : ride.action || 'のる' }
           : shelf>=0 ? {kind:'inspect',label:exhibits[shelf][0],note:exhibits[shelf][1]}
           : sim.nearest ? { kind: 'talk', label: '💬 はなす' } : null);
