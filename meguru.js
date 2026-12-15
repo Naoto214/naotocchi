@@ -9935,8 +9935,12 @@
             (x>=.68 && x<=1.14 && z>=-.24 && z<=1.12) ||
             (Math.abs(x)<=1.10 && z>=-.53 && z<=-.21);
         }
-        if(onDeck(deck.across+stepX,deck.along)) deck.across+=stepX;
-        if(onDeck(deck.across,deck.along+stepZ)) deck.along+=stepZ;
+        const strides=Math.max(1,Math.ceil(Math.hypot(stepX,stepZ)/.045));
+        for(let i=0;i<strides;i++) {
+          const x=deck.across+stepX/strides, z=deck.along+stepZ/strides;
+          if(onDeck(x,deck.along)) deck.across=x;
+          if(onDeck(deck.across,z)) deck.along=z;
+        }
         function stand(actor,across,along) {
           actor.x=motion.x+ACTOR_SIZE*(co*across+si*along);
           actor.z=motion.z+ACTOR_SIZE*(si*across-co*along);
