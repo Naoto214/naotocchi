@@ -146,3 +146,38 @@ test('the environment animation never adds creatures, and it thins out instead o
   assert.equal(M.auditSceneryCharacters(h.api.displayCatalog.resolve).issues.length, 0);
   for (const id of REGIONS) for (const p of M.buildWorld(id, reg).props) if (p.emoji) assert.equal(M.isFaunaEmoji(p.emoji), false, `${id}: ${p.emoji}`);
 });
+
+test('3D follow settles behind a held right bearing; orbit, sprint and release stay independent', () => {
+  const { M, reg } = setup();
+  const sim = M.createSimulation({ regionId: 'sea', registry: reg, world3d: true });
+  const { player, camera, controls } = sim;
+  const dt = 1 / 60;
+  const right = { x: 1, y: 0 };
+  const still = { x: 0, y: 0 };
+  const frames = (count, stick) => { for (let i = 0; i < count; i++) sim.step(dt, stick, true); };
+  camera.yaw = 0;
+  frames(20, right);
+  assert.equal(player.runBlend, 0);
+  assert.ok(camera.yaw > 0 && camera.yaw < Math.PI / 2);
+  const bearing = player.heading;
+  frames(230, right);
+  assert.ok(player.runBlend > .98);
+  assert.ok(Math.abs(camera.yaw - bearing) < .01);
+  controls.orbit(120, 80);
+  const orbit = camera.yaw;
+  frames(50, right);
+  assert.equal(camera.yaw, orbit);
+  assert.equal(player.heading, bearing);
+  assert.ok(sim.view().camera.pitch > .2);
+  controls.endOrbit();
+  frames(2, { x: -1, y: 0 });
+  assert.ok(player.runBlend > .95);
+  assert.ok(Math.abs(player.heading - bearing) > .4);
+  frames(1, still);
+  assert.equal(player.speed, 0);
+  assert.equal(player.runBlend, 0);
+  controls.recenter();
+  frames(240, still);
+  assert.ok(Math.abs(Math.sin(camera.yaw - player.heading)) < .02);
+  assert.ok(sim.view().camera.pitch < .015);
+});

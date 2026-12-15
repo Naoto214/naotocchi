@@ -226,11 +226,12 @@ const LOCO = {
 export function animate(inst, input) {
   const s = inst.anim, B = inst.bones, R = B.root, meta = inst.meta, dt = Math.min(0.1, Math.max(0, input.dt || 0));
   const reduced = (input.animLv != null ? input.animLv : 2) === 0;
-  const k = { amp: reduced ? 0.5 : 1, idle: reduced ? 0 : 1 };
+  const sprint = input.moving ? Math.max(0, Math.min(1, input.runBlend || 0)) : 0;
+  const k = { amp: reduced ? 0.5 : 1 + .16 * sprint, idle: reduced ? 0 : 1 };
   const e = s.expr.body;
   s.t += dt;
   s.move = approach(s.move, input.moving ? 1 : 0, dt * 4);
-  s.phase += dt * (GAIT_HZ[inst.locomotion] || 1.5) * (0.25 + 0.75 * s.move) * e.tempo;
+  s.phase += dt * (GAIT_HZ[inst.locomotion] || 1.5) * (0.25 + 0.75 * s.move) * e.tempo * (1 + .65 * sprint);
   restore(B);
   (LOCO[inst.locomotion] || LOCO.hopSway)(B, s, s.move, k, meta, R);
   for(const name of meta.blobSubrigs||[])blobPulse(B[name],s,s.move,k);

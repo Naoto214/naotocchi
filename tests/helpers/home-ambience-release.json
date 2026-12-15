@@ -1,5 +1,5 @@
 {
-  "manifest": "c4ca347f5a6bce5987335968ea4bd5670bb92a8b6d465ed8d20ac6986fbfadfc",
+  "manifest": "3067ea46a9be5514aa0afcee5e6d708e6fd028ff11afddb81731eb0e3425077d",
   "files": {
     "assets/ambience-motion/day.webp": "9ae2fc0aff4d499d5797e9108cd604e41cffd9e4d1ca3229a5db371f48ec6d82",
     "assets/ambience-motion/evening.webp": "41b2b5847f831b406d339438d283c41c2864476c57e07fc90f4ea7ea30f5b817",
@@ -45,6 +45,8 @@
     "assets/ambience/tropic1.mp3": "170849ad3a2d285251bdeaa52c66819afe851a5e25780d6d77e95dd1d0bdb858",
     "assets/ambience/water-drop.mp3": "03888d961d31a0585a937c19c61e1038e48ce10aaff2da18817b9b54101ad8df",
     "audio.js": "cd18b543140b618ef34b6b61c293c9b2f1ec53c15c2b5c802c1ba1b4dadfd8ad",
+    "character-3d/animate.mjs": "72a8898a4080ac657e4a3d566775a633794e2bb4c7d27df5f51885f6067c59f8",
+    "character-3d/runtime.mjs": "90943f8e1a3c2a513e4cf0844fa7dedb2e94260f9d14c45a1ef8b8eaa8cc964b",
     "games.js": "008ab9e2e144d26629724dbeaebd68ed804d3db81fcf6bacbc24c798adada49b",
     "home-ambience.mjs": "e0b0e3a53d9aad7ee69efb5dbfe59c113f4c9d2c394dfdbc4cd32969bb468ee5",
     "home-environment/ambience/calls.mjs": "d35be413c472b1778bb0913016ae1b4472b82816c4227dd07a24082c08e25fbd",
@@ -65,9 +67,9 @@
     "home-environment/v16/wildlife.mjs": "08997e75429432ff99511a0523951d118bfa3ef3631797f5735cfee2f1501d21",
     "home-production-diorama.js": "6ededf14e60e2fe8e66404b27088bf307ddcd411ed6761479ae5040999db8f07",
     "home-production-world.mjs": "536912fdce877d0c7568e5fc53f7cc8a9e9aa201063806c463f8ae20825b07cb",
-    "index.html": "2b19025403440c7fec2e2c06d5f39b7ca938880a6e6cca156c2716dc83c94b9f",
-    "meguru-3d.mjs": "18a1a68c15c3321bb8707b83d3c2a37cc4ff2761c1aa2b59ea8a6f09df327c6d",
-    "meguru.js": "7ead10dad633bdef544fbec883ed142d7cae22f8a8f37f70ef082f8e55b1f4eb",
+    "index.html": "6bd14eec9dd5ae5f0318ef6ce50c169ed4571321ee4aecc7b486c1ad5df1314d",
+    "meguru-3d.mjs": "c3ca096c3d07ed4dca8fabc3bea616899d52bfa68a8aba2866a1682b11c72823",
+    "meguru.js": "4e3d7ccb3d8aa9d659e8199a8e6edad1ee64607ca3ecbd203521f35ec5cba70d",
     "script.js": "043f920f763ead739d04d13f7197fdb3fdf0d68ec709b4f78de83dde9d696204",
     "style.css": "ab51a308cc7bc8ef496426332a9dce95ad5d3cde7f079e74c6f7b534aa90d19b",
     "ui.css": "d67bcd99128a0dfc4ec0c60a43e21469c4670dfecc71f1bafa4145fd0599446d",

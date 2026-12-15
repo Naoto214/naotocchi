@@ -1,0 +1,339 @@
+{
+  "meguru.js": {
+    "before": "72f69db7d545d80593358cc06d0d7305e0d171e2",
+    "after": "6c0e9fc702ebd8a276b7e7fa46f8e106672f3413",
+    "size": 1084059,
+    "reverse": [
+      [
+        1080605,
+        1083684,
+        "    return { socialSession, computeMapData, prepareExpressions, suspendExpressions: () => expressionView?.suspend(), expressionEvents: expressionView?.session, resetExpressions: () => expressionView?.reset(), mapSpotShown, WORLD_GEOGRAPHY, REGION_FRAME, REGION_LAYER_Y, FRAMED_REGIONS, hasFrame, regionFrame, toGlobal, toLocal, dirToGlobal, dirToLocal, yawToGlobal, yawToLocal, CORRIDOR_STAGE_LEN, CORRIDOR_WAY_FACTOR, worldCorridors, orientCorridor, corridorsFrom, corridorDirection, corridorGraph, findRegionRoute, compassLabel, DISTANT_KIND_OF, DISTANT_RULES, distantFeatures, distantRegistry, distantInView, visibleDistant, CORRIDOR_STAGE_WALK, CORRIDOR_TURN_SPREAD, corridorTurnSpread, CORRIDOR_WIDTH, CORRIDOR_TERRAIN_WIDTH, CORRIDOR_STATE_KEYS, walkCorridorSpecs, walkCorridorSpec, orientWalkCorridor, corridorHeadingAt, corridorStageAt, corridorMode, makeCorridorState, corridorEnterState, corridorExitPose, CONTINUOUS_WALK_ALLOWLIST, continuousWalkMode, corridorDistantBlend, CORRIDOR_COVER_SKIP, corridorCoverSkip, CORRIDOR_PRELOAD, CORRIDOR_PRELOAD_LEAD, CORRIDOR_PRELOAD_STATES, corridorPreloadAction, CORRIDOR_REGION_LOOK, CORRIDOR_REGION_TERRAIN, CORRIDOR_END_MIX, corridorStageLook, corridorSceneryEmojis, createCorridorWalk, worldMapPalette, worldMapLayout, drawWorldMap, WMAP_BOUNDS, worldMapSide, worldMapShape, worldTier1, worldCountable, worldMapData, seedWorldRegions, worldLinksFrom, WORLD_PROGRESS_WEIGHT, spotDiscoveryLevel, WORLDS, WORLD_STYLE, HABITAT, NORMAL_REGIONS, RULES, PATH_HALF, CAM_PROFILES, sampleGroundDetails, shoreX, SCENERY_FAUNA, isFaunaEmoji, sceneryPools, auditSceneryFauna, auditSceneryCharacters, characterEmojiMap, SCENERY_CHARACTER_ALLOW, SPOT_STATUE_ALLOW, SCENERY_LINES, moodAt, buildRegistry, auditRegistry, auditScenery, sceneryEmojis, EMOJI_MIST, emojiMistFactor, EMOJI_VARY, emojiVary, RIVERMIST_STOPS, NIGHT_LIFT, LEAF_NIGHT, HORIZON_HAZE, LANDMARK_NEAR, landmarkNearAlpha, buildWorld, buildWorldSteps, worldLayers, STRUCT_ROLE, AREA_ROLE, SPOT_PROP_STRUCT, RENDER_TUNING, OCCLUDER_BOX, OCCLUDER_SHIFT, OCCLUDER_LAYERS, SWAY_AMOUNT, companionsOf, partyFormationSlots, PARTY_LOD, partyLod, talkLine, updateActor, wantActivity, spotLife, routeTo, goalFor, stepDistant, lifeTraits, RESIDENT_EMOTIONS, applyReaction, syncExpression, residentExpression, EXPRESSION_QA_RESIDENTS, expressionQaRegistry, LIFE, REGION_LIFE, SPOT_LIFE, TIME_LIFE, WEATHER_LIFE, createSimulation, createCanvasRenderer, start, pathKey, segKey, MARK_SIGHT, seedMapRecords, mapPalette, mapLayout, drawMap, openMapScreen, reachableSpots, pathSegments, nearestPath, onPath, facingOf, spriteFor, wrapAngle, COLLIDER, COLLIDER_ROLE, colliderOf, buildObstacles, buildCollisionGrid, collidersAt, resolveObstacles, collidesAt, penetrationAt, colliderPenetration, moveWithCollision, clampToWorld, standClear, STAND_CLEAR, setRandom, reenterDetail, TRANSITION, transitionPlan, transitionPhaseAt, transitionCover, wayBetween, regionGates, resolveGate, GATE_PICK, WORLD_THEME, WORLD_MOTION, WORLD_SPACE, REGION_LINE, SKY_OVERRIDE, GEO_AREA, GEO_ASPECT,\n"
+      ],
+      [
+        1077113,
+        1077235,
+        "        guide.textContent = Math.hypot(dx, dz) < 120 ? '⚓ のりばに到着' : arrow + ' ' + destination.label;\n"
+      ],
+      [
+        1048583,
+        1048640,
+        ""
+      ],
+      [
+        974884,
+        975164,
+        "      wrap.addEventListener('lostpointercapture', e => {\n        if (lookPointer === e.pointerId) lookPointer = null;\n      });\n"
+      ],
+      [
+        974762,
+        974874,
+        "        const rig = corr ? corr.walk.camera : sim.camera;\n        rig.yaw = wrapAngle(rig.yaw + (e.clientX - lookX) * .006);\n        lookX = e.clientX;\n"
+      ],
+      [
+        974374,
+        974606,
+        "        if (!renderer.is3D || e.target.tagName !== 'CANVAS' || lookPointer !== null) return;\n        lookPointer = e.pointerId; lookX = e.clientX;\n"
+      ],
+      [
+        973982,
+        974324,
+        "      let lookPointer = null, lookX = 0;\n"
+      ],
+      [
+        973586,
+        973759,
+        "      const pad = S.createTouchPad(row, { mode: 'vector', anchored: true, sticky: true, before: row.firstChild || null, label: 'ここを なぞって あるく' });\n"
+      ],
+      [
+        971133,
+        972004,
+        "        <div class=\"mg-canvas-wrap mgr-wrap\"><canvas class=\"mg-canvas\" id=\"mgrCanvas\"></canvas><div class=\"mgr-banner hidden\" id=\"mgrBanner\"></div><div class=\"mgr-spot hidden\" id=\"mgrSpot\"></div><div class=\"mgr-found hidden\" id=\"mgrFoundToast\"><div class=\"mgr-found-card\"><span class=\"mgr-found-icon\" id=\"mgrFoundIcon\"></span><span class=\"mgr-found-text\"><span class=\"mgr-found-title\" id=\"mgrFoundTitle\"></span><span class=\"mgr-found-sub\" id=\"mgrFoundSub\"></span></span></div></div><button type=\"button\" class=\"mgr-map-btn\" id=\"mgrMap\">🗺 ちず</button><button type=\"button\" class=\"mg-tap-btn hidden\" id=\"mgrAccompany\" style=\"position:absolute;right:8px;top:8px;min-height:44px;z-index:4\">いっしょに あるく</button></div>\n"
+      ],
+      [
+        896927,
+        897011,
+        "        spec, chart: ch, state, world, player, camera, party, step, view,\n"
+      ],
+      [
+        895731,
+        895788,
+        ""
+      ],
+      [
+        895072,
+        895177,
+        "          player.bob += dt; player.speed = spd / RULES.playerSpeed;\n"
+      ],
+      [
+        894200,
+        894354,
+        "          const spd = RULES.playerSpeed * state.speedMultiplier * Math.min(1, m);\n          const angle = camera.yaw - h;\n"
+      ],
+      [
+        893349,
+        893447,
+        ""
+      ],
+      [
+        889536,
+        889588,
+        ""
+      ],
+      [
+        541811,
+        542244,
+        "        gateHere: () => (curSpot\n          ? resolveGate(gatesAt(curSpot.id), { x: player.x, z: player.z, kind: ['vertical', 'sea'] })\n          : null),\n"
+      ],
+      [
+        541512,
+        541592,
+        "        RULES, enterRegion, step, talk, view, hitTest, dist, mapData,\n"
+      ],
+      [
+        540333,
+        540371,
+        ""
+      ],
+      [
+        528982,
+        529133,
+        "          const gateOn = resolveGate(here, { x: player.x, z: player.z, mx: player.mx || 0, mz: player.mz || 0, kind: 'walk' });\n"
+      ],
+      [
+        527581,
+        527638,
+        ""
+      ],
+      [
+        526389,
+        526900,
+        "          moveWithCollision(player, player.x + mx / m * spd * dt, player.z + mz / m * spd * dt, world);\n          player.heading = Math.atan2(mx, mz); player.face = rx * mx + rz * mz < -0.2 ? -1 : rx * mx + rz * mz > 0.2 ? 1 : player.face; player.bob += dt;\n"
+      ],
+      [
+        526152,
+        526290,
+        "          const spd = RULES.playerSpeed * (player.onPath ? 1 : RULES.offPathSpeed) * Math.min(1, m);\n"
+      ],
+      [
+        525696,
+        525793,
+        "        else if (screenRelative || !inputActive) { inputActive = true; inputYaw = screenRelative ? camFor(camFxOn).yaw : camera.yaw; }\n"
+      ],
+      [
+        525533,
+        525625,
+        ""
+      ],
+      [
+        519255,
+        519395,
+        "        camera.x = player.x; camera.z = player.z; camera.yaw = head; nearest = null; curSpot = null; inputActive = false;\n"
+      ],
+      [
+        516634,
+        516686,
+        ""
+      ],
+      [
+        509383,
+        511522,
+        ""
+      ],
+      [
+        504891,
+        505170,
+        "          action: here.action || c.gate.action || null, verb: here.verb || c.gate.verb || null, label: c.label,\n"
+      ],
+      [
+        488886,
+        489165,
+        "      if (!noClamp) clampToWorld(pt, world);\n"
+      ],
+      [
+        482081,
+        482219,
+        ""
+      ],
+      [
+        424085,
+        424139,
+        ""
+      ],
+      [
+        422985,
+        423630,
+        ""
+      ],
+      [
+        384430,
+        384980,
+        ""
+      ],
+      [
+        382970,
+        383114,
+        ""
+      ],
+      [
+        380599,
+        381221,
+        "      const base = opts.landscape ? woodlandMeadow() : WORLDS[regionId] || WORLDS.home;\n"
+      ],
+      [
+        372190,
+        372383,
+        "      sea: [{ spot: 'breakwater', label: '港・島行きのりば', icon: '⚓' }],\n"
+      ],
+      [
+        370926,
+        372163,
+        ""
+      ],
+      [
+        182255,
+        182297,
+        ""
+      ]
+    ]
+  },
+  "meguru-3d.mjs": {
+    "before": "6f644c5bf6a9d60d5bf2d06ee251f2c0ffa69765",
+    "after": "40c40975b5b2bd04ab5b6e29bef490a5f01b8b38",
+    "size": 181005,
+    "reverse": [
+      [
+        180464,
+        180494,
+        ""
+      ],
+      [
+        177880,
+        177923,
+        ""
+      ],
+      [
+        154557,
+        154697,
+        "    fadeOccluders(built, camera.position.x, -camera.position.z, fade && !o.home ? player : null, camH, view.frame || 0);\n"
+      ],
+      [
+        142231,
+        142805,
+        ""
+      ],
+      [
+        137974,
+        140008,
+        ""
+      ],
+      [
+        137151,
+        137290,
+        "    const lift = a.moving || a.behavior === 'walk' ? Math.abs(Math.sin((a.bob || 0) * 5)) * size * 0.08 : 0;\n"
+      ],
+      [
+        129475,
+        129807,
+        "        const spot=world.spots.find(s=>s.id===id); if(!spot)continue;\n        const x=spot.x+43,z=spot.z+18,y=terr?.walkY(x,z)||0;\n        const height=id==='breakwater'?105:45;\n        const mast=new THREE.Mesh(post,MAT.post); mast.scale.y=height; mast.position.set(x,y+height/2,-z); sc.add(mast);\n        const face=new THREE.Sprite(sign); face.scale.set(57,18,1); face.position.set(x,y+height-7,-z); sc.add(face);\n        if(id==='breakwater'){\n          const lamp=new THREE.Mesh(keep(new THREE.SphereGeometry(9,8,6)),MAT.glowboard);\n          lamp.position.set(x,y+height+7,-z); sc.add(lamp);\n        }\n"
+      ],
+      [
+        125991,
+        129403,
+        "    if (!o.home && world.regionId === 'sea' && !world.corridor) {\n      const boardCanvas = doc.createElement('canvas'); boardCanvas.width=256; boardCanvas.height=82;\n      const g=boardCanvas.getContext('2d');\n      g.fillStyle='#375657'; g.fillRect(0,0,256,82); g.strokeStyle='#d9b786'; g.lineWidth=7; g.strokeRect(3,3,250,76);\n      g.fillStyle='#fff4d3'; g.font='bold 40px sans-serif'; g.textAlign='center'; g.fillText('⚓ 島行き港',128,55);\n      const map=keep(new THREE.CanvasTexture(boardCanvas)); map.colorSpace=THREE.SRGBColorSpace;\n      const sign=keep(new THREE.SpriteMaterial({map})), post=keep(new THREE.CylinderGeometry(3,4,1,6));\n"
+      ],
+      [
+        53931,
+        53973,
+        "  const outline = new THREE.Shape();\n  outline.moveTo(-2.8,4); outline.lineTo(2.8,4); outline.quadraticCurveTo(3.7,-2,0,-6);\n  outline.quadraticCurveTo(-3.7,-2,-2.8,4);\n  const hull = keep(new THREE.ExtrudeGeometry(outline,{ depth:1.1, bevelSize:.3, bevelThickness:.35, bevelSegments:2, curveSegments:8 }));\n  hull.rotateX(-Math.PI/2); hull.rotateY(Math.PI);\n  piece(boat,hull,'#734d3b',0,-.48,0,1,1,1);\n  piece(boat,box,'#f3d9a1',0,1.6,-1,3.7,2.2,3.4);\n  piece(boat,box,'#588c91',0,1.95,.72,2.9,.95,.07);\n  piece(boat,box,'#b45b42',0,2.84,-1,4.3,.38,3.9);\n  for (const side of [-1,1]) {\n    piece(boat, box, '#577c80', side*1.87,1.94,-.95, .06,.75,2.5);\n    for(const z of [1.3,2.7]) piece(boat, box, '#d8b077',0,.87,z,3.8,.25,.48);\n    for(const z of [-3.3,.7,3.4]) piece(boat, box, '#d4c59e',side*2.32,1.17,z,.12,1,.12);\n    piece(boat, box, '#e3caa0',side*2.32,1.66,.05,.13,.12,6.8);\n  }\n  piece(boat,box,'#695844',.56,3.18,-1.5,.48,.65,.5);\n"
+      ],
+      [
+        51416,
+        52413,
+        ""
+      ],
+      [
+        39909,
+        40023,
+        ""
+      ]
+    ]
+  },
+  "character-3d/runtime.mjs": {
+    "before": "062381395481761b837adda2843342e7259d6254",
+    "after": "246e548916423be2be0796ac1ec9c2be5eaf46b8",
+    "size": 19848,
+    "reverse": [
+      [
+        12877,
+        12990,
+        "      animate(inst, { moving: info.moving, dt: info.dt, animLv });\n"
+      ],
+      [
+        1201,
+        1293,
+        "import { createAnimState, animate, setEmotion, react } from './animate.mjs?v=20261016-9f727db2';\n"
+      ]
+    ]
+  },
+  "character-3d/animate.mjs": {
+    "before": "cccdbb9d361056dcf93ac4e3332da0968ebc8b3a",
+    "after": "d6565433818c5eff7d4fdd2e6b4f6c13bd41cc8f",
+    "size": 18592,
+    "reverse": [
+      [
+        14820,
+        14929,
+        "  s.phase += dt * (GAIT_HZ[inst.locomotion] || 1.5) * (0.25 + 0.75 * s.move) * e.tempo;\n"
+      ],
+      [
+        14562,
+        14723,
+        "  const k = { amp: reduced ? 0.5 : 1, idle: reduced ? 0 : 1 };\n"
+      ]
+    ]
+  },
+  "index.html": {
+    "before": "c5f393946e2686a3a34215ae17df628c0b9b1c51",
+    "after": "6f940dd6544d9db1d5d545ae26649aa9bf064d05",
+    "size": 73934,
+    "reverse": [
+      [
+        71489,
+        71540,
+        "  <script src=\"meguru.js?v=7ead10dad633\"></script>\n"
+      ],
+      [
+        71343,
+        71427,
+        "  <template id=\"meguru3dModule\" data-src=\"meguru-3d.mjs?v=18a1a68c15c3\"></template>\n"
+      ]
+    ]
+  },
+  "tools/pages/allowlist.json": {
+    "before": "2bd58a116d99b802430a0800004fc3e8d896296a",
+    "after": "7818ecdfce87979c7a7537a368404e5c74508eba",
+    "size": 330166,
+    "reverse": [
+      [
+        294313,
+        294487,
+        "    \"meguru-3d.mjs\": \"18a1a68c15c3321bb8707b83d3c2a37cc4ff2761c1aa2b59ea8a6f09df327c6d\",\n    \"meguru.js\": \"7ead10dad633bdef544fbec883ed142d7cae22f8a8f37f70ef082f8e55b1f4eb\",\n"
+      ],
+      [
+        293573,
+        293659,
+        "    \"index.html\": \"2b19025403440c7fec2e2c06d5f39b7ca938880a6e6cca156c2716dc83c94b9f\",\n"
+      ],
+      [
+        289297,
+        289397,
+        "    \"character-3d/runtime.mjs\": \"2fed71e8688ad8bc49ced86af2c8975a0ebfa13020889c25e700d5df690449fe\",\n"
+      ],
+      [
+        286899,
+        286999,
+        "    \"character-3d/animate.mjs\": \"494787327fbefac82daaab313f4fb2ac81037900c89b386d123c9f525d2b45a1\",\n"
+      ]
+    ]
+  }
+}

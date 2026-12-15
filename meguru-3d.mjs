@@ -507,6 +507,8 @@ export function terrainGrid(world, M, objects) {
   // キャラの 足もと: 道 / spot の 上は 0(橋の 上は 床の 高さ)、そと は 地形(池 / 小川の 中では 水面 ちかく まで)
   const decks = crossings.filter((c) => c.kind === 'bridge').concat(gullies);
   const walkY = (x, z) => {
+    const dockY = world.harbour && M.harbourDeckY(world.harbour.dock, x, z);
+    if (dockY != null) return dockY;
     if(homePartition)return surfaceY(x,z);
     if (segD(x, z) < 6 || spots.some((q) => q.kind !== 'water' && Math.hypot(q.x - x, q.z - z) < q.r)) {
       for (const c of decks) if (Math.hypot(c.x - x, c.z - z) < (c.w + 30) / Math.max(0.45, Math.abs(Math.sin(c.pathAng - c.streamAng))) + 20) return BRIDGE_DECK_Y;
@@ -660,6 +662,25 @@ export function createHomeEnvironmentRenderer(M, o) {
   return create3DRenderer(M, {...o, home:true}, () => o.onLost?.());
 }
 
+function buildFerryHull(boat, box, keep, piece) {
+  const outline = new THREE.Shape();
+  outline.moveTo(-2.8,4); outline.lineTo(2.8,4); outline.quadraticCurveTo(3.7,-2,0,-6);
+  outline.quadraticCurveTo(-3.7,-2,-2.8,4);
+  const hull = keep(new THREE.ExtrudeGeometry(outline,{ depth:1.1, bevelSize:.3, bevelThickness:.35, bevelSegments:2, curveSegments:8 }));
+  hull.rotateX(-Math.PI/2); hull.rotateY(Math.PI);
+  piece(boat,hull,'#734d3b',0,-.48,0,1,1,1);
+  piece(boat,box,'#f3d9a1',0,1.6,-1,3.7,2.2,3.4);
+  piece(boat,box,'#588c91',0,1.95,.72,2.9,.95,.07);
+  piece(boat,box,'#b45b42',0,2.84,-1,4.3,.38,3.9);
+  for (const side of [-1,1]) {
+    piece(boat, box, '#577c80', side*1.87,1.94,-.95, .06,.75,2.5);
+    for(const z of [-3.3,.7,3.4]) piece(boat, box, '#d4c59e',side*2.32,1.17,z,.12,1,.12);
+    piece(boat, box, '#e3caa0',side*2.32,1.66,.05,.13,.12,6.8);
+  }
+  piece(boat,box,'#695844',.56,3.18,-1.5,.48,.65,.5);
+  for(const z of [1.3,2.7]) piece(boat, box, '#d8b077',0,.87,z,3.8,.25,.48);
+}
+
 // The voyage borrows the active renderer. Only the vessel, water and shores live for the crossing.
 function ferryScene(islandAhead, geography) {
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(48, 1, .1, 10000);
@@ -684,22 +705,7 @@ function ferryScene(islandAhead, geography) {
   }
   shore(0,!islandAhead); shore(-185,islandAhead);
   const boat = new THREE.Group(); scene.add(boat);
-  const outline = new THREE.Shape();
-  outline.moveTo(-2.8,4); outline.lineTo(2.8,4); outline.quadraticCurveTo(3.7,-2,0,-6);
-  outline.quadraticCurveTo(-3.7,-2,-2.8,4);
-  const hull = keep(new THREE.ExtrudeGeometry(outline,{ depth:1.1, bevelSize:.3, bevelThickness:.35, bevelSegments:2, curveSegments:8 }));
-  hull.rotateX(-Math.PI/2); hull.rotateY(Math.PI);
-  piece(boat,hull,'#734d3b',0,-.48,0,1,1,1);
-  piece(boat,box,'#f3d9a1',0,1.6,-1,3.7,2.2,3.4);
-  piece(boat,box,'#588c91',0,1.95,.72,2.9,.95,.07);
-  piece(boat,box,'#b45b42',0,2.84,-1,4.3,.38,3.9);
-  for (const side of [-1,1]) {
-    piece(boat, box, '#577c80', side*1.87,1.94,-.95, .06,.75,2.5);
-    for(const z of [1.3,2.7]) piece(boat, box, '#d8b077',0,.87,z,3.8,.25,.48);
-    for(const z of [-3.3,.7,3.4]) piece(boat, box, '#d4c59e',side*2.32,1.17,z,.12,1,.12);
-    piece(boat, box, '#e3caa0',side*2.32,1.66,.05,.13,.12,6.8);
-  }
-  piece(boat,box,'#695844',.56,3.18,-1.5,.48,.65,.5);
+  buildFerryHull(boat, box, keep, piece);
   const wake = [-1,1].map(side=>{
     const foam=piece(scene,rock,'#a9cdc2',0,0,0,.36,.055,3.6);
     foam.rotation.y=side*.34; return foam;
@@ -1469,23 +1475,71 @@ function create3DRenderer(M, o, onLost) {
       water.meshes.push(stripMesh({ positions: dm.positions, colors: dm.colors, index: dm.index }, keep(new THREE.MeshPhongMaterial({ vertexColors: true, transparent: true, opacity: 0.92, shininess: 70, specular: '#d8ecff', depthWrite: false, side: THREE.DoubleSide })), 'water:pond'));
       water.ponds = discs.length;
     }
-    if (!o.home && world.regionId === 'sea' && !world.corridor) {
-      const boardCanvas = doc.createElement('canvas'); boardCanvas.width=256; boardCanvas.height=82;
-      const g=boardCanvas.getContext('2d');
-      g.fillStyle='#375657'; g.fillRect(0,0,256,82); g.strokeStyle='#d9b786'; g.lineWidth=7; g.strokeRect(3,3,250,76);
-      g.fillStyle='#fff4d3'; g.font='bold 40px sans-serif'; g.textAlign='center'; g.fillText('⚓ 島行き港',128,55);
-      const map=keep(new THREE.CanvasTexture(boardCanvas)); map.colorSpace=THREE.SRGBColorSpace;
-      const sign=keep(new THREE.SpriteMaterial({map})), post=keep(new THREE.CylinderGeometry(3,4,1,6));
-      for(const id of ['shore','baywalk','rocks','port','breakwater']){
-        const spot=world.spots.find(s=>s.id===id); if(!spot)continue;
-        const x=spot.x+43,z=spot.z+18,y=terr?.walkY(x,z)||0;
-        const height=id==='breakwater'?105:45;
-        const mast=new THREE.Mesh(post,MAT.post); mast.scale.y=height; mast.position.set(x,y+height/2,-z); sc.add(mast);
-        const face=new THREE.Sprite(sign); face.scale.set(57,18,1); face.position.set(x,y+height-7,-z); sc.add(face);
-        if(id==='breakwater'){
-          const lamp=new THREE.Mesh(keep(new THREE.SphereGeometry(9,8,6)),MAT.glowboard);
-          lamp.position.set(x,y+height+7,-z); sc.add(lamp);
+    if (!o.home && world.harbour) {
+      const { dock, berth, facilities } = world.harbour;
+      const beam = (x, y, z, width, height, depth, color, tilt = 0) =>
+        push('wbox', { x, y, z: -z, sx: width/2, sy: height, sz: depth/2, ry: 0, rz: tilt, color, tint: .5 });
+      // Deck, ramp and boarding use the same surface, including the water-side edge.
+      const span = dock.ramp - dock.end, count = Math.ceil(span/18);
+      for (let i=0; i<count; i++) {
+        const x = dock.end + (i+.5)*span/count;
+        beam(x,dock.height-5,dock.z,span/count-.5,5,2*dock.halfWidth,i%3 ? '#ae865c' : '#b89369');
+      }
+      const run = dock.land-dock.ramp, slope = -Math.atan2(dock.height,run);
+      beam(dock.ramp+run/2, dock.height/2-4,dock.z,Math.hypot(run,dock.height),4,2*dock.halfWidth,'#ae865c',slope);
+      for(let i=0;i<=4;i++) for(const side of [-1,1])
+        beam(dock.end+8+i*(span-16)/4,-32,dock.z+side*(dock.halfWidth-5),8,53,8,'#564836');
+      // Instance the cabin, rails and seats. The moored ferry and voyage share the hull outline.
+      const scale=13, box=GEO.wbox||GEO.box;
+      buildFerryHull(null,box,keep,(_,geometry,color,x,y,z,w,h,d)=>{
+        if(geometry===box) {
+          beam(berth.x+z*scale,2.2+(y-h/2)*scale,berth.z+x*scale,d*scale,h*scale,w*scale,color);
+        } else {
+          const hull=new THREE.Mesh(geometry,keep(new THREE.MeshLambertMaterial({color})));
+          hull.position.set(berth.x+z*scale,2.2+y*scale,-berth.z-x*scale);
+          hull.rotation.y=Math.PI/2; hull.scale.setScalar(scale); sc.add(hull);
         }
+      });
+      const signCache = new Map();
+      function putSign(text,x,y,z,width=65) {
+        let material=signCache.get(text);
+        if(!material) {
+          const canvas=doc.createElement('canvas'); canvas.width=256; canvas.height=72;
+          const g=canvas.getContext('2d');
+          g.fillStyle='#375657'; g.fillRect(0,0,256,72); g.strokeStyle='#d9b786'; g.lineWidth=6; g.strokeRect(3,3,250,66);
+          g.fillStyle='#fff4d3'; g.font='bold 36px sans-serif'; g.textAlign='center'; g.fillText(text,128,49,235);
+          const map=keep(new THREE.CanvasTexture(canvas)); map.colorSpace=THREE.SRGBColorSpace;
+          material=keep(new THREE.SpriteMaterial({map})); signCache.set(text,material);
+        }
+        const face=new THREE.Sprite(material); face.scale.set(width,width*72/256,1); face.position.set(x,y,-z); sc.add(face);
+      }
+      for (const f of facilities) {
+        cur = {ob: {id: f.spot, x: f.x, z: f.z}, c: f, r: Math.max(f.width, f.depth) / 2, vr: 0, top: 0, refs: []};
+        occluders.push(cur);
+        const base=terr?.surfaceY(f.x,f.z)||0, front=f.z-f.depth/2;
+        beam(f.x,base-3,f.z,f.width,56,f.depth,'#e7d6ac');
+        beam(f.x,base+53,f.z,f.width+12,7,f.depth+10,f.roof);
+        beam(f.x,base+17,front-1,f.width*.74,24,3,'#486967');
+        for(let i=0;i<8;i++){
+          const x=f.x+(i-3.5)*f.width/8;
+          beam(x,base+42,front-14,f.width/8,4,29,i%2 ? '#f6e7c4' : f.roof);
+        }
+        for(const side of [-1,1]) beam(f.x+side*(f.width/2-4),base,front-25,4,43,4,'#815a3b');
+        putSign(f.label,f.x,base+66,front-2,78);
+        if(f.spot==='fishmarket') for(let i=-1;i<=1;i++){
+          const x=f.x+i*30;
+          beam(x,base+11,front-5,26,7,12,'#926b46');
+          for(const j of [-1,1]) beam(x+j*5,base+18,front-5,8,2,5,'#a4c3bd');
+        }
+      }
+      cur = null;
+      for(const id of ['shore','baywalk','rocks','port','breakwater']){
+        const spot=world.spots.find(q=>q.id===id);
+        if(!spot)continue;
+        const end=id==='breakwater', x=spot.x+(end?0:43), z=spot.z+(end?-dock.halfWidth+4:18);
+        const y=terr?.walkY(x,z)||0, h=end?75:45;
+        beam(x,y,z,5,h,5,'#77583d');
+        putSign(end?'島行きのりば':'⚓ 島行き港',x,y+h-6,z);
       }
     }
     const meshes = {};
@@ -1567,7 +1621,7 @@ function create3DRenderer(M, o, onLost) {
     const tx = a.expr && a.expr.asset ? actorTexture(a) : glyph || actorTexture(a);
     if (tx && m.userData.tex !== tx) { m.material.map = tx.tex; m.material.needsUpdate = true; m.userData.tex = tx; }
     const size = M.ACTOR_SIZE, facing = M.facingOf(a.heading || 0, yaw);
-    const lift = a.moving || a.behavior === 'walk' ? Math.abs(Math.sin((a.bob || 0) * 5)) * size * 0.08 : 0;
+    const lift = a.moving || a.behavior === 'walk' ? Math.abs(Math.sin((a.bob || 0) * 5)) * size * (0.08 + 0.035 * (a.runBlend || 0)) : 0;
     const w = size * (tx && Number.isFinite(tx.aspect) && tx.aspect > 0 ? tx.aspect : 1);
     m.position.set(a.x, wy + lift - (tx ? tx.pad * size : 0), -a.z); m.rotation.set(0, -yaw, 0);
     m.scale.set(facing === 'left' ? -w : w, size * (facing === 'back' ? 0.95 : 1), 1);
@@ -1581,6 +1635,37 @@ function create3DRenderer(M, o, onLost) {
   const frameMs = [];
   let lastView = null;
   let voyage=null, voyageAir=null;
+  const boomAnchor = new THREE.Vector3(), boomVector = new THREE.Vector3();
+  const boomShapes = new Set(['box','wbox','wpanel','wslab','gable','roof4','roof6','roof8','wroof','slab','plank',
+    'trunk','trunk2','wtrunk','cone','palmLeaf','frond',...CROWN_SHAPES]);
+  // Trace from the actor toward the desired eye. Test both roof faces, including
+  // the underside of open stalls. Ghosted instances retain their original transform.
+  const boomMaterial = new THREE.MeshBasicMaterial({side: THREE.DoubleSide});
+  function resolveBoom(b, player, groundY, now) {
+    boomAnchor.set(player.x, groundY + M.ACTOR_SIZE * .5, -player.z);
+    boomVector.subVectors(camera.position, boomAnchor);
+    const length = boomVector.length();
+    if (length < 1) return;
+    boomVector.divideScalar(length);
+    rc.set(boomAnchor, boomVector); rc.near = 0; rc.far = length;
+    for (const [shape, i] of rayCandidates(b.rayGrid, boomAnchor.x, boomAnchor.z, camera.position.x, camera.position.z)) {
+      if (!boomShapes.has(shape)) continue;
+      const it = b.inst[shape][i], mesh = b.meshes[shape];
+      if (!mesh?.visible) continue;
+      tmp.position.set(it.x,it.y,it.z); tmp.rotation.set(it.rx || 0,it.ry,it.rz || 0);
+      tmp.scale.set(it.sx,it.sy,it.sz); tmp.updateMatrix();
+      probe.geometry = mesh.geometry; probe.material = boomMaterial; probe.matrixWorld.copy(tmp.matrix);
+      rayHits.length = 0; probe.raycast(rc, rayHits);
+      for (const hit of rayHits) rc.far = Math.min(rc.far, hit.distance);
+    }
+    const limit = rc.far < length ? Math.max(Math.min(length, M.ACTOR_SIZE * 1.35), rc.far - camera.near * 1.5) : length;
+    const elapsed = Math.max(0, Math.min(.1, (now - (b.boomTime ?? now)) / 1000));
+    const previous = b.boomLength ?? limit;
+    // Constrain immediately at contact; ease the return as the roof clears.
+    b.boomLength = Math.min(limit, previous + (limit - previous) * -Math.expm1(-6 * elapsed));
+    b.boomTime = now;
+    camera.position.copy(boomAnchor).addScaledVector(boomVector,b.boomLength);
+  }
   function endVoyage() { if(voyage) voyage.dispose(); voyage=null; voyageAir=null; }
   function draw(view, now) {
     if(voyage) endVoyage();
@@ -1608,6 +1693,14 @@ function create3DRenderer(M, o, onLost) {
     built.camY = built.camY == null ? pyT : built.camY + (pyT - built.camY) * 0.15;
     camera.position.set(c.x - sinY * c.dist, camH + built.camY, -(c.z - cosY * c.dist)); camera.rotation.set(0, -c.yaw, 0);
     if(o.home)configureHomeCamera(camera,W,H,world.homeCamera);
+    else {
+      const pitch = c.pitch || 0, vertical = camH - M.ACTOR_SIZE * .5;
+      const radius = c.dist * Math.cos(pitch) - vertical * Math.sin(pitch);
+      camera.position.set(c.x - sinY * radius, built.camY + M.ACTOR_SIZE * .5 + vertical * Math.cos(pitch) + c.dist * Math.sin(pitch), -(c.z - cosY * radius));
+      if (built.terr) camera.position.y = Math.max(camera.position.y, built.terr.walkY(camera.position.x, -camera.position.z) + camera.near);
+      camera.rotation.set(-pitch, -c.yaw, 0, 'YXZ');
+      resolveBoom(built, view.player, pyT, now ?? t0);
+    }
     camera.updateProjectionMatrix();camera.updateMatrixWorld();
     if(o.home)alignHomeGround(camera,W,H,view.homeGroundY);
     // ひかり(時間・天気・場所の きぶん)。2D の TIME_LIGHT / WEATHER_LIGHT を そのまま つかう
@@ -1745,7 +1838,7 @@ function create3DRenderer(M, o, onLost) {
     // Independent cleanup for 2D fallback billboards and 3D presenter instances.
     for (const [a, m] of built.actors) if (m.userData.seen !== actorFrame) { built.sc.remove(m); m.material.dispose(); built.actors.delete(a); }
     built.shadows.instanceMatrix.needsUpdate = true;
-    fadeOccluders(built, camera.position.x, -camera.position.z, fade && !o.home ? player : null, camH, view.frame || 0);
+    fadeOccluders(built, camera.position.x, -camera.position.z, fade && !o.home ? player : null, camera.position.y - pyT, view.frame || 0);
     // player の 絵が この frame で 見えるか(F1)。座標に いる のに 描かれない なら perf 表示 と stats に 出る(frame ごとに 判定)
     playerVis = activeActorVisible(cp, player, pm, built.sc.fog.far, playerDist, camera);
     if (diagOn) collectDiag(view);
@@ -2034,6 +2127,7 @@ function create3DRenderer(M, o, onLost) {
       return { mode:renderer.software?'canvas-3d':'webgl', calls: info.render.calls, triangles: info.render.triangles, textures: info.memory.textures, geometries: info.memory.geometries,
         objects: built ? built.objects : 0, actors: built ? built.actors.size : 0, drawMsAvg: xs.length ? xs.reduce((s, v) => s + v, 0) / xs.length : 0, drawMsP95: pick(0.95), pixelRatio: renderer.getPixelRatio(),
         char3d: charPresenter && C3.on ? charPresenter.stats() : null,
+        cameraDistance: built?.boomLength,
         ghosts: built ? Object.assign({ hiddenObjects: built.hidden.size, owners: [...built.hidden].map((oc) => oc.ob.id) }, built.ghostStat) : null,
         water: built ? { kind: built.water.kind, meshes: built.water.meshes.map((m) => m.name), ponds: built.water.ponds || 0 } : null,
         player: o.home ? { mode:'dom', pixelVisibility:'DOM_QA_REQUIRED', applicable:false } : Object.assign({ missFrames: playerMiss }, playerVis),
@@ -2058,6 +2152,7 @@ function create3DRenderer(M, o, onLost) {
     destroy() {
       try {
       endVoyage();
+      boomMaterial.dispose();
       if (built) disposeScene(built);
       charPresenter = null;
       for (const t of texCache.values()) if (t && t.tex) t.tex.dispose();
