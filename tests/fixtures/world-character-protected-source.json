@@ -1,8 +1,8 @@
 {
-  "base": "95865c62",
+  "base": "c44270fd",
   "note": "Verified exploration input, regional presentation and navigation changes.",
   "meguru.js": {
     "count": 1,
-    "sha1": "0ac4a495c5e2ddf6dbe6643be3d616a80d4253e6"
+    "sha1": "ddc529ed314017f48008765512ac1a7b0544a088"
   }
 }

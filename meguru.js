@@ -10501,7 +10501,7 @@
         if (destination.region !== sim.world.regionId) { guide.onclick(); return; }
         const dx = destination.x - sim.player.x, dz = destination.z - sim.player.z;
         const angle = Math.atan2(dx, dz) - sim.view().camera.yaw;
-        const arrow = ['↑','↗','→','↘','↓','↙','←','↖'][(Math.round(angle / (Math.PI / 4)) % 8 + 8) % 8];
+        const arrow = ['↑ 前','右前','→ 右','右後ろ','↓ 後ろ','左後ろ','← 左','左前'][(Math.round(angle / (Math.PI / 4)) % 8 + 8) % 8];
         guide.textContent = Math.hypot(dx, dz) < 120 ? '⚓ のりばに到着' : arrow + ' ' + destination.label;
       }
       function openMap() {

@@ -51,7 +51,10 @@ const walkReviewPins = require('./walkReview-pins.json');
 
 const mapBearingPins = require('./mapBearing-pins.json');
 
+const portDirectionsPins = require('./portDirections-pins.json');
+
 function restorePerformanceRelease(file, bytes) {
+  bytes = restoreDelta(file, bytes, portDirectionsPins[file]);
   bytes = restoreDelta(file, bytes, mapBearingPins[file]);
   bytes = restoreDelta(file, bytes, walkReviewPins[file]);
   bytes = restoreDelta(file, bytes, palmLeafPins[file]);
