@@ -1,3 +1,5 @@
+import {drawMovement,subjects} from './movement-art.mjs';
+import {setupDemo} from './movement-demo.mjs';
 import {loadArt,tile} from '../../render.mjs';
 const direction=document.querySelector('#direction'),views=[];
 function mouth(c,entrance){
@@ -35,17 +37,24 @@ function sample(row,name,paint){
     views.push(()=>{const c=canvas.getContext('2d');c.clearRect(0,0,canvas.width,canvas.height);c.save();c.scale(canvas.width,canvas.height);paint(c);c.restore()});
   }
 }
-const warp=section('ワープ','同じ対の間を移動する仕掛け。現行のワープの絵と対の色印を維持します。');
-sample(warp,'現行 · 同じ対の見本',c=>tile(c,'fixture.warp',{connection:'A'}));
-const tunnel=section('地下通路と地中への入口','細道はその場を通る地形。地下入口は指定方向から入り、対の出口へ移る仕掛けです。入口と出口の違いを小さなマスで比べてください。');
-sample(tunnel,'条件付きの細道 · 現行',c=>tile(c,'terrain.tunnel',{max:2}));
-for(const entrance of [true,false]){
-  const role=entrance?'入口':'出口';
-  sample(tunnel,role+' · 現行',c=>tile(c,'fixture.burrow',{role:entrance?'entrance':'exit',direction:direction.value,connection:'A'}));
-  sample(tunnel,role+' · 土の開口部案（未採用）',c=>{mouth(c,entrance)});
+const pair=document.querySelector('#pair');
+const descriptions={
+  warp:'対になる門の内側と敷居に同じ光を通しています。',
+  tunnel:'石組みの開口と岩の割れ目。見本は段階2以下で通れる細道です。',
+  burrow:'入口は地面に開いた穴、出口は正面から見える坑口。石や梁の帯で対を合わせます。',
+  oneway:'蝶番と逆開きを止める支えを持つ扉・柵。根元の矢印が進入方向です。'
+};
+for(const [key,[name,,a,b]] of Object.entries(subjects)){
+  const row=section(name,descriptions[key]);
+  for(const role of key==='burrow'?['entrance','exit']:['entrance']){
+    const prefix=key==='burrow'?(role==='entrance'?'入口 · ':'出口 · '):'';
+    for(const [design,title] of [['old','現行'],['a',a],['b',b]]){
+      sample(row,prefix+title,c=>drawMovement(c,key,design,{role,direction:direction.value,pair:pair.value}));
+    }
+    if(key==='burrow')sample(row,prefix+'前回の開口部案（履歴・対A）',c=>mouth(c,role==='entrance'));
+  }
 }
-const one=section('一方通行','矢印は進入できる方向を示します。現行の矢印を維持し、上下左右を切り替えて確認できます。');
-sample(one,'現行 · 進入方向',c=>tile(c,'fixture.oneway',{direction:direction.value}));
 function draw(){for(const view of views)view()}
-draw();direction.onchange=draw;
-document.querySelector('[role=status]').textContent=failed.length?'一部の素材を読み込めませんでした。':'';
+draw();direction.addEventListener('change',draw);pair.addEventListener('change',draw);
+setupDemo();
+document.querySelector('[role=status]').textContent=failed.length?'一部の素材を読み込めませんでした。':'改善候補は未採用です。';
