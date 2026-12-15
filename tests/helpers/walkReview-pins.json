@@ -1,0 +1,229 @@
+{
+  "meguru.js": {
+    "before": "caf5d2349fc86efcc99a3453fa32d785cceb78dd",
+    "after": "916d6ca115fc68276ecdfe5fe4b117745c525f6a",
+    "size": 1072965,
+    "reverse": [
+      [
+        1066609,
+        1066735,
+        ""
+      ],
+      [
+        1065307,
+        1066201,
+        "      let mapScreen = null;\n"
+      ],
+      [
+        1042462,
+        1042572,
+        "        const events = sim.step(dt, pad.vector());\n"
+      ],
+      [
+        1039521,
+        1039586,
+        "          for (const ev of sim.step(dt, input)) {\n"
+      ],
+      [
+        963845,
+        964591,
+        ""
+      ],
+      [
+        963562,
+        963728,
+        "      const pad = S.createTouchPad(row, { mode: 'vector', sticky: true, before: row.firstChild || null, label: 'ここを なぞって あるく' });\n"
+      ],
+      [
+        955565,
+        955736,
+        "          picked = best ? best.id : null; draw(); return best ? best.id : null;\n"
+      ],
+      [
+        952316,
+        952407,
+        ""
+      ],
+      [
+        913838,
+        914355,
+        ""
+      ],
+      [
+        518732,
+        518780,
+        "        if (player.moving) {\n"
+      ],
+      [
+        517099,
+        517234,
+        "        else if (!inputActive) { inputActive = true; inputYaw = camera.yaw; }\n"
+      ],
+      [
+        516794,
+        516851,
+        "      function step(dt, input) {\n"
+      ],
+      [
+        375863,
+        375957,
+        "        zones, spots, spotsHidden, paths, landmarks,\n"
+      ],
+      [
+        370884,
+        371332,
+        ""
+      ]
+    ]
+  },
+  "meguru-3d.mjs": {
+    "before": "32af8410002639224cdf60f948b3306a383799ac",
+    "after": "bce416c7465a4d32f84c427336145f001ae8d2e8",
+    "size": 175170,
+    "reverse": [
+      [
+        166450,
+        166503,
+        "    if (!under && amb === 'snow') {\n"
+      ],
+      [
+        165496,
+        165551,
+        "    if (!under && amb === 'leaves') {\n"
+      ],
+      [
+        145750,
+        145890,
+        "        for (const k of ['petal', 'nut8', 'blade']) if (built.meshes[k]) built.meshes[k].visible = !snowy;   // 雪の 上の 花 / 草の ほ は かくす\n"
+      ],
+      [
+        144937,
+        145294,
+        ""
+      ],
+      [
+        138006,
+        138131,
+        ""
+      ],
+      [
+        131614,
+        132023,
+        "    return { atmosphere, climate, roofSnow, aquatic, livingClock, homeCars, homeWheels, homeWindowMaterial:MAT.homewindowwpanel, rid: world.regionId, motion: world.motion || null, sc, hemi, sun, amb, meshes, boards, actorGeo, shadows, actors: new Map(), disposables, objects: count, lastYaw: null, seasonKey: null, refreshGround, water, waterAnim,\n"
+      ],
+      [
+        125472,
+        126818,
+        ""
+      ],
+      [
+        110728,
+        111197,
+        "          case 'flower': push('blade', { x: px, y: pt.y || 0, z: pz, sx: 3, sy: pt.h, sz: 3, ry: 0, tint: t, color: '#5fae4c' }); push('petal', { x: px, y: (pt.y || 0) + pt.h, z: pz, sx: pt.r, sy: 1, sz: pt.r, ry: t * TAU, tint: 0.5, color: pt.color }); push('nut8', { x: px, y: (pt.y || 0) + pt.h + 1.5, z: pz, sx: pt.r * 0.28, sy: pt.r * 0.2, sz: pt.r * 0.28, ry: 0, tint: 0.5, color: '#ffe066' }); break;   // 花の まんなか: 8 三角形(20 → 8)\n"
+      ],
+      [
+        98491,
+        98858,
+        "    const MAT_ALIAS = { winterBough: 'trunk', wtrunk: 'wbox', wnut: 'wbox', snowcap: 'snowcone', trunk2: 'trunk', crownSmall: 'crown', frond: 'kelp', wpanel: 'wbox', nut8: 'nut', gable: 'wroof', wcone4: 'wcone', wcone6: 'wcone', roof6: 'wroof', roof8: 'wroof', roof4: 'wroof', glowcone6: 'glowcone', glowcone4: 'glowcone' };\n"
+      ],
+      [
+        97645,
+        98116,
+        "    const GEO_ALIAS = { wtrunk: 'trunk', wnut: 'nut', crownBig: 'crown', kelp: 'kelpblade', frond: 'frond', glowcap: 'cap', slab: 'plank', rail: 'log', leaf: 'litter', spark: 'nut', wbox: 'box', wdome: 'cap', wblade: 'blade', wcone: 'blade', wpost: 'post', wslab: 'plank', wstem: 'stem', wring: 'ring', glowcone: 'blade', glowboard: 'board', wroof: 'roof4', wcone4: 'wcone4', wcone6: 'wcone6', roof6: 'roof6', roof8: 'roof8' };\n"
+      ],
+      [
+        29166,
+        31741,
+        ""
+      ]
+    ]
+  },
+  "world-atmosphere.mjs": {
+    "before": "5bd68b8d2fa9e38882dc10663595446a2f25effa",
+    "after": "4841ab242078aeb21e9bc30eab9109a796e4ed98",
+    "size": 17759,
+    "reverse": [
+      [
+        16074,
+        16145,
+        "      uniforms.drift.value.y -= dt * (snow ? 48 : 340);\n"
+      ],
+      [
+        14770,
+        14911,
+        "        gl_PointSize = clamp(mix(1700.,1050.,snowfall)/max(20.,-eye.z),2.,13.);\n"
+      ],
+      [
+        14189,
+        14538,
+        "        vec3 p = (fract(position + (drift-center)/box) - .5) * box + center;\n"
+      ]
+    ]
+  },
+  "script.js": {
+    "before": "72cd91c9868c40e69d05c8676974c5c197e2cd5d",
+    "after": "19e673ee2477be35a3230ac96f7f53d15719a345",
+    "size": 1215970,
+    "reverse": [
+      [
+        231029,
+        231105,
+        ""
+      ],
+      [
+        228527,
+        228914,
+        ""
+      ]
+    ]
+  },
+  "index.html": {
+    "before": "67277cd4b099f1c3d8a5e60af011d2cb7af74fed",
+    "after": "03bfa6c68d50b3e0b313475dc8dbbc084cb8b2c6",
+    "size": 73934,
+    "reverse": [
+      [
+        73257,
+        73308,
+        "  <script src=\"script.js?v=333fafa13edc\"></script>\n"
+      ],
+      [
+        71489,
+        71540,
+        "  <script src=\"meguru.js?v=4bfdf4c28445\"></script>\n"
+      ],
+      [
+        71343,
+        71427,
+        "  <template id=\"meguru3dModule\" data-src=\"meguru-3d.mjs?v=0422e6d09722\"></template>\n"
+      ]
+    ]
+  },
+  "tools/pages/allowlist.json": {
+    "before": "6d5bb52b2313814dfe4fdbed2744cea4d7275c3a",
+    "after": "39c8d6be1064ea5bf8708b03301debce37405162",
+    "size": 330166,
+    "reverse": [
+      [
+        308403,
+        308499,
+        "    \"world-atmosphere.mjs\": \"3a9ff058ba55629fbc48e9a9f1d622f732466cae3fecdeb6a85c1eb70ba8c996\",\n"
+      ],
+      [
+        307752,
+        307837,
+        "    \"script.js\": \"333fafa13edccdec2a23fccc2c3dd8955d1b9ba56b8a9e88415a5edad516523f\",\n"
+      ],
+      [
+        294313,
+        294487,
+        "    \"meguru-3d.mjs\": \"0422e6d0972246025409d273f746ed2274a67015d8334076ec5100b1f7f83290\",\n    \"meguru.js\": \"4bfdf4c28445e9d91bc0be33d08ef1f5785d22d4be3cb1ef2b86a7ff59ffd132\",\n"
+      ],
+      [
+        293573,
+        293659,
+        "    \"index.html\": \"d09dca2a1d0b3585a36dc9efa48fb0bbf6e91993712b6dbf666593d92917a978\",\n"
+      ]
+    ]
+  }
+}

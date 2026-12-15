@@ -3377,6 +3377,14 @@
       const d = Math.hypot(dx, dy);
       ptr.moved += d;
       moveDot(e.clientX - ptr.sx, e.clientY - ptr.sy);
+      if (opts.anchored && mode === 'vector') {
+        const x = ptr.x - ptr.sx, y = ptr.y - ptr.sy;
+        const distance = Math.hypot(x, y);
+        const speed = Math.min(1, Math.max(0, (distance - 2) / 20));
+        setVec(distance ? speed * x / distance : 0, distance ? speed * y / distance : 0);
+        if (opts.onVector) opts.onVector(vec.x, vec.y, d);
+        return;
+      }
       if (mode === 'delta') updateGlide(e, dx, dy);
       if (d < 0.5) return;
       emitDelta(dx, dy);
@@ -3416,6 +3424,7 @@
       notifyStop();
       if (typeof opts.onRelease === 'function') opts.onRelease();
     };
+    if (opts.anchored) pad.addEventListener('lostpointercapture', release);
     pad.addEventListener('pointerup', release);
     pad.addEventListener('pointercancel', release);
     document.addEventListener('pointerup', release, true);

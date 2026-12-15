@@ -47,7 +47,10 @@ const atmospherePins = require('./meguru-atmosphere-pins.json');
 
 const minigameQualityPins = require('./minigame-quality-release-pins.json');
 
+const walkReviewPins = require('./walkReview-pins.json');
+
 function restorePerformanceRelease(file, bytes) {
+  bytes = restoreDelta(file, bytes, walkReviewPins[file]);
   bytes = restoreDelta(file, bytes, palmLeafPins[file]);
   bytes = restoreDelta(file, bytes, voyagePins[file]);
   bytes = restoreDelta(file, bytes, shoreSoundPins[file]);

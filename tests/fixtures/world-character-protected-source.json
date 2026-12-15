@@ -1,8 +1,8 @@
 {
-  "base": "11c200c98093854130a448e599d92f563a3b7bdc",
-  "note": "Harbour voyage adds an optional sea passage and skip at the existing ride gates.",
+  "base": "e9d6e915",
+  "note": "Verified exploration input, regional presentation and navigation changes.",
   "meguru.js": {
     "count": 1,
-    "sha1": "718f6d1954887e896b65bc7654327305bc76dedb"
+    "sha1": "2dc9f10ba518d4358a77258b61f8d73dc99e87be"
   }
 }
