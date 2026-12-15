@@ -79,3 +79,15 @@ test('only the waterfall to Wengen platform walk crosses the river and traverses
   assert.ok(onDeck.length>8 && onDeck.every(p=>Math.abs(p.y-326)<.01));
   assert.match(pilotRoads(),/aria-label="谷川の木橋"/);
 });
+
+test('the assembled pilot retains every official tile icon and resolves its scenery locally',async()=>{
+  const {pilotScene}=await import('../../prototypes/life-sugoroku/jungfrau/pilot.mjs');
+  const {tileDefinition}=await import('../../prototypes/life-sugoroku/tiles-v4.mjs');
+  const scene=pilotScene();
+  const ids=[...scene.matchAll(/\bid="([^"]+)"/g)].map(match=>match[1]);
+  assert.equal(new Set(ids).size,ids.length);
+  for(const [,ref] of scene.matchAll(/href="#([^"]+)"/g))assert.ok(ids.includes(ref),ref);
+  assert.doesNotMatch(scene,/<image\b|NaN|undefined|Infinity/);
+  assert.deepEqual([...scene.matchAll(/data-tile-icon="([^"]+)"/g)].map(match=>match[1]),
+    pilotBoard.map(stop=>tileDefinition(stop.type).icon));
+});

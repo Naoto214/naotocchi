@@ -15,7 +15,7 @@ const shapes=[
 const defs=`<defs>
  <linearGradient id="lv-earth" x2=".62" y2="1"><stop stop-color="#c0d39e"/><stop offset=".44" stop-color="#cfdaa7"/><stop offset="1" stop-color="#b6c993"/></linearGradient>
  <linearGradient id="lv-grass" x2=".3" y2="1"><stop stop-color="#d4d99f"/><stop offset=".55" stop-color="#b6c88b"/><stop offset="1" stop-color="#98b681"/></linearGradient>
- <linearGradient id="lv-rock" x2=".9" y2="1"><stop stop-color="#dad3b0"/><stop offset=".45" stop-color="#b5b8a1"/><stop offset="1" stop-color="#93a596"/></linearGradient>
+ <linearGradient id="lv-limestone" x2=".9" y2="1"><stop stop-color="#dad3b0"/><stop offset=".45" stop-color="#b5b8a1"/><stop offset="1" stop-color="#93a596"/></linearGradient>
  <linearGradient id="lv-water" x2=".6" y2="1"><stop stop-color="#9dcfc3"/><stop offset="1" stop-color="#63a6a6"/></linearGradient>
  <pattern id="lv-paper" width="27" height="23" patternUnits="userSpaceOnUse"><circle cx="3" cy="5" r=".8" fill="#697142" opacity=".16"/><path d="m14 14 3-1" stroke="#fff7d6" opacity=".30"/></pattern>
  <pattern id="lv-hay" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(-21)"><path d="M0 2h13" stroke="#eff0bf" opacity=".65" stroke-width="2"/><path d="M5 4h3" stroke="#a5b477"/></pattern>
@@ -29,7 +29,7 @@ function hilltop(x,y,k){
 function cliff(points){
  const top=points.map(([x,y])=>[x,y]),foot=points.map(([, ,x,y])=>[x,y]);
  const coord=points=>points.map(([x,y])=>x+','+y).join(' ');
- let d=`<polygon points="${coord([...top,...foot.slice().reverse()])}" fill="url(#lv-rock)"/>`;
+ let d=`<polygon points="${coord([...top,...foot.slice().reverse()])}" fill="url(#lv-limestone)"/>`;
  for(let i=0;i<points.length-1;i++){
   const [x,y,u,v]=points[i], [a,b,c,e]=points[i+1],t=[.46,.62,.74,.38,.58][i%5];
   d+=path(`M${x} ${y} L${a} ${b} ${c} ${e} ${u+(c-u)*t} ${v+(e-v)*t}Z`,['#a8b09c','#c4c6aa','#929f91','#cdd0b1','#a6b19c'][i%5]);
