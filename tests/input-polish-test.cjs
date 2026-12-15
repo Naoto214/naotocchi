@@ -239,3 +239,20 @@ test('vector pad keeps the direction of the real movement, not the wobble when t
   assert.equal(steer.held.left, false, 'stops after holdMs when the finger rests');
   h.dispatch(steer.el, 'pointerup', { pointerId: 1, clientX: 137, clientY: 150 });
 });
+
+test('散歩パッドは原点の右側で指を戻しても右を保ち、原点とキャンセルで止まる', () => {
+  const h = harness();
+  const pad = h.api.createTouchPad(h.document.createElement('div'), { mode: 'vector', anchored: true, sticky: true });
+  const touch = (type, x) => h.dispatch(pad.el, type, { pointerId: 1, clientX: 100 + x, clientY: 100 });
+  touch('pointerdown', 0);
+  touch('pointermove', 34);
+  assert.equal(pad.vector().x, 1);
+  touch('pointermove', 18);
+  assert.ok(pad.vector().x > 0 && pad.vector().x < 1);
+  touch('pointermove', 0);
+  assert.equal(pad.vector().x, 0);
+  touch('pointermove', -24);
+  assert.equal(pad.vector().x, -1);
+  touch('pointercancel', -24);
+  assert.equal(pad.vector().x, 0);
+});
