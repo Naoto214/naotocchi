@@ -2551,12 +2551,13 @@
       return false;
     }
     // All dimensions are in the same local coordinates as the coastal spots and shoreline.
+    const FERRY_BROW_ALONG = 1.48; // aft of the waterline origin, in actor heights
     function makeHarbour(world) {
       const spot = id => world.spots.find(q => q.id === id);
       const island = world.regionId === 'jungle', boardingSpot = island ? 'islandPier' : 'breakwater';
       const quay = spot(boardingSpot), apron = spot('quay'), z = quay.z;
       const dock = { z, end: quay.x - 72, ramp: apron.x - 200, land: apron.x, halfWidth: 62, height: 55 };
-      const berth = { x: quay.x, z: z + dock.halfWidth + ACTOR_SIZE*2.7/2 + 14 };
+      const berth = { x: quay.x - FERRY_BROW_ALONG * ACTOR_SIZE, z: z + dock.halfWidth + ACTOR_SIZE*2.7/2 + 14 };
       const landing = { x: quay.x, z: z + dock.halfWidth - 20, heading: Math.PI/2 };
       const facilities = (island ? [
         { spot: 'islandBeach', label: '島の港', width: ACTOR_SIZE * 1.9, depth: ACTOR_SIZE * 1.1, roof: '#69875b' }
@@ -4457,7 +4458,7 @@
         orbit(dx, dy) {
           orbiting = true; centering = false;
           camera.yaw = wrapAngle(camera.yaw + dx * .006);
-          camera.pitch = clamp(camera.pitch + dy * .004, -.30, .58);
+          camera.pitch = clamp(camera.pitch + dy * .006, -1.10, 1.28);
         },
         endOrbit() { orbiting = false; grace = 1.4; },
         recenter() { centering = true; grace = 0; },
@@ -4850,10 +4851,16 @@
         startAccompany, endAccompany, get invitation(){return invitation;},
         // いま 立って いる ところが 特殊な たてじくの のりば なら、それを かえす(UI が「のる」を 出す)
         gateHere: () => {
+          const harbour=world.harbour;
+          if (harbour) {
+            const {dock,landing}=harbour;
+            if (Math.abs(player.x-landing.x)<=ACTOR_SIZE*.40 && Math.abs(player.z-landing.z)<=ACTOR_SIZE*.42 &&
+                harbourDeckY(dock,player.x,player.z)!==null) {
+              return gatesAt(harbour.boardingSpot).find(g=>g.way==='sail') || null;
+            }
+          }
           if (!curSpot) return null;
-          const nearby = gatesAt(curSpot.id), dock = world.harbour?.dock;
-          if (dock && curSpot.id === world.harbour.boardingSpot &&
-              (harbourDeckY(dock, player.x, player.z) === null || Math.abs(player.x - world.harbour.landing.x) > 72)) return null;
+          const nearby = gatesAt(curSpot.id).filter(g=>!harbour || g.way!=='sail');
           return nearby.find(g => g.manual) || resolveGate(nearby, { x: player.x, z: player.z, kind: ['vertical', 'sea'] });
         },
         get gates() { return gates; },
@@ -9417,7 +9424,7 @@
       centerCamera.addEventListener('click', () => activeControls().recenter());
       wrap.style.touchAction = 'none';
       wrap.addEventListener('pointerdown', e => {
-        if (!renderer.is3D || e.target.closest?.('button') || lookPointer !== null) return;
+        if (!renderer.is3D || e.target.closest?.('[aria-label="航海図"],button') || lookPointer !== null) return;
         lookPointer = e.pointerId; lookX = e.clientX; lookY = e.clientY;
         lookControls = activeControls(); lookControls.orbit(0, 0);
         wrap.setPointerCapture?.(lookPointer);
@@ -9884,7 +9891,7 @@
           setAct({kind:"skipVoyage",label:"入港まで スキップ"});
         }
         hideFound();                                         // こえて いる あいだ は しらせを かさねない(§9)
-        travelBtn.disabled = true; mapBtn.disabled = true; homeBtn.disabled = true;  // §30/§32
+        travelBtn.disabled = true; mapBtn.disabled = !voyage; homeBtn.disabled = true;  // §30/§32
         transCue(plan.phases[0]);
         hintEl.textContent = (HINT_BY_WAY[plan.way] || HINT_BY_WAY.walk)(g);
       }
@@ -9892,6 +9899,12 @@
         const trip=trans, deck=trip.deck;
         trip.t=Math.min(trip.duration,trip.t+dt);
         const progress=trip.t/trip.duration;
+        if (!seaChart.hidden) {
+          const k = trip.g.from==='sea' ? progress : 1-progress;
+          shipDot.setAttribute('cx', String(246-194*k));
+          shipDot.setAttribute('cy', String(38+90*k));
+          seaChart.querySelector('output').textContent = (progress===1?'接岸':progress<.2?'出港':progress>.8?'入港':'外洋')+'　'+Math.round(progress*100)+'%';
+        }
         // Switch coastal terrain only in open water, with the vessel and deck camera
         // expressed in the incoming coast's frame of reference.
         if(progress>=.5 && !trip.swapped) {
@@ -9899,7 +9912,7 @@
           enterWorld(trip.g.to,{quiet:true}); trip.swapped=true;
           sim.camera.yaw=wrapAngle(yaw+Math.PI); sim.camera.pitch=pitch; trip.lastYaw=-Math.PI/2;
           setAct({kind:'skipVoyage',label:'入港まで スキップ'});
-          hintEl.textContent='港が見えてきた。甲板から島を見渡そう。';
+          hintEl.textContent=(trip.g.to==='jungle'?'島の港':'本土の港')+'が見えてきた。';
         }
         const {berth}=sim.world.harbour;
         const offshore=trip.swapped ? (1-progress)*2 : progress*2;
@@ -9911,23 +9924,31 @@
         }
         trip.lastYaw=yaw;
         const motion={x:berth.x-6500*ease,z:berth.z+520*slip,yaw,speed:Math.min(1,offshore*5)};
-        const look=sim.camera.yaw, input=pad.vector();
+        const look=sim.camera.yaw, input=seaChart.hidden ? pad.vector() : {x:0,y:0};
         const dx=Math.cos(look)*input.x-Math.sin(look)*input.y;
         const dz=-Math.sin(look)*input.x-Math.cos(look)*input.y;
         const co=Math.cos(yaw), si=Math.sin(yaw);
-        deck.across=Math.max(-.93,Math.min(.93,deck.across+(co*dx+si*dz)*dt*1.8));
-        deck.along=Math.max(1.24,Math.min(3.12,deck.along+(si*dx-co*dz)*dt*1.8));
+        const stepX=(co*dx+si*dz)*dt*1.8, stepZ=(si*dx-co*dz)*dt*1.8;
+        // The aft promenade, starboard stair and upper observation landing share their edges.
+        function onDeck(x,z) {
+          return (Math.abs(x)<=1.12 && z>=1.08 && z<=3.12) ||
+            (x>=.68 && x<=1.14 && z>=-.24 && z<=1.12) ||
+            (Math.abs(x)<=1.10 && z>=-.53 && z<=-.21);
+        }
+        if(onDeck(deck.across+stepX,deck.along)) deck.across+=stepX;
+        if(onDeck(deck.across,deck.along+stepZ)) deck.along+=stepZ;
         function stand(actor,across,along) {
           actor.x=motion.x+ACTOR_SIZE*(co*across+si*along);
           actor.z=motion.z+ACTOR_SIZE*(si*across-co*along);
-          actor.deckHeight=2.2+ACTOR_SIZE*.5;
+          const climb=across>=.68 ? clamp((1.08-along)/1.29,0,1) : along<=-.21 ? 1 : 0;
+          actor.deckHeight=2.2+ACTOR_SIZE*(.5+1.475*climb);
         }
         stand(deck.player,deck.across,deck.along);
         deck.player.moving=Math.hypot(dx,dz)>.05;
         if(deck.player.moving) {
           deck.player.heading=Math.atan2(dx,dz);deck.player.bob+=dt;
         } else deck.player.heading=-yaw;
-        deck.party.forEach((a,i)=>{stand(a,(i?1:-1)*.8,.65);a.heading=-yaw;});
+        deck.party.forEach((a,i)=>{stand(a,(i?1:-1)*.8,2.7);a.heading=-yaw;});
         if(frame%30===0) sim.setEnv(env());
         const view=sim.view();
         renderer.draw({...view,frame,player:deck.player,party:deck.party,sailing:motion,
@@ -9943,7 +9964,7 @@
         S.enterRegionByMove?.(trans.g.to,{by:'boat'});
         sim.setPlayer(landing.x,landing.z);
         sim.player.heading=sim.camera.yaw=landing.heading;
-        sim.placeParty(); trans=null; setAct(null); lastHint=null; last=null;
+        sim.placeParty(); seaChart.hidden=true; trans=null; setAct(null); lastHint=null; last=null;
         travelBtn.disabled=mapBtn.disabled=homeBtn.disabled=false; hud();
       }
       function stepTransition(dt) {
@@ -10479,7 +10500,7 @@
         // その ばの できごとを 1 枠に まとめる。のりばに 立って いる あいだ だけ
         // 「のる」/「もぐる」/「うかぶ」、住民が ちかい ときだけ「はなす」
         const ride = sim.gateHere ? sim.gateHere() : null;
-        setAct(ride ? { kind: 'ride', label: ride.action || 'のる' }
+        setAct(ride ? { kind: 'ride', label: ride.way==='sail' && sim.world.harbour ? (ride.to==='jungle'?'島行き':'本土行き')+'のふねに のる' : ride.action || 'のる' }
           : sim.nearest ? { kind: 'talk', label: '💬 はなす' } : null);
         const nearest = sim.nearest;
         const canAccompany=nearest?.related && !nearest.follow && nearest.behavior!=='sleep';
@@ -10790,7 +10811,19 @@
         const arrow = ['↑ 前','右前','→ 右','右後ろ','↓ 後ろ','左後ろ','← 左','左前'][(Math.round(angle / (Math.PI / 4)) % 8 + 8) % 8];
         guide.textContent = Math.hypot(dx, dz) < 120 ? destination.label + 'に到着' : arrow + ' ' + destination.label;
       }
+      const seaChart=document.createElement('div');
+      seaChart.hidden=true;
+      seaChart.setAttribute('role','region');seaChart.setAttribute('aria-label','航海図');
+      seaChart.style.cssText='position:absolute;inset:12% 4% auto;padding:12px;background:#f4f0de;color:#24474a;border:2px solid #82725a;border-radius:12px;z-index:8;text-align:center;box-shadow:0 3px 12px #0004';
+      seaChart.innerHTML='<strong></strong><svg style="display:block;position:static;width:100%;height:auto;max-height:24vh" viewBox="0 0 300 156" aria-label="船の現在位置"><rect width="300" height="156" rx="8" fill="#b9dbda"/><path fill="#8fae7c" d="M175 0H300V76L269 68 250 45 229 41 219 24Z M15 143Q1 109 40 105Q60 103 75 135L62 149Z"/><path d="M246 38L52 128" stroke="#567e82" stroke-dasharray="5 3" fill="none"/><g font-size="13" fill="#193e41"><text x="218" y="22">本土の港</text><text x="65" y="148">ジャングル島</text></g><circle r="6" stroke="#fff" stroke-width="2" fill="#ae492c"/></svg><output></output> <button type="button" class="mg-tap-btn">甲板へ戻る</button>';
+      const shipDot=seaChart.querySelector('circle');
+      seaChart.querySelector('button').onclick=()=>{seaChart.hidden=true;mapBtn.focus();};
+      wrap.appendChild(seaChart);
       function openMap() {
+        if(trans?.voyage) {
+          seaChart.querySelector('strong').textContent=trans.g.from==='sea'?'本土の港 → ジャングル島':'ジャングル島 → 本土の港';
+          seaChart.hidden=false;seaChart.querySelector('button').focus();return;
+        }
         if (mapScreen || !running) return;
         closeSocialChoices();
         mapBtn.classList.remove('mgr-map-new');
@@ -10833,6 +10866,6 @@
 
     return { socialSession, computeMapData, prepareExpressions, suspendExpressions: () => expressionView?.suspend(), expressionEvents: expressionView?.session, resetExpressions: () => expressionView?.reset(), mapSpotShown, WORLD_GEOGRAPHY, REGION_FRAME, REGION_LAYER_Y, FRAMED_REGIONS, hasFrame, regionFrame, toGlobal, toLocal, dirToGlobal, dirToLocal, yawToGlobal, yawToLocal, CORRIDOR_STAGE_LEN, CORRIDOR_WAY_FACTOR, worldCorridors, orientCorridor, corridorsFrom, corridorDirection, corridorGraph, findRegionRoute, compassLabel, DISTANT_KIND_OF, DISTANT_RULES, distantFeatures, distantRegistry, distantInView, visibleDistant, CORRIDOR_STAGE_WALK, CORRIDOR_TURN_SPREAD, corridorTurnSpread, CORRIDOR_WIDTH, CORRIDOR_TERRAIN_WIDTH, CORRIDOR_STATE_KEYS, walkCorridorSpecs, walkCorridorSpec, orientWalkCorridor, corridorHeadingAt, corridorStageAt, corridorMode, makeCorridorState, corridorEnterState, corridorExitPose, CONTINUOUS_WALK_ALLOWLIST, continuousWalkMode, corridorDistantBlend, CORRIDOR_COVER_SKIP, corridorCoverSkip, CORRIDOR_PRELOAD, CORRIDOR_PRELOAD_LEAD, CORRIDOR_PRELOAD_STATES, corridorPreloadAction, CORRIDOR_REGION_LOOK, CORRIDOR_REGION_TERRAIN, CORRIDOR_END_MIX, corridorStageLook, corridorSceneryEmojis, createCorridorWalk, worldMapPalette, worldMapLayout, drawWorldMap, WMAP_BOUNDS, worldMapSide, worldMapShape, worldTier1, worldCountable, worldMapData, seedWorldRegions, worldLinksFrom, WORLD_PROGRESS_WEIGHT, spotDiscoveryLevel, WORLDS, WORLD_STYLE, HABITAT, NORMAL_REGIONS, RULES, PATH_HALF, CAM_PROFILES, sampleGroundDetails, shoreX, harbourDeckY, SCENERY_FAUNA, isFaunaEmoji, sceneryPools, auditSceneryFauna, auditSceneryCharacters, characterEmojiMap, SCENERY_CHARACTER_ALLOW, SPOT_STATUE_ALLOW, SCENERY_LINES, moodAt, buildRegistry, auditRegistry, auditScenery, sceneryEmojis, EMOJI_MIST, emojiMistFactor, EMOJI_VARY, emojiVary, RIVERMIST_STOPS, NIGHT_LIFT, LEAF_NIGHT, HORIZON_HAZE, LANDMARK_NEAR, landmarkNearAlpha, buildWorld, buildWorldSteps, worldLayers, STRUCT_ROLE, AREA_ROLE, SPOT_PROP_STRUCT, RENDER_TUNING, OCCLUDER_BOX, OCCLUDER_SHIFT, OCCLUDER_LAYERS, SWAY_AMOUNT, companionsOf, partyFormationSlots, PARTY_LOD, partyLod, talkLine, updateActor, wantActivity, spotLife, routeTo, goalFor, stepDistant, lifeTraits, RESIDENT_EMOTIONS, applyReaction, syncExpression, residentExpression, EXPRESSION_QA_RESIDENTS, expressionQaRegistry, LIFE, REGION_LIFE, SPOT_LIFE, TIME_LIFE, WEATHER_LIFE, createSimulation, createCanvasRenderer, start, pathKey, segKey, MARK_SIGHT, seedMapRecords, mapPalette, mapLayout, drawMap, openMapScreen, reachableSpots, pathSegments, nearestPath, onPath, facingOf, spriteFor, wrapAngle, COLLIDER, COLLIDER_ROLE, colliderOf, buildObstacles, buildCollisionGrid, collidersAt, resolveObstacles, collidesAt, penetrationAt, colliderPenetration, moveWithCollision, clampToWorld, standClear, STAND_CLEAR, setRandom, reenterDetail, TRANSITION, transitionPlan, transitionPhaseAt, transitionCover, wayBetween, regionGates, resolveGate, GATE_PICK, WORLD_THEME, WORLD_MOTION, WORLD_SPACE, REGION_LINE, SKY_OVERRIDE, GEO_AREA, GEO_ASPECT,
       // 3D prototype(meguru-3d.mjs が つかう。2D では つかわない)
-      WORLD3D_REGIONS, REGION3D, SEM3D, HIDDEN3D, LANDMARK3D_TYPE, discoveryNotice, world3dOn, relocateRoadSolids3d, worldObjects3d, objectType3d, sceneDressing3d, nearestPath, streams3d, streamDist3d, OBJ3D_HEAD, ACTOR_SIZE, glyphSprite, imageFor, TIME_LIGHT, WEATHER_LIGHT, VERBS };
+      WORLD3D_REGIONS, REGION3D, SEM3D, HIDDEN3D, LANDMARK3D_TYPE, discoveryNotice, world3dOn, relocateRoadSolids3d, worldObjects3d, objectType3d, sceneDressing3d, nearestPath, streams3d, streamDist3d, OBJ3D_HEAD, ACTOR_SIZE, FERRY_BROW_ALONG, glyphSprite, imageFor, TIME_LIGHT, WEATHER_LIGHT, VERBS };
   };
 })();

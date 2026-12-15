@@ -414,3 +414,19 @@ test('3Dの港広場・桟橋の移動と明示乗船', () => {
   assert.ok(sim.player.z<=dock.z+dock.halfWidth);
   assert.equal(M.harbourDeckY(dock,before,sim.player.z),dock.height);
 });
+
+test('両港の乗船ボタンは渡り板の桟橋側で現れる', () => {
+  const { M } = setup();
+  for (const regionId of ['sea','jungle']) {
+    const sim = M.createSimulation({regionId,world3d:true});
+    const {dock,berth,landing}=sim.world.harbour;
+    const browX=berth.x+M.FERRY_BROW_ALONG*M.ACTOR_SIZE;
+    assert.equal(browX,landing.x);
+    for (const [x,z,board] of [[browX,dock.z+dock.halfWidth-8,true],
+      [browX+M.ACTOR_SIZE,dock.z+dock.halfWidth-8,false],
+      [browX,dock.z-dock.halfWidth+8,false]]) {
+      sim.setPlayer(x,z);sim.step(.025,{x:0,y:0},true);
+      assert.equal(sim.gateHere()?.way==='sail',board,regionId);
+    }
+  }
+});

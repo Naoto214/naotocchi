@@ -61,7 +61,10 @@ const coastalFallbackPins = require('./coastalFallback-pins.json');
 
 const passengerHarbourPins = require('./passengerHarbour-pins.json');
 
+const ferryLookPins = require('./ferryLook-pins.json');
+
 function restorePerformanceRelease(file, bytes) {
+  bytes = restoreDelta(file, bytes, ferryLookPins[file]);
   bytes = restoreDelta(file, bytes, passengerHarbourPins[file]);
   bytes = restoreDelta(file, bytes, coastalFallbackPins[file]);
   bytes = restoreDelta(file, bytes, coastalCameraPins[file]);

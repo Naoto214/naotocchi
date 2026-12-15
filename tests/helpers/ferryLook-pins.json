@@ -1,0 +1,195 @@
+{
+  "meguru.js": {
+    "before": "0004e82fa9e1be98d688f5631fdc2a1eda76b0ae",
+    "after": "1a9840c8054c8283058ddf1aecf8a117640e41db",
+    "size": 1093687,
+    "reverse": [
+      [
+        1093373,
+        1093676,
+        "      WORLD3D_REGIONS, REGION3D, SEM3D, HIDDEN3D, LANDMARK3D_TYPE, discoveryNotice, world3dOn, relocateRoadSolids3d, worldObjects3d, objectType3d, sceneDressing3d, nearestPath, streams3d, streamDist3d, OBJ3D_HEAD, ACTOR_SIZE, glyphSprite, imageFor, TIME_LIGHT, WEATHER_LIGHT, VERBS };\n"
+      ],
+      [
+        1086608,
+        1086880,
+        ""
+      ],
+      [
+        1085315,
+        1086581,
+        ""
+      ],
+      [
+        1063103,
+        1063287,
+        "        setAct(ride ? { kind: 'ride', label: ride.action || 'のる' }\n"
+      ],
+      [
+        1020740,
+        1020840,
+        "        sim.placeParty(); trans=null; setAct(null); lastHint=null; last=null;\n"
+      ],
+      [
+        1019896,
+        1019975,
+        "        deck.party.forEach((a,i)=>{stand(a,(i?1:-1)*.8,.65);a.heading=-yaw;});\n"
+      ],
+      [
+        1019494,
+        1019642,
+        "          actor.deckHeight=2.2+ACTOR_SIZE*.5;\n"
+      ],
+      [
+        1018812,
+        1019329,
+        "        deck.across=Math.max(-.93,Math.min(.93,deck.across+(co*dx+si*dz)*dt*1.8));\n        deck.along=Math.max(1.24,Math.min(3.12,deck.along+(si*dx-co*dz)*dt*1.8));\n"
+      ],
+      [
+        1018548,
+        1018633,
+        "        const look=sim.camera.yaw, input=pad.vector();\n"
+      ],
+      [
+        1017874,
+        1017978,
+        "          hintEl.textContent='港が見えてきた。甲板から島を見渡そう。';\n"
+      ],
+      [
+        1016996,
+        1017383,
+        ""
+      ],
+      [
+        1016608,
+        1016709,
+        "        travelBtn.disabled = true; mapBtn.disabled = true; homeBtn.disabled = true;  // §30/§32\n"
+      ],
+      [
+        978069,
+        978186,
+        "        if (!renderer.is3D || e.target.closest?.('button') || lookPointer !== null) return;\n"
+      ],
+      [
+        545274,
+        545358,
+        "          const nearby = gatesAt(curSpot.id), dock = world.harbour?.dock;\n          if (dock && curSpot.id === world.harbour.boardingSpot &&\n              (harbourDeckY(dock, player.x, player.z) === null || Math.abs(player.x - world.harbour.landing.x) > 72)) return null;\n"
+      ],
+      [
+        544846,
+        545237,
+        ""
+      ],
+      [
+        514226,
+        514297,
+        "          camera.pitch = clamp(camera.pitch + dy * .004, -.30, .58);\n"
+      ],
+      [
+        372196,
+        372310,
+        "      const berth = { x: quay.x, z: z + dock.halfWidth + ACTOR_SIZE*2.7/2 + 14 };\n"
+      ],
+      [
+        371734,
+        371818,
+        ""
+      ]
+    ]
+  },
+  "meguru-3d.mjs": {
+    "before": "28c94fe5beb78124555c1b4a7a1e5faa6ceea583",
+    "after": "ff6ae911aba6a75b5e80bf226f5f64bf9f31253e",
+    "size": 184572,
+    "reverse": [
+      [
+        145868,
+        146183,
+        "      const radius = c.dist * Math.cos(pitch) - vertical * Math.sin(pitch);\n      camera.position.set(c.x - sinY * radius, built.camY + M.ACTOR_SIZE * .5 + vertical * Math.cos(pitch) + c.dist * Math.sin(pitch), -(c.z - cosY * radius));\n"
+      ],
+      [
+        131952,
+        132181,
+        "        const y=terr?.walkY(x,z)||0, h=end?75:45;\n        beam(x,y,z,5,h,5,'#77583d');\n        putSign(end?(island?'本土行きのりば':'島行きのりば'):(island?'⚓ 島の港':'⚓ 島行き港'),x,y+h-6,z);\n"
+      ],
+      [
+        129087,
+        129461,
+        "        const face=new THREE.Sprite(material); face.scale.set(width,width*72/256,1); face.position.set(x,y,-z); sc.add(face);\n"
+      ],
+      [
+        128504,
+        129077,
+        "          g.fillStyle='#375657'; g.fillRect(0,0,256,72); g.strokeStyle='#d9b786'; g.lineWidth=6; g.strokeRect(3,3,250,66);\n          g.fillStyle='#fff4d3'; g.font='bold 36px sans-serif'; g.textAlign='center'; g.fillText(text,128,49,235);\n          const map=keep(new THREE.CanvasTexture(canvas)); map.colorSpace=THREE.SRGBColorSpace;\n          material=keep(new THREE.SpriteMaterial({map})); signCache.set(text,material);\n"
+      ],
+      [
+        128374,
+        128461,
+        "          const canvas=doc.createElement('canvas'); canvas.width=256; canvas.height=72;\n"
+      ],
+      [
+        128318,
+        128350,
+        ""
+      ],
+      [
+        128008,
+        128077,
+        "      ferry=passengerFerry(sc,keep,M.ACTOR_SIZE);\n"
+      ],
+      [
+        55477,
+        55533,
+        "  brow.position.set(-1.43,.5,1.48);root.add(brow);\n"
+      ],
+      [
+        54138,
+        54444,
+        "  for(let i=0;i<8;i++) box(1.02,.58+i*.17,.92-i*.15,.34,.11,.22,teak);\n  box(0,2.28,-.19,.51,.67,.54,red); box(0,2.65,-.19,.54,.12,.57,'#3a4544');\n"
+      ],
+      [
+        53823,
+        53877,
+        ""
+      ],
+      [
+        51318,
+        51374,
+        "function passengerFerry(scene, keep, unit) {\n"
+      ]
+    ]
+  },
+  "index.html": {
+    "before": "dc7dc7aac77e2cb41b1e14829351fc8f60ff0ff7",
+    "after": "80260fb3461fcfa7cb3da20d5adb2219af6fc48b",
+    "size": 73934,
+    "reverse": [
+      [
+        71489,
+        71540,
+        "  <script src=\"meguru.js?v=cba300052a9c\"></script>\n"
+      ],
+      [
+        71343,
+        71427,
+        "  <template id=\"meguru3dModule\" data-src=\"meguru-3d.mjs?v=400ea72b8fcb\"></template>\n"
+      ]
+    ]
+  },
+  "tools/pages/allowlist.json": {
+    "before": "daa3b7594194f303222c6d530c6ffc422ed61bb3",
+    "after": "91a2415058a35f6a89976590761f5beacf1c0a60",
+    "size": 330166,
+    "reverse": [
+      [
+        294313,
+        294487,
+        "    \"meguru-3d.mjs\": \"400ea72b8fcb622094fc59aec0dc4bd68d31168b9ac08b0c652ea74bb5065acb\",\n    \"meguru.js\": \"cba300052a9c93608e400eaa5dc6ab233a2a447e72eb506c29c6ed63c06f9231\",\n"
+      ],
+      [
+        293573,
+        293659,
+        "    \"index.html\": \"67f766205dd4cab0d32aa8ee952d0e6b56035594e0c9f071faee542458e29127\",\n"
+      ]
+    ]
+  }
+}

@@ -659,7 +659,7 @@ export function createHomeEnvironmentRenderer(M, o) {
 }
 
 // Local units are character heights. The origin is the loaded waterline.
-function passengerFerry(scene, keep, unit) {
+function passengerFerry(scene, keep, unit, browAlong) {
   const root = new THREE.Group();
   root.scale.setScalar(unit);
   scene.add(root);
@@ -706,13 +706,19 @@ function passengerFerry(scene, keep, unit) {
       for(const y of [.73,.95]) box(x,y,z+.3,.045,.05,.64,rail);
     }
     for(const z of [-.4,.7]) {
+      if(side===1) continue; // leave the stair clear
       box(side*.99,.75,z,.32,.1,.52,teak); box(side*1.14,.87,z,.07,.32,.52,teak);
     }
   }
   for(const z of [-2.56,-.78]) for(const x of [-.49,0,.49]) box(x,2.47,z,.43,.4,.04,glass);
   box(0,1.09,.26,.63,1.17,.05,'#4b625c'); box(0,1.38,.29,.46,.42,.04,glass);
-  for(let i=0;i<8;i++) box(1.02,.58+i*.17,.92-i*.15,.34,.11,.22,teak);
-  box(0,2.28,-.19,.51,.67,.54,red); box(0,2.65,-.19,.54,.12,.57,'#3a4544');
+  for(let i=0;i<10;i++) box(.91,.51+i*.15,1.04-i*.143,.53,.12,.18,teak);
+  box(0,1.92,-.37,2.26,.11,.35,teak);
+  for(const x of [-1.10,1.1]) {
+    box(x,2.17,-.49,.055,.49,.055,rail);
+    box(x,2.39,-.39,.055,.05,.25,rail);
+  }
+  box(0,3.18,-1.48,.51,.67,.54,red); box(0,3.55,-1.48,.54,.12,.57,'#3a4544');
   const fittings=new THREE.InstancedMesh(keep(new THREE.BoxGeometry()),keep(new THREE.MeshLambertMaterial()),parts.length);
   const dummy=new THREE.Object3D();
   parts.forEach(({x,y,z,w,h,d,color},i)=>{
@@ -729,7 +735,7 @@ function passengerFerry(scene, keep, unit) {
   }
   // A short brow links the opening in the rail to the pier at both ports.
   const brow=new THREE.Mesh(keep(new THREE.BoxGeometry(.59,.05,.50)),keep(new THREE.MeshLambertMaterial({color:'#bd986d'})));
-  brow.position.set(-1.43,.5,1.48);root.add(brow);
+  brow.position.set(-1.43,.5,browAlong);root.add(brow);
   root.add(wake);
   return {root,wake,foam,brow};
 }
@@ -1510,21 +1516,32 @@ function create3DRenderer(M, o, onLost) {
         beam(x,dock.height-11,dock.z,12,6,2*dock.halfWidth,'#79583d');
         for(const side of [-1,1]) beam(x,-84,dock.z+side*(dock.halfWidth-5),9,dock.height+79,9,'#564836');
       }
-      ferry=passengerFerry(sc,keep,M.ACTOR_SIZE);
+      ferry=passengerFerry(sc,keep,M.ACTOR_SIZE,M.FERRY_BROW_ALONG);
       ferry.root.position.set(berth.x,2.2,-berth.z);
       ferry.root.rotation.y=Math.PI/2; ferry.wake.visible=false;
       const signCache = new Map();
       function putSign(text,x,y,z,width=65) {
         let material=signCache.get(text);
+        const height=width*.32;
         if(!material) {
-          const canvas=doc.createElement('canvas'); canvas.width=256; canvas.height=72;
+          const canvas=doc.createElement('canvas');canvas.width=512;canvas.height=160;
           const g=canvas.getContext('2d');
-          g.fillStyle='#375657'; g.fillRect(0,0,256,72); g.strokeStyle='#d9b786'; g.lineWidth=6; g.strokeRect(3,3,250,66);
-          g.fillStyle='#fff4d3'; g.font='bold 36px sans-serif'; g.textAlign='center'; g.fillText(text,128,49,235);
-          const map=keep(new THREE.CanvasTexture(canvas)); map.colorSpace=THREE.SRGBColorSpace;
-          material=keep(new THREE.SpriteMaterial({map})); signCache.set(text,material);
+          g.fillStyle='#245352';g.fillRect(0,0,512,160);
+          g.strokeStyle='#e7cb97';g.lineWidth=5;g.strokeRect(12,12,488,136);
+          g.fillStyle='#fff5dc';g.font='bold 57px sans-serif';g.textAlign='center';g.textBaseline='middle';
+          g.fillText(text,256,82,435);
+          for(const u of [20,492]) for(const v of [20,140]) {g.beginPath();g.arc(u,v,4,0,TAU);g.fill();}
+          const map=keep(new THREE.CanvasTexture(canvas));map.colorSpace=THREE.SRGBColorSpace;
+          material=keep(new THREE.MeshLambertMaterial({map}));signCache.set(text,material);
         }
-        const face=new THREE.Sprite(material); face.scale.set(width,width*72/256,1); face.position.set(x,y,-z); sc.add(face);
+        const thickness=5;
+        beam(x,y-height/2,z,width+4,height,thickness,'#8f6947');
+        const plate=keep(new THREE.PlaneGeometry(width,height));
+        for(const side of [-1,1]) {
+          const face=new THREE.Mesh(plate,material);
+          face.position.set(x,y,-z+side*(thickness/2+.6));face.rotation.y=side===1?0:Math.PI;
+          sc.add(face);
+        }
       }
       for (const f of facilities) {
         cur = {ob: {id: f.spot, x: f.x, z: f.z}, c: f, r: Math.max(f.width, f.depth) / 2, vr: 0, top: 0, refs: []};
@@ -1568,9 +1585,9 @@ function create3DRenderer(M, o, onLost) {
         const spot=world.spots.find(q=>q.id===id);
         if(!spot)continue;
         const end=id===world.harbour.boardingSpot, x=spot.x+(end?0:43), z=spot.z+(end?-dock.halfWidth+4:18);
-        const y=terr?.walkY(x,z)||0, h=end?75:45;
-        beam(x,y,z,5,h,5,'#77583d');
-        putSign(end?(island?'本土行きのりば':'島行きのりば'):(island?'⚓ 島の港':'⚓ 島行き港'),x,y+h-6,z);
+        const y=terr?.walkY(x,z)||0, h=end?91:76;
+        beam(x,y,z,7,h-13,6,'#77583d');
+        putSign(end?(island?'本土行きのりば':'島行きのりば'):(island?'⚓ 島の港':'⚓ 島行き港'),x,y+h,z,end?100:83);
       }
     }
     const meshes = {};
@@ -1747,8 +1764,9 @@ function create3DRenderer(M, o, onLost) {
     if(o.home)configureHomeCamera(camera,W,H,world.homeCamera);
     else {
       const pitch = c.pitch || 0, vertical = camH - M.ACTOR_SIZE * .5;
-      const radius = c.dist * Math.cos(pitch) - vertical * Math.sin(pitch);
-      camera.position.set(c.x - sinY * radius, built.camY + M.ACTOR_SIZE * .5 + vertical * Math.cos(pitch) + c.dist * Math.sin(pitch), -(c.z - cosY * radius));
+      const boom = c.dist * (1 + Math.max(0,pitch-.6)*1.5);
+      const radius = Math.max(camera.near, boom * Math.cos(pitch) - vertical * Math.sin(pitch));
+      camera.position.set(c.x - sinY * radius, built.camY + M.ACTOR_SIZE * .5 + vertical * Math.cos(pitch) + boom * Math.sin(pitch), -(c.z - cosY * radius));
       if (built.terr) camera.position.y = Math.max(camera.position.y, built.terr.walkY(camera.position.x, -camera.position.z) + camera.near);
       camera.rotation.set(-pitch, -c.yaw, 0, 'YXZ');
       resolveBoom(built, view.player, pyT, now ?? t0);
