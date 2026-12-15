@@ -1,0 +1,137 @@
+{
+  "meguru.js": {
+    "before": "3af4feb08893a6bed37989441021a84c910d7842",
+    "after": "84583974617846ea2e2f24809851d451d571f98c",
+    "size": 1076202,
+    "reverse": [
+      [
+        1069708,
+        1069816,
+        "          title: () => `${plainLabel(sim.world.regionId)}の ちず`,\n"
+      ],
+      [
+        1045419,
+        1045771,
+        "        if (frame % 6 === 0) updateGuide();\n"
+      ],
+      [
+        1043539,
+        1043678,
+        "        if (!exprQa) { const rid = regionOf(st.regionId, 'meguru:frame'); if (rid !== sim.world.regionId) enterWorld(rid); }\n"
+      ],
+      [
+        1000144,
+        1000175,
+        ""
+      ],
+      [
+        959960,
+        960192,
+        "      const persistOk = !exprQaOn;\n      const sim = createSimulation({ socialSession, regionId: regionId0, locality, discovered: typeof S.discoveredSpots === 'function' ? S.discoveredSpots(regionId0) : [],\n"
+      ],
+      [
+        959614,
+        959774,
+        "      const regionId0 = exprQaOn ? 'forest' : regionOf(state.regionId, 'meguru:start');\n"
+      ],
+      [
+        514146,
+        514221,
+        "        gates = regionGates(regionId, world);\n"
+      ],
+      [
+        512163,
+        512384,
+        "        world = buildWorld(regionId, registry, { locality: opts.locality != null ? opts.locality : init.locality, world3d: init.world3d });   // world3d: テストだけ(ふだんは フラグ)\n"
+      ],
+      [
+        419197,
+        419254,
+        ""
+      ],
+      [
+        379212,
+        379300,
+        "      const base = WORLDS[regionId] || WORLDS.home;\n"
+      ],
+      [
+        376855,
+        379149,
+        ""
+      ]
+    ]
+  },
+  "meguru-3d.mjs": {
+    "before": "bce416c7465a4d32f84c427336145f001ae8d2e8",
+    "after": "6f644c5bf6a9d60d5bf2d06ee251f2c0ffa69765",
+    "size": 175584,
+    "reverse": [
+      [
+        138199,
+        138301,
+        ""
+      ],
+      [
+        82256,
+        82587,
+        "        col.copy(base).lerp(patchC, AR[k] * 0.4).lerp(soil, wet[k] * 0.55).multiplyScalar(S[k]); colA[k * 3] = col.r; colA[k * 3 + 1] = col.g; colA[k * 3 + 2] = col.b;\n"
+      ],
+      [
+        38579,
+        38728,
+        ""
+      ]
+    ]
+  },
+  "world-atmosphere.mjs": {
+    "before": "4841ab242078aeb21e9bc30eab9109a796e4ed98",
+    "after": "fe1e8a1260e280c67a88b4b27b0b34140a5abe41",
+    "size": 17845,
+    "reverse": [
+      [
+        584,
+        818,
+        "  const from = world.chartFrom || world.regionId, to = world.corridorTo || from;\n  const t = world.corridor ? clamp(world.progress || 0, 0, 1) : 0;\n"
+      ]
+    ]
+  },
+  "index.html": {
+    "before": "7b4407fcc5612fbaacdaf48714b8e84c61e47808",
+    "after": "d7008679894715171a4db90ebaf075bce85d8d9a",
+    "size": 73934,
+    "reverse": [
+      [
+        71489,
+        71540,
+        "  <script src=\"meguru.js?v=734eafff63ec\"></script>\n"
+      ],
+      [
+        71343,
+        71427,
+        "  <template id=\"meguru3dModule\" data-src=\"meguru-3d.mjs?v=a8ec39215e0b\"></template>\n"
+      ]
+    ]
+  },
+  "tools/pages/allowlist.json": {
+    "before": "be5093702b65062dd795b86d6b65fae04fa50c66",
+    "after": "0935f5999eca3b70ebfd1c0ba398b2333d5ac4c1",
+    "size": 330166,
+    "reverse": [
+      [
+        308403,
+        308499,
+        "    \"world-atmosphere.mjs\": \"c35edbbe4d02f8801f6754206da85bbda5b111d810aa78808bfef1e66c07a341\",\n"
+      ],
+      [
+        294313,
+        294487,
+        "    \"meguru-3d.mjs\": \"a8ec39215e0bea14ea9fd6266c042e40e7e34cad437e26e480ec66a0e9a408da\",\n    \"meguru.js\": \"734eafff63ec35907649634e4d8f70d4e6cdadd627cdffea5a76d7c0bc57b59b\",\n"
+      ],
+      [
+        293573,
+        293659,
+        "    \"index.html\": \"2e7bb185cc8c3a51cda9e683993405a6a84ae5c442ae813467df5f7cebfe7db3\",\n"
+      ]
+    ]
+  }
+}

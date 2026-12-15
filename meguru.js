@@ -2629,8 +2629,48 @@
     }
     // buildWorld の なかみ。いくつかの くぎり(yield)で ひと やすみ できる(corridor で 着く がわを 何 frame かに わけて 組む ため)。
     // くぎりで とめても とめなくても できる world は おなじ(らんすうを つかわず、ばしょで たねが きまる)
+    // One authored landscape. Biome membership is a position sample, never a gate.
+    function meadowWeight(x,z) {
+      const edge = 90*Math.sin(z/290) + 55*Math.cos(z/160);
+      const u = clamp((x-edge+300)/600,0,1);
+      return u*u*(3-2*u);
+    }
+    function woodlandMeadow() {
+      return { ...WORLDS.forest, halfW: 1400, len: 2200, terrain: null,
+        ground: ['#aabe78','#869a60'], path: '#c4b18a', frame:null, fore:null,
+        zones: [
+          Z('woods','こならの森',{ light:.92, anim:'leaves', tint:'#86a984' }),
+          Z('meadow','牧草地',{ open:1.1, anim:'grass' }),
+          Z('farms','丘の農村',{ open:1.12, anim:'grass' })
+        ],
+        spots: [
+          sp('edgecamp','林の草地',-160,870,95,'plaza',2,{zone:'woods'}),
+          sp('grove','こなら林',-800,1420,115,'grove',3,{zone:'woods'}),
+          sp('fieldpath','野ばらの小道',160,1270,90,'path',2,{zone:'meadow'}),
+          sp('farmyard','農家の庭先',850,1460,115,'rest',4,{zone:'farms',hub:true}),
+          sp('hill','牧草地の見晴らし',500,580,100,'edge',1,{zone:'meadow'})
+        ], paths:[['grove','edgecamp','narrow'],['edgecamp','fieldpath','narrow'],['fieldpath','farmyard','narrow']]
+      };
+    }
+    function populateWoodlandMeadow(world) {
+      // All coordinates (including collision and the map) use the same terrain origin.
+      const props=world.props=[];
+      world.areas=[]; world.marks=[];
+      for(let i=0;i<690;i++){
+        const x=(hrand('wood-x'+i)*2-1)*world.halfW,z=85+hrand('wood-z'+i)*(world.len-170);
+        if(Math.hypot(x-world.entry.x,z-world.entry.z)<85)continue;
+        const field=meadowWeight(x,z), sample=hrand('wood-species'+i);
+        const tree=sample < .64*(1-field)+.025*field;
+        const emoji=tree?(i%4?'🌳':'🌲'):(i%13===0?'🪨':i%5===0?'🌼':'🌿');
+        props.push({x,z,emoji,layer:tree?'wall':'field',size:(tree?115:28)*(1+hrand('wood-size'+i)*.8),solid:tree});
+      }
+      for(const [struct,x,z,size] of [['farmhouse',770,1600,220],['barn',1050,1500,185],['farmhouse',900,1830,200],['hayroll',650,1680,100],['woodfence',690,1520,105]]) {
+        props.push({struct,x,z,size,ang:.12,region:'countryside',layer:'landmark',solid:true});
+      }
+      world.landscapeWeight=meadowWeight;
+    }
     function* buildWorldSteps(regionId, registry, opts = {}) {
-      const base = WORLDS[regionId] || WORLDS.home;
+      const base = opts.landscape ? woodlandMeadow() : WORLDS[regionId] || WORLDS.home;
       const e = env();
       const day = typeof S.dailyKey === 'function' ? S.dailyKey() : '';
       const local = regionId === 'home' && opts.locality && LOCAL_FLAVOR[opts.locality.profileId] ? LOCAL_FLAVOR[opts.locality.profileId] : null;
@@ -3120,6 +3160,7 @@
         world.residents.push(makeActor(registry.naoto, { x: spot.x, z: spot.z, spot, fixed: true, heading: Math.PI }));
       }
       yield;
+      if (opts.landscape) populateWoodlandMeadow(world);
       // 3D prototype(forest・?meguru3d=1 だけ): 道の うえの かたい 物を 見た目ごと 道の そとへ(2D では はしらない)
       if (world3dOn(regionId, opts)) {
         yield* relocateRoadSolids3dSteps(world);
@@ -4364,7 +4405,7 @@
       function enterRegion(regionId, opts = {}) {
         if(world)endAccompany('region_change');
         if (opts.registry) registry = opts.registry;
-        world = buildWorld(regionId, registry, { locality: opts.locality != null ? opts.locality : init.locality, world3d: init.world3d });   // world3d: テストだけ(ふだんは フラグ)
+        world = buildWorld(regionId, registry, { locality: opts.locality != null ? opts.locality : init.locality, world3d: init.world3d, landscape: init.landscape });   // world3d: テストだけ(ふだんは フラグ)
         world.expr = exprCfg;   // 新しい せかいの 住民は expr なし から はじまる(まえの 地域の 表情は もちこまない)
         party = companionsOf(registry);
         // となりから 入って きた ときは、その connection の 入口 spot から はじめる。
@@ -4388,7 +4429,7 @@
           if (c.moving) player.moving = true;
         }
         curZoneId = null;
-        gates = regionGates(regionId, world);
+        gates = world.landscapeWeight ? [] : regionGates(regionId, world);
         // 入って きた ばしょが そのまま 出口の ときは、その spot を いちど はなれる まで
         // 出口を ふうじる(入った しゅんかんに もどされて しまわない)。
         // **どの spot で ふうじたかを おぼえる**ので、そこから べつの 出口へ あるいて
@@ -9138,10 +9179,11 @@
       const q = (() => { try { return String((root.location && root.location.search) || ''); } catch (_) { return ''; } })();
       const forceM = /[?&]mgexprforce=([A-Za-z]+)(?:&|$)/.exec(q);
       const exprQaOn = /[?&]mgexprqa=1(?:&|$)/.test(q) && typeof opts.expressionQa !== 'boolean' ? true : opts.expressionQa === true;
-      const regionId0 = exprQaOn ? 'forest' : regionOf(state.regionId, 'meguru:start');
+      const landscape = /[?&]meguruLand=1(?:&|$)/.test(q);
+      const regionId0 = landscape || exprQaOn ? 'forest' : regionOf(state.regionId, 'meguru:start');
       // 表情 QA の あいだは セーブに なにも 書かない(であった・はなした・spot / ちずの きろく。QA の 住民や forest の 発見を のこさない)
-      const persistOk = !exprQaOn;
-      const sim = createSimulation({ socialSession, regionId: regionId0, locality, discovered: typeof S.discoveredSpots === 'function' ? S.discoveredSpots(regionId0) : [],
+      const persistOk = !exprQaOn && !landscape;
+      const sim = createSimulation({ landscape, socialSession, regionId: regionId0, locality, discovered: typeof S.discoveredSpots === 'function' ? S.discoveredSpots(regionId0) : [],
         residentExpression: !/[?&]mgexpr=0(?:&|$)/.test(q), forceEmotion: forceM ? forceM[1] : null,
         registry: exprQaOn ? expressionQaRegistry() : undefined });
       let running = true, rafId = null, last = null, frame = 0, banner = null, bannerUntil = 0, lastHint = null;
@@ -9601,6 +9643,7 @@
       function syncDistant() {
         if (typeof renderer.setDistant !== 'function') return;
         const rid = sim.world.regionId;
+        if (landscape) return;
         if (!distantFeatures(rid).length) { if (distantKey !== '') { distantKey = ''; renderer.setDistant(null); } return; }
         if (!distantLinks) {
           const stored = typeof S.worldLinks === 'function' ? S.worldLinks() || [] : [];
@@ -10158,7 +10201,7 @@
           return;
         }
         // 表情 QA は forest に とどまる(セーブの regionId には したがわず、書きもしない)
-        if (!exprQa) { const rid = regionOf(st.regionId, 'meguru:frame'); if (rid !== sim.world.regionId) enterWorld(rid); }
+        if (!exprQa && !landscape) { const rid = regionOf(st.regionId, 'meguru:frame'); if (rid !== sim.world.regionId) enterWorld(rid); }
         if (frame % 30 === 0) { const nx = env(); const changed = nx.time !== sim.env.time || nx.weather !== sim.env.weather; sim.setEnv(nx); if (changed) hud(); }
         if (frame % 30 === 0) syncDistant(); // Phase 4D-2
         // Phase 4E-4A: あるける 出口に ちかづいたら corridor の 絵を さきに デコードし、おわったら 入口の したく(1 frame 1 くぎり)。
@@ -10175,7 +10218,14 @@
         // canvas いがいの たかさ そのもの(usedPx)も 見る
         if (frame % 30 === 15 && (Math.abs(availHeight() - lastWant) > 6 || Math.abs(usedPx() - lastUsed) > 6)) layoutCanvas();
         const events = sim.step(dt, pad.vector(), renderer.is3D);
-        if (frame % 6 === 0) updateGuide();
+        if (frame % 6 === 0) {
+          updateGuide();
+          if (landscape) {
+            const weight = meadowWeight(sim.player.x, sim.player.z);
+            spotEl.textContent = weight < .32 ? 'こならの森' : weight > .68 ? '丘の農村' : '森と牧草地のあいだ';
+            spotEl.classList.remove('hidden');
+          }
+        }
         if (exprQa) { exprQa.hold(); if (frame % 20 === 0) exprQa.render(); }
         for (const ev of events) {
           if (ev.type === 'met') { if (persistOk && typeof S.recordMet === 'function') S.recordMet(ev.actor.key); hud(); }
@@ -10512,7 +10562,7 @@
         last = null;
         sfx('open');
         mapScreen = openMapScreen(container, sim, {
-          title: () => `${plainLabel(sim.world.regionId)}の ちず`,
+          title: () => landscape ? '森と農村のちず' : `${plainLabel(sim.world.regionId)}の ちず`,
           world: worldRecord,
           guide: target => { destination = { ...target, region: sim.world.regionId }; guide.hidden = false; updateGuide(); },
           onClose: () => { mapScreen = null; if (running) { last = null; layoutCanvas(); rafId = requestAnimationFrame(frameFn); } },
