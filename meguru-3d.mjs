@@ -1526,12 +1526,12 @@ function create3DRenderer(M, o, onLost) {
         cur = {ob: {id: f.spot, x: f.x, z: f.z}, c: f, r: Math.max(f.width, f.depth) / 2, vr: 0, top: 0, refs: []};
         occluders.push(cur);
         const base=terr?.surfaceY(f.x,f.z)||0, front=f.z-f.depth/2;
-        const body = M.ACTOR_SIZE, eave = body * 1.52, doorH = body * 1.22;
+        const body = M.ACTOR_SIZE, eave = f.eaveHeight, doorH = body * 1.22;
         const rear = f.z + f.depth/2, doorX = f.x - f.width*.30;
         // The closed shell and its collision box share the same footprint.
         beam(f.x,base-4,f.z,f.width,eave+4,f.depth,'#dfcba5');
-        beam(f.x,base+eave,f.z,f.width+16,8,f.depth+18,f.roof);
-        beam(f.x,base+eave+8,f.z,f.width+7,4,f.depth+9,f.roof);
+        beam(f.x,base+eave,f.z,f.roofWidth,f.roofHeight-4,f.roofDepth,f.roof);
+        beam(f.x,base+eave+f.roofHeight-4,f.z,f.width+7,4,f.depth+9,f.roof);
         beam(doorX,base,front-1,body*.62,doorH,3,'#685748');
         beam(doorX,base+doorH*.53,front-3,body*.42,doorH*.35,2,'#9cb7b3');
         beam(doorX+body*.20,base+doorH*.44,front-5,5,4,4,'#dfbf87');

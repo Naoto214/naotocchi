@@ -57,6 +57,13 @@ function auditRegion(M, m3, reg, rid) {
         R.buildings.push({ id: ob.id, family: ob.family || ob.parts.family || null, sil: +sil.toFixed(2), body: Math.round(body), top: Math.round(Math.max(body, top)), wide: Math.round(wide), roof, foundation, landmark: !!ob.landmark || /tower|lighthouse/.test(ob.id) });
       }
     }
+    // Harbour shops are instanced directly by the renderer from these same dimensions.
+    for (const facility of world.harbour?.facilities || []) {
+      const top = facility.eaveHeight + facility.roofHeight;
+      const wide = Math.max(facility.roofWidth, facility.roofDepth);
+      R.buildings.push({id: facility.spot, family: 'harbour', sil: top / wide,
+        body: facility.eaveHeight, top, wide, roof: true, foundation: false, landmark: false});
+    }
     R.ground.worst.sort((a, b) => Math.max(b.float, b.bury) - Math.max(a.float, a.bury));
     R.ground.worstByType = {};
     for (const w of R.ground.worst) { const k = w.type + ':' + w.shape; R.ground.worstByType[k] = (R.ground.worstByType[k] || 0) + 1; }

@@ -2554,7 +2554,8 @@
       ] : [
         { spot: 'hut', label: '海の家', width: ACTOR_SIZE * 2.15, depth: ACTOR_SIZE * 1.22, roof: '#427f89' },
         { spot: 'fishmarket', label: '魚市場', width: ACTOR_SIZE * 2.8, depth: ACTOR_SIZE * 1.5, roof: '#b95b48' }
-      ]).map(f => ({ ...f, x: spot(f.spot).x + f.width / 2 + (island ? 235 : 0), z: spot(f.spot).z + f.depth / 2 + 65 }));
+      ]).map(f => ({ ...f, eaveHeight: ACTOR_SIZE * 1.52, roofWidth: f.width + 16,
+        roofDepth: f.depth + 18, roofHeight: 12, x: spot(f.spot).x + f.width / 2 + (island ? 235 : 0), z: spot(f.spot).z + f.depth / 2 + 65 }));
       const canvasProps = [{ ...berth, emoji: '⛵', size: 116, layer: 'spot' },
         ...facilities.map(f => ({ x: f.x, z: f.z, emoji: f.spot === 'hut' ? '🏠' : '🏪', size: f.width, layer: 'spot' }))];
       return { dock, berth, landing, boardingSpot, facilities, canvasProps };
