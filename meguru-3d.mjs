@@ -920,11 +920,11 @@ function create3DRenderer(M, o, onLost) {
   }
   // The raised midrib arches out of the crown. Paired tapered leaflets meet it
   // along its length; each blade stays a single instanced mesh.
-  function palmLeafGeometry() {
+  function palmLeafGeometry(folded) {
     const positions = [], indices = [];
     const height = t => .46 * Math.sin(t*Math.PI) - .82*t*t;
     function vertex(x,y,z) { positions.push(x,y,z); return positions.length/3-1; }
-    const pairs = 7;
+    const pairs = folded ? 9 : 7;
     for (let i=0;i<=pairs;i++) {
       const t=i/pairs, halfRib=.035*(1-t)+.007;
       vertex(t,height(t),-halfRib); vertex(t,height(t),halfRib);
@@ -935,7 +935,11 @@ function create3DRenderer(M, o, onLost) {
       for (const side of [-1,1]) {
         const base=2*i+(side===1?1:0), next=base+2;
         const reach=Math.min(1,t+.21), tip=vertex(reach,height(reach)-.13*span,side*span);
-        if (side>0) indices.push(base,tip,next); else indices.push(base,next,tip);
+        if (folded) {
+          const crease=vertex(t+.08,height(t)+.038,side*span*.58);
+          if(side>0) indices.push(base,crease,next,crease,tip,next);
+          else indices.push(base,next,crease,crease,next,tip);
+        } else if (side>0) indices.push(base,tip,next); else indices.push(base,next,tip);
       }
     }
     const geometry=new THREE.BufferGeometry();
@@ -1169,7 +1173,7 @@ function create3DRenderer(M, o, onLost) {
       // Geometry pass(予算): 幹は ふたなし(上は かんむり、下は 地面 → 見えない面を つくらない。28 → 14 三角形)
       trunk: up(new THREE.CylinderGeometry(0.72, 1, 1, 7, 1, true)), cone: up(new THREE.ConeGeometry(1, 1, 8)), crown: keep(new THREE.IcosahedronGeometry(1, 1)),
       // Kit v2: ほそる 幹(taper 0.5)・えだはりの 小さな かたまり(20 三角形)・曲がった 昆布の は(帯)
-      trunk2: up(new THREE.CylinderGeometry(0.5, 1, 1, 7, 1, true)), crownSmall: keep(new THREE.IcosahedronGeometry(1, 0)), kelpblade: up(kelpBladeGeometry()), frond: keep(frondGeometry()), palmLeaf: keep(palmLeafGeometry()),
+      trunk2: up(new THREE.CylinderGeometry(0.5, 1, 1, 7, 1, true)), crownSmall: keep(new THREE.IcosahedronGeometry(1, 0)), kelpblade: up(kelpBladeGeometry()), frond: keep(frondGeometry()), palmLeaf: keep(palmLeafGeometry(coastalScale)),
       cap: keep(new THREE.SphereGeometry(1, 6, 3, 0, TAU, 0, Math.PI / 2)), rock: (() => { const g = new THREE.DodecahedronGeometry(1, 0); if (coastalScale) {
         const pos = g.attributes.position;
         for (let i = 0; i < pos.count; i++) {

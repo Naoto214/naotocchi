@@ -18,275 +18,315 @@
   },
   "meguru.js": {
     "before": "81a2ff7d25cbb04134fdd9c74da31c703611f9eb",
-    "after": "135239ee145184700a55b6d5a979128e79761596",
-    "size": 1090046,
+    "after": "0004e82fa9e1be98d688f5631fdc2a1eda76b0ae",
+    "size": 1090762,
     "reverse": [
       [
-        1081693,
-        1081859,
+        1082409,
+        1082575,
         "        if (trans?.voyage && act?.kind === 'skipVoyage') { trans.t=trans.plan.releaseAt; return; }\n"
       ],
       [
-        1056924,
-        1056954,
+        1057640,
+        1057670,
         "          stepTransition(trans.voyage ? Math.min(.25, (now-last0)/1000) : dt);\n          if (trans?.voyage && !trans.swapped && renderer.drawFerry(sim.view(), now, trans.t/trans.plan.releaseAt, trans.plan.isleTo, reducedMotion)) {\n            rafId = requestAnimationFrame(frameFn); return;\n          }\n"
       ],
       [
-        1055319,
-        1055464,
+        1056035,
+        1056180,
         ""
       ],
       [
-        1015755,
-        1018942,
+        1016471,
+        1019658,
         ""
       ],
       [
-        1015110,
-        1015417,
+        1015826,
+        1016133,
         "        if (voyage) setAct({kind:\"skipVoyage\",label:\"入港まで スキップ\"});\n"
       ],
       [
-        1014717,
-        1014798,
+        1015433,
+        1015514,
         "        const voyage = g.way === 'sail' && renderer.is3D && typeof renderer.drawFerry === 'function';\n"
       ],
       [
-        544123,
-        544321,
+        544839,
+        545037,
         "          if (dock && curSpot.id === 'breakwater' &&\n              (harbourDeckY(dock, player.x, player.z) === null || player.x > dock.end + 104)) return null;\n"
       ],
       [
-        507260,
-        507435,
+        507976,
+        508151,
         "          from: regionId, to, at: there.spot, spot, out: here.dir, land: here.land || [],\n"
       ],
       [
-        505689,
-        505877,
+        506405,
+        506593,
         "        const spot = (world.spots || []).find((q) => q.id === here.spot); if (!spot) continue;\n"
       ],
       [
-        425204,
-        425607,
+        425920,
+        426323,
         "          return !facilities.some(f => Math.abs(p.x-f.x) < f.width/2+48 && Math.abs(p.z-f.z) < f.depth/2+55);\n"
       ],
       [
-        424839,
-        424908,
+        425555,
+        425624,
         "          if (Math.abs(p.z-dock.z) < 620) {\n"
       ],
       [
-        386481,
-        386537,
+        387197,
+        387253,
         "              [x-28,z+145],[x-190,z+280],[x-600,z+490]];\n"
       ],
       [
-        386095,
-        386187,
+        386811,
+        386903,
         "          if (regionId === 'sea' && world3dOn(regionId, opts)) {\n"
       ],
       [
-        384557,
-        384727,
+        385273,
+        385443,
         "      const deckPath = world.segments.find(path => path.a.id === 'quay' && path.b.id === 'breakwater');\n"
       ],
       [
-        382086,
-        382800,
+        382802,
+        383516,
         "        base = { ...base, spots: base.spots.concat(apron), paths };\n"
       ],
       [
-        373422,
-        373644,
+        374138,
+        374360,
         "        const spot = world.spots.find(s => s.id === d.spot);\n        return spot ? [{ ...d, x: spot.x, z: spot.z }] : [];\n"
       ],
       [
-        373001,
-        373309,
+        373717,
+        374025,
         "      sea: [{ spot: 'breakwater', label: '港・島行きのりば', icon: '⚓' }, { spot: 'fishmarket', label: '魚市場', icon: '🐟' }, { spot: 'hut', label: '海の家', icon: '⛱' }],\n      jungle: [{ spot: 'entry', label: '港・海岸行きのりば', icon: '⚓' }]\n"
       ],
       [
-        372400,
-        372478,
+        373116,
+        373194,
         "      return { dock, berth, facilities, canvasProps };\n"
       ],
       [
-        371113,
-        372191,
+        371829,
+        372907,
         "      const quay = spot('breakwater'), z = quay.z;\n      const dock = { z, end: quay.x - 52, ramp: quay.x + 235, land: quay.x + 335, halfWidth: 49, height: 20 };\n      const berth = { x: quay.x + 12, z: z + dock.halfWidth + 42 };\n      const facilities = [\n        { spot: 'hut', label: '海の家', width: 130, depth: 78, roof: '#427f89' },\n        { spot: 'fishmarket', label: '魚市場', width: 160, depth: 92, roof: '#b95b48' }\n      ].map(f => ({ ...f, x: spot(f.spot).x + 80, z: spot(f.spot).z + 105 }));\n"
+      ],
+      [
+        284147,
+        284617,
+        "          for (let i = 0; i < n; i++) { const a = i * Math.PI * 2 / n + v * 6.28, len = Math.min(size * (0.5 + 0.08 * (i % 2)), 170); out.push({ shape: 'frond', len, w: Math.max(26, len * 0.3) + (i % 2) * 6, y: h - 4, dx: bx, dz: bz, dir: a, droop: 0.45 + (i % 2) * 0.2, color: i % 3 === 0 ? '#9fd84a' : i % 3 === 1 ? '#7fc63f' : '#b4e35a' }); }   // は の はばは 長さに 比例(ほそい すじに しない)・長さは 170 まで\n"
+      ],
+      [
+        283216,
+        283643,
+        "          const v = (ctx && ctx.v) || 0, h = Math.max(OBJ3D_HEAD + 40, size * (sm.big ? 0.95 : 0.8) * (0.9 + v * 0.25)), pr = Math.min(Math.max(r, 10), 15), bend = 0.18 + v * 0.2, bx = Math.sin(v * 6.28) * pr * 2.2 * bend * 4, bz = Math.cos(v * 6.28) * pr * 2.2 * bend * 4;\n"
+      ],
+      [
+        240407,
+        240606,
+        "            for (const p of out) if (p.shape === 'crown') {\n"
+      ],
+      [
+        239128,
+        239466,
+        ""
+      ],
+      [
+        238038,
+        238247,
+        "            const top = Math.max(H * (jungle ? 0.78 + v * 0.2 : 0.52 + v * 0.32), OBJ3D_HEAD * 3), R = Math.max(size * (jungle ? 0.46 : 0.42), r * 2.4);\n"
       ]
     ]
   },
   "meguru-3d.mjs": {
     "before": "40c40975b5b2bd04ab5b6e29bef490a5f01b8b38",
-    "after": "7ac0350b744cf2361efa404c51fbc086854ce48e",
-    "size": 183544,
+    "after": "28c94fe5beb78124555c1b4a7a1e5faa6ceea583",
+    "size": 183803,
     "reverse": [
       [
-        183002,
-        183003,
+        183261,
+        183262,
         "      endVoyage();\n"
       ],
       [
-        177632,
-        177821,
+        177891,
+        178080,
         "      const region = air?.region || world.regionId;\n"
       ],
       [
-        177334,
-        177502,
+        177593,
+        177761,
         "      if(voyageAir) return {env:{...lastView.env,...qa?.state,region:\"sea\"},air:{...voyageAir,water:1,shore:null}};\n"
       ],
       [
-        177315,
-        177315,
+        177574,
+        177574,
         "    drawFerry(view,now,k,island,reduced) {\n      if(!voyage) voyage=ferryScene(island,M.WORLD_GEOGRAPHY);\n      ctx.clearRect(0,0,W,H);\n      voyageAir=voyage.draw(renderer,view,now,k,reduced?0:animLv,qa?.state,W,H,built?.skyTex);\n    },\n"
       ],
       [
-        144456,
-        144565,
+        144715,
+        144824,
         "    const pyT = built.terr ? built.terr.walkY(view.player.x, view.player.z) : 0;\n"
       ],
       [
-        143777,
-        144080,
+        144036,
+        144339,
         "    const F = Math.min(W, H * 1.5) * 0.95, HOR = Math.round(H * (HOR_BASE + 0.07 * ((c.height || 1) - 1)));\n    const camH = (FEET_FRAC - HOR / H) * H * c.dist / F;\n"
       ],
       [
-        142822,
-        143384,
+        143081,
+        143643,
         ""
       ],
       [
-        142027,
-        142028,
+        142286,
+        142287,
         "    if(voyage) endVoyage();\n"
       ],
       [
-        141997,
-        141998,
+        142256,
+        142257,
         "  function endVoyage() { if(voyage) voyage.dispose(); voyage=null; voyageAir=null; }\n"
       ],
       [
-        141099,
-        141471,
+        141358,
+        141730,
         ""
       ],
       [
-        139903,
-        140104,
+        140162,
+        140363,
         ""
       ],
       [
-        139389,
-        139390,
+        139648,
+        139649,
         "  let voyage=null, voyageAir=null;\n"
       ],
       [
-        137636,
-        137706,
+        137895,
+        137965,
         "    const wy = b.terr ? b.terr.walkY(a.x, a.z) : 0;\n"
       ],
       [
-        136042,
-        136458,
+        136301,
+        136717,
         "    return { leaves: atmosphere ? createLeafFall(THREE, sc, keep) : null, atmosphere, climate, roofSnow, aquatic, livingClock, homeCars, homeWheels, homeWindowMaterial:MAT.homewindowwpanel, rid: world.regionId, motion: world.motion || null, sc, hemi, sun, amb, meshes, boards, actorGeo, shadows, actors: new Map(), disposables, objects: count, lastYaw: null, seasonKey: null, refreshGround, water, waterAnim,\n"
       ],
       [
-        131102,
-        131232,
+        131361,
+        131491,
         "        putSign(end?'島行きのりば':'⚓ 島行き港',x,y+h-6,z);\n"
       ],
       [
-        130906,
-        131015,
+        131165,
+        131274,
         "        const end=id==='breakwater', x=spot.x+(end?0:43), z=spot.z+(end?-dock.halfWidth+4:18);\n"
       ],
       [
-        130634,
-        130828,
+        130893,
+        131087,
         "      for(const id of ['shore','baywalk','rocks','port','breakwater']){\n"
       ],
       [
-        130394,
-        130598,
+        130653,
+        130857,
         "          const x=f.x+i*30;\n          beam(x,base+11,front-5,26,7,12,'#926b46');\n          for(const j of [-1,1]) beam(x+j*5,base+18,front-5,8,2,5,'#a4c3bd');\n"
       ],
       [
-        129799,
-        130336,
+        130058,
+        130595,
         "        for(const side of [-1,1]) beam(f.x+side*(f.width/2-4),base,front-25,4,43,4,'#815a3b');\n        putSign(f.label,f.x,base+66,front-2,78);\n"
       ],
       [
-        129708,
-        129789,
+        129967,
+        130048,
         "          beam(x,base+42,front-14,f.width/8,4,29,i%2 ? '#f6e7c4' : f.roof);\n"
       ],
       [
-        128781,
-        129637,
+        129040,
+        129896,
         "        beam(f.x,base-3,f.z,f.width,56,f.depth,'#e7d6ac');\n        beam(f.x,base+53,f.z,f.width+12,7,f.depth+10,f.roof);\n        beam(f.x,base+17,front-1,f.width*.74,24,3,'#486967');\n"
       ],
       [
-        127215,
-        127688,
+        127474,
+        127947,
         "      for(let i=0;i<=4;i++) for(const side of [-1,1])\n        beam(dock.end+8+i*(span-16)/4,-32,dock.z+side*(dock.halfWidth-5),8,53,8,'#564836');\n      // Instance the cabin, rails and seats. The moored ferry and voyage share the hull outline.\n      const scale=13, box=GEO.wbox||GEO.box;\n      buildFerryHull(null,box,keep,(_,geometry,color,x,y,z,w,h,d)=>{\n        if(geometry===box) {\n          beam(berth.x+z*scale,2.2+(y-h/2)*scale,berth.z+x*scale,d*scale,h*scale,w*scale,color);\n        } else {\n          const hull=new THREE.Mesh(geometry,keep(new THREE.MeshLambertMaterial({color})));\n          hull.position.set(berth.x+z*scale,2.2+y*scale,-berth.z-x*scale);\n          hull.rotation.y=Math.PI/2; hull.scale.setScalar(scale); sc.add(hull);\n        }\n      });\n"
       ],
       [
-        126381,
-        126401,
+        126640,
+        126660,
         ""
       ],
       [
-        124299,
-        124610,
+        124558,
+        124869,
         "      water.meshes.push(stripMesh(stripGeometryData(fr, [{ o: 0, y: 2.2, c: shallowC }, { o: 150, y: 2.2, c: shallowC }, { o: 520, y: 2.2, c: midC }, { o: 1400, y: 2.2, c: deepC }, { o: 9000, y: 2.2, c: deepC }, { o: camera.far * 2, y: 2.2, c: deepC }], { along }), surfMat, 'water:' + water.kind));\n"
       ],
       [
-        123243,
-        123908,
+        123502,
+        124167,
         ""
       ],
       [
-        122772,
-        123196,
+        123031,
+        123455,
         "      const fr = polylineFrames(pts), along = [side, 0], wet = rgbOf(new THREE.Color(world.ground[1]).multiplyScalar(0.78));\n      const midC = [(deepC[0] + shallowC[0]) / 2, (deepC[1] + shallowC[1]) / 2, (deepC[2] + shallowC[2]) / 2];\n"
       ],
       [
-        103420,
-        103957,
+        103679,
+        104216,
         "      for (const pt of ob.parts) {\n"
       ],
       [
-        91518,
-        91698,
+        91777,
+        91957,
         "      cliff: up(ruggedBox()), moss: keep(new THREE.IcosahedronGeometry(1, 1)), shore: keep(new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2).translate(0, 1.8, 0)),\n"
       ],
       [
-        90558,
-        91108,
-        "      cap: keep(new THREE.SphereGeometry(1, 6, 3, 0, TAU, 0, Math.PI / 2)), rock: (() => { const g = new THREE.DodecahedronGeometry(1, 0); g.scale(1, 1, 1); g.translate(0, 0.35, 0); return keep(g); })(),\n"
+        90579,
+        91367,
+        "      trunk2: up(new THREE.CylinderGeometry(0.5, 1, 1, 7, 1, true)), crownSmall: keep(new THREE.IcosahedronGeometry(1, 0)), kelpblade: up(kelpBladeGeometry()), frond: keep(frondGeometry()), palmLeaf: keep(palmLeafGeometry()),\n      cap: keep(new THREE.SphereGeometry(1, 6, 3, 0, TAU, 0, Math.PI / 2)), rock: (() => { const g = new THREE.DodecahedronGeometry(1, 0); g.scale(1, 1, 1); g.translate(0, 0.35, 0); return keep(g); })(),\n"
       ],
       [
-        76447,
-        76715,
+        76694,
+        76962,
         "    for (const p of contactFootprints(objects)) {\n"
       ],
       [
-        75145,
-        75225,
+        75392,
+        75472,
         ""
       ],
       [
-        74676,
-        74806,
+        74923,
+        75053,
         "      pos.setXYZ(i, x * k, y + dy, z * k);\n"
       ],
       [
-        74163,
-        74197,
+        74410,
+        74444,
         "  function ruggedBox() {\n"
+      ],
+      [
+        68676,
+        68987,
+        "        if (side>0) indices.push(base,tip,next); else indices.push(base,next,tip);\n"
+      ],
+      [
+        68148,
+        68182,
+        "    const pairs = 7;\n"
+      ],
+      [
+        67926,
+        67964,
+        "  function palmLeafGeometry() {\n"
       ],
       [
         55052,
@@ -337,7 +377,7 @@
   },
   "index.html": {
     "before": "bdf960293d986b9fe032b7689937c35ccafcb47a",
-    "after": "8c0bd74b85cb0b4ea09efb5096d4cf5b5de0c7f4",
+    "after": "dc7dc7aac77e2cb41b1e14829351fc8f60ff0ff7",
     "size": 73934,
     "reverse": [
       [
@@ -354,7 +394,7 @@
   },
   "tools/pages/allowlist.json": {
     "before": "15e773a5005039f256ae39cc49db9108a75c2c52",
-    "after": "1abd41bc2c7286d4dc6114c498083ab1c3256a5d",
+    "after": "daa3b7594194f303222c6d530c6ffc422ed61bb3",
     "size": 330166,
     "reverse": [
       [

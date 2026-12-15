@@ -1379,18 +1379,26 @@
             // VQ 2026-10-02: reuse the three crown masses at different canopy levels.
             // Keep collider/root and landmark trees; forest has gaps, jungle a higher ceiling.
             const v = (ctx && ctx.v) || 0, jungle = ctx && ctx.prof && ctx.prof.veg === 'canopy-dense';
-            const top = Math.max(H * (jungle ? 0.78 + v * 0.2 : 0.52 + v * 0.32), OBJ3D_HEAD * 3), R = Math.max(size * (jungle ? 0.46 : 0.42), r * 2.4);
+            const top = Math.max(H * (jungle ? 0.78 + v * 0.2 : 0.52 + v * 0.32), jungle ? ACTOR_SIZE*(4.9+v*2.7) : OBJ3D_HEAD * 3), R = Math.max(jungle ? top*.30 : 0, size * (jungle ? 0.46 : 0.42), r * 2.4);
             // Art Direction v1(箱庭の 比率): 幹は あたりより ほそく(0.82)・根もとの はりで 地面に つなぐ。jungle は 根もとに 大きな は(下草)
             const out = [{ shape: 'trunk', r: r * 0.82, h: top, y: 0, taper: 0.6 }, { shape: 'crown', r: R, sy: 0.7, y: top + R * 0.3, shade: 1 }, { shape: 'crown', small: true, r: R * 0.7, sy: 0.75, y: Math.max(OBJ3D_HEAD + R * 0.6, top - R * (jungle ? 0.45 : 0.55)), dx: R * 0.65, shade: 2 }, { shape: 'crown', small: true, r: R * 0.62, sy: 0.75, y: top + R * (jungle ? 0.15 : -0.15), dx: -R * 0.55, dz: R * 0.35, shade: 0 },
               { shape: 'trunk', r: r * 0.95, h: r * 0.7, y: 0, taper: 0.5, color: '#6b4b32' }];   // 根の はり(あたりの なか・みじかく ひろい 幹 = 14 三角形)
             // Ground fronds emerge upward from their own terrain root; palms still hang.
+            if (jungle) for (const [index, crown] of out.filter(p=>p.small).entries()) {
+              const base=top*(.57+index*.09), rise=crown.y-base, x=crown.dx||0, z=crown.dz||0;
+              out.push({shape:'trunk',r:r*.30,h:Math.hypot(rise,x,z),y:base,taper:.45,tilt:Math.atan2(Math.hypot(x,z),rise),toward:[x,z]});
+            }
             if (jungle) for (let i = 0; i < 3; i++) { const a = v * 6.28 + i * 2.1; out.push({ shape: 'frond', len: 44 + (i % 2) * 14, w: 20, y: 0, dx: Math.sin(a) * r * 0.9, dz: Math.cos(a) * r * 0.9, dir: a, rise: true, droop: 0.4, color: i ? '#2f8a3f' : '#9fd43a' }); }
             if (jungle) for (let i = 0; i < 2; i++) { const a = v * 6.28 + 1 + i * 3.1, vh = top * (0.4 + 0.15 * i); out.push({ shape: 'wpost', r: 1.8, h: vh, y: top + R * 0.1 - vh, dx: Math.sin(a) * R * 0.55, dz: Math.cos(a) * R * 0.55, color: i ? '#3f7a3a' : '#5f9a3a' }); }   // canopy から たれる つる(ジャングル だけ)
             // Rotate existing side masses together around the trunk. Their height,
             // radial envelope and count stay fixed; seeded trees no longer repeat
             // the same world-axis outline. Landmark silhouettes remain authored.
             const ca = Math.cos(v * Math.PI * 2), sa = Math.sin(v * Math.PI * 2);
-            for (const p of out) if (p.shape === 'crown') {
+            for (const p of out) {
+              if (p.toward) {
+                const [x,z]=p.toward;p.toward=[x*ca-z*sa,x*sa+z*ca];
+              }
+              if (p.shape !== 'crown') continue;
               const x = p.dx || 0, z = p.dz || 0;
               p.dx = x * ca - z * sa; p.dz = x * sa + z * ca;
             }
@@ -1683,7 +1691,8 @@
         case 'croprow': { const n = Math.max(3, Math.round((o ? bw : halfW) / 24)), out = []; for (let i = 0; i < n; i++) { const t = (i / (n - 1) - 0.5) * 2 * ((o ? bw : halfW) - 8); out.push({ shape: 'wblade', r: 7, h: 22, y: 0, dx: Math.sin(ang) * t, dz: Math.cos(ang) * t, color: c }); } return out; }
         case 'fence': { const n = Math.max(2, Math.round(bw / 50)), h = sm.low ? 24 : Math.min(60, size * 0.35), out = [{ shape: 'rail', len: bw * 2, r: 3, y: h - 6, ang, side: 0, color: c }]; if (!sm.low) out.push({ shape: 'rail', len: bw * 2, r: 3, y: h * 0.5, ang, side: 0, color: c }); for (let i = 0; i < n; i++) { const t = (i / (n - 1) - 0.5) * 2 * (bw - 4); out.push({ shape: 'wpost', r: 4, h, y: 0, dx: Math.sin(ang) * t, dz: Math.cos(ang) * t, color: c }); } return out; }
         case 'palm': {   // Art Direction v1: 明るい 黄緑の 大きな は 5〜8 まい(放射状・たれる)、ふとめで すこし 曲がった 幹(2 段)、高さ ばらつき。海岸 / さばくの 目じるし
-          const v = (ctx && ctx.v) || 0, h = Math.max(OBJ3D_HEAD + 40, size * (sm.big ? 0.95 : 0.8) * (0.9 + v * 0.25)), pr = Math.min(Math.max(r, 10), 15), bend = 0.18 + v * 0.2, bx = Math.sin(v * 6.28) * pr * 2.2 * bend * 4, bz = Math.cos(v * 6.28) * pr * 2.2 * bend * 4;
+          const coastal = ctx?.prof === REGION3D.sea || ctx?.prof === REGION3D.jungle;
+          const v = (ctx && ctx.v) || 0, h = Math.max(coastal ? ACTOR_SIZE*(2.7+1.65*v) : OBJ3D_HEAD + 40, size * (sm.big ? 0.95 : 0.8) * (0.9 + v * 0.25)), pr = Math.min(Math.max(r, coastal ? 13 : 10), coastal ? 20 : 15), bend = 0.18 + v * 0.2, bx = Math.sin(v * 6.28) * pr * 2.2 * bend * 4, bz = Math.cos(v * 6.28) * pr * 2.2 * bend * 4;
           const jointY = h * 0.5, rise = h - jointY, reach = Math.hypot(bx, bz);
           // 上段は継ぎ目を原点にして、葉の中心までの長さと傾きを求める。
           const out = [
@@ -1692,7 +1701,7 @@
               taper: 0.6, tilt: Math.atan2(reach, rise), toward: [bx, bz] }
           ];
           const n = 5 + Math.round(v * 3);
-          for (let i = 0; i < n; i++) { const a = i * Math.PI * 2 / n + v * 6.28, len = Math.min(size * (0.5 + 0.08 * (i % 2)), 170); out.push({ shape: 'frond', len, w: Math.max(26, len * 0.3) + (i % 2) * 6, y: h - 4, dx: bx, dz: bz, dir: a, droop: 0.45 + (i % 2) * 0.2, color: i % 3 === 0 ? '#9fd84a' : i % 3 === 1 ? '#7fc63f' : '#b4e35a' }); }   // は の はばは 長さに 比例(ほそい すじに しない)・長さは 170 まで
+          for (let i = 0; i < n; i++) { const a = i * Math.PI * 2 / n + v * 6.28, len = coastal ? h*(.37+.05*(i%2)) : Math.min(size * (0.5 + 0.08 * (i % 2)), 170); out.push({ shape: 'frond', len, w: Math.max(26, len * 0.3) + (i % 2) * 6, y: h - 4, dx: bx, dz: bz, dir: a, droop: 0.45 + (i % 2) * 0.2, color: i % 3 === 0 ? '#9fd84a' : i % 3 === 1 ? '#7fc63f' : '#b4e35a' }); }   // は の はばは 長さに 比例(ほそい すじに しない)・長さは 170 まで
           out.push({ shape: 'crown', small: true, r: Math.min(26, pr * 1.8), sy: 0.55, y: h + 2, dx: bx, dz: bz, color: '#8fd14f' }); return out; }
         // Art Direction v1: サボテン 4 種(柱・枝分かれ・まる・小さな むれ)。大きく・太く、遠くからも さばくと わかる
         case 'cactus': {
