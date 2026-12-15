@@ -8501,7 +8501,7 @@
       if (!md.here) return hits;
       const hx = toX(md.here.x), hy = toY(md.here.z);
       ctx.save(); ctx.translate(hx, hy);
-      ctx.rotate(-(md.here.heading || 0));
+      ctx.rotate(md.here.heading || 0);
       ctx.fillStyle = 'rgba(255,90,90,.92)'; ctx.strokeStyle = pal.paper; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(0, -11); ctx.lineTo(5.4, 4); ctx.lineTo(0, 1.4); ctx.lineTo(-5.4, 4); ctx.closePath();
       ctx.fill(); ctx.stroke(); ctx.restore();
