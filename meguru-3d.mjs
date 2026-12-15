@@ -397,6 +397,56 @@ export function streamStripData(pts, lanes, groundAt) {
   return { positions: new Float32Array(pos), colors: new Float32Array(col), uvs: new Float32Array(uv), index: idx };
 }
 // 地形の 格子(world 座標・TERRAIN_CELL ごと)。h = 高さ、shade = 頂点の いろの 明暗、sample(x, z) = 双線形、surfaceY = 物を おく 高さ(小川の 帯では 断面)
+// Ground height and drift are evaluated in world space, so a leaf can settle on a slope.
+function createLeafFall(THREE, scene, keep) {
+  const count = 52;
+  const geometry = keep(new THREE.CircleGeometry(1, 6));
+  const material = keep(new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide }));
+  const mesh = keep(new THREE.InstancedMesh(geometry, material, count));
+  mesh.frustumCulled = false; mesh.visible = false; scene.add(mesh);
+  const pose = new THREE.Object3D(), color = new THREE.Color();
+  const leaves = Array.from({ length: count }, (_, i) => ({
+    phase: i * 2.39996, speed: 5 + (i * 13 % 19) * .38, size: 1.7 + (i * 7 % 13) * .15,
+    x: 0, z: 0, height: 0, rest: 0, age: 0, cycle: 0
+  }));
+  let last = null, previousSeason;
+  return (view, terrain, air, now, level, visible) => {
+    const dt = last === null ? 0 : Math.min(.12, Math.max(0, (now-last)/1000));
+    last = now;
+    const initialize = !mesh.visible;
+    mesh.visible = !!visible && level > 0;
+    if (!mesh.visible) return;
+    const season = view.env.season;
+    mesh.count = level === 1 ? 24 : count;
+    for (let i=0; i<mesh.count; i++) {
+      const l=leaves[i], p=view.player;
+      if (initialize || l.rest >= 3 || Math.hypot(l.x-p.x,l.z-p.z)>530) {
+        const angle=l.phase + ++l.cycle * 1.91, radius=30 + (i*59 % 390);
+        l.x=p.x+radius*Math.cos(angle); l.z=p.z+radius*Math.sin(angle);
+        l.height=initialize ? 8+(i*37%116) : 110+(i*41%60); l.age=0; l.rest=0;
+      }
+      l.age+=dt;
+      const wave=l.age*(.85+(i%7)*.12)+l.phase;
+      if (l.height>0) {
+        l.height=Math.max(0,l.height-dt*l.speed*(.83+.17*Math.cos(wave)));
+        l.x+=dt*(air.x*air.wind*18+Math.cos(wave)*7);
+        l.z+=dt*(-air.z*air.wind*18+Math.sin(wave*.73)*4);
+      } else l.rest+=dt;
+      const ground=terrain?.walkY(l.x,l.z) || 0, lift=Math.min(1,l.height/5);
+      pose.position.set(l.x,ground+.6+l.height,-l.z);
+      pose.rotation.set(-Math.PI/2+lift*Math.sin(wave)*1.15,l.phase,
+        lift*wave*(i%2 ? .63 : -.54));
+      const scale=l.size*Math.min(1,(3-l.rest)/1.4);
+      pose.scale.set(scale*1.6,scale*.73,1); pose.updateMatrix(); mesh.setMatrixAt(i,pose.matrix);
+      if (season!==previousSeason || initialize) mesh.setColorAt(i,color.set(
+        (season==='spring'?['#ecaeb6','#f3ced2']:season==='autumn'?['#bd6336','#dc9a49']:['#8bab67','#b2ba76'])[i%2]));
+    }
+    mesh.instanceMatrix.needsUpdate=true;
+    if ((previousSeason!==season || initialize) && mesh.instanceColor) mesh.instanceColor.needsUpdate=true;
+    previousSeason=season;
+  };
+}
+
 export function terrainGrid(world, M, objects) {
   const prof = (M.REGION3D && M.REGION3D[world.regionId]) || {}, R = prof.relief || {};
   const lo = world.minX != null ? world.minX : -world.halfW, hi = world.maxX != null ? world.maxX : world.halfW, pad = 400, cell = TERRAIN_CELL;
@@ -1155,11 +1205,11 @@ function create3DRenderer(M, o, onLost) {
       leaf: keep(new THREE.MeshLambertMaterial({ color: '#b8743c', side: THREE.DoubleSide })), nut: flat('#7a4f2a'), spark: keep(new THREE.MeshBasicMaterial({ color: '#fff3a6', transparent: true, opacity: 0.9 })),
       post: flat('#7a5a3a'), board: flat('#c9a46a'), wbox: flat('#ffffff'), wroof: flat('#ffffff'), wdome: flat('#ffffff'), wblade: flat('#ffffff'), wcone: flat('#ffffff'), wpost: flat('#ffffff'), wslab: flat('#ffffff'), wstem: flat('#ffffff'), wring: flat('#ffffff'),
       glowcone: keep(new THREE.MeshLambertMaterial({ color: '#ffffff', emissive: '#ffffff', emissiveIntensity: 0.45 })), glowboard: keep(new THREE.MeshLambertMaterial({ color: '#ffffff', emissive: '#ffffff', emissiveIntensity: 0.6 })), decal: keep(new THREE.MeshLambertMaterial({ color: '#ffffff', transparent: true, opacity: 0.8, depthWrite: false })), kelp: keep(new THREE.MeshLambertMaterial({ color: '#ffffff', side: THREE.DoubleSide })), slab: flat('#9c9c94'), rail: flat('#8a6a44'), pebble: flat('#8d8a80'), mound: keep(new THREE.MeshLambertMaterial({ map: keep(cliffTexture()), color: '#c4c1b8' })), mist: keep(new THREE.MeshBasicMaterial({ color: '#f2f8fb', transparent: true, opacity: 0.24, depthWrite: false })) };
-    const GEO_ALIAS = { wtrunk: 'trunk', wnut: 'nut', crownBig: 'crown', kelp: 'kelpblade', frond: 'frond', glowcap: 'cap', slab: 'plank', rail: 'log', leaf: 'litter', spark: 'nut', wbox: 'box', wdome: 'cap', wblade: 'blade', wcone: 'blade', wpost: 'post', wslab: 'plank', wstem: 'stem', wring: 'ring', glowcone: 'blade', glowboard: 'board', wroof: 'roof4', wcone4: 'wcone4', wcone6: 'wcone6', roof6: 'roof6', roof8: 'roof8' };
+    const GEO_ALIAS = { flowerCenter: 'nut8', flowerStem: 'blade', wtrunk: 'trunk', wnut: 'nut', crownBig: 'crown', kelp: 'kelpblade', frond: 'frond', glowcap: 'cap', slab: 'plank', rail: 'log', leaf: 'litter', spark: 'nut', wbox: 'box', wdome: 'cap', wblade: 'blade', wcone: 'blade', wpost: 'post', wslab: 'plank', wstem: 'stem', wring: 'ring', glowcone: 'blade', glowboard: 'board', wroof: 'roof4', wcone4: 'wcone4', wcone6: 'wcone6', roof6: 'roof6', roof8: 'roof8' };
     // 季節(2026-10-02・2D の 正本に あわせる): 針葉樹の 段ごとの 雪の ぼうし(snowcone)と 山の 頂の 雪(snowcap)。ふだんは かくす
     GEO_ALIAS.snowcone = 'wcone6'; GEO_ALIAS.snowcap = 'cap'; MAT.snowcone = flat('#f2f6fa');
     // Neutral aliases reuse existing geometry/material; raw nuts, flower centers and trees retain their palette.
-    const MAT_ALIAS = { winterBough: 'trunk', wtrunk: 'wbox', wnut: 'wbox', snowcap: 'snowcone', trunk2: 'trunk', crownSmall: 'crown', frond: 'kelp', wpanel: 'wbox', nut8: 'nut', gable: 'wroof', wcone4: 'wcone', wcone6: 'wcone', roof6: 'wroof', roof8: 'wroof', roof4: 'wroof', glowcone6: 'glowcone', glowcone4: 'glowcone' };
+    const MAT_ALIAS = { flowerCenter: 'nut', flowerStem: 'blade', winterBough: 'trunk', wtrunk: 'wbox', wnut: 'wbox', snowcap: 'snowcone', trunk2: 'trunk', crownSmall: 'crown', frond: 'kelp', wpanel: 'wbox', nut8: 'nut', gable: 'wroof', wcone4: 'wcone', wcone6: 'wcone', roof6: 'wroof', roof8: 'wroof', roof4: 'wroof', glowcone6: 'glowcone', glowcone4: 'glowcone' };
     const atmosphere = o.home ? null : createWorldAtmosphere(THREE, world, sc, keep, M.WORLD_GEOGRAPHY);
     const roofSnow = { value: 0 };
     if (atmosphere) {
@@ -1292,7 +1342,7 @@ function create3DRenderer(M, o, onLost) {
           // VQ: elevated pieces (statue heads / nest eggs) must retain their part height and color.
           case 'nut': push(ob.type === 'statue' && pt.stoneFace ? 'statueHead' : pt.color ? 'wnut' : 'nut', { x: px, y: (pt.y || 0) + pt.r * 0.5, z: pz, sx: pt.r, sy: pt.r * 0.8, sz: pt.r, ry: t * TAU, tint: t, color: pt.color }); break;
           case 'spark': push('spark', { x: px, y: pt.y, z: pz, sx: pt.r, sy: pt.r, sz: pt.r, ry: t * TAU, tint: 0.5, color: pt.color }); break;
-          case 'flower': push('blade', { x: px, y: pt.y || 0, z: pz, sx: 3, sy: pt.h, sz: 3, ry: 0, tint: t, color: '#5fae4c' }); push('petal', { x: px, y: (pt.y || 0) + pt.h, z: pz, sx: pt.r, sy: 1, sz: pt.r, ry: t * TAU, tint: 0.5, color: pt.color }); push('nut8', { x: px, y: (pt.y || 0) + pt.h + 1.5, z: pz, sx: pt.r * 0.28, sy: pt.r * 0.2, sz: pt.r * 0.28, ry: 0, tint: 0.5, color: '#ffe066' }); break;   // 花の まんなか: 8 三角形(20 → 8)
+          case 'flower': push('flowerStem', { x: px, y: pt.y || 0, z: pz, sx: 3, sy: pt.h, sz: 3, ry: 0, tint: t, color: '#5fae4c' }); push('petal', { x: px, y: (pt.y || 0) + pt.h, z: pz, sx: pt.r, sy: 1, sz: pt.r, ry: t * TAU, tint: 0.5, color: pt.color }); push('flowerCenter', { x: px, y: (pt.y || 0) + pt.h + 1.5, z: pz, sx: pt.r * 0.28, sy: pt.r * 0.2, sz: pt.r * 0.28, ry: 0, tint: 0.5, color: '#ffe066' }); break;   // 花の まんなか: 8 三角形(20 → 8)
           case 'petal': push('petal', { x: px, y: pt.y || 0, z: pz, sx: pt.r, sy: 1, sz: pt.r, ry: t * TAU, tint: 0.5, color: pt.color }); break;
           case 'post': push('post', { x: px, y: 0, z: pz, sx: pt.r, sy: pt.h, sz: pt.r, ry: t * TAU, tint: t }); break;
           case 'board': push(pt.glow ? 'glowboard' : 'board', { x: px, y: pt.y, z: pz, sx: pt.w, sy: pt.h, sz: 1, ry: pt.rotor || (o.home && pt.homeWind) ? 0 : pt.spin != null ? pt.spin : Math.PI - pt.ang, tint: t, color: pt.color, rz: pt.spin != null ? pt.spin : 0 }); break;   // いたは 道の むきを 向く
@@ -1411,6 +1461,25 @@ function create3DRenderer(M, o, onLost) {
       water.meshes.push(stripMesh({ positions: dm.positions, colors: dm.colors, index: dm.index }, keep(new THREE.MeshPhongMaterial({ vertexColors: true, transparent: true, opacity: 0.92, shininess: 70, specular: '#d8ecff', depthWrite: false, side: THREE.DoubleSide })), 'water:pond'));
       water.ponds = discs.length;
     }
+    if (!o.home && world.regionId === 'sea' && !world.corridor) {
+      const boardCanvas = doc.createElement('canvas'); boardCanvas.width=256; boardCanvas.height=82;
+      const g=boardCanvas.getContext('2d');
+      g.fillStyle='#375657'; g.fillRect(0,0,256,82); g.strokeStyle='#d9b786'; g.lineWidth=7; g.strokeRect(3,3,250,76);
+      g.fillStyle='#fff4d3'; g.font='bold 40px sans-serif'; g.textAlign='center'; g.fillText('⚓ 島行き港',128,55);
+      const map=keep(new THREE.CanvasTexture(boardCanvas)); map.colorSpace=THREE.SRGBColorSpace;
+      const sign=keep(new THREE.SpriteMaterial({map})), post=keep(new THREE.CylinderGeometry(3,4,1,6));
+      for(const id of ['shore','baywalk','rocks','port','breakwater']){
+        const spot=world.spots.find(s=>s.id===id); if(!spot)continue;
+        const x=spot.x+43,z=spot.z+18,y=terr?.walkY(x,z)||0;
+        const height=id==='breakwater'?105:45;
+        const mast=new THREE.Mesh(post,MAT.post); mast.scale.y=height; mast.position.set(x,y+height/2,-z); sc.add(mast);
+        const face=new THREE.Sprite(sign); face.scale.set(57,18,1); face.position.set(x,y+height-7,-z); sc.add(face);
+        if(id==='breakwater'){
+          const lamp=new THREE.Mesh(keep(new THREE.SphereGeometry(9,8,6)),MAT.glowboard);
+          lamp.position.set(x,y+height+7,-z); sc.add(lamp);
+        }
+      }
+    }
     const meshes = {};
     MAT.crownBig = flat('#ffffff');
     if (atmosphere) windMaterial(MAT.crownBig, atmosphere, 'crown');
@@ -1465,7 +1534,7 @@ function create3DRenderer(M, o, onLost) {
     const ghostGeo = (shape) => GEO[GEO_ALIAS[shape] || shape];
     for (const k of Object.keys(MAT_ALIAS)) ghostMat[k] = ghostMat[MAT_ALIAS[k]];
     const aquatic=o.home&&world.regionId==='river_lake'?createAquaticLife(THREE,sc,keep):null;
-    return { atmosphere, climate, roofSnow, aquatic, livingClock, homeCars, homeWheels, homeWindowMaterial:MAT.homewindowwpanel, rid: world.regionId, motion: world.motion || null, sc, hemi, sun, amb, meshes, boards, actorGeo, shadows, actors: new Map(), disposables, objects: count, lastYaw: null, seasonKey: null, refreshGround, water, waterAnim,
+    return { leaves: atmosphere ? createLeafFall(THREE, sc, keep) : null, atmosphere, climate, roofSnow, aquatic, livingClock, homeCars, homeWheels, homeWindowMaterial:MAT.homewindowwpanel, rid: world.regionId, motion: world.motion || null, sc, hemi, sun, amb, meshes, boards, actorGeo, shadows, actors: new Map(), disposables, objects: count, lastYaw: null, seasonKey: null, refreshGround, water, waterAnim,
       setGroundColors: (cols) => { const k = cols ? cols.join(',') : ''; if ((groundOverride ? groundOverride.join(',') : '') === k) return; groundOverride = cols; paintGround(); gt.needsUpdate = true; if (gt2) gt2.needsUpdate = true; },
       occluders, hidden: new Set(), ghostPool: [], ghostTint: new Map(), rayGrid: buildRayGrid(inst, NO_FADE), inst, terr, camY: null, ghostStat: { visible: 0, attached: 0, total: 0 }, ghostMat, ghostGeo, inst, anim: { fall: MAT.fall.map, foam: MAT.foam, mist: MAT.mist, spark: MAT.spark }, prof };
   }
@@ -1541,6 +1610,7 @@ function create3DRenderer(M, o, onLost) {
     if (built.atmosphere) {
       const air = built.atmosphere.update(env, now || 0, camera, built.sun, animLv, qa?.state);
       built.air = air;
+      built.leaves(view,built.terr,air,now,animLv,(mood.anim || built.motion?.[0]) === 'leaves' && env.season !== 'winter');
       built.roofSnow.value = roofSnowDepth(built.climate, env.season, air.layers.precipitation);
       built.sun.intensity *= 1 - 0.35 * air.cover;
     }
@@ -1618,12 +1688,15 @@ function create3DRenderer(M, o, onLost) {
         built.setGroundColors(snowyFloor ? ['#e6e9e5', '#c4d4da']
           : sk === 'winter' ? winterFloor : sk === 'autumn' ? autumnFloor : null);
       }
+      const dormant = snowyFloor || snowy || (sk === 'winter' && ['temperate','cool-wet','alpine','subarctic'].includes(built.climate));
+      for (const k of ['petal','flowerStem','flowerCenter']) if (built.meshes[k]) built.meshes[k].visible = !dormant;
+      if (built.meshes.blade) built.meshes.blade.material.color.set(dormant ? '#a59e84' : '#5aa34c');
       if (SS) {
         built.setGroundColors(snowy ? SS.winter : SS[sk] || null);
         for (const k of ['cliff', 'mound']) if (built.meshes[k]) built.meshes[k].material.color.set(snowy ? '#eef2f6' : '#c4c1b8');
         if (built.meshes.moss) built.meshes.moss.material.color.set(snowy ? '#f6f9fc' : '#5f8c46');
         for (const k of ['roof4', 'roof6', 'gable']) if (built.meshes[k]) built.meshes[k].material.color.set(snowy ? '#f4f7fa' : '#ffffff');
-        for (const k of ['petal', 'nut8', 'blade']) if (built.meshes[k]) built.meshes[k].visible = !snowy;   // 雪の 上の 花 / 草の ほ は かくす
+        for (const k of ['blade']) if (built.meshes[k]) built.meshes[k].visible = !snowy;   // 雪の 上の 花 / 草の ほ は かくす
       }
     }
     // 立て看板は カメラの むきが かわった ときだけ むきなおす
@@ -1852,7 +1925,7 @@ function create3DRenderer(M, o, onLost) {
     // 季節の はっぱ / はなびら(2026-10-02・2D の 正本 ambLayer 'leaves' と おなじ いろ と かず: 春 = もも、夏 = みどり、秋 = だいだい、冬 = かれ色)。
     // 地区の mood.anim(なければ 地域の motion の 1 つめ)が leaves の とき だけ(2D と おなじ: 段で かず だけ かわる)
     const amb = (view.mood && view.mood.anim) || (built && built.motion && built.motion[0]) || null;
-    if (!under && amb === 'leaves') {
+    if (!built.leaves && !under && amb === 'leaves') {
       const sk = view.env && view.env.season, n = LEAF_N[animLv] || 0, t = (now || 0) * 0.001, nw = now || 0;
       ctx.save(); ctx.fillStyle = sk === 'autumn' ? 'rgba(226,150,70,1)' : sk === 'spring' ? 'rgba(255,200,215,1)' : sk === 'winter' ? 'rgba(198,202,180,1)' : 'rgba(150,196,110,1)';
       for (let i = 0; i < n; i++) {
@@ -1862,7 +1935,7 @@ function create3DRenderer(M, o, onLost) {
       ctx.restore();
     }
     // こな雪(2D の ambLayer 'snow': ゆき の 地区。かぜに ながされて よこへ すべる。かず = 2D の 2 倍の 組)
-    if (!under && amb === 'snow') {
+    if (!under && amb === 'snow' && wx !== 'snow') {
       const m2 = (LEAF_N[animLv] || 0) * 2, t = (now || 0) * 0.001, nw = now || 0, wrap = (v, sp) => ((v % sp) + sp) % sp;
       ctx.save(); ctx.fillStyle = '#ffffff';
       for (let i = 0; i < m2; i++) { const y = wrap(i * 89 + nw * (0.03 + (i % 5) * 0.012), H + 30) - 15, x = wrap(i * 173 + Math.sin(t * 0.6 + i) * 26 + nw * 0.012, W + 30) - 15; ctx.globalAlpha = 0.22 + 0.4 * ((i % 3) / 2); ctx.beginPath(); ctx.arc(x, y, 1.2 + (i % 3) * 0.7, 0, TAU); ctx.fill(); }

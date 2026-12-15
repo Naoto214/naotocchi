@@ -2540,6 +2540,16 @@
       if (WORLD_GEOGRAPHY.connections.some((c) => c.mouths && c.mouths[rid] === q.id)) return true;   // 地域の つながり / gate / のりば
       return false;
     }
+    const destinations = {
+      sea: [{ spot: 'breakwater', label: '港・島行きのりば', icon: '⚓' }],
+      jungle: [{ spot: 'entry', label: '港・海岸行きのりば', icon: '⚓' }]
+    };
+    function publicDestinations(world) {
+      return (destinations[world.regionId] || []).flatMap(d => {
+        const spot = world.spots.find(s => s.id === d.spot);
+        return spot ? [{ ...d, x: spot.x, z: spot.z }] : [];
+      });
+    }
     function computeMapData(world, rec) {
       const L = worldLayers(world);
       const zoneById = new Map(L.zone.map((z) => [z.id, z]));
@@ -2602,7 +2612,7 @@
       return {
         regionId: world.regionId, len: world.len, halfW: world.halfW,
         ground: world.ground, terrain: world.terrain || null, streaming: L.streaming,
-        zones, spots, spotsHidden, paths, landmarks,
+        zones, spots, spotsHidden, paths, landmarks, destinations: publicDestinations(world),
         here: rec.here || null,
         progress: {
           percent: denom ? Math.round(((foundOpen + foundSecrets) / denom) * 100) : 0,
@@ -4435,14 +4445,14 @@
         party.forEach((a, i) => { const t = reachSlot(world, player, camera.yaw, clearSlot(a, formationPoint(a, i, slots, player.x, player.z, camera.yaw))); a.x = t.x; a.z = t.z; a.heading = player.heading; a.behavior = 'idle'; });
       }
       // 1 フレームぶん すすめる。input: { x: -1..1(よこ), y: -1..1(てまえ +) } は カメラから みた むき。もどりち: おきた できごと
-      function step(dt, input) {
+      function step(dt, input, screenRelative = false) {
         if(!Number.isFinite(dt)||dt<=0)return [];
         frame++;
         const events = [];
         const v = input || { x: 0, y: 0 };
         player.moving = !!(v.x || v.y);
         if (!player.moving) { inputActive = false; player.speed = 0; }
-        else if (!inputActive) { inputActive = true; inputYaw = camera.yaw; }
+        else if (screenRelative || !inputActive) { inputActive = true; inputYaw = screenRelative ? camFor(camFxOn).yaw : camera.yaw; }
         if (player.moving) {
           // ゆびを おいた ときの カメラの むきを きじゅんに ワールドの むきへ
           const fx = Math.sin(inputYaw), fz = Math.cos(inputYaw), rx = Math.cos(inputYaw), rz = -Math.sin(inputYaw);
@@ -4458,7 +4468,7 @@
         if (frame % 20 === 0) refreshLandmark();
         // カメラ: いち は じぶん。むきは あるく むき(+ みちの むき)へ ゆっくり。とまっている あいだは かえない
         camera.x = player.x; camera.z = player.z;
-        if (player.moving) {
+        if (player.moving && !screenRelative) {
           let want = player.heading;
           if (np && np.dist <= np.half + 40) { let pd = np.dir; if (Math.cos(pd - want) < 0) pd += Math.PI; want = want + wrapAngle(pd - want) * RULES.cam.pathAssist; }
           const delta = wrapAngle(want - camera.yaw);
@@ -8059,7 +8069,7 @@
           if (ml > cap) { a.x = bx + mx * cap / ml; a.z = bz + mz * cap / ml; }
         });
       }
-      function step(dt, v) {
+      function step(dt, v, screenRelative = false) {
         frame++;
         const inp = v || { x: 0, y: 0 };
         player.moving = !!(inp.x || inp.y);
@@ -8072,7 +8082,9 @@
           // 道に そって: がめんの うえ/した = 道の まえ/うしろ、ひだり/みぎ = 道の よこ。レールでは なく 帯の なかを あるく
           const m = Math.hypot(inp.x, inp.y) || 1;
           const spd = RULES.playerSpeed * state.speedMultiplier * Math.min(1, m);
-          const fwd = -inp.y / m * inputDir, side = inp.x / m * inputDir;
+          const angle = camera.yaw - h;
+          const fwd = screenRelative ? (-inp.y * Math.cos(angle) - inp.x * Math.sin(angle)) / m : -inp.y / m * inputDir;
+          const side = screenRelative ? (inp.x * Math.cos(angle) - inp.y * Math.sin(angle)) / m : inp.x / m * inputDir;
           let s = state.s + fwd * spd * dt;
           let u = state.u + side * spd * dt;
           const mx = Math.sin(h) * fwd + Math.cos(h) * side, mz = Math.cos(h) * fwd - Math.sin(h) * side;
@@ -8088,7 +8100,7 @@
         // カメラの むきは 道の むきへ(もどる ときは うしろむき)。道は ずっと すこしずつ 曲がる ので、
         // たんさくの「あそび(deadZone)を こえたら まわす」だと とまる → きゅうに まわる を くりかえす。
         // ここは あそび なしで なめらかに おいかける(はやさの 上限は おなじ turnRate)
-        if (player.moving) {
+        if (player.moving && !screenRelative) {
           let want = player.heading, pd = P.h;
           if (Math.cos(pd - want) < 0) pd += Math.PI;
           want = want + wrapAngle(pd - want) * RULES.cam.pathAssist;
@@ -8478,10 +8490,18 @@
       }
 
       // ---- いまここ ----(ほかの 地域の ちずを 見て いる ときは 出さない)
+      for (const target of md.destinations || []) {
+        const x = toX(target.x), y = toY(target.z);
+        ctx.save(); ctx.font = 'bold 17px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillStyle = pal.ink; ctx.strokeStyle = pal.paper; ctx.lineWidth = 4;
+        ctx.strokeText(target.icon, x, y); ctx.fillText(target.icon, x, y);
+        ctx.restore(); label(target.label, x, y - 14, 11, true);
+        hits.unshift({ id: 'destination-' + target.spot, x, y, r: 18, label: target.label, target });
+      }
       if (!md.here) return hits;
       const hx = toX(md.here.x), hy = toY(md.here.z);
       ctx.save(); ctx.translate(hx, hy);
-      ctx.rotate(-(md.here.heading || 0));
+      ctx.rotate(md.here.heading || 0);
       ctx.fillStyle = 'rgba(255,90,90,.92)'; ctx.strokeStyle = pal.paper; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(0, -11); ctx.lineTo(5.4, 4); ctx.lineTo(0, 1.4); ctx.lineTo(-5.4, 4); ctx.closePath();
       ctx.fill(); ctx.stroke(); ctx.restore();
@@ -9058,6 +9078,7 @@
         // そこへ ワープは しない(じっさいの いどうは いままでの「たび」のまま #32)
         if (mode === 'world' && best && picked === best.id) { goRegion(best.id); return; }
         picked = best ? best.id : null;
+        if (best?.target && viewRegion === sim.world.regionId) hooks.guide?.(best.target);
         if (best) { tip.textContent = mode === 'world' ? `${best.label}（もう いちど おすと ちず）` : `${best.secret ? '🔍 ' : ''}${best.label}`; tip.classList.remove('hidden'); }
         else tip.classList.add('hidden');
         draw();
@@ -9101,7 +9122,8 @@
           let best = null, bd = Infinity;
           for (const h of hits) { const d = Math.hypot(h.x - x, h.y - y); if (d < h.r && d < bd) { bd = d; best = h; } }
           if (mode === 'world' && best && picked === best.id) { goRegion(best.id); return best.id; }
-          picked = best ? best.id : null; draw(); return best ? best.id : null;
+          picked = best ? best.id : null;
+        if (best?.target && viewRegion === sim.world.regionId) hooks.guide?.(best.target); draw(); return best ? best.id : null;
         } };
     }
 
@@ -9179,9 +9201,25 @@
       // のる / もぐる / うかぶ)は **1 枠**で 入れかえ、なにも ない ときは 出さない。
       // #mgrTalk の id は そのまま(ほかの しらべ ものが これを さがす)
       const row = S.createPadRow(container, `<button type="button" class="mg-tap-btn primary hidden" id="mgrTalk" data-key="action">💬 はなす</button><button type="button" class="mg-tap-btn" id="mgrTravel">🧭 たび</button><button type="button" class="mg-tap-btn" id="mgrHome">🏠 もどる</button>`);
-      const pad = S.createTouchPad(row, { mode: 'vector', sticky: true, before: row.firstChild || null, label: 'ここを なぞって あるく' });
+      const pad = S.createTouchPad(row, { mode: 'vector', anchored: true, sticky: true, before: row.firstChild || null, label: 'ここを なぞって あるく' });
       const canvas = container.querySelector('#mgrCanvas');
       const wrap = container.querySelector('.mgr-wrap');
+      // 景色をなぞった時だけ方位を変える。パッド上の指とは別に追跡する。
+      let lookPointer = null, lookX = 0;
+      wrap.addEventListener('pointerdown', e => {
+        if (!renderer.is3D || e.target.tagName !== 'CANVAS' || lookPointer !== null) return;
+        lookPointer = e.pointerId; lookX = e.clientX;
+        wrap.setPointerCapture?.(lookPointer);
+      });
+      wrap.addEventListener('pointermove', e => {
+        if (e.pointerId !== lookPointer) return;
+        const rig = corr ? corr.walk.camera : sim.camera;
+        rig.yaw = wrapAngle(rig.yaw + (e.clientX - lookX) * .006);
+        lookX = e.clientX;
+      });
+      wrap.addEventListener('lostpointercapture', e => {
+        if (lookPointer === e.pointerId) lookPointer = null;
+      });
       const mapBtn = container.querySelector('#mgrMap');
       const accompanyBtn=container.querySelector('#mgrAccompany');
       const socialChoices=container.querySelector('#mgrSocialChoices');
@@ -10028,7 +10066,7 @@
           if (c.t >= CORRIDOR_COVER.fadeIn) { c.phase = 'walk'; c.t = 0; corridorDistant(); }
         } else if (c.phase === 'walk') {
           c.cover = Math.max(0, 1 - c.t / CORRIDOR_COVER.fadeOut);
-          const ev = w.step(dt, pad.vector());
+          const ev = w.step(dt, pad.vector(), renderer.is3D);
           const st = w.stage(), newStage = st.index !== c.stage;
           corridorDistant();
           // 終端の てまえ(あるいて fadeIn 秒の ぶん)から、s に あわせて くらく する。とまれば そのまま、もどれば また あかるく
@@ -10102,7 +10140,7 @@
             : { x: 0, y: 0 };
           // こえて いる あいだの はっけんも きろくする。しらせは ためて おいて、
           // こえおわって から 1つずつ 出す(まえは ここで きえて いた §9)
-          for (const ev of sim.step(dt, input)) {
+          for (const ev of sim.step(dt, input, renderer.is3D)) {
             if (ev.type === 'gate') continue;                        // こえて いる あいだは つぎの 出口を 見ない
             if (ev.type === 'spot' && ev.first) noteSpotFound(ev.spot);
             else if (ev.type === 'zone' && ev.first) noteZoneFound(ev.zone);
@@ -10136,7 +10174,8 @@
         // ちぢめた ぶん(shrinkPx)を いれた 見つもり だけでは「ちぢんだ まま」に なる ので、
         // canvas いがいの たかさ そのもの(usedPx)も 見る
         if (frame % 30 === 15 && (Math.abs(availHeight() - lastWant) > 6 || Math.abs(usedPx() - lastUsed) > 6)) layoutCanvas();
-        const events = sim.step(dt, pad.vector());
+        const events = sim.step(dt, pad.vector(), renderer.is3D);
+        if (frame % 6 === 0) updateGuide();
         if (exprQa) { exprQa.hold(); if (frame % 20 === 0) exprQa.render(); }
         for (const ev of events) {
           if (ev.type === 'met') { if (persistOk && typeof S.recordMet === 'function') S.recordMet(ev.actor.key); hud(); }
@@ -10452,7 +10491,19 @@
       });
       // ちず: たんさくの ループを とめて かぶせる。とじると おなじ ばしょから つづき。
       // ひらいて いる あいだ は draw() を よばない ので、たんさくの え には なにも 足さない
-      let mapScreen = null;
+      let mapScreen = null, destination = null;
+      const guide = document.createElement('button');
+      guide.type = 'button'; guide.className = 'mg-tap-btn'; guide.hidden = true;
+      guide.setAttribute('aria-label', '目的地の案内を終了'); mapBtn.after(guide);
+      guide.onclick = () => { destination = null; guide.hidden = true; };
+      function updateGuide() {
+        if (!destination) return;
+        if (destination.region !== sim.world.regionId) { guide.onclick(); return; }
+        const dx = destination.x - sim.player.x, dz = destination.z - sim.player.z;
+        const angle = Math.atan2(dx, dz) - sim.view().camera.yaw;
+        const arrow = ['↑ 前','右前','→ 右','右後ろ','↓ 後ろ','左後ろ','← 左','左前'][(Math.round(angle / (Math.PI / 4)) % 8 + 8) % 8];
+        guide.textContent = Math.hypot(dx, dz) < 120 ? '⚓ のりばに到着' : arrow + ' ' + destination.label;
+      }
       function openMap() {
         if (mapScreen || !running) return;
         closeSocialChoices();
@@ -10463,6 +10514,7 @@
         mapScreen = openMapScreen(container, sim, {
           title: () => `${plainLabel(sim.world.regionId)}の ちず`,
           world: worldRecord,
+          guide: target => { destination = { ...target, region: sim.world.regionId }; guide.hidden = false; updateGuide(); },
           onClose: () => { mapScreen = null; if (running) { last = null; layoutCanvas(); rafId = requestAnimationFrame(frameFn); } },
         });
       }

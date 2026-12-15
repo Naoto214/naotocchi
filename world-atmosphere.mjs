@@ -252,12 +252,17 @@ function createPrecipitation(THREE, scene, keep) {
       varying float fade;
       void main() {
         vec3 box = vec3(1260., 660., 1260.);
-        vec3 p = (fract(position + (drift-center)/box) - .5) * box + center;
+        vec3 travel = drift;
+        float flake = fract(position.x * 73.41 + position.z * 17.37);
+        travel.y *= mix(1., .58 + .74 * flake, snowfall);
+        travel.xz += snowfall * vec2(8.*sin(travel.y*.035+position.z*53.), 5.*cos(travel.y*.047+position.x*39.));
+        vec3 p = (fract(position + (travel-center)/box) - .5) * box + center;
         p.x += snowfall * 9. * sin(p.y*.02 + position.x*12.);
         vec4 eye = viewMatrix * vec4(p,1.);
         fade = smoothstep(28.,100.,-eye.z) * (1.-smoothstep(460.,740.,-eye.z));
         gl_Position = projectionMatrix * eye;
-        gl_PointSize = clamp(mix(1700.,1050.,snowfall)/max(20.,-eye.z),2.,13.);
+        float depth = max(20., -eye.z);
+        gl_PointSize = mix(clamp(1700./depth,2.,13.),clamp((230.+420.*flake)/depth,.8,4.),snowfall);
       }`,
     fragmentShader: `
       uniform float snowfall, windRight;
@@ -285,7 +290,7 @@ function createPrecipitation(THREE, scene, keep) {
       uniforms.snowfall.value = snow ? 1 : 0;
       uniforms.drift.value.x += air.x * air.wind * dt * 42;
       uniforms.drift.value.z += air.z * air.wind * dt * 42;
-      uniforms.drift.value.y -= dt * (snow ? 48 : 340);
+      uniforms.drift.value.y -= dt * (snow ? 12 + 4 * air.wind : 340);
       uniforms.windRight.value = air.wind * (air.x * camera.matrixWorld.elements[0] + air.z * camera.matrixWorld.elements[2]);
     }
   };

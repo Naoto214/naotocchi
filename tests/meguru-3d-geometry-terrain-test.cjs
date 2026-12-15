@@ -66,7 +66,8 @@ test('GT-3. 予算(HQ-4): うすい 板は 1 まい・幹は ふたなし・moun
   assert.match(SRC3D, /case 'box': push\(pt\.rz <= 2\.6 && !pt\.solidBox \? 'wpanel' : 'wbox'/);
   assert.match(SRC3D, /trunk: up\(new THREE\.CylinderGeometry\(0\.72, 1, 1, 7, 1, true\)\)/);
   assert.match(SRC3D, /pos\.getY\(f\) < -0\.15 && pos\.getY\(f \+ 1\) < -0\.15 && pos\.getY\(f \+ 2\) < -0\.15/);
-  assert.match(SRC3D, /push\('nut8',/);
+  assert.match(SRC3D, /push\('flowerCenter',/);
+  assert.match(SRC3D, /flowerCenter: 'nut8'/);
   assert.match(SRC3D, /const N = 4, pos = \[\], idx = \[\];/, 'しだ / ヤシの は 8 三角形');
 });
 

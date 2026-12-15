@@ -387,7 +387,7 @@ test('VQ-11 flower instances retain planter and window-box elevation', () => {
     const got=[], before=JSON.stringify(part);
     emit(part,(shape,instance)=>got.push({shape,...instance}),20,-30,0.5,Math.PI*2);
     assert.deepEqual(got.map(p=>p.y),want,'all flower components share the declared base');
-    assert.deepEqual(got.map(p=>p.shape),['blade','petal','nut8']);
+    assert.deepEqual(got.map(p=>p.shape),['flowerStem','petal','flowerCenter']);
     assert.ok(got.every(p=>p.x===20 && p.z===-30));
     assert.equal(got[0].sy,part.h);
     assert.equal(got[1].sx,part.r);

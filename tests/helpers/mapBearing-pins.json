@@ -1,0 +1,43 @@
+{
+  "meguru.js": {
+    "before": "495722f83de91751648919bb97b95b369c61d8c1",
+    "after": "3af4feb08893a6bed37989441021a84c910d7842",
+    "size": 1073271,
+    "reverse": [
+      [
+        914733,
+        914773,
+        "      ctx.rotate(-(md.here.heading || 0));\n"
+      ]
+    ]
+  },
+  "index.html": {
+    "before": "5be909cc237ed192c532b3a21063c62bee161b9a",
+    "after": "7b4407fcc5612fbaacdaf48714b8e84c61e47808",
+    "size": 73934,
+    "reverse": [
+      [
+        71489,
+        71540,
+        "  <script src=\"meguru.js?v=ff35e8759a26\"></script>\n"
+      ]
+    ]
+  },
+  "tools/pages/allowlist.json": {
+    "before": "273528639c95b7b2efd462514f35565d8b2a8c04",
+    "after": "be5093702b65062dd795b86d6b65fae04fa50c66",
+    "size": 330166,
+    "reverse": [
+      [
+        294402,
+        294487,
+        "    \"meguru.js\": \"ff35e8759a268914e02dfa27368fcafeb38b21a4ec2dba9eb903930f1de492c2\",\n"
+      ],
+      [
+        293573,
+        293659,
+        "    \"index.html\": \"9f866e22b04b0e316659e2327ad6e16945d540cc95dfe0796fa575e9adcb09da\",\n"
+      ]
+    ]
+  }
+}
