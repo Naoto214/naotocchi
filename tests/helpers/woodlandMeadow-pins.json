@@ -1,12 +1,12 @@
 {
   "meguru.js": {
-    "before": "3af4feb08893a6bed37989441021a84c910d7842",
-    "after": "84583974617846ea2e2f24809851d451d571f98c",
-    "size": 1076202,
+    "before": "89ac722228ab21e997145a6a1964583840468cc2",
+    "after": "72f69db7d545d80593358cc06d0d7305e0d171e2",
+    "size": 1076239,
     "reverse": [
       [
-        1069708,
-        1069816,
+        1069745,
+        1069853,
         "          title: () => `${plainLabel(sim.world.regionId)}の ちず`,\n"
       ],
       [
@@ -96,14 +96,14 @@
     ]
   },
   "index.html": {
-    "before": "7b4407fcc5612fbaacdaf48714b8e84c61e47808",
-    "after": "d7008679894715171a4db90ebaf075bce85d8d9a",
+    "before": "8996df8f055182ebb84bd7b494a80a146bbe2a80",
+    "after": "c5f393946e2686a3a34215ae17df628c0b9b1c51",
     "size": 73934,
     "reverse": [
       [
         71489,
         71540,
-        "  <script src=\"meguru.js?v=734eafff63ec\"></script>\n"
+        "  <script src=\"meguru.js?v=b2ed491b165c\"></script>\n"
       ],
       [
         71343,
@@ -113,8 +113,8 @@
     ]
   },
   "tools/pages/allowlist.json": {
-    "before": "be5093702b65062dd795b86d6b65fae04fa50c66",
-    "after": "0935f5999eca3b70ebfd1c0ba398b2333d5ac4c1",
+    "before": "ce4c29a9759dd9fdd05c682c47df67ae099740af",
+    "after": "2bd58a116d99b802430a0800004fc3e8d896296a",
     "size": 330166,
     "reverse": [
       [
@@ -125,12 +125,12 @@
       [
         294313,
         294487,
-        "    \"meguru-3d.mjs\": \"a8ec39215e0bea14ea9fd6266c042e40e7e34cad437e26e480ec66a0e9a408da\",\n    \"meguru.js\": \"734eafff63ec35907649634e4d8f70d4e6cdadd627cdffea5a76d7c0bc57b59b\",\n"
+        "    \"meguru-3d.mjs\": \"a8ec39215e0bea14ea9fd6266c042e40e7e34cad437e26e480ec66a0e9a408da\",\n    \"meguru.js\": \"b2ed491b165cd8805e4535bc97b77e6e843dc51313ff96b3e2f665ea84e38ba0\",\n"
       ],
       [
         293573,
         293659,
-        "    \"index.html\": \"2e7bb185cc8c3a51cda9e683993405a6a84ae5c442ae813467df5f7cebfe7db3\",\n"
+        "    \"index.html\": \"e4caf370ac127a4b34872ff07292437be150e000035598e75f45b2c71c20c387\",\n"
       ]
     ]
   }
