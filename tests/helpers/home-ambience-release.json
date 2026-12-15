@@ -1,5 +1,5 @@
 {
-  "manifest": "3067ea46a9be5514aa0afcee5e6d708e6fd028ff11afddb81731eb0e3425077d",
+  "manifest": "3d8084e2ec358c7f3422ce7e812fb32082325fbcf6ef1ff716a7047fd886e2f2",
   "files": {
     "assets/ambience-motion/day.webp": "9ae2fc0aff4d499d5797e9108cd604e41cffd9e4d1ca3229a5db371f48ec6d82",
     "assets/ambience-motion/evening.webp": "41b2b5847f831b406d339438d283c41c2864476c57e07fc90f4ea7ea30f5b817",
@@ -48,7 +48,7 @@
     "character-3d/animate.mjs": "72a8898a4080ac657e4a3d566775a633794e2bb4c7d27df5f51885f6067c59f8",
     "character-3d/runtime.mjs": "90943f8e1a3c2a513e4cf0844fa7dedb2e94260f9d14c45a1ef8b8eaa8cc964b",
     "games.js": "008ab9e2e144d26629724dbeaebd68ed804d3db81fcf6bacbc24c798adada49b",
-    "home-ambience.mjs": "e0b0e3a53d9aad7ee69efb5dbfe59c113f4c9d2c394dfdbc4cd32969bb468ee5",
+    "home-ambience.mjs": "3465126c69998119963ceda4b18a83b4f362f29a3074bb641b8d8cb3da9ec6ce",
     "home-environment/ambience/calls.mjs": "d35be413c472b1778bb0913016ae1b4472b82816c4227dd07a24082c08e25fbd",
     "home-environment/ambience/chime-motion.mjs": "7db3eb705bcd6e13295a5e41666aabb680b4ca30f0e82e5446d541e5a4a5ffe2",
     "home-environment/ambience/chime.mjs": "d4bb7eab432ee17f2e3e7abacdb00adb8f10c56c57d6def398c34519ac1e2e97",
@@ -67,9 +67,9 @@
     "home-environment/v16/wildlife.mjs": "08997e75429432ff99511a0523951d118bfa3ef3631797f5735cfee2f1501d21",
     "home-production-diorama.js": "6ededf14e60e2fe8e66404b27088bf307ddcd411ed6761479ae5040999db8f07",
     "home-production-world.mjs": "536912fdce877d0c7568e5fc53f7cc8a9e9aa201063806c463f8ae20825b07cb",
-    "index.html": "6bd14eec9dd5ae5f0318ef6ce50c169ed4571321ee4aecc7b486c1ad5df1314d",
-    "meguru-3d.mjs": "c3ca096c3d07ed4dca8fabc3bea616899d52bfa68a8aba2866a1682b11c72823",
-    "meguru.js": "4e3d7ccb3d8aa9d659e8199a8e6edad1ee64607ca3ecbd203521f35ec5cba70d",
+    "index.html": "9afd7e7ca66cb69817ba8f26d145e63e6899445c29a71c2ff4d1a934a4f7e159",
+    "meguru-3d.mjs": "532a844686e0793fc460f30d7228c4305701507b58fc4ddfaeff8bee446c6765",
+    "meguru.js": "fc0a8777c103940a55478dc1216c686e2d208b4fe6b81c539c415fe80473d0b2",
     "script.js": "043f920f763ead739d04d13f7197fdb3fdf0d68ec709b4f78de83dde9d696204",
     "style.css": "ab51a308cc7bc8ef496426332a9dce95ad5d3cde7f079e74c6f7b534aa90d19b",
     "ui.css": "d67bcd99128a0dfc4ec0c60a43e21469c4670dfecc71f1bafa4145fd0599446d",

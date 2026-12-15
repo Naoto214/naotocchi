@@ -383,6 +383,12 @@ test('3Dの港広場・桟橋の移動と明示乗船', () => {
   const { M } = setup();
   const sim = M.createSimulation({ regionId: 'sea', world3d: true });
   const world = sim.world, dock = world.harbour.dock;
+  for (const f of world.harbour.facilities) {
+    const wall = world.obstacles.find(q => q.kind === 'building' && q.x === f.x && q.z === f.z);
+    assert.ok(f.width > M.ACTOR_SIZE * 2 && f.depth > M.ACTOR_SIZE);
+    assert.equal(wall.hd * 2, f.width);
+    assert.equal(wall.hw * 2, f.depth);
+  }
   const tick = () => sim.step(.04, {x:0,y:0}, true);
   sim.setCameraMotion(false);
   const route = ['beach','shore','pier','hut','bayhead','baywalk','sandbar','rocks','nets','port','fishmarket','quay','breakwater'];

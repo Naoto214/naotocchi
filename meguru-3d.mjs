@@ -210,10 +210,6 @@ function createHybridRenderer(M, o, opts) {
     get is3D() { return active; },
     soundscape() { return active ? r3d?.soundscape() : null; },
     get failed() { return failed; },
-    drawFerry(view, now, progress, island, reduced) {
-      if (!active || !r3d) return false;
-      try { r3d.drawFerry(view,now,progress,island,reduced); return true; } catch (err) { fail(err); return false; }
-    },
     stats3d() { return r3d ? r3d.stats() : null; },
     probeNow() { return r3d && active ? r3d.probeNow() : null; },   // QA(Geometry pass HQ-2)
     frames3d() { return r3d ? r3d.frames() : 0; },
@@ -481,7 +477,7 @@ export function terrainGrid(world, M, objects) {
     if (R.dune) { const r = Math.abs(Math.sin((x * 0.8 + z * 0.6) / 420 + n1(x / 900, z / 900) * 2)); h += R.dune * (r * r - 0.3) * open; }
     if (R.bank && dp > 0) h += R.bank * Math.exp(-((dp - 140) ** 2) / (2 * 50 * 50)) * edge * plot;   // 道ばたの 土手(道の へりから すこし はなれて)
     for (const c of cliffs) { const d = Math.hypot(c.x - x, c.z - z) - c.r; if (d < 260) h += R.cliffFoot * Math.exp(-((d - 30) ** 2) / (2 * 70 * 70)) * smoothT(0, 60, walk) * plot; }
-    if (T && T.kind === 'coast' && M.shoreX) { const sx = M.shoreX(world, z); if (sx != null) { const di = (T.side || -1) < 0 ? x - sx : sx - x; h = di < 0 ? -30 * Math.min(1, -di / 250) : h * smoothT(80, 600, di) + (R.beach ? 12 : 0) * smoothT(150, 900, di) * (0.7 + 0.3 * n1(x / 500, z / 500)) * edge * plot; } }
+    if (T && T.kind === 'coast' && M.shoreX) { const sx = M.shoreX(world, z); if (sx != null) { const di = (T.side || -1) < 0 ? x - sx : sx - x; h = di < 0 ? -(world.harbour ? 82 : 30) * Math.min(1, -di / (world.harbour ? 165 : 250)) : h * smoothT(80, 600, di) + (R.beach ? 12 : 0) * smoothT(150, 900, di) * (0.7 + 0.3 * n1(x / 500, z / 500)) * edge * plot; } }
     let wv = 0;
     for (const q of ponds) { const d = Math.hypot(q.x - x, q.z - z) / q.r; if (d < 1.4) { h = Math.min(h * smoothT(0.9, 1.4, d), -14 * (1 - smoothT(0.5, 1.15, d))); wv = Math.max(wv, 1 - smoothT(0.9, 1.5, d)); } }
     const sd = sDist(x, z);
@@ -662,103 +658,80 @@ export function createHomeEnvironmentRenderer(M, o) {
   return create3DRenderer(M, {...o, home:true}, () => o.onLost?.());
 }
 
-function buildFerryHull(boat, box, keep, piece) {
-  const outline = new THREE.Shape();
-  outline.moveTo(-2.8,4); outline.lineTo(2.8,4); outline.quadraticCurveTo(3.7,-2,0,-6);
-  outline.quadraticCurveTo(-3.7,-2,-2.8,4);
-  const hull = keep(new THREE.ExtrudeGeometry(outline,{ depth:1.1, bevelSize:.3, bevelThickness:.35, bevelSegments:2, curveSegments:8 }));
-  hull.rotateX(-Math.PI/2); hull.rotateY(Math.PI);
-  piece(boat,hull,'#734d3b',0,-.48,0,1,1,1);
-  piece(boat,box,'#f3d9a1',0,1.6,-1,3.7,2.2,3.4);
-  piece(boat,box,'#588c91',0,1.95,.72,2.9,.95,.07);
-  piece(boat,box,'#b45b42',0,2.84,-1,4.3,.38,3.9);
-  for (const side of [-1,1]) {
-    piece(boat, box, '#577c80', side*1.87,1.94,-.95, .06,.75,2.5);
-    for(const z of [-3.3,.7,3.4]) piece(boat, box, '#d4c59e',side*2.32,1.17,z,.12,1,.12);
-    piece(boat, box, '#e3caa0',side*2.32,1.66,.05,.13,.12,6.8);
+// Local units are character heights. The origin is the loaded waterline.
+function passengerFerry(scene, keep, unit) {
+  const root = new THREE.Group();
+  root.scale.setScalar(unit);
+  scene.add(root);
+  const rings = [[-4,.035],[-3.72,.55],[-3.05,1.04],[-2.35,1.29],[-1,1.35],[1.9,1.35],[3.25,1.25],[3.88,1],[4,.79]];
+  const levels = [[-.34,.51],[-.11,.84],[.03,.91],[.12,.95],[.43,1],[.50,.99]];
+  const positions=[], colors=[];
+  function triangle(a,b,c,paint) {
+    positions.push(...a,...b,...c);
+    const tint=new THREE.Color(paint);
+    for(let i=0;i<3;i++) colors.push(tint.r,tint.g,tint.b);
   }
-  piece(boat,box,'#695844',.56,3.18,-1.5,.48,.65,.5);
-  for(const z of [1.3,2.7]) piece(boat, box, '#d8b077',0,.87,z,3.8,.25,.48);
-}
-
-// The voyage borrows the active renderer. Only the vessel, water and shores live for the crossing.
-function ferryScene(islandAhead, geography) {
-  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(48, 1, .1, 10000);
-  const resources = new Set(), keep = value => (resources.add(value), value);
-  const box = keep(new THREE.BoxGeometry()), rock = keep(new THREE.IcosahedronGeometry(1, 1));
-  const pine = keep(new THREE.ConeGeometry(1, 1, 7)), materials = new Map();
-  function piece(parent, geometry, color, x, y, z, width, height, depth) {
-    if (!materials.has(color)) materials.set(color, keep(new THREE.MeshStandardMaterial({ color, roughness: .72 })));
-    const mesh = new THREE.Mesh(geometry, materials.get(color));
-    mesh.position.set(x,y,z); mesh.scale.set(width,height,depth); parent.add(mesh); return mesh;
-  }
-  function shore(z, island) {
-    const bank = new THREE.Group(); scene.add(bank); bank.position.set(-15,0,z);
-    piece(bank, rock, '#bca078', -38,-4,0, 53,9,39);
-    piece(bank, rock, '#547963', -52,0,-8, 42,island ? 34 : 14,28);
-    for (let i=0; i<9; i++) {
-      const x = -15-i*4, height = island ? 8+4*Math.sin(i) : 4;
-      piece(bank, island ? pine : box, island ? '#316b50' : '#ddc6a0', x,6+height/2,8*Math.sin(i),4,height,4);
+  function quad(a,b,c,d,color) { triangle(a,b,c,color); triangle(a,c,d,color); }
+  const bands=['#913f39','#253e4c','#ce7051','#183e50','#eadbc0'];
+  for(let i=1;i<rings.length;i++) {
+    const [fore,w]=rings[i-1], [aft,v]=rings[i];
+    for(const side of [-1,1]) for(let j=1;j<levels.length;j++) {
+      const [y,k]=levels[j-1],[top,m]=levels[j];
+      quad([side*w*k,y,fore],[side*v*k,y,aft],[side*v*m,top,aft],[side*w*m,top,fore],bands[j-1]);
     }
-    piece(bank, box, '#936c49', 2,1.3,3, 20,.65,3);
-    for (const x of [-6,4,11]) piece(bank,box,'#704d38',x,-.3,3,1,4,1);
+    quad([-w*.99,.5,fore],[w*.99,.5,fore],[v*.99,.5,aft],[-v*.99,.5,aft],'#bc9467');
   }
-  shore(0,!islandAhead); shore(-185,islandAhead);
-  const boat = new THREE.Group(); scene.add(boat);
-  buildFerryHull(boat, box, keep, piece);
-  const wake = [-1,1].map(side=>{
-    const foam=piece(scene,rock,'#a9cdc2',0,0,0,.36,.055,3.6);
-    foam.rotation.y=side*.34; return foam;
+  for(const [z,w] of [rings[0],rings[rings.length-1]]) for(let j=1;j<levels.length;j++) {
+    const [y,k]=levels[j-1],[t,m]=levels[j];
+    quad([-w*k,y,z],[w*k,y,z],[w*m,t,z],[-w*m,t,z],bands[j-1]);
+  }
+  const geo=keep(new THREE.BufferGeometry());
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+  geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3)); geo.computeVertexNormals();
+  root.add(new THREE.Mesh(geo,keep(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}))));
+  const parts=[];
+  const box=(x,y,z,w,h,d,color)=>parts.push({x,y,z,w,h,d,color});
+  const ivory='#eee5ce', teak='#986e49', glass='#376875', rail='#dee2d5', red='#aa513f';
+  box(0,1.19,-1.23,1.93,1.38,2.94,ivory);
+  box(0,1.91,-1.22,2.17,.13,3.18,teak);
+  box(0,2.36,-1.67,1.60,.84,1.75,ivory);
+  box(0,2.83,-1.67,1.85,.12,1.96,red);
+  for(const side of [-1,1]) {
+    for(const z of [-2.36,-1.84,-1.32,-.8,-.28]) box(side*.974,1.37,z,.04,.55,.43,glass);
+    for(const z of [-2.15,-1.65,-1.15]) box(side*.813,2.49,z,.04,.38,.39,glass);
+    for(const z of [-2.84,-2.2,-1.52,-.84,-.18,.5,1.18,1.86,2.54,3.22]) {
+      const x=side*(Math.abs(z)>2.8?1.12:1.25);
+      box(x,.74,z,.045,.48,.045,rail);
+      if(side===-1 && z===1.18) continue; // boarding opening on the port promenade
+      for(const y of [.73,.95]) box(x,y,z+.3,.045,.05,.64,rail);
+    }
+    for(const z of [-.4,.7]) {
+      box(side*.99,.75,z,.32,.1,.52,teak); box(side*1.14,.87,z,.07,.32,.52,teak);
+    }
+  }
+  for(const z of [-2.56,-.78]) for(const x of [-.49,0,.49]) box(x,2.47,z,.43,.4,.04,glass);
+  box(0,1.09,.26,.63,1.17,.05,'#4b625c'); box(0,1.38,.29,.46,.42,.04,glass);
+  for(let i=0;i<8;i++) box(1.02,.58+i*.17,.92-i*.15,.34,.11,.22,teak);
+  box(0,2.28,-.19,.51,.67,.54,red); box(0,2.65,-.19,.54,.12,.57,'#3a4544');
+  const fittings=new THREE.InstancedMesh(keep(new THREE.BoxGeometry()),keep(new THREE.MeshLambertMaterial()),parts.length);
+  const dummy=new THREE.Object3D();
+  parts.forEach(({x,y,z,w,h,d,color},i)=>{
+    dummy.position.set(x,y,z);dummy.scale.set(w,h,d);dummy.updateMatrix();
+    fittings.setMatrixAt(i,dummy.matrix); fittings.setColorAt(i,new THREE.Color(color));
   });
-  const sea = keep(new THREE.PlaneGeometry(900,900,88,88)); sea.rotateX(-Math.PI/2);
-  const water = piece(scene,sea,'#378993',0,0,-90,1,1,1);
-  water.material.roughness=.28; const clock = {value:0}, strength={value:.3};
-  water.material.onBeforeCompile = shader => {
-    shader.uniforms.voyageTime=clock; shader.uniforms.voyageWind=strength;
-    shader.vertexShader='uniform float voyageTime;\nuniform float voyageWind;\n'+shader.vertexShader;
-    shader.vertexShader=shader.vertexShader.replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
-      float a=position.x*.21+position.z*.13+voyageTime*1.3;
-      float b=position.z*.33-voyageTime*.92;
-      objectNormal=normalize(vec3(-voyageWind*.21*cos(a),1.,-voyageWind*(.13*cos(a)+.14*cos(b))));`)
-      .replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed.y+=voyageWind*(sin(a)+.42*sin(b));');
-  };
-  const hemi = new THREE.HemisphereLight(0xfff1d6,0x78989b,1.5), sun=new THREE.DirectionalLight(0xffe6bd,2);
-  scene.add(hemi,sun);
-  const airSystem=createWorldAtmosphere(THREE,{regionId:'sea'},scene,keep,geography);
-  const gulls = [];
-  for (let i=0;i<3;i++) {
-    const bird=new THREE.Group(); scene.add(bird);
-    gulls.push({bird,wings:[-1,1].map(side=>piece(bird,rock,'#fff4d8',side*.52,0,0,.65,.09,.22))});
+  keep(fittings);root.add(fittings);
+  const wake=new THREE.Group(), foam=keep(new THREE.MeshBasicMaterial({color:'#e0eee3',transparent:true,opacity:.42,depthWrite:false}));
+  const patch=keep(new THREE.CircleGeometry(1,16));
+  for(const side of [-1,1]) for(let i=0;i<6;i++) {
+    const mesh=new THREE.Mesh(patch,foam);
+    mesh.rotation.x=-Math.PI/2;mesh.position.set(side*(.68+i*.17),.08,3.65+i*.73);
+    mesh.scale.set(.18+.07*i,.7,.9);wake.add(mesh);
   }
-  scene.fog=new THREE.FogExp2(0xcadfd9,.007);
-  return {
-    draw(renderer,view,now,k,level,overrides,width,height,sky) {
-      const env={...view.env,...overrides}, s=k*k*(3-2*k), t=now/1000;
-      boat.position.z=-181*s;
-      camera.aspect=width/height; camera.updateProjectionMatrix();
-      camera.position.set(9,6.8,boat.position.z+14.5); camera.lookAt(-2,1.7,boat.position.z-9); camera.updateMatrixWorld();
-      scene.background=sky || scene.fog.color;
-      const air=airSystem.update(env,now,camera,sun,level,overrides);
-      wake.forEach((foam,i)=>{
-        foam.position.set((i?1:-1)*2.7,.12,boat.position.z+6.2);
-        foam.scale.x=.30+.09*Math.sin(clock.value*1.5+i);
-      });
-      const night=env.time==='night';
-      scene.fog.color.set(night ? '#303e5a' : env.time==='evening' ? '#dfac92' : '#c3dce0');
-      scene.fog.density=.005+air.cover*.005;
-      hemi.intensity=night?.42:1.45; sun.intensity=(night?.42:2)*(1-air.cover*.55);
-      strength.value=.12+.42*air.wind; clock.value=level ? t : 0;
-      const localZ=boat.position.z+90;
-      boat.position.y=strength.value*(Math.sin(localZ*.13+clock.value*1.3)+.42*Math.sin(localZ*.33-clock.value*.92));
-      boat.rotation.z=level ? strength.value*.045*Math.cos(localZ*.13+t*1.3) : 0;
-      for (const [i,{bird,wings}] of gulls.entries()) {
-        bird.visible=!night; bird.position.set(-8+i*4+Math.sin(clock.value*.38+i)*3,7+i,boat.position.z-16-i*5);
-        wings.forEach((wing,j)=>{wing.rotation.z=(j?1:-1)*(.1+.36*Math.sin(clock.value*4+i));});
-      }
-      renderer.render(scene,camera); return air;
-    },
-    dispose(){ for(const item of resources)item.dispose(); }
-  };
+  // A short brow links the opening in the rail to the pier at both ports.
+  const brow=new THREE.Mesh(keep(new THREE.BoxGeometry(.59,.05,.50)),keep(new THREE.MeshLambertMaterial({color:'#bd986d'})));
+  brow.position.set(-1.43,.5,1.48);root.add(brow);
+  root.add(wake);
+  return {root,wake,foam,brow};
 }
 
 function create3DRenderer(M, o, onLost) {
@@ -1026,12 +999,13 @@ function create3DRenderer(M, o, onLost) {
     return t;
   }
   // がけ: 箱の 頂点を 内がわへ だけ すこし ずらす(ごつごつ。あたりの 箱の そとへは 出ない)。上の ふちは すこし でこぼこ(下は 地面の まま)
-  function ruggedBox() {
+  function ruggedBox(weathered) {
     const g = new THREE.BoxGeometry(2, 1, 2, 4, 3, 2), pos = g.attributes.position, uv = g.attributes.uv;   // Geometry pass(予算): 208 → 104 三角形
     for (let i = 0; i < pos.count; i++) {
       const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), key = Math.round(x * 1000) + ',' + Math.round(y * 1000) + ',' + Math.round(z * 1000);
       const k = 1 - 0.1 * hash01(key), dy = y > 0.49 ? -0.06 * hash01('t' + Math.round(x * 1000) + ',' + Math.round(z * 1000)) : 0;
-      pos.setXYZ(i, x * k, y + dy, z * k);
+      const ledge = weathered ? (y > .49 ? .87 : y > 0 ? .96 : 1) : 1;
+      pos.setXYZ(i, x * k * ledge, y + dy, z * k * ledge);
       uv.setXY(i, uv.getX(i) * 1.5, uv.getY(i) * 1.0);   // 地層は 高さ 1 ぶんで 1 まい
     }
     g.computeVertexNormals();
@@ -1041,6 +1015,7 @@ function create3DRenderer(M, o, onLost) {
   function buildWorldScene(world) {
     const sc = new THREE.Scene();
     const { objects } = M.worldObjects3d(world);
+    const coastalScale = !o.home && ['sea', 'jungle'].includes(world.regionId);
     const prof0 = (M.REGION3D && M.REGION3D[world.corridor ? world.chartFrom : world.regionId]) || null;
     const lo = world.minX != null ? world.minX : -world.halfW, hi = world.maxX != null ? world.maxX : world.halfW;
     const disposables = [];
@@ -1061,7 +1036,12 @@ function create3DRenderer(M, o, onLost) {
       contactCtx.fillRect(-bed.len / 2, -bed.w / 2, bed.len, bed.w);
       contactCtx.restore();
     }
-    for (const p of contactFootprints(objects)) {
+    const footprints = contactFootprints(objects);
+    for (const f of world.harbour?.facilities || []) {
+      footprints.push({x: f.x, z: f.z, angle: Math.PI / 2, rx: f.width * .71,
+        rz: f.depth * .79, strength: .36});
+    }
+    for (const p of footprints) {
       contactCtx.save(); contactCtx.translate(p.x - contactBounds.x, p.z - contactBounds.y);
       contactCtx.rotate(Math.PI / 2 - p.angle); contactCtx.scale(p.rx, p.rz);
       const fade = contactCtx.createRadialGradient(0, 0, 0.12, 0, 0, 1);
@@ -1190,10 +1170,19 @@ function create3DRenderer(M, o, onLost) {
       trunk: up(new THREE.CylinderGeometry(0.72, 1, 1, 7, 1, true)), cone: up(new THREE.ConeGeometry(1, 1, 8)), crown: keep(new THREE.IcosahedronGeometry(1, 1)),
       // Kit v2: ほそる 幹(taper 0.5)・えだはりの 小さな かたまり(20 三角形)・曲がった 昆布の は(帯)
       trunk2: up(new THREE.CylinderGeometry(0.5, 1, 1, 7, 1, true)), crownSmall: keep(new THREE.IcosahedronGeometry(1, 0)), kelpblade: up(kelpBladeGeometry()), frond: keep(frondGeometry()), palmLeaf: keep(palmLeafGeometry()),
-      cap: keep(new THREE.SphereGeometry(1, 6, 3, 0, TAU, 0, Math.PI / 2)), rock: (() => { const g = new THREE.DodecahedronGeometry(1, 0); g.scale(1, 1, 1); g.translate(0, 0.35, 0); return keep(g); })(),
+      cap: keep(new THREE.SphereGeometry(1, 6, 3, 0, TAU, 0, Math.PI / 2)), rock: (() => { const g = new THREE.DodecahedronGeometry(1, 0); if (coastalScale) {
+        const pos = g.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+          const grain = .87 + .1 * Math.sin(4*x + 2*y - 3*z);
+          pos.setXYZ(i, x*grain, y*(.82 + .10*x) + .09*z, z*grain);
+        }
+        g.computeVertexNormals();
+      }
+      g.translate(0, 0.35, 0); return keep(g); })(),
       log: (() => { const g = new THREE.CylinderGeometry(1, 1, 1, 8); g.rotateZ(Math.PI / 2); g.translate(0, 1, 0); return keep(g); })(), stump: up(new THREE.CylinderGeometry(0.9, 1, 1, 9)),
       pool: (() => { const g = new THREE.CircleGeometry(1, 24); g.rotateX(-Math.PI / 2); g.translate(0, 2.4, 0); return keep(g); })(), plank: up(new THREE.BoxGeometry(1, 1, 1)), fall: up(new THREE.PlaneGeometry(1, 1)),
-      cliff: up(ruggedBox()), moss: keep(new THREE.IcosahedronGeometry(1, 1)), shore: keep(new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2).translate(0, 1.8, 0)),
+      cliff: up(ruggedBox(coastalScale)), moss: keep(new THREE.IcosahedronGeometry(1, 1)), shore: keep(new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2).translate(0, 1.8, 0)),
       // 小物は 三角形を けちる(そこ なし・かど すくなめ): くき 12・草 4・かさ 36・はしら 10
       stem: up(new THREE.CylinderGeometry(0.8, 1, 1, 6, 1, true)), blade: up(new THREE.ConeGeometry(1, 1, 4, 1, true)), petal: keep(new THREE.CircleGeometry(1, 6).rotateX(-Math.PI / 2)),
       statueHead: keep(statueHeadGeometry()), nut: keep(new THREE.IcosahedronGeometry(1, 0)), pebble: keep(new THREE.IcosahedronGeometry(1, 0).translate(0, 0.25, 0)), post: up(new THREE.CylinderGeometry(0.9, 1, 1, 5, 1, true)),
@@ -1292,7 +1281,16 @@ function create3DRenderer(M, o, onLost) {
       const deciduous = hasDeciduousTrees && (ob.type === 'broadleaf' || ob.type === 'bigtree');
       const trunkHeight = deciduous ? Math.max(0, ...ob.parts.filter(p => p.shape === 'trunk' && !p.tilt)
         .map(p => (p.y || 0) + p.h)) : 0;
-      for (const pt of ob.parts) {
+      for (const sourcePart of ob.parts) {
+        let pt = sourcePart;
+        if (coastalScale && (pt.shape === 'flower' || pt.shape === 'blade')) {
+          // Keep ornamental foliage and the canopy at their own scale.
+          if (pt.shape === 'flower' || ob.dressing || ob.type === 'grass') {
+            const flower = pt.shape === 'flower';
+            pt = {...pt, h: Math.min(pt.h * .72, M.ACTOR_SIZE * (flower ? .23 : .28)),
+              r: Math.min(pt.r * .72, M.ACTOR_SIZE * (flower ? .085 : .10))};
+          }
+        }
         if (ob.field && pt.shape === 'wslab') continue;
         if(cur)cur.part=pt;
         const px = ob.x + (pt.dx || 0), pz = -(ob.z + (pt.dz || 0));
@@ -1447,16 +1445,30 @@ function create3DRenderer(M, o, onLost) {
     } else if (T && T.kind === 'coast' && T.pts && T.pts.length >= 2) {
       const side = T.side || -1, pts = T.pts.slice();
       pts.unshift([pts[0][0], pts[0][1] - camera.far * 2]); pts.push([pts[pts.length - 1][0], pts[pts.length - 1][1] + camera.far * 2]);
-      const fr = polylineFrames(pts), along = [side, 0], wet = rgbOf(new THREE.Color(world.ground[1]).multiplyScalar(0.78));
-      const midC = [(deepC[0] + shallowC[0]) / 2, (deepC[1] + shallowC[1]) / 2, (deepC[2] + shallowC[2]) / 2];
+      const islandBeach = world.regionId === 'jungle' && !!world.harbour;
+      const fr = polylineFrames(pts), along = [side, 0];
+      const wet = islandBeach ? rgbOf('#ac986c') : rgbOf(new THREE.Color(world.ground[1]).multiplyScalar(0.78));
+      const offshore = islandBeach ? rgbOf('#24688c') : deepC, nearshore = islandBeach ? rgbOf('#88d1be') : shallowC;
+      const midC = offshore.map((c,i) => (c+nearshore[i])/2);
       water.kind = prof.lake ? 'lake' : 'sea';
+      if (islandBeach) {
+        // Taper the island beach into its forest floor; all vertices follow the inland terrain.
+        const beachFrames = polylineFrames(pts.filter(p => p[1] >= -600 && p[1] <= 1900));
+        const beach = stripGeometryData(beachFrames, [
+          {o:-252,y:0,c:rgbOf(world.ground[0])},{o:-168,y:0,c:rgbOf('#9b9f68')},
+          {o:-102,y:0,c:rgbOf('#ddca96')},{o:2,y:0,c:rgbOf('#b0a27a')}
+        ],{along});
+        for(let i=0;i<beach.positions.length;i+=3)
+          beach.positions[i+1]=(terr?.sample(beach.positions[i],-beach.positions[i+2]) || 0)+1.8;
+        water.meshes.push(stripMesh(beach,bankMat,'island:beach'));
+      }
       const surfMat = atmosphere && !prof.lake ? keep(waterMat.clone()) : waterMat;
       if (surfMat !== waterMat) {
         shoreMaterial(surfMat, atmosphere, side, false);
         shoreMaterial(foamMat, atmosphere, side, true);
       }
       water.meshes.push(stripMesh(stripGeometryData(fr, [{ o: -90, y: 1.0, c: wet }, { o: 4, y: 1.0, c: wet }], { along }), bankMat, 'water:wetsand'));
-      water.meshes.push(stripMesh(stripGeometryData(fr, [{ o: 0, y: 2.2, c: shallowC }, { o: 150, y: 2.2, c: shallowC }, { o: 520, y: 2.2, c: midC }, { o: 1400, y: 2.2, c: deepC }, { o: 9000, y: 2.2, c: deepC }, { o: camera.far * 2, y: 2.2, c: deepC }], { along }), surfMat, 'water:' + water.kind));
+      water.meshes.push(stripMesh(stripGeometryData(fr, [{ o: 0, y: 2.2, c: nearshore }, { o: 150, y: 2.2, c: nearshore }, { o: 520, y: 2.2, c: midC }, { o: 1400, y: 2.2, c: offshore }, { o: 9000, y: 2.2, c: offshore }, { o: camera.far * 2, y: 2.2, c: offshore }], { along }), surfMat, 'water:' + water.kind));
       water.meshes.push(stripMesh(stripGeometryData(fr, [{ o: -4, y: 3.0, c: [1, 1, 1] }, { o: 22, y: 3.0, c: [1, 1, 1] }], { along }), foamMat, 'water:foam'));
       waterAnim.push({ map: waveTex, dx: -side * 0.04, dy: 0 }, { foam: foamMat });
     }
@@ -1475,6 +1487,7 @@ function create3DRenderer(M, o, onLost) {
       water.meshes.push(stripMesh({ positions: dm.positions, colors: dm.colors, index: dm.index }, keep(new THREE.MeshPhongMaterial({ vertexColors: true, transparent: true, opacity: 0.92, shininess: 70, specular: '#d8ecff', depthWrite: false, side: THREE.DoubleSide })), 'water:pond'));
       water.ponds = discs.length;
     }
+    let ferry=null;
     if (!o.home && world.harbour) {
       const { dock, berth, facilities } = world.harbour;
       const beam = (x, y, z, width, height, depth, color, tilt = 0) =>
@@ -1487,19 +1500,15 @@ function create3DRenderer(M, o, onLost) {
       }
       const run = dock.land-dock.ramp, slope = -Math.atan2(dock.height,run);
       beam(dock.ramp+run/2, dock.height/2-4,dock.z,Math.hypot(run,dock.height),4,2*dock.halfWidth,'#ae865c',slope);
-      for(let i=0;i<=4;i++) for(const side of [-1,1])
-        beam(dock.end+8+i*(span-16)/4,-32,dock.z+side*(dock.halfWidth-5),8,53,8,'#564836');
-      // Instance the cabin, rails and seats. The moored ferry and voyage share the hull outline.
-      const scale=13, box=GEO.wbox||GEO.box;
-      buildFerryHull(null,box,keep,(_,geometry,color,x,y,z,w,h,d)=>{
-        if(geometry===box) {
-          beam(berth.x+z*scale,2.2+(y-h/2)*scale,berth.z+x*scale,d*scale,h*scale,w*scale,color);
-        } else {
-          const hull=new THREE.Mesh(geometry,keep(new THREE.MeshLambertMaterial({color})));
-          hull.position.set(berth.x+z*scale,2.2+y*scale,-berth.z-x*scale);
-          hull.rotation.y=Math.PI/2; hull.scale.setScalar(scale); sc.add(hull);
-        }
-      });
+      const spans=Math.ceil(span/118);
+      for(let i=0;i<=spans;i++) {
+        const x=dock.end+8+i*(span-16)/spans;
+        beam(x,dock.height-11,dock.z,12,6,2*dock.halfWidth,'#79583d');
+        for(const side of [-1,1]) beam(x,-84,dock.z+side*(dock.halfWidth-5),9,dock.height+79,9,'#564836');
+      }
+      ferry=passengerFerry(sc,keep,M.ACTOR_SIZE);
+      ferry.root.position.set(berth.x,2.2,-berth.z);
+      ferry.root.rotation.y=Math.PI/2; ferry.wake.visible=false;
       const signCache = new Map();
       function putSign(text,x,y,z,width=65) {
         let material=signCache.get(text);
@@ -1517,29 +1526,47 @@ function create3DRenderer(M, o, onLost) {
         cur = {ob: {id: f.spot, x: f.x, z: f.z}, c: f, r: Math.max(f.width, f.depth) / 2, vr: 0, top: 0, refs: []};
         occluders.push(cur);
         const base=terr?.surfaceY(f.x,f.z)||0, front=f.z-f.depth/2;
-        beam(f.x,base-3,f.z,f.width,56,f.depth,'#e7d6ac');
-        beam(f.x,base+53,f.z,f.width+12,7,f.depth+10,f.roof);
-        beam(f.x,base+17,front-1,f.width*.74,24,3,'#486967');
+        const body = M.ACTOR_SIZE, eave = body * 1.52, doorH = body * 1.22;
+        const rear = f.z + f.depth/2, doorX = f.x - f.width*.30;
+        // The closed shell and its collision box share the same footprint.
+        beam(f.x,base-4,f.z,f.width,eave+4,f.depth,'#dfcba5');
+        beam(f.x,base+eave,f.z,f.width+16,8,f.depth+18,f.roof);
+        beam(f.x,base+eave+8,f.z,f.width+7,4,f.depth+9,f.roof);
+        beam(doorX,base,front-1,body*.62,doorH,3,'#685748');
+        beam(doorX,base+doorH*.53,front-3,body*.42,doorH*.35,2,'#9cb7b3');
+        beam(doorX+body*.20,base+doorH*.44,front-5,5,4,4,'#dfbf87');
+        const counterX = f.x+f.width*.16, counterW = f.width*.53;
+        beam(counterX,base+body*.45,front-2,counterW,body*.72,4,'#435757');
+        beam(counterX,base+body*.42,front-8,counterW+8,6,20,'#8d6746');
         for(let i=0;i<8;i++){
           const x=f.x+(i-3.5)*f.width/8;
-          beam(x,base+42,front-14,f.width/8,4,29,i%2 ? '#f6e7c4' : f.roof);
+          beam(x,base+eave-14,front-13,f.width/8,5,34,i%2 ? '#f6e7c4' : f.roof);
         }
-        for(const side of [-1,1]) beam(f.x+side*(f.width/2-4),base,front-25,4,43,4,'#815a3b');
-        putSign(f.label,f.x,base+66,front-2,78);
+        for(const side of [-1,1]) {
+          const wall = f.x+side*f.width/2;
+          beam(wall,base+body*.58,f.z,4,body*.54,f.depth*.52,'#89a5a1');
+          beam(wall,base+body*.60,f.z,6,body*.5,4,'#765d43');
+          for (const z of [rear-3,front+3]) beam(wall,base,z,6,eave,6,'#886f52');
+        }
+        beam(f.x,base+body*.68,rear,f.width*.47,body*.37,4,'#7d9290');
+        for(let i=-2;i<=2;i++) beam(f.x+i*f.width*.085,base+body*.68,rear+2,3,body*.37,3,'#876f55');
+        putSign(f.label,f.x,base+eave+14,front-6,body*.9);
         if(f.spot==='fishmarket') for(let i=-1;i<=1;i++){
-          const x=f.x+i*30;
-          beam(x,base+11,front-5,26,7,12,'#926b46');
-          for(const j of [-1,1]) beam(x+j*5,base+18,front-5,8,2,5,'#a4c3bd');
+          const x=counterX+i*counterW*.30, shelf=base+body*.47;
+          beam(x,shelf,front-8,counterW*.26,3,15,'#bc9569');
+          for(const j of [-1,1]) beam(x+j*6,shelf+3,front-9,10,3,6,'#9bbdbe');
         }
       }
       cur = null;
-      for(const id of ['shore','baywalk','rocks','port','breakwater']){
+      const island=world.regionId==='jungle';
+      const signs=island ? ['clearing','islandBeach','islandPier'] : ['shore','baywalk','rocks','port','breakwater'];
+      for(const id of signs){
         const spot=world.spots.find(q=>q.id===id);
         if(!spot)continue;
-        const end=id==='breakwater', x=spot.x+(end?0:43), z=spot.z+(end?-dock.halfWidth+4:18);
+        const end=id===world.harbour.boardingSpot, x=spot.x+(end?0:43), z=spot.z+(end?-dock.halfWidth+4:18);
         const y=terr?.walkY(x,z)||0, h=end?75:45;
         beam(x,y,z,5,h,5,'#77583d');
-        putSign(end?'島行きのりば':'⚓ 島行き港',x,y+h-6,z);
+        putSign(end?(island?'本土行きのりば':'島行きのりば'):(island?'⚓ 島の港':'⚓ 島行き港'),x,y+h-6,z);
       }
     }
     const meshes = {};
@@ -1596,7 +1623,7 @@ function create3DRenderer(M, o, onLost) {
     const ghostGeo = (shape) => GEO[GEO_ALIAS[shape] || shape];
     for (const k of Object.keys(MAT_ALIAS)) ghostMat[k] = ghostMat[MAT_ALIAS[k]];
     const aquatic=o.home&&world.regionId==='river_lake'?createAquaticLife(THREE,sc,keep):null;
-    return { leaves: atmosphere ? createLeafFall(THREE, sc, keep) : null, atmosphere, climate, roofSnow, aquatic, livingClock, homeCars, homeWheels, homeWindowMaterial:MAT.homewindowwpanel, rid: world.regionId, motion: world.motion || null, sc, hemi, sun, amb, meshes, boards, actorGeo, shadows, actors: new Map(), disposables, objects: count, lastYaw: null, seasonKey: null, refreshGround, water, waterAnim,
+    return { ferry, leaves: atmosphere ? createLeafFall(THREE, sc, keep) : null, atmosphere, climate, roofSnow, aquatic, livingClock, homeCars, homeWheels, homeWindowMaterial:MAT.homewindowwpanel, rid: world.regionId, motion: world.motion || null, sc, hemi, sun, amb, meshes, boards, actorGeo, shadows, actors: new Map(), disposables, objects: count, lastYaw: null, seasonKey: null, refreshGround, water, waterAnim,
       setGroundColors: (cols) => { const k = cols ? cols.join(',') : ''; if ((groundOverride ? groundOverride.join(',') : '') === k) return; groundOverride = cols; paintGround(); gt.needsUpdate = true; if (gt2) gt2.needsUpdate = true; },
       occluders, hidden: new Set(), ghostPool: [], ghostTint: new Map(), rayGrid: buildRayGrid(inst, NO_FADE), inst, terr, camY: null, ghostStat: { visible: 0, attached: 0, total: 0 }, ghostMat, ghostGeo, inst, anim: { fall: MAT.fall.map, foam: MAT.foam, mist: MAT.mist, spark: MAT.spark }, prof };
   }
@@ -1609,7 +1636,7 @@ function create3DRenderer(M, o, onLost) {
     return m;
   }
   function placeActor(b, m, a, t, yaw, light, glyph, cp, ci) {
-    const wy = b.terr ? b.terr.walkY(a.x, a.z) : 0;
+    const wy = a.deckHeight ?? (b.terr ? b.terr.walkY(a.x, a.z) : 0);
     m.userData.seen = actorFrame;
     // Character 3D: えがけたら 立て看板は かくす(おなじ actor を 2D / 3D の どちらか 1 つ だけで)
     if (cp && ci && cp.present(a, { ...ci, groundY: wy })) {
@@ -1634,13 +1661,15 @@ function create3DRenderer(M, o, onLost) {
   // ---------------- まいフレーム
   const frameMs = [];
   let lastView = null;
-  let voyage=null, voyageAir=null;
+
   const boomAnchor = new THREE.Vector3(), boomVector = new THREE.Vector3();
   const boomShapes = new Set(['box','wbox','wpanel','wslab','gable','roof4','roof6','roof8','wroof','slab','plank',
     'trunk','trunk2','wtrunk','cone','palmLeaf','frond',...CROWN_SHAPES]);
   // Trace from the actor toward the desired eye. Test both roof faces, including
   // the underside of open stalls. Ghosted instances retain their original transform.
   const boomMaterial = new THREE.MeshBasicMaterial({side: THREE.DoubleSide});
+  const cabinBounds = new THREE.Box3(new THREE.Vector3(-1.09,.49,-2.89),new THREE.Vector3(1.09,2.9,.40));
+  const cabinRay=new THREE.Ray(), localShip=new THREE.Matrix4(), cabinHit=new THREE.Vector3();
   function resolveBoom(b, player, groundY, now) {
     boomAnchor.set(player.x, groundY + M.ACTOR_SIZE * .5, -player.z);
     boomVector.subVectors(camera.position, boomAnchor);
@@ -1658,6 +1687,16 @@ function create3DRenderer(M, o, onLost) {
       rayHits.length = 0; probe.raycast(rc, rayHits);
       for (const hit of rayHits) rc.far = Math.min(rc.far, hit.distance);
     }
+    if(b.ferry) {
+      const ship=b.ferry.root;
+      ship.updateMatrixWorld();
+      localShip.copy(ship.matrixWorld).invert();
+      cabinRay.copy(rc.ray).applyMatrix4(localShip);
+      if(cabinRay.intersectBox(cabinBounds,cabinHit)) {
+        const hit=boomAnchor.distanceTo(cabinHit.applyMatrix4(ship.matrixWorld));
+        rc.far=Math.min(rc.far,hit);
+      }
+    }
     const limit = rc.far < length ? Math.max(Math.min(length, M.ACTOR_SIZE * 1.35), rc.far - camera.near * 1.5) : length;
     const elapsed = Math.max(0, Math.min(.1, (now - (b.boomTime ?? now)) / 1000));
     const previous = b.boomLength ?? limit;
@@ -1666,9 +1705,9 @@ function create3DRenderer(M, o, onLost) {
     b.boomTime = now;
     camera.position.copy(boomAnchor).addScaledVector(boomVector,b.boomLength);
   }
-  function endVoyage() { if(voyage) voyage.dispose(); voyage=null; voyageAir=null; }
+
   function draw(view, now) {
-    if(voyage) endVoyage();
+
     if (lost) throw new Error('webgl context lost');
     if (qa) view = { ...view, env: { ...view.env, ...qa.state } };
     lastView = view;
@@ -1677,19 +1716,28 @@ function create3DRenderer(M, o, onLost) {
     const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
     if ((view.frame || 0) % 30 === 0) refreshGlyphs();
     if (charPresenter && charPresenter.scene !== built.sc) charPresenter.setScene(built.sc);
+    if(built.ferry) {
+      const {root,wake,foam,brow}=built.ferry, berth=world.harbour.berth;
+      const motion=view.sailing, t=(now||0)*.001, speed=motion?.speed||0;
+      const swell=animLv ? .45+Math.min(1.6,built.air?.wind ?? .5) : 0;
+      root.position.set(motion?.x??berth.x,2.2+swell*Math.sin(t*1.14)*1.6,-(motion?.z??berth.z));
+      root.rotation.set(swell*.004*Math.sin(t*.9),motion?.yaw??Math.PI/2,swell*.007*Math.sin(t*.72),'YXZ');
+      brow.visible=!motion || speed===0; wake.visible=speed>.04;foam.opacity=speed*(.38+.06*Math.sin(t*4));
+    }
     const c = view.camera, env = view.env || {}, mood = view.mood || {};
     // Preserve portrait framing. Above 3:2 keep the vertical frustum instead of
     // narrowing it with W; wider canvases reveal more scenery on either side.
     // The existing off-axis horizon/feet anchors provide the box-garden view.
     // Do not add pitch: that pushes the horizon above a short landscape canvas.
-    const F = Math.min(W, H * 1.5) * 0.95, HOR = Math.round(H * (HOR_BASE + 0.07 * ((c.height || 1) - 1)));
-    const camH = (FEET_FRAC - HOR / H) * H * c.dist / F;
+    const coastalView = !o.home && (world.regionId === 'sea' || world.regionId === 'jungle');
+    const F = Math.min(W, H * 1.5) * (coastalView ? 1.03 : .95), HOR = Math.round(H * (HOR_BASE + 0.07 * ((c.height || 1) - 1)));
+    const camH = ((coastalView ? .76 : FEET_FRAC) - HOR / H) * H * c.dist / F;
     const Hv = 2 * Math.max(HOR, H - HOR);
     camera.fov = (2 * Math.atan((Hv / 2) / F)) * 180 / Math.PI; camera.aspect = W / Hv;
     camera.setViewOffset(W, Hv, 0, Hv / 2 - HOR, W, H);
     const sinY = Math.sin(c.yaw), cosY = Math.cos(c.yaw);
     // Terrain v1: カメラは player の 足もとの 高さに ついていく(ゆっくり。段で カメラが はねない)
-    const pyT = built.terr ? built.terr.walkY(view.player.x, view.player.z) : 0;
+    const pyT = view.player.deckHeight ?? (built.terr ? built.terr.walkY(view.player.x, view.player.z) : 0);
     built.camY = built.camY == null ? pyT : built.camY + (pyT - built.camY) * 0.15;
     camera.position.set(c.x - sinY * c.dist, camH + built.camY, -(c.z - cosY * c.dist)); camera.rotation.set(0, -c.yaw, 0);
     if(o.home)configureHomeCamera(camera,W,H,world.homeCamera);
@@ -2079,17 +2127,13 @@ function create3DRenderer(M, o, onLost) {
   }
   return {
     draw,
-    drawFerry(view,now,k,island,reduced) {
-      if(!voyage) voyage=ferryScene(island,M.WORLD_GEOGRAPHY);
-      ctx.clearRect(0,0,W,H);
-      voyageAir=voyage.draw(renderer,view,now,k,reduced?0:animLv,qa?.state,W,H,built?.skyTex);
-    },
     soundscape() {
-      if(voyageAir) return {env:{...lastView.env,...qa?.state,region:"sea"},air:{...voyageAir,water:1,shore:null}};
+      if(lastView?.sailing && built?.air) return {env:{...lastView.env,...qa?.state,region:"sea"},air:{...built.air,water:1,engine:lastView.sailing.speed,shore:null}};
       if (o.home || !built || !lastView) return null;
       const { env, world, player } = lastView;
       const air = built.air;
-      const region = air?.region || world.regionId;
+      const islandShore = world.regionId === 'jungle' && world.harbour && player.x < M.shoreX(world,player.z)+260;
+      const region = islandShore ? 'sea' : air?.region || world.regionId;
       let water = 1, waterPan;
       if (region === 'sea') {
         const bank = M.shoreX(world, player.z);
@@ -2151,7 +2195,7 @@ function create3DRenderer(M, o, onLost) {
     setAdaptiveDpr(on) { diag.adaptive = !!on; },
     destroy() {
       try {
-      endVoyage();
+
       boomMaterial.dispose();
       if (built) disposeScene(built);
       charPresenter = null;
