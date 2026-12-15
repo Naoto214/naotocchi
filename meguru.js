@@ -2544,7 +2544,7 @@
       if (!q) return false;
       if (!world.world3d) return true; // 2D maps retain every discovered spot.
       if (rec && q.id === rec.hereSpot) return true;
-      if (q.secret || q.landmark || q.hub) return true;
+      if (q.secret || q.landmark || q.hub || q.id===world.harbour?.boardingSpot) return true;
       if (MAP_SHOW_KIND.has(q.kind)) return true;
       const rid = world.regionId;
       if (WORLD_GEOGRAPHY.connections.some((c) => c.mouths && c.mouths[rid] === q.id)) return true;   // 地域の つながり / gate / のりば
@@ -2582,6 +2582,8 @@
       ] : [
         room('hut','海の家',spot('hut').x,spot('hut').z+65,3.4,2.8,'#427f89','hut'),
         room('fishmarket','魚市場',spot('fishmarket').x,spot('fishmarket').z+65,3.9,3.1,'#b95b48','fish'),
+        room('netHome','網元の家',spot('nets').x+190,spot('nets').z-150,3.2,2.65,'#717d68','home'),
+        room('capeHome','岬の家',spot('cape').x+370,spot('cape').z+90,3.3,2.75,'#966f5c','home'),
         room('portHome','浜辺の家',480,4030,3.15,2.7,'#67858c','home'),
         room('warehouse','港の家',spot('warehouse').x+150,spot('warehouse').z-380,3.35,2.85,'#996348','home')
       ];
