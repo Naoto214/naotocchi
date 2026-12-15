@@ -493,7 +493,11 @@ test('VQ-15 residential facade openings fit beside the entrance without frame ov
 test('VQ-16 single-family main windows reserve the existing bay projection', () => {
   const M=require('./helpers/runtime-harness.cjs').harness({deterministic:true,fullDisplay:true,pinDate:true}).api.meguruMod;
   const reg=M.buildRegistry();let count=0;
-  for(const rid of Object.keys(M.WORLDS)) for(const ob of M.worldObjects3d(M.buildWorld(rid,reg,{world3d:true})).objects) {
+  // Explore the authored coastal layout as well as the walkable harbour.
+  // The passenger terminal replaces several residential lots in the latter.
+  const layouts = Object.keys(M.WORLDS).map(rid => ({rid,world3d:true}));
+  layouts.push({rid:'sea',world3d:false});
+  for(const {rid,world3d} of layouts) for(const ob of M.worldObjects3d(M.buildWorld(rid,reg,{world3d})).objects) {
     if(ob.type!=='house')continue;
     const b=ob.parts[0];if(b.family!=='single'||b.rx<=36)continue;
     const a=b.ang||0,side=p=>(p.dx-b.dx)*Math.sin(a)+(p.dz-b.dz)*Math.cos(a),front=p=>(p.dx-b.dx)*Math.cos(a)-(p.dz-b.dz)*Math.sin(a);
