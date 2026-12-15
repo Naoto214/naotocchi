@@ -1722,8 +1722,8 @@ function create3DRenderer(M, o, onLost) {
   const boomMaterial = new THREE.MeshBasicMaterial({side: THREE.DoubleSide});
   const cabinBounds = new THREE.Box3(new THREE.Vector3(-1.09,.49,-2.89),new THREE.Vector3(1.09,2.9,.40));
   const cabinRay=new THREE.Ray(), localShip=new THREE.Matrix4(), cabinHit=new THREE.Vector3();
-  function resolveBoom(b, player, groundY, now) {
-    boomAnchor.set(player.x, groundY + M.ACTOR_SIZE * .5, -player.z);
+  function resolveBoom(b, player, groundY, now, interior = 0) {
+    boomAnchor.set(player.x, groundY + M.ACTOR_SIZE * (.5 + .35 * interior), -player.z);
     boomVector.subVectors(camera.position, boomAnchor);
     const length = boomVector.length();
     if (length < 1) return;
@@ -1749,7 +1749,7 @@ function create3DRenderer(M, o, onLost) {
         rc.far=Math.min(rc.far,hit);
       }
     }
-    const limit = rc.far < length ? Math.max(Math.min(length, M.ACTOR_SIZE * 1.35), rc.far - camera.near * 1.5) : length;
+    const limit = rc.far < length ? Math.max(Math.min(length, M.ACTOR_SIZE * 1.35 * (1-interior)), rc.far - camera.near * 1.5) : length;
     const elapsed = Math.max(0, Math.min(.1, (now - (b.boomTime ?? now)) / 1000));
     const previous = b.boomLength ?? limit;
     // Constrain immediately at contact; ease the return as the roof clears.
@@ -1801,19 +1801,25 @@ function create3DRenderer(M, o, onLost) {
       if (built.terr) camera.position.y = Math.max(camera.position.y, built.terr.walkY(camera.position.x, -camera.position.z) + camera.near);
       camera.rotation.set(-pitch, -c.yaw, 0, 'YXZ');
       let cutaway=0;
+      let occupiedRoof=null;
       for(const {f,roof} of built.roomRoofs){
         const dx=Math.abs(view.player.x-f.x)-f.width/2, dz=Math.abs(view.player.z-f.z)-f.depth/2;
         const approach=Math.abs(view.player.x-f.doorX)<f.opening/2 && view.player.z<f.z;
         const blend=1-smoothT(-5,approach?85:12,Math.max(dx,dz));
-        roof.visible=blend<.02;
+        roof.visible=true;
+        if(blend>cutaway) occupiedRoof=roof;
         cutaway=Math.max(cutaway,blend);
       }
-      if(cutaway<1) resolveBoom(built, view.player, pyT, now ?? t0);
       if(cutaway>0){
-        const d=95, p=view.player;
-        camera.position.lerp(boomAnchor.set(p.x-sinY*d,pyT+370,-p.z+cosY*d),cutaway);
-        camera.rotation.x+=(-1.25-camera.rotation.x)*cutaway;
+        // Orbit around eye level with the same swipe angles used outdoors.
+        const eye=pyT+M.ACTOR_SIZE*.85, distance=M.ACTOR_SIZE*1.75;
+        const radius=distance*Math.cos(pitch);
+        camera.position.lerp(boomAnchor.set(view.player.x-sinY*radius,
+          Math.max(pyT+camera.near,eye+distance*Math.sin(pitch)),
+          -view.player.z+cosY*radius),cutaway);
       }
+      resolveBoom(built,view.player,pyT,now ?? t0,cutaway);
+      if(occupiedRoof) occupiedRoof.visible=camera.position.y+camera.near<occupiedRoof.position.y-6;
     }
     camera.updateProjectionMatrix();camera.updateMatrixWorld();
     if(o.home)alignHomeGround(camera,W,H,view.homeGroundY);

@@ -65,7 +65,10 @@ const ferryLookPins = require('./ferryLook-pins.json');
 
 const shopRoomsPins = require('./shopRooms-pins.json');
 
+const interiorViewPins = require('./interiorView-pins.json');
+
 function restorePerformanceRelease(file, bytes) {
+  bytes = restoreDelta(file, bytes, interiorViewPins[file]);
   bytes = restoreDelta(file, bytes, shopRoomsPins[file]);
   bytes = restoreDelta(file, bytes, ferryLookPins[file]);
   bytes = restoreDelta(file, bytes, passengerHarbourPins[file]);
