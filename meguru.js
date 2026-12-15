@@ -2551,7 +2551,9 @@
         { spot: 'hut', label: '海の家', width: 130, depth: 78, roof: '#427f89' },
         { spot: 'fishmarket', label: '魚市場', width: 160, depth: 92, roof: '#b95b48' }
       ].map(f => ({ ...f, x: spot(f.spot).x + 80, z: spot(f.spot).z + 105 }));
-      return { dock, berth, facilities };
+      const canvasProps = [{ ...berth, emoji: '⛵', size: 116, layer: 'spot' },
+        ...facilities.map(f => ({ x: f.x, z: f.z, emoji: f.spot === 'hut' ? '🏠' : '🏪', size: f.width, layer: 'spot' }))];
+      return { dock, berth, facilities, canvasProps };
     }
     function appendHarbourObstacles(world, out) {
       for (const f of world.harbour?.facilities || []) {
@@ -6434,6 +6436,11 @@
         drawDistant(world, e, light, tl, now); // Phase 4D-2
         if (mood.fog > 0.02) { const fc = (SKY_OVERRIDE[world.regionId] || tl.sky)[1]; ctx.fillStyle = shade(fc, wl, '#ffffff', 0); ctx.globalAlpha = Math.min(0.85, mood.fog * 1.3); ctx.fillRect(0, HOR - H * 0.17, W, H * 0.17 + 4); ctx.globalAlpha = 1; }
         drawGround(world, e, tl, wl, light, now);
+        if (world.harbour) {
+          const d = world.harbour.dock;
+          ctx.fillStyle = sh('#aa8257');
+          fillWorldPoly([[d.end,d.z-d.halfWidth],[d.land,d.z-d.halfWidth],[d.land,d.z+d.halfWidth],[d.end,d.z+d.halfWidth]]);
+        }
         drawDistantBelow(world, light, tl); // Phase 4D-2
         drawDetails(world, player);
         // 立て看板(こもの・じゅうみん・いっしょの なかま・じぶん)を おくから じゅんに
@@ -6449,6 +6456,10 @@
           if (p.dz > (pr.landmark ? 5200 : big ? farCull * 1.15 : farCull)) continue;
           if (pr.layer === 'wall' && p.dz > farCull * 0.62 && (pi & 1)) continue;
           items.push({ kind: 'prop', o: pr, p, must: !!pr.landmark || !!pr.hero || !!pr.keep || (big && p.dz < farCull * 0.7) }); }
+        for (const pr of world.harbour?.canvasProps || []) {
+          const p = project(pr.x, pr.z);
+          if (p && p.dz < farCull) items.push({ kind: 'prop', o: pr, p, must: true });
+        }
         const talkR = 130;
         for (const a of residents) { const p = project(a.x, a.z); if (p && p.dz < farCull && p.s * ACTOR_SIZE >= 4 && p.sx > -60 && p.sx < W + 60) { const d = Math.hypot(a.x - player.x, a.z - player.z); items.push({ kind: 'actor', o: a, p, d, must: a === nearest || d < talkR * 1.5 }); } }
         for (const a of party) { const p = project(a.x, a.z); if (p) items.push({ kind: 'actor', o: a, p, d: Math.hypot(a.x - player.x, a.z - player.z), must: true }); }

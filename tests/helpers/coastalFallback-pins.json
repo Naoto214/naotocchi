@@ -1,0 +1,53 @@
+{
+  "meguru.js": {
+    "before": "6c0e9fc702ebd8a276b7e7fa46f8e106672f3413",
+    "after": "81a2ff7d25cbb04134fdd9c74da31c703611f9eb",
+    "size": 1084726,
+    "reverse": [
+      [
+        736955,
+        737154,
+        ""
+      ],
+      [
+        735380,
+        735626,
+        ""
+      ],
+      [
+        371625,
+        371889,
+        "      return { dock, berth, facilities };\n"
+      ]
+    ]
+  },
+  "index.html": {
+    "before": "6f940dd6544d9db1d5d545ae26649aa9bf064d05",
+    "after": "bdf960293d986b9fe032b7689937c35ccafcb47a",
+    "size": 73934,
+    "reverse": [
+      [
+        71489,
+        71540,
+        "  <script src=\"meguru.js?v=41c06a95ff3c\"></script>\n"
+      ]
+    ]
+  },
+  "tools/pages/allowlist.json": {
+    "before": "7818ecdfce87979c7a7537a368404e5c74508eba",
+    "after": "15e773a5005039f256ae39cc49db9108a75c2c52",
+    "size": 330166,
+    "reverse": [
+      [
+        294402,
+        294487,
+        "    \"meguru.js\": \"41c06a95ff3ce812337360226db658d94a9b77a7403419ad9ea18ee76064e988\",\n"
+      ],
+      [
+        293573,
+        293659,
+        "    \"index.html\": \"2ea7e44847b22b7d3489d47ac42ead6d9b9bf49ea9656eefe141e4bd42e58287\",\n"
+      ]
+    ]
+  }
+}
