@@ -54,7 +54,20 @@ for(const [key,[name,,a,b]] of Object.entries(subjects)){
     if(key==='burrow')sample(row,prefix+'前回の開口部案（履歴・対A）',c=>mouth(c,role==='entrance'));
   }
 }
+sample(document.querySelector('#exit-samples'),'採用済み · 地下出口',c=>drawMovement(c,'burrow','approved',{role:'exit',pair:pair.value}));
+const air=document.querySelector('#air-samples');
+sample(air,'現行',c=>tile(c,'field.updraft',{}));
+sample(air,'未採用 · 巻き上がる葉',c=>{
+  c.strokeStyle='#4e929c';c.lineWidth=.044;c.lineCap='round';
+  for(const [x,y] of [[.30,.33],[.53,.15],[.72,.37]]){
+    c.beginPath();c.moveTo(x-.12,.83);c.bezierCurveTo(x+.18,.74,x-.16,.54,x,y);c.stroke();
+  }
+  for(const [x,y,angle] of [[.36,.54,-.6],[.57,.24,-1.05]]){
+    c.save();c.translate(x,y);c.rotate(angle);c.fillStyle='#a9c982';c.strokeStyle='#57764b';c.lineWidth=.018;
+    c.beginPath();c.moveTo(-.12,0);c.quadraticCurveTo(0,-.13,.14,0);c.quadraticCurveTo(0,.10,-.12,0);c.fill();c.stroke();c.restore();
+  }
+});
 function draw(){for(const view of views)view()}
 draw();direction.addEventListener('change',draw);pair.addEventListener('change',draw);
 setupDemo();
-document.querySelector('[role=status]').textContent=failed.length?'一部の素材を読み込めませんでした。':'改善候補は未採用です。';
+document.querySelector('[role=status]').textContent=failed.length?'一部の素材を読み込めませんでした。':'移動系は採用済み。上昇気流は吟味中です。';

@@ -1,3 +1,4 @@
+import {approvedMovement} from './approved-movement.mjs';
 import {tile} from '../../render.mjs';
 
 export const subjects={
@@ -9,6 +10,7 @@ export const subjects={
 const angles={E:0,S:Math.PI/2,W:Math.PI,N:-Math.PI/2};
 
 export function drawMovement(c,key,design,{role='entrance',direction='E',pair='A'}={}){
+  if(design==='approved'){approvedMovement(c,key,{role,direction,pair});return}
   c.save();
   if(design==='old'){
     const params={direction,role,connection:pair};

@@ -63,7 +63,7 @@ export function setupDemo(){
   function stop(){clearInterval(timer);timer=null;el('play').textContent='再生'}
   function reset(){stop();index=0;scene=sequence(subject.value,el('direction').value,el('pair').value,scenario.value==='blocked');paint()}
   function changeSubject(){
-    const [,,a,b]=subjects[subject.value];design.replaceChildren(new Option(a,'a'),new Option(b,'b'),new Option('現行','old'));
+    const [,,a,b]=subjects[subject.value];design.replaceChildren(new Option('採用済み','approved'),new Option(a,'a'),new Option(b,'b'),new Option('現行','old'));
     const blocked={warp:'転送先に相棒',burrow:'出口に相棒',tunnel:'段階3 · 条件外',oneway:'逆向きに進入'};
     scenario.replaceChildren(new Option('通れる例','pass'),new Option(blocked[subject.value],'blocked'));reset();
   }
