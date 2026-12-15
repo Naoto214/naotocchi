@@ -378,3 +378,33 @@ test('17. ひみつは 1 つも 世界地図へ もれない(海路を 足した
   for (const q of c.sea.stages) assert.ok(!json.includes(q.note), 'だんかいの ことばは 地図に のらない');
   assert.ok(!json.includes(c.sea.waters.far), '外洋の けしきの ことばも のらない');
 });
+
+test('3Dの港広場・桟橋の移動と明示乗船', () => {
+  const { M } = setup();
+  const sim = M.createSimulation({ regionId: 'sea', world3d: true });
+  const world = sim.world, dock = world.harbour.dock;
+  const tick = () => sim.step(.04, {x:0,y:0}, true);
+  sim.setCameraMotion(false);
+  const route = ['beach','shore','pier','hut','bayhead','baywalk','sandbar','rocks','nets','port','fishmarket','quay','breakwater'];
+  for (const id of route) {
+    const target = world.spots.find(s => s.id === id);
+    tick(); // Release the pad before turning towards the next landmark.
+    const heading = Math.atan2(target.x-sim.player.x,target.z-sim.player.z) - sim.view().camera.yaw;
+    const stick = { x: Math.sin(heading), y: -Math.cos(heading) };
+    let frames = 0;
+    while (Math.hypot(target.x-sim.player.x,target.z-sim.player.z) >= 12 && frames++ < 400) {
+      assert.ok(!sim.step(.025, stick, true).some(e => e.type === 'gate'),id);
+    }
+    assert.ok(frames < 400, id + 'まで徒歩で到達できる');
+    const gate = sim.gateHere();
+    if (id === 'port') { assert.equal(gate.manual,true); assert.equal(gate.to,'city'); }
+    else if (id === 'breakwater') { assert.equal(gate.way,'sail'); assert.equal(gate.to,'jungle'); }
+    else assert.equal(gate,null);
+  }
+  assert.equal(M.harbourDeckY(dock,dock.land,dock.z),0);
+  const before = sim.player.x;
+  for(let i=0;i<20;i++) M.moveWithCollision(sim.player,before,sim.player.z+6,world);
+  assert.equal(sim.player.x,before);
+  assert.ok(sim.player.z<=dock.z+dock.halfWidth);
+  assert.equal(M.harbourDeckY(dock,before,sim.player.z),dock.height);
+});

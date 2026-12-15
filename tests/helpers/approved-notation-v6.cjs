@@ -55,7 +55,10 @@ const portDirectionsPins = require('./portDirections-pins.json');
 
 const woodlandMeadowPins = require('./woodlandMeadow-pins.json');
 
+const coastalCameraPins = require('./coastalCamera-pins.json');
+
 function restorePerformanceRelease(file, bytes) {
+  bytes = restoreDelta(file, bytes, coastalCameraPins[file]);
   bytes = restoreDelta(file, bytes, woodlandMeadowPins[file]);
   bytes = restoreDelta(file, bytes, portDirectionsPins[file]);
   bytes = restoreDelta(file, bytes, mapBearingPins[file]);

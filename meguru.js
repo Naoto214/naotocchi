@@ -976,6 +976,7 @@
     function buildObstacles(world) {
       const out = [];
       world.props.forEach((p, i) => { const o = obstacleOf(p, world, i); if (o) out.push(o); });
+      appendHarbourObstacles(world, out);
       return out;
     }
     // 1 つ ぶん(buildWorldSteps が くぎりながら つかう)。pi = world.props の 番号(この あたりが どの 物の ものか)
@@ -2540,8 +2541,31 @@
       if (WORLD_GEOGRAPHY.connections.some((c) => c.mouths && c.mouths[rid] === q.id)) return true;   // 地域の つながり / gate / のりば
       return false;
     }
+    // All dimensions are in the same local coordinates as the coastal spots and shoreline.
+    function makeHarbour(world) {
+      const spot = id => world.spots.find(q => q.id === id);
+      const quay = spot('breakwater'), z = quay.z;
+      const dock = { z, end: quay.x - 52, ramp: quay.x + 235, land: quay.x + 335, halfWidth: 49, height: 20 };
+      const berth = { x: quay.x + 12, z: z + dock.halfWidth + 42 };
+      const facilities = [
+        { spot: 'hut', label: '海の家', width: 130, depth: 78, roof: '#427f89' },
+        { spot: 'fishmarket', label: '魚市場', width: 160, depth: 92, roof: '#b95b48' }
+      ].map(f => ({ ...f, x: spot(f.spot).x + 80, z: spot(f.spot).z + 105 }));
+      return { dock, berth, facilities };
+    }
+    function appendHarbourObstacles(world, out) {
+      for (const f of world.harbour?.facilities || []) {
+        out.push({ kind: 'building', role: 'solid', shape: 'box', ang: 0,
+          x: f.x, z: f.z, hw: f.depth/2, hd: f.width/2, r: Math.max(f.width,f.depth)/2 });
+      }
+    }
+    function harbourDeckY(d, x, z) {
+      if (!d || x < d.end || x > d.land || Math.abs(z - d.z) > d.halfWidth) return null;
+      return d.height * Math.min(1, (d.land - x) / (d.land - d.ramp));
+    }
+
     const destinations = {
-      sea: [{ spot: 'breakwater', label: '港・島行きのりば', icon: '⚓' }],
+      sea: [{ spot: 'breakwater', label: '港・島行きのりば', icon: '⚓' }, { spot: 'fishmarket', label: '魚市場', icon: '🐟' }, { spot: 'hut', label: '海の家', icon: '⛱' }],
       jungle: [{ spot: 'entry', label: '港・海岸行きのりば', icon: '⚓' }]
     };
     function publicDestinations(world) {
@@ -2670,7 +2694,15 @@
       world.landscapeWeight=meadowWeight;
     }
     function* buildWorldSteps(regionId, registry, opts = {}) {
-      const base = opts.landscape ? woodlandMeadow() : WORLDS[regionId] || WORLDS.home;
+      let base = opts.landscape ? woodlandMeadow() : WORLDS[regionId] || WORLDS.home;
+      if (regionId === 'sea' && world3dOn(regionId, opts)) {
+        const berth = base.spots.find(q => q.id === 'breakwater');
+        const apron = sp('quay', '桟橋の入口', berth.x + 335, berth.z, 72, 'path', 0, { zone: 'port' });
+        const paths = base.paths.filter(([a,b]) => !(a === 'rockpool' && b === berth.id))
+          .map(([a,b,...rest]) => [a, b === berth.id ? apron.id : b, ...rest]);
+        paths.push([apron.id, berth.id, 'narrow']);
+        base = { ...base, spots: base.spots.concat(apron), paths };
+      }
       const e = env();
       const day = typeof S.dailyKey === 'function' ? S.dailyKey() : '';
       const local = regionId === 'home' && opts.locality && LOCAL_FLAVOR[opts.locality.profileId] ? LOCAL_FLAVOR[opts.locality.profileId] : null;
@@ -2684,6 +2716,8 @@
         backdrop: (local && local.backdrop) || base.backdrop || 'hills', lane: base.lane || [], wall: (local && local.wall) || base.wall || ['🌳'], hint: base.hint || ['✨'], edge: base.edge || '#8a7a5a', sky: base.sky || null, floor: base.floor || null, glowPath: !!base.glowPath,
         markStyle: base.marks || { color: '#88aa66', kind: 'tuft' }, ambience: base.ambience || null, entry: base.spots[0], hub: base.spots.find((s) => s.hub) || base.spots[1] || base.spots[0] };
       world.segments = pathSegments(base);
+      const deckPath = world.segments.find(path => path.a.id === 'quay' && path.b.id === 'breakwater');
+      if (deckPath) deckPath.half = 40;
       // おおきな ちけい: かたがわが うみ(coast)・かわが とおる(river)・かいこう(chasm)。
       // みずの ある ところは あるけない ので、あるける よこはばも ここで きめる
       world.minX = -world.halfW; world.maxX = world.halfW;
@@ -2700,6 +2734,14 @@
             for (const sp0 of base.spots) { if (Math.abs(sp0.z - z) > 780) continue; const e2 = sp0.x + side * (sp0.r + 90); edge = side < 0 ? Math.min(edge, e2) : Math.max(edge, e2); }
             edge = side < 0 ? Math.max(edge, -world.halfW + 40) : Math.min(edge, world.halfW - 40);
             pts.push([edge + side * Math.sin(i * 1.7) * 55, z]);
+          }
+          if (regionId === 'sea' && world3dOn(regionId, opts)) {
+            world.harbour = makeHarbour(world);
+            const { dock } = world.harbour, x = dock.ramp - 25, z = dock.z;
+            // The inlet curves around the pier, leaving the market and harbour plaza on land.
+            const inlet = [[x-560,z-480],[x-155,z-245],[x-22,z-130],[x,z],
+              [x-28,z+145],[x-190,z+280],[x-600,z+490]];
+            pts.splice(0, pts.length, ...pts.filter(q => Math.abs(q[1]-z) > 490).concat(inlet).sort((a,b) => a[1]-b[1]));
           }
           world.terrain = { kind: 'coast', side, pts };
           const xs = pts.map((q) => q[0]);
@@ -3176,10 +3218,23 @@
         }
         yield;
       }
+      if (world.harbour) {
+        const { dock, facilities } = world.harbour;
+        world.props = world.props.filter(p => {
+          if (p.landmark || p.mid) return true;
+          if (Math.abs(p.z-dock.z) < 620) {
+            const margin = Math.max(26, propVisualHalf(p));
+            if (p.x - margin < Math.max(shoreX(world,p.z),shoreX(world,p.z-margin),shoreX(world,p.z+margin))) return false;
+          }
+          if (p.x > dock.end-110 && p.x < dock.land+40 && Math.abs(p.z-dock.z) < 130) return false;
+          return !facilities.some(f => Math.abs(p.x-f.x) < f.width/2+48 && Math.abs(p.z-f.z) < f.depth/2+55);
+        });
+      }
       // あたりはんてい: 「絵の 四角」では なく 地面に ついて いる ところ(COLLIDER)。
       // みちの 通行帯に 食いこむ ものは 自動で 縮める/外す ので、道は ぜったいに ふさがらない
       { const obs = []; for (let i = 0; i < world.props.length; i++) { const o = obstacleOf(world.props[i], world, i); if (o) obs.push(o); if (i % 120 === 119) yield; } world.obstacles = obs; }
       yield;
+      appendHarbourObstacles(world, world.obstacles);
       world.collision = buildCollisionGrid(world.obstacles);
       world.moodSpots = world.spots.filter((q) => q.mood);   // ばしょ ごとの きぶん(ふつうは 0〜3 こ)
       // あたりはんていは じゅうみんの あとに つくるので、うまれた ばしょが 木や
@@ -3949,6 +4004,8 @@
       let lo = world.minX != null ? world.minX : -hw, hi = world.maxX != null ? world.maxX : hw;
       const sx = shoreX(world, pt.z);
       if (sx != null) { if (world.terrain.side < 0) lo = sx + 30; else hi = sx - 30; }
+      const dock = world.harbour?.dock;
+      if (dock && Math.abs(pt.z - dock.z) <= dock.halfWidth - 8) lo = Math.min(lo, dock.end + 8);
       pt.x = clamp(pt.x, lo, hi); pt.z = clamp(pt.z, RULES.zMargin, world.len - RULES.zMargin); return pt;
     }
     // 地区の きぶん(mood)を いちで まぜる: ちかい 地区ほど つよく(きょりの 2じょうの ぎゃくすう)。three.js でも おなじ 値で きり・あかるさを きめられる
@@ -4039,7 +4096,12 @@
       const ox = pt.x, oz = pt.z;
       const before = penetrationAt(world, ox, oz, rad, skipWater);
       pt.x = nx; pt.z = nz;
-      if (!noClamp) clampToWorld(pt, world);
+      if (!noClamp) {
+        const dock = world.harbour?.dock;
+        if (dock && harbourDeckY(dock, ox, oz) !== null && nx < shoreX(world, nz) + 30)
+          pt.z = clamp(nz, dock.z - dock.halfWidth + 8, dock.z + dock.halfWidth - 8);
+        clampToWorld(pt, world);
+      }
       resolveObstacles(pt, world, rad, skipWater);
       if (penetrationAt(world, pt.x, pt.z, rad, skipWater) > before + 0.01) { pt.x = ox; pt.z = oz; }
       return pt;
@@ -4261,7 +4323,8 @@
           // しまへ わたるのか、しまから ほんどへ もどるのか。え の がわが
           // region の id を じか書きしないで すむ ように いみで わたす
           isleFrom: !!((G0[regionId] || {}).isle), isleTo: !!((G0[to] || {}).isle),
-          action: here.action || c.gate.action || null, verb: here.verb || c.gate.verb || null, label: c.label,
+          manual: !!world.harbour && here.spot === 'port' && way === 'walk',
+          action: world.harbour && here.spot === 'port' && way === 'walk' ? '川沿いに街へ向かう' : here.action || c.gate.action || null, verb: here.verb || c.gate.verb || null, label: c.label,
           from: regionId, to, at: there.spot, spot, out: here.dir, land: here.land || [],
           // 入った がわで むく ほうこう。口(near)から 入れば おくへ(0)、
           // おく(far)から 入れば 口へ(π)。**そのまま まっすぐ あるきつづけられる**
@@ -4324,6 +4387,51 @@
       return heads.length === 1 ? heads[0] : null;
     }
 
+    // A held stick has a world-space bearing. Only a deliberate change of stick
+    // angle brings that bearing towards the new screen axes during a gesture.
+    function thirdPersonControls(camera) {
+      let previousAngle = null, basis = 0, hold = 0, orbiting = false, grace = 0, centering = false;
+      camera.pitch = 0;
+      return {
+        sample(dt, stick, yaw, player) {
+          const strength = Math.hypot(stick.x, stick.y);
+          const angle = Math.atan2(stick.x, -stick.y);
+          if (!strength) previousAngle = null;
+          else {
+            if (previousAngle === null) basis = yaw;
+            else {
+              const turn = Math.abs(wrapAngle(angle - previousAngle));
+              basis = wrapAngle(basis + wrapAngle(yaw - basis) * Math.min(1, turn / (Math.PI / 3)));
+            }
+            previousAngle = angle;
+          }
+          hold = strength >= .58 ? hold + dt : 0;
+          const target = hold >= .65 ? 1 : 0;
+          player.runBlend = strength ? (player.runBlend || 0) + (target - (player.runBlend || 0)) * (1 - Math.exp(-dt * 6)) : 0;
+          return basis;
+        },
+        follow(dt, player) {
+          if (orbiting) return;
+          grace = Math.max(0, grace - dt);
+          if (!centering && (!player.moving || grace > 0)) return;
+          const delta = wrapAngle(player.heading - camera.yaw);
+          const rate = centering ? 3.8 : 1.65;
+          camera.yaw = wrapAngle(camera.yaw + clamp(delta * (1 - Math.exp(-rate * dt)), -rate * dt, rate * dt));
+          if (centering) {
+            camera.pitch *= Math.exp(-5 * dt);
+            if (Math.abs(delta) < .015 && Math.abs(camera.pitch) < .01) centering = false;
+          }
+        },
+        orbit(dx, dy) {
+          orbiting = true; centering = false;
+          camera.yaw = wrapAngle(camera.yaw + dx * .006);
+          camera.pitch = clamp(camera.pitch + dy * .004, -.30, .58);
+        },
+        endOrbit() { orbiting = false; grace = 1.4; },
+        recenter() { centering = true; grace = 0; },
+        reset() { previousAngle = null; hold = 0; orbiting = false; grace = 0; centering = false; }
+      };
+    }
     function createSimulation(init = {}) {
       let registry = init.registry || buildRegistry();
       let world = null, party = [], player = null, nearest = null, frame = 0, curSpot = null, mood = Object.assign({}, MOOD_DEFAULT);
@@ -4385,6 +4493,7 @@
       // カメラの りぐ: x/z = おいかける てん(じぶん)、yaw = むき(ラジアン、0 = +z)、dist = うしろの きょり、height = たかさの わりあい。
       // three.js でも おなじ 値で カメラを おける
       const camera = { x: 0, z: 0, yaw: 0, dist: CAM_PROFILES.default.dist, height: CAM_PROFILES.default.height };
+      const controls = thirdPersonControls(camera);
       // えんしゅつの ぶん(ゆっくり おいかける)。camera そのものは りぐの まま に して、
       // ここで つくった さ を 足した ものを え に わたす。3D でも おなじ さ を つかえる
       const camFx = { bob: 0, dist: 0, height: 0, yaw: 0, phase: 0, carry: 0 };
@@ -4415,7 +4524,7 @@
         player = { x: at ? at.x : world.entry.x, z: at ? at.z : world.entry.z - 60,
           heading: head, face: 1, bob: 0, moving: false, onPath: true };
         clampToWorld(player, world); resolveObstacles(player, world); // いりぐちで なにかに めりこまない
-        camera.x = player.x; camera.z = player.z; camera.yaw = head; nearest = null; curSpot = null; inputActive = false;
+        controls.reset(); camera.x = player.x; camera.z = player.z; camera.yaw = head; nearest = null; curSpot = null; inputActive = false;
         placeParty();
         // となりから あるいて 入って きた ときは、**出るときの むきと からだの いきおい**を
         // ひきつぐ。camFx.yaw に さ を いれて おくと、いつもの ease で 0 へ もどる ので
@@ -4492,16 +4601,21 @@
         const events = [];
         const v = input || { x: 0, y: 0 };
         player.moving = !!(v.x || v.y);
+        if (screenRelative) inputYaw = controls.sample(dt, v, camFor(camFxOn).yaw, player);
         if (!player.moving) { inputActive = false; player.speed = 0; }
-        else if (screenRelative || !inputActive) { inputActive = true; inputYaw = screenRelative ? camFor(camFxOn).yaw : camera.yaw; }
+        else if (!screenRelative && !inputActive) { inputActive = true; inputYaw = camera.yaw; }
         if (player.moving) {
           // ゆびを おいた ときの カメラの むきを きじゅんに ワールドの むきへ
           const fx = Math.sin(inputYaw), fz = Math.cos(inputYaw), rx = Math.cos(inputYaw), rz = -Math.sin(inputYaw);
           const mx = rx * v.x + fx * -v.y, mz = rz * v.x + fz * -v.y; const m = Math.hypot(mx, mz) || 1;
-          const spd = RULES.playerSpeed * (player.onPath ? 1 : RULES.offPathSpeed) * Math.min(1, m);
+          const spd = RULES.playerSpeed * (player.onPath ? 1 : RULES.offPathSpeed) * Math.min(1, m) * (1 + (player.runBlend || 0) * .85);
           player.speed = spd / RULES.playerSpeed; // 0〜1(カメラの えんしゅつが よむ)
-          moveWithCollision(player, player.x + mx / m * spd * dt, player.z + mz / m * spd * dt, world);
-          player.heading = Math.atan2(mx, mz); player.face = rx * mx + rz * mz < -0.2 ? -1 : rx * mx + rz * mz > 0.2 ? 1 : player.face; player.bob += dt;
+          const distance = spd * dt;
+          const steps = screenRelative ? Math.max(1, Math.ceil(distance / (RULES.bodyRadius * .5))) : 1;
+          for (let i = 0; i < steps; i++) {
+            moveWithCollision(player, player.x + mx / m * distance / steps, player.z + mz / m * distance / steps, world);
+          }
+          player.heading = Math.atan2(mx, mz); player.face = rx * mx + rz * mz < -0.2 ? -1 : rx * mx + rz * mz > 0.2 ? 1 : player.face; player.bob += dt * (1 + .65 * (player.runBlend || 0));
           player.mz = mz / m;                       // +z へ すすんだか(出口の はんてい に つかう)
           player.mx = mx / m;                       // よこの むき。1 つの spot に 出口が 2 つ ある ときに つかう
         }
@@ -4509,6 +4623,7 @@
         if (frame % 20 === 0) refreshLandmark();
         // カメラ: いち は じぶん。むきは あるく むき(+ みちの むき)へ ゆっくり。とまっている あいだは かえない
         camera.x = player.x; camera.z = player.z;
+        if (screenRelative) controls.follow(dt, player);
         if (player.moving && !screenRelative) {
           let want = player.heading;
           if (np && np.dist <= np.half + 40) { let pd = np.dir; if (Math.cos(pd - want) < 0) pd += Math.PI; want = want + wrapAngle(pd - want) * RULES.cam.pathAssist; }
@@ -4525,7 +4640,7 @@
         const here = curSpot ? gatesAt(curSpot.id) : [];
         if (!here.length || (gateLock && gateLock !== curSpot.id)) gateLock = null;
         if (here.length && !gateLock && player.moving) {
-          const gateOn = resolveGate(here, { x: player.x, z: player.z, mx: player.mx || 0, mz: player.mz || 0, kind: 'walk' });
+          const gateOn = resolveGate(here.filter(g => !g.manual), { x: player.x, z: player.z, mx: player.mx || 0, mz: player.mz || 0, kind: 'walk' });
           if (gateOn) { gateLock = curSpot.id; events.push({ type: 'gate', gate: gateOn }); }
         }
         mood = moodAt(world, player.x, player.z);
@@ -4686,6 +4801,7 @@
         const on = fx !== false;
         viewCam.x = camera.x; viewCam.z = camera.z;
         viewCam.yaw = wrapAngle(camera.yaw + (on ? camFx.yaw : 0) + camFx.carry);
+        viewCam.pitch = camera.pitch;
         viewCam.dist = camera.dist * (1 + (on ? camFx.dist : 0));
         viewCam.height = camera.height * (1 + (on ? camFx.height : 0));
         return viewCam;
@@ -4698,12 +4814,16 @@
         partner: a.partner ? a.partner.key : null, meet: a.meet ? a.meet.kind : null, tier: a.tier, energy: Math.round(a.energy * 100) / 100 } : null);
       const view = () => ({ regionId: world.regionId, world, residents: world.residents, party, player, camera: camFor(camFxOn), rig: camera, camFx, nearest, spot: curSpot, zone: mood.zone || null, mood, env: envNow, frame, lifeDebug, lifeOf });
       return {
-        RULES, enterRegion, step, talk, view, hitTest, dist, mapData,
+        RULES, enterRegion, step, talk, view, hitTest, dist, mapData, controls,
         startAccompany, endAccompany, get invitation(){return invitation;},
         // いま 立って いる ところが 特殊な たてじくの のりば なら、それを かえす(UI が「のる」を 出す)
-        gateHere: () => (curSpot
-          ? resolveGate(gatesAt(curSpot.id), { x: player.x, z: player.z, kind: ['vertical', 'sea'] })
-          : null),
+        gateHere: () => {
+          if (!curSpot) return null;
+          const nearby = gatesAt(curSpot.id), dock = world.harbour?.dock;
+          if (dock && curSpot.id === 'breakwater' &&
+              (harbourDeckY(dock, player.x, player.z) === null || player.x > dock.end + 104)) return null;
+          return nearby.find(g => g.manual) || resolveGate(nearby, { x: player.x, z: player.z, kind: ['vertical', 'sea'] });
+        },
         get gates() { return gates; },
         // その spot の 出口を ぜんぶ / いま えらばれる ものを 1 つ。えの がわと テストが つかう
         gatesAt: (spotId) => gatesAt(spotId != null ? spotId : (curSpot ? curSpot.id : null)),
@@ -8070,6 +8190,7 @@
       for (const a of party) { const c = toChart(a); a.x = c.x; a.z = c.z; }
       const envNow = opts.env || ENV_FALLBACK;
       const mood = Object.assign({}, MOOD_DEFAULT);
+      const controls = thirdPersonControls(camera);
       let inputActive = false, inputDir = 1, frame = 0;
       // corridor の あたりの 解決(player と なかまで 共通)。帯の はし(左右の さかい)と はしの いし を、chart の (s, u) で みる
       function corridorBody(s, u, rad) {
@@ -8115,6 +8236,7 @@
         const inp = v || { x: 0, y: 0 };
         player.moving = !!(inp.x || inp.y);
         const h = chartPose(ch, state.s, 0).h;
+        const basis = screenRelative ? controls.sample(dt, inp, camera.yaw, player) : camera.yaw;
         if (!player.moving) { inputActive = false; player.speed = 0; }
         // ゆびを おいた ときに カメラが 道の どちらを むいて いるかで「まえ」を きめ、はなす まで かえない
         // (いまの たんさくの「ゆびを おいた ときの むきで こてい」と おなじ かんがえ。ふりむいても いったり きたり しない)
@@ -8122,8 +8244,8 @@
         if (player.moving) {
           // 道に そって: がめんの うえ/した = 道の まえ/うしろ、ひだり/みぎ = 道の よこ。レールでは なく 帯の なかを あるく
           const m = Math.hypot(inp.x, inp.y) || 1;
-          const spd = RULES.playerSpeed * state.speedMultiplier * Math.min(1, m);
-          const angle = camera.yaw - h;
+          const spd = RULES.playerSpeed * state.speedMultiplier * Math.min(1, m) * (1 + (player.runBlend || 0) * .85);
+          const angle = basis - h;
           const fwd = screenRelative ? (-inp.y * Math.cos(angle) - inp.x * Math.sin(angle)) / m : -inp.y / m * inputDir;
           const side = screenRelative ? (inp.x * Math.cos(angle) - inp.y * Math.sin(angle)) / m : inp.x / m * inputDir;
           let s = state.s + fwd * spd * dt;
@@ -8133,7 +8255,7 @@
           state.s = s; state.u = u;
           player.heading = Math.atan2(mx, mz);
           const scr = Math.cos(camera.yaw) * mx - Math.sin(camera.yaw) * mz; player.face = scr < -0.2 ? -1 : scr > 0.2 ? 1 : player.face;
-          player.bob += dt; player.speed = spd / RULES.playerSpeed;
+          player.bob += dt * (1 + .65 * (player.runBlend || 0)); player.speed = spd / RULES.playerSpeed;
         }
         const P = chartPose(ch, state.s, state.u);
         player.x = P.x; player.z = P.z;
@@ -8141,6 +8263,7 @@
         // カメラの むきは 道の むきへ(もどる ときは うしろむき)。道は ずっと すこしずつ 曲がる ので、
         // たんさくの「あそび(deadZone)を こえたら まわす」だと とまる → きゅうに まわる を くりかえす。
         // ここは あそび なしで なめらかに おいかける(はやさの 上限は おなじ turnRate)
+        if (screenRelative) controls.follow(dt, player);
         if (player.moving && !screenRelative) {
           let want = player.heading, pd = P.h;
           if (Math.cos(pd - want) < 0) pd += Math.PI;
@@ -8160,7 +8283,7 @@
       const view = () => ({ regionId: world.regionId, world, residents: [], party, player, camera, rig: camera, camFx: null, nearest: null,
         spot: null, zone: null, mood, env: envNow, frame, lifeDebug: false, lifeOf: () => null, corridor: state });
       return {
-        spec, chart: ch, state, world, player, camera, party, step, view,
+        spec, chart: ch, state, world, player, camera, party, step, view, controls,
         get t() { return Math.max(0, Math.min(1, state.s / L)); },
         stage: () => corridorStageAt(spec, from, Math.max(0, Math.min(L, state.s))),
         exitPose: () => corridorExitPose(spec, state),
@@ -9229,7 +9352,7 @@
       container.innerHTML = `
         <div class="mg-header mg-meguru-header"><span id="mgrPlace"></span><span id="mgrCount"></span><span id="mgrFound"></span></div>
         ${exprQaOn ? '<div id="mgrExprQa" style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:4px 6px;font-size:11px;line-height:1.3;background:rgba(255,255,255,.72);border-radius:8px;margin:2px 0;"><span id="mgrExprQaStatus" style="display:block;flex:1 1 100%;white-space:pre-wrap;word-break:break-all;font-family:ui-monospace,monospace;font-size:10px;line-height:1.25;max-height:34vh;overflow:auto;-webkit-overflow-scrolling:touch;"></span></div>' : ''}
-        <div class="mg-canvas-wrap mgr-wrap"><canvas class="mg-canvas" id="mgrCanvas"></canvas><div class="mgr-banner hidden" id="mgrBanner"></div><div class="mgr-spot hidden" id="mgrSpot"></div><div class="mgr-found hidden" id="mgrFoundToast"><div class="mgr-found-card"><span class="mgr-found-icon" id="mgrFoundIcon"></span><span class="mgr-found-text"><span class="mgr-found-title" id="mgrFoundTitle"></span><span class="mgr-found-sub" id="mgrFoundSub"></span></span></div></div><button type="button" class="mgr-map-btn" id="mgrMap">🗺 ちず</button><button type="button" class="mg-tap-btn hidden" id="mgrAccompany" style="position:absolute;right:8px;top:8px;min-height:44px;z-index:4">いっしょに あるく</button></div>
+        <div class="mg-canvas-wrap mgr-wrap"><canvas class="mg-canvas" id="mgrCanvas"></canvas><div class="mgr-banner hidden" id="mgrBanner"></div><div class="mgr-spot hidden" id="mgrSpot"></div><div class="mgr-found hidden" id="mgrFoundToast"><div class="mgr-found-card"><span class="mgr-found-icon" id="mgrFoundIcon"></span><span class="mgr-found-text"><span class="mgr-found-title" id="mgrFoundTitle"></span><span class="mgr-found-sub" id="mgrFoundSub"></span></span></div></div><button type="button" class="mgr-map-btn" id="mgrCameraCenter" style="left:8px;right:auto;min-height:44px" hidden>視点を戻す</button><button type="button" class="mgr-map-btn" id="mgrMap">🗺 ちず</button><button type="button" class="mg-tap-btn hidden" id="mgrAccompany" style="position:absolute;right:8px;top:8px;min-height:44px;z-index:4">いっしょに あるく</button></div>
         <div id="mgrSocialChoices" class="hidden" style="position:absolute;z-index:12;right:12px;top:70px;max-width:210px;padding:8px;border-radius:12px;background:#f7f5ef;box-shadow:0 2px 12px #0003;display:none;flex-wrap:wrap;gap:4px" aria-label="いっしょに すごす">
           <button type="button" class="mg-tap-btn" style="min-height:44px" id="mgrSocialWalk">さんぽ</button>
           <button type="button" class="mg-tap-btn" style="min-height:44px" id="mgrSocialDate">デート</button>
@@ -9243,25 +9366,31 @@
       // のる / もぐる / うかぶ)は **1 枠**で 入れかえ、なにも ない ときは 出さない。
       // #mgrTalk の id は そのまま(ほかの しらべ ものが これを さがす)
       const row = S.createPadRow(container, `<button type="button" class="mg-tap-btn primary hidden" id="mgrTalk" data-key="action">💬 はなす</button><button type="button" class="mg-tap-btn" id="mgrTravel">🧭 たび</button><button type="button" class="mg-tap-btn" id="mgrHome">🏠 もどる</button>`);
-      const pad = S.createTouchPad(row, { mode: 'vector', anchored: true, sticky: true, before: row.firstChild || null, label: 'ここを なぞって あるく' });
+      const pad = S.createTouchPad(row, { mode: 'vector', anchored: true, sticky: true, before: row.firstChild || null, label: 'なぞって歩く・長押しで走る' });
       const canvas = container.querySelector('#mgrCanvas');
       const wrap = container.querySelector('.mgr-wrap');
       // 景色をなぞった時だけ方位を変える。パッド上の指とは別に追跡する。
-      let lookPointer = null, lookX = 0;
+      let lookPointer = null, lookX = 0, lookY = 0, lookControls = null;
+      const centerCamera = container.querySelector('#mgrCameraCenter');
+      const activeControls = () => corr ? corr.walk.controls : sim.controls;
+      centerCamera.addEventListener('click', () => activeControls().recenter());
+      wrap.style.touchAction = 'none';
       wrap.addEventListener('pointerdown', e => {
-        if (!renderer.is3D || e.target.tagName !== 'CANVAS' || lookPointer !== null) return;
-        lookPointer = e.pointerId; lookX = e.clientX;
+        if (!renderer.is3D || e.target.closest?.('button') || lookPointer !== null) return;
+        lookPointer = e.pointerId; lookX = e.clientX; lookY = e.clientY;
+        lookControls = activeControls(); lookControls.orbit(0, 0);
         wrap.setPointerCapture?.(lookPointer);
       });
       wrap.addEventListener('pointermove', e => {
         if (e.pointerId !== lookPointer) return;
-        const rig = corr ? corr.walk.camera : sim.camera;
-        rig.yaw = wrapAngle(rig.yaw + (e.clientX - lookX) * .006);
-        lookX = e.clientX;
+        lookControls.orbit(e.clientX - lookX, e.clientY - lookY);
+        lookX = e.clientX; lookY = e.clientY;
       });
-      wrap.addEventListener('lostpointercapture', e => {
-        if (lookPointer === e.pointerId) lookPointer = null;
-      });
+      const endLook = e => {
+        if (lookPointer !== e.pointerId) return;
+        lookControls.endOrbit(); lookPointer = null; lookControls = null;
+      };
+      for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) wrap.addEventListener(event, endLook);
       const mapBtn = container.querySelector('#mgrMap');
       const accompanyBtn=container.querySelector('#mgrAccompany');
       const socialChoices=container.querySelector('#mgrSocialChoices');
@@ -10164,6 +10293,7 @@
         cam: { x: corr.walk.camera.x, z: corr.walk.camera.z, yaw: corr.walk.camera.yaw, dist: corr.walk.camera.dist }, player: { x: corr.walk.player.x, z: corr.walk.player.z } } : null);
       // ====== /Phase 4E-2 ======
       function frameFn(now) {
+        centerCamera.hidden = !renderer.is3D || !!trans;
         if (!running) return;
         if (last === null) last = now; const last0 = last; const dt = Math.min(0.05, (now - last) / 1000); last = now; frame++;
         const st = getState();
@@ -10552,7 +10682,7 @@
         const dx = destination.x - sim.player.x, dz = destination.z - sim.player.z;
         const angle = Math.atan2(dx, dz) - sim.view().camera.yaw;
         const arrow = ['↑ 前','右前','→ 右','右後ろ','↓ 後ろ','左後ろ','← 左','左前'][(Math.round(angle / (Math.PI / 4)) % 8 + 8) % 8];
-        guide.textContent = Math.hypot(dx, dz) < 120 ? '⚓ のりばに到着' : arrow + ' ' + destination.label;
+        guide.textContent = Math.hypot(dx, dz) < 120 ? destination.label + 'に到着' : arrow + ' ' + destination.label;
       }
       function openMap() {
         if (mapScreen || !running) return;
@@ -10595,7 +10725,7 @@
       return { stop, layoutInfo, foundInfo, quietMark: quietMarkInfo, spotLevel, openMap, closeMap: () => { if (mapScreen) mapScreen.close(); }, get mapOpen() { return !!mapScreen; }, get mapScreen() { return mapScreen; }, get running() { return running; }, sim, renderer, exprQa, get world() { return sim.world; }, get party() { return sim.party; }, get player() { return sim.player; }, talk, enterWorld, get nearest() { return sim.nearest; }, setPlayer(x, z) { sim.setPlayer(x, z); }, get canvasSize() { return { W, H }; }, get corridor() { return corridorInfo(); }, get corridorStats() { return corrStats; } };
     }
 
-    return { socialSession, computeMapData, prepareExpressions, suspendExpressions: () => expressionView?.suspend(), expressionEvents: expressionView?.session, resetExpressions: () => expressionView?.reset(), mapSpotShown, WORLD_GEOGRAPHY, REGION_FRAME, REGION_LAYER_Y, FRAMED_REGIONS, hasFrame, regionFrame, toGlobal, toLocal, dirToGlobal, dirToLocal, yawToGlobal, yawToLocal, CORRIDOR_STAGE_LEN, CORRIDOR_WAY_FACTOR, worldCorridors, orientCorridor, corridorsFrom, corridorDirection, corridorGraph, findRegionRoute, compassLabel, DISTANT_KIND_OF, DISTANT_RULES, distantFeatures, distantRegistry, distantInView, visibleDistant, CORRIDOR_STAGE_WALK, CORRIDOR_TURN_SPREAD, corridorTurnSpread, CORRIDOR_WIDTH, CORRIDOR_TERRAIN_WIDTH, CORRIDOR_STATE_KEYS, walkCorridorSpecs, walkCorridorSpec, orientWalkCorridor, corridorHeadingAt, corridorStageAt, corridorMode, makeCorridorState, corridorEnterState, corridorExitPose, CONTINUOUS_WALK_ALLOWLIST, continuousWalkMode, corridorDistantBlend, CORRIDOR_COVER_SKIP, corridorCoverSkip, CORRIDOR_PRELOAD, CORRIDOR_PRELOAD_LEAD, CORRIDOR_PRELOAD_STATES, corridorPreloadAction, CORRIDOR_REGION_LOOK, CORRIDOR_REGION_TERRAIN, CORRIDOR_END_MIX, corridorStageLook, corridorSceneryEmojis, createCorridorWalk, worldMapPalette, worldMapLayout, drawWorldMap, WMAP_BOUNDS, worldMapSide, worldMapShape, worldTier1, worldCountable, worldMapData, seedWorldRegions, worldLinksFrom, WORLD_PROGRESS_WEIGHT, spotDiscoveryLevel, WORLDS, WORLD_STYLE, HABITAT, NORMAL_REGIONS, RULES, PATH_HALF, CAM_PROFILES, sampleGroundDetails, shoreX, SCENERY_FAUNA, isFaunaEmoji, sceneryPools, auditSceneryFauna, auditSceneryCharacters, characterEmojiMap, SCENERY_CHARACTER_ALLOW, SPOT_STATUE_ALLOW, SCENERY_LINES, moodAt, buildRegistry, auditRegistry, auditScenery, sceneryEmojis, EMOJI_MIST, emojiMistFactor, EMOJI_VARY, emojiVary, RIVERMIST_STOPS, NIGHT_LIFT, LEAF_NIGHT, HORIZON_HAZE, LANDMARK_NEAR, landmarkNearAlpha, buildWorld, buildWorldSteps, worldLayers, STRUCT_ROLE, AREA_ROLE, SPOT_PROP_STRUCT, RENDER_TUNING, OCCLUDER_BOX, OCCLUDER_SHIFT, OCCLUDER_LAYERS, SWAY_AMOUNT, companionsOf, partyFormationSlots, PARTY_LOD, partyLod, talkLine, updateActor, wantActivity, spotLife, routeTo, goalFor, stepDistant, lifeTraits, RESIDENT_EMOTIONS, applyReaction, syncExpression, residentExpression, EXPRESSION_QA_RESIDENTS, expressionQaRegistry, LIFE, REGION_LIFE, SPOT_LIFE, TIME_LIFE, WEATHER_LIFE, createSimulation, createCanvasRenderer, start, pathKey, segKey, MARK_SIGHT, seedMapRecords, mapPalette, mapLayout, drawMap, openMapScreen, reachableSpots, pathSegments, nearestPath, onPath, facingOf, spriteFor, wrapAngle, COLLIDER, COLLIDER_ROLE, colliderOf, buildObstacles, buildCollisionGrid, collidersAt, resolveObstacles, collidesAt, penetrationAt, colliderPenetration, moveWithCollision, clampToWorld, standClear, STAND_CLEAR, setRandom, reenterDetail, TRANSITION, transitionPlan, transitionPhaseAt, transitionCover, wayBetween, regionGates, resolveGate, GATE_PICK, WORLD_THEME, WORLD_MOTION, WORLD_SPACE, REGION_LINE, SKY_OVERRIDE, GEO_AREA, GEO_ASPECT,
+    return { socialSession, computeMapData, prepareExpressions, suspendExpressions: () => expressionView?.suspend(), expressionEvents: expressionView?.session, resetExpressions: () => expressionView?.reset(), mapSpotShown, WORLD_GEOGRAPHY, REGION_FRAME, REGION_LAYER_Y, FRAMED_REGIONS, hasFrame, regionFrame, toGlobal, toLocal, dirToGlobal, dirToLocal, yawToGlobal, yawToLocal, CORRIDOR_STAGE_LEN, CORRIDOR_WAY_FACTOR, worldCorridors, orientCorridor, corridorsFrom, corridorDirection, corridorGraph, findRegionRoute, compassLabel, DISTANT_KIND_OF, DISTANT_RULES, distantFeatures, distantRegistry, distantInView, visibleDistant, CORRIDOR_STAGE_WALK, CORRIDOR_TURN_SPREAD, corridorTurnSpread, CORRIDOR_WIDTH, CORRIDOR_TERRAIN_WIDTH, CORRIDOR_STATE_KEYS, walkCorridorSpecs, walkCorridorSpec, orientWalkCorridor, corridorHeadingAt, corridorStageAt, corridorMode, makeCorridorState, corridorEnterState, corridorExitPose, CONTINUOUS_WALK_ALLOWLIST, continuousWalkMode, corridorDistantBlend, CORRIDOR_COVER_SKIP, corridorCoverSkip, CORRIDOR_PRELOAD, CORRIDOR_PRELOAD_LEAD, CORRIDOR_PRELOAD_STATES, corridorPreloadAction, CORRIDOR_REGION_LOOK, CORRIDOR_REGION_TERRAIN, CORRIDOR_END_MIX, corridorStageLook, corridorSceneryEmojis, createCorridorWalk, worldMapPalette, worldMapLayout, drawWorldMap, WMAP_BOUNDS, worldMapSide, worldMapShape, worldTier1, worldCountable, worldMapData, seedWorldRegions, worldLinksFrom, WORLD_PROGRESS_WEIGHT, spotDiscoveryLevel, WORLDS, WORLD_STYLE, HABITAT, NORMAL_REGIONS, RULES, PATH_HALF, CAM_PROFILES, sampleGroundDetails, shoreX, harbourDeckY, SCENERY_FAUNA, isFaunaEmoji, sceneryPools, auditSceneryFauna, auditSceneryCharacters, characterEmojiMap, SCENERY_CHARACTER_ALLOW, SPOT_STATUE_ALLOW, SCENERY_LINES, moodAt, buildRegistry, auditRegistry, auditScenery, sceneryEmojis, EMOJI_MIST, emojiMistFactor, EMOJI_VARY, emojiVary, RIVERMIST_STOPS, NIGHT_LIFT, LEAF_NIGHT, HORIZON_HAZE, LANDMARK_NEAR, landmarkNearAlpha, buildWorld, buildWorldSteps, worldLayers, STRUCT_ROLE, AREA_ROLE, SPOT_PROP_STRUCT, RENDER_TUNING, OCCLUDER_BOX, OCCLUDER_SHIFT, OCCLUDER_LAYERS, SWAY_AMOUNT, companionsOf, partyFormationSlots, PARTY_LOD, partyLod, talkLine, updateActor, wantActivity, spotLife, routeTo, goalFor, stepDistant, lifeTraits, RESIDENT_EMOTIONS, applyReaction, syncExpression, residentExpression, EXPRESSION_QA_RESIDENTS, expressionQaRegistry, LIFE, REGION_LIFE, SPOT_LIFE, TIME_LIFE, WEATHER_LIFE, createSimulation, createCanvasRenderer, start, pathKey, segKey, MARK_SIGHT, seedMapRecords, mapPalette, mapLayout, drawMap, openMapScreen, reachableSpots, pathSegments, nearestPath, onPath, facingOf, spriteFor, wrapAngle, COLLIDER, COLLIDER_ROLE, colliderOf, buildObstacles, buildCollisionGrid, collidersAt, resolveObstacles, collidesAt, penetrationAt, colliderPenetration, moveWithCollision, clampToWorld, standClear, STAND_CLEAR, setRandom, reenterDetail, TRANSITION, transitionPlan, transitionPhaseAt, transitionCover, wayBetween, regionGates, resolveGate, GATE_PICK, WORLD_THEME, WORLD_MOTION, WORLD_SPACE, REGION_LINE, SKY_OVERRIDE, GEO_AREA, GEO_ASPECT,
       // 3D prototype(meguru-3d.mjs が つかう。2D では つかわない)
       WORLD3D_REGIONS, REGION3D, SEM3D, HIDDEN3D, LANDMARK3D_TYPE, discoveryNotice, world3dOn, relocateRoadSolids3d, worldObjects3d, objectType3d, sceneDressing3d, nearestPath, streams3d, streamDist3d, OBJ3D_HEAD, ACTOR_SIZE, glyphSprite, imageFor, TIME_LIGHT, WEATHER_LIGHT, VERBS };
   };

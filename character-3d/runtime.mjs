@@ -9,7 +9,7 @@
 import { THREE } from './geometry.mjs';
 import { buildRig } from './archetypes.mjs';
 import { attachFace, applyFaceExpression, material, materialCount, atlasCount, stats as rigStats } from './rig.mjs';
-import { createAnimState, animate, setEmotion, react } from './animate.mjs?v=20261016-9f727db2';
+import { createAnimState, animate, setEmotion, react } from './animate.mjs?v=72a8898a4080';
 import SPEC from './spec-esm.mjs';
 
 export { SPEC };
@@ -199,7 +199,7 @@ export function createCharacterPresenter(opts = {}) {
       const groundY = Number.isFinite(info.groundY) ? info.groundY : 0;
       h.position.set(actor.x, groundY, -actor.z); h.rotation.set(0, inst.yaw, 0); h.scale.setScalar(inst.scale);
       h.visible = true;
-      animate(inst, { moving: info.moving, dt: info.dt, animLv });
+      animate(inst, { moving: info.moving, runBlend: info.isPlayer ? actor.runBlend : 0, dt: info.dt, animLv });
       inst.accent.visible = !!inst.anim.expr.accent && info.accent !== false;
       inst.accent.position.set(0, inst.tpl.size.y * 1.08 + 0.12 + (inst.meta.hover || 0), 0);
       inst.accent.scale.setScalar(actorSize * 0.3 / inst.scale);   // しるしは species の 大きさに よらず ゲーム画面で 読める 大きさ
