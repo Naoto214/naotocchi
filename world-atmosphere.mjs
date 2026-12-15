@@ -10,8 +10,8 @@ const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
 const mix = (a, b, t) => a + (b - a) * t;
 
 export function localAir(env, world, geography, clock, seconds, overrides = {}) {
-  const from = world.chartFrom || world.regionId, to = world.corridorTo || from;
-  const t = world.corridor ? clamp(world.progress || 0, 0, 1) : 0;
+  const from = world.chartFrom || world.regionId, to = world.landscapeWeight ? 'countryside' : world.corridorTo || from;
+  const t = world.landscapeWeight ? world.biomeMix || 0 : world.corridor ? clamp(world.progress || 0, 0, 1) : 0;
   const multiplier = id => exposure[geography?.regions?.[id]?.climate] || 1;
   const layers = layersFor({ ...env, region: t < 0.5 ? from : to });
   const wind = clock.wind(seconds, env, overrides) * mix(multiplier(from), multiplier(to), t);

@@ -315,3 +315,17 @@ test('regions differ in size and structure; zones give a mood that changes with 
   assert.equal(sim.zone.id, 'great');
   assert.ok(sim.mapData().zones.length === forest.zones.length);
 });
+
+test('森と農村を離れた三つの緯線で横断でき、同じ地形と住民が残る', () => {
+  const sim = harness().api.meguruMod.createSimulation({ regionId: 'forest', landscape: true });
+  const world = sim.world;
+  for (const z of [280, 903, 1971]) {
+    sim.player.x = -440;
+    sim.player.z = z;
+    sim.camera.yaw = 0;
+    assert.equal(world.landscapeWeight(sim.player.x, z), 0);
+    for (let i = 0; i < 540; i++) sim.step(1 / 60, { x: 1, y: 0 }, true);
+    assert.equal(sim.world, world);
+    assert.equal(world.landscapeWeight(sim.player.x, sim.player.z), 1);
+  }
+});

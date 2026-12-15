@@ -494,6 +494,10 @@ export function terrainGrid(world, M, objects) {
     if (T && T.kind === 'chasm' && T.pts) { const d = distToPolyline(T.pts, x, z), half = T.half || 230; if (d < half + 60) h = Math.min(h, -40 * (1 - smoothT(half - 40, half + 60, d))); }
     if (h > 0 && walk < 130) h *= smoothT(40, 130, walk);   // 格子(80)の 三角形が 道の へりを こえない はば   // 道 / spot の ふちでは 地面を 道の 面より 上げない(道の へりが ぎざぎざに うまらない)
     let ar = 0; for (const a of areas) { const ca = Math.cos(a.ang || 0), sa = Math.sin(a.ang || 0), lx = (x - a.x) * ca - (z - a.z) * sa, lz = (x - a.x) * sa + (z - a.z) * ca, e = (lx / (a.w / 2)) ** 2 + (lz / (a.h / 2)) ** 2; if (e < 1.3) ar = Math.max(ar, 1 - smoothT(0.6, 1.3, e)); }
+    if (world.landscapeWeight) {
+      h += (115*Math.exp(-((x-500)**2+(z-580)**2)/200000)
+        + 42*Math.sin(x/495)*Math.cos(z/410))*open;
+    }
     H[k] = h; wet[k] = wv; AR[k] = ar;
     S[k] = 1 + Math.max(-0.22, Math.min(0.12, h / 70)) + n2(x / 60, z / 60) * 0.04;
   }
@@ -1098,7 +1102,11 @@ function create3DRenderer(M, o, onLost) {
       for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
         const k = j * (nx + 1) + i, x = x0 + i * cell, z = z0 + j * cell;
         pos[k * 3] = x; pos[k * 3 + 1] = H[k]; pos[k * 3 + 2] = -z; uvA[k * 2] = x / 420; uvA[k * 2 + 1] = z / 420;
-        col.copy(base).lerp(patchC, AR[k] * 0.4).lerp(soil, wet[k] * 0.55).multiplyScalar(S[k]); colA[k * 3] = col.r; colA[k * 3 + 1] = col.g; colA[k * 3 + 2] = col.b;
+        col.copy(base).lerp(patchC, AR[k] * 0.4).lerp(soil, wet[k] * 0.55).multiplyScalar(S[k]); if (world.landscapeWeight) {
+          const meadow = world.landscapeWeight(x,z);
+          col.r *= .76 + meadow*.31; col.b *= .84 - meadow*.1;
+        }
+        colA[k * 3] = col.r; colA[k * 3 + 1] = col.g; colA[k * 3 + 2] = col.b;
       }
       for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b = a + 1, c = a + nx + 1, d = c + 1; idx.push(a, b, c, b, d, c); }
       const gg = keep(new THREE.BufferGeometry()); gg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); gg.setAttribute('color', new THREE.BufferAttribute(colA, 3)); gg.setAttribute('uv', new THREE.BufferAttribute(uvA, 2)); gg.setIndex(idx); gg.computeVertexNormals();
@@ -1608,6 +1616,7 @@ function create3DRenderer(M, o, onLost) {
     built.hemi.intensity = 1.2 * light; built.sun.intensity = 1.55 * light * (env.weather === 'sunny' ? 1 : 0.6); built.amb.intensity = 0.22 * light;
     built.hemi.color.set(TL.sky[1]); built.sun.color.set(TL.tint);
     if (built.atmosphere) {
+      if (world.landscapeWeight) world.biomeMix = world.landscapeWeight(view.player.x,view.player.z);
       const air = built.atmosphere.update(env, now || 0, camera, built.sun, animLv, qa?.state);
       built.air = air;
       built.leaves(view,built.terr,air,now,animLv,(mood.anim || built.motion?.[0]) === 'leaves' && env.season !== 'winter');
