@@ -384,10 +384,16 @@ test('3Dの港広場・桟橋の移動と明示乗船', () => {
   const sim = M.createSimulation({ regionId: 'sea', world3d: true });
   const world = sim.world, dock = world.harbour.dock;
   for (const f of world.harbour.facilities) {
-    const wall = world.obstacles.find(q => q.kind === 'building' && q.x === f.x && q.z === f.z);
-    assert.ok(f.width > M.ACTOR_SIZE * 2 && f.depth > M.ACTOR_SIZE);
-    assert.equal(wall.hd * 2, f.width);
-    assert.equal(wall.hw * 2, f.depth);
+    const front=f.z-f.depth/2, walker={x:f.doorX,z:front-70};
+    for(let i=0;i<38;i++) M.moveWithCollision(walker,walker.x,walker.z+5,world);
+    assert.ok(walker.z>front+100,f.label+'に歩いて入れる');
+    for(let i=0;i<38;i++) M.moveWithCollision(walker,walker.x,walker.z-5,world);
+    assert.ok(walker.z<front-60,f.label+'から歩いて戻れる');
+    walker.x=f.x+f.width*.25;
+    for(let i=0;i<38;i++) M.moveWithCollision(walker,walker.x,walker.z+5,world);
+    assert.ok(walker.z<front,f.label+'の壁を通り抜けない');
+    for(const p of world.props) assert.ok(Math.abs(p.x-f.x)>f.width/2 ||
+      Math.abs(p.z-f.z)>f.depth/2, f.label+'の中に屋外の小物がない');
   }
   const tick = () => sim.step(.04, {x:0,y:0}, true);
   sim.setCameraMotion(false);

@@ -494,6 +494,10 @@ export function terrainGrid(world, M, objects) {
       h += (115*Math.exp(-((x-500)**2+(z-580)**2)/200000)
         + 42*Math.sin(x/495)*Math.cos(z/410))*open;
     }
+    for (const f of world.harbour?.facilities || []) {
+      const outside = Math.max(Math.abs(x-f.x)-f.width/2,Math.abs(z-f.z)-f.depth/2);
+      h *= smoothT(cell,cell+100,outside);
+    }
     H[k] = h; wet[k] = wv; AR[k] = ar;
     S[k] = 1 + Math.max(-0.22, Math.min(0.12, h / 70)) + n2(x / 60, z / 60) * 0.04;
   }
@@ -1497,6 +1501,7 @@ function create3DRenderer(M, o, onLost) {
       water.meshes.push(stripMesh({ positions: dm.positions, colors: dm.colors, index: dm.index }, keep(new THREE.MeshPhongMaterial({ vertexColors: true, transparent: true, opacity: 0.92, shininess: 70, specular: '#d8ecff', depthWrite: false, side: THREE.DoubleSide })), 'water:pond'));
       water.ponds = discs.length;
     }
+    const roomRoofs = [];
     let ferry=null;
     if (!o.home && world.harbour) {
       const { dock, berth, facilities } = world.harbour;
@@ -1546,37 +1551,63 @@ function create3DRenderer(M, o, onLost) {
       for (const f of facilities) {
         cur = {ob: {id: f.spot, x: f.x, z: f.z}, c: f, r: Math.max(f.width, f.depth) / 2, vr: 0, top: 0, refs: []};
         occluders.push(cur);
-        const base=terr?.surfaceY(f.x,f.z)||0, front=f.z-f.depth/2;
-        const body = M.ACTOR_SIZE, eave = f.eaveHeight, doorH = body * 1.22;
-        const rear = f.z + f.depth/2, doorX = f.x - f.width*.30;
-        // The closed shell and its collision box share the same footprint.
-        beam(f.x,base-4,f.z,f.width,eave+4,f.depth,'#dfcba5');
-        beam(f.x,base+eave,f.z,f.roofWidth,f.roofHeight-4,f.roofDepth,f.roof);
-        beam(f.x,base+eave+f.roofHeight-4,f.z,f.width+7,4,f.depth+9,f.roof);
-        beam(doorX,base,front-1,body*.62,doorH,3,'#685748');
-        beam(doorX,base+doorH*.53,front-3,body*.42,doorH*.35,2,'#9cb7b3');
-        beam(doorX+body*.20,base+doorH*.44,front-5,5,4,4,'#dfbf87');
-        const counterX = f.x+f.width*.16, counterW = f.width*.53;
-        beam(counterX,base+body*.45,front-2,counterW,body*.72,4,'#435757');
-        beam(counterX,base+body*.42,front-8,counterW+8,6,20,'#8d6746');
-        for(let i=0;i<8;i++){
-          const x=f.x+(i-3.5)*f.width/8;
-          beam(x,base+eave-14,front-13,f.width/8,5,34,i%2 ? '#f6e7c4' : f.roof);
+        const front=f.z-f.depth/2, rear=front+f.depth, eave=f.eaveHeight;
+        const wood='#946a4e', cream='#e4d2ad', trim='#634c40';
+        for (const wall of f.walls) beam(wall.x,0,wall.z,wall.width,eave,wall.depth,cream);
+        // Open portal with a lintel. The sill stays flush with the lane.
+        beam(f.doorX,161,front,f.opening,eave-161,9,cream);
+        for(const side of [-1,1]) beam(f.doorX+side*(f.opening/2+2),0,front,5,161,14,trim);
+        beam(f.doorX,158,front,f.opening+9,6,15,trim);
+        beam(f.x,-3,f.z,f.width,4,f.depth,'#ba946d');
+        for(let i=1;i<12;i++) beam(f.x-f.width/2+i*f.width/12,1,f.z,1,1,f.depth-10,'#99785a');
+        const roof=new THREE.Mesh(keep(new THREE.BoxGeometry(f.roofWidth,12,f.roofDepth)),
+          keep(new THREE.MeshStandardMaterial({color:f.roof,roughness:.9})));
+        roof.position.set(f.x,eave+6,-f.z);
+        if (f.use==='home') {
+          const pitch=.33, half=f.roofWidth/2;
+          for(const side of [-1,1]) {
+            const slope=new THREE.Mesh(keep(new THREE.BoxGeometry(half/Math.cos(pitch)+3,8,f.roofDepth+8)),roof.material);
+            slope.rotation.z=-side*pitch;
+            slope.position.set(side*half/2,half*Math.tan(pitch)/2,0);
+            roof.add(slope);
+          }
         }
+        sc.add(roof); roomRoofs.push({f,roof});
         for(const side of [-1,1]) {
-          const wall = f.x+side*f.width/2;
-          beam(wall,base+body*.58,f.z,4,body*.54,f.depth*.52,'#89a5a1');
-          beam(wall,base+body*.60,f.z,6,body*.5,4,'#765d43');
-          for (const z of [rear-3,front+3]) beam(wall,base,z,6,eave,6,'#886f52');
+          const wall=f.x+side*f.width/2;
+          beam(wall,83,f.z,12,69,f.depth*.4,trim);
+          beam(wall,88,f.z,13,59,f.depth*.4-9,'#98bab9');
+          beam(wall,86,f.z,14,64,4,trim);
+          for(const z of [rear-4,front+4]) beam(wall,0,z,12,eave,12,wood);
         }
-        beam(f.x,base+body*.68,rear,f.width*.47,body*.37,4,'#7d9290');
-        for(let i=-2;i<=2;i++) beam(f.x+i*f.width*.085,base+body*.68,rear+2,3,body*.37,3,'#876f55');
-        putSign(f.label,f.x,base+eave+14,front-6,body*.9);
-        if(f.spot==='fishmarket') for(let i=-1;i<=1;i++){
-          const x=counterX+i*counterW*.30, shelf=base+body*.47;
-          beam(x,shelf,front-8,counterW*.26,3,15,'#bc9569');
-          for(const j of [-1,1]) beam(x+j*6,shelf+3,front-9,10,3,6,'#9bbdbe');
+        const counter=f.fixtures[0], shelf=f.fixtures[1];
+        for(const [i,r] of f.fixtures.entries()) {
+          const top=i===0 && f.use==='home'?29:55;
+          beam(r.x,4,r.z,r.width-9,top-4,r.depth-8,wood);
+          beam(r.x,top,r.z,r.width,5,r.depth,trim);
         }
+        if(f.use==='home') {
+          beam(counter.x,34,counter.z,counter.width-4,7,counter.depth-5,'#739a91');
+          beam(counter.x,41,counter.z+counter.depth*.32,counter.width-12,8,27,'#f1dfbd');
+          for(let i=0;i<7;i++) beam(shelf.x-45+i*12,60,shelf.z,9,20+i%3*5,15,['#6f9592','#ae715f','#ccac72'][i%3]);
+        } else {
+          for(let i=0;i<4;i++) {
+            const z=counter.z+(i-1.5)*counter.depth/4;
+            beam(counter.x,60,z,50,4,27,'#d1b183');
+            if(f.use==='fish'){
+              const fish=new THREE.Mesh(keep(new THREE.SphereGeometry(1,8,5)),keep(new THREE.MeshStandardMaterial({color:i%2?'#719ba3':'#bd8271'})));
+              fish.scale.set(17,6,7); fish.position.set(counter.x,69,-z); sc.add(fish);
+              beam(counter.x-17,65,z,8,5,13,'#698686');
+              beam(counter.x+10,70,z-5,3,3,3,'#283e44');
+            } else beam(counter.x,64,z,22,17,16,i%2?'#cc9158':'#86aaa3');
+          }
+          for(let i=-2;i<=2;i++) beam(shelf.x+i*25,60,shelf.z,19,14,22,i%2?'#d29a70':'#9aaf95');
+        }
+        const windowX=f.x+f.width*.23;
+        beam(windowX,75,front-4,f.width*.35,70,6,trim);
+        beam(windowX,80,front-8,f.width*.35-9,60,3,'#8eb1ae');
+        for(let i=0;i<8;i++) beam(f.x+(i-3.5)*f.width/8,eave-10,front-10,f.width/8,5,28,i%2?cream:f.roof);
+        putSign(f.label,windowX,eave-38,front-12,100);
       }
       cur = null;
       const island=world.regionId==='jungle';
@@ -1644,7 +1675,7 @@ function create3DRenderer(M, o, onLost) {
     const ghostGeo = (shape) => GEO[GEO_ALIAS[shape] || shape];
     for (const k of Object.keys(MAT_ALIAS)) ghostMat[k] = ghostMat[MAT_ALIAS[k]];
     const aquatic=o.home&&world.regionId==='river_lake'?createAquaticLife(THREE,sc,keep):null;
-    return { ferry, leaves: atmosphere ? createLeafFall(THREE, sc, keep) : null, atmosphere, climate, roofSnow, aquatic, livingClock, homeCars, homeWheels, homeWindowMaterial:MAT.homewindowwpanel, rid: world.regionId, motion: world.motion || null, sc, hemi, sun, amb, meshes, boards, actorGeo, shadows, actors: new Map(), disposables, objects: count, lastYaw: null, seasonKey: null, refreshGround, water, waterAnim,
+    return { roomRoofs, ferry, leaves: atmosphere ? createLeafFall(THREE, sc, keep) : null, atmosphere, climate, roofSnow, aquatic, livingClock, homeCars, homeWheels, homeWindowMaterial:MAT.homewindowwpanel, rid: world.regionId, motion: world.motion || null, sc, hemi, sun, amb, meshes, boards, actorGeo, shadows, actors: new Map(), disposables, objects: count, lastYaw: null, seasonKey: null, refreshGround, water, waterAnim,
       setGroundColors: (cols) => { const k = cols ? cols.join(',') : ''; if ((groundOverride ? groundOverride.join(',') : '') === k) return; groundOverride = cols; paintGround(); gt.needsUpdate = true; if (gt2) gt2.needsUpdate = true; },
       occluders, hidden: new Set(), ghostPool: [], ghostTint: new Map(), rayGrid: buildRayGrid(inst, NO_FADE), inst, terr, camY: null, ghostStat: { visible: 0, attached: 0, total: 0 }, ghostMat, ghostGeo, inst, anim: { fall: MAT.fall.map, foam: MAT.foam, mist: MAT.mist, spark: MAT.spark }, prof };
   }
@@ -1769,7 +1800,20 @@ function create3DRenderer(M, o, onLost) {
       camera.position.set(c.x - sinY * radius, built.camY + M.ACTOR_SIZE * .5 + vertical * Math.cos(pitch) + boom * Math.sin(pitch), -(c.z - cosY * radius));
       if (built.terr) camera.position.y = Math.max(camera.position.y, built.terr.walkY(camera.position.x, -camera.position.z) + camera.near);
       camera.rotation.set(-pitch, -c.yaw, 0, 'YXZ');
-      resolveBoom(built, view.player, pyT, now ?? t0);
+      let cutaway=0;
+      for(const {f,roof} of built.roomRoofs){
+        const dx=Math.abs(view.player.x-f.x)-f.width/2, dz=Math.abs(view.player.z-f.z)-f.depth/2;
+        const approach=Math.abs(view.player.x-f.doorX)<f.opening/2 && view.player.z<f.z;
+        const blend=1-smoothT(-5,approach?85:12,Math.max(dx,dz));
+        roof.visible=blend<.02;
+        cutaway=Math.max(cutaway,blend);
+      }
+      if(cutaway<1) resolveBoom(built, view.player, pyT, now ?? t0);
+      if(cutaway>0){
+        const d=95, p=view.player;
+        camera.position.lerp(boomAnchor.set(p.x-sinY*d,pyT+370,-p.z+cosY*d),cutaway);
+        camera.rotation.x+=(-1.25-camera.rotation.x)*cutaway;
+      }
     }
     camera.updateProjectionMatrix();camera.updateMatrixWorld();
     if(o.home)alignHomeGround(camera,W,H,view.homeGroundY);

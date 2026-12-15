@@ -2423,7 +2423,7 @@
         // 2026-10-02 監査(HQ-6 / spec 9): ながれの 帯の 中の 池の 円盤(水の 小物)は 出さない(川の 水面が ある。小川の 上に 円盤を のこさない)
         for (let i = out.length - 1; i >= 0; i--) { const o = out[i]; if (o.type !== 'water') continue; const sd = streamDist3d(world, o.x, o.z); if (sd.s && sd.d < sd.w + 20) out.splice(i, 1); }
       }
-      if (world.world3d && !world.corridor) for (const d of sceneDressing3d(world)) out.push(d);   // Art Direction v1: 群生の 植生(3D だけ・あたり なし)
+      if (world.world3d && !world.corridor) for (const d of sceneDressing3d(world)) if (!onHarbourPlot(world,d.x,d.z,d.halfW||30)) out.push(d);   // Art Direction v1: 群生の 植生(3D だけ・あたり なし)
       if (world.world3d && !world.corridor && REGION3D[world.regionId] && REGION3D[world.regionId].gardens) for (const g of gardenDressing3d(world, out.filter((o) => o.type === 'house' && o.collision))) out.push(g);
       if (world.world3d && !world.corridor) clearHousePlanting3d(world, out);
       return { objects: out, skipped, unresolved };
@@ -2559,21 +2559,39 @@
       const dock = { z, end: quay.x - 72, ramp: apron.x - 200, land: apron.x, halfWidth: 62, height: 55 };
       const berth = { x: quay.x - FERRY_BROW_ALONG * ACTOR_SIZE, z: z + dock.halfWidth + ACTOR_SIZE*2.7/2 + 14 };
       const landing = { x: quay.x, z: z + dock.halfWidth - 20, heading: Math.PI/2 };
-      const facilities = (island ? [
-        { spot: 'islandBeach', label: '島の港', width: ACTOR_SIZE * 1.9, depth: ACTOR_SIZE * 1.1, roof: '#69875b' }
+      // The facade, collision and furniture use the same measured floor plan.
+      function room(id, label, left, front, widths, depths, roof, use) {
+        const width = widths * ACTOR_SIZE, depth = depths * ACTOR_SIZE;
+        const x = left + width/2, z = front + depth/2;
+        const doorX = left + width*.30, opening = ACTOR_SIZE*1.05;
+        const rect = (x,z,width,depth) => ({x,z,width,depth});
+        const a = doorX-opening/2, b = doorX+opening/2, right = left+width;
+        const walls = [rect((left+a)/2,front,a-left,9),rect((right+b)/2,front,right-b,9),
+          rect(x,front+depth,width,9),rect(left,z,9,depth),rect(right,z,9,depth)];
+        const fixtures = [rect(right-47,z+8,65,depth*.52),rect(x-30,front+depth-39,width*.47,54)];
+        return {spot:id,label,x,z,width,depth,roof,use,doorX,opening,walls,fixtures,
+          eaveHeight:ACTOR_SIZE*1.86,roofWidth:width+18,roofDepth:depth+22,roofHeight:12};
+      }
+      const facilities = island ? [
+        room('islandBeach','島の港',spot('islandBeach').x+235,spot('islandBeach').z+65,3.2,2.7,'#69875b','hut')
       ] : [
-        { spot: 'hut', label: '海の家', width: ACTOR_SIZE * 2.15, depth: ACTOR_SIZE * 1.22, roof: '#427f89' },
-        { spot: 'fishmarket', label: '魚市場', width: ACTOR_SIZE * 2.8, depth: ACTOR_SIZE * 1.5, roof: '#b95b48' }
-      ]).map(f => ({ ...f, eaveHeight: ACTOR_SIZE * 1.52, roofWidth: f.width + 16,
-        roofDepth: f.depth + 18, roofHeight: 12, x: spot(f.spot).x + f.width / 2 + (island ? 235 : 0), z: spot(f.spot).z + f.depth / 2 + 65 }));
+        room('hut','海の家',spot('hut').x,spot('hut').z+65,3.4,2.8,'#427f89','hut'),
+        room('fishmarket','魚市場',spot('fishmarket').x,spot('fishmarket').z+65,3.9,3.1,'#b95b48','fish'),
+        room('portHome','浜辺の家',480,4030,3.15,2.7,'#67858c','home'),
+        room('warehouse','港の家',spot('warehouse').x+150,spot('warehouse').z-380,3.35,2.85,'#996348','home')
+      ];
       const canvasProps = [{ ...berth, emoji: '⛵', size: 116, layer: 'spot' },
         ...facilities.map(f => ({ x: f.x, z: f.z, emoji: f.spot === 'hut' ? '🏠' : '🏪', size: f.width, layer: 'spot' }))];
       return { dock, berth, landing, boardingSpot, facilities, canvasProps };
     }
+    function onHarbourPlot(world,x,z,reach) {
+      return world.harbour?.facilities.some(f => Math.abs(x-f.x)<f.roofWidth/2+reach &&
+        z>f.z-f.roofDepth/2-reach-90 && z<f.z+f.roofDepth/2+reach);
+    }
     function appendHarbourObstacles(world, out) {
       for (const f of world.harbour?.facilities || []) {
-        out.push({ kind: 'building', role: 'solid', shape: 'box', ang: 0,
-          x: f.x, z: f.z, hw: f.depth/2, hd: f.width/2, r: Math.max(f.width,f.depth)/2 });
+        for (const r of [...f.walls,...f.fixtures]) out.push({ kind:'building',role:'solid',shape:'box',ang:0,
+          x:r.x,z:r.z,hw:r.depth/2,hd:r.width/2,r:Math.hypot(r.width,r.depth)/2 });
       }
     }
     function harbourDeckY(d, x, z) {
@@ -3246,19 +3264,18 @@
         yield;
       }
       if (world.harbour) {
-        const { dock, facilities } = world.harbour;
+        const { dock } = world.harbour;
+        world.marks = (world.marks || []).filter(p => !onHarbourPlot(world,p.x,p.z,p.size||15));
         world.props = world.props.filter(p => {
+          if (regionId==='sea' && objectType3d(p)==='house' && !p.landmark) return false;
+          if (onHarbourPlot(world,p.x,p.z,Math.max(30,(p.size||60)*.8))) return false;
           if (p.landmark || p.mid) return true;
           if (regionId === 'jungle' || Math.abs(p.z-dock.z) < 620) {
             const margin = Math.max(26, propVisualHalf(p));
             if (p.x - margin < Math.max(shoreX(world,p.z),shoreX(world,p.z-margin),shoreX(world,p.z+margin))) return false;
           }
           if (p.x > dock.end-110 && p.x < dock.land+40 && Math.abs(p.z-dock.z) < 130) return false;
-          // Reserve the actual building footprint and an approach in front of the shop.
-          // Large neighbouring roofs can overhang the wall although their centres are clear.
-          const reach = Math.max(32, propVisualHalf(p));
-          return !facilities.some(f => Math.abs(p.x-f.x) < f.width/2+reach &&
-            p.z > f.z-f.depth/2-reach-ACTOR_SIZE*1.65 && p.z < f.z+f.depth/2+reach);
+          return true;
         });
       }
       // あたりはんてい: 「絵の 四角」では なく 地面に ついて いる ところ(COLLIDER)。
@@ -10504,7 +10521,18 @@
         // その ばの できごとを 1 枠に まとめる。のりばに 立って いる あいだ だけ
         // 「のる」/「もぐる」/「うかぶ」、住民が ちかい ときだけ「はなす」
         const ride = sim.gateHere ? sim.gateHere() : null;
+        const room=renderer.is3D && sim.world.harbour?.facilities.find(f =>
+          Math.abs(sim.player.x-f.x)<f.width/2 && Math.abs(sim.player.z-f.z)<f.depth/2);
+        const shelf=room ? room.fixtures.findIndex(r => Math.hypot(
+          Math.max(0,Math.abs(sim.player.x-r.x)-r.width/2),
+          Math.max(0,Math.abs(sim.player.z-r.z)-r.depth/2))<75) : -1;
+        const exhibits=room && (room.use==='fish' ? [
+          ['鮮魚をみる','銀色の魚と赤い魚が、木箱に一尾ずつ並んでいる。'],['木箱をみる','奥の棚には、朝市で使う小さな木箱が積んである。']
+        ] : room.use==='home' ? [
+          ['寝台をみる','海の色の掛け布と、ふっくらした枕。'],['本棚をみる','背表紙の色が違う本が、手の届く棚に並んでいる。']
+        ] : [['品物をみる','窓ぎわの台に、色とりどりの包みが並んでいる。'],['棚をみる','棚には持ち帰り用の小箱が並んでいる。']]);
         setAct(ride ? { kind: 'ride', label: ride.way==='sail' && sim.world.harbour ? (ride.to==='jungle'?'島行き':'本土行き')+'のふねに のる' : ride.action || 'のる' }
+          : shelf>=0 ? {kind:'inspect',label:exhibits[shelf][0],note:exhibits[shelf][1]}
           : sim.nearest ? { kind: 'talk', label: '💬 はなす' } : null);
         const nearest = sim.nearest;
         const canAccompany=nearest?.related && !nearest.follow && nearest.behavior!=='sleep';
@@ -10513,6 +10541,7 @@
         // ボタンの なまえだけ かわって「なにが おきるのか」わからない ままに しない。
         // のりばに 立って いる あいだは、gate の verb を そのまま した に 出す
         const hint = ride ? `【${(sim.spot && sim.spot.label) || ride.action}】${ride.verb || ride.action}`
+          : room ? '【'+room.label+'】'+(shelf>=0?'近くの品を調べられる。':'棚に近づいてみよう。')
           : nearest ? `${nearest.label}が ${VERBS[nearest.behavior] || 'いる'}` : sim.spot ? `【${sim.spot.label}】${sim.spot.secret ? 'ひみつの ばしょ。' : ''}${HINT_DEFAULT}` : sim.zone ? `【${sim.zone.label}】${HINT_DEFAULT}` : HINT_DEFAULT;
         if (hint !== lastHint) { lastHint = hint; hintEl.textContent = hint; }
         if (banner && now >= bannerUntil) { banner = null; bannerEl.classList.add('hidden'); }
@@ -10796,6 +10825,7 @@
         if (trans?.voyage && act?.kind === 'skipVoyage') { trans.t=trans.duration; return; }
         if(trans?.docked && act?.kind==='disembark') return disembark();
         if (!act || trans) return;
+        if (act.kind === 'inspect') return showBanner(act.note,3600);
         if (act.kind === 'talk') return talk();
         const g = sim.gateHere ? sim.gateHere() : null;
         if (g) beginTransition(g);
