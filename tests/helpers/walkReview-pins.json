@@ -1,53 +1,73 @@
 {
   "meguru.js": {
     "before": "caf5d2349fc86efcc99a3453fa32d785cceb78dd",
-    "after": "916d6ca115fc68276ecdfe5fe4b117745c525f6a",
-    "size": 1072965,
+    "after": "495722f83de91751648919bb97b95b369c61d8c1",
+    "size": 1073274,
     "reverse": [
       [
-        1066609,
-        1066735,
+        1066918,
+        1067044,
         ""
       ],
       [
-        1065307,
-        1066201,
+        1065616,
+        1066510,
         "      let mapScreen = null;\n"
       ],
       [
-        1042462,
-        1042572,
+        1042771,
+        1042881,
         "        const events = sim.step(dt, pad.vector());\n"
       ],
       [
-        1039521,
-        1039586,
+        1039830,
+        1039895,
         "          for (const ev of sim.step(dt, input)) {\n"
       ],
       [
-        963845,
-        964591,
+        1033039,
+        1033101,
+        "          const ev = w.step(dt, pad.vector());\n"
+      ],
+      [
+        964095,
+        964885,
         ""
       ],
       [
-        963562,
-        963728,
+        963812,
+        963978,
         "      const pad = S.createTouchPad(row, { mode: 'vector', sticky: true, before: row.firstChild || null, label: 'ここを なぞって あるく' });\n"
       ],
       [
-        955565,
-        955736,
+        955815,
+        955986,
         "          picked = best ? best.id : null; draw(); return best ? best.id : null;\n"
       ],
       [
-        952316,
-        952407,
+        952566,
+        952657,
         ""
       ],
       [
-        913838,
-        914355,
+        914088,
+        914605,
         ""
+      ],
+      [
+        886256,
+        886304,
+        "        if (player.moving) {\n"
+      ],
+      [
+        884876,
+        885157,
+        "          const fwd = -inp.y / m * inputDir, side = inp.x / m * inputDir;\n"
+      ],
+      [
+        883839,
+        883892,
+        "      function step(dt, v) {\n"
       ],
       [
         518732,
@@ -179,7 +199,7 @@
   },
   "index.html": {
     "before": "67277cd4b099f1c3d8a5e60af011d2cb7af74fed",
-    "after": "03bfa6c68d50b3e0b313475dc8dbbc084cb8b2c6",
+    "after": "5be909cc237ed192c532b3a21063c62bee161b9a",
     "size": 73934,
     "reverse": [
       [
@@ -201,7 +221,7 @@
   },
   "tools/pages/allowlist.json": {
     "before": "6d5bb52b2313814dfe4fdbed2744cea4d7275c3a",
-    "after": "39c8d6be1064ea5bf8708b03301debce37405162",
+    "after": "273528639c95b7b2efd462514f35565d8b2a8c04",
     "size": 330166,
     "reverse": [
       [

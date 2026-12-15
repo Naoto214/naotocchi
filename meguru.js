@@ -8069,7 +8069,7 @@
           if (ml > cap) { a.x = bx + mx * cap / ml; a.z = bz + mz * cap / ml; }
         });
       }
-      function step(dt, v) {
+      function step(dt, v, screenRelative = false) {
         frame++;
         const inp = v || { x: 0, y: 0 };
         player.moving = !!(inp.x || inp.y);
@@ -8082,7 +8082,9 @@
           // 道に そって: がめんの うえ/した = 道の まえ/うしろ、ひだり/みぎ = 道の よこ。レールでは なく 帯の なかを あるく
           const m = Math.hypot(inp.x, inp.y) || 1;
           const spd = RULES.playerSpeed * state.speedMultiplier * Math.min(1, m);
-          const fwd = -inp.y / m * inputDir, side = inp.x / m * inputDir;
+          const angle = camera.yaw - h;
+          const fwd = screenRelative ? (-inp.y * Math.cos(angle) - inp.x * Math.sin(angle)) / m : -inp.y / m * inputDir;
+          const side = screenRelative ? (inp.x * Math.cos(angle) - inp.y * Math.sin(angle)) / m : inp.x / m * inputDir;
           let s = state.s + fwd * spd * dt;
           let u = state.u + side * spd * dt;
           const mx = Math.sin(h) * fwd + Math.cos(h) * side, mz = Math.cos(h) * fwd - Math.sin(h) * side;
@@ -8098,7 +8100,7 @@
         // カメラの むきは 道の むきへ(もどる ときは うしろむき)。道は ずっと すこしずつ 曲がる ので、
         // たんさくの「あそび(deadZone)を こえたら まわす」だと とまる → きゅうに まわる を くりかえす。
         // ここは あそび なしで なめらかに おいかける(はやさの 上限は おなじ turnRate)
-        if (player.moving) {
+        if (player.moving && !screenRelative) {
           let want = player.heading, pd = P.h;
           if (Math.cos(pd - want) < 0) pd += Math.PI;
           want = want + wrapAngle(pd - want) * RULES.cam.pathAssist;
@@ -9211,7 +9213,8 @@
       });
       wrap.addEventListener('pointermove', e => {
         if (e.pointerId !== lookPointer) return;
-        sim.camera.yaw = wrapAngle(sim.camera.yaw + (e.clientX - lookX) * .006);
+        const rig = corr ? corr.walk.camera : sim.camera;
+        rig.yaw = wrapAngle(rig.yaw + (e.clientX - lookX) * .006);
         lookX = e.clientX;
       });
       wrap.addEventListener('lostpointercapture', e => {
@@ -10063,7 +10066,7 @@
           if (c.t >= CORRIDOR_COVER.fadeIn) { c.phase = 'walk'; c.t = 0; corridorDistant(); }
         } else if (c.phase === 'walk') {
           c.cover = Math.max(0, 1 - c.t / CORRIDOR_COVER.fadeOut);
-          const ev = w.step(dt, pad.vector());
+          const ev = w.step(dt, pad.vector(), renderer.is3D);
           const st = w.stage(), newStage = st.index !== c.stage;
           corridorDistant();
           // 終端の てまえ(あるいて fadeIn 秒の ぶん)から、s に あわせて くらく する。とまれば そのまま、もどれば また あかるく
