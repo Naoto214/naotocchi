@@ -1,4 +1,16 @@
 {
+ ".github/workflows/minigame-quality.yml": {
+  "size": 2739,
+  "after": "7b27b2e66fa72499d33da5bd3cbc0cc504ff01fd",
+  "before": "f526edf2233ed4990c73933da29164247478db93",
+  "reverse": [
+   [
+    2298,
+    2476,
+    "            --games road-themed,fruit-slice,sushi-belt,space-gunner-3d,downhill-snow,quick:eat,quick:coins,quick:mole,quick:bento \\\n"
+   ]
+  ]
+ },
  "docs/minigame-quality/PROGRESS.md": {
   "size": 25925,
   "after": "b0c057cac5281dadef60c576503014157c77eee1",

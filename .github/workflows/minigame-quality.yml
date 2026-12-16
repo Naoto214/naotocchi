@@ -56,7 +56,7 @@ jobs:
         # 品質基準 Q-RG-6。本番公開の あとは 同じ スクリプトを --base https://naoto214.github.io/naotocchi/ で 走らせる
         run: |
           node tools/minigame-quality/play-check.cjs --engines chromium,webkit \
-            --games road-themed,fruit-slice,sushi-belt,space-gunner-3d,downhill-snow,quick:eat,quick:coins,quick:mole,quick:bento \
+            --games road-themed,road-city,p3-space,stack-themed,stack-snowman,fruit-slice,sushi-belt,space-gunner-3d,downhill-snow,quick:eat,quick:coins,quick:mole,quick:bento \
             --shots test-results/minigame-quality/play --json test-results/minigame-quality/play-check.json
       - uses: actions/upload-artifact@v4
         if: always()
