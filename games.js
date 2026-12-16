@@ -279,8 +279,12 @@
         const { ctx, W, H } = createMgCanvas(canvas, 215, { grow: true, maxGrow: 1.8 });
         const road = createPseudoRoad(ctx, W, H, { drawEmoji:drawProp, colors: (dark) => (dark ? { grass: th.ground[0], rumble: th.rumble[0], road: th.road[0], lane: scene === 'space' ? 'rgba(160,170,255,.25)' : '#fff8c8' } : { grass: th.ground[1], rumble: th.rumble[1], road: th.road[1] }) });
         const { SEG_LEN, PLAYER_Z, segments } = road;
-        // はじめは 15、おわりに 23〜28(SEG/秒)。物が 見えてから とどくまで 約2.8秒 → 約1.6秒
-        const START_SPEED = SEG_LEN * 15, MAX_SPEED = SEG_LEN * lerp(23, 28, difficulty);
+        // はじめは 15、おわりに 26〜31(SEG/秒)。物が 見えてから とどくまで 約2.8秒 → 約1.6〜1.35秒
+        // 2026-12-16 オーナー指摘「後半 もう少し 速くても よい」: 最高速を 23〜28 → 26〜31 に 上げ、
+        // 上がり方を pr^1.3 に して 前半(なれる 時間)は ほぼ これまで どおり、後半だけ 速く する。
+        // 物の 間かくは 秒で きめて いるので、速く なっても 判断の 時間(列と 列の 間)は へらない。
+        // 流れ星(p3-space)は 予告を 読む 時間が いのちなので、これまでの 23〜28・直線の まま
+        const START_SPEED = SEG_LEN * 15, MAX_SPEED = SEG_LEN * (METEOR ? lerp(23, 28, difficulty) : lerp(26, 31, difficulty)), SPEED_CURVE = METEOR ? 1 : 1.3;
         // 物と 物の 間(秒)。はじめ 1.15秒 → おわり 0.78〜0.66秒。後半は「取る物と よける物が 同時に 来る列」も まぜて 判断を ふやす
         const GAP_START = 1.15, GAP_END = lerp(0.78, 0.66, difficulty), PAIR_FROM = 0.35, PAIR_CHANCE = lerp(0.3, 0.42, difficulty);
         const progress = () => clamp(elapsed / (DURATION_MS / 1000), 0, 1);
@@ -340,7 +344,7 @@
         if (METEOR) { spawn(PLAYER_Z + SEG_LEN * 42); nextSpawnZ = PLAYER_Z + SEG_LEN * (42 + 15 * GAP_START); }
         function update(dt, now) {
           elapsed += dt;
-          const pr = progress(), target = lerp(START_SPEED, MAX_SPEED, pr);
+          const pr = progress(), target = lerp(START_SPEED, MAX_SPEED, Math.pow(pr, SPEED_CURVE));
           speed = Math.min(target, speed + target * dt / 1.2);
           position += speed * dt;
           if (position >= TRACK_LEN) { position -= TRACK_LEN; for (const it of items) it.z -= TRACK_LEN; nextSpawnZ -= TRACK_LEN; }
@@ -470,6 +474,7 @@
         const colors = palette || ['#f6a5c0', '#a5d8f6', '#c8f6a5', '#f6e2a5', '#d3a5f6', '#a5f6d8', '#f6c8a5'];
         let running = true, rafId = null, last = null, blocks = [], swing = { x: 0, w: 0, dir: 1, speed: lerp(120, 170, difficulty) }, falling = null, camY = 0, perfects = 0, combo = 0, msg = '', msgUntil = 0, parts = [], scraps = [], over = false, bestH = 0, shake = 0;
         const startTime = performance.now() + MG_ACTION_START_GRACE_MS, meter = mgPlayMeter();
+        let drops = 0;
         container.innerHTML = `
           <div class="mg-header"><span id="stTimer">残り：${Math.round(DURATION_MS / 1000)}秒</span><span id="stScore">だん0／✨ 0</span></div>
           <div class="mg-title">${title}</div>
@@ -483,6 +488,20 @@
         const say = (t, ms = 800) => { msg = t; msgUntil = performance.now() + ms; hint.textContent = t; };
         const hud = () => { scoreEl.textContent = `だん${blocks.length - 1}／✨ ${perfects}`; };
         blocks.push({ x: (W - BASE_W) / 2, w: BASE_W, y: GROUND - BLOCK_H, color: colors[0], wob: 0 });
+        // 2026-12 オーナー指摘(単調): いまの キャラが 空とぶ くるまに のって タワーの よこに うかび、
+        // つんだ 高さに あわせて のぼりながら 声を かける。タワーは つねに 土台(まんなか 62%)の 中に
+        // おさまるので、右の すきま(81%〜)と 一段 下の 高さに おけば、ゆれる ブロック・落ちる ブロック・
+        // ガイド線の じゃまに ならない。ことばは 乱数を つかわず 順番に まわす(採点の 乱数列を かえない)
+        const buddy = { y: GROUND - BLOCK_H, hop: 0, line: 'がんばれ!', lineUntil: startTime + 1800, n: 0, lastCall: 0 };
+        const CHEER = {
+          perfect: ['よくやった!', 'ぴったり!', 'うまい!', 'その調子!'],
+          combo: ['すごい連続!', 'とまらない!', '名人だ!'],
+          ok: ['いいね!', 'その調子!', 'ナイス!'],
+          thin: ['おちついて!', 'まだいける!', 'ゆっくりね!'],
+        };
+        // 5だんごとの 声は 高さに あう ことば(空の 色も 高く なるほど 夜空へ かわる)
+        const LEVEL_WORDS = ['だん!たかいぞ!', 'だん!いい景色!', 'だん!雲までとどく!', 'だん!星が見える!'];
+        const cheer = (kind) => { const list = CHEER[kind]; buddy.line = list[buddy.n++ % list.length]; buddy.lineUntil = performance.now() + 1300; buddy.hop = 1; };
         // ゆれの はじめの いちと むきは 毎回 らんすう。ただし まんなか(ぴったり)から MIN_OFF 以上 はなして、
         // 開始 ちょくごに おすだけで パーフェクトに ならないように する
         // Phase 3(2026-11-26): 1だんごとに ゆれを はしから やりなおす(つまれた ブロックの 真上から はじめない)。
@@ -496,16 +515,18 @@
         }
         swing.w = BASE_W; resetSwing();
         const topY = () => blocks[blocks.length - 1].y;
-        function drop() { if (!running || falling || over || performance.now() < startTime) return; meter.act(); falling = { x: swing.x, w: swing.w, y: topY() - BLOCK_H * 3.2 - camY * 0 - 60, vy: 0, color: colors[blocks.length % colors.length] }; falling.y = camTop() + 26; }
+        function drop() { if (!running || falling || over || performance.now() < startTime) return; meter.act(); drops++; falling = { x: swing.x, w: swing.w, y: topY() - BLOCK_H * 3.2 - camY * 0 - 60, vy: 0, color: colors[blocks.length % colors.length] }; falling.y = camTop() + 26; }
         const camTop = () => topY() - H * 0.62 + 40; // カメラの うえはし(ワールド座標)
         container.querySelector('#stDrop').addEventListener('pointerdown', (e) => { e.preventDefault(); drop(); });
         canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); drop(); });
         function land() {
           const top = blocks[blocks.length - 1]; const L = Math.max(falling.x, top.x), R = Math.min(falling.x + falling.w, top.x + top.w); const overlap = R - L;
-          if (overlap <= 4) { over = true; shake = 12; scraps.push({ x: falling.x, w: falling.w, y: falling.y, vy: 60, vx: falling.x < top.x ? -60 : 60, rot: 0, color: falling.color }); falling = null; say('💥おちた…', 1500); setTimeout(() => { if (running) finish(); }, 1400); return; }
+          if (overlap <= 4) { over = true; shake = 12; scraps.push({ x: falling.x, w: falling.w, y: falling.y, vy: 60, vx: falling.x < top.x ? -60 : 60, rot: 0, color: falling.color }); falling = null; say('💥おちた…', 1500); buddy.line = 'どんまい!'; buddy.lineUntil = performance.now() + 1500; setTimeout(() => { if (running) finish(); }, 1400); return; }
           const off = Math.abs((falling.x + falling.w / 2) - (top.x + top.w / 2));
           if (off < 5) { sfx('coin'); perfects++; combo++; const nw = Math.min(BASE_W, top.w + 6); blocks.push({ x: top.x + (top.w - nw) / 2, w: nw, y: top.y - BLOCK_H, color: falling.color, wob: 0, perfect: true }); say(combo > 1 ? `✨パーフェクト×${combo}!` : '✨パーフェクト!', 700); for (let i = 0; i < 10; i++) parts.push({ x: top.x + top.w / 2 + (Math.random() - 0.5) * nw, y: top.y - BLOCK_H, vx: (Math.random() - 0.5) * 120, vy: -40 - Math.random() * 80, life: 0.6, color: '#fff' }); }
           else { sfx('pop'); combo = 0; if (falling.x < L) scraps.push({ x: falling.x, w: L - falling.x, y: top.y - BLOCK_H, vy: 20, vx: -40, rot: 0, color: falling.color }); if (falling.x + falling.w > R) scraps.push({ x: R, w: falling.x + falling.w - R, y: top.y - BLOCK_H, vy: 20, vx: 40, rot: 0, color: falling.color }); blocks.push({ x: L, w: overlap, y: top.y - BLOCK_H, color: falling.color, wob: 0 }); if (overlap < 22) say('ほそい…!', 600); }
+          const lv = blocks.length - 1, nb = blocks[blocks.length - 1];
+          if (lv % 5 === 0) { buddy.line = lv + LEVEL_WORDS[Math.min(LEVEL_WORDS.length - 1, lv / 5 - 1)]; buddy.lineUntil = performance.now() + 1500; buddy.hop = 1; } else if (nb.perfect) cheer(combo >= 3 ? 'combo' : 'perfect'); else if (nb.w < 22) cheer('thin'); else if (lv % 2 === 0) cheer('ok');
           falling = null; hud(); swing.w = blocks[blocks.length - 1].w; swing.speed = lerp(120, 170, difficulty) + blocks.length * 4; bestH = Math.max(bestH, blocks.length - 1); resetSwing();
         }
         function update(dt, now) {
@@ -515,6 +536,33 @@
           for (const s of scraps) { s.vy += 900 * dt; s.y += s.vy * dt; s.x += s.vx * dt; s.rot += s.vx * dt * 0.02; } scraps = scraps.filter((s) => s.y - camY < H + 60);
           for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt; p.life -= dt; } parts = parts.filter((p) => p.life > 0);
           for (const b of blocks) b.wob *= 0.9; if (shake > 0) shake -= dt * 30;
+          // キャラの くるまは つんだ いちばん上の 一段 下へ、すこし おくれて ふわっと のぼる
+          buddy.y += ((tw + BLOCK_H * 0.6) - buddy.y) * Math.min(1, dt * 3.2); buddy.hop = Math.max(0, buddy.hop - dt * 2.5);
+          if (!over && !buddy.lastCall && DURATION_MS - (now - startTime) < 5000) { buddy.lastCall = 1; buddy.line = 'ラストスパート!'; buddy.lineUntil = now + 1600; }
+        }
+        function drawBuddy(now) {
+          const cx = W * 0.905, bob = reducedMotion() ? 0 : Math.sin(now / 420) * 2.5, cy = buddy.y - camY + bob - Math.sin(buddy.hop * Math.PI) * 6;
+          if (cy < -40 || cy > H + 40) return;
+          const cw = Math.min(56, W * 0.18), dh = cw * 0.62; // dh = ドームの 高さ
+          ctx.save();
+          // ふんしゃの ほのお
+          const fl = reducedMotion() ? 0.8 : 0.7 + Math.sin(now / 55) * 0.3;
+          ctx.fillStyle = 'rgba(255,170,60,.85)'; for (const dx of [-cw * 0.28, cw * 0.28]) { ctx.beginPath(); ctx.moveTo(cx + dx - 4, cy + 7); ctx.lineTo(cx + dx + 4, cy + 7); ctx.lineTo(cx + dx, cy + 7 + 9 * fl); ctx.closePath(); ctx.fill(); }
+          // キャラ(ドームの 中)
+          ctx.fillStyle = 'rgba(200,235,255,.45)'; ctx.beginPath(); ctx.ellipse(cx, cy - 5, cw * 0.42, dh, 0, Math.PI, 0); ctx.fill();
+          ctx.font = `${Math.round(dh * 1.35)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#000'; ctx.fillText(currentSprite(), cx, cy - 8 - dh * 0.45);
+          ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(cx, cy - 5, cw * 0.42, dh, 0, Math.PI, 0); ctx.stroke();
+          // くるまの からだ
+          const g = ctx.createLinearGradient(0, cy - 6, 0, cy + 8); g.addColorStop(0, '#ff9a6b'); g.addColorStop(1, '#d9533a'); ctx.fillStyle = g; mgRoundRect(ctx, cx - cw / 2, cy - 6, cw, 13, 6);
+          ctx.fillStyle = '#ffe08a'; ctx.beginPath(); ctx.arc(cx - cw / 2 + 5, cy, 2.2, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.arc(cx + cw / 2 - 5, cy, 2.2, 0, Math.PI * 2); ctx.fill();
+          // ふきだし: くるまの 下(つんだ 段の よこ)。ゆれる ブロック・ガイド線とは かさならない 高さ
+          if (now < buddy.lineUntil && buddy.line) {
+            ctx.font = 'bold 11px sans-serif'; const bw = (ctx.measureText(buddy.line)?.width || buddy.line.length * 11) + 12, bx = Math.max(4, W - 6 - bw), by = cy + 18;
+            ctx.globalAlpha = clamp((buddy.lineUntil - now) / 250, 0, 1); ctx.fillStyle = 'rgba(255,255,255,.92)'; mgRoundRect(ctx, bx, by, bw, 18, 9);
+            ctx.beginPath(); ctx.moveTo(cx - 4, by + 1); ctx.lineTo(cx, by - 5); ctx.lineTo(cx + 4, by + 1); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#7a3b12'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(buddy.line, bx + bw / 2, by + 9.5);
+          }
+          ctx.restore();
         }
         function block(x, y, w, color, emoji, rot = 0) { ctx.save(); ctx.translate(x + w / 2, y - camY + BLOCK_H / 2); ctx.rotate(rot); ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(-w / 2 + 3, -BLOCK_H / 2 + 4, w, BLOCK_H); const g = ctx.createLinearGradient(0, -BLOCK_H / 2, 0, BLOCK_H / 2); g.addColorStop(0, color); g.addColorStop(1, mgShade(color, 0.72)); ctx.fillStyle = g; mgRoundRect(ctx, -w / 2, -BLOCK_H / 2, w, BLOCK_H, 4); if (outline) { ctx.strokeStyle = outline; ctx.lineWidth = 1.5; ctx.stroke(); } ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(-w / 2 + 3, -BLOCK_H / 2 + 2, w - 6, 3); if (emoji && w > 18) { ctx.font = `${Math.round(BLOCK_H * 0.7)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; if (!drawStackBlockArt(ctx, emoji, Math.round(BLOCK_H * 0.7))) ctx.fillText(emoji, 0, 1); } ctx.restore(); }
         function render(now) {
@@ -524,6 +572,7 @@
           ctx.fillStyle = 'rgba(255,255,255,.7)'; for (let i = 0; i < 5; i++) { const cy = ((i * 97 + 40) - camY * 0.4) % (H + 80) - 40; const cx = (i * 61) % W; ctx.beginPath(); ctx.arc(cx, cy, 12, 0, Math.PI * 2); ctx.arc(cx + 14, cy - 5, 15, 0, Math.PI * 2); ctx.arc(cx + 30, cy, 10, 0, Math.PI * 2); ctx.fill(); }
           if (GROUND - camY < H + 10) { ctx.fillStyle = '#6b8e4e'; ctx.fillRect(0, GROUND - camY, W, H - (GROUND - camY) + 10); }
           for (const b of blocks) block(b.x, b.y, b.w, b.color, blockEmoji);
+          drawBuddy(now);
           for (const s of scraps) block(s.x, s.y, s.w, s.color, null, s.rot);
           if (!over) { const y = falling ? falling.y : camTop() + 26; const x = falling ? falling.x : swing.x, w = falling ? falling.w : swing.w; const color = falling ? falling.color : colors[blocks.length % colors.length];
             // クレーン
@@ -549,8 +598,10 @@
         function finish() {
           if (!running) return; running = false; cancelAnimationFrame(rafId); container.querySelectorAll('button').forEach((b) => { b.disabled = true; });
           const n = blocks.length - 1; const score = clamp(Math.round(8 + n * 7 + perfects * 4), 8, 100);
-          say(over ? `${n}だんつんだ!` : `⏰ ${n}だんつんだ!✨${perfects}`, 2600); render(performance.now());
-          const play = meter.done();
+          say(over ? `${n}だんつんだ!` : `⏰ ${n}だんつんだ!✨${perfects}`, 2600); buddy.line = n >= 10 ? 'よくやった!' : 'おつかれさま!'; buddy.lineUntil = performance.now() + 2600; render(performance.now());
+          // 2026-12-16(Q-RG-8): 2回 おとして 1だんでも つめば「あそんだ」。以前は 5〜6秒で くずれると 4秒区切りが
+          // 1つしか なく、何だんも つんだのに「記録しないよ」に なっていた。1回 おして あとは 放置、は これまでどおり 記録しない
+          const play = meter.done({ achieved: n > 0 && drops >= 2 });
           setTimeout(() => onComplete(score, null, play), 650);
         }
         hud();

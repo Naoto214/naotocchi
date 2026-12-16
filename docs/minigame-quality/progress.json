@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14",
+ "updated": "2026-12-16",
  "rounds": [
   {
    "date": "2026-12-14",
@@ -37,6 +37,21 @@
    "pr": "#630",
    "deploy": "live",
    "verification": "自動テスト（npm test）・手元ブラウザ（Chromium）とCI（Chromium・WebKit）で8本を開始→点数→報酬まで通しプレイ。本番操作（Chromium・スマホ幅・タッチ）：8本とも開始→終了→点数→コイン・記録まで確認、しるしの表示も確認（2026-12-14）。WebKitでの本番操作・スマートフォン実機：未実施"
+  },
+  {
+   "date": "2026-12-16",
+   "target": "第3弾：ロードランの後半の速さ・つみあげタワーの声かけ",
+   "summary": "ロードラン系5本（後半を速く）・つみあげタワー6本（空とぶくるまのキャラの声かけ、すぐ崩れた回も記録）",
+   "standards": [
+    "Q-DF-1",
+    "Q-FN-2",
+    "Q-FN-4",
+    "Q-RG-6",
+    "Q-RG-8"
+   ],
+   "pr": "#636",
+   "deploy": "pr",
+   "verification": "自動テスト（npm test・ハーネス、全100本の早期終了走査）・手元ブラウザ（Chromium、スクリーンショットで見た目確認）・CI（Chromium・WebKit）で開始→点数→報酬まで通しプレイ。本番操作：公開後に実施。WebKitでの本番操作・スマートフォン実機：未実施。本人の再プレイ：未"
   }
  ],
  "games": [
@@ -49,37 +64,44 @@
     "速すぎる（開始直後から最高速）",
     "良い物・悪い物の区別がつきにくい",
     "左右ボタンの反応が悪い（小さな矢印以外は無反応）",
-    "（調査）点数が物の数に依存"
+    "（調査）点数が物の数に依存",
+    "（本人 2026-12-16）後半もう少し速くてもよい"
    ],
    "improvements": [
     "序盤ゆっくり→徐々に速く・後半は2こ組",
     "丸い光＋／赤トゲ✕のしるし・開始時の見本",
     "左右2分割パッド（押した瞬間に1レーン）",
     "点数を割合で計算",
-    "海テーマの景色から🐚（取る物と同じ絵）を除外"
+    "海テーマの景色から🐚（取る物と同じ絵）を除外",
+    "後半を速く（最高速26〜31・前半はほぼ同じ）"
    ],
    "rolloutFrom": null,
    "autoTest": "pass",
    "browserTest": "pass",
-   "pr": "#626",
-   "deploy": "live",
-   "ownerFinal": "no",
-   "notes": [],
-   "prodTest": "pass"
+   "pr": "#626・#636",
+   "deploy": "pr",
+   "ownerFinal": "recheck",
+   "notes": []
   },
   {
    "id": "stack-themed",
    "name": "つみあげタワー",
    "kind": "normal",
-   "ownerPlay": "no",
-   "issues": [],
-   "improvements": [],
+   "ownerPlay": "yes",
+   "issues": [
+    "（本人 2026-12-16）少し単調",
+    "（調査）5〜6秒で崩れると記録・コインなし"
+   ],
+   "improvements": [
+    "キャラが空とぶくるまでタワーと一緒にのぼり声かけ",
+    "2回落として1だん積めば記録"
+   ],
    "rolloutFrom": null,
-   "autoTest": "none",
-   "browserTest": "none",
-   "pr": null,
-   "deploy": "none",
-   "ownerFinal": "no",
+   "autoTest": "pass",
+   "browserTest": "pass",
+   "pr": "#636",
+   "deploy": "pr",
+   "ownerFinal": "recheck",
    "notes": []
   },
   {
@@ -87,14 +109,18 @@
    "name": "ゆきだるまタワー",
    "kind": "normal",
    "ownerPlay": "no",
-   "issues": [],
-   "improvements": [],
-   "rolloutFrom": null,
-   "autoTest": "none",
-   "browserTest": "none",
-   "pr": null,
-   "deploy": "none",
-   "ownerFinal": "no",
+   "issues": [
+    "（調査）5〜6秒で崩れると記録・コインなし"
+   ],
+   "improvements": [
+    "つみあげタワーと同じ本体：キャラの声かけ・すぐ崩れても記録"
+   ],
+   "rolloutFrom": "stack-themed",
+   "autoTest": "pass",
+   "browserTest": "pass",
+   "pr": "#636",
+   "deploy": "pr",
+   "ownerFinal": "recheck",
    "notes": []
   },
   {
@@ -263,16 +289,16 @@
    "ownerPlay": "no",
    "issues": [],
    "improvements": [
-    "ロードランと同じ本体：速さ・しるし・2分割パッド・点数"
+    "ロードランと同じ本体：速さ・しるし・2分割パッド・点数",
+    "後半の速さ（ロードランから）"
    ],
    "rolloutFrom": "road-themed",
    "autoTest": "pass",
    "browserTest": "pass",
-   "pr": "#626",
-   "deploy": "live",
+   "pr": "#626・#636",
+   "deploy": "pr",
    "ownerFinal": "recheck",
-   "notes": [],
-   "prodTest": "pass"
+   "notes": []
   },
   {
    "id": "fp-dungeon",
@@ -1425,30 +1451,34 @@
    "ownerPlay": "no",
    "issues": [],
    "improvements": [
-    "ロードランと同じ本体：速さ・しるし・2分割パッド・点数"
+    "ロードランと同じ本体：速さ・しるし・2分割パッド・点数",
+    "後半の速さ（ロードランから）"
    ],
    "rolloutFrom": "road-themed",
    "autoTest": "pass",
    "browserTest": "pass",
-   "pr": "#626",
-   "deploy": "live",
+   "pr": "#626・#636",
+   "deploy": "pr",
    "ownerFinal": "recheck",
-   "notes": [],
-   "prodTest": "pass"
+   "notes": []
   },
   {
    "id": "stack-harvest",
    "name": "しゅうかくタワー",
    "kind": "normal",
    "ownerPlay": "no",
-   "issues": [],
-   "improvements": [],
-   "rolloutFrom": null,
-   "autoTest": "none",
-   "browserTest": "none",
-   "pr": null,
-   "deploy": "none",
-   "ownerFinal": "no",
+   "issues": [
+    "（調査）5〜6秒で崩れると記録・コインなし"
+   ],
+   "improvements": [
+    "つみあげタワーと同じ本体：キャラの声かけ・すぐ崩れても記録"
+   ],
+   "rolloutFrom": "stack-themed",
+   "autoTest": "pass",
+   "browserTest": "pass",
+   "pr": "#636",
+   "deploy": "pr",
+   "ownerFinal": "recheck",
    "notes": []
   },
   {
@@ -1456,14 +1486,18 @@
    "name": "きのみタワー",
    "kind": "normal",
    "ownerPlay": "no",
-   "issues": [],
-   "improvements": [],
-   "rolloutFrom": null,
-   "autoTest": "none",
-   "browserTest": "none",
-   "pr": null,
-   "deploy": "none",
-   "ownerFinal": "no",
+   "issues": [
+    "（調査）5〜6秒で崩れると記録・コインなし"
+   ],
+   "improvements": [
+    "つみあげタワーと同じ本体：キャラの声かけ・すぐ崩れても記録"
+   ],
+   "rolloutFrom": "stack-themed",
+   "autoTest": "pass",
+   "browserTest": "pass",
+   "pr": "#636",
+   "deploy": "pr",
+   "ownerFinal": "recheck",
    "notes": []
   },
   {
@@ -1557,16 +1591,16 @@
    "ownerPlay": "no",
    "issues": [],
    "improvements": [
-    "ロードランと同じ本体：速さ・しるし・2分割パッド・点数"
+    "ロードランと同じ本体：速さ・しるし・2分割パッド・点数",
+    "後半の速さ（ロードランから）"
    ],
    "rolloutFrom": "road-themed",
    "autoTest": "pass",
    "browserTest": "pass",
-   "pr": "#626",
-   "deploy": "live",
+   "pr": "#626・#636",
+   "deploy": "pr",
    "ownerFinal": "recheck",
-   "notes": [],
-   "prodTest": "pass"
+   "notes": []
   },
   {
    "id": "road-desert",
@@ -1575,30 +1609,34 @@
    "ownerPlay": "no",
    "issues": [],
    "improvements": [
-    "ロードランと同じ本体：速さ・しるし・2分割パッド・点数"
+    "ロードランと同じ本体：速さ・しるし・2分割パッド・点数",
+    "後半の速さ（ロードランから）"
    ],
    "rolloutFrom": "road-themed",
    "autoTest": "pass",
    "browserTest": "pass",
-   "pr": "#626",
-   "deploy": "live",
+   "pr": "#626・#636",
+   "deploy": "pr",
    "ownerFinal": "recheck",
-   "notes": [],
-   "prodTest": "pass"
+   "notes": []
   },
   {
    "id": "stack-sakura",
    "name": "さくらタワー",
    "kind": "normal",
    "ownerPlay": "no",
-   "issues": [],
-   "improvements": [],
-   "rolloutFrom": null,
-   "autoTest": "none",
-   "browserTest": "none",
-   "pr": null,
-   "deploy": "none",
-   "ownerFinal": "no",
+   "issues": [
+    "（調査）5〜6秒で崩れると記録・コインなし"
+   ],
+   "improvements": [
+    "つみあげタワーと同じ本体：キャラの声かけ・すぐ崩れても記録"
+   ],
+   "rolloutFrom": "stack-themed",
+   "autoTest": "pass",
+   "browserTest": "pass",
+   "pr": "#636",
+   "deploy": "pr",
+   "ownerFinal": "recheck",
    "notes": []
   },
   {
@@ -1621,14 +1659,18 @@
    "name": "おちばタワー",
    "kind": "normal",
    "ownerPlay": "no",
-   "issues": [],
-   "improvements": [],
-   "rolloutFrom": null,
-   "autoTest": "none",
-   "browserTest": "none",
-   "pr": null,
-   "deploy": "none",
-   "ownerFinal": "no",
+   "issues": [
+    "（調査）5〜6秒で崩れると記録・コインなし"
+   ],
+   "improvements": [
+    "つみあげタワーと同じ本体：キャラの声かけ・すぐ崩れても記録"
+   ],
+   "rolloutFrom": "stack-themed",
+   "autoTest": "pass",
+   "browserTest": "pass",
+   "pr": "#636",
+   "deploy": "pr",
+   "ownerFinal": "recheck",
    "notes": []
   },
   {

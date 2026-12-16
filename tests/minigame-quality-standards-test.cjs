@@ -80,7 +80,7 @@ function fakeCtx(log) {
       if (k in t) return t[k];
       if (k === 'createLinearGradient' || k === 'createRadialGradient' || k === 'createPattern') return () => grad;
       if (k === 'measureText') return () => ({width: 0});
-      return (...a) => { log.push({op: k, a, stroke: t.strokeStyle, fill: t.fillStyle}); };
+      return (...a) => { log.push({op: k, a, stroke: t.strokeStyle, fill: t.fillStyle, font: t.font}); };
     },
     set(t, k, v) { t[k] = v; return true; },
   });
@@ -223,6 +223,57 @@ test('Q-VI-1 Quick: food/coins/moles use the same good/bad marks as the normal g
   // つめろ: 💩は トゲトゲ
   const bento = drawLog(make('bento'));
   assert.ok(texts(bento, '💩') && strokes(bento, BAD) >= 1);
+});
+
+// --- 第3弾(2026-12-16): オーナー指摘 ---
+test('Q-DF-1 lane-rush late pace: the road family speeds up in the second half only, the meteor road keeps its reading time', () => {
+  const src = fs.readFileSync('games.js', 'utf8');
+  const body = src.slice(src.indexOf('function makeRoadGame'), src.indexOf('const ROAD_GAME_VARIANTS'));
+  assert.match(body, /MAX_SPEED = SEG_LEN \* \(METEOR \? lerp\(23, 28, difficulty\) : lerp\(26, 31, difficulty\)\), SPEED_CURVE = METEOR \? 1 : 1\.3/);
+  assert.match(body, /lerp\(START_SPEED, MAX_SPEED, Math\.pow\(pr, SPEED_CURVE\)\)/);
+  // 前半は これまでと ほぼ 同じ(なれる 時間)、さいごは 速い
+  const old = (pr) => 15 + (23 - 15) * pr, now = (pr) => 15 + (26 - 15) * Math.pow(pr, 1.3);
+  assert.ok(Math.abs(now(0.4) - old(0.4)) < 0.6, 'early pace barely changes');
+  assert.ok(now(1) - old(1) >= 3, 'late pace is faster');
+});
+
+test('Q-FN-4 stack tower: the pet rides a flying car beside the tower, climbs with it and cheers', () => {
+  const CHEERS = /^(がんばれ!|よくやった!|ぴったり!|うまい!|その調子!|すごい連続!|とまらない!|名人だ!|いいね!|ナイス!|おちついて!|まだいける!|ゆっくりね!|どんまい!|ラストスパート!|おつかれさま!|\d+だん!(たかいぞ|いい景色|雲までとどく|星が見える)!)$/;
+  for (const seed of [1, 2, 3]) {
+    let W = null, carX = null, frames = 0, carFrames = 0, said = new Set();
+    const r = playGame('stack-themed', seed, {onFrame: (t, log, h) => {
+      const ground = log.find((e) => e.op === 'fillRect' && e.fill === '#6b8e4e' && e.a[0] === 0); if (ground) W = ground.a[2];
+      if (t > 1500 && t % 1100 < 16) { const b = h.get('minigameOverlay').querySelector('#stDrop'); h.dispatch(b, 'pointerdown', {pointerId: 1}); }
+      // 20px より 大きい ふつうの 文字 = くるまに のった キャラ(ブロックの 絵は 15px、HUDは bold)
+      const pet = log.find((e) => e.op === 'fillText' && /^([2-5]\d)px sans-serif$/.test(e.font));
+      frames++;
+      for (const e of log) if (e.op === 'fillText' && CHEERS.test(e.a[0])) said.add(e.a[0].replace(/^\d+/, 'N'));
+      if (pet && W) { carFrames++; carX ??= pet.a[1]; assert.equal(pet.a[1], carX, 'the car stays at one x'); }
+    }});
+    assert.ok(r.score !== null, 'game ends');
+    assert.ok(W && carX > W * 0.82, `car sits right of the tower footprint (${carX} / ${W})`);
+    assert.ok(carFrames > frames * 0.9, `car is drawn every frame ${carFrames}/${frames}`);
+    assert.ok(said.has('がんばれ!'), 'cheers at the start: ' + [...said]);
+    assert.ok(said.size >= 3, 'several different calls: ' + [...said]);
+  }
+  const src = fs.readFileSync('games.js', 'utf8');
+  const body = src.slice(src.indexOf('function makeStackGame'), src.indexOf('const STACK_THEMES'));
+  // ことばえらびで 乱数を つかわない(採点・ゆれの 乱数列を かえない)
+  const buddyCode = body.slice(body.indexOf('const buddy'), body.indexOf('function resetSwing'));
+  assert.doesNotMatch(buddyCode, /Math\.random/);
+});
+
+test('Q-RG-8 stack tower: stacking blocks and toppling within a few seconds is still a recorded play; doing nothing is not', () => {
+  const {play} = require('../tools/minigame-audit/p3/probe.cjs');
+  const tapper = (r, t) => { if (t >= 1200 && t % 300 === 0) r.tap(r.q('#stDrop')); };
+  for (const id of ['stack-themed', 'stack-snowman', 'stack-harvest', 'stack-acorn', 'stack-sakura', 'stack-leaves']) {
+    for (const seed of [1, 3]) {
+      const x = play(id, {seed, bot: tapper});
+      assert.ok(x.endedMs < 8000, `${id}: the tower falls early in this check (${x.endedMs})`);
+      assert.equal(x.recorded, true, `${id} seed ${seed}: an early topple after stacking is recorded ${JSON.stringify(x.meter)}`);
+    }
+  }
+  assert.equal(play('stack-themed', {seed: 1}).recorded, false, 'no input is still not a play');
 });
 
 // --- 進捗台帳(docs/minigame-quality) ---
