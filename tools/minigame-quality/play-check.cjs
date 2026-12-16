@@ -3,7 +3,9 @@
 // 品質基準 Q-RG-6。本番(GitHub Pages)の 確認にも 使う:
 //   node tools/minigame-quality/play-check.cjs --games fruit-slice,quick:eat            … この リポジトリの ファイルで
 //   node tools/minigame-quality/play-check.cjs --base https://naoto214.github.io/naotocchi/ --games …  … 本番で
-//   [--engines chromium,webkit] [--shots DIR] [--shot-every N] [--json FILE]
+//   [--engines chromium,webkit] [--shots DIR] [--shot-every N] [--scale 2] [--json FILE] [--assets]
+// --assets: index.html の ?v= 版が、配信されている ファイルの 中身(sha256 の 先頭12けた)と 一致するかも たしかめる
+//   (キャッシュ・読みこみ版の ずれが ないこと。--games '' で 版の 確認だけ)
 // しくみ: ページの script.js を 読みこむ ときに、さいごへ 小さな 確認用の 入口(window.mqa)を 足す
 // (本番の ファイルは かえない。足すのは 状態を 読む・「あそぶ」と おなじ 入口 tryStartPlay を よぶ だけ)。
 // 操作は 本物の PointerEvent(touch)を 画面の 座標へ 送る。ゲームの 中身(当たり判定・点数)には さわらない。
@@ -17,12 +19,16 @@ const engines = arg('--engines', 'chromium').split(',');
 const shots = arg('--shots', null);
 const jsonOut = arg('--json', null);
 const games = arg('--games', 'fruit-slice').split(',').filter(Boolean);
+const scale = Number(arg('--scale', 1)); // スクリーンショットを 目で 見る ときは 2
+const checkAssets = process.argv.includes('--assets');
 const shotEvery = Number(arg('--shot-every', 0)); // 0 = 12回目の 操作の あとに 1まいだけ
 
 const HOOK = `
   window.mqa = {
     prep() {
+      // たまごの ままだと ゲームが はじまらない。種類も きめて、ゲーム内の キャラ(イラスト)が 本物の すがたで 出るように する
       if (state.stage === STAGE.EGG) { state.stage = STAGE.GROWING; }
+      if (!state.speciesLine || !SPECIES[state.speciesLine]) state.speciesLine = Object.keys(SPECIES)[0];
       Object.assign(state, {isSleeping: false, isSick: false, energy: 100, health: 100, hunger: 80, transformMeter: 0, transformOptions: null});
       state.lifetime.minigameDifficulty = 'normal';
       try { hideMinigameResultToast(); } catch (e) {} try { closeAllMenuOverlays(); } catch (e) {} try { closeIndividualityDialog(); } catch (e) {}
@@ -65,7 +71,7 @@ const driverOf = (id) => (id.startsWith('quick:') ? 'quick' : DRIVER_OF[id] || (
 
 async function checkOne(browser, url, id, engine) {
   const quick = id.startsWith('quick:'), gid = quick ? id.slice(6) : id;
-  const ctx = await browser.newContext({viewport: {width: 390, height: 844}, hasTouch: true, isMobile: engine !== 'firefox', deviceScaleFactor: 1});
+  const ctx = await browser.newContext({viewport: {width: 390, height: 844}, hasTouch: true, isMobile: engine !== 'firefox', deviceScaleFactor: scale});
   const page = await ctx.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   await page.route(/\/script\.js(\?|$)/, async (route) => {
     const res = await route.fetch(); const body = await res.text();
@@ -125,12 +131,30 @@ async function checkOne(browser, url, id, engine) {
   return out;
 }
 
+// index.html が 読む ?v= つきの ファイルを すべて 取りに いき、版と 中身を くらべる(Q-RG-6)
+async function assetCheck(browser, url) {
+  const ctx = await browser.newContext(), req = ctx.request, bust = () => 'nc=' + Date.now() + Math.random().toString(36).slice(2);
+  try {
+    const html = await (await req.get(url + 'index.html?' + bust())).text();
+    const refs = [...new Set([...html.matchAll(/(?:src|href)="([^"?#]+)\?v=([0-9a-f]{12})"/g)].map((m) => m[1] + '|' + m[2]))];
+    const problems = [];
+    for (const ref of refs) {
+      const [file, token] = ref.split('|');
+      const res = await req.get(url + file + '?v=' + token + '&' + bust());
+      const hash = require('node:crypto').createHash('sha256').update(await res.body()).digest('hex').slice(0, 12);
+      if (!res.ok() || hash !== token) problems.push(`${file}: v=${token} but served ${res.status()} ${hash}`);
+    }
+    return {id: 'assets', engine: 'request', inputs: refs.length, problems};
+  } finally { await ctx.close(); }
+}
+
 (async () => {
   if (shots) fs.mkdirSync(shots, {recursive: true});
   let server = null, url = base;
   if (!url) { server = staticServer(); await new Promise((r) => server.listen(0, '127.0.0.1', r)); url = 'http://127.0.0.1:' + server.address().port + '/'; }
   const results = [];
   try {
+    if (checkAssets) { const b = await playwright.chromium.launch(); try { const r = await assetCheck(b, url); results.push(r); console.log(`${r.problems.length ? 'NG' : 'ok'} assets ${r.inputs} files${r.problems.length ? ' :: ' + r.problems.join('; ') : ' match their ?v= tokens'}`); } finally { await b.close(); } }
     for (const engine of engines) {
       const browser = await playwright[engine].launch();
       const attempt = async (id) => { try { return await checkOne(browser, url, id, engine); } catch (e) { return {id, engine, problems: ['exception: ' + String(e.message).split('\n')[0]]}; } };

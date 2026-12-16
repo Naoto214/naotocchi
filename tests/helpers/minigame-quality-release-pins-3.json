@@ -1,0 +1,404 @@
+{
+ "docs/minigame-quality/PROGRESS.md": {
+  "size": 25913,
+  "after": "ed70f528a40de7211f8b9899cdaeb132bcf9ed04",
+  "before": "0256bfa5d982a1a98ad23bf47a9bafebb1eee417",
+  "reverse": [
+   [
+    19596,
+    19888,
+    "| `stack-leaves` | おちばタワー | — | — | — | — | — | — | — | — | — | — | — |\n"
+   ],
+   [
+    18625,
+    19475,
+    "| `road-jungle` | ジャングルラン | — | — | ロードランと同じ本体：速さ・しるし・2分割パッド・点数 | road-themedから | ✅ | ✅ | #626 | ✅本番 | ✅ | 未実施 | 🔁要再確認 |\n| `road-desert` | さばくラン | — | — | ロードランと同じ本体：速さ・しるし・2分割パッド・点数 | road-themedから | ✅ | ✅ | #626 | ✅本番 | ✅ | 未実施 | 🔁要再確認 |\n| `stack-sakura` | さくらタワー | — | — | — | — | — | — | — | — | — | — | — |\n"
+   ],
+   [
+    16724,
+    17588,
+    "| `road-city` | とかいラン | — | — | ロードランと同じ本体：速さ・しるし・2分割パッド・点数 | road-themedから | ✅ | ✅ | #626 | ✅本番 | ✅ | 未実施 | 🔁要再確認 |\n| `stack-harvest` | しゅうかくタワー | — | — | — | — | — | — | — | — | — | — | — |\n| `stack-acorn` | きのみタワー | — | — | — | — | — | — | — | — | — | — | — |\n"
+   ],
+   [
+    6362,
+    6637,
+    "| `p3-drive` | ハイウェイ3D | — | — | ロードランと同じ本体：速さ・しるし・2分割パッド・点数 | road-themedから | ✅ | ✅ | #626 | ✅本番 | ✅ | 未実施 | 🔁要再確認 |\n"
+   ],
+   [
+    3499,
+    4906,
+    "| `road-themed` | ロードラン | ✅済 | 速すぎる（開始直後から最高速）<br>良い物・悪い物の区別がつきにくい<br>左右ボタンの反応が悪い（小さな矢印以外は無反応）<br>（調査）点数が物の数に依存 | 序盤ゆっくり→徐々に速く・後半は2こ組<br>丸い光＋／赤トゲ✕のしるし・開始時の見本<br>左右2分割パッド（押した瞬間に1レーン）<br>点数を割合で計算<br>海テーマの景色から🐚（取る物と同じ絵）を除外 | — | ✅ | ✅ | #626 | ✅本番 | ✅ | 未実施 | — |\n| `stack-themed` | つみあげタワー | — | — | — | — | — | — | — | — | — | — | — |\n| `stack-snowman` | ゆきだるまタワー | — | — | — | — | — | — | — | — | — | — | — |\n"
+   ],
+   [
+    2542,
+    3224,
+    ""
+   ],
+   [
+    220,
+    442,
+    "- 本人プレイ確認済み：1本／改善済み：23本／本人の最終確認済み：0本／要再確認：22本\n- 本番での自動操作確認済み：23本／スマートフォン実機での確認済み：0本\n"
+   ]
+  ]
+ },
+ "docs/minigame-quality/STANDARDS.md": {
+  "size": 22563,
+  "after": "205a07014c0159758cd509beda2523bf660b07e4",
+  "before": "246ce88fe6e9f12489827ecb06a7dc8a67b9337f",
+  "reverse": [
+   [
+    20323,
+    22563,
+    ""
+   ],
+   [
+    16373,
+    16556,
+    "10. 面白さ：Q-FN-1〜3\n11. 回帰：Q-RG-1〜7（本番での起動〜報酬まで、台帳の更新）\n"
+   ],
+   [
+    13901,
+    15466,
+    "- **Q-RG-6 本番公開後は、変更したゲームを本番で実際に起動・操作する。** ページが開くことだけでなく、開始→操作→終了→点数の確定→報酬（コイン・記録）まで通す。`node tools/minigame-quality/play-check.cjs --base https://naoto214.github.io/naotocchi/ --games <id,...>`（Quickは `quick:<id>`。スマホ幅・タッチ操作、Chromium と WebKit）。確認の種類は「自動テスト（ハーネス）」「ブラウザ確認（手元）」「本番での自動操作確認」「スマートフォン実機」「本人のプレイ」に分けて台帳に記録し、できなかったものは「未実施」と書く。\n"
+   ],
+   [
+    11618,
+    12352,
+    ""
+   ],
+   [
+    6604,
+    8086,
+    "- **Q-DF-1 序盤はゆっくり始め、時間とともに難しくする。** 開始直後から最高速にしない。物が見えてから届くまで、序盤は2.5秒以上を目安にする。出てくる間隔・同時に出る数も、経過時間（`progress()`）で少しずつ本来の強さへ上げる。危ない物は開始直後だけ出さないが、その後の割合は下げない（物が減ったぶん少し上げる）。危ない物を減らすと「見ずに連打・なぞり続ける」が得になり、上達の意味がなくなる（フルーツスライスで確認：なぞり続けの平均点が26→50に上がったため戻した）。終盤の強さは以前と同じか少し上にして、上達した人の手ごたえを残す。調整後は `tests/minigame-scoring-p3-test.cjs` などの「雑な操作の点」テストで、雑な操作が得にならないことを確かめる。起点：ロードラン（開始直後から約1.4秒・0.5秒おき）。\n"
+   ]
+  ]
+ },
+ "docs/minigame-quality/progress.json": {
+  "size": 54005,
+  "after": "90f190f8fe24884c7fafcd36743556a7f1d1c8f3",
+  "before": "167ad81f55bb1f40c948576083ad13b3e6f8754e",
+  "reverse": [
+   [
+    37904,
+    38258,
+    "   \"issues\": [],\n   \"improvements\": [],\n   \"rolloutFrom\": null,\n   \"autoTest\": \"none\",\n   \"browserTest\": \"none\",\n   \"pr\": null,\n   \"deploy\": \"none\",\n   \"ownerFinal\": \"no\",\n"
+   ],
+   [
+    37113,
+    37467,
+    "   \"issues\": [],\n   \"improvements\": [],\n   \"rolloutFrom\": null,\n   \"autoTest\": \"none\",\n   \"browserTest\": \"none\",\n   \"pr\": null,\n   \"deploy\": \"none\",\n   \"ownerFinal\": \"no\",\n"
+   ],
+   [
+    36988,
+    37003,
+    "   \"notes\": [],\n   \"prodTest\": \"pass\"\n"
+   ],
+   [
+    36918,
+    36960,
+    "   \"pr\": \"#626\",\n   \"deploy\": \"live\",\n"
+   ],
+   [
+    36694,
+    36830,
+    "    \"ロードランと同じ本体：速さ・しるし・2分割パッド・点数\"\n"
+   ],
+   [
+    36535,
+    36550,
+    "   \"notes\": [],\n   \"prodTest\": \"pass\"\n"
+   ],
+   [
+    36465,
+    36507,
+    "   \"pr\": \"#626\",\n   \"deploy\": \"live\",\n"
+   ],
+   [
+    36241,
+    36377,
+    "    \"ロードランと同じ本体：速さ・しるし・2分割パッド・点数\"\n"
+   ],
+   [
+    33681,
+    34035,
+    "   \"issues\": [],\n   \"improvements\": [],\n   \"rolloutFrom\": null,\n   \"autoTest\": \"none\",\n   \"browserTest\": \"none\",\n   \"pr\": null,\n   \"deploy\": \"none\",\n   \"ownerFinal\": \"no\",\n"
+   ],
+   [
+    33203,
+    33557,
+    "   \"issues\": [],\n   \"improvements\": [],\n   \"rolloutFrom\": null,\n   \"autoTest\": \"none\",\n   \"browserTest\": \"none\",\n   \"pr\": null,\n   \"deploy\": \"none\",\n   \"ownerFinal\": \"no\",\n"
+   ],
+   [
+    33071,
+    33086,
+    "   \"notes\": [],\n   \"prodTest\": \"pass\"\n"
+   ],
+   [
+    33001,
+    33043,
+    "   \"pr\": \"#626\",\n   \"deploy\": \"live\",\n"
+   ],
+   [
+    32777,
+    32913,
+    "    \"ロードランと同じ本体：速さ・しるし・2分割パッド・点数\"\n"
+   ],
+   [
+    8316,
+    8331,
+    "   \"notes\": [],\n   \"prodTest\": \"pass\"\n"
+   ],
+   [
+    8246,
+    8288,
+    "   \"pr\": \"#626\",\n   \"deploy\": \"live\",\n"
+   ],
+   [
+    8022,
+    8158,
+    "    \"ロードランと同じ本体：速さ・しるし・2分割パッド・点数\"\n"
+   ],
+   [
+    4100,
+    4454,
+    "   \"issues\": [],\n   \"improvements\": [],\n   \"rolloutFrom\": null,\n   \"autoTest\": \"none\",\n   \"browserTest\": \"none\",\n   \"pr\": null,\n   \"deploy\": \"none\",\n   \"ownerFinal\": \"no\",\n"
+   ],
+   [
+    3856,
+    3968,
+    "   \"autoTest\": \"none\",\n   \"browserTest\": \"none\",\n   \"pr\": null,\n   \"deploy\": \"none\",\n   \"ownerFinal\": \"no\",\n"
+   ],
+   [
+    3527,
+    3832,
+    "   \"ownerPlay\": \"no\",\n   \"issues\": [],\n   \"improvements\": [],\n"
+   ],
+   [
+    3351,
+    3436,
+    "   \"pr\": \"#626\",\n   \"deploy\": \"live\",\n   \"ownerFinal\": \"no\",\n   \"notes\": [],\n   \"prodTest\": \"pass\"\n"
+   ],
+   [
+    3129,
+    3272,
+    "    \"海テーマの景色から🐚（取る物と同じ絵）を除外\"\n"
+   ],
+   [
+    2762,
+    2875,
+    "    \"（調査）点数が物の数に依存\"\n"
+   ],
+   [
+    1618,
+    2436,
+    ""
+   ],
+   [
+    2,
+    28,
+    " \"updated\": \"2026-12-14\",\n"
+   ]
+  ]
+ },
+ "games.js": {
+  "size": 1060439,
+  "after": "fd916a71b5dd1c14b5f82f9e238929edaa85267f",
+  "before": "6e3a0c8296278f66b25a6f64766df01989c54f07",
+  "reverse": [
+   [
+    55729,
+    56365,
+    "          say(over ? `${n}だんつんだ!` : `⏰ ${n}だんつんだ!✨${perfects}`, 2600); render(performance.now());\n          const play = meter.done();\n"
+   ],
+   [
+    53042,
+    53068,
+    ""
+   ],
+   [
+    48119,
+    51061,
+    ""
+   ],
+   [
+    46675,
+    47048,
+    ""
+   ],
+   [
+    45257,
+    45626,
+    "          if (overlap <= 4) { over = true; shake = 12; scraps.push({ x: falling.x, w: falling.w, y: falling.y, vy: 60, vx: falling.x < top.x ? -60 : 60, rot: 0, color: falling.color }); falling = null; say('💥おちた…', 1500); setTimeout(() => { if (running) finish(); }, 1400); return; }\n"
+   ],
+   [
+    44478,
+    44763,
+    "        function drop() { if (!running || falling || over || performance.now() < startTime) return; meter.act(); falling = { x: swing.x, w: swing.w, y: topY() - BLOCK_H * 3.2 - camY * 0 - 60, vy: 0, color: colors[blocks.length % colors.length] }; falling.y = camTop() + 26; }\n"
+   ],
+   [
+    41604,
+    43058,
+    ""
+   ],
+   [
+    40171,
+    40194,
+    ""
+   ],
+   [
+    30200,
+    30299,
+    "          const pr = progress(), target = lerp(START_SPEED, MAX_SPEED, pr);\n"
+   ],
+   [
+    24355,
+    25178,
+    "        // はじめは 15、おわりに 23〜28(SEG/秒)。物が 見えてから とどくまで 約2.8秒 → 約1.6秒\n        const START_SPEED = SEG_LEN * 15, MAX_SPEED = SEG_LEN * lerp(23, 28, difficulty);\n"
+   ]
+  ]
+ },
+ "index.html": {
+  "size": 73934,
+  "after": "a6bbaa0c8712a9c156e9b515bc64d80c7763910c",
+  "before": "afa3001684f898a98ac2c202ad09286f90d6944e",
+  "reverse": [
+   [
+    71590,
+    71640,
+    "  <script src=\"games.js?v=6948934ae969\"></script>\n"
+   ]
+  ]
+ },
+ "tests/helpers/approved-notation-v6.cjs": {
+  "size": 5799,
+  "after": "d7838c5ada9b6b71262b4fa438af3ba689f50a49",
+  "before": "1c843cd5e4e3a6a02523f865274fa851ade721eb",
+  "reverse": [
+   [
+    2177,
+    2242,
+    ""
+   ],
+   [
+    1904,
+    2128,
+    ""
+   ]
+  ]
+ },
+ "tests/helpers/home-ambience-release.json": {
+  "size": 7524,
+  "after": "96edbf422379349aa5d2080af7b195b3d5557879",
+  "before": "2b2abac37aefaea169dd8d7a57357f3889e8d6b8",
+  "reverse": [
+   [
+    6827,
+    6913,
+    "    \"index.html\": \"df8f63978a508f27ec50f045bab834b0b7515a728c850566b805b673397fe35f\",\n"
+   ],
+   [
+    4633,
+    4717,
+    "    \"games.js\": \"6948934ae9698d2dbcf0ba4991356c230cf0fdde56cddb6b43774a82ce82df85\",\n"
+   ],
+   [
+    2,
+    84,
+    "  \"manifest\": \"b9e685bdebdda1ad4c298948ddf790a121bd579a89657f4434ebf584ff7a12a3\",\n"
+   ]
+  ]
+ },
+ "tests/minigame-phase2-space-meteor-test.cjs": {
+  "size": 11284,
+  "after": "c64308d9c9b5b339aeacf7a799152cfb5652696f",
+  "before": "32c9966b5846609be7a2b7219ca71b63348c0c2d",
+  "reverse": [
+   [
+    10380,
+    10560,
+    "  'p3-drive': '705e021beffbfd37',\n  'road-themed': '4b1985d34510d795',\n  'road-city': '705e021beffbfd37',\n  'road-jungle': '705e021beffbfd37',\n  'road-desert': '705e021beffbfd37',\n"
+   ],
+   [
+    10095,
+    10363,
+    ""
+   ]
+  ]
+ },
+ "tests/minigame-quality-standards-test.cjs": {
+  "size": 18118,
+  "after": "a81377b4e87f6951bcf310a472767d3d450e8fbe",
+  "before": "e93dbb0d17153fa56db9fff52959039b13c992de",
+  "reverse": [
+   [
+    12828,
+    16730,
+    ""
+   ],
+   [
+    4489,
+    4595,
+    "      return (...a) => { log.push({op: k, a, stroke: t.strokeStyle, fill: t.fillStyle}); };\n"
+   ]
+  ]
+ },
+ "tools/minigame-quality/play-check.cjs": {
+  "size": 13696,
+  "after": "ee75a11c222f9760d2cf7b811c525afb36015a86",
+  "before": "91a839f38a0c90559029409f83ee5b14fca8419d",
+  "reverse": [
+   [
+    12362,
+    12680,
+    ""
+   ],
+   [
+    11040,
+    12073,
+    ""
+   ],
+   [
+    6611,
+    6764,
+    "  const ctx = await browser.newContext({viewport: {width: 390, height: 844}, hasTouch: true, isMobile: engine !== 'firefox', deviceScaleFactor: 1});\n"
+   ],
+   [
+    2483,
+    2589,
+    ""
+   ],
+   [
+    2233,
+    2413,
+    ""
+   ],
+   [
+    1928,
+    2084,
+    ""
+   ],
+   [
+    504,
+    860,
+    "//   [--engines chromium,webkit] [--shots DIR] [--shot-every N] [--json FILE]\n"
+   ]
+  ]
+ },
+ "tools/pages/allowlist.json": {
+  "size": 330166,
+  "after": "fde4bbda05bf1158ced135d9a1ac9893535dcb9d",
+  "before": "afeb6fbcccb6757299a40ebb5105d398bab27b30",
+  "reverse": [
+   [
+    293573,
+    293659,
+    "    \"index.html\": \"df8f63978a508f27ec50f045bab834b0b7515a728c850566b805b673397fe35f\",\n"
+   ],
+   [
+    291169,
+    291253,
+    "    \"games.js\": \"6948934ae9698d2dbcf0ba4991356c230cf0fdde56cddb6b43774a82ce82df85\",\n"
+   ]
+  ]
+ }
+}
