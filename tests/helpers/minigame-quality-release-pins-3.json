@@ -12,38 +12,38 @@
   ]
  },
  "docs/minigame-quality/PROGRESS.md": {
-  "size": 25925,
-  "after": "b0c057cac5281dadef60c576503014157c77eee1",
+  "size": 26031,
+  "after": "420e69ac27d4b8288b62c2497eb4ef79f0a2ba04",
   "before": "0256bfa5d982a1a98ad23bf47a9bafebb1eee417",
   "reverse": [
    [
-    19607,
-    19900,
+    19719,
+    20006,
     "| `stack-leaves` | おちばタワー | — | — | — | — | — | — | — | — | — | — | — |\n"
    ],
    [
-    18633,
-    19486,
+    18763,
+    19598,
     "| `road-jungle` | ジャングルラン | — | — | ロードランと同じ本体：速さ・しるし・2分割パッド・点数 | road-themedから | ✅ | ✅ | #626 | ✅本番 | ✅ | 未実施 | 🔁要再確認 |\n| `road-desert` | さばくラン | — | — | ロードランと同じ本体：速さ・しるし・2分割パッド・点数 | road-themedから | ✅ | ✅ | #626 | ✅本番 | ✅ | 未実施 | 🔁要再確認 |\n| `stack-sakura` | さくらタワー | — | — | — | — | — | — | — | — | — | — | — |\n"
    ],
    [
-    16729,
-    17596,
+    16877,
+    17726,
     "| `road-city` | とかいラン | — | — | ロードランと同じ本体：速さ・しるし・2分割パッド・点数 | road-themedから | ✅ | ✅ | #626 | ✅本番 | ✅ | 未実施 | 🔁要再確認 |\n| `stack-harvest` | しゅうかくタワー | — | — | — | — | — | — | — | — | — | — | — |\n| `stack-acorn` | きのみタワー | — | — | — | — | — | — | — | — | — | — | — |\n"
    ],
    [
-    6366,
-    6642,
+    6520,
+    6790,
     "| `p3-drive` | ハイウェイ3D | — | — | ロードランと同じ本体：速さ・しるし・2分割パッド・点数 | road-themedから | ✅ | ✅ | #626 | ✅本番 | ✅ | 未実施 | 🔁要再確認 |\n"
    ],
    [
-    3500,
-    4910,
+    3672,
+    5064,
     "| `road-themed` | ロードラン | ✅済 | 速すぎる（開始直後から最高速）<br>良い物・悪い物の区別がつきにくい<br>左右ボタンの反応が悪い（小さな矢印以外は無反応）<br>（調査）点数が物の数に依存 | 序盤ゆっくり→徐々に速く・後半は2こ組<br>丸い光＋／赤トゲ✕のしるし・開始時の見本<br>左右2分割パッド（押した瞬間に1レーン）<br>点数を割合で計算<br>海テーマの景色から🐚（取る物と同じ絵）を除外 | — | ✅ | ✅ | #626 | ✅本番 | ✅ | 未実施 | — |\n| `stack-themed` | つみあげタワー | — | — | — | — | — | — | — | — | — | — | — |\n| `stack-snowman` | ゆきだるまタワー | — | — | — | — | — | — | — | — | — | — | — |\n"
    ],
    [
     2542,
-    3225,
+    3397,
     ""
    ],
    [
@@ -86,123 +86,108 @@
   ]
  },
  "docs/minigame-quality/progress.json": {
-  "size": 54017,
-  "after": "e8f5f8d3d8c5ecf78069476d526401d2181be0b8",
+  "size": 54466,
+  "after": "7d29519c7d5e1449d9e621ce87453c1853adc310",
   "before": "167ad81f55bb1f40c948576083ad13b3e6f8754e",
   "reverse": [
    [
-    37915,
-    38270,
-    "   \"issues\": [],\n   \"improvements\": [],\n   \"rolloutFrom\": null,\n   \"autoTest\": \"none\",\n   \"browserTest\": \"none\",\n   \"pr\": null,\n   \"deploy\": \"none\",\n   \"ownerFinal\": \"no\",\n"
+    38339,
+    38734,
+    "   \"issues\": [],\n   \"improvements\": [],\n   \"rolloutFrom\": null,\n   \"autoTest\": \"none\",\n   \"browserTest\": \"none\",\n   \"pr\": null,\n   \"deploy\": \"none\",\n   \"ownerFinal\": \"no\",\n   \"notes\": []\n"
    ],
    [
-    37123,
-    37478,
-    "   \"issues\": [],\n   \"improvements\": [],\n   \"rolloutFrom\": null,\n   \"autoTest\": \"none\",\n   \"browserTest\": \"none\",\n   \"pr\": null,\n   \"deploy\": \"none\",\n   \"ownerFinal\": \"no\",\n"
+    37522,
+    37917,
+    "   \"issues\": [],\n   \"improvements\": [],\n   \"rolloutFrom\": null,\n   \"autoTest\": \"none\",\n   \"browserTest\": \"none\",\n   \"pr\": null,\n   \"deploy\": \"none\",\n   \"ownerFinal\": \"no\",\n   \"notes\": []\n"
    ],
    [
-    36998,
-    37013,
-    "   \"notes\": [],\n   \"prodTest\": \"pass\"\n"
+    37301,
+    37325,
+    "   \"pr\": \"#626\",\n"
    ],
    [
-    36927,
-    36970,
-    "   \"pr\": \"#626\",\n   \"deploy\": \"live\",\n"
-   ],
-   [
-    36703,
-    36839,
+    37077,
+    37213,
     "    \"ロードランと同じ本体：速さ・しるし・2分割パッド・点数\"\n"
    ],
    [
-    36544,
-    36559,
-    "   \"notes\": [],\n   \"prodTest\": \"pass\"\n"
+    36822,
+    36846,
+    "   \"pr\": \"#626\",\n"
    ],
    [
-    36473,
-    36516,
-    "   \"pr\": \"#626\",\n   \"deploy\": \"live\",\n"
-   ],
-   [
-    36249,
-    36385,
+    36598,
+    36734,
     "    \"ロードランと同じ本体：速さ・しるし・2分割パッド・点数\"\n"
    ],
    [
-    33688,
-    34043,
-    "   \"issues\": [],\n   \"improvements\": [],\n   \"rolloutFrom\": null,\n   \"autoTest\": \"none\",\n   \"browserTest\": \"none\",\n   \"pr\": null,\n   \"deploy\": \"none\",\n   \"ownerFinal\": \"no\",\n"
+    34012,
+    34407,
+    "   \"issues\": [],\n   \"improvements\": [],\n   \"rolloutFrom\": null,\n   \"autoTest\": \"none\",\n   \"browserTest\": \"none\",\n   \"pr\": null,\n   \"deploy\": \"none\",\n   \"ownerFinal\": \"no\",\n   \"notes\": []\n"
    ],
    [
-    33209,
-    33564,
-    "   \"issues\": [],\n   \"improvements\": [],\n   \"rolloutFrom\": null,\n   \"autoTest\": \"none\",\n   \"browserTest\": \"none\",\n   \"pr\": null,\n   \"deploy\": \"none\",\n   \"ownerFinal\": \"no\",\n"
+    33508,
+    33903,
+    "   \"issues\": [],\n   \"improvements\": [],\n   \"rolloutFrom\": null,\n   \"autoTest\": \"none\",\n   \"browserTest\": \"none\",\n   \"pr\": null,\n   \"deploy\": \"none\",\n   \"ownerFinal\": \"no\",\n   \"notes\": []\n"
    ],
    [
-    33077,
-    33092,
-    "   \"notes\": [],\n   \"prodTest\": \"pass\"\n"
+    33280,
+    33304,
+    "   \"pr\": \"#626\",\n"
    ],
    [
-    33006,
-    33049,
-    "   \"pr\": \"#626\",\n   \"deploy\": \"live\",\n"
-   ],
-   [
-    32782,
-    32918,
+    33056,
+    33192,
     "    \"ロードランと同じ本体：速さ・しるし・2分割パッド・点数\"\n"
    ],
    [
-    8321,
-    8336,
-    "   \"notes\": [],\n   \"prodTest\": \"pass\"\n"
+    8499,
+    8523,
+    "   \"pr\": \"#626\",\n"
    ],
    [
-    8250,
-    8293,
-    "   \"pr\": \"#626\",\n   \"deploy\": \"live\",\n"
-   ],
-   [
-    8026,
-    8162,
+    8275,
+    8411,
     "    \"ロードランと同じ本体：速さ・しるし・2分割パッド・点数\"\n"
    ],
    [
-    4103,
-    4458,
-    "   \"issues\": [],\n   \"improvements\": [],\n   \"rolloutFrom\": null,\n   \"autoTest\": \"none\",\n   \"browserTest\": \"none\",\n   \"pr\": null,\n   \"deploy\": \"none\",\n   \"ownerFinal\": \"no\",\n"
+    4327,
+    4722,
+    "   \"issues\": [],\n   \"improvements\": [],\n   \"rolloutFrom\": null,\n   \"autoTest\": \"none\",\n   \"browserTest\": \"none\",\n   \"pr\": null,\n   \"deploy\": \"none\",\n   \"ownerFinal\": \"no\",\n   \"notes\": []\n"
    ],
    [
-    3858,
-    3971,
-    "   \"autoTest\": \"none\",\n   \"browserTest\": \"none\",\n   \"pr\": null,\n   \"deploy\": \"none\",\n   \"ownerFinal\": \"no\",\n"
+    4057,
+    4210,
+    "   \"autoTest\": \"none\",\n   \"browserTest\": \"none\",\n   \"pr\": null,\n   \"deploy\": \"none\",\n   \"ownerFinal\": \"no\",\n   \"notes\": []\n"
    ],
    [
-    3529,
-    3834,
+    3728,
+    4033,
     "   \"ownerPlay\": \"no\",\n   \"issues\": [],\n   \"improvements\": [],\n"
    ],
    [
-    3352,
-    3438,
-    "   \"pr\": \"#626\",\n   \"deploy\": \"live\",\n   \"ownerFinal\": \"no\",\n   \"notes\": [],\n   \"prodTest\": \"pass\"\n"
+    3571,
+    3599,
+    "   \"ownerFinal\": \"no\",\n"
    ],
    [
-    3130,
-    3273,
+    3526,
+    3550,
+    "   \"pr\": \"#626\",\n"
+   ],
+   [
+    3304,
+    3447,
     "    \"海テーマの景色から🐚（取る物と同じ絵）を除外\"\n"
    ],
    [
-    2763,
-    2876,
+    2937,
+    3050,
     "    \"（調査）点数が物の数に依存\"\n"
    ],
    [
     1618,
-    2437,
+    2611,
     ""
    ],
    [
