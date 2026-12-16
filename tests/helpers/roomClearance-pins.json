@@ -1,0 +1,110 @@
+{
+  "meguru.js": {
+    "before": "2812ac895bb62740743ceef1ab742baf2d8c1059",
+    "after": "8c411e3a54fca590e74d24640561ea0b95e726d5",
+    "size": 1096781,
+    "reverse": [
+      [
+        375666,
+        375784,
+        "          x:r.x,z:r.z,hw:r.depth/2,hd:r.width/2,r:Math.hypot(r.width,r.depth)/2 });\n"
+      ],
+      [
+        375423,
+        375555,
+        ""
+      ],
+      [
+        374211,
+        374302,
+        "        room('hut','海の家',spot('hut').x,spot('hut').z+65,3.4,2.8,'#427f89','hut'),\n"
+      ],
+      [
+        372759,
+        372825,
+        "        const doorX = left + width*.30, opening = ACTOR_SIZE*1.05;\n"
+      ]
+    ]
+  },
+  "meguru-3d.mjs": {
+    "before": "2b8be7f64bcaa4cdc56261db8551e78fdb4b0a33",
+    "after": "03f9ecf17dac8c7b56d8455600913a17904488a1",
+    "size": 188425,
+    "reverse": [
+      [
+        162281,
+        162439,
+        "    playerVis = activeActorVisible(cp, player, pm, built.sc.fog.far, playerDist, camera);\n"
+      ],
+      [
+        161533,
+        161669,
+        ""
+      ],
+      [
+        149746,
+        149981,
+        ""
+      ],
+      [
+        145169,
+        145274,
+        "    b.boomLength = Math.min(limit, previous + (limit - previous) * -Math.expm1(-6 * elapsed));\n"
+      ],
+      [
+        145043,
+        145092,
+        "    const previous = b.boomLength ?? limit;\n"
+      ],
+      [
+        144447,
+        144960,
+        ""
+      ],
+      [
+        131072,
+        131426,
+        "        sc.add(roof); roomRoofs.push({f,roof});\n"
+      ],
+      [
+        129720,
+        129799,
+        "        cur = {ob: {id: f.spot, x: f.x, z: f.z}, c: f, r: Math.max(f.width, f.depth) / 2, vr: 0, top: 0, refs: []};\n        occluders.push(cur);\n"
+      ]
+    ]
+  },
+  "index.html": {
+    "before": "83ca41ac74a00125c2634a3e03da321aae98a1f9",
+    "after": "624e99244c4548fa8cbf712c89e037d9f1169ecb",
+    "size": 73934,
+    "reverse": [
+      [
+        71489,
+        71540,
+        "  <script src=\"meguru.js?v=a8ce96d3f0e8\"></script>\n"
+      ],
+      [
+        71343,
+        71427,
+        "  <template id=\"meguru3dModule\" data-src=\"meguru-3d.mjs?v=48565921cdd7\"></template>\n"
+      ]
+    ]
+  },
+  "tools/pages/allowlist.json": {
+    "before": "52ab3368d396e12deb58a582188a18bef5fa01b1",
+    "after": "c984df77f16a55ee7cb58d4b763d9e35082f8701",
+    "size": 330166,
+    "reverse": [
+      [
+        294313,
+        294487,
+        "    \"meguru-3d.mjs\": \"48565921cdd7d6d81ab479e02d624eff3b630b3d192205a121b19075cc045993\",\n    \"meguru.js\": \"a8ce96d3f0e8665b55d4b4087fd79be29fcf08938676ff5e61ac260ca7632bd5\",\n"
+      ],
+      [
+        293573,
+        293659,
+        "    \"index.html\": \"f8107ad003a00f64920b588fbfbe6cc9ecfd86014a6da6301f7c6feb7fd2af82\",\n"
+      ]
+    ]
+  }
+}

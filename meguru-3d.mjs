@@ -1549,8 +1549,7 @@ function create3DRenderer(M, o, onLost) {
         }
       }
       for (const f of facilities) {
-        cur = {ob: {id: f.spot, x: f.x, z: f.z}, c: f, r: Math.max(f.width, f.depth) / 2, vr: 0, top: 0, refs: []};
-        occluders.push(cur);
+        // A room is occupied space. Its walls, floor and stock remain opaque.
         const front=f.z-f.depth/2, rear=front+f.depth, eave=f.eaveHeight;
         const wood='#946a4e', cream='#e4d2ad', trim='#634c40';
         for (const wall of f.walls) beam(wall.x,0,wall.z,wall.width,eave,wall.depth,cream);
@@ -1572,7 +1571,12 @@ function create3DRenderer(M, o, onLost) {
             roof.add(slope);
           }
         }
-        sc.add(roof); roomRoofs.push({f,roof});
+        sc.add(roof); const cameraBoxes=[...f.walls,...f.fixtures].map((r,i)=>{
+          const top=i<f.walls.length ? eave : 85;
+          return new THREE.Box3(new THREE.Vector3(r.x-r.width/2-18,-20,-r.z-r.depth/2-18),
+            new THREE.Vector3(r.x+r.width/2+18,top+18,-r.z+r.depth/2+18));
+        });
+        roomRoofs.push({f,roof,cameraBoxes});
         for(const side of [-1,1]) {
           const wall=f.x+side*f.width/2;
           beam(wall,83,f.z,12,69,f.depth*.4,trim);
@@ -1750,10 +1754,19 @@ function create3DRenderer(M, o, onLost) {
       }
     }
     const limit = rc.far < length ? Math.max(Math.min(length, M.ACTOR_SIZE * 1.35 * (1-interior)), rc.far - camera.near * 1.5) : length;
+    // Reserve space for the near plane when the boom grazes a corner or counter.
+    let safeLength=limit;
+    for(const {f,cameraBoxes} of b.roomRoofs){
+      if(Math.abs(player.x-f.x)>f.width/2+length+30 || Math.abs(player.z-f.z)>f.depth/2+length+30) continue;
+      for(const box of cameraBoxes){
+        if(box.containsPoint(boomAnchor)){safeLength=0;break;}
+        if(rc.ray.intersectBox(box,cabinHit)) safeLength=Math.min(safeLength,Math.max(0,boomAnchor.distanceTo(cabinHit)-camera.near));
+      }
+    }
     const elapsed = Math.max(0, Math.min(.1, (now - (b.boomTime ?? now)) / 1000));
-    const previous = b.boomLength ?? limit;
+    const previous = b.boomLength ?? safeLength;
     // Constrain immediately at contact; ease the return as the roof clears.
-    b.boomLength = Math.min(limit, previous + (limit - previous) * -Math.expm1(-6 * elapsed));
+    b.boomLength = Math.min(safeLength, previous + (safeLength - previous) * -Math.expm1(-6 * elapsed));
     b.boomTime = now;
     camera.position.copy(boomAnchor).addScaledVector(boomVector,b.boomLength);
   }
@@ -1819,6 +1832,9 @@ function create3DRenderer(M, o, onLost) {
           -view.player.z+cosY*radius),cutaway);
       }
       resolveBoom(built,view.player,pyT,now ?? t0,cutaway);
+      // In a tight corner the camera reaches the actor before it reaches the wall.
+      built.eyeView=cutaway>.5 && built.boomLength<M.ACTOR_SIZE*(built.eyeView ? .95 : .82);
+      if(built.eyeView) camera.position.copy(boomAnchor);
       if(occupiedRoof) occupiedRoof.visible=camera.position.y+camera.near<occupiedRoof.position.y-6;
     }
     camera.updateProjectionMatrix();camera.updateMatrixWorld();
@@ -1954,13 +1970,18 @@ function create3DRenderer(M, o, onLost) {
     const pm = actorMesh(built, player);
     placeActor(built, pm, player, 0, c.yaw, charLight, glyphTexture(pg, o.wrapCtx || null, 'p'), cp, ci(player, true));
     if(o.home){pm.visible=false;pm.userData.seen=actorFrame;built.shadows.count=0;}
+    if(built.eyeView){
+      pm.visible=false;
+      const inst=cp?.instanceOf(player);
+      if(inst) inst.holder.visible=false;
+    }
     if (cp) cp.endFrame();
     // Independent cleanup for 2D fallback billboards and 3D presenter instances.
     for (const [a, m] of built.actors) if (m.userData.seen !== actorFrame) { built.sc.remove(m); m.material.dispose(); built.actors.delete(a); }
     built.shadows.instanceMatrix.needsUpdate = true;
     fadeOccluders(built, camera.position.x, -camera.position.z, fade && !o.home ? player : null, camera.position.y - pyT, view.frame || 0);
     // player の 絵が この frame で 見えるか(F1)。座標に いる のに 描かれない なら perf 表示 と stats に 出る(frame ごとに 判定)
-    playerVis = activeActorVisible(cp, player, pm, built.sc.fog.far, playerDist, camera);
+    playerVis = built.eyeView ? {ok:true,mode:'first-person',why:'indoor-camera'} : activeActorVisible(cp, player, pm, built.sc.fog.far, playerDist, camera);
     if (diagOn) collectDiag(view);
     if (!playerVis.ok) playerMiss++;
     if (diag.on && (view.frame || 0) % 4 === 0) { diag.ray = rayProbe(built, player); diag.rayChecks++; if (!diag.ray.seen) diag.occlFrames++; }

@@ -391,7 +391,11 @@ test('3Dの港広場・桟橋の移動と明示乗船', () => {
     assert.ok(walker.z<front-60,f.label+'から歩いて戻れる');
     walker.x=f.x+f.width*.25;
     for(let i=0;i<38;i++) M.moveWithCollision(walker,walker.x,walker.z+5,world);
-    assert.ok(walker.z<front,f.label+'の壁を通り抜けない');
+    assert.ok(front-walker.z >= M.ACTOR_SIZE*.45,f.label+'の壁に鼻先が入らない');
+    const counter=f.fixtures[0], edge=counter.x-counter.width/2;
+    Object.assign(walker,{x:edge-85,z:counter.z});
+    for(let i=0;i<38;i++) M.moveWithCollision(walker,walker.x+5,walker.z,world);
+    assert.ok(edge-walker.x>=M.ACTOR_SIZE*.45 && edge-walker.x<75,f.label+'の棚の前で止まり、品物には届く');
     for(const p of world.props) assert.ok(Math.abs(p.x-f.x)>f.width/2 ||
       Math.abs(p.z-f.z)>f.depth/2, f.label+'の中に屋外の小物がない');
   }

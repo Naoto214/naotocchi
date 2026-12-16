@@ -2563,7 +2563,7 @@
       function room(id, label, left, front, widths, depths, roof, use) {
         const width = widths * ACTOR_SIZE, depth = depths * ACTOR_SIZE;
         const x = left + width/2, z = front + depth/2;
-        const doorX = left + width*.30, opening = ACTOR_SIZE*1.05;
+        const doorX = left + width*.30, opening = ACTOR_SIZE*1.4;
         const rect = (x,z,width,depth) => ({x,z,width,depth});
         const a = doorX-opening/2, b = doorX+opening/2, right = left+width;
         const walls = [rect((left+a)/2,front,a-left,9),rect((right+b)/2,front,right-b,9),
@@ -2580,7 +2580,7 @@
       const facilities = island ? [
         room('islandBeach','島の港',spot('islandBeach').x+235,spot('islandBeach').z+65,3.2,2.7,'#69875b','hut')
       ] : [
-        room('hut','海の家',spot('hut').x,spot('hut').z+65,3.4,2.8,'#427f89','hut'),
+        room('hut','海の家',spot('hut').x+45,spot('hut').z+65,3.4,2.8,'#427f89','hut'),
         room('fishmarket','魚市場',spot('fishmarket').x,spot('fishmarket').z+65,3.9,3.1,'#b95b48','fish'),
         room('netHome','網元の家',spot('nets').x+190,spot('nets').z-150,3.2,2.65,'#717d68','home'),
         room('capeHome','岬の家',spot('cape').x+370,spot('cape').z+90,3.3,2.75,'#966f5c','home'),
@@ -2597,8 +2597,10 @@
     }
     function appendHarbourObstacles(world, out) {
       for (const f of world.harbour?.facilities || []) {
+        // Allow for the muzzle, hindquarters and turning animation around solid furnishings.
+        const padding=ACTOR_SIZE*.26;
         for (const r of [...f.walls,...f.fixtures]) out.push({ kind:'building',role:'solid',shape:'box',ang:0,
-          x:r.x,z:r.z,hw:r.depth/2,hd:r.width/2,r:Math.hypot(r.width,r.depth)/2 });
+          x:r.x,z:r.z,hw:r.depth/2+padding,hd:r.width/2+padding,r:Math.hypot(r.width/2+padding,r.depth/2+padding) });
       }
     }
     function harbourDeckY(d, x, z) {

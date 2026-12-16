@@ -1,5 +1,5 @@
 {
-  "manifest": "8c70b129e5cdf1fb39888e560efa87746153f037ce95fa36c3fc36f3988f6791",
+  "manifest": "7105afda335986d1919991ac1722536f641f763d3fd2b382235850a829749393",
   "files": {
     "assets/ambience-motion/day.webp": "9ae2fc0aff4d499d5797e9108cd604e41cffd9e4d1ca3229a5db371f48ec6d82",
     "assets/ambience-motion/evening.webp": "41b2b5847f831b406d339438d283c41c2864476c57e07fc90f4ea7ea30f5b817",
@@ -67,9 +67,9 @@
     "home-environment/v16/wildlife.mjs": "08997e75429432ff99511a0523951d118bfa3ef3631797f5735cfee2f1501d21",
     "home-production-diorama.js": "6ededf14e60e2fe8e66404b27088bf307ddcd411ed6761479ae5040999db8f07",
     "home-production-world.mjs": "536912fdce877d0c7568e5fc53f7cc8a9e9aa201063806c463f8ae20825b07cb",
-    "index.html": "f8107ad003a00f64920b588fbfbe6cc9ecfd86014a6da6301f7c6feb7fd2af82",
-    "meguru-3d.mjs": "48565921cdd7d6d81ab479e02d624eff3b630b3d192205a121b19075cc045993",
-    "meguru.js": "a8ce96d3f0e8665b55d4b4087fd79be29fcf08938676ff5e61ac260ca7632bd5",
+    "index.html": "d7b181663a3d88a4311696d422336cc2918050b7ffa1157a1fbde17e2f84a214",
+    "meguru-3d.mjs": "e6941561b66d6a2f7174b59f39a605737510172ec1143277061f1c2eb1a2c924",
+    "meguru.js": "e65f2badba7b553c4539fdb71986449f3536c28032800cd9897ef97e1d8cf4d7",
     "script.js": "043f920f763ead739d04d13f7197fdb3fdf0d68ec709b4f78de83dde9d696204",
     "style.css": "ab51a308cc7bc8ef496426332a9dce95ad5d3cde7f079e74c6f7b534aa90d19b",
     "ui.css": "d67bcd99128a0dfc4ec0c60a43e21469c4670dfecc71f1bafa4145fd0599446d",
