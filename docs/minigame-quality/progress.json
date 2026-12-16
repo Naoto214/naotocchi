@@ -50,8 +50,8 @@
     "Q-RG-8"
    ],
    "pr": "#636",
-   "deploy": "pr",
-   "verification": "自動テスト（npm test・ハーネス、全100本の早期終了走査）・手元ブラウザ（Chromium、スクリーンショットで見た目確認）・CI（Chromium・WebKit）で開始→点数→報酬まで通しプレイ。本番操作：公開後に実施。WebKitでの本番操作・スマートフォン実機：未実施。本人の再プレイ：未"
+   "deploy": "live",
+   "verification": "自動テスト（npm test・ハーネス、全100本の早期終了走査）・手元ブラウザ（Chromium、スクリーンショットで見た目確認）・CI（Chromium・WebKit）で開始→点数→報酬まで通しプレイ。本番操作（Chromium・スマホ幅・タッチ）：11本とも開始→終了→点数→コイン・記録まで確認、版と配信中の中身の一致（62ファイル）も確認（2026-12-16）。WebKitでの本番操作・スマートフォン実機：未実施。本人の再プレイ：未"
   }
  ],
  "games": [
@@ -79,9 +79,10 @@
    "autoTest": "pass",
    "browserTest": "pass",
    "pr": "#626・#636",
-   "deploy": "pr",
+   "deploy": "live",
    "ownerFinal": "recheck",
-   "notes": []
+   "notes": [],
+   "prodTest": "pass"
   },
   {
    "id": "stack-themed",
@@ -100,9 +101,10 @@
    "autoTest": "pass",
    "browserTest": "pass",
    "pr": "#636",
-   "deploy": "pr",
+   "deploy": "live",
    "ownerFinal": "recheck",
-   "notes": []
+   "notes": [],
+   "prodTest": "pass"
   },
   {
    "id": "stack-snowman",
@@ -119,9 +121,10 @@
    "autoTest": "pass",
    "browserTest": "pass",
    "pr": "#636",
-   "deploy": "pr",
+   "deploy": "live",
    "ownerFinal": "recheck",
-   "notes": []
+   "notes": [],
+   "prodTest": "pass"
   },
   {
    "id": "falling-block-puzzle",
@@ -296,9 +299,10 @@
    "autoTest": "pass",
    "browserTest": "pass",
    "pr": "#626・#636",
-   "deploy": "pr",
+   "deploy": "live",
    "ownerFinal": "recheck",
-   "notes": []
+   "notes": [],
+   "prodTest": "pass"
   },
   {
    "id": "fp-dungeon",
@@ -1458,9 +1462,10 @@
    "autoTest": "pass",
    "browserTest": "pass",
    "pr": "#626・#636",
-   "deploy": "pr",
+   "deploy": "live",
    "ownerFinal": "recheck",
-   "notes": []
+   "notes": [],
+   "prodTest": "pass"
   },
   {
    "id": "stack-harvest",
@@ -1477,9 +1482,10 @@
    "autoTest": "pass",
    "browserTest": "pass",
    "pr": "#636",
-   "deploy": "pr",
+   "deploy": "live",
    "ownerFinal": "recheck",
-   "notes": []
+   "notes": [],
+   "prodTest": "pass"
   },
   {
    "id": "stack-acorn",
@@ -1496,9 +1502,10 @@
    "autoTest": "pass",
    "browserTest": "pass",
    "pr": "#636",
-   "deploy": "pr",
+   "deploy": "live",
    "ownerFinal": "recheck",
-   "notes": []
+   "notes": [],
+   "prodTest": "pass"
   },
   {
    "id": "downhill-mountain",
@@ -1598,9 +1605,10 @@
    "autoTest": "pass",
    "browserTest": "pass",
    "pr": "#626・#636",
-   "deploy": "pr",
+   "deploy": "live",
    "ownerFinal": "recheck",
-   "notes": []
+   "notes": [],
+   "prodTest": "pass"
   },
   {
    "id": "road-desert",
@@ -1616,9 +1624,10 @@
    "autoTest": "pass",
    "browserTest": "pass",
    "pr": "#626・#636",
-   "deploy": "pr",
+   "deploy": "live",
    "ownerFinal": "recheck",
-   "notes": []
+   "notes": [],
+   "prodTest": "pass"
   },
   {
    "id": "stack-sakura",
@@ -1635,9 +1644,10 @@
    "autoTest": "pass",
    "browserTest": "pass",
    "pr": "#636",
-   "deploy": "pr",
+   "deploy": "live",
    "ownerFinal": "recheck",
-   "notes": []
+   "notes": [],
+   "prodTest": "pass"
   },
   {
    "id": "ring-flight-summer",
@@ -1669,9 +1679,10 @@
    "autoTest": "pass",
    "browserTest": "pass",
    "pr": "#636",
-   "deploy": "pr",
+   "deploy": "live",
    "ownerFinal": "recheck",
-   "notes": []
+   "notes": [],
+   "prodTest": "pass"
   },
   {
    "id": "curling-winter",
