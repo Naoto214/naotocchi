@@ -143,7 +143,7 @@ export function createMeguru3D(M, opts = {}) {
 
 function createHybridRenderer(M, o, opts) {
   const r2d = M.createCanvasRenderer(o);
-  let r3d = null, failed = false, active = false, fadeOn = true, adaptiveOn = true, diagWant = false, failReason = null;
+  let r3d = null, failed = false, active = false, fadeOn = false, adaptiveOn = true, diagWant = false, failReason = null;
   let ctx = o.ctx, W = o.W, H = o.H;
   // v2(F3): corridor(地域の あいだの 道)も 3D。3D の 地域 どうしを むすぶ 道は 3D 世界 → 3D の 道 → 3D 世界 と つづく
   const want = (view) => {
@@ -295,7 +295,7 @@ export function buildRayGrid(inst, skip) {
   for (const shape of Object.keys(inst)) {
     if (skip && skip.has(shape)) continue;
     inst[shape].forEach((it, i) => {
-      const r = Math.min(400, Math.max(Math.abs(it.sx), Math.abs(it.sz)) * (shape === 'wbox' || shape === 'box' || shape === 'wslab' || shape === 'plank' ? 1.5 : 1.15) + 4);
+      const r = Math.min(400, Math.max(Math.abs(it.sx), Math.abs(it.sz)) * (shape === 'palmStem' ? 3.5 : shape === 'wbox' || shape === 'box' || shape === 'wslab' || shape === 'plank' ? 1.5 : 1.15) + 4);
       const x0 = Math.floor((it.x - r) / RAY_CELL), x1 = Math.floor((it.x + r) / RAY_CELL), z0 = Math.floor((it.z - r) / RAY_CELL), z1 = Math.floor((it.z + r) / RAY_CELL);
       for (let gx = x0; gx <= x1; gx++) for (let gz = z0; gz <= z1; gz++) { const k = gx + ',' + gz; let l = grid.get(k); if (!l) grid.set(k, l = []); l.push([shape, i]); }
     });
@@ -930,6 +930,18 @@ function create3DRenderer(M, o, onLost) {
   }
   // The raised midrib arches out of the crown. Paired tapered leaflets meet it
   // along its length; each blade stays a single instanced mesh.
+  function treeStemGeometry(curve) {
+    // Each ring shares its vertices with the next, including at the bend.
+    const g = new THREE.CylinderGeometry(1, 1, 1, 9, 6, false).translate(0,.5,0);
+    const positions = g.attributes.position;
+    for (let i=0;i<positions.count;i++) {
+      const y=positions.getY(i);
+      const radius=1-.53*y+.24*(1-y)**8;
+      positions.setXYZ(i,positions.getX(i)*radius + curve*y*y,y,positions.getZ(i)*radius);
+    }
+    g.computeVertexNormals();
+    return g;
+  }
   function palmLeafGeometry(folded) {
     const positions = [], indices = [];
     const height = t => .46 * Math.sin(t*Math.PI) - .82*t*t;
@@ -1181,6 +1193,7 @@ function create3DRenderer(M, o, onLost) {
     const noBottom = (g) => { const ny = g.groups[3], idx = Array.from(g.index.array); idx.splice(ny.start, ny.count); g.setIndex(idx); g.clearGroups(); return g; };
     const GEO = {
       // Geometry pass(予算): 幹は ふたなし(上は かんむり、下は 地面 → 見えない面を つくらない。28 → 14 三角形)
+      palmStem: keep(treeStemGeometry(2.4)), treeStem: keep(treeStemGeometry(0)),
       trunk: up(new THREE.CylinderGeometry(0.72, 1, 1, 7, 1, true)), cone: up(new THREE.ConeGeometry(1, 1, 8)), crown: keep(new THREE.IcosahedronGeometry(1, 1)),
       // Kit v2: ほそる 幹(taper 0.5)・えだはりの 小さな かたまり(20 三角形)・曲がった 昆布の は(帯)
       trunk2: up(new THREE.CylinderGeometry(0.5, 1, 1, 7, 1, true)), crownSmall: keep(new THREE.IcosahedronGeometry(1, 0)), kelpblade: up(kelpBladeGeometry()), frond: keep(frondGeometry()), palmLeaf: keep(palmLeafGeometry(coastalScale)),
@@ -1226,7 +1239,7 @@ function create3DRenderer(M, o, onLost) {
     // 季節(2026-10-02・2D の 正本に あわせる): 針葉樹の 段ごとの 雪の ぼうし(snowcone)と 山の 頂の 雪(snowcap)。ふだんは かくす
     GEO_ALIAS.snowcone = 'wcone6'; GEO_ALIAS.snowcap = 'cap'; MAT.snowcone = flat('#f2f6fa');
     // Neutral aliases reuse existing geometry/material; raw nuts, flower centers and trees retain their palette.
-    const MAT_ALIAS = { flowerCenter: 'nut', flowerStem: 'blade', winterBough: 'trunk', wtrunk: 'wbox', wnut: 'wbox', snowcap: 'snowcone', trunk2: 'trunk', crownSmall: 'crown', frond: 'kelp', wpanel: 'wbox', nut8: 'nut', gable: 'wroof', wcone4: 'wcone', wcone6: 'wcone', roof6: 'wroof', roof8: 'wroof', roof4: 'wroof', glowcone6: 'glowcone', glowcone4: 'glowcone' };
+    const MAT_ALIAS = { palmStem: 'trunk', treeStem: 'trunk', flowerCenter: 'nut', flowerStem: 'blade', winterBough: 'trunk', wtrunk: 'wbox', wnut: 'wbox', snowcap: 'snowcone', trunk2: 'trunk', crownSmall: 'crown', frond: 'kelp', wpanel: 'wbox', nut8: 'nut', gable: 'wroof', wcone4: 'wcone', wcone6: 'wcone', roof6: 'wroof', roof8: 'wroof', roof4: 'wroof', glowcone6: 'glowcone', glowcone4: 'glowcone' };
     const atmosphere = o.home ? null : createWorldAtmosphere(THREE, world, sc, keep, M.WORLD_GEOGRAPHY);
     const roofSnow = { value: 0 };
     if (atmosphere) {
@@ -1295,7 +1308,19 @@ function create3DRenderer(M, o, onLost) {
       const deciduous = hasDeciduousTrees && (ob.type === 'broadleaf' || ob.type === 'bigtree');
       const trunkHeight = deciduous ? Math.max(0, ...ob.parts.filter(p => p.shape === 'trunk' && !p.tilt)
         .map(p => (p.y || 0) + p.h)) : 0;
+      const palm=ob.type==='palm', broadleaf=ob.type==='broadleaf';
+      const crown=(palm || broadleaf) && ob.parts.find(part=>part.shape==='crown');
+      if(crown) {
+        const dx=crown.dx||0, dz=crown.dz||0, reach=Math.hypot(dx,dz);
+        const radius=palm ? reach/2.4 : ob.parts[1].r;
+        const height=palm ? crown.y-2 : Math.hypot(crown.y,reach);
+        push(palm?'palmStem':'treeStem',{x:ob.x,y:0,z:-ob.z,sx:radius,sz:radius,sy:height,
+          ry:palm?Math.atan2(dz,dx):Math.atan2(-dz,-dx),rz:palm?0:Math.atan2(reach,crown.y),
+          tint:t,color:ob.parts[0].color});
+      }
       for (const sourcePart of ob.parts) {
+        if(crown && sourcePart.shape==='trunk' && (palm || sourcePart===ob.parts[0] ||
+          sourcePart===ob.parts[1] || sourcePart===ob.parts[2])) continue;
         let pt = sourcePart;
         if (coastalScale && (pt.shape === 'flower' || pt.shape === 'blade')) {
           // Keep ornamental foliage and the canopy at their own scale.
@@ -1720,9 +1745,10 @@ function create3DRenderer(M, o, onLost) {
 
   const boomAnchor = new THREE.Vector3(), boomVector = new THREE.Vector3();
   const boomShapes = new Set(['box','wbox','wpanel','wslab','gable','roof4','roof6','roof8','wroof','slab','plank',
-    'trunk','trunk2','wtrunk','cone','palmLeaf','frond',...CROWN_SHAPES]);
+    'palmStem','treeStem','rock','mound','post','wpost','log','rail','arch','wdome','wcone','trunk','trunk2','wtrunk','cone','palmLeaf','frond',...CROWN_SHAPES]);
   // Trace from the actor toward the desired eye. Test both roof faces, including
   // the underside of open stalls. Ghosted instances retain their original transform.
+  const trunkRayOffsets=[0,-1,1], centreRayOffset=[0];
   const boomMaterial = new THREE.MeshBasicMaterial({side: THREE.DoubleSide});
   const cabinBounds = new THREE.Box3(new THREE.Vector3(-1.09,.49,-2.89),new THREE.Vector3(1.09,2.9,.40));
   const cabinRay=new THREE.Ray(), localShip=new THREE.Matrix4(), cabinHit=new THREE.Vector3();
@@ -1740,8 +1766,16 @@ function create3DRenderer(M, o, onLost) {
       tmp.position.set(it.x,it.y,it.z); tmp.rotation.set(it.rx || 0,it.ry,it.rz || 0);
       tmp.scale.set(it.sx,it.sy,it.sz); tmp.updateMatrix();
       probe.geometry = mesh.geometry; probe.material = boomMaterial; probe.matrixWorld.copy(tmp.matrix);
-      rayHits.length = 0; probe.raycast(rc, rayHits);
-      for (const hit of rayHits) rc.far = Math.min(rc.far, hit.distance);
+      // A trunk can cover half the character while missing a centre-line ray.
+      const shoulder = M.ACTOR_SIZE*.33;
+      const testWidth=shape==='palmStem' || shape==='treeStem' || shape==='trunk' || shape==='trunk2';
+      for(const offset of (testWidth ? trunkRayOffsets : centreRayOffset)){
+        rc.ray.origin.set(boomAnchor.x+offset*shoulder*Math.cos(camera.rotation.y),
+          boomAnchor.y,boomAnchor.z-offset*shoulder*Math.sin(camera.rotation.y));
+        rayHits.length=0; probe.raycast(rc,rayHits);
+        for(const hit of rayHits) rc.far=Math.min(rc.far,hit.distance);
+      }
+      rc.ray.origin.copy(boomAnchor);
     }
     if(b.ferry) {
       const ship=b.ferry.root;
@@ -1753,7 +1787,7 @@ function create3DRenderer(M, o, onLost) {
         rc.far=Math.min(rc.far,hit);
       }
     }
-    const limit = rc.far < length ? Math.max(Math.min(length, M.ACTOR_SIZE * 1.35 * (1-interior)), rc.far - camera.near * 1.5) : length;
+    const limit = rc.far < length ? Math.max(0, rc.far - camera.near * 1.5) : length;
     // Reserve space for the near plane when the boom grazes a corner or counter.
     let safeLength=limit;
     for(const {f,cameraBoxes} of b.roomRoofs){
@@ -1833,7 +1867,7 @@ function create3DRenderer(M, o, onLost) {
       }
       resolveBoom(built,view.player,pyT,now ?? t0,cutaway);
       // In a tight corner the camera reaches the actor before it reaches the wall.
-      built.eyeView=cutaway>.5 && built.boomLength<M.ACTOR_SIZE*(built.eyeView ? .95 : .82);
+      built.eyeView=built.boomLength<M.ACTOR_SIZE*(built.eyeView ? .95 : .82);
       if(built.eyeView) camera.position.copy(boomAnchor);
       if(occupiedRoof) occupiedRoof.visible=camera.position.y+camera.near<occupiedRoof.position.y-6;
     }
@@ -1979,9 +2013,9 @@ function create3DRenderer(M, o, onLost) {
     // Independent cleanup for 2D fallback billboards and 3D presenter instances.
     for (const [a, m] of built.actors) if (m.userData.seen !== actorFrame) { built.sc.remove(m); m.material.dispose(); built.actors.delete(a); }
     built.shadows.instanceMatrix.needsUpdate = true;
-    fadeOccluders(built, camera.position.x, -camera.position.z, fade && !o.home ? player : null, camera.position.y - pyT, view.frame || 0);
+    if (fade || built.hidden.size) fadeOccluders(built, camera.position.x, -camera.position.z, fade && !o.home ? player : null, camera.position.y - pyT, view.frame || 0);
     // player の 絵が この frame で 見えるか(F1)。座標に いる のに 描かれない なら perf 表示 と stats に 出る(frame ごとに 判定)
-    playerVis = built.eyeView ? {ok:true,mode:'first-person',why:'indoor-camera'} : activeActorVisible(cp, player, pm, built.sc.fog.far, playerDist, camera);
+    playerVis = built.eyeView ? {ok:true,mode:'first-person',why:'close-camera'} : activeActorVisible(cp, player, pm, built.sc.fog.far, playerDist, camera);
     if (diagOn) collectDiag(view);
     if (!playerVis.ok) playerMiss++;
     if (diag.on && (view.frame || 0) % 4 === 0) { diag.ray = rayProbe(built, player); diag.rayChecks++; if (!diag.ray.seen) diag.occlFrames++; }
@@ -2055,7 +2089,7 @@ function create3DRenderer(M, o, onLost) {
   // カメラと player の あいだの かたい 物は すかす(2D の「てまえの 物は すける」と おなじ やくわり)。
   // InstancedMesh の その 物だけ 大きさ 0 に して、半透明の ghost を かわりに おく
   const ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
-  let fade = true, animLv = 2, playerVis = { ok: true, why: '' }, playerMiss = 0;
+  let fade = false, animLv = 2, playerVis = { ok: true, why: '' }, playerMiss = 0;
   // 実機 診断(&perf=1 の ときだけ。production の UI には 出さない): ray で player が ほんとうに 見えて いるか・長い frame・解像度
   const diag = { frames: 0, lastPlayer: null, on: false, ray: { seen: 3, of: 3, blk: '' }, occlFrames: 0, rayChecks: 0, uploads: 0, longFrames: 0, adaptive: true, dprSteps: [] };
   // Geometry pass(HQ-1 / HQ-3): ①かわった instance だけ GPU へ(addUpdateRange。以前は 形 ごとの instance 全部 = 数千 × 64 byte を
