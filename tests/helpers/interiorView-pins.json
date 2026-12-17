@@ -1,0 +1,73 @@
+{
+  "meguru-3d.mjs": {
+    "before": "605ebe264e61875605f9e599301edf7a278e13c2",
+    "after": "2b8be7f64bcaa4cdc56261db8551e78fdb4b0a33",
+    "size": 187218,
+    "reverse": [
+      [
+        148918,
+        149079,
+        ""
+      ],
+      [
+        148534,
+        148910,
+        "        const d=95, p=view.player;\n        camera.position.lerp(boomAnchor.set(p.x-sinY*d,pyT+370,-p.z+cosY*d),cutaway);\n        camera.rotation.x+=(-1.25-camera.rotation.x)*cutaway;\n"
+      ],
+      [
+        148513,
+        148513,
+        "      if(cutaway<1) resolveBoom(built, view.player, pyT, now ?? t0);\n"
+      ],
+      [
+        148392,
+        148464,
+        "        roof.visible=blend<.02;\n"
+      ],
+      [
+        148064,
+        148093,
+        ""
+      ],
+      [
+        144070,
+        144207,
+        "    const limit = rc.far < length ? Math.max(Math.min(length, M.ACTOR_SIZE * 1.35), rc.far - camera.near * 1.5) : length;\n"
+      ],
+      [
+        142670,
+        142823,
+        "  function resolveBoom(b, player, groundY, now) {\n    boomAnchor.set(player.x, groundY + M.ACTOR_SIZE * .5, -player.z);\n"
+      ]
+    ]
+  },
+  "index.html": {
+    "before": "c7beff4e3803d3eb551bf04a495daa81f650120b",
+    "after": "83ca41ac74a00125c2634a3e03da321aae98a1f9",
+    "size": 73934,
+    "reverse": [
+      [
+        71343,
+        71427,
+        "  <template id=\"meguru3dModule\" data-src=\"meguru-3d.mjs?v=efefae07b9f3\"></template>\n"
+      ]
+    ]
+  },
+  "tools/pages/allowlist.json": {
+    "before": "5464d485731d6c031a93efafbff04041429916ef",
+    "after": "52ab3368d396e12deb58a582188a18bef5fa01b1",
+    "size": 330166,
+    "reverse": [
+      [
+        294313,
+        294402,
+        "    \"meguru-3d.mjs\": \"efefae07b9f3a0d9012ca959cc0c42d729548ea57725e48fee76c916a9b0610c\",\n"
+      ],
+      [
+        293573,
+        293659,
+        "    \"index.html\": \"d5bd4f5ad64cb2495ad697e45ddb70ecb86c2e5a820e991bbdd24eba611c64a6\",\n"
+      ]
+    ]
+  }
+}

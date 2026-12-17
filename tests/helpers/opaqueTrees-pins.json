@@ -1,0 +1,113 @@
+{
+  "meguru-3d.mjs": {
+    "before": "03f9ecf17dac8c7b56d8455600913a17904488a1",
+    "after": "484c81f96421196a3cd2930c8af1020c1f0b322b",
+    "size": 190453,
+    "reverse": [
+      [
+        170233,
+        170316,
+        "  let fade = true, animLv = 2, playerVis = { ok: true, why: '' }, playerMiss = 0;\n"
+      ],
+      [
+        164309,
+        164466,
+        "    playerVis = built.eyeView ? {ok:true,mode:'first-person',why:'indoor-camera'} : activeActorVisible(cp, player, pm, built.sc.fog.far, playerDist, camera);\n"
+      ],
+      [
+        163973,
+        164144,
+        "    fadeOccluders(built, camera.position.x, -camera.position.z, fade && !o.home ? player : null, camera.position.y - pyT, view.frame || 0);\n"
+      ],
+      [
+        151841,
+        151920,
+        "      built.eyeView=cutaway>.5 && built.boomLength<M.ACTOR_SIZE*(built.eyeView ? .95 : .82);\n"
+      ],
+      [
+        146372,
+        146458,
+        "    const limit = rc.far < length ? Math.max(Math.min(length, M.ACTOR_SIZE * 1.35 * (1-interior)), rc.far - camera.near * 1.5) : length;\n"
+      ],
+      [
+        145358,
+        145994,
+        "      rayHits.length = 0; probe.raycast(rc, rayHits);\n      for (const hit of rayHits) rc.far = Math.min(rc.far, hit.distance);\n"
+      ],
+      [
+        144130,
+        144185,
+        ""
+      ],
+      [
+        143799,
+        143962,
+        "    'trunk','trunk2','wtrunk','cone','palmLeaf','frond',...CROWN_SHAPES]);\n"
+      ],
+      [
+        105389,
+        105551,
+        ""
+      ],
+      [
+        104747,
+        105346,
+        ""
+      ],
+      [
+        99323,
+        99728,
+        "    const MAT_ALIAS = { flowerCenter: 'nut', flowerStem: 'blade', winterBough: 'trunk', wtrunk: 'wbox', wnut: 'wbox', snowcap: 'snowcone', trunk2: 'trunk', crownSmall: 'crown', frond: 'kelp', wpanel: 'wbox', nut8: 'nut', gable: 'wroof', wcone4: 'wcone', wcone6: 'wcone', roof6: 'wroof', roof8: 'wroof', roof4: 'wroof', glowcone6: 'glowcone', glowcone4: 'glowcone' };\n"
+      ],
+      [
+        91234,
+        91316,
+        ""
+      ],
+      [
+        68374,
+        68874,
+        ""
+      ],
+      [
+        21241,
+        21444,
+        "      const r = Math.min(400, Math.max(Math.abs(it.sx), Math.abs(it.sz)) * (shape === 'wbox' || shape === 'box' || shape === 'wslab' || shape === 'plank' ? 1.5 : 1.15) + 4);\n"
+      ],
+      [
+        8909,
+        9031,
+        "  let r3d = null, failed = false, active = false, fadeOn = true, adaptiveOn = true, diagWant = false, failReason = null;\n"
+      ]
+    ]
+  },
+  "index.html": {
+    "before": "624e99244c4548fa8cbf712c89e037d9f1169ecb",
+    "after": "6e76bd960231902a29a679002797603018066494",
+    "size": 73934,
+    "reverse": [
+      [
+        71343,
+        71427,
+        "  <template id=\"meguru3dModule\" data-src=\"meguru-3d.mjs?v=e6941561b66d\"></template>\n"
+      ]
+    ]
+  },
+  "tools/pages/allowlist.json": {
+    "before": "c984df77f16a55ee7cb58d4b763d9e35082f8701",
+    "after": "81d3fa2a265bd88416842989a67b80993555c314",
+    "size": 330166,
+    "reverse": [
+      [
+        294313,
+        294402,
+        "    \"meguru-3d.mjs\": \"e6941561b66d6a2f7174b59f39a605737510172ec1143277061f1c2eb1a2c924\",\n"
+      ],
+      [
+        293573,
+        293659,
+        "    \"index.html\": \"d7b181663a3d88a4311696d422336cc2918050b7ffa1157a1fbde17e2f84a214\",\n"
+      ]
+    ]
+  }
+}

@@ -59,7 +59,25 @@ const coastalCameraPins = require('./coastalCamera-pins.json');
 
 const coastalFallbackPins = require('./coastalFallback-pins.json');
 
+const passengerHarbourPins = require('./passengerHarbour-pins.json');
+
+const ferryLookPins = require('./ferryLook-pins.json');
+
+const shopRoomsPins = require('./shopRooms-pins.json');
+
+const interiorViewPins = require('./interiorView-pins.json');
+
+const roomClearancePins = require('./roomClearance-pins.json');
+
+const opaqueTreesPins = require('./opaqueTrees-pins.json');
+
 function restorePerformanceRelease(file, bytes) {
+  bytes = restoreDelta(file, bytes, opaqueTreesPins[file]);
+  bytes = restoreDelta(file, bytes, roomClearancePins[file]);
+  bytes = restoreDelta(file, bytes, interiorViewPins[file]);
+  bytes = restoreDelta(file, bytes, shopRoomsPins[file]);
+  bytes = restoreDelta(file, bytes, ferryLookPins[file]);
+  bytes = restoreDelta(file, bytes, passengerHarbourPins[file]);
   bytes = restoreDelta(file, bytes, coastalFallbackPins[file]);
   bytes = restoreDelta(file, bytes, coastalCameraPins[file]);
   bytes = restoreDelta(file, bytes, woodlandMeadowPins[file]);

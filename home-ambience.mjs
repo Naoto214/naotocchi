@@ -133,6 +133,27 @@ export function startAmbience(ctx, output, read, departure = null) {
     }
     if (name) load(key, name, level, cutoff);
   }
+  // Feed the ferry motor through the existing ambience bus and lifecycle.
+  function motor(throttle, volume) {
+    if (!throttle) {
+      if (slots.has('motor')) remove('motor', .45);
+      return;
+    }
+    let voice = slots.get('motor');
+    if (!voice) {
+      const source = ctx.createOscillator(), gain = ctx.createGain();
+      source.type = 'triangle';
+      gain.gain.value = 0;
+      source.connect(gain);
+      gain.connect(output);
+      voice = {source, gain};
+      slots.set('motor', voice);
+      source.onended = () => { source.disconnect(); gain.disconnect(); fading.delete(voice); };
+      source.start();
+    }
+    voice.source.frequency.setTargetAtTime(58 + 19 * throttle, ctx.currentTime, .55);
+    adjustLevel(voice, volume * (.032 + .045 * throttle), .38);
+  }
   function clear() {
     if (window.homeSoundSignals === signals) {
       delete window.homeSoundSignals;
@@ -162,6 +183,7 @@ export function startAmbience(ctx, output, read, departure = null) {
       window.homeSoundSignals = signals;
     }
     const mix = soundscape(state, signals), volume = state.volume, now = ctx.currentTime;
+    motor(state.air.engine, volume);
     layer('base', mix.base, volume * mix.level, mix.cutoff, mix.windBed);
     layer('breeze', mix.breezeLevel > .008 ? mix.breeze : null, volume * mix.breezeLevel, mix.rustleCutoff, true);
     layer('rain', mix.rain ? 'rain-' + mix.surface : null, volume * mix.rainLevel, mix.rainCutoff);

@@ -383,6 +383,22 @@ test('3Dの港広場・桟橋の移動と明示乗船', () => {
   const { M } = setup();
   const sim = M.createSimulation({ regionId: 'sea', world3d: true });
   const world = sim.world, dock = world.harbour.dock;
+  for (const f of world.harbour.facilities) {
+    const front=f.z-f.depth/2, walker={x:f.doorX,z:front-70};
+    for(let i=0;i<38;i++) M.moveWithCollision(walker,walker.x,walker.z+5,world);
+    assert.ok(walker.z>front+100,f.label+'に歩いて入れる');
+    for(let i=0;i<38;i++) M.moveWithCollision(walker,walker.x,walker.z-5,world);
+    assert.ok(walker.z<front-60,f.label+'から歩いて戻れる');
+    walker.x=f.x+f.width*.25;
+    for(let i=0;i<38;i++) M.moveWithCollision(walker,walker.x,walker.z+5,world);
+    assert.ok(front-walker.z >= M.ACTOR_SIZE*.45,f.label+'の壁に鼻先が入らない');
+    const counter=f.fixtures[0], edge=counter.x-counter.width/2;
+    Object.assign(walker,{x:edge-85,z:counter.z});
+    for(let i=0;i<38;i++) M.moveWithCollision(walker,walker.x+5,walker.z,world);
+    assert.ok(edge-walker.x>=M.ACTOR_SIZE*.45 && edge-walker.x<75,f.label+'の棚の前で止まり、品物には届く');
+    for(const p of world.props) assert.ok(Math.abs(p.x-f.x)>f.width/2 ||
+      Math.abs(p.z-f.z)>f.depth/2, f.label+'の中に屋外の小物がない');
+  }
   const tick = () => sim.step(.04, {x:0,y:0}, true);
   sim.setCameraMotion(false);
   const route = ['beach','shore','pier','hut','bayhead','baywalk','sandbar','rocks','nets','port','fishmarket','quay','breakwater'];
@@ -407,4 +423,20 @@ test('3Dの港広場・桟橋の移動と明示乗船', () => {
   assert.equal(sim.player.x,before);
   assert.ok(sim.player.z<=dock.z+dock.halfWidth);
   assert.equal(M.harbourDeckY(dock,before,sim.player.z),dock.height);
+});
+
+test('両港の乗船ボタンは渡り板の桟橋側で現れる', () => {
+  const { M } = setup();
+  for (const regionId of ['sea','jungle']) {
+    const sim = M.createSimulation({regionId,world3d:true});
+    const {dock,berth,landing}=sim.world.harbour;
+    const browX=berth.x+M.FERRY_BROW_ALONG*M.ACTOR_SIZE;
+    assert.equal(browX,landing.x);
+    for (const [x,z,board] of [[browX,dock.z+dock.halfWidth-8,true],
+      [browX+M.ACTOR_SIZE,dock.z+dock.halfWidth-8,false],
+      [browX,dock.z-dock.halfWidth+8,false]]) {
+      sim.setPlayer(x,z);sim.step(.025,{x:0,y:0},true);
+      assert.equal(sim.gateHere()?.way==='sail',board,regionId);
+    }
+  }
 });

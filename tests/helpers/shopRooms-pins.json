@@ -1,0 +1,165 @@
+{
+  "meguru.js": {
+    "before": "2bd599959116fd438068e82b2321239703e1b2c4",
+    "after": "2812ac895bb62740743ceef1ab742baf2d8c1059",
+    "size": 1096613,
+    "reverse": [
+      [
+        1086835,
+        1086905,
+        ""
+      ],
+      [
+        1066795,
+        1066917,
+        ""
+      ],
+      [
+        1065932,
+        1066021,
+        ""
+      ],
+      [
+        1065192,
+        1065748,
+        ""
+      ],
+      [
+        998256,
+        998314,
+        "      let act = null, actKey = null;\n"
+      ],
+      [
+        428326,
+        428349,
+        "          // Reserve the actual building footprint and an approach in front of the shop.\n          // Large neighbouring roofs can overhang the wall although their centres are clear.\n          const reach = Math.max(32, propVisualHalf(p));\n          return !facilities.some(f => Math.abs(p.x-f.x) < f.width/2+reach &&\n            p.z > f.z-f.depth/2-reach-ACTOR_SIZE*1.65 && p.z < f.z+f.depth/2+reach);\n"
+      ],
+      [
+        427736,
+        427913,
+        ""
+      ],
+      [
+        427551,
+        427688,
+        "        const { dock, facilities } = world.harbour;\n"
+      ],
+      [
+        375421,
+        375616,
+        "        out.push({ kind: 'building', role: 'solid', shape: 'box', ang: 0,\n          x: f.x, z: f.z, hw: f.depth/2, hd: f.width/2, r: Math.max(f.width,f.depth)/2 });\n"
+      ],
+      [
+        375106,
+        375314,
+        ""
+      ],
+      [
+        374212,
+        374813,
+        "        { spot: 'hut', label: '海の家', width: ACTOR_SIZE * 2.15, depth: ACTOR_SIZE * 1.22, roof: '#427f89' },\n        { spot: 'fishmarket', label: '魚市場', width: ACTOR_SIZE * 2.8, depth: ACTOR_SIZE * 1.5, roof: '#b95b48' }\n      ]).map(f => ({ ...f, eaveHeight: ACTOR_SIZE * 1.52, roofWidth: f.width + 16,\n        roofDepth: f.depth + 18, roofHeight: 12, x: spot(f.spot).x + f.width / 2 + (island ? 235 : 0), z: spot(f.spot).z + f.depth / 2 + 65 }));\n"
+      ],
+      [
+        372480,
+        374200,
+        "      const facilities = (island ? [\n        { spot: 'islandBeach', label: '島の港', width: ACTOR_SIZE * 1.9, depth: ACTOR_SIZE * 1.1, roof: '#69875b' }\n"
+      ],
+      [
+        371376,
+        371470,
+        "      if (q.secret || q.landmark || q.hub) return true;\n"
+      ],
+      [
+        360090,
+        360304,
+        "      if (world.world3d && !world.corridor) for (const d of sceneDressing3d(world)) out.push(d);   // Art Direction v1: 群生の 植生(3D だけ・あたり なし)\n"
+      ]
+    ]
+  },
+  "meguru-3d.mjs": {
+    "before": "ff6ae911aba6a75b5e80bf226f5f64bf9f31253e",
+    "after": "605ebe264e61875605f9e599301edf7a278e13c2",
+    "size": 186816,
+    "reverse": [
+      [
+        147995,
+        148677,
+        "      resolveBoom(built, view.player, pyT, now ?? t0);\n"
+      ],
+      [
+        138597,
+        139024,
+        "    return { ferry, leaves: atmosphere ? createLeafFall(THREE, sc, keep) : null, atmosphere, climate, roofSnow, aquatic, livingClock, homeCars, homeWheels, homeWindowMaterial:MAT.homewindowwpanel, rid: world.regionId, motion: world.motion || null, sc, hemi, sun, amb, meshes, boards, actorGeo, shadows, actors: new Map(), disposables, objects: count, lastYaw: null, seasonKey: null, refreshGround, water, waterAnim,\n"
+      ],
+      [
+        131779,
+        133151,
+        ""
+      ],
+      [
+        131499,
+        131769,
+        "        beam(f.x,base+body*.68,rear,f.width*.47,body*.37,4,'#7d9290');\n        for(let i=-2;i<=2;i++) beam(f.x+i*f.width*.085,base+body*.68,rear+2,3,body*.37,3,'#876f55');\n        putSign(f.label,f.x,base+eave+14,front-6,body*.9);\n        if(f.spot==='fishmarket') for(let i=-1;i<=1;i++){\n          const x=counterX+i*counterW*.30, shelf=base+body*.47;\n          beam(x,shelf,front-8,counterW*.26,3,15,'#bc9569');\n          for(const j of [-1,1]) beam(x+j*6,shelf+3,front-9,10,3,6,'#9bbdbe');\n"
+      ],
+      [
+        131222,
+        131489,
+        "          const wall = f.x+side*f.width/2;\n          beam(wall,base+body*.58,f.z,4,body*.54,f.depth*.52,'#89a5a1');\n          beam(wall,base+body*.60,f.z,6,body*.5,4,'#765d43');\n          for (const z of [rear-3,front+3]) beam(wall,base,z,6,eave,6,'#886f52');\n"
+      ],
+      [
+        131138,
+        131186,
+        ""
+      ],
+      [
+        129865,
+        131128,
+        "        const base=terr?.surfaceY(f.x,f.z)||0, front=f.z-f.depth/2;\n        const body = M.ACTOR_SIZE, eave = f.eaveHeight, doorH = body * 1.22;\n        const rear = f.z + f.depth/2, doorX = f.x - f.width*.30;\n        // The closed shell and its collision box share the same footprint.\n        beam(f.x,base-4,f.z,f.width,eave+4,f.depth,'#dfcba5');\n        beam(f.x,base+eave,f.z,f.roofWidth,f.roofHeight-4,f.roofDepth,f.roof);\n        beam(f.x,base+eave+f.roofHeight-4,f.z,f.width+7,4,f.depth+9,f.roof);\n        beam(doorX,base,front-1,body*.62,doorH,3,'#685748');\n        beam(doorX,base+doorH*.53,front-3,body*.42,doorH*.35,2,'#9cb7b3');\n        beam(doorX+body*.20,base+doorH*.44,front-5,5,4,4,'#dfbf87');\n        const counterX = f.x+f.width*.16, counterW = f.width*.53;\n        beam(counterX,base+body*.45,front-2,counterW,body*.72,4,'#435757');\n        beam(counterX,base+body*.42,front-8,counterW+8,6,20,'#8d6746');\n        for(let i=0;i<8;i++){\n          const x=f.x+(i-3.5)*f.width/8;\n          beam(x,base+eave-14,front-13,f.width/8,5,34,i%2 ? '#f6e7c4' : f.roof);\n"
+      ],
+      [
+        127058,
+        127084,
+        ""
+      ],
+      [
+        38550,
+        38739,
+        ""
+      ]
+    ]
+  },
+  "index.html": {
+    "before": "98ddcb7245e8b79be9d891de9d6a18e816aaf86a",
+    "after": "c7beff4e3803d3eb551bf04a495daa81f650120b",
+    "size": 73934,
+    "reverse": [
+      [
+        71489,
+        71540,
+        "  <script src=\"meguru.js?v=2016a0374095\"></script>\n"
+      ],
+      [
+        71343,
+        71427,
+        "  <template id=\"meguru3dModule\" data-src=\"meguru-3d.mjs?v=68d3511189dd\"></template>\n"
+      ]
+    ]
+  },
+  "tools/pages/allowlist.json": {
+    "before": "aeb228c822496ed2964d3ca4032ece1137184116",
+    "after": "5464d485731d6c031a93efafbff04041429916ef",
+    "size": 330166,
+    "reverse": [
+      [
+        294313,
+        294487,
+        "    \"meguru-3d.mjs\": \"68d3511189dd5b0f7ee213ea68c13b6cdb69e655ea5f02a70f5f0b546a2a09af\",\n    \"meguru.js\": \"2016a03740950404d3cc1edb9ecb5fff85da8def76944491e4f8c068cd92fc69\",\n"
+      ],
+      [
+        293573,
+        293659,
+        "    \"index.html\": \"2e93b8c9d77d20529ceb46c5a56bff4ab1d16906591bfd89d66480941ae85e9b\",\n"
+      ]
+    ]
+  }
+}
