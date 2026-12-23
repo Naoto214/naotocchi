@@ -91,7 +91,7 @@ function mountScenery(){
   slot.innerHTML=stage.landscape?stage.landscape():terrainSvg();
   cachedGround=slot;
   groundStage=stage;
- }else{
+ }else if(slot!==cachedGround){
   slot.replaceWith(cachedGround);
  }
 }
