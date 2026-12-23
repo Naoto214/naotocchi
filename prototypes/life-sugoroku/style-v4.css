@@ -82,3 +82,45 @@ html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
 
 .board-wrap[data-overview="true"] .waystone-name {display:none}
 .board-wrap[data-overview="true"] .waystone-face {transform:scale(1.55)}
+.tile-inspection:not([hidden]), [data-inspect-panel]:not([hidden]):not(:empty){display:grid;gap:.22rem;padding:.65rem .8rem;margin:.45rem 0;background:#f3eedf;border-radius:10px;color:#344639;text-align:left}
+.tile-inspection small,[data-inspect-panel] small{color:#56624f}
+.board-svg [data-node]{cursor:pointer}
+.board-svg [data-node]:focus-visible .tile-surface{stroke:#705020;stroke-width:4}
+
+.branch-preview h3,.branch-preview h4 { margin: 0; line-height: 1.45 }
+.branch-preview > p { margin: .35rem 0 }
+.branch-help,.branch-direction,.branch-forecast-note { font-size: .9rem }
+.branch-route { background: #fbf7e9; border: 1px solid #c5cbb7; border-radius: 14px; padding: .8rem; margin-top: 1rem }
+.branch-route h4 { font-size: 1.06rem; color: #285447 }
+.branch-direction,.branch-forecast-note { margin: .2rem 0 .5rem }
+.branch-step { display: grid; grid-template-columns: 4.2rem minmax(0,1fr); align-items: start; gap: .4rem; margin: .45rem 0 }
+.branch-step-number { padding: .25rem 0; line-height: 1.4; font-size: .85rem; font-weight: bold }
+.branch-step-number span { display: block; color: #556952; font-size: .8rem }
+.branch-candidates,.branch-stop span { display: grid; min-width: 0; gap: .2rem }
+.branch-stop { display: flex; align-items: center; gap: .4rem; padding: .45rem .55rem; text-align: left; width: 100%; min-height: 46px; background: #fffdf6 }
+.branch-stop svg { flex: none }
+.branch-stop strong { font-size: .94rem; line-height: 1.4 }
+.branch-stop small { font-size: .83rem; color: #4d6156; line-height: 1.4 }
+.branch-landing .branch-stop { border-color: #64856a; background: #f1f5e5 }
+.branch-middle summary { cursor: pointer; padding: .55rem 0; font-size: .9rem; min-height: 44px }
+.branch-confirm { margin-top: .55rem; width: 100%; font-weight: bold; color: white; background: #365e4d; border-color: #365e4d }
+.branch-preview :is(button,summary):focus-visible { outline: 3px solid #896120; outline-offset: 2px }
+@media (max-width: 350px) {
+  .branch-route { padding: .65rem }
+  .branch-step { grid-template-columns: 3.55rem minmax(0,1fr) }
+}
+
+.branch-short-steps { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem; margin:.65rem 0 }
+.branch-short-steps .branch-step { display:flex; flex-direction:column; align-items:stretch; margin:0; gap:.15rem }
+.branch-short-steps .branch-step-number { display:flex; flex-wrap:wrap; align-items:baseline; gap:.2rem; padding:0 }
+.branch-short-steps .branch-candidates,.branch-short-steps .branch-stop { flex:1 }
+.branch-short-steps .branch-stop { align-items:flex-start }
+.branch-future .branch-stop { background:#f7f5eb; border-style:dashed }
+@media (min-width:480px) {
+  .branch-short-steps { grid-template-columns:repeat(4,minmax(0,1fr)) }
+  .branch-short-steps .branch-stop { flex-direction:column }
+}
+.branch-stop[aria-pressed="true"] { outline:2px solid #376946; outline-offset:-2px }
+.branch-stop[aria-pressed="true"]{outline:2px solid #805728;outline-offset:1px}
+/* The SVG camera owns panning; native focus scrolling must not move its frame. */
+#board-wrap{overflow:clip}

@@ -1,3 +1,5 @@
+import {hitTile,showTileDetail} from './board-inspection.mjs';
+import {inspectTile} from './tile-inspection.mjs';
 import {animateJourney,journeyVehicle} from './journey-art.mjs';
 import {evolutionPresentation,naturalGrowthGauge} from './evolution-v4.mjs';
 import {stageFor,stages} from './stage-registry.mjs';
@@ -6,7 +8,8 @@ import {OFFICIAL_GUIDE} from './official-guide.mjs';
 import {mountOfficialFrame} from './official-host-v4.js';
 import {GAME_NAMES} from './tournament-v4.mjs';
 import {tileIllustration} from './tile-art-v4.mjs';
-import {TILE_SCHEMA,branchChoices} from './tiles-v4.mjs';
+import {branchPreview} from './branch-preview.mjs';
+import {TILE_SCHEMA} from './tiles-v4.mjs';
 import {EVENTS} from './events-v4.mjs';
 import {NPCS} from './canonical.mjs';
 const npcFor=id=>NPCS.find(n=>n.id===id);
@@ -134,14 +137,73 @@ function focusHeight(box){
  const panorama=box.querySelector('.travel-panorama');
  return box.clientHeight/2+(panorama&&follow?box.clientHeight*.17:0)+10;
 }
-function board(){const p=state.players[state.active],path=state.pending?.staged?state.pending.path:[],forks=state.phase==='branch'?BOARD[p.pos].next:[];return `<p class="map-location">${BOARD[p.pos].label}${isDebug()?` · ${p.pos+1}番マス`:''}</p><div class="board-wrap${stage.route?' swiss-board':''}" id="board-wrap" style="--board-aspect:${stage.width} / ${stage.height}" aria-label="${BOARD.length}マスの人生すごろく盤面。全体・現在地ボタンで切替。ドラッグとピンチで移動"><svg class="board-svg" id="board-svg" style="width:${stage.width}px;height:${stage.height}px" viewBox="0 0 ${stage.width} ${stage.height}" xmlns="http://www.w3.org/2000/svg"><g id="board-scenery"></g>${path.length>1?`<path class="trail-mark" d="${(stage.route?path.slice(1).flatMap((id,i)=>stage.route(path[i],id)):path.map(id=>BOARD[id])).map((point,i)=>`${i?'L':'M'}${point.x} ${point.y}`).join(' ')}"/>`:''}${BOARD.map(n=>tileSvg(n,tileFill[n.type],undefined,{active:n.id===p.pos,visited:path.includes(n.id),fork:forks.includes(n.id),debug:isDebug(),style:stage.tileStyle})).join('')}${followersMarkup()}${[...state.players].sort((a,b)=>(a.id===state.active)-(b.id===state.active)).map(q=>{const i=q.id,n=BOARD[q.pos],same=state.players.filter(r=>r.pos===q.pos),j=same.findIndex(r=>r.id===i),off=(j-(same.length-1)/2)*25,groundY=n.y+(stage.tileStyle==='waystone'?12:0),py=Math.max(70,groundY);return `<g id="pawn-${i}"><ellipse cx="${n.x+off}" cy="${groundY-14}" rx="16" ry="6" fill="${colors[i]}"/><image href="${asset(q.character,q.stage)}" x="${n.x-27+off}" y="${py-67}" width="54" height="56"/><circle cx="${n.x+off+21}" cy="${py-52}" r="10" fill="${colors[i]}" stroke="white" stroke-width="2"/><text x="${n.x+off+21}" y="${py-48}" fill="white" text-anchor="middle" font-size="11">${i+1}</text></g>`;}).join('')}</svg>${locationPanorama(p.pos)}<div class="board-controls">${button('zoomout','−')}${button('zoomin','＋')}${button('follow','現在地')}${button('overview','全体')}</div></div>${stage.archived?'<small>地図 © swisstopo · 赤線は乗換を含む旅程の略図</small>':''}<details class="legend-details"><summary>マスの見かた</summary><p class="caption">マスを拡大するとアイコンを確認できます。お店は停止時のみ利用できます。</p><div class="legend">${Object.entries(TILE_SCHEMA).map(([type,t])=>`<span>${tileIllustration(type)} ${esc(t.label)}：${esc(t.description)}</span>`).join('')}</div></details>`;}
+function board(){const p=state.players[state.active],path=state.pending?.staged?state.pending.path:[],forks=state.phase==='branch'?BOARD[p.pos].next:[];return `<p class="map-location">${BOARD[p.pos].label}${isDebug()?` · ${p.pos+1}番マス`:''}</p><div class="board-wrap${stage.route?' swiss-board':''}" id="board-wrap" style="--board-aspect:${stage.width} / ${stage.height}" aria-label="${BOARD.length}マスの人生すごろく盤面。全体・現在地ボタンで切替。ドラッグとピンチで移動"><svg class="board-svg" id="board-svg" style="width:${stage.width}px;height:${stage.height}px" viewBox="0 0 ${stage.width} ${stage.height}" xmlns="http://www.w3.org/2000/svg"><g id="board-scenery"></g>${path.length>1?`<path class="trail-mark" d="${(stage.route?path.slice(1).flatMap((id,i)=>stage.route(path[i],id)):path.map(id=>BOARD[id])).map((point,i)=>`${i?'L':'M'}${point.x} ${point.y}`).join(' ')}"/>`:''}${BOARD.map(n=>tileSvg(n,tileFill[n.type],undefined,{active:n.id===p.pos,visited:path.includes(n.id),fork:forks.includes(n.id),debug:isDebug(),style:stage.tileStyle})).join('')}${followersMarkup()}${[...state.players].sort((a,b)=>(a.id===state.active)-(b.id===state.active)).map(q=>{const i=q.id,n=BOARD[q.pos],same=state.players.filter(r=>r.pos===q.pos),j=same.findIndex(r=>r.id===i),off=(j-(same.length-1)/2)*25,groundY=n.y+(stage.tileStyle==='waystone'?12:0),py=Math.max(70,groundY);return `<g id="pawn-${i}"><ellipse cx="${n.x+off}" cy="${groundY-14}" rx="16" ry="6" fill="${colors[i]}"/><image href="${asset(q.character,q.stage)}" x="${n.x-27+off}" y="${py-67}" width="54" height="56"/><circle cx="${n.x+off+21}" cy="${py-52}" r="10" fill="${colors[i]}" stroke="white" stroke-width="2"/><text x="${n.x+off+21}" y="${py-48}" fill="white" text-anchor="middle" font-size="11">${i+1}</text></g>`;}).join('')}</svg>${locationPanorama(p.pos)}<div class="board-controls">${button('zoomout','−')}${button('zoomin','＋')}${button('follow','現在地')}${button('overview','全体')}</div></div><div id="board-inspection" class="tile-inspection" role="status" aria-live="polite" hidden></div>${stage.archived?'<small>地図 © swisstopo · 赤線は乗換を含む旅程の略図</small>':''}<details class="legend-details"><summary>マスの見かた</summary><p class="caption">マスをタップすると、その場所で止まったときの効果を確認できます。お店は停止時のみ利用できます。</p><div class="legend">${Object.entries(TILE_SCHEMA).map(([type,t])=>`<span>${tileIllustration(type)} ${esc(t.label)}：${esc(t.description)}</span>`).join('')}</div></details>`;}
 function moveCamera(smooth=false){const svg=document.querySelector('#board-svg');if(svg){svg.parentElement.dataset.follow=String(follow&&!overview);const summary=svg.querySelector('.swiss-overview');if(summary)summary.style.display=camera.scale<.24?'':'none';if(stage.route)svg.parentElement.dataset.overview=String(overview);svg.style.transition=smooth?'transform 350ms ease-in-out':'none';svg.style.transform=`translate(${camera.x}px,${camera.y}px) scale(${camera.scale})`;}}
 function center(){const box=document.querySelector('#board-wrap');if(!box)return;const n=BOARD[state.players[state.active].pos];camera.x=box.clientWidth/2-n.x*camera.scale;camera.y=focusHeight(box)-n.y*camera.scale;moveCamera();}
 function zoom(factor){const b=document.querySelector('#board-wrap'),old=camera.scale;camera.scale=Math.max(stage.route ? .05 : .3,Math.min(1.8,old*factor));camera.x=b.clientWidth/2-(b.clientWidth/2-camera.x)*camera.scale/old;camera.y=b.clientHeight/2-(b.clientHeight/2-camera.y)*camera.scale/old;moveCamera();}
 function fitOverview(b){overview=true;if(stage.route)b.dataset.overview='true';camera.scale=Math.min((b.clientWidth-16)/stage.width,(b.clientHeight-50)/stage.height);camera.x=(b.clientWidth-stage.width*camera.scale)/2;camera.y=6;moveCamera();}
 function refreshCamera(){const b=document.querySelector('#board-wrap');if(!b)return;if(overview)fitOverview(b);else if(follow)center();else moveCamera();}
 window.addEventListener('resize',refreshCamera);
-function bindBoard(){const b=document.querySelector('#board-wrap');if(!b)return;if(initialOverview){initialOverview=false;follow=stage.startView==='local';overview=!follow;if(follow)camera.scale=.75;}refreshCamera();on('zoomin','click',()=>{overview=false;follow=false;zoom(1.25);});on('zoomout','click',()=>{overview=false;follow=false;zoom(.8);});on('follow','click',()=>{overview=false;follow=true;camera.scale=.75;center();});on('overview','click',()=>{follow=false;fitOverview(b);});b.onpointerdown=e=>{if(e.target.closest('button'))return;b.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});drag={x:e.clientX,y:e.clientY,cx:camera.x,cy:camera.y};if(pointers.size===2){const a=[...pointers.values()];pinch={distance:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),scale:camera.scale};}follow=false;overview=false;};b.onpointermove=e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===2&&pinch){const a=[...pointers.values()],desired=pinch.scale*Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)/pinch.distance;zoom(desired/camera.scale);}else if(drag){camera.x=drag.cx+e.clientX-drag.x;camera.y=drag.cy+e.clientY-drag.y;moveCamera();}};b.onpointerup=b.onpointercancel=e=>{pointers.delete(e.pointerId);drag=null;pinch=null;};}
+function bindBoard(){
+ const b=document.querySelector('#board-wrap');
+ if(!b)return;
+ pointers.clear();drag=null;pinch=null;
+ if(initialOverview){
+  initialOverview=false;follow=stage.startView==='local';overview=!follow;
+  if(follow)camera.scale=.75;
+ }
+ refreshCamera();
+ on('zoomin','click',()=>{overview=false;follow=false;zoom(1.25);});
+ on('zoomout','click',()=>{overview=false;follow=false;zoom(.8);});
+ on('follow','click',()=>{overview=false;follow=true;camera.scale=.75;center();});
+ on('overview','click',()=>{follow=false;fitOverview(b);});
+ const inspect=id=>{
+  if(BOARD[id])showTileDetail(document.getElementById('board-inspection'),inspectTile(BOARD[id],state));
+ };
+ let tap=null;
+ b.onpointerdown=e=>{
+  if(e.target.closest('button') || e.button!==0)return;
+  b.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  drag={x:e.clientX,y:e.clientY,cx:camera.x,cy:camera.y};
+  if(pointers.size===1){
+   tap={id:hitTile(e,document.getElementById('board-svg'),BOARD),x:e.clientX,y:e.clientY};
+  }else{
+   tap=null;
+   const [a,c]=pointers.values();
+   pinch={distance:Math.max(1,Math.hypot(a.x-c.x,a.y-c.y)),scale:camera.scale};
+  }
+ };
+ b.onpointermove=e=>{
+  if(!pointers.has(e.pointerId))return;
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(tap && Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<=7)return;
+  tap=null;follow=false;overview=false;
+  if(pointers.size===2&&pinch){
+   const [a,c]=pointers.values();
+   zoom(pinch.scale*Math.hypot(a.x-c.x,a.y-c.y)/pinch.distance/camera.scale);
+  }else if(drag){
+   camera.x=drag.cx+e.clientX-drag.x;camera.y=drag.cy+e.clientY-drag.y;moveCamera();
+  }
+ };
+ const finish=(e,cancelled)=>{
+  if(!pointers.delete(e.pointerId))return;
+  if(!cancelled&&tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<=7&&tap.id!==null)inspect(tap.id);
+  tap=null;pinch=null;
+  const remaining=pointers.values().next().value;
+  drag=remaining?{...remaining,cx:camera.x,cy:camera.y}:null;
+ };
+ b.onpointerup=e=>finish(e,false);
+ b.onpointercancel=e=>finish(e,true);
+ b.onkeydown=e=>{
+  const tile=e.target.closest('[data-node]');
+  if(tile && (e.key==='Enter'||e.key===' ')){e.preventDefault();inspect(Number(tile.dataset.node));}
+ };
+ b.onclick=e=>{
+  const tile=e.target.closest('[data-node]');
+  if(tile && e.detail===0)inspect(Number(tile.dataset.node));
+ };
+}
 function cpuIntent(){const c=cpuAction(state)||{};return `<p class="cpu-intent">${c.id?itemMarkup(c.id):''}${c.type==='buy'?`${ITEMS[c.id].name}を買います`:c.type==='item'?`${ITEMS[c.id].name}を使います`:'サイコロをふります'}</p>`;}
 function stats(p){return `<div class="stats"><span>そだち <b>${p.sodachi}</b></span><span>お金 <b>${p.money}</b></span><span>第${p.stage}段階</span></div>`;}
 function diceDuration(){return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?0:state.players[state.active].human||cpuSpeed==='normal'?1050:450;}
@@ -153,11 +215,10 @@ function controls(){const p=state.players[state.active],m=state.pending,human=p.
  if(state.phase==='official')return officialUI();
  if(state.phase==='official-result')return `<div class="speech"><h2>${tileIllustration(m.pool==='quick'?'quick':'game')} ${esc(GAME_NAMES[m.gameId])}の結果</h2>${m.results.map(r=>`<div class="row"><strong>${r.rank}位</strong>${pet(state.players[r.id].character,state.players[r.id].stage,'tiny')}<span>${r.id+1}P · ${r.score}点<br>${m.pool==='quick'?'お金':'そだち'}＋${r.reward}</span></div>`).join('')}${button('continue','旅の続きへ','primary full')}</div>`;
 if(state.phase==='dice'){const rolling=m.presentation==='rolling';return `<div class="dice-show ${rolling?'waiting':'settling'}" aria-live="polite"><span>${rolling?(human?'タップでとめる':'CPUがサイコロをふっています'):'出目が決まりました'}</span><div class="dice-tray" style="--dice-duration:${diceDuration()}ms">${m.dice.map(diceMarkup).join('')}</div>${rolling?(human?button('dice-stop','タップでとめる','primary full'):''): `<strong>${m.dice.join(' ＋ ')}</strong>`}</div>`;}if(diceWait){return `<div class="dice-show" aria-live="polite"><span>サイコロ</span><div class="dice-tray" style="--dice-duration:${diceDuration()}ms">${m.dice.map(diceMarkup).join('')}</div><strong>${m.dice.join(' ＋ ')}</strong></div>`;}if(state.phase==='moving')return `<div class="speech journey-status">サイコロ ${m.dice.join('＋')} · あと ${m.remaining}マス</div>`;if(state.phase==='turn')return `${!human?cpuIntent():''}${button('roll',`<span class="dice">⚄</span>${human?'サイコロをふる':'CPUが考えています…'}`,'primary roll')}<p class="caption">${p.dieMode==='double'?'2個で進む':p.dieMode==='slow'?'1〜3マスで進む':'1〜6マスで進む'}${p.youth?' · 若返りの発見 あと'+p.youth+'回':''}</p>`;
- if(state.phase==='branch')return `<div class="speech"><h3>どっちの道へ？</h3><p>サイコロ ${m.dice.join('＋')} · あと${m.remaining}マス</p>${branchChoices(p.pos,BOARD).map(({to,label})=>`<button class="choice" data-path="${to}">${stage.forkNames?`<strong class="route-name">${esc(stage.forkNames[p.pos][to])}</strong>`:''}${esc(label)} <small>${pathPreview(to)}</small></button>`).join('')}</div>`;
+ if(state.phase==='branch')return branchPreview(stage,p.pos,m);
  if(state.phase==='event'){const e=(stage.events||EVENTS).find(e=>e.id===m.eventId),npc=characters.find(c=>c.id===e.npc);return `<div class="speech"><div class="eyebrow">${e.category==='fate'?'TIME & DESTINY':'LIFE EVENT'}</div><h2>${tileIllustration('event')} ${esc(e.title)}</h2>${npc?`<div class="row">${pet(npc,1)}<span class="char-name">${esc(npc.label)}</span></div>`:''}<p>${esc(e.text)}</p><p class="muted">${esc(voice(p.character))}</p>${e.choices.map((c,i)=>`<button class="choice" data-choice="${i}">${esc(c.label)}</button>`).join('')}</div>`;}
  if(state.phase==='result')return `<div class="speech"><h2>${tileIllustration(BOARD[p.pos].type)} ${esc(m.title)}</h2>${m.protectedBy===p.partner&&p.partner?pet(npcFor(p.partner),1):pet(p.character,p.stage,'',m.delta?.sodachi<0?'strained':'positive')}<p>${esc(m.text)}</p><p class="delta">${deltaLabel(m.delta)}</p>${button('continue',human?'この一日をしまう':'CPUの一日を記録しています…','primary full')}</div>`;
  return ''; }
-function pathPreview(to){let n=to,a=[];for(let i=0;i<4;i++){a.push(`<span class="tile-preview-icon" role="img" aria-label="${TILE_SCHEMA[BOARD[n].type].label}">${tileIllustration(BOARD[n].type)}</span>`);n=BOARD[n].next[0];}return a.join(' → ');}
 
 function deltaLabel(d){if(!d)return '';return `そだち ${d.sodachi>=0?'+':''}${d.sodachi}　お金 ${d.money>=0?'+':''}${d.money}`;}
 function skippedActions(){
@@ -167,7 +228,17 @@ function skippedActions(){
  return `<details class="card"><summary>${seat}P · スキップした行動の記録</summary><p>${esc(summary.text)}</p></details>`;
 }
 function game(){if(state.phase==='done'){results(album(state));if(transition)evolutionModal();return;}const p=state.players[state.phase==='official'?state.pending.seat:state.active];shell(`${state.rulesVersion===2?'<p class="card caption">VERSION 2の続きです。選んだキャラクター・報酬ルール・ミニゲームを保護して再開しています。VERSION 3の関係性と新ミニゲームは、新しい対戦で遊べます。</p>':''}<header class="game-head row between"><h1>なおころ。</h1><span class="tag">${state.round} / ${state.rounds}ラウンド</span></header><div class="card player-card row">${pet(p.character,p.stage)}<div class="grow"><small><span class="player-dot" style="background:${colors[p.id]}"></span> ${p.id+1}P · ${p.human?'あなたの番':'CPUの番'}</small><div class="char-name">${esc(p.character.label)}</div>${stats(p)}<div class="stage-label">${esc(p.character.stages?.[p.stage-1]||'同じ姿で、違う人生')}</div>${naturalGrowthGauge(p,state.rounds)}</div></div>${!state.phase.startsWith('official')?board():''}${state.lastMove?.player===state.active&&['result','event','redo'].includes(state.phase)?`<p class="caption">サイコロ ${state.lastMove.dice.join('＋')} · ${state.lastMove.path.length-1}マス進んだよ</p>`:''}${!p.human?`<div class="cpu-banner row between"><span>${p.id+1}P ${esc(p.character.label)}の番</span>${button('cpu-skip','このCPUをスキップ','small')}</div>`:''}${skippedActions()}<div class="actions">${actionNotice?`<p class="action-notice" role="status">${itemMarkup(actionItem)}${esc(actionNotice)}</p>`:''}${controls()}</div>${saveError?`<div class="error">${esc(saveError)}${button('export-save','対戦コードを書き出す')}</div>`:''}<div class="toolbar">${button('inventory',`もちもの ${p.items.length}/3`)}${button('players','みんな')}${button('speed',`CPU ${cpuSpeed==='normal'?'標準':'はやい'}`)}${button('sound',audioSettings.lifetime.soundSfx?'音 ON':'音 OFF')}${button('menu','保存・休憩')}</div>${showInventory?inventory(p):''}${showPlayers?`<div class="card details">${state.players.map(q=>`<div class="row" style="margin-bottom:12px">${pet(q.character,q.stage,'tiny')}<div class="grow">${q.id+1}P ${esc(q.character.label)}${stats(q)}${relationshipList(q)}</div></div>`).join('')}</div>`:''}<p class="caption">${saveError?'保存に問題があります':'自動保存済み'} · ゲームマスで全員参加</p>`);
- bindBoard();on('reroll','click',()=>go({type:'reroll',now:Date.now()}));on('accept-dice','click',()=>go({type:'accept-dice'}));on('leave-shop','click',()=>go({type:'leave-shop'}));root.querySelectorAll('[data-select]').forEach(b=>b.onclick=bindRevision(()=>state,({revision})=>go({type:'select',index:+b.dataset.select,revision})));on('dice-stop','click',()=>go({type:'dice-stop'}));on('cpu-skip','click',()=>go({type:'skip-cpu'}));on('roll','click',()=>go({type:'roll'}));on('continue','click',()=>go({type:'continue'}));root.querySelectorAll('[data-choice]').forEach(b=>b.onclick=bindRevision(()=>state,({revision})=>go({...{type:'choose',index:+b.dataset.choice},revision})));root.querySelectorAll('[data-path]').forEach(b=>b.onclick=bindRevision(()=>state,({revision})=>go({...{type:'branch',to:+b.dataset.path},revision})));if(state.phase==='official'){document.getElementById('inventory').onclick=()=>officialInfo('inventory');document.getElementById('players').onclick=()=>officialInfo('players');}else{on('inventory','click',()=>{showInventory=!showInventory;render();});on('players','click',()=>{showPlayers=!showPlayers;render();});}on('speed','click',()=>{cpuSpeed=cpuSpeed==='normal'?'fast':'normal';render();});on('shop','click',()=>{showShop=!showShop;render();});root.querySelectorAll('button[data-item]:enabled').forEach(b=>b.onclick=bindRevision(()=>state,({revision})=>{if(!b.disabled)go({type:'item',id:b.dataset.item,revision});}));root.querySelectorAll('button[data-buy]:enabled').forEach(b=>b.onclick=bindRevision(()=>state,({revision})=>{if(!b.disabled)go({type:'buy',id:b.dataset.buy,revision});}));on('sound','click',()=>{audioSettings.lifetime.soundSfx=!audioSettings.lifetime.soundSfx;officialAudio?.settingsChanged();document.querySelector('#sound').textContent=audioSettings.lifetime.soundSfx?'音 ON':'音 OFF';});on('menu','click',pauseMenu);on('export-save','click',()=>codeModal(false));if(!p.human)root.querySelectorAll('#roll,#reroll,#accept-dice,#leave-shop,[data-select],[data-choice],[data-path],[data-item],[data-buy]').forEach(b=>b.disabled=true);
+ bindBoard();
+ root.querySelectorAll('button[data-inspect-node]').forEach(button=>{
+  button.onclick=()=>{
+   const card=button.closest('[data-inspect-scope]');
+   const node=BOARD[Number(button.dataset.inspectNode)];
+   if(!card||!node)return;
+   card.querySelectorAll('[data-inspect-node]').forEach(other=>other.setAttribute('aria-pressed',String(other===button)));
+   showTileDetail(card.querySelector('[data-inspect-panel]'),inspectTile(node,state));
+  };
+ });
+ on('reroll','click',()=>go({type:'reroll',now:Date.now()}));on('accept-dice','click',()=>go({type:'accept-dice'}));on('leave-shop','click',()=>go({type:'leave-shop'}));root.querySelectorAll('[data-select]').forEach(b=>b.onclick=bindRevision(()=>state,({revision})=>go({type:'select',index:+b.dataset.select,revision})));on('dice-stop','click',()=>go({type:'dice-stop'}));on('cpu-skip','click',()=>go({type:'skip-cpu'}));on('roll','click',()=>go({type:'roll'}));on('continue','click',()=>go({type:'continue'}));root.querySelectorAll('[data-choice]').forEach(b=>b.onclick=bindRevision(()=>state,({revision})=>go({...{type:'choose',index:+b.dataset.choice},revision})));root.querySelectorAll('[data-path]').forEach(b=>b.onclick=bindRevision(()=>state,({revision})=>go({...{type:'branch',to:+b.dataset.path},revision})));if(state.phase==='official'){document.getElementById('inventory').onclick=()=>officialInfo('inventory');document.getElementById('players').onclick=()=>officialInfo('players');}else{on('inventory','click',()=>{showInventory=!showInventory;render();});on('players','click',()=>{showPlayers=!showPlayers;render();});}on('speed','click',()=>{cpuSpeed=cpuSpeed==='normal'?'fast':'normal';render();});on('shop','click',()=>{showShop=!showShop;render();});root.querySelectorAll('button[data-item]:enabled').forEach(b=>b.onclick=bindRevision(()=>state,({revision})=>{if(!b.disabled)go({type:'item',id:b.dataset.item,revision});}));root.querySelectorAll('button[data-buy]:enabled').forEach(b=>b.onclick=bindRevision(()=>state,({revision})=>{if(!b.disabled)go({type:'buy',id:b.dataset.buy,revision});}));on('sound','click',()=>{audioSettings.lifetime.soundSfx=!audioSettings.lifetime.soundSfx;officialAudio?.settingsChanged();document.querySelector('#sound').textContent=audioSettings.lifetime.soundSfx?'音 ON':'音 OFF';});on('menu','click',pauseMenu);on('export-save','click',()=>codeModal(false));if(!p.human)root.querySelectorAll('#roll,#reroll,#accept-dice,#leave-shop,[data-select],[data-choice],[data-path],[data-item],[data-buy]').forEach(b=>b.disabled=true);
  if(diceWait||state.phase==='moving'||state.phase==='dice')root.querySelectorAll('.actions button:not(#dice-stop),.toolbar button').forEach(b=>b.disabled=true);if(state.phase==='official'){bindOfficial();return;}if(transition)evolutionModal();else runCpu();}
 function inventory(p){return `<section class="card details"><h3>${p.id+1}Pのもちもの</h3><p class="muted">出発時のもちものは空です。使用は1ターンに1個。買い物はお店マスで。</p><div class="inventory">${p.items.map(id=>`<button data-item="${id}" ${state.phase!=='turn'||p.used||id==='charm'&&p.charm?'disabled':''}>${itemMarkup(id)}<strong class="item-name">${esc(ITEMS[id].name)}</strong><small>${id==='seed'&&state.rounds===20?'そだち＋2（長編）':ITEMS[id].desc}</small></button>`).join('')||'<p>もちものは空っぽです。</p>'}</div></section>`;}
 
