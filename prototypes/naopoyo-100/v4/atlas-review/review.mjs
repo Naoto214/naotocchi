@@ -3,13 +3,14 @@ import {atlasHistory,history,auditRows} from './source.mjs';
 import {topics,priorityIds,inkCandidates} from './topics.mjs';
 export {history};
 export function summarizeEvidence(rows){const r={tested:0,necessary:0,bypass:0,unknown:0,notApplicable:0};for(const row of rows){const status=row.necessity?.status;if(!status){r.notApplicable++;continue;}r.tested++;if(status==='exhausted')r.necessary++;else if(status==='shortest')r.bypass++;else r.unknown++;}return r;}
+export const approvedThisReview=new Set(['object.crate','fixture.plate.hold','fixture.plate.weight','fixture.door','fixture.warp','terrain.tunnel','fixture.burrow','fixture.oneway','field.updraft']);
 const src=new Map(atlasHistory.map(e=>[e.id,e]));
 export const reviewEntries=catalog.map(e=>{
  const past=src.get(e.id),proposals=history.filter(h=>past?.candidates.includes(h.id)),t=topics[e.id];
  const visual=['terrain.floor','terrain.wall'].includes(e.id)||e.id.startsWith('v5.')||e.category==='decoration'||e.category==='world';
- const decision=e.status==='採用済み'||e.id.startsWith('v5.')?'正式採用':!e.placeable?(proposals.length&&proposals.every(p=>p.decision==='不採用')?'不採用':'保留'):'改善候補';
+ const decision=approvedThisReview.has(e.id)||e.status==='採用済み'||e.id.startsWith('v5.')?'正式採用':!e.placeable?(proposals.length&&proposals.every(p=>p.decision==='不採用')?'不採用':'保留'):'改善候補';
  const rows=auditRows.filter(r=>r.mainGimmick===e.id);
- return {...e,decision,approvalNote:e.id.startsWith('v5.')?'採用済みの表示・共通素材基盤。新しい能力の承認ではありません。':e.id==='fixture.warp'?'消失・出現演出は採用済み。対の転送ルールと表示候補の履歴は分けて扱います。':'採用状態は明示履歴を優先。「既存あり」「推奨」は正式採用と同義ではありません。',
+ return {...e,decision,approvalNote:approvedThisReview.has(e.id)?'本人確認済みのイラスト。図鑑の採用済み見本を参照。':e.id.startsWith('v5.')?'採用済みの表示・共通素材基盤。新しい能力の承認ではありません。':e.id==='fixture.warp'?'消失・出現演出は採用済み。対の転送ルールと表示候補の履歴は分けて扱います。':'採用状態は明示履歴を優先。「既存あり」「推奨」は正式採用と同義ではありません。',
  runtime:!e.placeable?'正式物理では未実装':visual?'既存IDの表示／地形として使用':'既存の正式物理で実行可能（採用判断とは別）',playable:e.placeable,
  meaning:e.placeable?e.rule:'未実装候補。'+(proposals[0]?.rule||past?.description||e.rule),
  eligibility:!e.placeable?'正式種族の能力としては使用不可。専用試作がある場合だけ別枠で確認。':visual?'表示だけで種族・段階の能力を変更しません。通行は対応する物理IDで決まります。':['terrain.water','field.current','field.wave','field.bubble'].includes(e.id)?'正式4種ではさかな・ペンギン。設定された段階／種族条件も検査。':'正式4種（いぬ・かえる・さかな・ペンギン）の現在の段階1〜8と、そのマスの条件で判定。NPCは直接操作しません。',

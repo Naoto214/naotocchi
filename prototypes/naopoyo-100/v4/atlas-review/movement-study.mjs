@@ -56,8 +56,8 @@ for(const [key,[name,,a,b]] of Object.entries(subjects)){
 }
 sample(document.querySelector('#exit-samples'),'採用済み · 地下出口',c=>drawMovement(c,'burrow','approved',{role:'exit',pair:pair.value}));
 const air=document.querySelector('#air-samples');
-sample(air,'現行',c=>tile(c,'field.updraft',{}));
-sample(air,'未採用 · 巻き上がる葉',c=>{
+sample(air,'採用済み · 現行',c=>tile(c,'field.updraft',{}));
+sample(air,'不採用履歴 · 巻き上がる葉',c=>{
   c.strokeStyle='#4e929c';c.lineWidth=.044;c.lineCap='round';
   for(const [x,y] of [[.30,.33],[.53,.15],[.72,.37]]){
     c.beginPath();c.moveTo(x-.12,.83);c.bezierCurveTo(x+.18,.74,x-.16,.54,x,y);c.stroke();
@@ -70,4 +70,4 @@ sample(air,'未採用 · 巻き上がる葉',c=>{
 function draw(){for(const view of views)view()}
 draw();direction.addEventListener('change',draw);pair.addEventListener('change',draw);
 setupDemo();
-document.querySelector('[role=status]').textContent=failed.length?'一部の素材を読み込めませんでした。':'移動系は採用済み。上昇気流は吟味中です。';
+document.querySelector('[role=status]').textContent=failed.length?'一部の素材を読み込めませんでした。':'移動系は採用済み。上昇気流は現行絵を採用しました。';

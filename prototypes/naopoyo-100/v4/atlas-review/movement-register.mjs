@@ -1,5 +1,5 @@
 import {approvedMovement,movementMaterials} from './approved-movement.mjs';
-import {loadArt} from '../../render.mjs';
+import {loadArt,tile} from '../../render.mjs';
 await loadArt();
 const root=document.querySelector('#movement-register');
 for(const [key,id,name] of movementMaterials){
@@ -13,3 +13,7 @@ for(const [key,id,name] of movementMaterials){
   }
   root.append(card);
 }
+
+const air=document.querySelector('#approved-air');
+air.width=air.height=144;air.style.width=air.style.height='72px';
+const context=air.getContext('2d');context.scale(144,144);tile(context,'field.updraft',{});
