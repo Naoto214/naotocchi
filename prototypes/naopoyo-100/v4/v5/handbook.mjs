@@ -1,10 +1,13 @@
-import {materials,sections} from './handbook-data.mjs';
+import {loadMasterArt,paintMaster} from './master-paint.mjs';
+import {additionsById,layers,layerNames} from './master-library.mjs';
+import {usage,savedUses} from './master-index.mjs';
+import {drawSprite} from '../../../naopoyo-rescue/sprites.mjs';
+import {worldNames} from './catalog.mjs';
+import {materials,sections,masterById} from './handbook-data.mjs';
 import {drawPreview} from './previews.mjs';
 import {defaults} from './catalog.mjs';
 import {tile,loadArt} from '../../render.mjs';
-import {paintCrate} from '../atlas-review/crate-art.mjs';
-import {paintSwitch} from '../atlas-review/switch-art.mjs';
-import {approvedMovement,movementMaterials} from '../atlas-review/approved-movement.mjs';
+import {movementMaterials} from '../atlas-review/approved-movement.mjs';
 import {sceneFor,targets} from '../atlas-review/scenes.mjs';
 import {renderDraft} from '../v6/render.mjs';
 import {createGameState,gameMove,describeTiles} from '../../engine.mjs';
@@ -40,12 +43,17 @@ function paint(c,m,l,on=false,v=2,params={}){
     const u=originals.width/8,cell=m.physicsId==='terrain.wall'?2:0;
     c.drawImage(originals,cell*u,cell*u,u,u,0,0,1,1);return
   }
+  const ref=masterById.get(l.materialId);
+  if(ref?.species){drawSprite(c,ref.species,ref.level,{x:.08,y:.05,w:.84,h:.90});return}
+  if(additionsById.has(l.materialId)){
+    paintMaster(c,l.materialId,{...params,weight:v,exact:v,active:on,role:params.role||(on?'exit':'entrance')},tile);return
+  }
   if(l.pattern){texture(c,l.pattern,m.physicsId==='terrain.wall');return}
-  const id=l.materialId,sw=switchIds.indexOf(id);
-  if(sw>=0){c.scale(.01,.01);paintSwitch(c,sw,on,sw===2?'body':'press',sw===1?String(v):'A');return}
-  if(id==='object.crate'){paintCrate(c,v);return}
-  if(movement.has(id)){approvedMovement(c,movement.get(id),{role:params.role||(on?'exit':'entrance'),direction:params.orientation||'E',pair:v==='B'?'B':'A'});return}
-  if(id==='field.updraft'){tile(c,id,{});return}
+  const id=l.materialId;
+  if(switchIds.includes(id)||id==='object.crate'||movement.has(id)||id==='field.updraft'){
+    paintMaster(c,id,{...params,weight:v,...(id==='terrain.tunnel'?(Object.keys(params).length?params:{max:2}):{exact:v}),active:on,role:params.role||(on?'exit':'entrance'),orientation:params.orientation||'E',pairId:params.pairId||(v==='B'?'B':'A'),connection:'A'},tile);return
+  }
+
   if(states.has(id)){tile(c,id,{...defaults[id],exact:id==='fixture.gate'?2:undefined,opening:on?1:0,active:id==='fixture.crumble'?!on:on,current:on?1:0});return}
   if(!previewCache.has(id)){const off=document.createElement('canvas');drawPreview(off,id,96);previewCache.set(id,off)}
   c.drawImage(previewCache.get(id),0,0,1,1);
@@ -59,16 +67,20 @@ function link(parent,name,href){const a=el('a',parent,name);a.href=href;return a
 function list(){
   $('shelves').replaceChildren();let count=0;
   for(const group of sections){
-    const entries=materials.filter(m=>m.section===group&&(!$('section').value||group===$('section').value)&&(m.name+m.looks.map(x=>x.name).join('')).includes($('search').value.trim()));
+    const entries=materials.filter(m=>m.section===group&&(!$('section').value||group===$('section').value)
+      &&(!$('region').value||m.worlds.includes($('region').value))
+      &&(!$('function').value||feature(m)===$('function').value)
+      &&(!$('approval').value||($('approval').value==='live'?m.live:$('approval').value==='adopted'?m.approved:!m.approved))
+      &&(m.name+(m.speciesName||'')+m.id).includes($('search').value.trim()));
     if(!entries.length)continue;
     count+=entries.length;const shelf=el('section',$('shelves'));shelf.className='shelf';el('h2',shelf,group);
     const grid=el('div',shelf);grid.className='grid';
     for(const m of entries){const b=button(grid,'',()=>open(m,b));b.className='pic';b.setAttribute('aria-label',m.name);b.title=m.name;swatch(b,m,m.looks[0],64)}
   }
-  $('status').textContent=count?count+' 素材':'該当する素材はありません。';
+  $('status').textContent=count?count+' 件（素材240・操作キャラクター32）':'該当する素材はありません。';
 }
 function open(m,origin){
-  current=m;look=m.looks[0];value=2;scrollTop=window.scrollY;opener=origin;
+  current=m;look=m.looks[0];value=2;if(!$('detail').open){scrollTop=window.scrollY;opener=origin}
   $('group').textContent=m.section;$('title').textContent=m.name;
   $('rule').textContent=m.id==='object.crate'?'条件に合う仲間が縦横に1マス押せます。中央の数字は箱の重さです。試作ルールでは押せる段階を別に判定し、重量スイッチには箱の重さが伝わります。':m.review.meaning;
   $('flags').textContent=[m.live?'本番使用中':'',m.approved?'採用済み':'未確定',m.review.placeable?'':'展示のみ'].filter(Boolean).join(' · ');
@@ -93,41 +105,61 @@ function open(m,origin){
     }};
   }
   link($('history'),'比較資料を開く','../atlas-review/'+old);
-  $('play').href='../atlas-review/?material='+encodeURIComponent(m.id);
+  const base=additionsById.has(m.id)?m.physicsId||'terrain.floor':m.id;
+  $('play').href=m.species?'../v6/editor.html':'../atlas-review/?material='+encodeURIComponent(base);
+  $('play').textContent=m.species?'キャラクター配置エディターへ':'元の機能を吟味室で確認';
   $('boardText').textContent='';$('step').disabled=true;
-  $('looks').replaceChildren();
+  $('looks').replaceChildren();$('stack').open=false;
+  $('contract').textContent=(m.species?m.speciesName+' · 進化段階'+m.level+' / 8　':'')+layerNames[layers.indexOf(m.layer)]+'　'+m.condition+'　'+m.animation;
+  const uses=usage.get(m.id)||[];
+  $('where').textContent='初期配置での使用先　'+uses.filter(x=>x.kind==='stage').length+'面・絵本'+uses.filter(x=>x.kind==='book').length+'ページ';
+  $('uses').replaceChildren();for(const u of uses){const href=u.kind==='stage'?'../../?stage='+encodeURIComponent(u.number):'../../?book='+u.id;link($('uses'),(u.kind==='stage'?'面':'絵本')+u.number+' '+u.title,href);$('uses').append(' ')}
+  if(!uses.length)$('uses').textContent='100面・絵本8ページの初期配置には未使用です。';
+  try{const drafts=savedUses(m.id,localStorage);if(drafts.length)$('uses').append(' この端末の保存作品：'+drafts.join('、')+'。 ')}catch{$('uses').append(' この端末の保存作品は読み取れません。 ')}
+  if(additionsById.has(m.id)){link($('uses'),'エディターで配置','../v6/editor.html?material='+encodeURIComponent(m.id))}
+  if(m.species){const peers=materials.filter(x=>x.species===m.species);
+    for(const peer of peers){button($('looks'),String(peer.level),()=>{open(peer,opener)}).dataset.key=peer.id}
+  }
   const options=m.id==='object.crate'?[1,2,3,4,5,6,7,8]:['fixture.burrow','fixture.warp'].includes(m.id)?['A','B']:m.id==='fixture.plate.weight'?[2,3,4]:[];
   for(const l of m.looks)if(m.looks.length>1)button($('looks'),l.name,()=>{look=l;refresh()}).dataset.key=l.key;
   for(const option of options)button($('looks'),String(option),()=>{value=option;refresh()}).dataset.option=String(option);
   if(typeof options[0]==='string')value=options[0];
   $('appearances').hidden=!$('looks').children.length;scene=null;
-  $('detail').showModal();$('detail').scrollTop=0;refresh();
+  if(!$('detail').open)$('detail').showModal();$('detail').scrollTop=0;refresh();
 }
 function refresh(){
-  $('hero').replaceChildren();const two=states.has(current.id)||current.id==='fixture.burrow';
+  $('hero').replaceChildren();const two=states.has(current.physicsId)||current.physicsId==='fixture.burrow';
   for(const on of two?[false,true]:[false]){
     const f=el('figure',$('hero'));swatch(f,current,look,104,on,value);
-    if(two)el('figcaption',f,current.id==='fixture.burrow'?(on?'出口':'入口'):(on?'作動後':'作動前'));
+    if(two)el('figcaption',f,current.physicsId==='fixture.burrow'?(on?'出口':'入口'):(on?'作動後':'作動前'));
   }
   $('lookName').textContent=look.name+' · '+(look.production?'本番使用中':look.approved?'採用済み':'未確定')+(look.pattern==='frost'?'（外観のみ）':'');
   for(const b of $('looks').children)b.setAttribute('aria-pressed',String(b.dataset.key===look.key||b.dataset.option===String(value)));
-  if($('test').open)drawBoard();
+  if($('test').open)drawBoard();if($('stack').open)drawStack();
 }
 function reset(){
-  scene=sceneFor(current.id);state=createGameState(scene.d.board);turn=0;actorId=state.actors[0]?.id;drawBoard();
+  const base=additionsById.has(current.id)||current.species?current.physicsId:'';
+  scene=sceneFor(current.species||base===null?'terrain.floor':base||current.id);
+  if(current.species||additionsById.has(current.id)&&!current.physicsId){
+    scene.witness=null;scene.playable=true;scene.source='図鑑の配置見本';
+    if(current.species){scene.d.board.actors=[{id:'preview',species:current.species,level:current.level,x:2,y:2}];scene.d.board.walls=[]}
+  }
+  state=createGameState(scene.d.board);turn=0;actorId=state.actors[0]?.id;drawBoard();
 }
 function drawBoard(){
   if(!scene){reset();return}
-  const board=$('board');renderDraft(board,scene.d,state,{reduced:true,now:1},{actors:false});
+  const board=$('board');renderDraft(board,scene.d,state,{reduced:true,now:1,master:true},{actors:false});
   const c=board.getContext('2d'),u=board.width/8;
-  const special=switchIds.includes(current.id)||movement.has(current.id)||current.id==='object.crate'||look.key!==current.id;
+  const special=switchIds.includes(current.id)||movement.has(current.id)||current.id==='object.crate'||look.key!==current.id||additionsById.has(current.id);
   if(special){
     const bg=document.createElement('canvas');bg.getBoundingClientRect=()=>board.getBoundingClientRect();
     renderDraft(bg,scene.d,state,{reduced:true,now:1},{actors:false,gimmicks:false});
     const tiles=describeTiles(state);
-    for(const t of targets(current.id,scene,state)){
+    const base=current.physicsId||current.id;
+    const cells=additionsById.has(current.id)&&!current.physicsId?[{x:3,y:3,params:{}}]:targets(additionsById.has(current.id)?base:current.id,scene,state);
+    for(const t of cells){
       if(look.key!==current.id && tiles.some(q=>q.x===t.x&&q.y===t.y&&!q.catalogId.startsWith('terrain.')))continue;
-      c.save();c.setTransform(u,0,0,u,t.x*u,t.y*u);c.drawImage(bg,t.x*u,t.y*u,u,u,0,0,1,1);
+      c.save();c.setTransform(u,0,0,u,t.x*u,t.y*u);if(current.physicsId)c.drawImage(bg,t.x*u,t.y*u,u,u,0,0,1,1);
       paint(c,current,look,!!t.params?.active,t.params?.weight??t.params?.exact??value,t.params);c.restore();
     }
   }
@@ -150,8 +182,26 @@ $('step').onclick=()=>{const a=scene.witness[turn],actor=state.actors.find(v=>v.
 $('reset').onclick=reset;$('test').ontoggle=()=>{if($('test').open&&current)drawBoard()};
 $('close').onclick=()=>$('detail').close();
 $('detail').onclose=()=>{opener?.focus({preventScroll:true});window.scrollTo(0,scrollTop)};
+function feature(m){return m.species?'操作キャラクター':m.physicsId?(masterById.get(m.physicsId)?.name||m.name):'表示・装飾'}
+function drawStack(){
+  const c=$('stack-art').getContext('2d');c.setTransform(192,0,0,192,0,0);c.clearRect(0,0,1,1);
+  const base=masterById.get('terrain.floor'),plate=masterById.get('fixture.plate.hold');
+  const refs=[{m:base,l:base.looks[0]},{m:current,l:look}];
+  if(!['fixture','object'].includes(current.layer))refs.push({m:plate,l:plate.looks[0]});
+  const occupant=$('occupant').value;
+  if(occupant!=='none'&&current.layer!=='actor'){
+    const m=masterById.get(occupant==='actor'?'actor.dog.1':'object.crate');refs.push({m,l:m.looks[0]});
+  }
+  refs.sort((a,b)=>layers.indexOf(a.m.layer)-layers.indexOf(b.m.layer));
+  for(const r of refs){c.save();paint(c,r.m,r.l,r.m===plate||r.m===current&&occupant!=='none',value);c.restore()}
+  $('stack-label').textContent=refs.map(r=>r.m.name).join(' → ');
+}
+$('stack').ontoggle=()=>{if($('stack').open)drawStack()};$('occupant').onchange=drawStack;
+$('region').add(new Option('すべて',''));for(const [id,name] of Object.entries(worldNames))$('region').add(new Option(name,id));
+$('function').add(new Option('すべて',''));for(const name of new Set(materials.map(feature)))$('function').add(new Option(name,name));
+for(const id of ['region','approval','function'])$(id).onchange=list;
 for(const name of sections)$('section').add(new Option(name,name));
 $('section').onchange=$('search').oninput=list;
-await Promise.all([loadArt(),loadCharacterArt(),originals.decode()]);list();
+await Promise.all([loadArt(),loadCharacterArt(),loadMasterArt(),originals.decode()]);list();
 const anchors={'#approved-crates':'object.crate','#approved-air':'field.updraft','#approved-movement':'fixture.warp','#approved-fixtures':'fixture.plate.hold'};
 const initial=materials.find(m=>m.id===anchors[location.hash]);if(initial)open(initial,null);

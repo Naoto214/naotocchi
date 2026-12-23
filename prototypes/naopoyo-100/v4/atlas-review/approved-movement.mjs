@@ -5,9 +5,9 @@ export const movementMaterials=[
   ['burrow','fixture.burrow','地下入口・出口'],['oneway','fixture.oneway','一方通行']
 ];
 
-export function approvedMovement(c,key,{role='entrance',direction='E',pair='A'}={}){
+export function approvedMovement(c,key,{role='entrance',direction='E',pair='A',conditions}={}){
   const id=movementMaterials.find(([kind])=>key===kind)[1];
-  if(key==='tunnel'||key==='oneway'){tile(c,id,key==='tunnel'?{max:2}:{direction});return}
+  if(key==='tunnel'||key==='oneway'){tile(c,id,key==='tunnel'?(conditions||{max:2}):{direction});return}
   c.save();
   if(key==='warp'){
     // Omitting the connection draws the original portal without the separate marker.

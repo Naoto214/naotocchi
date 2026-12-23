@@ -1,3 +1,5 @@
+import {layerFor} from '../v5/master-library.mjs';
+import {additionsById,appearanceKey} from '../v5/master-library.mjs';
 import * as v5 from '../v5/model.mjs';
 import{byId,worldIds}from'../v5/catalog.mjs';import{boardSignature}from'../../session.mjs';import{nativeKinds,checkParams,plain,safeId,cellSlot}from'./contracts.mjs';
 import{speciesIds,rulesetId}from'./characters.mjs';export{speciesIds,rulesetId};
@@ -23,9 +25,13 @@ export function structuralErrors(d){try{
  const ids=new Set(),actorCells=new Set();for(const actor of b.actors){if(!keys(actor,['id','species','level','x','y'])||!safeId(actor.id)||ids.has(actor.id)||!validPosition(actor)||!speciesIds.includes(actor.species)||!Number.isInteger(actor.level)||actor.level<1||actor.level>8||walls.has(`${actor.x},${actor.y}`)||actorCells.has(`${actor.x},${actor.y}`))throw Error('キャラクター配置が不正です');ids.add(actor.id);actorCells.add(`${actor.x},${actor.y}`)}
  const slots=new Set();for(const t of [...Object.entries(nativeKinds).flatMap(([k,id])=>b[k].map(({x,y,...params})=>({x,y,catalogId:id,params}))),...b.tiles]){if(!keys(t,['x','y','catalogId','params'])||!validPosition(t)||!byId.get(t.catalogId)?.placeable)throw Error('素材の位置/IDが不正です');checkParams(t.catalogId,t.params,speciesIds);if(b.tiles.includes(t)&&['terrain.floor','terrain.wall',...Object.values(nativeKinds)].includes(t.catalogId))throw Error('正式の格納位置を使ってください');if(t.params.id!==undefined){if(ids.has(t.params.id))throw Error('配置IDが重複しています');ids.add(t.params.id)}if(t.catalogId==='sign.gravity')continue;
  const key=`${cellSlot(t.catalogId)}:${t.x},${t.y}`;if(slots.has(key))throw Error('同じ層の配置が重なっています');slots.add(key);if(walls.has(`${t.x},${t.y}`)&&!t.catalogId.startsWith('scenery.'))throw Error('壁と仕掛けが重なっています');if(t.catalogId==='object.crate'&&(actorCells.has(`${t.x},${t.y}`)||b.tiles.some(w=>w.catalogId==='terrain.water'&&w.x===t.x&&w.y===t.y)))throw Error('箱とキャラクター/水域が重なっています');}
- if(!keys(a,['version','world','seed','materials','decorations'])||a.version!==1||!worldIds.includes(a.world)||!Number.isSafeInteger(a.seed)||a.seed<0||a.seed>2147483647||!Array.isArray(a.materials)||a.materials.length!==64||!Array.isArray(a.decorations)||a.decorations.length>64)throw Error('環境データが不正です');
+ if(!keys(a,['version','world','seed','materials','decorations','skins'])||a.version!==1||!worldIds.includes(a.world)||!Number.isSafeInteger(a.seed)||a.seed<0||a.seed>2147483647||!Array.isArray(a.materials)||a.materials.length!==64||!Array.isArray(a.decorations)||a.decorations.length>192)throw Error('環境データが不正です');
+ if(a.skins!==undefined){
+   if(!plain(a.skins)||Object.keys(a.skins).length>256)throw Error('外観指定が不正です');
+   for(const [key,id] of Object.entries(a.skins)){const skin=additionsById.get(id);if(skin?.art.kind!=='skin'||!key.startsWith(skin.physicsId+'@'))throw Error('外観と物理IDが一致しません')}
+ }
  for(const [i,id]of a.materials.entries()){if(id===null)continue;const e=byId.get(id),x=i%8,y=Math.floor(i/8);if(!id?.startsWith('v5.terrain.')||!e||(e.physicsId==='terrain.wall')!==walls.has(`${x},${y}`)||(e.physicsId==='terrain.water')!==b.tiles.some(t=>t.catalogId==='terrain.water'&&t.x===x&&t.y===y))throw Error('見た目と物理地形が一致しません')}
- const dc=new Set();for(const t of a.decorations){if(!keys(t,['id','x','y'])||!validPosition(t)||byId.get(t.id)?.category!=='decoration'||!byId.get(t.id)?.placeable||dc.has(`${t.x},${t.y}`))throw Error('装飾が不正です');dc.add(`${t.x},${t.y}`)}
+ const dc=new Set();for(const t of a.decorations){if(!keys(t,['id','x','y'])||!validPosition(t)||byId.get(t.id)?.category!=='decoration'||!byId.get(t.id)?.placeable||dc.has(`${t.x},${t.y},${layerFor(t.id)}`))throw Error('装飾が不正です');dc.add(`${t.x},${t.y},${layerFor(t.id)}`)}
  if(d.rulesetId!==rulesetId(d))throw Error('検証ルールの指定が一致しません');return[];
  }catch(e){return[e.message]}}
 export function validateDraft(d){const errors=structuralErrors(d);if(errors.length)return errors;const b=d.board;

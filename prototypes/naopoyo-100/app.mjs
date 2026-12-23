@@ -56,7 +56,7 @@ function takeStep(id,dx,dy){
  }else $('#message').textContent=labels[result.reason]||'この方向へは進めません。使う素材でルールを確認できます。';
  return result;
 }
-function draw(){if(view!=='play'||!state)return;presentation.sync(state);presentation.focus=input.selected;const f=presentation.frame(performance.now(),reduced()),held=input.down?f.state.actors.find(a=>a.id===input.gestureActor):null;renderBoard($('#board'),f.state,{...f,selected:held?[held.x,held.y]:null});$('#gravity-help').hidden=!state.gravity||!gravityHelpOpen||!!demo;if(presentation.gateTransitions.active&&!frameRequest){lastFrame=performance.now();frameRequest=requestAnimationFrame(tick)}}
+function draw(){if(view!=='play'||!state)return;presentation.sync(state);presentation.focus=input.selected;const f=presentation.frame(performance.now(),reduced()),held=input.down?f.state.actors.find(a=>a.id===input.gestureActor):null;renderBoard($('#board'),f.state,{...f,master:true,skins:current.appearance?.skins,selected:held?[held.x,held.y]:null});$('#gravity-help').hidden=!state.gravity||!gravityHelpOpen||!!demo;if(presentation.gateTransitions.active&&!frameRequest){lastFrame=performance.now();frameRequest=requestAnimationFrame(tick)}}
 
 function render(){
  if(!state)return;

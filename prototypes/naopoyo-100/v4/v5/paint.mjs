@@ -1,3 +1,5 @@
+import {additionsById} from './master-library.mjs';
+import {paintNew} from './master-paint.mjs';
 import{tile}from '../../render.mjs';
 import{byId}from './catalog.mjs';import{topology,cellPath,seedValue}from './autotile.mjs';import{describeTiles}from '../../engine.mjs';
 const palette={sand:['#ade0ce','#75b7b4'],seaWater:['#69c3c5','#38939f'],reef:['#50867a','#285764'],snowfield:['#c5e5ef','#8cb6d0'],snowwall:['#fffdf3','#d9e7ef'],grass:['#c8d38b','#93b578'],path:['#ddc79a','#bda477'],grove:['#57814c','#294c3b'],platform:['#eee0b5','#cbb98e'],air:['#bee0ec','#82b6d2'],earthpath:['#d8b885','#b2956a'],soil:['#a37048','#694932'],bedrock:['#879085','#515c59'],cavefloor:['#a2b0b9','#738796'],caverock:['#596375','#303f53']};
@@ -10,6 +12,7 @@ function texture(c,e,seed){const key=e.key,world=e.worlds[0],solid=e.physicsId==
  if(['grass','path','earthpath'].includes(key)){c.strokeStyle='#f3e3a73b';c.lineWidth=.38;c.beginPath();c.moveTo(-1,2.5);c.bezierCurveTo(2,3.5,5,2.3,9,4);c.stroke()}
 }
 export function paintMaterials(c,d,{background=true,terrain=true,edges=true}={}){c.save();if(background){c.fillStyle='#c0ced0';c.fillRect(0,0,8,8)}if(!terrain){c.restore();return}const cells=topology(d);for(const id of new Set(cells.map(t=>t.id))){const e=byId.get(id),group=cells.filter(t=>t.id===id),colors=palette[e.key]||palette.grass;c.save();c.beginPath();group.forEach(t=>cellPath(c,t,e.physicsId==='terrain.wall'?.2:.08));c.clip('evenodd');const g=c.createLinearGradient(0,0,3,8);g.addColorStop(0,colors[0]);g.addColorStop(1,colors[1]);c.fillStyle=g;c.fillRect(0,0,8,8);texture(c,e,d.appearance.seed);c.restore()}
+ for(const t of cells){const e=additionsById.get(t.id);if(!e)continue;c.save();c.translate(t.x,t.y);c.beginPath();c.rect(0,0,1,1);c.clip();paintNew(c,e,false,tile);c.restore()}
  if(edges)for(const t of cells){
   const solid=byId.get(t.id).physicsId==='terrain.wall',r=solid?.2:.08;
   // Interior seams stay faint and thin; the collision perimeter joins across cells.
@@ -21,7 +24,7 @@ export function paintMaterials(c,d,{background=true,terrain=true,edges=true}={})
   for(const[i,[ox,oy,a]]of [[0,0,0],[1,0,Math.PI/2],[1,1,Math.PI],[0,1,Math.PI*1.5]].entries())if(t.corners[i]==='inner'){c.strokeStyle='#28465177';c.lineWidth=.025;c.beginPath();c.arc(t.x+ox,t.y+oy,.085,a,a+Math.PI/2);c.stroke()}
  }
  c.restore()}
-export function paintDecorationGlyph(c,id,seed=214,x=0,y=0){if(id.startsWith('scenery.')){tile(c,id,{});return}const key=byId.get(id)?.key,r=seedValue(seed,id,x,y);c.save();c.translate(.1,.65);c.scale(.7,.7);c.lineCap='round';
+export function paintDecorationGlyph(c,id,seed=214,x=0,y=0){if(additionsById.has(id)){paintNew(c,additionsById.get(id),false,tile);return}if(id.startsWith('scenery.')){tile(c,id,{});return}const key=byId.get(id)?.key,r=seedValue(seed,id,x,y);c.save();c.translate(.1,.65);c.scale(.7,.7);c.lineCap='round';
  if(key==='kelp'){for(let i=0;i<3;i++){c.strokeStyle=['#719f69','#92bd7d','#518a70'][i];c.lineWidth=.06;c.beginPath();c.moveTo(.05+i*.1,.3);c.bezierCurveTo(-.05+i*.1,.1,.2+i*.1,-.1,.08+i*.1,-.35-r*.15);c.stroke()}}
  else if(key==='coral'){c.strokeStyle='#dca18c';c.lineWidth=.055;for(let i=0;i<3;i++){c.beginPath();c.moveTo(.18,.3);c.quadraticCurveTo(i*.12,.1,i*.14,-.15);c.stroke()}}
  else if(key==='crystals'||key==='icicles'){c.fillStyle=key==='crystals'?'#b7b9d6':'#c8e7ed';c.beginPath();c.moveTo(0,.28);c.lineTo(.03,-.12);c.lineTo(.14,-.28);c.lineTo(.2,.12);c.lineTo(.32,-.1);c.lineTo(.37,.28);c.closePath();c.fill();c.strokeStyle='#ecf5ed';c.lineWidth=.02;c.stroke()}
@@ -29,4 +32,4 @@ export function paintDecorationGlyph(c,id,seed=214,x=0,y=0){if(id.startsWith('sc
  else if(key==='snowflakes'||key==='light'){c.fillStyle=key==='light'?'#fff0bca0':'#fffefa';for(let i=0;i<3;i++){c.fillRect(.03+i*.12,.2-i*.15,.035,.035)}}
  else{for(let i=0;i<3;i++)oval(c,.04+i*.1,.18-(i%2)*.08,.05,.025,key==='pebbles'?'#9b9f8c':key==='leaves'?'#c3a665':'#93ac68')}
  c.restore()}
-export function paintDecorations(c,d,s){const reserved=new Set([...describeTiles(s).filter(t=>!['terrain.floor','terrain.wall'].includes(t.catalogId)).map(t=>`${t.x},${t.y}`),...s.actors.map(a=>`${Math.floor(a.x)},${Math.floor(a.y)}`),...(s.gravity?['0,7']:[])]);for(const t of d.appearance.decorations)if(!reserved.has(`${t.x},${t.y}`)){c.save();c.translate(t.x,t.y);paintDecorationGlyph(c,t.id,d.appearance.seed,t.x,t.y);c.restore()}}
+export function paintDecorations(c,d,s,layer){const reserved=new Set([...describeTiles(s).filter(t=>!['terrain.floor','terrain.wall'].includes(t.catalogId)).map(t=>`${t.x},${t.y}`),...s.actors.map(a=>`${Math.floor(a.x)},${Math.floor(a.y)}`),...(s.gravity?['0,7']:[])]);for(const t of d.appearance.decorations)if(layer?(additionsById.get(t.id)?.layer||'decoration')===layer:!reserved.has(`${t.x},${t.y}`)){c.save();c.translate(t.x,t.y);paintDecorationGlyph(c,t.id,d.appearance.seed,t.x,t.y);c.restore()}}

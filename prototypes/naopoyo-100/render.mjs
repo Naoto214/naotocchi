@@ -1,3 +1,5 @@
+import {paintMaster} from './v4/v5/master-paint.mjs';
+import {layers,layerFor,appearanceKey} from './v4/v5/master-library.mjs';
 import {drawBoard as drawFormalBoard} from '../naopoyo-time-hand-chapter1/draw.mjs';
 import {drawActors} from '../naopoyo-chapter1/render.mjs';
 import {drawExit,drawCondition} from '../naopoyo-rescue/fixtures.mjs';
@@ -60,14 +62,26 @@ function cellText(c,text,x,y){c.save();c.translate(x,y);c.scale(.01,.01);c.font=
 // Extended boards add atlas mechanics between the canonical terrain and actors.
 const standard=new Set(['terrain.floor','terrain.wall','fixture.spike','fixture.gate','fixture.exit','sign.gravity']);
 export const gravitySignImage=()=>art.gravity;
-export function renderBoard(canvas,state,{selected=null,effects=[],stateEffects=[],gates=state.gates,now=performance.now(),reduced=false}={}){
+export function renderBoard(canvas,state,{master=false,skins={},selected=null,effects=[],stateEffects=[],gates=state.gates,now=performance.now(),reduced=false}={}){
  const options={selected,effects,stateEffects,gates:gates.map(gateVisual),now,reduced,gravitySign:art.gravity};
  const extra=describeTiles(state).filter(t=>!standard.has(t.catalogId));
- if(!extra.length){drawFormalBoard(canvas,state,options);return;}
- drawFormalBoard(canvas,{...state,walls:state.baseWalls||state.walls,actors:[]},{...options,effects:[],stateEffects:[]});
+ if(master)extra.sort((a,b)=>layers.indexOf(layerFor(a.catalogId))-layers.indexOf(layerFor(b.catalogId)));
+ if(!extra.length&&!master){drawFormalBoard(canvas,state,options);return;}
+ if(master){
+   // Keep the original ground painter and goal lighting, then resolve every placed illustration by ID.
+   const width=canvas.getBoundingClientRect().width||320,dpr=Math.min(globalThis.devicePixelRatio||1,2);
+   canvas.width=canvas.height=Math.round(width*dpr);
+   const c=canvas.getContext('2d'),u=canvas.width/8;c.setTransform(u,0,0,u,0,0);
+   drawTerrain(c,{...state,walls:state.baseWalls||state.walls});
+   extra.splice(0,extra.length,...describeTiles(state).filter(t=>!['terrain.floor','terrain.wall'].includes(t.catalogId)).sort((a,b)=>layers.indexOf(layerFor(a.catalogId))-layers.indexOf(layerFor(b.catalogId))));
+ }else drawFormalBoard(canvas,{...state,walls:state.baseWalls||state.walls,actors:[]},{...options,effects:[],stateEffects:[]});
  const width=canvas.getBoundingClientRect().width||320,dpr=Math.min(globalThis.devicePixelRatio||1,2),unit=width/8,c=canvas.getContext('2d');
  c.setTransform(dpr*unit,0,0,dpr*unit,0,0);
- for(const t of extra){let mask=0;[[0,-1,1],[1,0,2],[0,1,4],[-1,0,8]].forEach(([dx,dy,bit])=>{if(extra.some(n=>n.catalogId===t.catalogId&&n.x===t.x+dx&&n.y===t.y+dy))mask|=bit});c.save();c.translate(t.x,t.y);tile(c,t.catalogId,t.params||{},mask);c.restore()}
+ for(const t of extra){let mask=0;[[0,-1,1],[1,0,2],[0,1,4],[-1,0,8]].forEach(([dx,dy,bit])=>{if(extra.some(n=>n.catalogId===t.catalogId&&n.x===t.x+dx&&n.y===t.y+dy))mask|=bit});c.save();c.translate(t.x,t.y);if(master){
+   const params=t.catalogId==='fixture.gate'?{...t.params,...options.gates.find(g=>g.x===t.x&&g.y===t.y)}:t.params||{};
+   if(t.catalogId==='sign.gravity'&&art.gravity)c.drawImage(art.gravity,0,0,1,1);
+   else paintMaster(c,skins[appearanceKey(t)]||t.catalogId,params,tile,mask);
+ }else tile(c,t.catalogId,t.params||{},mask);c.restore()}
  // Same public actor painter and geometry, including held lift and numbers.
  const active=selected?{id:state.actors.find(a=>a.x===selected[0]&&a.y===selected[1])?.id}:null;
  c.save();c.setTransform(dpr,0,0,dpr,0,0);drawActors(c,state,active,unit,width,stateEffects,now,reduced,false,true);c.restore();
