@@ -180,12 +180,10 @@ button:focus-visible, select:focus-visible, a:focus-visible {outline:3px solid #
 .design-tabs button,.ach-tab,.item-tab {flex:1;min-width:0;min-height:44px;padding:6px 4px;font-size:13px;border:0;border-radius:10px;color:var(--ui-muted);background:transparent;cursor:pointer}
 .design-tabs button[aria-pressed="true"],.ach-tab.active {background:var(--ui-purple);color:#fffaff}
 .item-tab.active {background:var(--ui-rose);color:#fffaff}
-.theme-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .theme-swatch {min-height:68px;min-width:0;border-radius:12px}
 .theme-swatch-label {font-size:11px;white-space:normal}
 .design-font-row {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid var(--ui-line);font-size:13px}
 .design-font-row select {font-size:16px;min-height:44px;background:var(--ui-paper);color:var(--ui-ink);border:1px solid var(--ui-line);border-radius:10px;padding:5px 9px}
-.environment-choices {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
 .environment-choices .theme-swatch {padding:6px 1px;min-height:64px}.environment-choices .theme-swatch-circle {width:28px;height:28px;font-size:20px}
 .environment-choices .selected {background:#dcece1;border-color:var(--ui-teal);box-shadow:inset 0 0 0 1px var(--ui-teal)}
 .location-card {border:1px solid var(--ui-line);border-radius:15px;padding:12px;font-size:13px}

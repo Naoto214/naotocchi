@@ -204,43 +204,90 @@
   // --- レーンラッシュ(canvas ぎじ3D): 3レーンの みちを はしり、よい ものを
   //     とって わるい ものを よける。どうろ/そら/うみ/うちゅう/ハイウェイの
   //     テーマで 見た目が かわる。ロードげーむ と 3Dふうフライトの きょうつう本体 ---
+  // けしき(道の そと)には、そのテーマの 取る物・よける物と 同じ 絵を つかわない(Q-VI-2: 見まちがえ防止)
   const LANE_RUSH_SCENES = {
     road: { sky: ['#69b7ff', '#d9f1ff'], ground: ['#4f9f4a', '#5aae52'], road: ['#5c5c66', '#63636d'], rumble: ['#f3f3f3', '#d8383c'], scenery: ['🌳', '🏠', '🌲', '🪧'] },
     city: { sky: ['#7fb3ff', '#e4f0ff'], ground: ['#8d9aa8', '#98a5b3'], road: ['#4a4d57', '#51545e'], rumble: ['#eeeeee', '#e0a020'], scenery: ['🏢', '🏬', '🏪', '🚏'] },
     jungle: { sky: ['#5fb98a', '#d7f5e3'], ground: ['#2f7a3a', '#357f40'], road: ['#7a5a35', '#82613b'], rumble: ['#c9a96e', '#8a5a2b'], scenery: ['🌴', '🌿', '🌺', '🌳'] },
     desert: { sky: ['#ffb366', '#ffe6b3'], ground: ['#d9b36a', '#e2bf78'], road: ['#b08a55', '#b8925c'], rumble: ['#f2e2c4', '#c0392b'], scenery: ['🌵', '🪨', '🏜️', '🐪'] },
     sky: { sky: ['#3b7dd8', '#bfe0ff'], ground: ['#a9d3ff', '#b6dbff'], road: ['#dbeeff', '#e6f3ff'], rumble: ['#ffffff', '#9fc9ff'], scenery: ['☁️', '🎈', '🪁', '☁️'] },
-    sea: { sky: ['#4fb3ff', '#d2efff'], ground: ['#1f6fb5', '#2378bf'], road: ['#2a8fd6', '#3197dc'], rumble: ['#bfe9ff', '#1b5f9a'], scenery: ['🪸', '🐚', '🌊', '⛵'] },
-    space: { sky: ['#03061a', '#1b1f4a'], ground: ['#0b0f2a', '#0e1230'], road: ['#1c2350', '#212858'], rumble: ['#6f7cff', '#c46fff'], scenery: ['🪐', '🌟', '🛰️', '✨'] },
+    sea: { sky: ['#4fb3ff', '#d2efff'], ground: ['#1f6fb5', '#2378bf'], road: ['#2a8fd6', '#3197dc'], rumble: ['#bfe9ff', '#1b5f9a'], scenery: ['🪸', '⚓', '🌊', '⛵'] },
+    space: { sky: ['#03061a', '#1b1f4a'], ground: ['#0b0f2a', '#0e1230'], road: ['#1c2350', '#212858'], rumble: ['#6f7cff', '#c46fff'], scenery: ['🪐', '🌌', '🌙', '🪐'] },
     highway: { sky: ['#5aa9ff', '#dff1ff'], ground: ['#5fa85a', '#68b062'], road: ['#4a4a55', '#52525d'], rumble: ['#f3f3f3', '#d8383c'], scenery: ['🌳', '🛣️', '🏢', '🌲'] },
   };
   // spawnPattern:'meteor' … わるい物の 一部が、行き先への 点線と 尾(予告)を 出してから 隣の レーンへ 移る(流れ星)。
   // 出す きょりを のばして 予告を ながく 見せ、判定の かなり 手前で 移り終える。既定は なし(ふつうの 出し方)
+  // 取る物・よける物の しるし(レーンラッシュ 共通)。cx,cy = 物の 中心、r = 半径
+  function drawRushMark(c, cx, cy, r, isBad, now) {
+    if (r < 3) return;
+    c.save(); c.setLineDash([]); c.lineJoin = 'round'; c.lineCap = 'round';
+    if (!isBad) {
+      const pulse = 1 + Math.sin(now / 160) * 0.06;
+      c.fillStyle = 'rgba(255,253,225,.78)'; c.beginPath(); c.arc(cx, cy, r * pulse, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = '#1f9d55'; c.lineWidth = Math.max(1.5, r * 0.13); c.stroke();
+      if (r >= 9) { // みぎ上の ＋
+        const bx = cx + r * 0.78, by = cy - r * 0.78, br = Math.max(4, r * 0.3);
+        c.fillStyle = '#1f9d55'; c.beginPath(); c.arc(bx, by, br, 0, Math.PI * 2); c.fill();
+        c.strokeStyle = '#fff'; c.lineWidth = Math.max(1.3, br * 0.32); c.beginPath(); c.moveTo(bx - br * 0.55, by); c.lineTo(bx + br * 0.55, by); c.moveTo(bx, by - br * 0.55); c.lineTo(bx, by + br * 0.55); c.stroke();
+      }
+    } else {
+      const n = 10, rot = now / 900;
+      c.fillStyle = 'rgba(70,10,10,.5)'; c.strokeStyle = '#e8262b'; c.lineWidth = Math.max(1.5, r * 0.13);
+      c.beginPath();
+      for (let i = 0; i < n * 2; i++) { const a = rot + i * Math.PI / n, rr = r * (i % 2 ? 0.78 : 1.12); c.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); }
+      c.closePath(); c.fill(); c.stroke();
+      if (r >= 9) { // みぎ上の ✕
+        const bx = cx + r * 0.8, by = cy - r * 0.8, br = Math.max(4, r * 0.3);
+        c.fillStyle = '#e8262b'; c.beginPath(); c.arc(bx, by, br, 0, Math.PI * 2); c.fill();
+        c.strokeStyle = '#fff'; c.lineWidth = Math.max(1.3, br * 0.32); c.beginPath(); c.moveTo(bx - br * 0.45, by - br * 0.45); c.lineTo(bx + br * 0.45, by + br * 0.45); c.moveTo(bx + br * 0.45, by - br * 0.45); c.lineTo(bx - br * 0.45, by + br * 0.45); c.stroke();
+      }
+    }
+    c.restore();
+  }
+  function drawRushLegend(c, W, now) {
+    const h = 30, y = 6, w = Math.min(W - 12, 236), x = (W - w) / 2;
+    c.save();
+    c.fillStyle = 'rgba(255,250,240,.93)'; mgRoundRect(c, x, y, w, h, 10);
+    c.font = 'bold 13px sans-serif'; c.textBaseline = 'middle'; c.textAlign = 'left'; c.fillStyle = '#3f3126';
+    drawRushMark(c, x + w * 0.12, y + h / 2, 9, false, now); c.fillText('とる', x + w * 0.12 + 17, y + h / 2 + 1);
+    drawRushMark(c, x + w * 0.6, y + h / 2, 9, true, now); c.fillText('よける', x + w * 0.6 + 17, y + h / 2 + 1);
+    c.restore();
+  }
   function makeRoadGame({ title, goodItems, badItems, scene = 'road', playerEmoji, duration, spawnPattern = null }) {
     return {
       start(container, onComplete) {
         const difficulty = ageDifficulty();
-        const DURATION_MS = mgDuration(duration || Math.round(lerp(18000, 15000, difficulty)));
+        // 2026-12 品質改善(Q-DF-1/Q-DF-2): 初見でも 見て 判断できる 速さから はじめ、時間とともに 上げる。
+        // 以前は さいしょから 最高速(26〜34)で、物が 見えてから とどくまで 約1.4秒・0.5秒おきに 来ていた
+        const DURATION_MS = mgDuration(duration || Math.round(lerp(20000, 18000, difficulty)));
         const th = LANE_RUSH_SCENES[scene] || LANE_RUSH_SCENES.road;
-        const BAD_CHANCE = lerp(0.34, 0.46, difficulty);
+        const BAD_CHANCE = lerp(0.34, 0.44, difficulty);
         const LANES = [-0.62, 0, 0.62];
         // 流れ星: SEG_LEN 単位で、出てから WARN_END まで 予告、MOVE_END までに 移り終える
         const METEOR = spawnPattern === 'meteor', AHEAD = METEOR ? 54 : 42, WARN_END = 32, MOVE_END = 20, SHIFT_CHANCE = 0.3;
         let lane = 1, playerX = 0, position = 0, speed = 0, running = true, rafId = null, last = null, msg = '', msgUntil = 0, flash = 0, sparkle = 0;
-        let good = 0, bad = 0, points = 0, combo = 0, bestCombo = 0, nextSpawnZ = 0;
+        let good = 0, bad = 0, points = 0, combo = 0, bestCombo = 0, nextSpawnZ = 0, goodSeen = 0, maxPoints = 0, shake = 0, elapsed = 0;
         const startTime = performance.now() + MG_ACTION_START_GRACE_MS, meter = mgPlayMeter();
         container.innerHTML = `
           <div class="mg-header"><span id="lrTimer">残り：${Math.ceil(DURATION_MS / 1000)}秒</span><span id="lrScore">得点：0</span></div>
           <div class="mg-title">${title}</div>
           <div class="mg-canvas-wrap"><canvas class="mg-canvas" id="lrCanvas"></canvas></div>
-          <div class="mg-hint" id="lrHint">画面下のパッドを左右になぞるか、画面の左・中・右をタップしてレーンを移動。よいものは取って、わるいものはよけよう。</div>
+          <div class="mg-hint" id="lrHint">パッドの左半分をタップで左へ、右半分で右へ1レーン。まるく光るものは取って、赤いトゲトゲはよけよう。</div>
           `;
         const canvas = container.querySelector('#lrCanvas');
-        const { pad } = mgPad(container, { mode: 'steps', axis: 'x', stepPx: 30, onStep: (dx) => setLane(lane + dx) }, '');
+        const { pad } = mgPad(container, { mode: 'halves', onStep: (dx) => setLane(lane + dx) }, '');
         const { ctx, W, H } = createMgCanvas(canvas, 215, { grow: true, maxGrow: 1.8 });
         const road = createPseudoRoad(ctx, W, H, { drawEmoji:drawProp, colors: (dark) => (dark ? { grass: th.ground[0], rumble: th.rumble[0], road: th.road[0], lane: scene === 'space' ? 'rgba(160,170,255,.25)' : '#fff8c8' } : { grass: th.ground[1], rumble: th.rumble[1], road: th.road[1] }) });
         const { SEG_LEN, PLAYER_Z, segments } = road;
-        const MAX_SPEED = SEG_LEN * lerp(26, 34, difficulty);
+        // はじめは 15、おわりに 26〜31(SEG/秒)。物が 見えてから とどくまで 約2.8秒 → 約1.6〜1.35秒
+        // 2026-12-16 オーナー指摘「後半 もう少し 速くても よい」: 最高速を 23〜28 → 26〜31 に 上げ、
+        // 上がり方を pr^1.3 に して 前半(なれる 時間)は ほぼ これまで どおり、後半だけ 速く する。
+        // 物の 間かくは 秒で きめて いるので、速く なっても 判断の 時間(列と 列の 間)は へらない。
+        // 流れ星(p3-space)は 予告を 読む 時間が いのちなので、これまでの 23〜28・直線の まま
+        const START_SPEED = SEG_LEN * 15, MAX_SPEED = SEG_LEN * (METEOR ? lerp(23, 28, difficulty) : lerp(26, 31, difficulty)), SPEED_CURVE = METEOR ? 1 : 1.3;
+        // 物と 物の 間(秒)。はじめ 1.15秒 → おわり 0.78〜0.66秒。後半は「取る物と よける物が 同時に 来る列」も まぜて 判断を ふやす
+        const GAP_START = 1.15, GAP_END = lerp(0.78, 0.66, difficulty), PAIR_FROM = 0.35, PAIR_CHANCE = lerp(0.3, 0.42, difficulty);
+        const progress = () => clamp(elapsed / (DURATION_MS / 1000), 0, 1);
         for (let i = 0; i < 14; i++) { const dir = Math.random() < 0.5 ? -1 : 1; road.addRoad(10, 10 + Math.floor(Math.random() * 10), 10, dir * (1 + Math.random() * 2.2), (Math.random() - 0.5) * 30); }
         const TRACK_LEN = road.trackLength();
         for (let n = 0; n < segments.length; n += 3) {
@@ -250,7 +297,7 @@
         const items = [];
         const timerEl = container.querySelector('#lrTimer'), scoreEl = container.querySelector('#lrScore'), hint = container.querySelector('#lrHint');
         const say = (t, ms = 900) => { msg = t; msgUntil = performance.now() + ms; hint.textContent = t; };
-        const setLane = (n) => { lane = clamp(n, 0, 2); meter.act(); };
+        const setLane = (n) => { if (!running) return; lane = clamp(n, 0, 2); meter.act(); };
         canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); const p = mgPointerPos(canvas, e); setLane(p.nx < 1 / 3 ? 0 : p.nx > 2 / 3 ? 2 : 1); });
         const pet = playerEmoji || currentSprite();
         // 流れ星の 予告: 足もとから 行き先の レーンへの 点線と 印(移りおわるまで)、うしろへ のびる 尾(ずっと)。
@@ -268,25 +315,42 @@
           c.beginPath(); c.moveTo(sx, sy); c.lineTo(sx - dir * px * 0.32, sy - px * 0.3); c.stroke();
           c.restore();
         }
-        function spawn(z = position + PLAYER_Z + SEG_LEN * AHEAD) {
-          const isBad = Math.random() < BAD_CHANCE;
+        // 取る物・よける物の しるし(Q-VI-1): 色だけに たよらず 形で わける。
+        // 取る物 = まるい 光の 円と ＋、よける物 = 赤い トゲトゲの 輪と ✕。小さい 画面でも 輪郭で わかる
+        function drawItemMark(c, sx, sy, px, s) { drawRushMark(c, sx, sy - px * 0.46, px * 0.62, s.it.bad, performance.now()); }
+        function placeItem(z, laneIdx, isBad) {
           const pool = isBad ? badItems : goodItems;
-          const laneIdx = Math.floor(Math.random() * 3);
-          const it = { z, lane: laneIdx, offset: LANES[laneIdx], bad: isBad, emoji: pool[Math.floor(Math.random() * pool.length)], size: 0.3, done: false };
+          const it = { z, lane: laneIdx, offset: LANES[laneIdx], bad: isBad, emoji: pool[Math.floor(Math.random() * pool.length)], size: 0.34, done: false };
+          it.mark = { offset: it.offset, size: it.size, draw: drawItemMark, it };
           if (METEOR && isBad && Math.random() < SHIFT_CHANCE) {
             it.shift = { from: laneIdx, to: laneIdx === 1 ? (Math.random() < 0.5 ? 0 : 2) : 1, k: 0 };
             it.tail = { offset: it.offset, size: 1, draw: drawMeteorTail, it };
           }
           items.push(it);
+          return it;
+        }
+        function spawn(z = position + PLAYER_Z + SEG_LEN * AHEAD) {
+          const isBad = Math.random() < BAD_CHANCE;
+          const laneIdx = Math.floor(Math.random() * 3);
+          const it = placeItem(z, laneIdx, isBad);
+          // 後半の 2こ組: ちがう レーンに 反対の 種類を ならべる(よける先に 取る物が ある/取りに いくと よける物が ある)。
+          // 1列に よける物は 1こまで なので、かならず 通れる レーンが のこる
+          if (progress() >= PAIR_FROM && !it.shift && Math.random() < PAIR_CHANCE) {
+            const other = [0, 1, 2].filter((n) => n !== laneIdx)[Math.floor(Math.random() * 2)];
+            placeItem(z, other, !isBad);
+          }
         }
         // 流れ星は 遠くから 出すが、さいしょの 1こは いつもの きょりに おいて、物が とどく 間かくを いつもと そろえる
-        if (METEOR) { spawn(PLAYER_Z + SEG_LEN * 42); nextSpawnZ = PLAYER_Z + SEG_LEN * (42 + lerp(18, 14, difficulty)); }
+        if (METEOR) { spawn(PLAYER_Z + SEG_LEN * 42); nextSpawnZ = PLAYER_Z + SEG_LEN * (42 + 15 * GAP_START); }
         function update(dt, now) {
-          speed = Math.min(MAX_SPEED, speed + MAX_SPEED * dt / 1.2);
+          elapsed += dt;
+          const pr = progress(), target = lerp(START_SPEED, MAX_SPEED, Math.pow(pr, SPEED_CURVE));
+          speed = Math.min(target, speed + target * dt / 1.2);
           position += speed * dt;
           if (position >= TRACK_LEN) { position -= TRACK_LEN; for (const it of items) it.z -= TRACK_LEN; nextSpawnZ -= TRACK_LEN; }
-          playerX += (LANES[lane] - playerX) * Math.min(1, dt * 12);
-          const gap = SEG_LEN * lerp(18, 14, difficulty);
+          // レーン移動は 約0.17秒で ほぼ おわる(以前 約0.25秒)。おした 手ごたえを すぐ 見せる
+          playerX += (LANES[lane] - playerX) * Math.min(1, dt * 18);
+          const gap = target * lerp(GAP_START, GAP_END, pr);
           if (position + PLAYER_Z + SEG_LEN * AHEAD > nextSpawnZ) { spawn(); nextSpawnZ = position + PLAYER_Z + SEG_LEN * AHEAD + gap; }
           for (const seg of segments) seg.dynamic.length = 0;
           const pz = position + PLAYER_Z;
@@ -296,16 +360,18 @@
               const sh = it.shift, k = clamp((WARN_END - (it.z - pz) / SEG_LEN) / (WARN_END - MOVE_END), 0, 1), e = k * k * (3 - 2 * k);
               sh.k = k; it.offset = it.tail.offset = lerp(LANES[sh.from], LANES[sh.to], e); it.lane = e < 0.5 ? sh.from : sh.to;
             }
-            if (it.z >= pz - SEG_LEN && it.z < pz + SEG_LEN * 60) { const seg = road.findSegment(((it.z % TRACK_LEN) + TRACK_LEN) % TRACK_LEN); if (it.tail) seg.dynamic.push(it.tail); seg.dynamic.push(it); }
+            if (it.z >= pz - SEG_LEN && it.z < pz + SEG_LEN * 60) { const seg = road.findSegment(((it.z % TRACK_LEN) + TRACK_LEN) % TRACK_LEN); if (it.tail) seg.dynamic.push(it.tail); if (!it.got) { it.mark.offset = it.offset; seg.dynamic.push(it.mark, it); } }
             if (!it.done && it.z <= pz + SEG_LEN * 0.4) {
               it.done = true;
+              // 得点の ものさし: とどいた 取る物を ぜんぶ れんぞくで 取った ときの 点
+              if (!it.bad) { goodSeen++; maxPoints += 8 + Math.min(6, goodSeen * 1.5); }
               // あたり判定は「えらんだ レーン」ではなく、じっさいの いち(playerX)で。
               // レーン変更は 0.2〜0.3秒 かかる ので、ぎりぎりの きりかえは まにあわない
               // とる ものは ひろめ、わるい ものは せまめ。かすっただけで
               // ぶつかった ことに されない ように する
               if (Math.abs(playerX - it.offset) < Math.abs(LANES[1] - LANES[0]) * (it.bad ? 0.38 : 0.52)) {
-                if (it.bad) { bad++; combo = 0; points = Math.max(0, points - 8); flash = 0.5; say('💥ぶつかった!'); }
-                else { sfx('coin'); good++; combo++; bestCombo = Math.max(bestCombo, combo); points += 8 + Math.min(6, combo * 1.5); sparkle = 1; say(combo >= 3 ? '✨ ' + combo + '連続!' : 'ゲット!', 600); }
+                if (it.bad) { sfx('bad'); bad++; combo = 0; points = Math.max(0, points - 8); flash = 0.5; shake = 0.25; say('💥ぶつかった!'); }
+                else { sfx('coin'); good++; combo++; bestCombo = Math.max(bestCombo, combo); points += 8 + Math.min(6, combo * 1.5); sparkle = 1; it.got = true; say(combo >= 3 ? '✨ ' + combo + '連続!' : 'ゲット!', 600); }
                 scoreEl.textContent = '得点：' + Math.round(points);
               }
             }
@@ -318,7 +384,10 @@
           ctx.fillStyle = skyG; ctx.fillRect(0, 0, W, H);
           if (scene === 'space') { ctx.fillStyle = '#fff'; for (let i = 0; i < 46; i++) { const sx = ((i * 173 + 31) % 997 / 997 * W + position / 60) % W, sy = (i * 389 + 7) % 991 / 991 * H * 0.5; ctx.globalAlpha = 0.25 + (i % 5) * 0.15; ctx.fillRect(sx, sy, 1.5 + (i % 3) * 0.5, 1.5 + (i % 3) * 0.5); } ctx.globalAlpha = 1; }
           else { ctx.fillStyle = 'rgba(255,255,255,.4)'; for (let i = 0; i < 4; i++) { const cx = ((i * 97 + 20) - (position / 500)) % (W + 60); ctx.beginPath(); ctx.ellipse((cx + W + 60) % (W + 60) - 30, 20 + i * 11, 22, 7, 0, 0, Math.PI * 2); ctx.fill(); } }
+          ctx.save();
+          if (shake > 0) { shakeTranslate(ctx, Math.sin(now / 18) * 5 * shake / 0.25, 0); /* 描画では 乱数を ひかない */ shake = Math.max(0, shake - 0.016); }
           road.render(position, playerX);
+          ctx.restore();
           const bob = Math.sin(now / 90) * 1.5;
           ctx.font = '40px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
           ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(W / 2, H - 6, 20, 6, 0, 0, Math.PI * 2); ctx.fill();
@@ -327,6 +396,8 @@
           if (flash > 0) { ctx.fillStyle = `rgba(255,70,70,${flash})`; ctx.fillRect(0, 0, W, H); flash = Math.max(0, flash - 0.04); }
           ctx.fillStyle = 'rgba(255,255,255,.35)'; for (let i = 0; i < 3; i++) if (i === lane) { ctx.fillRect(W / 2 - 18 + (i - 1) * 0, H - 4, 36, 3); }
           if (now < startTime) { ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff'; ctx.shadowColor = '#000'; ctx.shadowBlur = 6; ctx.fillText('READY…', W / 2, H / 2 - 30); ctx.shadowBlur = 0; }
+          // はじめの 3.5秒は 上に 見本(しるしの 形 → 取る/よける)を 出す(Q-FT-1)
+          if (now < startTime + 3500) drawRushLegend(ctx, W, now);
           if (now < msgUntil) { ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(W / 2 - 80, H / 2 - 44, 160, 26); ctx.fillStyle = '#fff'; ctx.fillText(msg, W / 2, H / 2 - 31); }
         }
         function frame(now) {
@@ -343,7 +414,9 @@
         function finish() {
           if (!running) return; running = false; cancelAnimationFrame(rafId);
           container.querySelectorAll('button').forEach((b) => { b.disabled = true; });
-          const score = clamp(Math.round(8 + points * 0.3 + bestCombo * 2), 8, 100);
+          // 点は「とどいた 取る物を ぜんぶ れんぞくで 取った 点」との わりあい(Q-SC-1)。
+          // 速さや 物の 数が かわっても、うまさが 同じなら 同じ 点に なる
+          const score = clamp(Math.round(8 + 92 * points / Math.max(40, maxPoints)), 8, 100);
           say(`結果：ゲット${good}こ／ぶつかった${bad}かい`, 1800);
           render(performance.now());
           const play = meter.done();
@@ -401,6 +474,7 @@
         const colors = palette || ['#f6a5c0', '#a5d8f6', '#c8f6a5', '#f6e2a5', '#d3a5f6', '#a5f6d8', '#f6c8a5'];
         let running = true, rafId = null, last = null, blocks = [], swing = { x: 0, w: 0, dir: 1, speed: lerp(120, 170, difficulty) }, falling = null, camY = 0, perfects = 0, combo = 0, msg = '', msgUntil = 0, parts = [], scraps = [], over = false, bestH = 0, shake = 0;
         const startTime = performance.now() + MG_ACTION_START_GRACE_MS, meter = mgPlayMeter();
+        let drops = 0;
         container.innerHTML = `
           <div class="mg-header"><span id="stTimer">残り：${Math.round(DURATION_MS / 1000)}秒</span><span id="stScore">だん0／✨ 0</span></div>
           <div class="mg-title">${title}</div>
@@ -414,6 +488,20 @@
         const say = (t, ms = 800) => { msg = t; msgUntil = performance.now() + ms; hint.textContent = t; };
         const hud = () => { scoreEl.textContent = `だん${blocks.length - 1}／✨ ${perfects}`; };
         blocks.push({ x: (W - BASE_W) / 2, w: BASE_W, y: GROUND - BLOCK_H, color: colors[0], wob: 0 });
+        // 2026-12 オーナー指摘(単調): いまの キャラが 空とぶ くるまに のって タワーの よこに うかび、
+        // つんだ 高さに あわせて のぼりながら 声を かける。タワーは つねに 土台(まんなか 62%)の 中に
+        // おさまるので、右の すきま(81%〜)と 一段 下の 高さに おけば、ゆれる ブロック・落ちる ブロック・
+        // ガイド線の じゃまに ならない。ことばは 乱数を つかわず 順番に まわす(採点の 乱数列を かえない)
+        const buddy = { y: GROUND - BLOCK_H, hop: 0, line: 'がんばれ!', lineUntil: startTime + 1800, n: 0, lastCall: 0 };
+        const CHEER = {
+          perfect: ['よくやった!', 'ぴったり!', 'うまい!', 'その調子!'],
+          combo: ['すごい連続!', 'とまらない!', '名人だ!'],
+          ok: ['いいね!', 'その調子!', 'ナイス!'],
+          thin: ['おちついて!', 'まだいける!', 'ゆっくりね!'],
+        };
+        // 5だんごとの 声は 高さに あう ことば(空の 色も 高く なるほど 夜空へ かわる)
+        const LEVEL_WORDS = ['だん!たかいぞ!', 'だん!いい景色!', 'だん!雲までとどく!', 'だん!星が見える!'];
+        const cheer = (kind) => { const list = CHEER[kind]; buddy.line = list[buddy.n++ % list.length]; buddy.lineUntil = performance.now() + 1300; buddy.hop = 1; };
         // ゆれの はじめの いちと むきは 毎回 らんすう。ただし まんなか(ぴったり)から MIN_OFF 以上 はなして、
         // 開始 ちょくごに おすだけで パーフェクトに ならないように する
         // Phase 3(2026-11-26): 1だんごとに ゆれを はしから やりなおす(つまれた ブロックの 真上から はじめない)。
@@ -427,16 +515,18 @@
         }
         swing.w = BASE_W; resetSwing();
         const topY = () => blocks[blocks.length - 1].y;
-        function drop() { if (!running || falling || over || performance.now() < startTime) return; meter.act(); falling = { x: swing.x, w: swing.w, y: topY() - BLOCK_H * 3.2 - camY * 0 - 60, vy: 0, color: colors[blocks.length % colors.length] }; falling.y = camTop() + 26; }
+        function drop() { if (!running || falling || over || performance.now() < startTime) return; meter.act(); drops++; falling = { x: swing.x, w: swing.w, y: topY() - BLOCK_H * 3.2 - camY * 0 - 60, vy: 0, color: colors[blocks.length % colors.length] }; falling.y = camTop() + 26; }
         const camTop = () => topY() - H * 0.62 + 40; // カメラの うえはし(ワールド座標)
         container.querySelector('#stDrop').addEventListener('pointerdown', (e) => { e.preventDefault(); drop(); });
         canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); drop(); });
         function land() {
           const top = blocks[blocks.length - 1]; const L = Math.max(falling.x, top.x), R = Math.min(falling.x + falling.w, top.x + top.w); const overlap = R - L;
-          if (overlap <= 4) { over = true; shake = 12; scraps.push({ x: falling.x, w: falling.w, y: falling.y, vy: 60, vx: falling.x < top.x ? -60 : 60, rot: 0, color: falling.color }); falling = null; say('💥おちた…', 1500); setTimeout(() => { if (running) finish(); }, 1400); return; }
+          if (overlap <= 4) { over = true; shake = 12; scraps.push({ x: falling.x, w: falling.w, y: falling.y, vy: 60, vx: falling.x < top.x ? -60 : 60, rot: 0, color: falling.color }); falling = null; say('💥おちた…', 1500); buddy.line = 'どんまい!'; buddy.lineUntil = performance.now() + 1500; setTimeout(() => { if (running) finish(); }, 1400); return; }
           const off = Math.abs((falling.x + falling.w / 2) - (top.x + top.w / 2));
           if (off < 5) { sfx('coin'); perfects++; combo++; const nw = Math.min(BASE_W, top.w + 6); blocks.push({ x: top.x + (top.w - nw) / 2, w: nw, y: top.y - BLOCK_H, color: falling.color, wob: 0, perfect: true }); say(combo > 1 ? `✨パーフェクト×${combo}!` : '✨パーフェクト!', 700); for (let i = 0; i < 10; i++) parts.push({ x: top.x + top.w / 2 + (Math.random() - 0.5) * nw, y: top.y - BLOCK_H, vx: (Math.random() - 0.5) * 120, vy: -40 - Math.random() * 80, life: 0.6, color: '#fff' }); }
           else { sfx('pop'); combo = 0; if (falling.x < L) scraps.push({ x: falling.x, w: L - falling.x, y: top.y - BLOCK_H, vy: 20, vx: -40, rot: 0, color: falling.color }); if (falling.x + falling.w > R) scraps.push({ x: R, w: falling.x + falling.w - R, y: top.y - BLOCK_H, vy: 20, vx: 40, rot: 0, color: falling.color }); blocks.push({ x: L, w: overlap, y: top.y - BLOCK_H, color: falling.color, wob: 0 }); if (overlap < 22) say('ほそい…!', 600); }
+          const lv = blocks.length - 1, nb = blocks[blocks.length - 1];
+          if (lv % 5 === 0) { buddy.line = lv + LEVEL_WORDS[Math.min(LEVEL_WORDS.length - 1, lv / 5 - 1)]; buddy.lineUntil = performance.now() + 1500; buddy.hop = 1; } else if (nb.perfect) cheer(combo >= 3 ? 'combo' : 'perfect'); else if (nb.w < 22) cheer('thin'); else if (lv % 2 === 0) cheer('ok');
           falling = null; hud(); swing.w = blocks[blocks.length - 1].w; swing.speed = lerp(120, 170, difficulty) + blocks.length * 4; bestH = Math.max(bestH, blocks.length - 1); resetSwing();
         }
         function update(dt, now) {
@@ -446,6 +536,33 @@
           for (const s of scraps) { s.vy += 900 * dt; s.y += s.vy * dt; s.x += s.vx * dt; s.rot += s.vx * dt * 0.02; } scraps = scraps.filter((s) => s.y - camY < H + 60);
           for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt; p.life -= dt; } parts = parts.filter((p) => p.life > 0);
           for (const b of blocks) b.wob *= 0.9; if (shake > 0) shake -= dt * 30;
+          // キャラの くるまは つんだ いちばん上の 一段 下へ、すこし おくれて ふわっと のぼる
+          buddy.y += ((tw + BLOCK_H * 0.6) - buddy.y) * Math.min(1, dt * 3.2); buddy.hop = Math.max(0, buddy.hop - dt * 2.5);
+          if (!over && !buddy.lastCall && DURATION_MS - (now - startTime) < 5000) { buddy.lastCall = 1; buddy.line = 'ラストスパート!'; buddy.lineUntil = now + 1600; }
+        }
+        function drawBuddy(now) {
+          const cx = W * 0.905, bob = reducedMotion() ? 0 : Math.sin(now / 420) * 2.5, cy = buddy.y - camY + bob - Math.sin(buddy.hop * Math.PI) * 6;
+          if (cy < -40 || cy > H + 40) return;
+          const cw = Math.min(56, W * 0.18), dh = cw * 0.62; // dh = ドームの 高さ
+          ctx.save();
+          // ふんしゃの ほのお
+          const fl = reducedMotion() ? 0.8 : 0.7 + Math.sin(now / 55) * 0.3;
+          ctx.fillStyle = 'rgba(255,170,60,.85)'; for (const dx of [-cw * 0.28, cw * 0.28]) { ctx.beginPath(); ctx.moveTo(cx + dx - 4, cy + 7); ctx.lineTo(cx + dx + 4, cy + 7); ctx.lineTo(cx + dx, cy + 7 + 9 * fl); ctx.closePath(); ctx.fill(); }
+          // キャラ(ドームの 中)
+          ctx.fillStyle = 'rgba(200,235,255,.45)'; ctx.beginPath(); ctx.ellipse(cx, cy - 5, cw * 0.42, dh, 0, Math.PI, 0); ctx.fill();
+          ctx.font = `${Math.round(dh * 1.35)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#000'; ctx.fillText(currentSprite(), cx, cy - 8 - dh * 0.45);
+          ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(cx, cy - 5, cw * 0.42, dh, 0, Math.PI, 0); ctx.stroke();
+          // くるまの からだ
+          const g = ctx.createLinearGradient(0, cy - 6, 0, cy + 8); g.addColorStop(0, '#ff9a6b'); g.addColorStop(1, '#d9533a'); ctx.fillStyle = g; mgRoundRect(ctx, cx - cw / 2, cy - 6, cw, 13, 6);
+          ctx.fillStyle = '#ffe08a'; ctx.beginPath(); ctx.arc(cx - cw / 2 + 5, cy, 2.2, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.arc(cx + cw / 2 - 5, cy, 2.2, 0, Math.PI * 2); ctx.fill();
+          // ふきだし: くるまの 下(つんだ 段の よこ)。ゆれる ブロック・ガイド線とは かさならない 高さ
+          if (now < buddy.lineUntil && buddy.line) {
+            ctx.font = 'bold 11px sans-serif'; const bw = (ctx.measureText(buddy.line)?.width || buddy.line.length * 11) + 12, bx = Math.max(4, W - 6 - bw), by = cy + 18;
+            ctx.globalAlpha = clamp((buddy.lineUntil - now) / 250, 0, 1); ctx.fillStyle = 'rgba(255,255,255,.92)'; mgRoundRect(ctx, bx, by, bw, 18, 9);
+            ctx.beginPath(); ctx.moveTo(cx - 4, by + 1); ctx.lineTo(cx, by - 5); ctx.lineTo(cx + 4, by + 1); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#7a3b12'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(buddy.line, bx + bw / 2, by + 9.5);
+          }
+          ctx.restore();
         }
         function block(x, y, w, color, emoji, rot = 0) { ctx.save(); ctx.translate(x + w / 2, y - camY + BLOCK_H / 2); ctx.rotate(rot); ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(-w / 2 + 3, -BLOCK_H / 2 + 4, w, BLOCK_H); const g = ctx.createLinearGradient(0, -BLOCK_H / 2, 0, BLOCK_H / 2); g.addColorStop(0, color); g.addColorStop(1, mgShade(color, 0.72)); ctx.fillStyle = g; mgRoundRect(ctx, -w / 2, -BLOCK_H / 2, w, BLOCK_H, 4); if (outline) { ctx.strokeStyle = outline; ctx.lineWidth = 1.5; ctx.stroke(); } ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(-w / 2 + 3, -BLOCK_H / 2 + 2, w - 6, 3); if (emoji && w > 18) { ctx.font = `${Math.round(BLOCK_H * 0.7)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; if (!drawStackBlockArt(ctx, emoji, Math.round(BLOCK_H * 0.7))) ctx.fillText(emoji, 0, 1); } ctx.restore(); }
         function render(now) {
@@ -455,6 +572,7 @@
           ctx.fillStyle = 'rgba(255,255,255,.7)'; for (let i = 0; i < 5; i++) { const cy = ((i * 97 + 40) - camY * 0.4) % (H + 80) - 40; const cx = (i * 61) % W; ctx.beginPath(); ctx.arc(cx, cy, 12, 0, Math.PI * 2); ctx.arc(cx + 14, cy - 5, 15, 0, Math.PI * 2); ctx.arc(cx + 30, cy, 10, 0, Math.PI * 2); ctx.fill(); }
           if (GROUND - camY < H + 10) { ctx.fillStyle = '#6b8e4e'; ctx.fillRect(0, GROUND - camY, W, H - (GROUND - camY) + 10); }
           for (const b of blocks) block(b.x, b.y, b.w, b.color, blockEmoji);
+          drawBuddy(now);
           for (const s of scraps) block(s.x, s.y, s.w, s.color, null, s.rot);
           if (!over) { const y = falling ? falling.y : camTop() + 26; const x = falling ? falling.x : swing.x, w = falling ? falling.w : swing.w; const color = falling ? falling.color : colors[blocks.length % colors.length];
             // クレーン
@@ -480,8 +598,10 @@
         function finish() {
           if (!running) return; running = false; cancelAnimationFrame(rafId); container.querySelectorAll('button').forEach((b) => { b.disabled = true; });
           const n = blocks.length - 1; const score = clamp(Math.round(8 + n * 7 + perfects * 4), 8, 100);
-          say(over ? `${n}だんつんだ!` : `⏰ ${n}だんつんだ!✨${perfects}`, 2600); render(performance.now());
-          const play = meter.done();
+          say(over ? `${n}だんつんだ!` : `⏰ ${n}だんつんだ!✨${perfects}`, 2600); buddy.line = n >= 10 ? 'よくやった!' : 'おつかれさま!'; buddy.lineUntil = performance.now() + 2600; render(performance.now());
+          // 2026-12-16(Q-RG-8): 2回 おとして 1だんでも つめば「あそんだ」。以前は 5〜6秒で くずれると 4秒区切りが
+          // 1つしか なく、何だんも つんだのに「記録しないよ」に なっていた。1回 おして あとは 放置、は これまでどおり 記録しない
+          const play = meter.done({ achieved: n > 0 && drops >= 2 });
           setTimeout(() => onComplete(score, null, play), 650);
         }
         hud();
@@ -534,10 +654,10 @@
           <div class="mg-header"><span id="bwFrame">1フレーム1投目</span><span id="bwScore">たおした0</span></div>
           <div class="mg-title">${title}</div>
           <div class="mg-canvas-wrap"><canvas class="mg-canvas" id="bwCanvas"></canvas></div>
-          <div class="mg-hint" id="bwHint">ボールから上へスワイプ!速くはらうほど強く、ななめにはらうとねらいが変わる。画面下のパッドを左右になぞって立ち位置を変えよう。</div>
+          <div class="mg-hint" id="bwHint">ボールから上へスワイプ!速くはらうほど強く、ななめにはらうとねらいが変わる。画面下のパッドの左半分・右半分を押している間、立ち位置が動く。</div>
           `;
         const canvas = container.querySelector('#bwCanvas');
-        const { pad } = mgPad(container, { mode: 'vector', axis: 'x', holdMs: 150, onVector: (x) => { leftHeld = x < -0.4; rightHeld = x > 0.4; } }, '');
+        const { pad } = mgPad(container, { mode: 'halves', hold: true, onVector: (x) => { leftHeld = x < -0.4; rightHeld = x > 0.4; } }, '');
         const { ctx, W, H } = createMgCanvas(canvas, 250, { grow: true, maxGrow: 1.5 });
         const F = W * 0.55, HOR = H * HOR_RATIO;
         const frameEl = container.querySelector('#bwFrame'), scoreEl = container.querySelector('#bwScore'), hint = container.querySelector('#bwHint');
@@ -1550,10 +1670,10 @@
           <div class="mg-header"><span id="dhTimer">残り：${Math.ceil(TIME_LIMIT_MS / 1000)}秒</span><span id="dhScore">🚩 0/0／🪵 0</span></div>
           <div class="mg-title">${title}</div>
           <div class="mg-canvas-wrap"><canvas class="mg-canvas" id="dhCanvas"></canvas></div>
-          <div class="mg-hint" id="dhHint">画面下のパッドを左右になぞるか、画面のドラッグでハンドル操作。🚩🚩の間を通り、🪵はジャンプでこえよう。</div>
+          <div class="mg-hint" id="dhHint">画面下のパッドの左半分・右半分を押すか、画面のドラッグでハンドル操作。🚩🚩の間を通り、赤いトゲトゲの輪の木や岩はよけ、🪵はジャンプでこえよう。</div>
           `;
         const canvas = container.querySelector('#dhCanvas');
-        const { pad } = mgPad(container, { mode: 'vector', axis: 'x', holdMs: 150, onVector: (x) => { leftHeld = x < -0.4; rightHeld = x > 0.4; } }, `<button class="mg-tap-btn primary" id="dhJump" data-key="action">ジャンプ!</button>`);
+        const { pad } = mgPad(container, { mode: 'halves', hold: true, onVector: (x) => { leftHeld = x < -0.4; rightHeld = x > 0.4; } }, `<button class="mg-tap-btn primary" id="dhJump" data-key="action">ジャンプ!</button>`);
         const { ctx, W, H } = createMgCanvas(canvas, 215, { grow: true, maxGrow: 1.8 });
         const road = createPseudoRoad(ctx, W, H, { roadWidth: 1500, colors: (dark) => (dark ? { grass: '#cfe6f5', road: '#ffffff', rumble: '#a9d3ec', rumbleWidth: 0.05 } : { grass: '#c4def0', road: '#f4fbff', rumble: '#a9d3ec', rumbleWidth: 0.05 }) });
         const { SEG_LEN, PLAYER_Z, segments } = road;
@@ -1567,6 +1687,7 @@
         road.addRoad(10, 20, 10, 0, -10);
         const FINISH_INDEX = segments.length - 12;
         const items = [];
+        const drawObstacleMark = (c, sx, sy, px) => drawRushMark(c, sx, sy - px * 0.42, px * 0.62, true, performance.now());
         for (let n = 8; n < FINISH_INDEX; n += 2) {
           if (Math.random() < 0.55) segments[n].sprites.push({ emoji: '🌲', offset: -1.3 - Math.random() * 1.4, size: 0.5 });
           if (Math.random() < 0.55) segments[n].sprites.push({ emoji: '🌲', offset: 1.3 + Math.random() * 1.4, size: 0.5 });
@@ -1583,7 +1704,8 @@
             const off = (Math.random() - 0.5) * 1.6;
             const item = { kind: 'obstacle', z: n * SEG_LEN, offset: off, done: false };
             items.push(item);
-            segments[n].sprites.push({ emoji: Math.random() < 0.5 ? '🌲' : '🪨', offset: off, size: 0.3, item });
+            // Q-VI-2(2026-12): コース上の 障害物は 景色の 🌲と おなじ 絵なので、赤い トゲトゲの 輪を 下に しく(当たり はば 0.28 と ほぼ おなじ)
+            segments[n].sprites.push({ offset: off, size: 0.3, draw: drawObstacleMark }, { emoji: Math.random() < 0.5 ? '🌲' : '🪨', offset: off, size: 0.3, item });
           } else {
             const item = { kind: 'log', z: n * SEG_LEN, done: false };
             items.push(item);
@@ -2500,10 +2622,10 @@
           <div class="mg-header"><span id="rcTimer">残り：${Math.ceil(TIME_LIMIT_MS / 1000)}秒</span><span id="rcSpeed">0 km/h</span></div>
           <div class="mg-title">${title}</div>
           <div class="mg-canvas-wrap"><canvas class="mg-canvas" id="rcCanvas"></canvas></div>
-          <div class="mg-hint" id="rcHint">アクセルを押しっぱなしで加速。カーブでは外にふられるので、画面下のパッドを左右になぞっておさえよう。</div>
+          <div class="mg-hint" id="rcHint">アクセルを押しっぱなしで加速。カーブでは外にふられるので、画面下のパッドの左半分・右半分を押しておさえよう。</div>
           `;
         const canvas = container.querySelector('#rcCanvas');
-        const { pad } = mgPad(container, { mode: 'vector', axis: 'x', holdMs: 150, onVector: (x) => { leftHeld = x < -0.4; rightHeld = x > 0.4; if (leftHeld || rightHeld) stroke(); } }, `<button class="mg-tap-btn mg-hold-btn primary" id="rcAccel" data-key="action">アクセル</button>`);
+        const { pad } = mgPad(container, { mode: 'halves', hold: true, onVector: (x) => { leftHeld = x < -0.4; rightHeld = x > 0.4; if (leftHeld || rightHeld) stroke(); } }, `<button class="mg-tap-btn mg-hold-btn primary" id="rcAccel" data-key="action">アクセル</button>`);
         const { ctx, W, H } = createMgCanvas(canvas, 215, { grow: true, maxGrow: 1.8 });
         const road = createPseudoRoad(ctx, W, H, { colors: (dark) => (dark ? { grass: ground[0], rumble: rumble[0], road: roadColors[0], lane: '#fff8c8' } : { grass: ground[1], rumble: rumble[1], road: roadColors[1] }) });
         const { SEG_LEN, PLAYER_Z, segments } = road;
@@ -2976,9 +3098,9 @@
         function panY() { return (cy - H / 2) * 0.28; }
         function projectE(e) { const z = Math.max(0.25, e.z); return { sx: W / 2 + (e.x * F) / z - panX(), sy: H / 2 + (e.y * F) / z - panY(), size: F * 0.5 / z }; }
         function updateHud() { scoreEl.textContent = '🛡️'.repeat(Math.max(0, shields)) + '💔'.repeat(3 - Math.max(0, shields)) + '／撃破' + kills; }
-        function spawn(now) {
+        function spawn(now, pr = 1) {
           const boss = kills > 0 && kills % 6 === 0 && !enemies.some((e) => e.boss);
-          enemies.push({ x: (Math.random() - 0.5) * 2, y: (Math.random() - 0.5) * 1.2, z: 7.5, vz: -APPROACH * (boss ? 0.7 : 0.85 + Math.random() * 0.35), vx: (Math.random() - 0.5) * 0.5, vy: (Math.random() - 0.5) * 0.25, emoji: boss ? bossEmoji : enemyEmojis[Math.floor(Math.random() * enemyEmojis.length)], hp: boss ? 3 : 1, boss, state: 'approach', stateAt: now, hitFlash: 0 });
+          enemies.push({ x: (Math.random() - 0.5) * 2, y: (Math.random() - 0.5) * 1.2, z: 7.5, vz: -APPROACH * lerp(0.7, 1.08, pr) * (boss ? 0.7 : 0.85 + Math.random() * 0.35), vx: (Math.random() - 0.5) * 0.5, vy: (Math.random() - 0.5) * 0.25, emoji: boss ? bossEmoji : enemyEmojis[Math.floor(Math.random() * enemyEmojis.length)], hp: boss ? 3 : 1, boss, state: 'approach', stateAt: now, hitFlash: 0 });
         }
         function fire() {
           if (!running) return;
@@ -3002,7 +3124,9 @@
           const mv = 200 * dt;
           cx = clamp(cx + ((held.right ? 1 : 0) - (held.left ? 1 : 0)) * mv, 10, W - 10);
           cy = clamp(cy + ((held.down ? 1 : 0) - (held.up ? 1 : 0)) * mv, 10, H - 10);
-          if (now - lastSpawn > SPAWN_MS && enemies.length < 6) { spawn(now); lastSpawn = now; }
+          // 2026-12 品質改善(Q-DF-1): はじめは 敵が すくなく ゆっくり。時間とともに 本来の 間隔・同時数へ
+          const pr = clamp((now - startTime) / DURATION_MS, 0, 1);
+          if (now - lastSpawn > SPAWN_MS * lerp(1.55, 0.9, pr) && enemies.length < Math.round(lerp(3, 6, Math.min(1, pr * 1.5)))) { spawn(now, pr); lastSpawn = now; }
           for (const s of stars) { s.z -= dt * 2.2; if (s.z < 0.3) { s.z = 6.5; s.x = (Math.random() - 0.5) * 2.4; s.y = (Math.random() - 0.5) * 2.4; } }
           for (const e of enemies) {
             e.z += e.vz * dt; e.x += e.vx * dt; e.y += e.vy * dt;
@@ -3879,10 +4003,10 @@
           <div class="mg-header"><span id="sfTimer">残り：${Math.ceil(DURATION_MS / 1000)}秒</span><span id="sfRound">${rival.name}と対戦</span></div>
           <div class="mg-title">${title}</div>
           <div class="mg-canvas-wrap"><canvas class="mg-canvas" id="sfCanvas"></canvas></div>
-          <div class="mg-hint" id="sfHint">画面下のパッドを左右になぞって動く。パンチは速い。キックは強くて、相手をふき飛ばす。相手が光ったらガード（長押し）!</div>
+          <div class="mg-hint" id="sfHint">画面下のパッドの左半分・右半分を押している間、動く。パンチは速い。キックは強くて、相手をふき飛ばす。相手が光ったらガード（長押し）!</div>
           `;
         const canvas = container.querySelector('#sfCanvas');
-        const { pad } = mgPad(container, { mode: 'vector', axis: 'x', sticky: true, onVector: (x) => { leftHeld = x < -0.4; rightHeld = x > 0.4; } }, `<button class="mg-tap-btn punch" id="sfPunch" data-key="action">👊パンチ</button><button class="mg-tap-btn kick" id="sfKick" data-key="action2">🦵キック</button><button class="mg-tap-btn mg-hold-btn guard" id="sfGuard" data-key="down">🛡️ガード</button>`);
+        const { pad } = mgPad(container, { mode: 'halves', hold: true, onVector: (x) => { leftHeld = x < -0.4; rightHeld = x > 0.4; } }, `<button class="mg-tap-btn punch" id="sfPunch" data-key="action">👊パンチ</button><button class="mg-tap-btn kick" id="sfKick" data-key="action2">🦵キック</button><button class="mg-tap-btn mg-hold-btn guard" id="sfGuard" data-key="down">🛡️ガード</button>`);
         const { ctx, W, H } = createMgCanvas(canvas, 230, { grow: true, maxGrow: 1.6 });
         const timerEl = container.querySelector('#sfTimer'), hint = container.querySelector('#sfHint');
         const say = (t, ms = 1000) => { msg = t; msgUntil = performance.now() + ms; hint.textContent = t; };
@@ -4474,11 +4598,11 @@
           <div class="mg-header"><span id="gpLap">LAP 1/${LAPS}</span><span id="gpPos">6位／6</span>${mgTimerSpan(TIME_LIMIT_MS)}</div>
           <div class="mg-title">${title}</div>
           <div class="mg-canvas-wrap"><canvas class="mg-canvas" id="gpCanvas"></canvas></div>
-          <div class="mg-hint" id="gpHint">アクセルを長押し、画面下のパッドを左右になぞってハンドル操作。青いパッドでブースト、オイルはすべる。ライバルをぬいて1位をめざせ!</div>
+          <div class="mg-hint" id="gpHint">アクセルを長押し、画面下のパッドの左半分・右半分を押してハンドル操作。青いパッドでブースト、オイルはすべる。ライバルをぬいて1位をめざせ!</div>
           `;
         mgTimerHud(container, TIME_LIMIT_MS, () => TIME_LIMIT_MS - (performance.now() - startTime), () => running);
         const canvas = container.querySelector('#gpCanvas');
-        const { pad } = mgPad(container, { mode: 'vector', axis: 'x', holdMs: 150, onVector: (x) => { leftHeld = x < -0.4; rightHeld = x > 0.4; if (leftHeld || rightHeld) steerAct(); } }, `<button class="mg-tap-btn mg-hold-btn primary" id="gpAccel" data-key="action">アクセル</button>`);
+        const { pad } = mgPad(container, { mode: 'halves', hold: true, onVector: (x) => { leftHeld = x < -0.4; rightHeld = x > 0.4; if (leftHeld || rightHeld) steerAct(); } }, `<button class="mg-tap-btn mg-hold-btn primary" id="gpAccel" data-key="action">アクセル</button>`);
         const { ctx, W, H } = createMgCanvas(canvas, 215, { grow: true, maxGrow: 1.8 });
         const road = createPseudoRoad(ctx, W, H, { roadWidth: 1300, colors: (dark) => (dark ? { grass: '#4f9f4a', rumble: '#f3f3f3', road: '#5c5c66', lane: '#fff8c8' } : { grass: '#5aae52', rumble: '#d8383c', road: '#63636d' }) });
         const { SEG_LEN, PLAYER_Z, segments } = road;
@@ -4723,10 +4847,10 @@
           <div class="mg-header"><span id="jqTimer">残り：${Math.ceil(DURATION_MS / 1000)}秒</span><span id="jqScore">❤️❤️❤️／🪙 0</span></div>
           <div class="mg-title">${title}</div>
           <div class="mg-canvas-wrap"><canvas class="mg-canvas" id="jqCanvas"></canvas></div>
-          <div class="mg-hint" id="jqHint">画面下のパッドを左右になぞって走り、ジャンプは長押しで高く。敵は上からふみ、とげは飛びこえて、🚩まで!</div>
+          <div class="mg-hint" id="jqHint">画面下のパッドの左半分・右半分を押して走り、ジャンプは長押しで高く。敵は上からふみ、とげは飛びこえて、🚩まで!</div>
           `;
         const canvas = container.querySelector('#jqCanvas');
-        const { pad } = mgPad(container, { mode: 'vector', axis: 'x', sticky: true, onVector: (x) => { leftHeld = x < -0.4; rightHeld = x > 0.4; if (leftHeld || rightHeld) stroke(); } }, `<button class="mg-tap-btn mg-hold-btn primary" id="jqJump" data-key="action">ジャンプ</button>`);
+        const { pad } = mgPad(container, { mode: 'halves', hold: true, onVector: (x) => { leftHeld = x < -0.4; rightHeld = x > 0.4; if (leftHeld || rightHeld) stroke(); } }, `<button class="mg-tap-btn mg-hold-btn primary" id="jqJump" data-key="action">ジャンプ</button>`);
         const { ctx, W, H } = createMgCanvas(canvas, ROWS * T);
         const timerEl = container.querySelector('#jqTimer'), scoreEl = container.querySelector('#jqScore'), hint = container.querySelector('#jqHint');
         const say = (t, ms = 1100) => { msg = t; msgUntil = performance.now() + ms; hint.textContent = t; };
@@ -5669,10 +5793,10 @@
           <div class="mg-header"><span id="bbCount">1/${PITCHES}球目</span><span id="bbScore">🏟 0ベース</span></div>
           <div class="mg-title">${title}</div>
           <div class="mg-canvas-wrap"><canvas class="mg-canvas" id="bbCanvas"></canvas></div>
-          <div class="mg-hint" id="bbHint">下のパッドかゲーム画面を横になぞって、バットを球のコースへ。球がホームベースに来る瞬間にスイング!真ん中で当てるとホームラン。</div>
+          <div class="mg-hint" id="bbHint">下のパッドの左半分・右半分を押すか、ゲーム画面を横になぞって、バットを球のコースへ。球がホームベースに来る瞬間にスイング!真ん中で当てるとホームラン。</div>
           `;
         const canvas = container.querySelector('#bbCanvas');
-        const { pad } = mgPad(container, { mode: 'vector', axis: 'x', holdMs: 150, onVector: (x) => { leftHeld = x < -0.4; rightHeld = x > 0.4; } }, `<button class="mg-tap-btn primary" id="bbSwing" data-key="action">スイング!</button>`);
+        const { pad } = mgPad(container, { mode: 'halves', hold: true, onVector: (x) => { leftHeld = x < -0.4; rightHeld = x > 0.4; } }, `<button class="mg-tap-btn primary" id="bbSwing" data-key="action">スイング!</button>`);
         const { ctx, W, H } = createMgCanvas(canvas, 250, { grow: true, maxGrow: 1.5 });
         const countEl = container.querySelector('#bbCount'), scoreEl = container.querySelector('#bbScore'), hint = container.querySelector('#bbHint');
         const say = (t, ms = 1200) => { msg = t; msgUntil = performance.now() + ms; hint.textContent = t; };
@@ -7076,10 +7200,10 @@
           <div class="mg-header"><span id="tnScore">じぶん0 - 0あいて</span><span id="tnTimer">残り：${Math.round(DURATION_MS / 1000)}秒</span></div>
           <div class="mg-title">${title}</div>
           <div class="mg-canvas-wrap"><canvas class="mg-canvas" id="tnCanvas"></canvas></div>
-          <div class="mg-hint" id="tnHint">画面下のパッドを左右になぞって動き、ボールが近づいたらスイング（画面タップでもOK）!低い場所で打つと速いドライブ、高い場所で打つとロブ。相手のコートに落とそう。${WIN}ポイント先取り。</div>
+          <div class="mg-hint" id="tnHint">画面下のパッドの左半分・右半分を押して動き、ボールが近づいたらスイング（画面タップでもOK）!低い場所で打つと速いドライブ、高い場所で打つとロブ。相手のコートに落とそう。${WIN}ポイント先取り。</div>
           `;
         const canvas = container.querySelector('#tnCanvas');
-        const { pad } = mgPad(container, { mode: 'vector', axis: 'x', holdMs: 150, onVector: (x) => { leftHeld = x < -0.4; rightHeld = x > 0.4; if (leftHeld || rightHeld) meter.act(); } }, `<button class="mg-tap-btn primary" id="tnSwing" data-key="action">スイング!</button>`);
+        const { pad } = mgPad(container, { mode: 'halves', hold: true, onVector: (x) => { leftHeld = x < -0.4; rightHeld = x > 0.4; if (leftHeld || rightHeld) meter.act(); } }, `<button class="mg-tap-btn primary" id="tnSwing" data-key="action">スイング!</button>`);
         const { ctx, W, H } = createMgCanvas(canvas, 210, { grow: true, maxGrow: 1.6 });
         const GROUND = H - 26, NET_X = W / 2, NET_H = 34;
         const pl = { x: W * 0.22, vx: 0 }, op = { x: W * 0.78 }; const ball = { x: 0, y: 0, vx: 0, vy: 0, live: false, trail: [] };
@@ -7694,7 +7818,7 @@
           <div class="mg-header"><span id="fsTimer">残り：${Math.round(DURATION_MS / 1000)}秒</span><span id="fsScore">❤️❤️❤️／0点</span></div>
           <div class="mg-title">${title}</div>
           <div class="mg-canvas-wrap"><canvas class="mg-canvas" id="fsCanvas"></canvas></div>
-          <div class="mg-hint" id="fsHint">指で素早くなぞってフルーツを切る!1回のスワイプで何こも切るとコンボ。💣を切るとライフが減る。落としすぎにも注意。</div>`;
+          <div class="mg-hint" id="fsHint">指で素早くなぞってフルーツを切る!1回のスワイプで何こも切るとコンボ。赤いトゲトゲの輪の💣を切るとライフが減る。落としすぎにも注意。</div>`;
         const canvas = container.querySelector('#fsCanvas');
         const { ctx, W, H } = createMgCanvas(canvas, (w) => Math.round(w * 1.2));
         const timerEl = container.querySelector('#fsTimer'), scoreEl = container.querySelector('#fsScore'), hint = container.querySelector('#fsHint');
@@ -7715,12 +7839,18 @@
             for (let i = 0; i < 10; i++) splashes.push({ x: o.x, y: o.y, vx: (Math.random() - 0.5) * 300, vy: (Math.random() - 0.7) * 300, life: 0.5, color: o.color });
             if (combo >= 2) say(`✨ ${combo}コンボ!+${gain}`, 700); hud(); }
         }
+        // 2026-12 品質改善(Q-DF-1/Q-DF-2): はじめは 1こずつ ゆっくり。時間とともに 数・間隔を 本来の 強さへ。
+        // 以前は 開始直後から 2〜3こ同時・間隔一定で、初見だと 何を 切れば いいか 見る ひまが なかった。
+        // 💣は さいしょの 約1秒だけ 出さず、その あとは 1こあたりの 割合を すこし 上げる(物が へった ぶん)。
+        // 💣を へらすと「なにも 見ずに なぞりつづける」が 得に なる(tests/minigame-scoring-p3-test.cjs)
+        const progress = () => clamp((performance.now() - startTime) / DURATION_MS, 0, 1);
         function spawn() {
-          const n = 1 + (Math.random() < lerp(0.3, 0.55, difficulty) ? 1 : 0) + (Math.random() < 0.2 ? 1 : 0);
-          for (let i = 0; i < n; i++) { const bomb = Math.random() < lerp(0.12, 0.2, difficulty); const x = 30 + Math.random() * (W - 60); const k = Math.floor(Math.random() * FRUITS.length); objs.push({ x, y: H + 20, vx: (W / 2 - x) * 0.6 + (Math.random() - 0.5) * 60, vy: -(lerp(520, 560, difficulty) + Math.random() * 90), r: 20, emoji: bomb ? '💣' : FRUITS[k], bomb, color: ['#e63946', '#f77f00', '#d62839', '#ffd23f', '#e5383b', '#80b918', '#ffb703'][k], rot: (Math.random() - 0.5) * 4 }); }
+          const pr = progress(), multi = lerp(0.35, 1, Math.min(1, pr * 1.6));
+          const n = 1 + (Math.random() < lerp(0.3, 0.55, difficulty) * multi ? 1 : 0) + (pr > 0.4 && Math.random() < 0.2 ? 1 : 0);
+          for (let i = 0; i < n; i++) { const bomb = pr > 0.04 && Math.random() < lerp(0.12, 0.2, difficulty) * lerp(1.1, 1.2, pr); const x = 30 + Math.random() * (W - 60); const k = Math.floor(Math.random() * FRUITS.length); objs.push({ x, y: H + 20, vx: (W / 2 - x) * 0.6 + (Math.random() - 0.5) * 60, vy: -(lerp(520, 560, difficulty) + Math.random() * 90), r: 20, emoji: bomb ? '💣' : FRUITS[k], bomb, color: ['#e63946', '#f77f00', '#d62839', '#ffd23f', '#e5383b', '#80b918', '#ffb703'][k], rot: (Math.random() - 0.5) * 4 }); }
         }
         function update(dt, now) {
-          spawnCd -= dt; if (spawnCd <= 0) { spawn(); spawnCd = lerp(1.3, 0.9, difficulty) + Math.random() * 0.5; }
+          spawnCd -= dt; if (spawnCd <= 0) { spawn(); spawnCd = (lerp(1.3, 0.9, difficulty) + Math.random() * 0.5) * lerp(1.35, 0.92, progress()); }
           for (const o of objs) { o.vy += G * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.a = (o.a || 0) + o.rot * dt; if (o.y > H + 40 && o.vy > 0) { o.dead = true; if (!o.bomb) { missed++; combo = 0; if (missed % 3 === 0) say('おとした…', 600); } } }
           objs = objs.filter((o) => !o.dead);
           for (const h of halves) { h.vy += G * dt; h.x += h.vx * dt; h.y += h.vy * dt; h.rot += h.side * dt * 4; } halves = halves.filter((h) => h.y < H + 60);
@@ -7736,7 +7866,8 @@
           for (const s of splashes) { ctx.globalAlpha = clamp(s.life * 2, 0, 1); ctx.fillStyle = s.color; ctx.beginPath(); ctx.arc(s.x, s.y, 3, 0, Math.PI * 2); ctx.fill(); } ctx.globalAlpha = 1;
           ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           for (const h of halves) { ctx.save(); ctx.translate(h.x, h.y); ctx.rotate(h.ang + h.rot); ctx.beginPath(); ctx.rect(-30, h.side > 0 ? -30 : 0, 60, 30); ctx.clip(); ctx.font = '36px sans-serif'; ctx.fillText(h.emoji, 0, 1); ctx.restore(); }
-          for (const o of objs) { ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(o.a || 0); ctx.font = '36px sans-serif'; ctx.fillText(o.emoji, 0, 1); ctx.restore(); if (o.bomb) { ctx.fillStyle = `rgba(255,80,80,${0.4 + 0.3 * Math.sin(now / 100)})`; ctx.beginPath(); ctx.arc(o.x + 10, o.y - 14, 3, 0, Math.PI * 2); ctx.fill(); } }
+          // Q-VI-1: 💣は 赤い トゲトゲの 輪と ✕(ロードランと おなじ しるし)。色だけで なく 形でも 果物と わかる
+          for (const o of objs) { if (o.bomb) drawRushMark(ctx, o.x, o.y, 25, true, now); ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(o.a || 0); ctx.font = '36px sans-serif'; ctx.fillText(o.emoji, 0, 1); ctx.restore(); }
           if (trail.length > 1) { ctx.lineCap = 'round'; ctx.lineJoin = 'round'; for (let i = 1; i < trail.length; i++) { const a = i / trail.length; ctx.strokeStyle = `rgba(255,255,255,${a * 0.9})`; ctx.lineWidth = 2 + a * 5; ctx.beginPath(); ctx.moveTo(trail[i - 1].x, trail[i - 1].y); ctx.lineTo(trail[i].x, trail[i].y); ctx.stroke(); } }
           if (now < startTime) { ctx.font = 'bold 16px sans-serif'; ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(W / 2 - 80, H / 2 - 14, 160, 28); ctx.fillStyle = '#fff'; ctx.fillText('スタート!', W / 2, H / 2); }
           if (now < msgUntil) { ctx.font = 'bold 15px sans-serif'; ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(W / 2 - 80, 10, 160, 28); ctx.fillStyle = '#fff'; ctx.fillText(msg, W / 2, 24); }
@@ -7968,7 +8099,7 @@
           <div class="mg-header"><span id="sbTimer">残り：${Math.round(DURATION_MS / 1000)}秒</span><span id="sbScore">0点</span></div>
           <div class="mg-title">${title}</div>
           <div class="mg-canvas-wrap"><canvas class="mg-canvas" id="sbCanvas"></canvas></div>
-          <div class="mg-hint" id="sbHint">上の「注文」と同じネタのお皿を、レーンからタップして取る。ちがうお皿や🌶わさびはペナルティ。早くそろえるとボーナス。</div>`;
+          <div class="mg-hint" id="sbHint">上の「注文」と同じネタのお皿（金色に光る）を、レーンからタップして取る。ちがうお皿や赤いトゲトゲの🌶わさびはペナルティ。早くそろえるとボーナス。</div>`;
         const canvas = container.querySelector('#sbCanvas');
         const { ctx, W, H } = createMgCanvas(canvas, 240);
         const timerEl = container.querySelector('#sbTimer'), scoreEl = container.querySelector('#sbScore'), hint = container.querySelector('#sbHint');
@@ -7980,7 +8111,7 @@
         function spawn() { const lane = Math.floor(Math.random() * LANES.length); const L = LANES[lane]; const need = order.filter((o) => !o.done).map((o) => o.item); const wasabi = Math.random() < lerp(0.08, 0.14, difficulty); const item = wasabi ? '🌶' : (Math.random() < 0.45 && need.length ? need[Math.floor(Math.random() * need.length)] : MENU[Math.floor(Math.random() * Math.min(MENU.length, 4 + orderNo))]); plates.push({ lane, x: L.dir > 0 ? -30 : W + 30, item, taken: false, color: ['#e63946', '#3a86ff', '#ffd23f', '#2a9d8f', '#8338ec'][Math.floor(Math.random() * 5)] }); }
         canvas.addEventListener('pointerdown', (e) => {
           e.preventDefault(); if (!running || performance.now() < startTime) return; const p = mgPointerPos(canvas, e);
-          let best = null, bd = 1e9; for (const pl of plates) { if (pl.taken) continue; const L = LANES[pl.lane]; const d = Math.hypot(pl.x - p.x, L.y - 6 - p.y); if (d < 26 * L.scale && d < bd) { bd = d; best = pl; } }
+          let best = null, bd = 1e9; for (const pl of plates) { if (pl.taken) continue; const L = LANES[pl.lane]; const d = Math.hypot(pl.x - p.x, L.y - 6 - p.y); if (d < 32 * L.scale && d < bd) { bd = d; best = pl; } }
           if (!best) return; best.taken = true; best.takenAt = performance.now();
           if (best.item === '🌶') { score = Math.max(0, score - 15); combo = 0; sfx('bad'); say('🌶わさび!からい〜', 900); popups.push({ x: best.x, y: LANES[best.lane].y - 20, t: 'からい!', born: performance.now(), color: '#ff6b6b' }); hud(); return; }
           const o = order.find((q) => !q.done && q.item === best.item);
@@ -7997,8 +8128,13 @@
         function plate(pl, now) {
           const L = LANES[pl.lane]; const s = L.scale; let y = L.y; let a = 1;
           if (pl.taken) { const t = (now - pl.takenAt) / 300; y -= t * 30; a = 1 - t; }
-          ctx.globalAlpha = a; ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(pl.x, y + 8 * s, 22 * s, 6 * s, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(pl.x, y + 4 * s, 22 * s, 8 * s, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = pl.color; ctx.lineWidth = 2.5 * s; ctx.stroke();
+          ctx.globalAlpha = a;
+          // Q-VI-1(2026-12): 🌶わさびは 赤い トゲトゲの 輪と ✕、注文に ある ネタは 皿の 下が 金色に 光る(形と 光で わかる)
+          const wanted = !pl.taken && pl.item !== '🌶' && order.some((o) => !o.done && o.item === pl.item);
+          if (pl.item === '🌶' && !pl.taken) drawRushMark(ctx, pl.x, y - 2 * s, 21 * s, true, now);
+          if (wanted) { const glow = 0.55 + 0.3 * Math.sin(now / 160); ctx.fillStyle = `rgba(255,214,70,${glow})`; ctx.beginPath(); ctx.ellipse(pl.x, y + 5 * s, 28 * s, 12 * s, 0, 0, Math.PI * 2); ctx.fill(); }
+          ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(pl.x, y + 8 * s, 22 * s, 6 * s, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(pl.x, y + 4 * s, 22 * s, 8 * s, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = wanted ? '#e0a100' : pl.color; ctx.lineWidth = (wanted ? 3.5 : 2.5) * s; ctx.stroke();
           ctx.font = `${Math.round(22 * s)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(pl.item, pl.x, y - 6 * s); ctx.globalAlpha = 1;
         }
         function render(now) {
@@ -10018,10 +10154,10 @@
           <div class="mg-header"><span id="llCount">1/${ATTEMPTS}回目</span><span id="llScore">🚀 0点／⛽ 100</span></div>
           <div class="mg-title">${title}</div>
           <div class="mg-canvas-wrap"><canvas class="mg-canvas" id="llCanvas"></canvas></div>
-          <div class="mg-hint" id="llHint">画面下のパッドを左右になぞってかたむけ、🔥で逆噴射。平らなパッド（×2/×3）に、まっすぐ、ゆっくり降りよう。速すぎたり、ななめだとクラッシュ。</div>
+          <div class="mg-hint" id="llHint">画面下のパッドの左半分・右半分を押してかたむけ、🔥で逆噴射。平らなパッド（×2/×3）に、まっすぐ、ゆっくり降りよう。速すぎたり、ななめだとクラッシュ。</div>
           `;
         const canvas = container.querySelector('#llCanvas');
-        const { pad } = mgPad(container, { mode: 'vector', axis: 'x', holdMs: 150, onVector: (x) => { held.l = x < -0.4; held.r = x > 0.4; if (held.l || held.r) stroke(); } }, `<button class="mg-tap-btn primary mg-hold-btn" id="llThrust" data-key="action">🔥ふんしゃ</button>`);
+        const { pad } = mgPad(container, { mode: 'halves', hold: true, onVector: (x) => { held.l = x < -0.4; held.r = x > 0.4; if (held.l || held.r) stroke(); } }, `<button class="mg-tap-btn primary mg-hold-btn" id="llThrust" data-key="action">🔥ふんしゃ</button>`);
         const { ctx, W, H } = createMgCanvas(canvas, 260, { grow: true, maxGrow: 1.5 });
         const countEl = container.querySelector('#llCount'), scoreEl = container.querySelector('#llScore'), hint = container.querySelector('#llHint');
         const say = (t, ms = 1400) => { msg = t; msgUntil = performance.now() + ms; hint.textContent = t; };
@@ -10376,10 +10512,10 @@
           <div class="mg-header"><span id="bvTimer">残り：${Math.round(DURATION_MS / 1000)}秒</span><span id="bvScore">わたし0 - 0あいて</span></div>
           <div class="mg-title">${title}</div>
           <div class="mg-canvas-wrap"><canvas class="mg-canvas" id="bvCanvas"></canvas></div>
-          <div class="mg-hint" id="bvHint">すなの○がボールの落ちる場所。画面下のパッドを左右になぞって、そこへ走ろう。ふれると高く上がる（うけ）。🏐アタックをおしながらふれるとスパイク!先に${TARGET}点取ろう。</div>
+          <div class="mg-hint" id="bvHint">すなの○がボールの落ちる場所。画面下のパッドの左半分・右半分を押して、そこへ走ろう。ふれると高く上がる（うけ）。🏐アタックをおしながらふれるとスパイク!先に${TARGET}点取ろう。</div>
           `;
         const canvas = container.querySelector('#bvCanvas');
-        const { pad } = mgPad(container, { mode: 'vector', axis: 'x', sticky: true, onVector: (x) => { held.l = x < -0.4; held.r = x > 0.4; if (held.l || held.r) stroke(); } }, `<button class="mg-tap-btn primary mg-hold-btn" id="bvAttack" data-key="action">🏐アタック</button>`);
+        const { pad } = mgPad(container, { mode: 'halves', hold: true, onVector: (x) => { held.l = x < -0.4; held.r = x > 0.4; if (held.l || held.r) stroke(); } }, `<button class="mg-tap-btn primary mg-hold-btn" id="bvAttack" data-key="action">🏐アタック</button>`);
         const { ctx, W, H } = createMgCanvas(canvas, 230, { grow: true, maxGrow: 1.6 });
         const GROUND = H - 26, NET_X = W / 2;
         const timerEl = container.querySelector('#bvTimer'), scoreEl = container.querySelector('#bvScore'), hint = container.querySelector('#bvHint');

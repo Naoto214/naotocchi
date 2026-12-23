@@ -1683,7 +1683,13 @@
         case 'fence': { const n = Math.max(2, Math.round(bw / 50)), h = sm.low ? 24 : Math.min(60, size * 0.35), out = [{ shape: 'rail', len: bw * 2, r: 3, y: h - 6, ang, side: 0, color: c }]; if (!sm.low) out.push({ shape: 'rail', len: bw * 2, r: 3, y: h * 0.5, ang, side: 0, color: c }); for (let i = 0; i < n; i++) { const t = (i / (n - 1) - 0.5) * 2 * (bw - 4); out.push({ shape: 'wpost', r: 4, h, y: 0, dx: Math.sin(ang) * t, dz: Math.cos(ang) * t, color: c }); } return out; }
         case 'palm': {   // Art Direction v1: 明るい 黄緑の 大きな は 5〜8 まい(放射状・たれる)、ふとめで すこし 曲がった 幹(2 段)、高さ ばらつき。海岸 / さばくの 目じるし
           const v = (ctx && ctx.v) || 0, h = Math.max(OBJ3D_HEAD + 40, size * (sm.big ? 0.95 : 0.8) * (0.9 + v * 0.25)), pr = Math.min(Math.max(r, 10), 15), bend = 0.18 + v * 0.2, bx = Math.sin(v * 6.28) * pr * 2.2 * bend * 4, bz = Math.cos(v * 6.28) * pr * 2.2 * bend * 4;
-          const out = [{ shape: 'trunk', r: pr, h: h * 0.55, y: 0, taper: 0.7 }, { shape: 'trunk', r: pr * 0.85, h: h * 0.5, y: h * 0.5, taper: 0.6, dx: bx, dz: bz }];
+          const jointY = h * 0.5, rise = h - jointY, reach = Math.hypot(bx, bz);
+          // 上段は継ぎ目を原点にして、葉の中心までの長さと傾きを求める。
+          const out = [
+            { shape: 'trunk', r: pr, h: jointY + pr * 0.35, y: 0, taper: 0.7 },
+            { shape: 'trunk', r: pr * 0.85, h: Math.hypot(rise, reach), y: jointY,
+              taper: 0.6, tilt: Math.atan2(reach, rise), toward: [bx, bz] }
+          ];
           const n = 5 + Math.round(v * 3);
           for (let i = 0; i < n; i++) { const a = i * Math.PI * 2 / n + v * 6.28, len = Math.min(size * (0.5 + 0.08 * (i % 2)), 170); out.push({ shape: 'frond', len, w: Math.max(26, len * 0.3) + (i % 2) * 6, y: h - 4, dx: bx, dz: bz, dir: a, droop: 0.45 + (i % 2) * 0.2, color: i % 3 === 0 ? '#9fd84a' : i % 3 === 1 ? '#7fc63f' : '#b4e35a' }); }   // は の はばは 長さに 比例(ほそい すじに しない)・長さは 170 まで
           out.push({ shape: 'crown', small: true, r: Math.min(26, pr * 1.8), sy: 0.55, y: h + 2, dx: bx, dz: bz, color: '#8fd14f' }); return out; }
@@ -1833,7 +1839,19 @@
         case 'pot': { const out = [{ shape: 'wstem', r: Math.min(r || 10, 14), h: 24, y: 0, color: c }]; if (sm.plant) out.push({ shape: 'crown', r: 12, sy: 0.8, y: 30 }); return out; }
         // ランドマーク
         case 'lm_tower': { const h = Math.max(size * 1.6, OBJ3D_HEAD * 4); return [{ shape: 'box', rx: r, rz: r, h, y: 0, ang: 0, color: '#c9ced6' }, { shape: 'box', rx: r * 1.3, rz: r * 1.3, h: 16, y: h * 0.62, ang: 0, color: '#8a8f96' }, { shape: 'wcone', r: r * 0.9, h: size * 0.3, y: h, color: '#8a8f96', seg: 4 }, { shape: 'spark', r: 10, y: h + size * 0.3 + 8, color: '#ff6060' }]; }
-        case 'lm_windmill': { const h = Math.max(size * 0.7, OBJ3D_HEAD * 2), out = [{ shape: 'box', rx: r, rz: r * 0.8, h, y: 0, ang: 0, color: '#e8e2d2' }, { shape: 'roof', r: r * 1.3, h: size * 0.2, y: h, ang: 0, color: '#8a4b3c', seg: 4 }]; for (let i = 0; i < 4; i++) out.push({ shape: 'board', w: 16, h: size * 0.5, y: h - 10, ang: 0, color: '#d9c9a8', dx: Math.cos(i * Math.PI / 2) * size * 0.25, dz: -r - 6, spin: i * Math.PI / 2 }); return out; }
+        case 'lm_windmill': {
+          const h = Math.max(size * 0.7, OBJ3D_HEAD * 2), hubY = h * 0.82, front = -r - 2;
+          const out = [
+            { shape: 'box', rx: r, rz: r * 0.8, h, y: 0, ang: 0, color: '#e8e2d2' },
+            { shape: 'roof', r: r * 1.3, h: size * 0.2, y: h, ang: 0, color: '#8a4b3c', seg: 4 },
+            { shape: 'nut', r: 10, y: hubY - 5, dz: front, color: '#795a40' }
+          ];
+          for (let i = 0; i < 4; i++) {
+            out.push({ shape: 'board', w: 16, h: size * 0.5, y: hubY, ang: 0,
+              dz: front, rotor: true, spin: Math.PI / 4 + i * Math.PI / 2, color: '#d9c9a8' });
+          }
+          return out;
+        }
         case 'lm_peak': { const out = [{ shape: 'mound', r, h: Math.max(size * 1.1, OBJ3D_HEAD * 3), y: 0, color: '#9a9585' }, { shape: 'mound', r: r * 0.7, h: size * 0.7, y: 0, color: '#9a9585', dx: r * 0.9 }, { shape: 'mound', r: r * 0.65, h: size * 0.6, y: 0, color: '#9a9585', dx: -r * 0.85, dz: r * 0.3 }, { shape: 'dome', r: r * 0.45, sy: 0.6, y: Math.max(size * 1.1, OBJ3D_HEAD * 3) * 0.86, color: '#f4f8fc', snow: true }]; return out; }   // 頂の 雪は 2D と おなじ: ゆき の 地域・冬・雪の 日 だけ
         case 'lm_lighthouse': { const h = Math.max(size * 1.4, OBJ3D_HEAD * 3); return [{ shape: 'wstem', r, h, y: 0, color: '#f2f2ee' }, { shape: 'box', rx: r * 0.9, rz: r * 0.9, h: 6, y: h * 0.5, ang: 0, color: '#c8403a' }, { shape: 'box', rx: r * 1.2, rz: r * 1.2, h: 30, y: h, ang: 0, color: '#4a4a48' }, { shape: 'spark', r: 16, y: h + 18, color: '#fff3a6' }, { shape: 'wcone', r: r * 1.1, h: 30, y: h + 30, color: '#c8403a', seg: 8 }]; }
         case 'lm_bigstop': { const h = Math.max(size * 0.7, OBJ3D_HEAD * 2); return [{ shape: 'wpost', r, h, y: 0, color: '#9d8ff0' }, { shape: 'board', w: size * 0.5, h: size * 0.22, y: h - size * 0.1, ang: ang + Math.PI / 2, color: '#4d6fb0' }, { shape: 'spark', r: 14, y: h + 20, color: '#fff0a0' }, { shape: 'glowdisc', r: size * 0.3, y: 0, color: '#9fc8ff' }]; }

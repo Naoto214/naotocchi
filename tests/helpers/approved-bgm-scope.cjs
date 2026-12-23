@@ -53,5 +53,9 @@ function restoredBlob(file,text=fs.readFileSync(file,'utf8')){
  }
  const bytes=Buffer.from(text);return crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
 }
-function verify(){for(const [file,hash] of Object.entries(baseline))assert.equal(restoredBlob(file),hash,'non-BGM bytes changed: '+file);}
+function verify(){
+ const reunionScript = require('./approved-notation-v6.cjs').restoreBeforeShoreSound('script.js', fs.readFileSync('script.js'));
+ assert.equal(crypto.createHash('sha256').update(reunionScript).digest('hex'),
+   'dbe8ee0d982824402a1ef3e0774f4fe2925987f98a7034ad015c8bc32005a9ba', 'approved reunion release: script.js');
+ for(const [file,hash] of Object.entries(baseline))assert.equal(restoredBlob(file),hash,'non-BGM bytes changed: '+file);}
 module.exports={baseline,restoredBlob,verify};

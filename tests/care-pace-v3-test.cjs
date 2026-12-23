@@ -143,10 +143,10 @@ test('ふかふかまくら: ねている 間は おなか・ごきげんが 減
   assert.equal(s.poopCount, 0);
 });
 
-test('閉じていた 間の 減りは ひらいている 時より おだやか(0.14/tick)', () => {
+test('閉じていた間は空腹度が変わらない', () => {
   const { h, s } = life({ hunger: 90, happiness: 90, savedAt: 1 });
-  h.api.applyOfflineProgress(1 + 30 * 60 * 1000, 1);
-  assert.ok(s.hunger >= 60, 'hunger after 30 min away: ' + s.hunger);
+  h.api.recordAbsence(1 + 30 * 60 * 1000, 1);
+  assert.equal(s.hunger, 90);
 });
 
 test('フェニックスの候補は40さいから。最高そだち60で過去の人生の条件が3回から2回になる', () => {

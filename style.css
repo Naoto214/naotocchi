@@ -2251,11 +2251,25 @@ body.region-deepsea .season-fx-item {
   margin-bottom: 6px;
 }
 
-.theme-grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 8px;
+/* Size each wrapped row from its tallest card. WebKit can retain stale grid
+   track heights for buttons after their available width changes. */
+.theme-grid, .environment-choices, .sticker-tray, .shop-item-grid {
+  --card-columns: 3;
+  --card-gap: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: var(--card-gap);
 }
+
+.theme-grid > *, .environment-choices > *, .sticker-tray > .sticker-cell, .shop-item-grid > .shop-item {
+  box-sizing: border-box;
+  flex: 0 0 calc((100% + var(--card-gap)) / var(--card-columns) - var(--card-gap));
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.environment-choices { --card-columns: 5; --card-gap: 5px; }
 
 .theme-swatch {
   display: flex;
@@ -2311,9 +2325,7 @@ body.region-deepsea .season-fx-item {
 /* --- アイテム(ショップ) --- */
 
 .shop-item-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
+  --card-columns: 2;
   margin-top: 8px;
 }
 
@@ -3892,7 +3904,7 @@ body.region-memory_lake { background: radial-gradient(circle at 50% 20%, #f2fbff
 .game-cell-emoji { font-size: 22px; flex-shrink: 0; width: 26px; text-align: center; }
 .game-cell-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }
 .game-cell-label { font-size: 10px; font-weight: bold; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
-.game-cell-desc { font-size: 9px; line-height: 1.4; opacity: 0.85; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.game-cell-desc { font-size: 9px; line-height: 1.4; opacity: 0.85; overflow-wrap: anywhere; }
 .game-cell-tag {
   font-size: 7px;
   font-weight: bold;
@@ -4030,7 +4042,6 @@ body.region-memory_lake { background: radial-gradient(circle at 50% 20%, #f2fbff
 .daily-streak { font-size: 9px; background: #ff7043; color: #fff; padding: 1px 7px; border-radius: 999px; }
 /* Reward copy needs its own width; controls must not squeeze it at 320px. */
 .daily-body { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px 8px; }
-.daily-card .game-cell-desc { display: block; -webkit-line-clamp: unset; overflow: visible; }
 .daily-status { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px; }
 .daily-score { font-size: 10px; font-weight: bold; }
 .daily-start { min-height: 34px; padding: 4px 12px; font-size: 11px; }
@@ -4255,7 +4266,7 @@ body[data-time="morning"] .time-tint { background: linear-gradient(180deg, rgba(
 .dex-line-count { flex: none; font-variant-numeric: tabular-nums; opacity: 0.8; }
 
 /* たび: 地域カード */
-#travelRegionGrid.theme-grid, #travelSpecialGrid.theme-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.travel-grid { --card-columns: 2; --card-gap: 6px; }
 .theme-swatch.travel-card {
   align-items: stretch;
   text-align: left;
@@ -4405,7 +4416,7 @@ body[data-time="morning"] .time-tint { background: linear-gradient(180deg, rgba(
 .sticker-owned-count { font-weight: normal; font-size: 10px; opacity: 0.8; margin-left: 4px; }
 .sticker-filter { margin-bottom: 6px; flex-wrap: wrap; }
 .sticker-filter .ach-tab { font-size: 10px; min-height: 32px; padding: 4px 2px; flex: 1 1 28%; }
-.sticker-tray { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+.sticker-tray { --card-columns: 5; --card-gap: 4px; }
 .sticker-cell {
   position: relative;
   display: flex;
@@ -4427,7 +4438,7 @@ body[data-time="morning"] .time-tint { background: linear-gradient(180deg, rgba(
 .sticker-cell .sticker-cell-art { display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; font-size: 26px; line-height: 1; }
 .sticker-cell .character-visual { width: 36px; height: 36px; font-size: 26px; }
 .sticker-cell .care-icon { width: 30px; height: 30px; }
-.sticker-cell-label { font-size: 7px; font-weight: bold; line-height: 1.15; text-align: center; overflow: hidden; max-height: 2.3em; word-break: break-all; }
+.sticker-cell-label { font-size: 7px; font-weight: bold; line-height: 1.15; text-align: center; word-break: break-all; }
 .sticker-cell-count { position: absolute; top: 1px; right: 2px; font-size: 8px; font-weight: 900; background: #ffd76a; border-radius: 999px; padding: 0 4px; }
 .sticker-cell-used { font-size: 7px; color: #6b7a99; }
 .sticker-cell.rarity-rare { box-shadow: inset 0 0 0 1px #e0b45c; }
@@ -4557,6 +4568,17 @@ body[data-time="morning"] .time-tint { background: linear-gradient(180deg, rgba(
 .mg-pad-directions [data-key="right"] { grid-area: 2 / 3; }
 .mg-pad-directions [data-key="down"] { grid-area: 3 / 2; }
 .mg-pad-directions .mg-pad-label { bottom: 2px; font-size: 10px; }
+/* 左右2分割パッド(mode:'halves')。はんぶん ずつが そのまま 大きな ボタン(品質基準 Q-IN-1) */
+.mg-pad.mg-pad-halves { display: flex; min-height: 104px; padding: 0; cursor: pointer; }
+.mg-pad-half { flex: 1 1 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; pointer-events: none; transition: background-color 0.08s; }
+.mg-pad-half + .mg-pad-half { border-left: 2px dashed #d6c2a3; }
+.mg-pad-half b { font-size: 34px; line-height: 1; color: #6b5a47; }
+.mg-pad-half small { font-size: 11px; font-weight: bold; opacity: 0.8; }
+.minigame-overlay .mg-pad.mg-pad-halves.active { background: #f8f1e5; }
+.mg-pad-halves[data-dir="left"] .mg-pad-half[data-half="left"],
+.mg-pad-halves[data-dir="right"] .mg-pad-half[data-half="right"] { background: #e3cfa9; }
+.mg-pad-halves[data-dir="left"] .mg-pad-half[data-half="left"] b,
+.mg-pad-halves[data-dir="right"] .mg-pad-half[data-half="right"] b { color: #3f3126; transform: scale(1.12); }
 .mg-practice-btn { align-self: center; border: 1px solid #d5bd94; background: #fff5dc; color: #57472e; border-radius: 12px; padding: 10px 14px; min-height: 44px; font: inherit; cursor: pointer; }
 
 /* Shared game surfaces: readable over every regional background. */

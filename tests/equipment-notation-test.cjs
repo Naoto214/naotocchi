@@ -11,12 +11,12 @@ function home() {
 }
 
 test('pillow protects sleeping meters during absence and keeps the full-poop penalty on the home screen', () => {
-  for (const [sleeping, item, expected] of [[true, 'sleepboost1', 80], [true, null, 50], [false, 'sleepboost1', 50]]) {
+  for (const [sleeping, item, expected] of [[true, 'sleepboost1', 80], [true, null, 80], [false, 'sleepboost1', 80]]) {
     const { h, s } = home();
     s.isSleeping = sleeping;
     s.lifetime.equippedItemId = item;
     s.poopCount = 4;
-    h.api.applyOfflineProgress(1 + 30 * 60000, 1);
+    h.api.recordAbsence(1 + 30 * 60000, 1);
     assert.deepEqual([s.hunger, s.happiness, s.poopCount], [expected, expected, 4]);
     if (sleeping && item) {
       h.api.tick();

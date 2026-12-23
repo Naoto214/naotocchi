@@ -128,8 +128,8 @@ test('reading the warning avoids the meteor: standing in the announced lane is h
       if (g) info = {t, from: Math.round(g.off / LANE) + 1, to: Math.round(g.dest / LANE) + 1};
     }});
     if (!info) continue;
-    // 流れ星が とおりすぎる ころまでで うちきって、ぶつかった かいすうを くらべる(ほかの いんせきも ふくむ)
-    const hitsWhen = (lane) => { const r = play('p3-space', seed, {limit: info.t + 2200, lanes: () => lane}); return r.hints.filter((x) => /ぶつかった/.test(x)).length; };
+    // 流れ星が とおりすぎる ころまでで うちきって(2026-12-14: 序盤を ゆっくりに したので 4.2秒)、ぶつかった かいすうを くらべる(ほかの いんせきも ふくむ)
+    const hitsWhen = (lane) => { const r = play('p3-space', seed, {limit: info.t + 4200, lanes: () => lane}); return r.hints.filter((x) => /ぶつかった/.test(x)).length; };
     const atDest = hitsWhen(info.to), atFrom = hitsWhen(info.from);
     assert.ok(atDest >= 1, `seed ${seed}: staying in the announced lane is hit (${atDest})`);
     sumDest += atDest; sumFrom += atFrom; checked++;
@@ -159,13 +159,16 @@ test('road-themed sky no longer shares items with p3-space and uses catalogued a
   assert.ok(h.api.propArt, 'road props renderer');
 });
 
-// 修正前の main(0b3bb1fe)で 記録した 値。p3-drive / road-themed / 地域3本は 1つも かわらない
+// 修正前の main(0b3bb1fe)で 記録した 値を、2026-12-14 ロードラン品質改善(序盤を ゆっくり・2こ組の 列・点の ものさし)で
+// とりなおした。p3-space の 流れ星を いじっても p3-drive / road-themed / 地域3本が かわらない ことを 見る 番人
+// 2026-12-16 第3弾: オーナー指摘で ロードラン系の 後半を 速く した(最高速 23〜28 → 26〜31、pr^1.3)ので
+// 署名を 取りなおした。流れ星の p3-space は 速さを かえて いない(上の テストが そのまま 守る)
 const BEFORE = {
-  'p3-drive': '9a4e49efe90f061e',
-  'road-themed': '9aad8a7fbbe01583',
-  'road-city': '9a4e49efe90f061e',
-  'road-jungle': '9a4e49efe90f061e',
-  'road-desert': '9a4e49efe90f061e',
+  'p3-drive': 'e996694a6a001411',
+  'road-themed': '0d11d7b3623775ca',
+  'road-city': 'e996694a6a001411',
+  'road-jungle': 'e996694a6a001411',
+  'road-desert': 'e996694a6a001411',
 };
 test('p3-drive, road-themed and the regional roads play exactly as before', () => {
   // The daily roster also consumes seeded draws. Replay the local date verified on main.

@@ -12,6 +12,7 @@ import {configureHomeCamera,rotateWheelPoint,homeTrailPartition,homePartitionHei
 import {projectHomeOcclusion} from './home-occlusion.mjs';
 import * as THREE from './vendor/three-0.170.0/three.module.min.js';
 import { createSoftwareRenderer } from './world-software.mjs';
+import { createWorldAtmosphere, windMaterial, shoreMaterial, waterPresence, environmentControls, roofSnowMaterial, roofSnowDepth } from './world-atmosphere.mjs';
 import { installWind, drawProjectedLife, createAquaticLife } from './world-ambient.mjs';
 
 export const THREE_REVISION = THREE.REVISION;
@@ -122,7 +123,7 @@ function contactMaterial(material, texture, bounds) {
     shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', `
       #include <color_fragment>
       vec2 contactUV = (vec2(vWorldContact.x, -vWorldContact.y) - worldContactBounds.xy) / worldContactBounds.zw;
-      diffuseColor.rgb *= max(0.64, texture2D(worldContact, contactUV).r);`);
+      diffuseColor.rgb *= max(vec3(0.64), texture2D(worldContact, contactUV).rgb);`);
   };
   material.customProgramCacheKey = () => 'world-contact-v1';
   return material;
@@ -207,6 +208,7 @@ function createHybridRenderer(M, o, opts) {
     project: (x, z) => (r2d.project ? r2d.project(x, z) : null),
     get spriteStats() { return r2d.spriteStats; },
     get is3D() { return active; },
+    soundscape() { return active ? r3d?.soundscape() : null; },
     get failed() { return failed; },
     stats3d() { return r3d ? r3d.stats() : null; },
     probeNow() { return r3d && active ? r3d.probeNow() : null; },   // QA(Geometry pass HQ-2)
@@ -480,6 +482,19 @@ export function objectGround(terr, ob) {
     const x = ob.x + (pt.dx || 0), z = ob.z + (pt.dz || 0), c = (pt.dx || pt.dz) ? sy(x, z) : base, thick = pt.h || (pt.r ? pt.r * 2 : 10);
     return Math.max(c - thick * PART_SINK_K, footprintMin(sy, x, z, partFootprint(pt)));
   };
+  // The entire palm follows its root on slopes, including the joint and crown.
+  if (ob.type === 'palm') {
+    const root = parts.find(pt => pt.shape === 'trunk' && grounded(pt));
+    if (root) return { base: own(root), part: null };
+  }
+  if (ob.type === 'pier') {
+    const deck = parts.find(pt => pt.shape === 'plank');
+    if (deck) {
+      const dx = Math.sin(deck.ang) * deck.len / 2, dz = Math.cos(deck.ang) * deck.len / 2;
+      const shore = Math.max(0, base, sy(ob.x - dx, ob.z - dz), sy(ob.x + dx, ob.z + dz));
+      return { base: shore, part: pt => pt.shape === 'wpost' ? Math.min(shore, own(pt)) : shore };
+    }
+  }
   if (STRUCT_RE.test(ob.type)) {
     // 構造物の まわりの 石 / 盛り土 / 花(つみ上げない 物)は parts ごと(遺跡の がれきが 坂の 上で うまらない)
     let lo = base;
@@ -604,10 +619,14 @@ function create3DRenderer(M, o, onLost) {
   const onContextLost = (e) => { e.preventDefault(); lost = true; onLost(); };
   gl.addEventListener('webglcontextlost', onContextLost, false);
   const oldStyle = { position: canvas2d.style.position, zIndex: canvas2d.style.zIndex };
+  const query = doc.defaultView?.location?.search;
+  const qa = !o.home && query && new URLSearchParams(query).get('meguruEnvQA') === '1'
+    ? environmentControls(doc, canvas2d.parentNode) : null;
   let renderer = null, released = false;
   function releaseRenderer() {
     if (released) return;
     released = true;
+    qa?.panel.remove();
     gl.removeEventListener('webglcontextlost', onContextLost, false);
     try { if (renderer) { try { renderer.dispose(); } finally { renderer.forceContextLoss(); } } }
     finally {
@@ -737,7 +756,7 @@ function create3DRenderer(M, o, onLost) {
   function skyTexture(top, bottom) {
     const c = doc.createElement('canvas'); c.width = 2; c.height = 128;
     const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 128);
-    gr.addColorStop(0, top); gr.addColorStop(0.62, bottom); gr.addColorStop(1, bottom);
+    gr.addColorStop(0, top); gr.addColorStop(o.home ? 0.62 : HOR_BASE, bottom); gr.addColorStop(1, bottom);
     g.fillStyle = gr; g.fillRect(0, 0, 2, 128);
     return canvasTexture(c);
   }
@@ -846,6 +865,18 @@ function create3DRenderer(M, o, onLost) {
     const contactCtx = contactCanvas.getContext('2d'), contactBounds = new THREE.Vector4(lo - 400, -400, hi - lo + 800, world.len + 800);
     contactCtx.fillStyle = '#ffffff'; contactCtx.fillRect(0, 0, 1024, 1024);
     contactCtx.scale(1024 / contactBounds.z, 1024 / contactBounds.w);
+    // Bake soil onto the same terrain triangles as the grass, including slopes.
+    for (const ob of objects) {
+      if (!ob.field) continue;
+      const bed = ob.parts.find(pt => pt.shape === 'wslab');
+      if (!bed) continue;
+      contactCtx.save();
+      contactCtx.translate(ob.x - contactBounds.x, ob.z - contactBounds.y);
+      contactCtx.rotate(Math.PI / 2 - bed.ang);
+      contactCtx.fillStyle = '#f1b791';
+      contactCtx.fillRect(-bed.len / 2, -bed.w / 2, bed.len, bed.w);
+      contactCtx.restore();
+    }
     for (const p of contactFootprints(objects)) {
       contactCtx.save(); contactCtx.translate(p.x - contactBounds.x, p.z - contactBounds.y);
       contactCtx.rotate(Math.PI / 2 - p.angle); contactCtx.scale(p.rx, p.rz);
@@ -1004,7 +1035,20 @@ function create3DRenderer(M, o, onLost) {
     // 季節(2026-10-02・2D の 正本に あわせる): 針葉樹の 段ごとの 雪の ぼうし(snowcone)と 山の 頂の 雪(snowcap)。ふだんは かくす
     GEO_ALIAS.snowcone = 'wcone6'; GEO_ALIAS.snowcap = 'cap'; MAT.snowcone = flat('#f2f6fa');
     // Neutral aliases reuse existing geometry/material; raw nuts, flower centers and trees retain their palette.
-    const MAT_ALIAS = { wtrunk: 'wbox', wnut: 'wbox', snowcap: 'snowcone', trunk2: 'trunk', crownSmall: 'crown', frond: 'kelp', wpanel: 'wbox', nut8: 'nut', gable: 'wroof', wcone4: 'wcone', wcone6: 'wcone', roof6: 'wroof', roof8: 'wroof', roof4: 'wroof', glowcone6: 'glowcone', glowcone4: 'glowcone' };
+    const MAT_ALIAS = { winterBough: 'trunk', wtrunk: 'wbox', wnut: 'wbox', snowcap: 'snowcone', trunk2: 'trunk', crownSmall: 'crown', frond: 'kelp', wpanel: 'wbox', nut8: 'nut', gable: 'wroof', wcone4: 'wcone', wcone6: 'wcone', roof6: 'wroof', roof8: 'wroof', roof4: 'wroof', glowcone6: 'glowcone', glowcone4: 'glowcone' };
+    const atmosphere = o.home ? null : createWorldAtmosphere(THREE, world, sc, keep, M.WORLD_GEOGRAPHY);
+    const roofSnow = { value: 0 };
+    if (atmosphere) {
+      roofSnowMaterial(MAT.wroof, roofSnow);
+      for (const shape of ['crown', 'blade', 'frond']) {
+        // Fronds share the kelp material by default. Give rooted leaves their own shader.
+        if (shape === 'frond') {
+          MAT.frond = keep(MAT.kelp.clone());
+          delete MAT_ALIAS.frond;
+        }
+        windMaterial(MAT[shape], atmosphere, shape);
+      }
+    }
     const livingClock = {value:0};
     if(o.home) for(const shape of ['crown','cone','blade','kelp','petal']) if(MAT[shape]) installWind(MAT[shape],livingClock,shape==='crown'?4:2);
     const homeCars=[],homeWheels=[];
@@ -1033,6 +1077,16 @@ function create3DRenderer(M, o, onLost) {
       }
       l.push(it);
     };
+    const climate = M.WORLD_GEOGRAPHY?.regions[world.regionId]?.climate;
+    const hasDeciduousTrees = !o.home && ['temperate', 'cool-wet', 'alpine', 'subarctic', 'mild-coast'].includes(climate);
+    // A tapered cylinder's local +Y axis runs from the start point to the branch tip.
+    function woodSegment(x, y, z, vx, vy, vz, radius, tint) {
+      if (!GEO.winterBough) GEO.winterBough = up(new THREE.CylinderGeometry(.44, 1, 1, 4, 1, true));
+      push('winterBough', {
+        x, y, z, sx: radius, sy: Math.hypot(vx, vy, vz), sz: radius,
+        ry: Math.atan2(vz, -vx), rz: Math.atan2(Math.hypot(vx, vz), vy), tint
+      });
+    }
     let count = 0;
     for (const ob of objects) {
       count++;
@@ -1046,7 +1100,11 @@ function create3DRenderer(M, o, onLost) {
       curOy = gr.base;
       // あたりの 箱の hw 軸(せかい (sin a, cos a))を ローカル x へ: three では θ = π/2 − a
       const t = hash01(ob.id), ry = Math.PI / 2 - (ob.rot || 0);
+      const deciduous = hasDeciduousTrees && (ob.type === 'broadleaf' || ob.type === 'bigtree');
+      const trunkHeight = deciduous ? Math.max(0, ...ob.parts.filter(p => p.shape === 'trunk' && !p.tilt)
+        .map(p => (p.y || 0) + p.h)) : 0;
       for (const pt of ob.parts) {
+        if (ob.field && pt.shape === 'wslab') continue;
         if(cur)cur.part=pt;
         const px = ob.x + (pt.dx || 0), pz = -(ob.z + (pt.dz || 0));
         if (gr.part) curOy = gr.part(pt);
@@ -1056,7 +1114,32 @@ function create3DRenderer(M, o, onLost) {
           case 'gable': push('gable', { x: px, y: pt.y || 0, z: pz, sx: pt.rx, sy: pt.h, sz: pt.rz, ry: Math.PI / 2 - (pt.ang || 0), tint: t, color: pt.color }); break;
           case 'cone': push('cone', { x: px, y: pt.y, z: pz, sx: pt.r, sy: pt.h, sz: pt.r, ry: t * TAU, tint: t, color: pt.color || shadeOf(FOL.conifer, pt.shade) });
             push('snowcone', { x: px, y: pt.y + pt.h * 0.45, z: pz, sx: pt.r * 0.6, sy: pt.h * 0.6, sz: pt.r * 0.6, ry: t * TAU, tint: 0.5 }); break;   // 段の 上 半分の 雪(2D の 雪の 針葉樹: みどりの 段 + 白い ぼうし)
-          case 'crown': push(pt.small ? 'crownSmall' : ob.type === 'bigtree' ? 'crownBig' : 'crown', { x: px, y: pt.y, z: pz, sx: pt.r, sy: pt.r * pt.sy, sz: pt.r, ry: t * TAU + (pt.spin || 0), tint: t, color: pt.color || shadeOf(FOL.crown, pt.shade), leafy: !pt.color && !jungle3d && (ob.type === 'broadleaf' || ob.type === 'bigtree') }); break;
+          case 'crown': {
+            const seasonal = deciduous && !pt.color && trunkHeight > 0;
+            if (seasonal) {
+              // Grow the branch directly from the trunk to this leaf cluster. Crown centres
+              // are authored independently, including the rotated crowns of landmark trees.
+              const dx = px - ob.x, dz = pz + ob.z;
+              const start = Math.min(trunkHeight * .78, pt.y * .76), dy = pt.y - start;
+              const span = Math.hypot(dx, dz);
+              const leader = span < pt.r * .3;
+              const radius = leader ? Math.max(2, pt.r * .13) : Math.max(1.8, pt.r * .08);
+              // Carry the terminal leader above the cut end of the source trunk.
+              const rise = dy + pt.r * (leader ? .54 : .22);
+              const lean = leader ? pt.r * .18 : 0;
+              const vx = dx + Math.sin(t * TAU) * lean, vz = dz + Math.cos(t * TAU) * lean;
+              woodSegment(ob.x, start, -ob.z, vx, rise, vz, radius, t);
+              // A second tip grows from the same limb and lies within the summer crown.
+              const fork = .67, side = t > .5 ? 1 : -1;
+              const tx = span > 1 ? dz / span : Math.cos(t * TAU);
+              const tz = span > 1 ? -dx / span : Math.sin(t * TAU);
+              woodSegment(ob.x + vx * fork, start + rise * fork, -ob.z + vz * fork,
+                vx * .25 + tx * pt.r * .50 * side, rise * .26 + pt.r * .19,
+                vz * .25 + tz * pt.r * .50 * side, radius * .52, t);
+            }
+            push(pt.small ? 'crownSmall' : ob.type === 'bigtree' ? 'crownBig' : 'crown', { x: px, y: pt.y, z: pz, sx: pt.r, sy: pt.r * pt.sy, sz: pt.r, ry: t * TAU + (pt.spin || 0), tint: t, color: pt.color || shadeOf(FOL.crown, pt.shade), seasonalRadius: seasonal ? pt.r : 0, seasonalHeight: pt.r * pt.sy, leafy: !pt.color && !jungle3d && (ob.type === 'broadleaf' || ob.type === 'bigtree') });
+            break;
+          }
           case 'cap': push('cap', { x: px, y: pt.y, z: pz, sx: pt.r, sy: pt.r * pt.sy, sz: pt.r, ry: 0, tint: t }); break;
           case 'rock': push('rock', { x: px, y: 0, z: pz, sx: pt.rx, sy: pt.h, sz: pt.rz, ry: ry + t, tint: t }); break;
           case 'log': push('log', { x: px, y: pt.y || 0, z: pz, sx: pt.len, sy: pt.r, sz: pt.r, ry: pt.ang != null ? Math.PI / 2 - pt.ang : ry, tint: t, color: pt.color }); break;
@@ -1087,7 +1170,7 @@ function create3DRenderer(M, o, onLost) {
           case 'flower': push('blade', { x: px, y: pt.y || 0, z: pz, sx: 3, sy: pt.h, sz: 3, ry: 0, tint: t, color: '#5fae4c' }); push('petal', { x: px, y: (pt.y || 0) + pt.h, z: pz, sx: pt.r, sy: 1, sz: pt.r, ry: t * TAU, tint: 0.5, color: pt.color }); push('nut8', { x: px, y: (pt.y || 0) + pt.h + 1.5, z: pz, sx: pt.r * 0.28, sy: pt.r * 0.2, sz: pt.r * 0.28, ry: 0, tint: 0.5, color: '#ffe066' }); break;   // 花の まんなか: 8 三角形(20 → 8)
           case 'petal': push('petal', { x: px, y: pt.y || 0, z: pz, sx: pt.r, sy: 1, sz: pt.r, ry: t * TAU, tint: 0.5, color: pt.color }); break;
           case 'post': push('post', { x: px, y: 0, z: pz, sx: pt.r, sy: pt.h, sz: pt.r, ry: t * TAU, tint: t }); break;
-          case 'board': push(pt.glow ? 'glowboard' : 'board', { x: px, y: pt.y, z: pz, sx: pt.w, sy: pt.h, sz: 1, ry: o.home&&pt.homeWind?0:pt.spin != null ? pt.spin : Math.PI - pt.ang, tint: t, color: pt.color, rz: pt.spin != null ? pt.spin : 0 }); break;   // いたは 道の むきを 向く
+          case 'board': push(pt.glow ? 'glowboard' : 'board', { x: px, y: pt.y, z: pz, sx: pt.w, sy: pt.h, sz: 1, ry: pt.rotor || (o.home && pt.homeWind) ? 0 : pt.spin != null ? pt.spin : Math.PI - pt.ang, tint: t, color: pt.color, rz: pt.spin != null ? pt.spin : 0 }); break;   // いたは 道の むきを 向く
           case 'slab': push('slab', { x: px, y: pt.y || 0, z: pz, sx: pt.len, sy: 10, sz: pt.w, ry: Math.PI / 2 - pt.ang, tint: t }); break;
           case 'rail': { const sdx = Math.cos(pt.ang) * pt.side, sdz = -Math.sin(pt.ang) * pt.side; push('rail', { x: px + sdx, y: pt.y, z: pz - sdz, sx: pt.len, sy: pt.r, sz: pt.r, ry: Math.PI / 2 - pt.ang, tint: t, color: pt.color }); break; }
           case 'pebble': push('pebble', { x: px, y: 0, z: pz, sx: pt.r, sy: pt.r * 0.7, sz: pt.r * 0.85, ry: t * TAU, tint: t }); break;
@@ -1101,7 +1184,7 @@ function create3DRenderer(M, o, onLost) {
           // frond: 根もと (px, pz) から せかいの 向き dir へ len だけ のびる は。y 回転 θ: x 軸を (sin dir, cos dir) へ → θ = atan2(-cos dir, sin dir)... three の z は −z なので θ = dir − π/2 を x 軸基準に
           case 'frond': push('frond', { x: px, y: pt.y || 0, z: pz, ...frondPose(pt), tint: t, color: pt.color }); break;
           case 'wcone': push(pt.glow ? 'glowcone' : pt.seg === 4 ? 'wcone4' : pt.seg === 6 ? 'wcone6' : 'wcone', { x: px, y: pt.y || 0, z: pz, sx: pt.r, sy: pt.h, sz: pt.r, ry: t * TAU, tint: t, color: pt.color }); break;
-          case 'wpost': push('wpost', { x: px, y: pt.y || 0, z: pz, sx: pt.r, sy: pt.h, sz: pt.r, ry: 0, tint: t, color: pt.color }); break;
+          case 'wpost': push('wpost', { x: px, y: pt.y || 0, z: pz, sx: pt.r, sy: pt.h + (ob.type === 'pier' ? gr.base - curOy : 0), sz: pt.r, ry: 0, tint: t, color: pt.color }); break;
           case 'wstem': push('wstem', { x: px, y: pt.y || 0, z: pz, sx: pt.r, sy: pt.h, sz: pt.r, ry: 0, tint: t, color: pt.color }); break;
           case 'wslab': push('wslab', { x: px, y: pt.y || 0, z: pz, sx: pt.len, sy: pt.h || 8, sz: pt.w, ry: Math.PI / 2 - (pt.ang || 0), tint: t, color: pt.color }); break;
           case 'arch': push('wring', { x: px, y: pt.y, z: pz, sx: pt.r, sy: pt.r, sz: pt.r, ry: Math.PI / 2 - (pt.ang || 0), rx: 0, tint: t, color: pt.color }); break;   // Bridge v4: 石の はしの アーチ(たての わ。下 半分は 川底の 下)
@@ -1174,12 +1257,17 @@ function create3DRenderer(M, o, onLost) {
       if (!chasm) waterAnim.push({ map: waveTex, dx: 0, dy: 0.12 });
     } else if (T && T.kind === 'coast' && T.pts && T.pts.length >= 2) {
       const side = T.side || -1, pts = T.pts.slice();
-      pts.unshift([pts[0][0], pts[0][1] - 2500]); pts.push([pts[pts.length - 1][0], pts[pts.length - 1][1] + 2500]);
+      pts.unshift([pts[0][0], pts[0][1] - camera.far * 2]); pts.push([pts[pts.length - 1][0], pts[pts.length - 1][1] + camera.far * 2]);
       const fr = polylineFrames(pts), along = [side, 0], wet = rgbOf(new THREE.Color(world.ground[1]).multiplyScalar(0.78));
       const midC = [(deepC[0] + shallowC[0]) / 2, (deepC[1] + shallowC[1]) / 2, (deepC[2] + shallowC[2]) / 2];
       water.kind = prof.lake ? 'lake' : 'sea';
+      const surfMat = atmosphere && !prof.lake ? keep(waterMat.clone()) : waterMat;
+      if (surfMat !== waterMat) {
+        shoreMaterial(surfMat, atmosphere, side, false);
+        shoreMaterial(foamMat, atmosphere, side, true);
+      }
       water.meshes.push(stripMesh(stripGeometryData(fr, [{ o: -90, y: 1.0, c: wet }, { o: 4, y: 1.0, c: wet }], { along }), bankMat, 'water:wetsand'));
-      water.meshes.push(stripMesh(stripGeometryData(fr, [{ o: 0, y: 2.2, c: shallowC }, { o: 150, y: 2.2, c: shallowC }, { o: 520, y: 2.2, c: midC }, { o: 1400, y: 2.2, c: deepC }, { o: 9000, y: 2.2, c: deepC }], { along }), waterMat, 'water:' + water.kind));
+      water.meshes.push(stripMesh(stripGeometryData(fr, [{ o: 0, y: 2.2, c: shallowC }, { o: 150, y: 2.2, c: shallowC }, { o: 520, y: 2.2, c: midC }, { o: 1400, y: 2.2, c: deepC }, { o: 9000, y: 2.2, c: deepC }, { o: camera.far * 2, y: 2.2, c: deepC }], { along }), surfMat, 'water:' + water.kind));
       water.meshes.push(stripMesh(stripGeometryData(fr, [{ o: -4, y: 3.0, c: [1, 1, 1] }, { o: 22, y: 3.0, c: [1, 1, 1] }], { along }), foamMat, 'water:foam'));
       waterAnim.push({ map: waveTex, dx: -side * 0.04, dy: 0 }, { foam: foamMat });
     }
@@ -1200,6 +1288,7 @@ function create3DRenderer(M, o, onLost) {
     }
     const meshes = {};
     MAT.crownBig = flat('#ffffff');
+    if (atmosphere) windMaterial(MAT.crownBig, atmosphere, 'crown');
     for (const shape of Object.keys(inst)) {
       const list = inst[shape], geo = GEO[GEO_ALIAS[shape] || shape], matKey = MAT_ALIAS[shape] || shape;
       const m = new THREE.InstancedMesh(geo, MAT[matKey], list.length);
@@ -1251,7 +1340,7 @@ function create3DRenderer(M, o, onLost) {
     const ghostGeo = (shape) => GEO[GEO_ALIAS[shape] || shape];
     for (const k of Object.keys(MAT_ALIAS)) ghostMat[k] = ghostMat[MAT_ALIAS[k]];
     const aquatic=o.home&&world.regionId==='river_lake'?createAquaticLife(THREE,sc,keep):null;
-    return { aquatic, livingClock, homeCars, homeWheels, homeWindowMaterial:MAT.homewindowwpanel, rid: world.regionId, motion: world.motion || null, sc, hemi, sun, amb, meshes, boards, actorGeo, shadows, actors: new Map(), disposables, objects: count, lastYaw: null, seasonKey: null, refreshGround, water, waterAnim,
+    return { atmosphere, climate, roofSnow, aquatic, livingClock, homeCars, homeWheels, homeWindowMaterial:MAT.homewindowwpanel, rid: world.regionId, motion: world.motion || null, sc, hemi, sun, amb, meshes, boards, actorGeo, shadows, actors: new Map(), disposables, objects: count, lastYaw: null, seasonKey: null, refreshGround, water, waterAnim,
       setGroundColors: (cols) => { const k = cols ? cols.join(',') : ''; if ((groundOverride ? groundOverride.join(',') : '') === k) return; groundOverride = cols; paintGround(); gt.needsUpdate = true; if (gt2) gt2.needsUpdate = true; },
       occluders, hidden: new Set(), ghostPool: [], ghostTint: new Map(), rayGrid: buildRayGrid(inst, NO_FADE), inst, terr, camY: null, ghostStat: { visible: 0, attached: 0, total: 0 }, ghostMat, ghostGeo, inst, anim: { fall: MAT.fall.map, foam: MAT.foam, mist: MAT.mist, spark: MAT.spark }, prof };
   }
@@ -1291,6 +1380,7 @@ function create3DRenderer(M, o, onLost) {
   let lastView = null;
   function draw(view, now) {
     if (lost) throw new Error('webgl context lost');
+    if (qa) view = { ...view, env: { ...view.env, ...qa.state } };
     lastView = view;
     const world = view.world;
     if (sceneOf !== world) { if (built) disposeScene(built); renderer.renderLists.dispose(); built = buildWorldScene(world); scene = built.sc; sceneOf = world; renderer.compile(scene, camera); gapsA.length = 0; lastNow3 = 0; }   // shader は 入る ときに ぜんぶ 組む(あるいて いる とちゅうで つまずかない)。古い scene の ghost・キャラも ここで すてる(v2 F2)
@@ -1320,6 +1410,12 @@ function create3DRenderer(M, o, onLost) {
     const light = Math.max(0.35, TL.light * wl * (mood.light || 1));
     built.hemi.intensity = 1.2 * light; built.sun.intensity = 1.55 * light * (env.weather === 'sunny' ? 1 : 0.6); built.amb.intensity = 0.22 * light;
     built.hemi.color.set(TL.sky[1]); built.sun.color.set(TL.tint);
+    if (built.atmosphere) {
+      const air = built.atmosphere.update(env, now || 0, camera, built.sun, animLv, qa?.state);
+      built.air = air;
+      built.roofSnow.value = roofSnowDepth(built.climate, env.season, air.layers.precipitation);
+      built.sun.intensity *= 1 - 0.35 * air.cover;
+    }
     // そら: 2D と おなじ 2 色の たてグラデーション。きり: 地平の いろに 場所の きぶんの いろ(mood.tint)を まぜる
     const skyKey = TL.sky[0] + TL.sky[1];
     if (built.skyKey !== skyKey && !(built.prof && built.prof.underwater)) { built.skyKey = skyKey; if (built.skyTex) built.skyTex.dispose(); built.skyTex = skyTexture(TL.sky[0], TL.sky[1]); if(o.home&&world.homeIsland){const c=doc.createElement('canvas');c.width=512;c.height=256;const g=c.getContext('2d');g.drawImage(built.skyTex.image,0,0,c.width,c.height);built.skyTex.image=c;g.fillStyle='#f5e9cb';for(let i=0;i<72;i++){g.globalAlpha=.3+hash01('home-star-a'+i)*.7;g.fillRect(hash01('home-star-x'+i)*c.width,hash01('home-star-y'+i)*c.height,1.2,1.2);}g.globalAlpha=1;built.skyTex.needsUpdate=true;} built.sc.background = built.skyTex; }
@@ -1339,6 +1435,7 @@ function create3DRenderer(M, o, onLost) {
       pf = t < 0.5 ? A : B;
     }
     if (pf.fogColor) fogC.lerp(TMPC.set(pf.fogColor), pf.underwater ? 0.85 : 0.5);
+    if (built.atmosphere) fogC.lerp(TMPC.set(TL.sky[1]), 0.94);
     built.sc.fog.color.copy(fogC);
     // v2(F1): きりの 遠端は かならず player までの きょり + 900 より 遠く(雨 × 地区の mood.fog で 遠端が player の 手前に 来て、
     // player の まわりが きりの いろ 1 色に なって いた)。近端も player より 手前には しない
@@ -1352,19 +1449,47 @@ function create3DRenderer(M, o, onLost) {
     const rid = built.rid, surf = rid !== 'deepsea' && rid !== 'star_stop';
     const sk = surf ? env.season || 'summer' : 'summer', SS = built.prof && built.prof.seasons3d, snowy = !!(SS && (sk === 'winter' || env.weather === 'snow'));
     const coneSnow = rid === 'snow' || sk === 'winter', peakSnow = coneSnow || env.weather === 'snow';
-    const skey = sk + (snowy ? ':snow' : '') + (coneSnow ? ':c' : '') + (peakSnow ? ':p' : '');
+    const snowyFloor = !!(built.atmosphere && built.roofSnow.value > 0);
+    const skey = sk + (snowyFloor ? ':frost' : '') + (snowy ? ':snow' : '') + (coneSnow ? ':c' : '') + (peakSnow ? ':p' : '');
     if (built.seasonKey !== skey) {
       built.seasonKey = skey;
+      if (built.meshes.winterBough) built.meshes.winterBough.visible = sk === 'winter' || sk === 'spring';
       if (built.meshes.snowcone) built.meshes.snowcone.visible = coneSnow;
       if (built.meshes.snowcap) built.meshes.snowcap.visible = peakSnow;
       for (const k of CROWN_SHAPES) {
         const m = built.meshes[k]; if (!m) continue;
         const cs = m.userData.colors, aut = sk === 'autumn' && cs;
         if (cs) { m.instanceColor.array.set(aut ? cs.autumn : cs.base); m.instanceColor.needsUpdate = true; }
+        const crowns = built.inst[k];
+        if (crowns) {
+          const size = sk === 'winter' ? .012 : sk === 'spring' ? .68 : sk === 'autumn' ? .88 : 1;
+          let changed = false;
+          for (let i = 0; i < crowns.length; i++) {
+            const it = crowns[i];
+            if (!it.seasonalRadius || it.sx === size * it.seasonalRadius) continue;
+            it.sx = it.sz = size * it.seasonalRadius;
+            it.sy = size * it.seasonalHeight;
+            // Keep an occluder's zero matrix until the existing fade transition restores it.
+            m.getMatrixAt(i, tmp.matrix);
+            if (tmp.matrix.elements[15] && tmp.matrix.determinant() !== 0) {
+              tmp.position.set(it.x, it.y, it.z); tmp.rotation.set(0, it.ry, 0);
+              tmp.scale.set(it.sx, it.sy, it.sz); tmp.updateMatrix(); m.setMatrixAt(i, tmp.matrix);
+              changed = true;
+            }
+          }
+          if (changed) m.instanceMatrix.needsUpdate = true;
+        }
         // 秋は instance の いろ(葉の palette の かんむり)= tint は かけない(ジャングル / 色つきの 木は 秋も もとの いろ)。春 / 冬は 葉の tint。小さな かんむりは tint なし
         m.material.color.set(sk === 'autumn' || k === 'crownSmall' ? SEASON_CROWN.summer : SEASON_CROWN[sk] || SEASON_CROWN.summer);
       }
       if (built.meshes.cone) built.meshes.cone.material.color.set(SEASON_CONIFER[sk] || SEASON_CONIFER.summer);   // 雪は 段の ぼうし(snowcone)で。段 そのものは みどりの まま(2D と おなじ)
+      if (!SS && built.atmosphere && ['cool-wet', 'temperate'].includes(built.climate)) {
+        const wooded = built.climate === 'cool-wet';
+        const winterFloor = wooded ? ['#96947d', '#6a6858'] : null;
+        const autumnFloor = wooded ? ['#a19c68', '#876c50'] : null;
+        built.setGroundColors(snowyFloor ? ['#e6e9e5', '#c4d4da']
+          : sk === 'winter' ? winterFloor : sk === 'autumn' ? autumnFloor : null);
+      }
       if (SS) {
         built.setGroundColors(snowy ? SS.winter : SS[sk] || null);
         for (const k of ['cliff', 'mound']) if (built.meshes[k]) built.meshes[k].material.color.set(snowy ? '#eef2f6' : '#c4c1b8');
@@ -1383,9 +1508,10 @@ function create3DRenderer(M, o, onLost) {
     }
     // たきの 水: ながれ・あわ・しぶき(うごきを へらす 設定では とめる)
     if (animLv > 0) {
-      const s = (now || 0) / 1000; built.anim.fall.offset.y = (s * 0.9) % 1; built.anim.foam.opacity = 0.6 + 0.1 * Math.sin(s * 3.1); built.anim.mist.opacity = 0.22 + 0.06 * Math.sin(s * 1.7); built.anim.spark.opacity = 0.7 + 0.25 * Math.sin(s * 2.6);
+      const time = (now || 0) / 1000; built.anim.fall.offset.y = (time * 0.9) % 1; built.anim.foam.opacity = 0.6 + 0.1 * Math.sin(time * 3.1); built.anim.mist.opacity = 0.22 + 0.06 * Math.sin(time * 1.7); built.anim.spark.opacity = 0.7 + 0.25 * Math.sin(time * 2.6);
+      const s = built.atmosphere?.flow ?? time;
       // Water v2: 川は ながれ(v を ずらす)、海は 岸へ よせる 波(u を ずらす)+ 岸の あわの 明滅。頂点の simulation は しない(かるい material の アニメ だけ)
-      for (const a of built.waterAnim) { if (a.map) { a.map.offset.x = (s * a.dx) % 1; a.map.offset.y = (s * a.dy) % 1; } if (a.foam) a.foam.opacity = 0.42 + 0.2 * Math.sin(s * 1.9); }
+      for (const a of built.waterAnim) { if (a.map) { a.map.offset.x = (s * a.dx) % 1; a.map.offset.y = (s * a.dy) % 1; } if (a.foam) a.foam.opacity = 0.42 + 0.2 * (built.atmosphere?.pulse.value ?? Math.sin(s * 1.9)); }
     }
     // キャラ
     for (const m of built.actors.values()) m.visible = false;
@@ -1496,7 +1622,7 @@ function create3DRenderer(M, o, onLost) {
   const fadeTargets = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
   function rayHitsOccluder(b, oc) {
     for (const rf of oc.refs) {
-      const m = b.meshes[rf.shape]; if (!m) continue;
+      const m = b.meshes[rf.shape]; if (!m?.visible) continue;
       tmp.position.set(rf.it.x, rf.it.y, rf.it.z); tmp.rotation.set(rf.it.rx || 0, rf.it.ry, rf.it.rz || 0); tmp.scale.set(rf.it.sx, rf.it.sy, rf.it.sz); tmp.updateMatrix();
       probe.geometry = m.geometry; probe.material = m.material; probe.matrixWorld.copy(tmp.matrix);
       for (const tg of fadeTargets) { rdir.subVectors(tg, camera.position); const dist = rdir.length(); rdir.divideScalar(dist); rc.set(camera.position, rdir); rc.near = 0; rc.far = Math.max(0, dist - M.ACTOR_SIZE * 0.3); rayHits.length = 0; probe.raycast(rc, rayHits); if (rayHits.length) return true; }
@@ -1522,7 +1648,7 @@ function create3DRenderer(M, o, onLost) {
     diag.uploads = dirty.size ? diag.uploads + 1 : diag.uploads;
     // ghost: pool の 契約は ghostPoolStep(使った ものだけ visible・1 frame 使わなければ scene から はずす)
     const wanted = [], refOf = new Map(), ocOf = new Map();
-    for (const oc of b.hidden) for (const rf of oc.refs) { const key = oc.ob.id + ':' + rf.shape + ':' + rf.i; wanted.push(key); refOf.set(key, rf); ocOf.set(key, oc); }
+    for (const oc of b.hidden) for (const rf of oc.refs) { if (!b.meshes[rf.shape].visible) continue; const key = oc.ob.id + ':' + rf.shape + ':' + rf.i; wanted.push(key); refOf.set(key, rf); ocOf.set(key, oc); }
     b.ghostStat = ghostPoolStep(b.ghostPool, wanted, frame, {
       attach: (g) => { if (!g.mesh) { g.mesh = new THREE.Mesh(b.ghostGeo('box'), b.ghostMat.wbox); g.mesh.renderOrder = 2; } b.sc.add(g.mesh); },
       detach: (g) => { if (g.mesh) b.sc.remove(g.mesh); },
@@ -1560,7 +1686,7 @@ function create3DRenderer(M, o, onLost) {
       let hit = '';
       for (const [shape, i] of rayCandidates(b.rayGrid, cp.x, cp.z, rv.x, rv.z)) {
         if (hidden.has(shape + ':' + i)) continue;
-        const m = b.meshes[shape], it = b.inst[shape] && b.inst[shape][i]; if (!m || !it) continue;
+        const m = b.meshes[shape], it = b.inst[shape] && b.inst[shape][i]; if (!m?.visible || !it) continue;
         tmp.position.set(it.x, it.y, it.z); tmp.rotation.set(it.rx || 0, it.ry, it.rz || 0); tmp.scale.set(it.sx, it.sy, it.sz); tmp.updateMatrix();
         probe.geometry = m.geometry; probe.material = m.material; probe.matrixWorld.copy(tmp.matrix);
         rayHits.length = 0; probe.raycast(rc, rayHits);
@@ -1587,8 +1713,8 @@ function create3DRenderer(M, o, onLost) {
     if (!ctx) return;
     ctx.clearRect(0, 0, W, H);
     // Geometry pass(天気の 監査): 3D でも 雨 / 雪 の つぶ を 画面に(2D では 2D の canvas が えがく。3D では なかった)。うごきを へらす 設定では 出さない
-    const wx = view.env && view.env.weather, under = built && built.prof && built.prof.underwater;
-    if (animLv > 0 && !under && (wx === 'rain' || wx === 'snow')) {
+    const wx = built.air ? built.air.layers.precipitation : o.home && view.env && view.env.weather, under = built && built.prof && built.prof.underwater;
+    if (!built.atmosphere && animLv > 0 && !under && (wx === 'rain' || wx === 'snow')) {
       const t = (now || 0) / 1000, n = wx === 'rain' ? 70 : 55;
       ctx.save();
       if (wx === 'rain') { ctx.strokeStyle = 'rgba(210,225,245,.55)'; ctx.lineWidth = 1.2; ctx.beginPath(); for (let i = 0; i < n; i++) { const x = (hash01('rx' + i) * W + t * 60) % W, y = (hash01('ry' + i) * H + t * 900) % H; ctx.moveTo(x, y); ctx.lineTo(x - 4, y + 14); } ctx.stroke(); }
@@ -1602,7 +1728,7 @@ function create3DRenderer(M, o, onLost) {
       const sk = view.env && view.env.season, n = LEAF_N[animLv] || 0, t = (now || 0) * 0.001, nw = now || 0;
       ctx.save(); ctx.fillStyle = sk === 'autumn' ? 'rgba(226,150,70,1)' : sk === 'spring' ? 'rgba(255,200,215,1)' : sk === 'winter' ? 'rgba(198,202,180,1)' : 'rgba(150,196,110,1)';
       for (let i = 0; i < n; i++) {
-        const y = ((i * 137 + nw * (0.10 + (i % 4) * 0.035) * 1.2) % (H + 60)) - 30, x = (((i * 211 + Math.sin(t * (0.7 + (i % 3) * 0.2) + i) * 34) % (W + 40)) + W + 40) % (W + 40) - 20, r = 3 + (i % 3);
+        const y = ((i * 137 + nw * (0.10 + (i % 4) * 0.035) * 1.2) % (H + 60)) - 30, x = (((i * 211 + (built.atmosphere?.screenDrift || 0) * 18 + Math.sin(t * (0.7 + (i % 3) * 0.2) + i) * 34) % (W + 40)) + W + 40) % (W + 40) - 20, r = 3 + (i % 3);
         ctx.globalAlpha = 0.26 + 0.3 * ((i % 4) / 3); ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.5, Math.sin(t * 2 + i) * 1.2, 0, TAU); ctx.fill();
       }
       ctx.restore();
@@ -1650,6 +1776,30 @@ function create3DRenderer(M, o, onLost) {
   }
   return {
     draw,
+    soundscape() {
+      if (o.home || !built || !lastView) return null;
+      const { env, world, player } = lastView;
+      const air = built.air;
+      const region = air?.region || world.regionId;
+      let water = 1, waterPan;
+      if (region === 'sea') {
+        const bank = M.shoreX(world, player.z);
+        if (bank != null) {
+          water = waterPresence(Math.abs(player.x - bank));
+          waterPan = .72 * Math.sign(bank - player.x) * Math.cos(lastView.camera.yaw);
+        }
+      } else if (region === 'river_lake') {
+        const stream = M.streamDist3d(world, player.x, player.z);
+        const bank = M.shoreX(world, player.z);
+        let distance = Math.min(stream.d - stream.w, bank == null ? Infinity : Math.abs(bank - player.x));
+        for (const spot of world.spots) {
+          if (spot.kind === 'water') distance = Math.min(distance, Math.hypot(player.x - spot.x, player.z - spot.z) - spot.r);
+        }
+        water = waterPresence(distance);
+      }
+      return { env: { ...env, region }, air: { at: 0, wind: 0, rain: 0, ...air,
+        water, waterPan, shore: region === 'sea' && built.atmosphere ? .5 + .5 * built.atmosphere.pulse.value : null } };
+    },
     homeOcclusion(point){
       if(!o.home||!built)return [];
       const instances=[];

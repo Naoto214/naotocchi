@@ -31,7 +31,38 @@ const transferPins = require('./home-ambience-transfer-pins.json');
 
 const mazePins = require('./maze-release-pins.json');
 
+const cardLayoutPins = require('./card-layout-release-pins.json');
+
+const groundingPins = require('./meguru-grounding-pins.json');
+
+const shoreSoundPins = require('./meguru-shore-sound-pins.json');
+
+const seasonPins = require('./meguru-seasons-pins.json');
+
+const atmospherePins = require('./meguru-atmosphere-pins.json');
+
+const minigameQualityPins = require('./minigame-quality-release-pins.json');
+// 第2弾(2026-12-14): 回ごとに ファイルを わけ、あたらしい 回を 先に もどす
+const minigameQualityPins2 = require('./minigame-quality-release-pins-2.json');
+
+const reunionPins = require('./reunion-release-pins.json');
+// 第3弾(2026-12-16): ロードランの 後半・つみあげタワーの 声かけ。いちばん あたらしいので 最初に もどす
+const minigameQualityPins3 = require('./minigame-quality-release-pins-3.json');
+
+function restoreBeforeShoreSound(file, bytes) {
+  bytes = restoreDelta(file, bytes, minigameQualityPins3[file]);
+  return restoreDelta(file, bytes, shoreSoundPins[file]);
+}
+
 function restorePerformanceRelease(file, bytes) {
+  bytes = restoreBeforeShoreSound(file, bytes);
+  bytes = restoreDelta(file, bytes, reunionPins[file]);
+  bytes = restoreDelta(file, bytes, minigameQualityPins2[file]);
+  bytes = restoreDelta(file, bytes, seasonPins[file]);
+  bytes = restoreDelta(file, bytes, atmospherePins[file]);
+  bytes = restoreDelta(file, bytes, minigameQualityPins[file]);
+  bytes = restoreDelta(file, bytes, groundingPins[file]);
+  bytes = restoreDelta(file, bytes, cardLayoutPins[file]);
   bytes = restoreDelta(file, bytes, mazePins[file]);
   bytes = restoreDelta(file, bytes, transferPins[file]);
   bytes = restoreDelta(file, bytes, soundscapePins[file]);
@@ -100,9 +131,9 @@ function restoreBytes(file, bytes) {
 }
 
 function restore(file, text) {
-  if (!files[file] || text === null) return text;
+  if ((!files[file] && !reunionPins[file]) || text === null) return text;
   const bytes = restoreBytes(file, Buffer.from(text));
   return bytes === null ? null : bytes.toString('utf8');
 }
 
-module.exports = {files, verifyCurrent, restore, restoreBytes, restoreV15, restoreV16, restoreForestRelease, restoreStartupRelease, restoreApprovedEnvironment, restorePerformanceRelease};
+module.exports = {restoreBeforeShoreSound, files, verifyCurrent, restore, restoreBytes, restoreV15, restoreV16, restoreForestRelease, restoreStartupRelease, restoreApprovedEnvironment, restorePerformanceRelease};

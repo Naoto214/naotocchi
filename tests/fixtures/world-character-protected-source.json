@@ -1,8 +1,8 @@
 {
   "base": "2cf0570ab801d389c42af560d323ff643c69a220",
-  "note": "Authorized PR #382 integration: free life events and optional expression presentation; model/World geometry/save unchanged. V6 updates the approved event text; tests/helpers/approved-notation-v6.json verifies the exact pre-V6 bytes.",
+  "note": "PR #621 updates palm model parts only. The character runtime and movement contracts remain pinned.",
   "meguru.js": {
     "count": 1,
-    "sha1": "2fe7ed3981ab82cc4f2f1fe5a3d6188ac622ff7c"
+    "sha1": "499a68f39966265cae6cdcaca065fc4067eeebef"
   }
 }

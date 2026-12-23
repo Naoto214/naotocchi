@@ -64,8 +64,8 @@ export function seasonalScheduler(random = Math.random) {
         if (random() < .50) {
           contactAfter = now + between(12, 21);
           quietUntil = now + 2;
-          return {name:random() < .5 ? 'shore-a' : 'shore-b', expires:now + .70, level:.39,
-            cutoff:5600, pan:between(-.42, .42), rate:between(.98, 1.02)};
+          return {name:random() < .5 ? 'shore-a' : 'shore-b', expires:now + .70, level:.39 * (air.water ?? 1),
+            cutoff:5600, pan:air.waterPan ?? between(-.42, .42), rate:between(.98, 1.02)};
         }
       }
       const impact = signals.takeImpact();

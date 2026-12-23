@@ -78,9 +78,9 @@
   setTimeout(function () { if (!booted()) show(); }, 6000);
 })();
 </script>
-  <link rel="stylesheet" href="style.css?v=64a21f8c6ff3">
+  <link rel="stylesheet" href="style.css?v=ab51a308cc7b">
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/mplus-rounded-1c-regular.woff2" crossorigin>
-  <link rel="stylesheet" href="ui.css?v=31c57b61de3f">
+  <link rel="stylesheet" href="ui.css?v=d67bcd99128a">
   <link rel="stylesheet" href="design.css?v=ee88ca429f1c">
   <link rel="stylesheet" href="egg-hatching.css?v=598e0030ceaf">
   <link rel="stylesheet" href="care-status.css?v=d59c7572425b">
@@ -528,11 +528,11 @@
               <div class="profile-hint">行きたい場所をえらんでタップすると、その地域へたびにでられます</div>
               <button type="button" class="profile-code-btn" id="currentLocationBtn" aria-pressed="false">📍げんざいち</button>
               <div class="profile-hint" id="travelLocationStatus" role="status"></div>
-              <div class="theme-grid" id="travelRegionGrid"></div>
+              <div class="theme-grid travel-grid" id="travelRegionGrid"></div>
             </div>
             <div class="theme-section hidden" id="travelSpecialSection">
               <div class="profile-hint">とくべつな旅先。地図にはのっていない場所です</div>
-              <div class="theme-grid" id="travelSpecialGrid"></div>
+              <div class="theme-grid travel-grid" id="travelSpecialGrid"></div>
             </div>
           </div>
         </div>
@@ -904,15 +904,15 @@
   <script src="display-illustrations.js?v=06306aac0770"></script>
   <script src="canvas-illustrations.js?v=b93c7911b073"></script>
   <!-- めぐる 3D: script.js が通常起動で読み込む。URL の明示2D指定と失敗時は Canvas へ -->
-  <template id="meguru3dModule" data-src="meguru-3d.mjs?v=fd360e51b32d"></template>
+  <template id="meguru3dModule" data-src="meguru-3d.mjs?v=cf103bcb546b"></template>
   <script src="relationship-life.js?v=845ec0c9e35d"></script>
-  <script src="meguru.js?v=cc66b39d3079"></script>
-  <script src="quick.js?v=583d114bd8f4"></script>
-  <script src="games.js?v=ea1a7166d40e"></script>
+  <script src="meguru.js?v=6d938c952f09"></script>
+  <script src="quick.js?v=94c0406f516e"></script>
+  <script src="games.js?v=1b8088b53f73"></script>
   <script src="assets/bgm/catalog.js?v=20261114-0fdff208"></script>
   <script src="assets/bgm/placement.js?v=20261114-5d9381bd"></script>
   <script src="bgm-v2.js?v=20261114-072fe9b2"></script>
-  <script src="audio.js?v=20261206-cd47a6dd"></script>
+  <script src="audio.js?v=cd18b543140b"></script>
   <script src="care-status.js?v=886aa9482705"></script>
   <script src="emotion-state.js?v=d341ed6e7fe0"></script>
   <script src="relationship-expression.js?v=5fdba60b9155"></script>
@@ -934,7 +934,7 @@
   <script src="minigame-reactions.js?v=b610f680bcab"></script>
   <script src="home-production-model.js?v=77d4a1cb1528"></script>
   <script src="home-production-diorama.js?v=6ededf14e60e"></script>
-  <script src="script.js?v=dc5f6ddea634"></script>
+  <script src="script.js?v=af14b18e2b3b"></script>
   <script src="home-production-touch.js?v=32002260d912"></script>
   <script src="home-pinch-zoom-v16.js?v=98c456fad481"></script>
 <div id="individualityDialog" class="individual-dialog hidden" role="dialog" aria-modal="true" aria-labelledby="individualityTitle"><div class="individual-panel"><span id="individualitySpeaker" class="lane-speaker hidden"></span><h2 id="individualityTitle"></h2><p id="individualityText"></p><div id="individualityChoices"></div><button type="button" id="individualityLater">あとで</button></div></div>
