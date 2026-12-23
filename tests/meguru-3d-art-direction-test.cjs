@@ -91,7 +91,18 @@ test('AD-5. Tree v3: 針葉樹 4〜5 段(明暗・下ほど ひろい)、広葉�
   assert.ok(new Set(con.map((o) => o.parts.filter((p) => p.shape === 'cone').length)).size === 2, '針葉樹の 段数は 木ごと');
   const palms = objsOf('sea').objects.filter((o) => o.type === 'palm');
   assert.ok(palms.length >= 5);
-  for (const o of palms) { const fr = o.parts.filter((p) => p.shape === 'frond'); assert.ok(fr.length >= 5 && fr.length <= 8, o.id + ' は ' + fr.length); for (const p of fr) assert.ok(p.w >= 26 && p.w >= p.len * 0.28 && p.len <= 170, o.id + ' は の はば ' + p.w + ' / ' + p.len); assert.ok(o.parts.filter((p) => p.shape === 'trunk').length === 2, '幹 2 段(曲がる)'); }
+  for (const palm of palms) {
+    const fronds = palm.parts.filter(p => p.shape === 'frond');
+    const trunks = palm.parts.filter(p => p.shape === 'trunk');
+    const height = palm.parts.find(p => p.shape === 'crown').y - 2;
+    assert.equal(trunks.length, 2);
+    assert.ok(height >= 2.7 * M.ACTOR_SIZE);
+    assert.ok(fronds.length >= 5 && fronds.length <= 8);
+    for (const leaf of fronds) {
+      assert.ok(leaf.w >= 26 && leaf.w >= leaf.len * .28, palm.id);
+      assert.ok(leaf.len >= height * .369 && leaf.len <= height * .421, palm.id);
+    }
+  }
 });
 
 test('AD-6. gate: もり と ジャングルは 1 まいの 絵で 見わけが つく(葉の palette・きりの いろ・ジャングル だけ 大きな は / つる / 根もとの 下草 / lowPoly)', () => {

@@ -279,7 +279,7 @@ test('v2-12. 海(sea)/ 湖(memory_lake)= 岸線から 水平線まで 1 まい�
     assert.ok(!pondCovered(w, { x: sx - side * 400, z: 1000, r: 120 }, M.shoreX), rid + ' 陸の がわは のこる');
   }
   assert.match(SRC, /T\.kind === 'coast' && T\.pts && T\.pts\.length >= 2/, '岸線からの 面');
-  assert.match(SRC, /\{ o: 0, y: 2\.2, c: shallowC \}, \{ o: 150, y: 2\.2, c: shallowC \}, \{ o: 520, y: 2\.2, c: midC \}, \{ o: 1400, y: 2\.2, c: deepC \}, \{ o: 9000, y: 2\.2, c: deepC \}/, '浅瀬 → 沖 → 水平線 の lane');
+  assert.match(SRC, /\{ o: 0, y: 2\.2, c: nearshore \}, \{ o: 150, y: 2\.2, c: nearshore \}, \{ o: 520, y: 2\.2, c: midC \}, \{ o: 1400, y: 2\.2, c: offshore \}, \{ o: 9000, y: 2\.2, c: offshore \}/, '浅瀬 → 沖 → 水平線 の lane');
   assert.match(SRC, /'water:wetsand'/, 'ぬれた 砂'); assert.match(SRC, /'water:foam'/, '岸の あわ');
   assert.match(SRC, /water\.kind = prof\.lake \? 'lake' : 'sea'/, '湖 / 海の 区別');
   assert.match(SRC, /PerspectiveCamera\(50, 1, 20, 12000\)/, 'カメラの 遠は 水平線まで');

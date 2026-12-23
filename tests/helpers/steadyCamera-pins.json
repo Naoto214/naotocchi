@@ -1,0 +1,93 @@
+{
+  "meguru-3d.mjs": {
+    "before": "484c81f96421196a3cd2930c8af1020c1f0b322b",
+    "after": "20a23d0234d111975e69c22ad9f5e2279e3a67a3",
+    "size": 189775,
+    "reverse": [
+      [
+        163698,
+        163788,
+        "    playerVis = built.eyeView ? {ok:true,mode:'first-person',why:'close-camera'} : activeActorVisible(cp, player, pm, built.sc.fog.far, playerDist, camera);\n"
+      ],
+      [
+        163055,
+        163055,
+        "    if(built.eyeView){\n      pm.visible=false;\n      const inst=cp?.instanceOf(player);\n      if(inst) inst.holder.visible=false;\n    }\n"
+      ],
+      [
+        151549,
+        151604,
+        "      if(cutaway>0){\n        // Orbit around eye level with the same swipe angles used outdoors.\n        const eye=pyT+M.ACTOR_SIZE*.85, distance=M.ACTOR_SIZE*1.75;\n        const radius=distance*Math.cos(pitch);\n        camera.position.lerp(boomAnchor.set(view.player.x-sinY*radius,\n          Math.max(pyT+camera.near,eye+distance*Math.sin(pitch)),\n          -view.player.z+cosY*radius),cutaway);\n      }\n      resolveBoom(built,view.player,pyT,now ?? t0,cutaway);\n      // In a tight corner the camera reaches the actor before it reaches the wall.\n      built.eyeView=built.boomLength<M.ACTOR_SIZE*(built.eyeView ? .95 : .82);\n      if(built.eyeView) camera.position.copy(boomAnchor);\n      if(occupiedRoof) occupiedRoof.visible=camera.position.y+camera.near<occupiedRoof.position.y-6;\n"
+      ],
+      [
+        151357,
+        151541,
+        "        const dx=Math.abs(view.player.x-f.x)-f.width/2, dz=Math.abs(view.player.z-f.z)-f.depth/2;\n        const approach=Math.abs(view.player.x-f.doorX)<f.opening/2 && view.player.z<f.z;\n        const blend=1-smoothT(-5,approach?85:12,Math.max(dx,dz));\n        roof.visible=true;\n        if(blend>cutaway) occupiedRoof=roof;\n        cutaway=Math.max(cutaway,blend);\n"
+      ],
+      [
+        151311,
+        151311,
+        "      let cutaway=0;\n      let occupiedRoof=null;\n"
+      ],
+      [
+        150799,
+        150861,
+        "      const boom = c.dist * (1 + Math.max(0,pitch-.6)*1.5);\n"
+      ],
+      [
+        150525,
+        150653,
+        "    camera.position.set(c.x - sinY * c.dist, camH + built.camY, -(c.z - cosY * c.dist)); camera.rotation.set(0, -c.yaw, 0);\n"
+      ],
+      [
+        149747,
+        149956,
+        "    const F = Math.min(W, H * 1.5) * (coastalView ? 1.03 : .95), HOR = Math.round(H * (HOR_BASE + 0.07 * ((c.height || 1) - 1)));\n    const camH = ((coastalView ? .76 : FEET_FRAC) - HOR / H) * H * c.dist / F;\n"
+      ],
+      [
+        149499,
+        149653,
+        ""
+      ],
+      [
+        147024,
+        147715,
+        "    const previous = b.boomLength ?? safeLength;\n    // Constrain immediately at contact; ease the return as the roof clears.\n    b.boomLength = Math.min(safeLength, previous + (safeLength - previous) * -Math.expm1(-6 * elapsed));\n    b.boomTime = now;\n    camera.position.copy(boomAnchor).addScaledVector(boomVector,b.boomLength);\n"
+      ],
+      [
+        144464,
+        144587,
+        "  function resolveBoom(b, player, groundY, now, interior = 0) {\n    boomAnchor.set(player.x, groundY + M.ACTOR_SIZE * (.5 + .35 * interior), -player.z);\n"
+      ]
+    ]
+  },
+  "index.html": {
+    "before": "6e76bd960231902a29a679002797603018066494",
+    "after": "dea8e064bc6caffc6d3dc66ed16e91f790fad8a3",
+    "size": 73934,
+    "reverse": [
+      [
+        71343,
+        71427,
+        "  <template id=\"meguru3dModule\" data-src=\"meguru-3d.mjs?v=0beeaafe0d0e\"></template>\n"
+      ]
+    ]
+  },
+  "tools/pages/allowlist.json": {
+    "before": "81d3fa2a265bd88416842989a67b80993555c314",
+    "after": "d2ed2dd57c83feaaca5b6716e11e803ee26f38f2",
+    "size": 330166,
+    "reverse": [
+      [
+        294313,
+        294402,
+        "    \"meguru-3d.mjs\": \"0beeaafe0d0ec29703e791f084cf6724d0e50666bb4d14076df80fed14f5fd49\",\n"
+      ],
+      [
+        293573,
+        293659,
+        "    \"index.html\": \"2b8efc144c26780a140eb7dca3aa11a2c6506a3d937f676971a320e3935742b2\",\n"
+      ]
+    ]
+  }
+}
