@@ -1,3 +1,4 @@
+import {showSymbols,hasSymbolStudy} from './symbol-study.mjs';
 import {loadMasterArt,paintMaster} from './master-paint.mjs';
 import {additionsById,layers,layerNames} from './master-library.mjs';
 import {usage,savedUses} from './master-index.mjs';
@@ -68,7 +69,7 @@ function link(parent,name,href){const a=el('a',parent,name);a.href=href;return a
 function list(){
   $('shelves').replaceChildren();let count=0;
   for(const group of sections){
-    const entries=materials.filter(m=>m.section===group&&(!$('section').value||group===$('section').value)
+    const entries=materials.filter(m=>m.section===group&&(!$('symbolOnly').checked||hasSymbolStudy(m))&&(!$('section').value||group===$('section').value)
       &&(!$('region').value||m.worlds.includes($('region').value)||'study-'+m.study===$('region').value)
       &&(!$('function').value||feature(m)===$('function').value)
       &&(!$('approval').value||($('approval').value==='live'?m.live:$('approval').value==='adopted'?m.approved:!m.approved))
@@ -84,6 +85,7 @@ function open(m,origin){
   current=m;look=m.looks[0];value=2;if(!$('detail').open){scrollTop=window.scrollY;opener=origin}
   $('group').textContent=m.section;$('title').textContent=m.name;
   $('rule').textContent=m.id==='object.crate'?'条件に合う仲間が縦横に1マス押せます。中央の数字は箱の重さです。試作ルールでは押せる段階を別に判定し、重量スイッチには箱の重さが伝わります。':m.review.meaning;
+  showSymbols(m,c=>paint(c,m,m.looks[0]));
   $('flags').textContent=[m.live?'本番使用中':'',m.approved?'採用済み':'未確定',m.review.placeable?'':'展示のみ'].filter(Boolean).join(' · ');
   $('past').open=$('test').open=false;$('history').replaceChildren();
   if(labels[m.id]||movement.has(m.id))el('p',$('history'),labels[m.id]||'本人確認済み。現行を基本に採用し、比較した候補は選定履歴に保存。');
@@ -212,7 +214,8 @@ const biomes=document.createElement('optgroup');biomes.label='今回の見本盤
 $('function').add(new Option('すべて',''));for(const name of new Set(materials.map(feature)))$('function').add(new Option(name,name));
 for(const id of ['region','approval','function'])$(id).onchange=list;
 for(const name of sections)$('section').add(new Option(name,name));
-$('section').onchange=$('search').oninput=list;
+$('symbolOnly').onchange=$('section').onchange=$('search').oninput=list;
+if(new URLSearchParams(location.search).has('symbols'))$('symbolOnly').checked=true;
 await Promise.all([loadArt(),loadCharacterArt(),loadMasterArt(),originals.decode()]);list();
 const anchors={'#approved-crates':'object.crate','#approved-air':'field.updraft','#approved-movement':'fixture.warp','#approved-fixtures':'fixture.plate.hold'};
 const initial=masterById.get(new URLSearchParams(location.search).get('material')||anchors[location.hash]);if(initial)open(initial,null);

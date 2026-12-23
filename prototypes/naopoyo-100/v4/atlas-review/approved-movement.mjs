@@ -5,13 +5,13 @@ export const movementMaterials=[
   ['burrow','fixture.burrow','地下入口・出口'],['oneway','fixture.oneway','一方通行']
 ];
 
-export function approvedMovement(c,key,{role='entrance',direction='E',pair='A',conditions}={}){
+export function approvedMovement(c,key,{role='entrance',direction='E',pair='A',conditions,marksOnly=false}={}){
   const id=movementMaterials.find(([kind])=>key===kind)[1];
   if(key==='tunnel'||key==='oneway'){tile(c,id,key==='tunnel'?(conditions||{max:2}):{direction});return}
   c.save();
   if(key==='warp'){
     // Omitting the connection draws the original portal without the separate marker.
-    tile(c,id,{});
+    if(!marksOnly)tile(c,id,{});
     if(pair==='B'){
       c.scale(.01,.01);
       for(const [radius,width,color] of [[31,8,'#c9985e'],[23,2,'#f2dab4']]){
@@ -24,7 +24,7 @@ export function approvedMovement(c,key,{role='entrance',direction='E',pair='A',c
       c.stroke(new Path2D('M24 17 L32 25 M28 14 L36 22'));
     }
   }else{
-    tile(c,id,{});
+    if(!marksOnly)tile(c,id,{});
     c.scale(.01,.01);
     const ellipse=(y,rx,ry,color)=>{
       c.fillStyle=color;c.beginPath();c.ellipse(50,y,rx,ry,0,0,Math.PI*2);c.fill();

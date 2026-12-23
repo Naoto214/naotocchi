@@ -1,3 +1,4 @@
+import {auditSymbol} from './symbol-audit.mjs';
 import {additions} from './master-library.mjs';
 import {paintNew,loadMasterArt} from './master-paint.mjs';
 import {tile,loadArt} from '../../render.mjs';
@@ -33,6 +34,8 @@ function card(parent,entry,review){
     for(const [key,value] of [['必要性',review.need],['独自性',review.unique],['描画品質',review.quality],['整理先',review.target],['選定履歴','初版の未確定候補 → 本人の方針により保留']]){
       element('dt',list,key);element('dd',list,value);
     }
+    const audit=auditSymbol(entry);
+    for(const [title,key] of [['付加記号','meaning'],['仕様との関係','need'],['読み取りやすさ','clarity'],['表示案','proposal']]){element('dt',list,title);element('dd',list,audit[key])}
     element('small',details,entry.id).className='id';
   });
 }
