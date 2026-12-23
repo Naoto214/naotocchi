@@ -1347,7 +1347,7 @@ function create3DRenderer(M, o, onLost) {
         if(panorama && palm)continue;
         if(crown && sourcePart.shape==='trunk' && (palm || sourcePart===ob.parts[0] ||
           sourcePart===ob.parts[1] || sourcePart===ob.parts[2])) continue;
-        if(panorama && ob.type==='rockwall' && sourcePart.shape==='moss')continue;
+        if(panorama && ob.type==='rockwall' && ['moss','mound'].includes(sourcePart.shape))continue;
         const limestone = panorama && ['cliff','mound','pebble'].includes(sourcePart.shape);
         let pt = limestone ? {...sourcePart,color:'#ddd0b5'} : sourcePart;
         if (coastalScale && (pt.shape === 'flower' || pt.shape === 'blade')) {
@@ -1739,6 +1739,11 @@ function create3DRenderer(M, o, onLost) {
     if (!o.home && world.harbour?.artStudy) {
       const {variant}=world.harbour.artStudy;
       const controller = new AbortController();
+      // Limit fill rate on dense coastal scenes on high-density touch displays.
+      if(panorama && globalThis.matchMedia?.('(pointer: coarse)').matches && renderer.getPixelRatio()>1.4){
+        renderer.setPixelRatio(1.4);
+        renderer.setSize(W,H,false);
+      }
       coast = { variant, state:'loading', found:shoreFinds.size, picked:shoreFinds, controller };
       if(panorama){
         import('./art/coast/panorama.mjs').then(({composeCoast})=>{

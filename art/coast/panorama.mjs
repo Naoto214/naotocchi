@@ -61,6 +61,14 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere)
     const albedo=image(new URL('./surfaces/sand.webp',import.meta.url),true,true);
     const normal=image(new URL('./surfaces/sand-normal.webp',import.meta.url),false,true);
     albedo.repeat.setScalar(1.7);normal.repeat.copy(albedo.repeat);
+    // The original ground colours already contain the sand albedo. Keep
+    // their variation, while letting the photographed sand supply its hue.
+    const colors=terrain.geometry.getAttribute('color');
+    for(let i=0;i<colors.count;i++){
+      const lum=.22*colors.getX(i)+.70*colors.getY(i)+.08*colors.getZ(i);
+      colors.setXYZ(i,.71+.29*lum,.69+.31*lum,.65+.35*lum);
+    }
+    colors.needsUpdate=true;
     const surface=terrain.material;surface.map=albedo;surface.color.set('#fff0d5');
     // Lambert uses the existing contact-shadow shader. Upgrade only the response
     // to lighting and retain its uniforms and world-coordinate contact maps.
