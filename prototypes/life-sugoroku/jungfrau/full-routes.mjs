@@ -1,5 +1,5 @@
 import {roadSurface,railSurface,cableSurface} from '../board-transport-art.mjs';
-import {board,transport} from './board.mjs';
+import {board,transport} from './board-data.mjs';
 import {pilotBoard,pilotRoute,pilotRoads} from './pilot-routes.mjs';
 
 export const fullWidth = 2600;

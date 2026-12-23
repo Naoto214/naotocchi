@@ -1,4 +1,4 @@
-import {forkNames, transfers} from './board.mjs';
+import {forkNames, transfers} from './board-data.mjs';
 import {fullBoard, fullWidth, fullHeight, fullRoads, fullRoute, fullJourney, fullTransport} from './full-routes.mjs';
 import {fullTerrain, fullLandmarks} from './full-terrain.mjs';
 

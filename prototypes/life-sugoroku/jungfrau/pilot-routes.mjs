@@ -1,5 +1,5 @@
 import {roadSurface,railSurface,cableSurface,surfaceStroke} from '../board-transport-art.mjs';
-import {board,transport} from './board.mjs';
+import {board,transport} from './board-data.mjs';
 
 // Scene positions are ground contacts. Game IDs continue to identify the
 // corresponding stops, choices and tile effects in the regional stage.
