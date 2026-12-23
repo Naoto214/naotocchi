@@ -1,0 +1,192 @@
+{
+  "meguru.js": {
+    "before": "e1b290b22abd0f2928a5c96e3efd796df6d628a5",
+    "after": "31b601747cbab559d1c18121abd36c0859bc12dd",
+    "size": 1098913,
+    "reverse": [
+      [
+        390629,
+        391415,
+        ""
+      ],
+      [
+        375263,
+        375456,
+        "        artStudy={variant,x:670,z:4450,rack:{x:market.x-market.width/2-75,z:market.z-market.depth/2+90,width:54,depth:150}};\n"
+      ]
+    ]
+  },
+  "meguru-3d.mjs": {
+    "before": "b7c4da8c8e13b3549d40abb3df526dde17fab953",
+    "after": "66dca75f5cfcd695bd9ca24bb7234b09f2bb84f7",
+    "size": 194738,
+    "reverse": [
+      [
+        191470,
+        191512,
+        ""
+      ],
+      [
+        187485,
+        187590,
+        ""
+      ],
+      [
+        156317,
+        157084,
+        ""
+      ],
+      [
+        142686,
+        143670,
+        ""
+      ],
+      [
+        142317,
+        142588,
+        ""
+      ],
+      [
+        137965,
+        138085,
+        ""
+      ],
+      [
+        107098,
+        107367,
+        "        let pt = sourcePart;\n"
+      ],
+      [
+        106898,
+        106936,
+        ""
+      ],
+      [
+        104802,
+        104941,
+        ""
+      ],
+      [
+        96884,
+        97175,
+        "    const MAT = { statueHead: keep(new THREE.MeshLambertMaterial({ color: '#ffffff', flatShading: true, vertexColors: true })), trunk: flat('#7a5536'), cone: flat('#ffffff'), crown: flat('#ffffff'), rock: flat('#8c8f8a'), log: flat('#7a5436'), stump: flat('#8a6440'),\n"
+      ],
+      [
+        94124,
+        94334,
+        "      cliff: up(ruggedBox(coastalScale)), moss: keep(new THREE.IcosahedronGeometry(1, 1)), shore: keep(new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2).translate(0, 1.8, 0)),\n"
+      ],
+      [
+        93149,
+        93323,
+        "      cap: keep(new THREE.SphereGeometry(1, 6, 3, 0, TAU, 0, Math.PI / 2)), rock: (() => { const g = new THREE.DodecahedronGeometry(1, 0); if (coastalScale) {\n"
+      ],
+      [
+        91793,
+        91861,
+        "    tuft.count = marks.length; sc.add(tuft);\n"
+      ],
+      [
+        89383,
+        89517,
+        "    pads.count = land.length; pads.userData.softwareSurface=-2;road.userData.softwareSurface=-2;sc.add(pads);\n"
+      ],
+      [
+        88334,
+        88404,
+        "    road.count = pieces.length; sc.add(road);\n"
+      ],
+      [
+        77504,
+        77571,
+        ""
+      ],
+      [
+        76681,
+        77317,
+        ""
+      ],
+      [
+        40529,
+        40609,
+        "    if(homePartition)return surfaceY(x,z);\n"
+      ],
+      [
+        39324,
+        39826,
+        "  const sample = (x, z) => { const fx = Math.max(0, Math.min(nx - 1e-6, (x - x0) / cell)), fz = Math.max(0, Math.min(nz - 1e-6, (z - z0) / cell)), i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j, k = j * (nx + 1) + i; if(world.homeHabitat)return u+v<=1?H[k]*(1-u-v)+H[k+1]*u+H[k+nx+1]*v:H[k+1]*(1-v)+H[k+nx+2]*(u+v-1)+H[k+nx+1]*(1-u); return H[k] * (1 - u) * (1 - v) + H[k + 1] * u * (1 - v) + H[k + nx + 1] * (1 - u) * v + H[k + nx + 2] * u * v; };\n"
+      ],
+      [
+        38579,
+        38859,
+        ""
+      ]
+    ]
+  },
+  "world-atmosphere.mjs": {
+    "before": "fe1e8a1260e280c67a88b4b27b0b34140a5abe41",
+    "after": "1fd55c5770fde1145b4e1a4251df8dac9c21ef4f",
+    "size": 17934,
+    "reverse": [
+      [
+        6490,
+        6573,
+        "      clouds.visible = env.time !== 'night';\n"
+      ],
+      [
+        3133,
+        3184,
+        ""
+      ]
+    ]
+  },
+  "index.html": {
+    "before": "3f82e516cfb7260b5530c9d1dd0010355c38822b",
+    "after": "89df315497195176e0f78239ef62b89294b11314",
+    "size": 73934,
+    "reverse": [
+      [
+        71489,
+        71540,
+        "  <script src=\"meguru.js?v=f8e1acb35007\"></script>\n"
+      ],
+      [
+        71343,
+        71427,
+        "  <template id=\"meguru3dModule\" data-src=\"meguru-3d.mjs?v=5fe444565b98\"></template>\n"
+      ]
+    ]
+  },
+  "tools/pages/allowlist.json": {
+    "before": "229d91cb07a68697112899f7bf6e4d5423ace04f",
+    "after": "7d0bbddc1c7938ecb1f09a550a26fa24bd74d246",
+    "size": 331489,
+    "reverse": [
+      [
+        330081,
+        330594,
+        "    \"vendor/three-0.170.0/utils/BufferGeometryUtils.js\": \"b51ca35ecf919b99791cbf8a0f70804da90c400bd36b1b0ec975d50d0ba5567f\"\n"
+      ],
+      [
+        308900,
+        308996,
+        "    \"world-atmosphere.mjs\": \"ef2c0b83eca0306aa1dbb49202fd9d996559eaef59d170a7405dd062b6dd7380\",\n"
+      ],
+      [
+        294810,
+        294984,
+        "    \"meguru-3d.mjs\": \"5fe444565b983ff6f54e055c3db65a1134d37b6f746c0f48d976430944486c47\",\n    \"meguru.js\": \"f8e1acb35007988198da7f79543b480936dee0766ec903624655a4169ef0b88b\",\n"
+      ],
+      [
+        294070,
+        294156,
+        "    \"index.html\": \"38f74c1531e30fed6300b84eaeb21dea4925ad5814652db3aac5079993a51367\",\n"
+      ],
+      [
+        285977,
+        286302,
+        "    \"vendor/three-0.170.0/utils/BufferGeometryUtils.js\"\n"
+      ]
+    ]
+  }
+}

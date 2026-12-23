@@ -2593,7 +2593,7 @@
       const variant = globalThis.location?.search?.match(/[?&]coastArt=([AB])(?:&|$)/)?.[1];
       if (!island && (variant==='A' || variant==='B')) {
         const market=facilities.find(f=>f.spot==='fishmarket');
-        artStudy={variant,x:670,z:4450,rack:{x:market.x-market.width/2-75,z:market.z-market.depth/2+90,width:54,depth:150}};
+        artStudy={variant,panorama:/[?&]seaScenery=1(?:&|$)/.test(globalThis.location.search),x:670,z:4450,rack:{x:market.x-market.width/2-75,z:market.z-market.depth/2+90,width:54,depth:150}};
       }
       return { dock, berth, landing, boardingSpot, facilities, canvasProps, artStudy };
     }
@@ -2808,6 +2808,23 @@
             const inlet = [[x-560,z-480],[x-155,z-245],[x-22,z-130],[x,z],
               [x-12,z+145],[x-34,z+365],[x-240,z+490]];
             pts.splice(0, pts.length, ...pts.filter(q => Math.abs(q[1]-z) > 490).concat(inlet).sort((a,b) => a[1]-b[1]));
+          }
+          if(world.harbour?.artStudy?.panorama){
+            // Both the walkable boundary and the water mesh use this curve.
+            const smooth=[], farCove=z=>330-175*Math.cos((z-7350)/210);
+            for(let j=1;j<pts.length;j++){
+              const [x0,z0]=pts[j-1],[x1,z1]=pts[j];
+              const n=Math.max(1,Math.ceil((z1-z0)/90));
+              for(let i=0;i<n;i++){
+                const t=i/n,z=z0+(z1-z0)*t,k=t*t*(3-2*t);
+                let x=x0+(x1-x0)*k;
+                const far=Math.max(0,Math.min(1,(z-6730)/510));
+                if(far)x+=(farCove(z)-x)*far;
+                smooth.push([x,z]);
+              }
+            }
+            const lastZ=pts[pts.length-1][1];
+            pts.splice(0,pts.length,...smooth,[farCove(lastZ),lastZ]);
           }
           world.terrain = { kind: 'coast', side, pts };
           const xs = pts.map((q) => q[0]);

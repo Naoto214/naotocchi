@@ -4843,7 +4843,15 @@
     "art/coast/foreshore.mjs",
     "art/coast/tidepool.glb",
     "vendor/three-0.170.0/loaders/GLTFLoader.js",
-    "vendor/three-0.170.0/utils/BufferGeometryUtils.js"
+    "vendor/three-0.170.0/utils/BufferGeometryUtils.js",
+    "art/coast/village.mjs",
+    "art/coast/panorama.mjs",
+    "art/coast/headland.mjs",
+    "art/coast/groves.mjs",
+    "art/coast/surfaces/day.webp",
+    "art/coast/surfaces/sand-normal.webp",
+    "art/coast/surfaces/sand.webp",
+    "art/coast/surfaces/sunset.webp"
   ],
   "dynamic_families": [
     "assets/characters/**/*.png",
@@ -4932,7 +4940,7 @@
     "home-v8.css": "5b8d58a9f12f0fcd793f76f556a6e605ded679eaf25e48ed92636fc10c2a1603",
     "home-world.mjs": "28bf74a303e5176c590e1c3bf3ddda87cbcbcd8b894dee066c33e2cb8363e2cf",
     "illustration-catalog.js": "75f714c1d6ddb429f2d2eebab23f468d976d8e4201dcbaa10b91adfc3c84da0d",
-    "index.html": "38f74c1531e30fed6300b84eaeb21dea4925ad5814652db3aac5079993a51367",
+    "index.html": "98c044fb8cf9164d0b3d2faf1f0514a0aecf391d311870edc3903ace5138517f",
     "individuality-data.js": "abff7c551e89d5a4015e335db508ae53aced8583a9f278091dc486dd10e6de28",
     "individuality.js": "58f2b79761d45917fb07eaf8d48c1c2ae0f85e618e85b7bf2729e7691504679a",
     "item-memories.css": "8434fee41472c872e3c3ee168ee78335ce7ba091fb8a60a7c96fe35bec5e0eb8",
@@ -4940,8 +4948,8 @@
     "item-system.js": "1d26efb199fc1881208177167d75b3fc26fa09b5aabd93f65b74d70c60d008c9",
     "life-stage-profiles.js": "96996e9fdeaad4a835b12c4ccead57b00b21753b51675c56279670eadb971119",
     "local-scenery.js": "92cd3ea0c093c3474db3e0dc1aa69baa397a99ea4c037b471cad0f455f08621f",
-    "meguru-3d.mjs": "5fe444565b983ff6f54e055c3db65a1134d37b6f746c0f48d976430944486c47",
-    "meguru.js": "f8e1acb35007988198da7f79543b480936dee0766ec903624655a4169ef0b88b",
+    "meguru-3d.mjs": "a7e85116304bca05a574d7631baff347d39484e844d00459e8e45e0140eeb729",
+    "meguru.js": "ac4faaf9c97bc5816fc642617290a52b517c6ac6bb8e21186471c6419c42c00b",
     "minigame-reactions.js": "b610f680bcab47c5cde42aa11dad1735f78f759b3c81f10b4e1b7a6a6d31d724",
     "movie-dialogue.js": "d02d262c08995e86edaa476407652ce34de01720ab062f52d4ead98e8fb8ba80",
     "movie.css": "4c9414c01e23e20be0770fc3db0cc612197fdd25b5a9e76be61ecffdcea7f6cc",
@@ -5067,7 +5075,7 @@
     "ui-symbol-art.js": "dbdce7f8a51024f6de2e5cf60b5775f3fef307b8cb44474e1e9428fca5f68684",
     "ui.css": "d67bcd99128a0dfc4ec0c60a43e21469c4670dfecc71f1bafa4145fd0599446d",
     "vendor/three-0.170.0/three.module.min.js": "08fd7545d13d2c7fb65ab691530a802dafefd638596501854f267d0fb13c39e7",
-    "world-atmosphere.mjs": "ef2c0b83eca0306aa1dbb49202fd9d996559eaef59d170a7405dd062b6dd7380",
+    "world-atmosphere.mjs": "bdf8466f5de602b846144dee2f44c56f6d285b166d6d06fe4e95bdf90b059029",
     "world-ambient.mjs": "a6484ecf068c965ad8ad2bd2e137ad5376f5f06268d65cf6cf3f6a8b7e42d513",
     "world-environment.js": "ebc99d6055a3cfda262c49b90a8c3f2903198c18876337e5b4ea52fe02b591ec",
     "world-life.mjs": "6ddf8ad6adf853cdfd528e7b69035947072e93712e874acd61e7f30b2e1432c7",
@@ -5252,7 +5260,11 @@
     "art/coast/trial.mjs": "f01ff4b0e4094f133456101bbab329e1393d07930b4e9b2ee7d3f8be170bf115",
     "art/coast/foreshore.mjs": "ef6acb87a59c8b39887a5bed35bb04da22e1e735c9711a57093ebc1742fd9c37",
     "vendor/three-0.170.0/loaders/GLTFLoader.js": "f00a241c47de4821e7b6fa9c1d4a93465c263aa892955d1bd3bb324673ed1ef9",
-    "vendor/three-0.170.0/utils/BufferGeometryUtils.js": "b51ca35ecf919b99791cbf8a0f70804da90c400bd36b1b0ec975d50d0ba5567f"
+    "vendor/three-0.170.0/utils/BufferGeometryUtils.js": "b51ca35ecf919b99791cbf8a0f70804da90c400bd36b1b0ec975d50d0ba5567f",
+    "art/coast/village.mjs": "8b2bf2cd239617473c22f466494aa6db94d2e78f43325ee0625722334c5a3968",
+    "art/coast/panorama.mjs": "1d939df36a684067b835997522b1d83aa430e7d3944c5bd0b8ad24ec555db53a",
+    "art/coast/headland.mjs": "8c0ef5d3bf4b3a45fd114273af40efa86f6059060db370155f895ef49ecc6e91",
+    "art/coast/groves.mjs": "11dea9da7efc35b4ffa143cae56a6ee2b51622e8ccd1c7d765995f9f8d97ed8e"
   },
   "forbidden_patterns": [
     "^(?:docs|tests|tools|\\.github)/",

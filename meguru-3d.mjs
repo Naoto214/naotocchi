@@ -492,6 +492,12 @@ export function terrainGrid(world, M, objects) {
     if (T && T.kind === 'chasm' && T.pts) { const d = distToPolyline(T.pts, x, z), half = T.half || 230; if (d < half + 60) h = Math.min(h, -40 * (1 - smoothT(half - 40, half + 60, d))); }
     if (h > 0 && walk < 130) h *= smoothT(40, 130, walk);   // 格子(80)の 三角形が 道の へりを こえない はば   // 道 / spot の ふちでは 地面を 道の 面より 上げない(道の へりが ぎざぎざに うまらない)
     let ar = 0; for (const a of areas) { const ca = Math.cos(a.ang || 0), sa = Math.sin(a.ang || 0), lx = (x - a.x) * ca - (z - a.z) * sa, lz = (x - a.x) * sa + (z - a.z) * ca, e = (lx / (a.w / 2)) ** 2 + (lz / (a.h / 2)) ** 2; if (e < 1.3) ar = Math.max(ar, 1 - smoothT(0.6, 1.3, e)); }
+    if(world.harbour?.artStudy?.panorama){
+      const inland=x-M.shoreX(world,z);
+      const dune=Math.sin(z*.0026+x*.0033+.85*Math.sin(z*.006));
+      const lee=Math.max(0,dune)*Math.max(0,dune);
+      h+=(26+113*lee+46*n1(x/570,z/780))*smoothT(60,680,inland)*edge*plot;
+    }
     if (world.landscapeWeight) {
       h += (115*Math.exp(-((x-500)**2+(z-580)**2)/200000)
         + 42*Math.sin(x/495)*Math.cos(z/410))*open;
@@ -503,7 +509,7 @@ export function terrainGrid(world, M, objects) {
     H[k] = h; wet[k] = wv; AR[k] = ar;
     S[k] = 1 + Math.max(-0.22, Math.min(0.12, h / 70)) + n2(x / 60, z / 60) * 0.04;
   }
-  const sample = (x, z) => { const fx = Math.max(0, Math.min(nx - 1e-6, (x - x0) / cell)), fz = Math.max(0, Math.min(nz - 1e-6, (z - z0) / cell)), i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j, k = j * (nx + 1) + i; if(world.homeHabitat)return u+v<=1?H[k]*(1-u-v)+H[k+1]*u+H[k+nx+1]*v:H[k+1]*(1-v)+H[k+nx+2]*(u+v-1)+H[k+nx+1]*(1-u); return H[k] * (1 - u) * (1 - v) + H[k + 1] * u * (1 - v) + H[k + nx + 1] * (1 - u) * v + H[k + nx + 2] * u * v; };
+  const sample = (x, z) => { const fx = Math.max(0, Math.min(nx - 1e-6, (x - x0) / cell)), fz = Math.max(0, Math.min(nz - 1e-6, (z - z0) / cell)), i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j, k = j * (nx + 1) + i; if(world.homeHabitat || world.harbour?.artStudy?.panorama)return u+v<=1?H[k]*(1-u-v)+H[k+1]*u+H[k+nx+1]*v:H[k+1]*(1-v)+H[k+nx+2]*(u+v-1)+H[k+nx+1]*(1-u); return H[k] * (1 - u) * (1 - v) + H[k + 1] * u * (1 - v) + H[k + nx + 1] * (1 - u) * v + H[k + nx + 2] * u * v; };
   const homePartition=world.homeTrail?homeTrailPartition(world,sample):null;
   const surfaceY = (x, z) => { if(homePartition)return homePartitionHeight(homePartition,x,z); const g = sample(x, z), sd = sDist(x, z), b = sd.d < sd.w + 75 ? streamBedY(sd.d, sd.w, sd.river, sd.ditch) : null; return b == null ? g : Math.max(g, b); };
   // キャラの 足もと: 道 / spot の 上は 0(橋の 上は 床の 高さ)、そと は 地形(池 / 小川の 中では 水面 ちかく まで)
@@ -511,7 +517,7 @@ export function terrainGrid(world, M, objects) {
   const walkY = (x, z) => {
     const dockY = world.harbour && M.harbourDeckY(world.harbour.dock, x, z);
     if (dockY != null) return dockY;
-    if(homePartition)return surfaceY(x,z);
+    if(homePartition || world.harbour?.artStudy?.panorama)return surfaceY(x,z);
     if (segD(x, z) < 6 || spots.some((q) => q.kind !== 'water' && Math.hypot(q.x - x, q.z - z) < q.r)) {
       for (const c of decks) if (Math.hypot(c.x - x, c.z - z) < (c.w + 30) / Math.max(0.45, Math.abs(Math.sin(c.pathAng - c.streamAng))) + 20) return BRIDGE_DECK_Y;
       const sd = sDist(x, z); if (sd.d < sd.w * 0.9) return STREAM_WATER_Y[sd.river ? 'river' : sd.ditch ? 'ditch' : 'creek'] + 3;   // 水の 中の 道: 水面 ちかく(あさせを あるく)
@@ -1040,10 +1046,25 @@ function create3DRenderer(M, o, onLost) {
     g.computeVertexNormals();
     return g;
   }
+  // Broad wave-cut shelves with a narrowed crown and alternating hard strata.
+  function coastalOutcrop() {
+    const g=new THREE.CylinderGeometry(1,1,1,22,12);
+    const pos=g.attributes.position;
+    for(let i=0;i<pos.count;i++){
+      const x=pos.getX(i), z=pos.getZ(i), height=pos.getY(i)+.5;
+      const angle=Math.atan2(z,x);
+      const radius=(1-.46*height*height)*(.91+.06*Math.cos(3*angle)+.035*Math.sin(7*angle))
+        +.036*Math.sin(height*38+Math.sin(3*angle));
+      pos.setXYZ(i,x*radius+.12*height,height*(.89+.08*Math.cos(2*angle)*Math.hypot(x,z))-.5,z*radius);
+    }
+    g.computeVertexNormals();
+    return g;
+  }
   // ---------------- せかい(1 world に 1 かい だけ 組む)
   function buildWorldScene(world) {
     const sc = new THREE.Scene();
     const { objects } = M.worldObjects3d(world);
+    const panorama=!o.home && !!world.harbour?.artStudy?.panorama;
     const coastalScale = !o.home && ['sea', 'jungle'].includes(world.regionId);
     const prof0 = (M.REGION3D && M.REGION3D[world.corridor ? world.chartFrom : world.regionId]) || null;
     const lo = world.minX != null ? world.minX : -world.halfW, hi = world.maxX != null ? world.maxX : world.halfW;
@@ -1163,7 +1184,7 @@ function create3DRenderer(M, o, onLost) {
       tmp.scale.set(sg.half * 2, sg.height || 1.2, Math.max(1, tb - ta)); tmp.updateMatrix(); road.setMatrixAt(i, tmp.matrix);
       if (coloredPaths) road.setColorAt(i, new THREE.Color(sg.color || world.path));
     });
-    road.count = pieces.length; sc.add(road);
+    road.count = pieces.length; road.visible=!panorama; sc.add(road);
     // スポット: 2D の worldLayers と おなじ わけかた(water の spot は 池、ほかは 道の 面)
     const disc = keep(new THREE.CylinderGeometry(1, 1, 1, 28));
     // たき(ランドマーク)が たきつぼ を もつ spot は、spot の 池の かわりに その たきつぼ を つかう
@@ -1171,7 +1192,7 @@ function create3DRenderer(M, o, onLost) {
     const land = (world.spots || []).filter((q) => q.kind !== 'water' && !gaps.some((c) => Math.hypot(c.x - q.x, c.z - q.z) < q.r + c.w)), ponds = (world.spots || []).filter((q) => q.kind === 'water' && !ownPool.has(q.id) && !(terr && terr.anchorIds.has(q.id)));
     const pads = new THREE.InstancedMesh(disc, pathMat, Math.max(1, land.length));
     land.forEach((q, i) => { tmp.position.set(q.x, 0.7, -q.z); tmp.rotation.set(0, 0, 0); tmp.scale.set(q.r * 0.85, 1.4, q.r * 0.85); tmp.updateMatrix(); pads.setMatrixAt(i, tmp.matrix); });
-    pads.count = land.length; pads.userData.softwareSurface=-2;road.userData.softwareSurface=-2;sc.add(pads);
+    pads.count = land.length; pads.visible=!panorama; pads.userData.softwareSurface=-2;road.userData.softwareSurface=-2;sc.add(pads);
     // 地面の まだら(areas: したくさ など)と 草の たば(marks)。2D と おなじ データ
     const areas = world.areas || [];
     const patch = terr ? null : new THREE.InstancedMesh(keep(new THREE.CircleGeometry(1, 20).rotateX(-Math.PI / 2)), keep(new THREE.MeshLambertMaterial({ color: world.ground[1], transparent: true, opacity: 0.55, depthWrite: false })), Math.max(1, areas.length));
@@ -1188,7 +1209,7 @@ function create3DRenderer(M, o, onLost) {
     const marks = world.marks || [];
     const tuft = new THREE.InstancedMesh(keep(new THREE.ConeGeometry(1, 1, 3).translate(0, 0.5, 0)), keep(new THREE.MeshLambertMaterial({ color: (world.markStyle && world.markStyle.color) || world.ground[1], flatShading: true })), Math.max(1, marks.length));
     marks.forEach((mk, i) => { const r = mk.size * 0.45; tmp.position.set(mk.x, terr ? terr.surfaceY(mk.x, mk.z) : 0, -mk.z); tmp.rotation.set(0, hash01('m' + i) * TAU, 0); tmp.scale.set(r, mk.size * 1.4, r); tmp.updateMatrix(); tuft.setMatrixAt(i, tmp.matrix); });
-    tuft.count = marks.length; sc.add(tuft);
+    tuft.count = marks.length;tuft.visible=!panorama; sc.add(tuft);
 
     // かたい 物・草花: かたち ごとに InstancedMesh(draw call を ふやさない)
     const up = (g) => { g.translate(0, 0.5, 0); return keep(g); };
@@ -1200,7 +1221,7 @@ function create3DRenderer(M, o, onLost) {
       trunk: up(new THREE.CylinderGeometry(0.72, 1, 1, 7, 1, true)), cone: up(new THREE.ConeGeometry(1, 1, 8)), crown: keep(new THREE.IcosahedronGeometry(1, 1)),
       // Kit v2: ほそる 幹(taper 0.5)・えだはりの 小さな かたまり(20 三角形)・曲がった 昆布の は(帯)
       trunk2: up(new THREE.CylinderGeometry(0.5, 1, 1, 7, 1, true)), crownSmall: keep(new THREE.IcosahedronGeometry(1, 0)), kelpblade: up(kelpBladeGeometry()), frond: keep(frondGeometry()), palmLeaf: keep(palmLeafGeometry(coastalScale)),
-      cap: keep(new THREE.SphereGeometry(1, 6, 3, 0, TAU, 0, Math.PI / 2)), rock: (() => { const g = new THREE.DodecahedronGeometry(1, 0); if (coastalScale) {
+      cap: keep(new THREE.SphereGeometry(1, 6, 3, 0, TAU, 0, Math.PI / 2)), rock: (() => { const g = new THREE.DodecahedronGeometry(1, panorama ? 1 : 0); if (coastalScale) {
         const pos = g.attributes.position;
         for (let i = 0; i < pos.count; i++) {
           const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
@@ -1212,7 +1233,7 @@ function create3DRenderer(M, o, onLost) {
       g.translate(0, 0.35, 0); return keep(g); })(),
       log: (() => { const g = new THREE.CylinderGeometry(1, 1, 1, 8); g.rotateZ(Math.PI / 2); g.translate(0, 1, 0); return keep(g); })(), stump: up(new THREE.CylinderGeometry(0.9, 1, 1, 9)),
       pool: (() => { const g = new THREE.CircleGeometry(1, 24); g.rotateX(-Math.PI / 2); g.translate(0, 2.4, 0); return keep(g); })(), plank: up(new THREE.BoxGeometry(1, 1, 1)), fall: up(new THREE.PlaneGeometry(1, 1)),
-      cliff: up(ruggedBox(coastalScale)), moss: keep(new THREE.IcosahedronGeometry(1, 1)), shore: keep(new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2).translate(0, 1.8, 0)),
+      cliff: up(panorama ? coastalOutcrop() : ruggedBox(coastalScale)), moss: keep(new THREE.IcosahedronGeometry(1, 1)), shore: keep(new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2).translate(0, 1.8, 0)),
       // 小物は 三角形を けちる(そこ なし・かど すくなめ): くき 12・草 4・かさ 36・はしら 10
       stem: up(new THREE.CylinderGeometry(0.8, 1, 1, 6, 1, true)), blade: up(new THREE.ConeGeometry(1, 1, 4, 1, true)), petal: keep(new THREE.CircleGeometry(1, 6).rotateX(-Math.PI / 2)),
       statueHead: keep(statueHeadGeometry()), nut: keep(new THREE.IcosahedronGeometry(1, 0)), pebble: keep(new THREE.IcosahedronGeometry(1, 0).translate(0, 0.25, 0)), post: up(new THREE.CylinderGeometry(0.9, 1, 1, 5, 1, true)),
@@ -1226,7 +1247,7 @@ function create3DRenderer(M, o, onLost) {
       foam: keep(new THREE.CircleGeometry(1, 16).rotateX(-Math.PI / 2).translate(0, 3.2, 0)), wet: keep(new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2).translate(0, 1.0, 0)), mist: keep(new THREE.IcosahedronGeometry(1, 1)), litter: keep(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(0, 1.6, 0)),
     };
     const flat = (color) => keep(new THREE.MeshLambertMaterial({ color, flatShading: true }));
-    const MAT = { statueHead: keep(new THREE.MeshLambertMaterial({ color: '#ffffff', flatShading: true, vertexColors: true })), trunk: flat('#7a5536'), cone: flat('#ffffff'), crown: flat('#ffffff'), rock: flat('#8c8f8a'), log: flat('#7a5436'), stump: flat('#8a6440'),
+    const MAT = { statueHead: keep(new THREE.MeshLambertMaterial({ color: '#ffffff', flatShading: true, vertexColors: true })), trunk: flat('#7a5536'), cone: flat('#ffffff'), crown: flat('#ffffff'), rock: flat(panorama ? '#d3c7ab' : '#8c8f8a'), log: flat('#7a5436'), stump: flat('#8a6440'),
       pool: keep(new THREE.MeshPhongMaterial({ map: keep(waterTexture()), transparent: true, opacity: 0.92, shininess: 70, specular: '#d8ecff' })), shore: keep(new THREE.MeshLambertMaterial({ color: new THREE.Color(world.ground[1]).multiplyScalar(0.62) })),
       cliff: keep(new THREE.MeshLambertMaterial({ map: keep(cliffTexture()), color: '#c4c1b8' })), moss: flat('#5f8c46'), plank: flat('#9a7550'),   // AD v1: 岩 / がけは くらく つぶさない(明るめ)
       fall: keep(new THREE.MeshLambertMaterial({ map: keep(fallTexture()), transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false })),
@@ -1297,6 +1318,7 @@ function create3DRenderer(M, o, onLost) {
     }
     let count = 0;
     for (const ob of objects) {
+      if(panorama && (['grass','flower'].includes(ob.type) || ['cover:grass','cover:flowers','cover:bushes'].includes(ob.kind))) continue;
       count++;
       // Geometry pass(HQ-2): かたい 物 + あたりの ない 高い 物(ヤシ・電柱・サボテン・鳥居 …・群生は のぞく)も すかしの 候補。
       // あたりの ない 物は parts を 見てから(高さ ≥ ACTOR_SIZE × 0.9 の ときだけ)候補に 入れる
@@ -1322,9 +1344,12 @@ function create3DRenderer(M, o, onLost) {
           tint:t,color:ob.parts[0].color});
       }
       for (const sourcePart of ob.parts) {
+        if(panorama && palm)continue;
         if(crown && sourcePart.shape==='trunk' && (palm || sourcePart===ob.parts[0] ||
           sourcePart===ob.parts[1] || sourcePart===ob.parts[2])) continue;
-        let pt = sourcePart;
+        if(panorama && ob.type==='rockwall' && ['moss','mound'].includes(sourcePart.shape))continue;
+        const limestone = panorama && ['cliff','mound','pebble'].includes(sourcePart.shape);
+        let pt = limestone ? {...sourcePart,color:'#ddd0b5'} : sourcePart;
         if (coastalScale && (pt.shape === 'flower' || pt.shape === 'blade')) {
           // Keep ornamental foliage and the canopy at their own scale.
           if (pt.shape === 'flower' || ob.dressing || ob.type === 'grass') {
@@ -1663,6 +1688,9 @@ function create3DRenderer(M, o, onLost) {
         tmp.position.set(it.x, it.y, it.z); tmp.rotation.set(it.rx || 0, it.ry, it.rz || 0); tmp.scale.set(it.sx, it.sy, it.sz); tmp.updateMatrix(); m.setMatrixAt(i, tmp.matrix);
         if (it.color) m.setColorAt(i, col.set(it.color).multiplyScalar(0.94 + it.tint * 0.12)); else m.setColorAt(i, col.setScalar(0.9 + it.tint * 0.2));
       });
+      if(panorama && shape==='palmStem'){
+        m.material=keep(m.material.clone());m.material.visible=false;
+      }
       m.computeBoundingSphere();
       // 秋(2026-10-02・2D の 正本): 葉の palette の かんむり は 2D の 秋の いろ(#9a5f28 / #c8843a / #e8a85a)へ。明るさの 順は もとの まま。
       // かけ算の tint では みどりが だいだいに ならない(オリーブ に なった)ので、instance の いろを 秋の 組と 入れかえる。ジャングル / 色つきの 木(青い 木・きりの 木)は そのまま
@@ -1711,7 +1739,30 @@ function create3DRenderer(M, o, onLost) {
     if (!o.home && world.harbour?.artStudy) {
       const {variant}=world.harbour.artStudy;
       const controller = new AbortController();
+      // Limit fill rate on dense coastal scenes on high-density touch displays.
+      if(panorama && globalThis.matchMedia?.('(pointer: coarse)').matches && renderer.getPixelRatio()>1.4){
+        renderer.setPixelRatio(1.4);
+        renderer.setSize(W,H,false);
+      }
       coast = { variant, state:'loading', found:shoreFinds.size, picked:shoreFinds, controller };
+      if(panorama){
+        import('./art/coast/panorama.mjs').then(({composeCoast})=>{
+          if(controller.signal.aborted)return;
+          coast.scenery=composeCoast(THREE,sc,world,M,terr,keep,objects,ferry,atmosphere);
+          if(renderer.shadowMap){
+            renderer.shadowMap.enabled=true;
+            sun.castShadow=true;sun.shadow.mapSize.set(768,768);
+            Object.assign(sun.shadow.camera,{left:-860,right:860,top:860,bottom:-860,near:20,far:4500});
+            sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.0007;sun.shadow.normalBias=2;
+            sun.shadow.autoUpdate=false;sc.add(sun.target);
+            sc.traverse(mesh=>{
+              if(!mesh.isMesh)return;
+              if(/^(coast:|groves:palm)/.test(mesh.name))mesh.castShadow=true;
+              if(mesh.name==='terrain'||mesh.name.startsWith('coast:'))mesh.receiveShadow=true;
+            });
+          }
+        }).catch(error=>console.warn('Coastal panorama',error));
+      }
       import('./art/coast/trial.mjs').then(({mountCoast}) =>
           mountCoast(THREE,sc,world,M,terr,keep,variant,coast,controller.signal)
         ).catch(error => { if (!controller.signal.aborted) { coast.state='error'; console.warn('Coast trial',error); } });
@@ -1887,6 +1938,21 @@ function create3DRenderer(M, o, onLost) {
       const air = built.atmosphere.update(env, now || 0, camera, built.sun, animLv, qa?.state);
       built.air = air;
       built.coast?.update?.(air,built.atmosphere.clock.value);
+      if(built.coast?.scenery){
+        built.coast.scenery(air,built.atmosphere.clock.value,env,view.player,camera);
+        built.hemi.color.set(env.time==='night'?'#839cc5':'#cfe5f3');
+        built.hemi.groundColor.set('#bda88a');
+        built.hemi.intensity*=.88;built.sun.intensity*=1.28;
+        if(built.sun.castShadow){
+          const subject=built.sun.target.position;
+          const snapX=Math.round(view.player.x/96)*96,snapZ=-Math.round(view.player.z/96)*96;
+          if(subject.x!==snapX || subject.z!==snapZ || built.shadowTime!==env.time){
+            built.sun.shadow.needsUpdate=true;built.shadowTime=env.time;
+          }
+          subject.set(snapX,pyT,snapZ);
+          built.sun.position.multiplyScalar(2100).add(subject);
+        }
+      }
       built.leaves(view,built.terr,air,now,animLv,(mood.anim || built.motion?.[0]) === 'leaves' && env.season !== 'winter');
       built.roofSnow.value = roofSnowDepth(built.climate, env.season, air.layers.precipitation);
       built.sun.intensity *= 1 - 0.35 * air.cover;
@@ -2241,6 +2307,7 @@ function create3DRenderer(M, o, onLost) {
 
   function disposeScene(b) {
     b.coast?.controller.abort();
+    if(b.sun.castShadow && renderer.shadowMap){renderer.shadowMap.enabled=false;b.sun.shadow.dispose();}
     if (charPresenter) charPresenter.reset();
     for (const m of b.actors.values()) { b.sc.remove(m); m.material.dispose(); }
     for (const g of b.ghostPool) if (g.mesh) b.sc.remove(g.mesh);
@@ -2301,6 +2368,7 @@ function create3DRenderer(M, o, onLost) {
       return { mode:renderer.software?'canvas-3d':'webgl', calls: info.render.calls, triangles: info.render.triangles, textures: info.memory.textures, geometries: info.memory.geometries,
         objects: built ? built.objects : 0, actors: built ? built.actors.size : 0, drawMsAvg: xs.length ? xs.reduce((s, v) => s + v, 0) / xs.length : 0, drawMsP95: pick(0.95), pixelRatio: renderer.getPixelRatio(),
         char3d: charPresenter && C3.on ? charPresenter.stats() : null,
+        panorama:!!built?.coast?.scenery,
         cameraDistance: built?.boomLength,
         coastArt: built?.coast ? {variant:built.coast.variant,state:built.coast.state,found:built.coast.found} : null,
         ghosts: built ? Object.assign({ hiddenObjects: built.hidden.size, owners: [...built.hidden].map((oc) => oc.ob.id) }, built.ghostStat) : null,
