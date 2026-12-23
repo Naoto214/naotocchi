@@ -3,7 +3,7 @@
 *{box-sizing:border-box}body{margin:0;background:#f6f0df;color:#30463b;font:15px system-ui}header{max-width:60rem;margin:auto;padding:.6rem}summary{font-weight:700;cursor:pointer;min-height:40px}fieldset{display:flex;gap:6px;align-items:end;flex-wrap:wrap;margin:0 0 8px;padding:0;border:0}select,button{font:inherit;min-height:44px;border-radius:8px;border:1px solid #b3b6a5;padding:4px 8px;background:#fffcf6;color:inherit}button{background:#31594a;color:white}label{display:grid;flex:1;min-width:0}iframe{display:block;width:100%;height:82dvh;border:0}output{display:block}#numeric-copy{margin:.5rem 0}
 .direct-screen iframe{height:calc(100dvh - 60px)}#screens{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.75rem}#screens h2{width:100%;margin:.55rem 0 0;font-size:1rem}#screens a{padding:.45rem;background:#fff;color:#285441;border-radius:.4rem}#screens a[aria-current]{background:#285441;color:white}</style>
 <header><details open><summary>ユングフラウ試遊室 · 場面を選ぶ</summary>
-<p><a href="/qa/full/">通常対戦の全48マス盤面を画像で見る</a></p><p><a href="/qa/scenery/">日本編・以前のスイス編・承認済み12マスを比べる</a></p><p><a href="/qa/gallery/">以前の試遊画面</a></p><nav id="screens" aria-label="場面一覧"></nav>
+<p><a href="/qa/inspection/">分岐の行き先とマスの説明を見る</a></p><p><a href="/qa/full/">通常対戦の全48マス盤面を画像で見る</a></p><p><a href="/qa/scenery/">日本編・以前のスイス編・承認済み12マスを比べる</a></p><p><a href="/qa/gallery/">以前の試遊画面</a></p><nav id="screens" aria-label="場面一覧"></nav>
 <fieldset><label>地域・地点<select id="place"></select></label><button id="visit">現在地へ</button></fieldset>
 <fieldset><label>分岐地点<select id="fork"></select></label><button id="branch">分岐を試す</button></fieldset>
 <fieldset><label>帰還・乗換<select id="return-edge"></select></label><button id="ride">乗ってみる</button></fieldset>
@@ -59,7 +59,7 @@ const screens=new Map([
  ['country','国をえらぶ'],['title','スイスの地域選択'],['japan','日本・現在地'],['jungfrau','ユングフラウ・現在地'],['overview','ユングフラウ全体'],
  ...stage.board.map(n=>['place-'+n.id,n.label]),
  ...[['japan','日本'],['jungfrau','ユングフラウ']].flatMap(([id,name])=>
-  [['start','出発・もちもの'],['gauge','進化ゲージ'],['time','ときマス着地後'],['time-gauge','若返り後のゲージ'],['branch','分岐']].map(([scene,label])=>[id+'-'+scene,name+'・'+label])),
+  [['start','出発・もちもの'],['gauge','進化ゲージ'],['time','ときマス着地後'],['time-gauge','若返り後のゲージ'],['branch','分岐'],['forecast','分岐・残り4マス'],['inspect','盤面マスを調べる']].map(([scene,label])=>[id+'-'+scene,name+'・'+label])),
  ['legend','マス凡例'],['branch','ユングフラウ分岐'],['shop','旅の商店'],['inventory','もちもの例'],['evolution','自然進化'],
  ...['flee','catch','lights-out'].map(id=>['official-'+id,GAME_NAMES[id]])
 ]);
@@ -91,6 +91,11 @@ function showScreen(){
  if(selected==='branch'||selected.endsWith('-branch')){
   p.pos=board.find(n=>n.next.length>1).id;s.phase='branch';s.pending={staged:true,remaining:1,dice:[1],path:[p.pos]};
  }
+ if(selected.endsWith('-forecast')){
+  p.pos=stageId==='jungfrau'?21:13;
+  s.phase='branch';s.pending={staged:true,remaining:4,dice:[4],path:[p.pos]};
+ }
+ if(selected.endsWith('-inspect'))p.pos=stageId==='jungfrau'?21:13;
  if(selected==='shop'){p.pos=board.find(n=>n.type==='shop').id;s.phase='shop';s.pending={kind:'shop',tileId:p.pos};}
  if(selected==='inventory')p.items=['charm','seed','double'];
  if(selected==='evolution'){
@@ -117,6 +122,10 @@ function showScreen(){
  frame.contentWindow.lifeDebug.setState(s);
  const click=id=>doc.getElementById(id)?.click();
  click(selected==='overview'?'overview':'follow');
+ if(selected.endsWith('-inspect')){
+  const tile=doc.querySelector('#board-svg [data-node="'+p.pos+'"]');
+  tile?.dispatchEvent(new frame.contentWindow.KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));
+ }
  if(selected==='evolution')click('continue');
  if(selected==='inventory'||selected.endsWith('-start'))click('inventory');
  if(selected==='legend')doc.querySelector('.legend-details').open=true;
@@ -127,7 +136,7 @@ function showScreen(){
   });
   observer.observe(host,{childList:true});click('official-start');
  }
- const target=selected==='legend'?'.legend-details':selected==='inventory'||selected.endsWith('-start')?'.details':selected.endsWith('-gauge')?'.player-card':selected==='shop'||selected.endsWith('branch')||selected.endsWith('-time')?'.actions':selected.startsWith('official-')?'.official-panel':'#board-wrap';
+ const target=selected==='legend'?'.legend-details':selected==='inventory'||selected.endsWith('-start')?'.details':selected.endsWith('-gauge')?'.player-card':selected==='shop'||selected.endsWith('branch')||selected.endsWith('-forecast')||selected.endsWith('-time')?'.actions':selected.startsWith('official-')?'.official-panel':'#board-wrap';
  frame.scrollIntoView();doc.querySelector(target)?.scrollIntoView({block:'center'});
 }
 frame.addEventListener('load',showScreen,{once:true});

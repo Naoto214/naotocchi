@@ -27,3 +27,5 @@ for(const page of ['index.html','v4.html']){
 }
 
 cpSync('docs/jungfrau-stage/full-board',join(out,'qa/full'),{recursive:true});
+
+cpSync('docs/life-sugoroku/qa/route-inspection',join(out,'qa/inspection'),{recursive:true});

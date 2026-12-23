@@ -51,6 +51,30 @@ const server = http.createServer((req, res) => {
     assert.ok(evidence.match.games.length > 0);
     assert.deepEqual(evidence.match.errors, []);
     assert.deepEqual(evidence.errors, []);
+    for (const stage of ['meguru-japan', 'jungfrau']) {
+      await page.goto(base + '/prototypes/life-sugoroku/?qa=1&trialQA=1&stage=' + stage);
+      await page.locator('#new').click();
+      await page.locator('#start').click();
+      const before = await page.evaluate(() => {
+        const game = lifeDebug.getState();
+        const fork = lifeDebug.board.find(tile => tile.next.length === 2);
+        game.phase = 'branch';
+        game.players[0].pos = fork.id;
+        game.players[0].walkPath = [fork.id];
+        game.pending = {staged:true, remaining:1, dice:[1], path:[fork.id]};
+        lifeDebug.setState(game);
+        return JSON.stringify(lifeDebug.getState());
+      });
+      const card = page.locator('[data-inspect-scope]').first();
+      await card.locator('.branch-landing [data-inspect-node]').click();
+      assert.ok(await card.locator('[data-inspect-panel]').innerText());
+      assert.equal(await page.evaluate(() => JSON.stringify(lifeDebug.getState())), before);
+      const confirm = card.locator('[data-path]');
+      const target = Number(await confirm.getAttribute('data-path'));
+      await confirm.click();
+      await page.waitForFunction(id => lifeDebug.getState().players[0].pos === id, target);
+    }
+    assert.deepEqual(evidence.errors, []);
     console.log('FIRST START menu entry, 128 restored branches, 4-player 15R browser match passed');
   } finally {
     fs.writeFileSync(path.join(dest,'results.json'), JSON.stringify(evidence,null,2));
