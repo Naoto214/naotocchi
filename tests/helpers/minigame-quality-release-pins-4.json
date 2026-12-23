@@ -1,0 +1,223 @@
+{
+ "docs/minigame-quality/STANDARDS.md": {
+  "size": 26367,
+  "after": "e49a14dc497472c217510e263fd9a037f01530d3",
+  "before": "205a07014c0159758cd509beda2523bf660b07e4",
+  "reverse": [
+   [
+    23748,
+    26367,
+    ""
+   ],
+   [
+    17540,
+    17627,
+    "10. 面白さ：Q-FN-1〜4（単調なら、キャラの声かけ）\n"
+   ],
+   [
+    12352,
+    13519,
+    ""
+   ]
+  ]
+ },
+ "games.js": {
+  "size": 1070944,
+  "after": "df9cfae145b4942b866bf7c675ba89014a60723e",
+  "before": "fd916a71b5dd1c14b5f82f9e238929edaa85267f",
+  "reverse": [
+   [
+    66174,
+    66467,
+    "          say(over ? `${n}だんつんだ!` : `⏰ ${n}だんつんだ!✨${perfects}`, 2600); buddy.line = n >= 10 ? 'よくやった!' : 'おつかれさま!'; buddy.lineUntil = performance.now() + 2600; render(performance.now());\n"
+   ],
+   [
+    60468,
+    61469,
+    "            ctx.font = 'bold 11px sans-serif'; const bw = (ctx.measureText(buddy.line)?.width || buddy.line.length * 11) + 12, bx = Math.max(4, W - 6 - bw), by = cy + 18;\n            ctx.globalAlpha = clamp((buddy.lineUntil - now) / 250, 0, 1); ctx.fillStyle = 'rgba(255,255,255,.92)'; mgRoundRect(ctx, bx, by, bw, 18, 9);\n            ctx.beginPath(); ctx.moveTo(cx - 4, by + 1); ctx.lineTo(cx, by - 5); ctx.lineTo(cx + 4, by + 1); ctx.closePath(); ctx.fill();\n            ctx.fillStyle = '#7a3b12'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(buddy.line, bx + bw / 2, by + 9.5);\n"
+   ],
+   [
+    58107,
+    58598,
+    "          if (!over && !buddy.lastCall && DURATION_MS - (now - startTime) < 5000) { buddy.lastCall = 1; buddy.line = 'ラストスパート!'; buddy.lineUntil = now + 1600; }\n"
+   ],
+   [
+    55004,
+    55358,
+    "          if (overlap <= 4) { over = true; shake = 12; scraps.push({ x: falling.x, w: falling.w, y: falling.y, vy: 60, vx: falling.x < top.x ? -60 : 60, rot: 0, color: falling.color }); falling = null; say('💥おちた…', 1500); buddy.line = 'どんまい!'; buddy.lineUntil = performance.now() + 1500; setTimeout(() => { if (running) finish(); }, 1400); return; }\n"
+   ],
+   [
+    52318,
+    52805,
+    "        // 5だんごとの 声は 高さに あう ことば(空の 色も 高く なるほど 夜空へ かわる)\n        const LEVEL_WORDS = ['だん!たかいぞ!', 'だん!いい景色!', 'だん!雲までとどく!', 'だん!星が見える!'];\n        const cheer = (kind) => { const list = CHEER[kind]; buddy.line = list[buddy.n++ % list.length]; buddy.lineUntil = performance.now() + 1300; buddy.hop = 1; };\n"
+   ],
+   [
+    51669,
+    52307,
+    "          perfect: ['よくやった!', 'ぴったり!', 'うまい!', 'その調子!'],\n          combo: ['すごい連続!', 'とまらない!', '名人だ!'],\n          ok: ['いいね!', 'その調子!', 'ナイス!'],\n          thin: ['おちついて!', 'まだいける!', 'ゆっくりね!'],\n"
+   ],
+   [
+    51211,
+    51645,
+    "        const buddy = { y: GROUND - BLOCK_H, hop: 0, line: 'がんばれ!', lineUntil: startTime + 1800, n: 0, lastCall: 0 };\n"
+   ],
+   [
+    45874,
+    46016,
+    ""
+   ],
+   [
+    44741,
+    44766,
+    ""
+   ],
+   [
+    43250,
+    43543,
+    "          ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(W / 2, H - 6, 20, 6, 0, 0, Math.PI * 2); ctx.fill();\n          ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = 6; ctx.fillText(pet, W / 2, H - 8 + bob); ctx.shadowBlur = 0;\n"
+   ],
+   [
+    42377,
+    43155,
+    "          const bob = Math.sin(now / 90) * 1.5;\n"
+   ],
+   [
+    40217,
+    41047,
+    "                if (it.bad) { sfx('bad'); bad++; combo = 0; points = Math.max(0, points - 8); flash = 0.5; shake = 0.25; say('💥ぶつかった!'); }\n                else { sfx('coin'); good++; combo++; bestCombo = Math.max(bestCombo, combo); points += 8 + Math.min(6, combo * 1.5); sparkle = 1; it.got = true; say(combo >= 3 ? '✨ ' + combo + '連続!' : 'ゲット!', 600); }\n"
+   ],
+   [
+    37529,
+    38671,
+    ""
+   ],
+   [
+    37021,
+    37425,
+    "          if (position + PLAYER_Z + SEG_LEN * AHEAD > nextSpawnZ) { spawn(); nextSpawnZ = position + PLAYER_Z + SEG_LEN * AHEAD + gap; }\n"
+   ],
+   [
+    36103,
+    36598,
+    "          speed = Math.min(target, speed + target * dt / 1.2);\n"
+   ],
+   [
+    27006,
+    32640,
+    ""
+   ],
+   [
+    23543,
+    23911,
+    "          <div class=\"mg-hint\" id=\"lrHint\">パッドの左半分をタップで左へ、右半分で右へ1レーン。まるく光るものは取って、赤いトゲトゲはよけよう。</div>\n"
+   ]
+  ]
+ },
+ "index.html": {
+  "size": 73934,
+  "after": "f0b2c2b94c0d63c842f2374d95b12c213806b325",
+  "before": "a6bbaa0c8712a9c156e9b515bc64d80c7763910c",
+  "reverse": [
+   [
+    71590,
+    71640,
+    "  <script src=\"games.js?v=1b8088b53f73\"></script>\n"
+   ]
+  ]
+ },
+ "tests/helpers/approved-notation-v6.cjs": {
+  "size": 6104,
+  "after": "3daed9ad8fda308bb70b6077eb1092fd513b7db4",
+  "before": "d7838c5ada9b6b71262b4fa438af3ba689f50a49",
+  "reverse": [
+   [
+    2417,
+    2482,
+    ""
+   ],
+   [
+    2128,
+    2368,
+    ""
+   ]
+  ]
+ },
+ "tests/helpers/home-ambience-release.json": {
+  "size": 7524,
+  "after": "d6a7915cc89366605dfab11ffd21aa5584a3fe2c",
+  "before": "96edbf422379349aa5d2080af7b195b3d5557879",
+  "reverse": [
+   [
+    6827,
+    6913,
+    "    \"index.html\": \"9da326a0e77b8df0710ed4454f542e735c01b8a24938a88b8420d9535a11aa9c\",\n"
+   ],
+   [
+    4633,
+    4717,
+    "    \"games.js\": \"1b8088b53f73ec0bec95dfdb05feb18f9d53a672d65588d4477d181cb61f3e05\",\n"
+   ],
+   [
+    2,
+    84,
+    "  \"manifest\": \"cd4a14b73b32c14cc0eb2579616efc9e4bbb1b4387b620c52f0932f53ef08cae\",\n"
+   ]
+  ]
+ },
+ "tests/minigame-phase2-space-meteor-test.cjs": {
+  "size": 11565,
+  "after": "80a97ade96a2057ac3deb32cee5c1f7117baca64",
+  "before": "c64308d9c9b5b339aeacf7a799152cfb5652696f",
+  "reverse": [
+   [
+    10661,
+    10841,
+    "  'p3-drive': 'e996694a6a001411',\n  'road-themed': '0d11d7b3623775ca',\n  'road-city': 'e996694a6a001411',\n  'road-jungle': 'e996694a6a001411',\n  'road-desert': 'e996694a6a001411',\n"
+   ],
+   [
+    10363,
+    10644,
+    ""
+   ]
+  ]
+ },
+ "tests/minigame-quality-standards-test.cjs": {
+  "size": 21461,
+  "after": "b671d44b496e804f91fcf6e3ab16830b0b50861c",
+  "before": "a81377b4e87f6951bcf310a472767d3d450e8fbe",
+  "reverse": [
+   [
+    18687,
+    18769,
+    "    assert.ok(said.has('がんばれ!'), 'cheers at the start: ' + [...said]);\n"
+   ],
+   [
+    16664,
+    17517,
+    "  const CHEERS = /^(がんばれ!|よくやった!|ぴったり!|うまい!|その調子!|すごい連続!|とまらない!|名人だ!|いいね!|ナイス!|おちついて!|まだいける!|ゆっくりね!|どんまい!|ラストスパート!|おつかれさま!|\\d+だん!(たかいぞ|いい景色|雲までとどく|星が見える)!)$/;\n"
+   ],
+   [
+    13727,
+    16557,
+    ""
+   ]
+  ]
+ },
+ "tools/pages/allowlist.json": {
+  "size": 330166,
+  "after": "136b23b8373d9598b3398539a7fb81a1aeb3a4c0",
+  "before": "fde4bbda05bf1158ced135d9a1ac9893535dcb9d",
+  "reverse": [
+   [
+    293573,
+    293659,
+    "    \"index.html\": \"9da326a0e77b8df0710ed4454f542e735c01b8a24938a88b8420d9535a11aa9c\",\n"
+   ],
+   [
+    291169,
+    291253,
+    "    \"games.js\": \"1b8088b53f73ec0bec95dfdb05feb18f9d53a672d65588d4477d181cb61f3e05\",\n"
+   ]
+  ]
+ }
+}
