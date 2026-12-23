@@ -1,0 +1,499 @@
+{
+ "docs/minigame-quality/PROGRESS.md": {
+  "size": 28386,
+  "after": "5754a6fab93d57cae4fa22cf6c585ba86fdf0bd4",
+  "before": "420e69ac27d4b8288b62c2497eb4ef79f0a2ba04",
+  "reverse": [
+   [
+    21994,
+    22361,
+    "| `stack-leaves` | おちばタワー | — | （調査）5〜6秒で崩れると記録・コインなし | つみあげタワーと同じ本体：キャラの声かけ・すぐ崩れても記録 | stack-themedから | ✅ | ✅ | #636 | ✅本番 | ✅ | 未実施 | 🔁要再確認 |\n"
+   ],
+   [
+    20762,
+    21873,
+    "| `road-jungle` | ジャングルラン | — | — | ロードランと同じ本体：速さ・しるし・2分割パッド・点数<br>後半の速さ（ロードランから） | road-themedから | ✅ | ✅ | #626・#636 | ✅本番 | ✅ | 未実施 | 🔁要再確認 |\n| `road-desert` | さばくラン | — | — | ロードランと同じ本体：速さ・しるし・2分割パッド・点数<br>後半の速さ（ロードランから） | road-themedから | ✅ | ✅ | #626・#636 | ✅本番 | ✅ | 未実施 | 🔁要再確認 |\n| `stack-sakura` | さくらタワー | — | （調査）5〜6秒で崩れると記録・コインなし | つみあげタワーと同じ本体：キャラの声かけ・すぐ崩れても記録 | stack-themedから | ✅ | ✅ | #636 | ✅本番 | ✅ | 未実施 | 🔁要再確認 |\n"
+   ],
+   [
+    18618,
+    19725,
+    "| `road-city` | とかいラン | — | — | ロードランと同じ本体：速さ・しるし・2分割パッド・点数<br>後半の速さ（ロードランから） | road-themedから | ✅ | ✅ | #626・#636 | ✅本番 | ✅ | 未実施 | 🔁要再確認 |\n| `stack-harvest` | しゅうかくタワー | — | （調査）5〜6秒で崩れると記録・コインなし | つみあげタワーと同じ本体：キャラの声かけ・すぐ崩れても記録 | stack-themedから | ✅ | ✅ | #636 | ✅本番 | ✅ | 未実施 | 🔁要再確認 |\n| `stack-acorn` | きのみタワー | — | （調査）5〜6秒で崩れると記録・コインなし | つみあげタワーと同じ本体：キャラの声かけ・すぐ崩れても記録 | stack-themedから | ✅ | ✅ | #636 | ✅本番 | ✅ | 未実施 | 🔁要再確認 |\n"
+   ],
+   [
+    7763,
+    8531,
+    "| `p3-space` | うちゅうフライト3D | — | — | ロードランと同じ本体：速さ・しるし・2分割パッド・点数<br>景色から星（取る物と同じ絵）を除外 | road-themedから | ✅ | ✅ | #626 | ✅本番 | ✅ | 未実施 | 🔁要再確認 |\n| `p3-drive` | ハイウェイ3D | — | — | ロードランと同じ本体：速さ・しるし・2分割パッド・点数<br>後半の速さ（ロードランから） | road-themedから | ✅ | ✅ | #626・#636 | ✅本番 | ✅ | 未実施 | 🔁要再確認 |\n"
+   ],
+   [
+    4522,
+    6588,
+    "| `road-themed` | ロードラン | ✅済 | 速すぎる（開始直後から最高速）<br>良い物・悪い物の区別がつきにくい<br>左右ボタンの反応が悪い（小さな矢印以外は無反応）<br>（調査）点数が物の数に依存<br>（本人 2026-12-16）後半もう少し速くてもよい | 序盤ゆっくり→徐々に速く・後半は2こ組<br>丸い光＋／赤トゲ✕のしるし・開始時の見本<br>左右2分割パッド（押した瞬間に1レーン）<br>点数を割合で計算<br>海テーマの景色から🐚（取る物と同じ絵）を除外<br>後半を速く（最高速26〜31・前半はほぼ同じ） | — | ✅ | ✅ | #626・#636 | ✅本番 | ✅ | 未実施 | 🔁要再確認 |\n| `stack-themed` | つみあげタワー | ✅済 | （本人 2026-12-16）少し単調<br>（調査）5〜6秒で崩れると記録・コインなし | キャラが空とぶくるまでタワーと一緒にのぼり声かけ<br>2回落として1だん積めば記録 | — | ✅ | ✅ | #636 | ✅本番 | ✅ | 未実施 | 🔁要再確認 |\n| `stack-snowman` | ゆきだるまタワー | — | （調査）5〜6秒で崩れると記録・コインなし | つみあげタワーと同じ本体：キャラの声かけ・すぐ崩れても記録 | stack-themedから | ✅ | ✅ | #636 | ✅本番 | ✅ | 未実施 | 🔁要再確認 |\n"
+   ],
+   [
+    3397,
+    4247,
+    ""
+   ],
+   [
+    340,
+    442,
+    "- 本番での自動操作確認済み：29本／スマートフォン実機での確認済み：0本\n"
+   ]
+  ]
+ },
+ "docs/minigame-quality/STANDARDS.md": {
+  "size": 26818,
+  "after": "f93036a9c51b23246db42f9c509663367a793fa4",
+  "before": "205a07014c0159758cd509beda2523bf660b07e4",
+  "reverse": [
+   [
+    23748,
+    26818,
+    ""
+   ],
+   [
+    17540,
+    17627,
+    "10. 面白さ：Q-FN-1〜4（単調なら、キャラの声かけ）\n"
+   ],
+   [
+    12352,
+    13519,
+    ""
+   ]
+  ]
+ },
+ "docs/minigame-quality/progress.json": {
+  "size": 56631,
+  "after": "2d5b0c45e4939533640fa9458fdfcfac9f770a15",
+  "before": "7d29519c7d5e1449d9e621ce87453c1853adc310",
+  "reverse": [
+   [
+    40884,
+    40899,
+    "   \"notes\": [],\n   \"prodTest\": \"pass\"\n"
+   ],
+   [
+    40813,
+    40856,
+    "   \"pr\": \"#636\",\n   \"deploy\": \"live\",\n"
+   ],
+   [
+    40559,
+    40724,
+    "    \"つみあげタワーと同じ本体：キャラの声かけ・すぐ崩れても記録\"\n"
+   ],
+   [
+    40014,
+    40029,
+    "   \"notes\": [],\n   \"prodTest\": \"pass\"\n"
+   ],
+   [
+    39943,
+    39986,
+    "   \"pr\": \"#636\",\n   \"deploy\": \"live\",\n"
+   ],
+   [
+    39689,
+    39854,
+    "    \"つみあげタワーと同じ本体：キャラの声かけ・すぐ崩れても記録\"\n"
+   ],
+   [
+    39456,
+    39471,
+    "   \"notes\": [],\n   \"prodTest\": \"pass\"\n"
+   ],
+   [
+    39378,
+    39428,
+    "   \"pr\": \"#626・#636\",\n   \"deploy\": \"live\",\n"
+   ],
+   [
+    39152,
+    39290,
+    "    \"後半の速さ（ロードランから）\"\n"
+   ],
+   [
+    38906,
+    38921,
+    "   \"notes\": [],\n   \"prodTest\": \"pass\"\n"
+   ],
+   [
+    38828,
+    38878,
+    "   \"pr\": \"#626・#636\",\n   \"deploy\": \"live\",\n"
+   ],
+   [
+    38602,
+    38740,
+    "    \"後半の速さ（ロードランから）\"\n"
+   ],
+   [
+    36309,
+    36324,
+    "   \"notes\": [],\n   \"prodTest\": \"pass\"\n"
+   ],
+   [
+    36238,
+    36281,
+    "   \"pr\": \"#636\",\n   \"deploy\": \"live\",\n"
+   ],
+   [
+    35984,
+    36149,
+    "    \"つみあげタワーと同じ本体：キャラの声かけ・すぐ崩れても記録\"\n"
+   ],
+   [
+    35752,
+    35767,
+    "   \"notes\": [],\n   \"prodTest\": \"pass\"\n"
+   ],
+   [
+    35681,
+    35724,
+    "   \"pr\": \"#636\",\n   \"deploy\": \"live\",\n"
+   ],
+   [
+    35427,
+    35592,
+    "    \"つみあげタワーと同じ本体：キャラの声かけ・すぐ崩れても記録\"\n"
+   ],
+   [
+    35187,
+    35202,
+    "   \"notes\": [],\n   \"prodTest\": \"pass\"\n"
+   ],
+   [
+    35109,
+    35159,
+    "   \"pr\": \"#626・#636\",\n   \"deploy\": \"live\",\n"
+   ],
+   [
+    34883,
+    35021,
+    "    \"後半の速さ（ロードランから）\"\n"
+   ],
+   [
+    10335,
+    10350,
+    "   \"notes\": [],\n   \"prodTest\": \"pass\"\n"
+   ],
+   [
+    10257,
+    10307,
+    "   \"pr\": \"#626・#636\",\n   \"deploy\": \"live\",\n"
+   ],
+   [
+    10031,
+    10169,
+    "    \"後半の速さ（ロードランから）\"\n"
+   ],
+   [
+    9786,
+    9801,
+    "   \"notes\": [],\n   \"prodTest\": \"pass\"\n"
+   ],
+   [
+    9715,
+    9758,
+    "   \"pr\": \"#626\",\n   \"deploy\": \"live\",\n"
+   ],
+   [
+    9459,
+    9627,
+    "    \"景色から星（取る物と同じ絵）を除外\"\n"
+   ],
+   [
+    6284,
+    6299,
+    "   \"notes\": [],\n   \"prodTest\": \"pass\"\n"
+   ],
+   [
+    6213,
+    6256,
+    "   \"pr\": \"#636\",\n   \"deploy\": \"live\",\n"
+   ],
+   [
+    5959,
+    6124,
+    "    \"つみあげタワーと同じ本体：キャラの声かけ・すぐ崩れても記録\"\n"
+   ],
+   [
+    5719,
+    5734,
+    "   \"notes\": [],\n   \"prodTest\": \"pass\"\n"
+   ],
+   [
+    5648,
+    5691,
+    "   \"pr\": \"#636\",\n   \"deploy\": \"live\",\n"
+   ],
+   [
+    5434,
+    5569,
+    "    \"2回落として1だん積めば記録\"\n"
+   ],
+   [
+    5146,
+    5327,
+    "    \"（調査）5〜6秒で崩れると記録・コインなし\"\n"
+   ],
+   [
+    4959,
+    4974,
+    "   \"notes\": [],\n   \"prodTest\": \"pass\"\n"
+   ],
+   [
+    4881,
+    4931,
+    "   \"pr\": \"#626・#636\",\n   \"deploy\": \"live\",\n"
+   ],
+   [
+    4559,
+    4802,
+    "    \"後半を速く（最高速26〜31・前半はほぼ同じ）\"\n"
+   ],
+   [
+    3952,
+    4230,
+    "    \"（本人 2026-12-16）後半もう少し速くてもよい\"\n"
+   ],
+   [
+    2611,
+    3579,
+    ""
+   ],
+   [
+    2,
+    28,
+    " \"updated\": \"2026-12-16\",\n"
+   ]
+  ]
+ },
+ "games.js": {
+  "size": 1070944,
+  "after": "df9cfae145b4942b866bf7c675ba89014a60723e",
+  "before": "fd916a71b5dd1c14b5f82f9e238929edaa85267f",
+  "reverse": [
+   [
+    66174,
+    66467,
+    "          say(over ? `${n}だんつんだ!` : `⏰ ${n}だんつんだ!✨${perfects}`, 2600); buddy.line = n >= 10 ? 'よくやった!' : 'おつかれさま!'; buddy.lineUntil = performance.now() + 2600; render(performance.now());\n"
+   ],
+   [
+    60468,
+    61469,
+    "            ctx.font = 'bold 11px sans-serif'; const bw = (ctx.measureText(buddy.line)?.width || buddy.line.length * 11) + 12, bx = Math.max(4, W - 6 - bw), by = cy + 18;\n            ctx.globalAlpha = clamp((buddy.lineUntil - now) / 250, 0, 1); ctx.fillStyle = 'rgba(255,255,255,.92)'; mgRoundRect(ctx, bx, by, bw, 18, 9);\n            ctx.beginPath(); ctx.moveTo(cx - 4, by + 1); ctx.lineTo(cx, by - 5); ctx.lineTo(cx + 4, by + 1); ctx.closePath(); ctx.fill();\n            ctx.fillStyle = '#7a3b12'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(buddy.line, bx + bw / 2, by + 9.5);\n"
+   ],
+   [
+    58107,
+    58598,
+    "          if (!over && !buddy.lastCall && DURATION_MS - (now - startTime) < 5000) { buddy.lastCall = 1; buddy.line = 'ラストスパート!'; buddy.lineUntil = now + 1600; }\n"
+   ],
+   [
+    55004,
+    55358,
+    "          if (overlap <= 4) { over = true; shake = 12; scraps.push({ x: falling.x, w: falling.w, y: falling.y, vy: 60, vx: falling.x < top.x ? -60 : 60, rot: 0, color: falling.color }); falling = null; say('💥おちた…', 1500); buddy.line = 'どんまい!'; buddy.lineUntil = performance.now() + 1500; setTimeout(() => { if (running) finish(); }, 1400); return; }\n"
+   ],
+   [
+    52318,
+    52805,
+    "        // 5だんごとの 声は 高さに あう ことば(空の 色も 高く なるほど 夜空へ かわる)\n        const LEVEL_WORDS = ['だん!たかいぞ!', 'だん!いい景色!', 'だん!雲までとどく!', 'だん!星が見える!'];\n        const cheer = (kind) => { const list = CHEER[kind]; buddy.line = list[buddy.n++ % list.length]; buddy.lineUntil = performance.now() + 1300; buddy.hop = 1; };\n"
+   ],
+   [
+    51669,
+    52307,
+    "          perfect: ['よくやった!', 'ぴったり!', 'うまい!', 'その調子!'],\n          combo: ['すごい連続!', 'とまらない!', '名人だ!'],\n          ok: ['いいね!', 'その調子!', 'ナイス!'],\n          thin: ['おちついて!', 'まだいける!', 'ゆっくりね!'],\n"
+   ],
+   [
+    51211,
+    51645,
+    "        const buddy = { y: GROUND - BLOCK_H, hop: 0, line: 'がんばれ!', lineUntil: startTime + 1800, n: 0, lastCall: 0 };\n"
+   ],
+   [
+    45874,
+    46016,
+    ""
+   ],
+   [
+    44741,
+    44766,
+    ""
+   ],
+   [
+    43250,
+    43543,
+    "          ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(W / 2, H - 6, 20, 6, 0, 0, Math.PI * 2); ctx.fill();\n          ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = 6; ctx.fillText(pet, W / 2, H - 8 + bob); ctx.shadowBlur = 0;\n"
+   ],
+   [
+    42377,
+    43155,
+    "          const bob = Math.sin(now / 90) * 1.5;\n"
+   ],
+   [
+    40217,
+    41047,
+    "                if (it.bad) { sfx('bad'); bad++; combo = 0; points = Math.max(0, points - 8); flash = 0.5; shake = 0.25; say('💥ぶつかった!'); }\n                else { sfx('coin'); good++; combo++; bestCombo = Math.max(bestCombo, combo); points += 8 + Math.min(6, combo * 1.5); sparkle = 1; it.got = true; say(combo >= 3 ? '✨ ' + combo + '連続!' : 'ゲット!', 600); }\n"
+   ],
+   [
+    37529,
+    38671,
+    ""
+   ],
+   [
+    37021,
+    37425,
+    "          if (position + PLAYER_Z + SEG_LEN * AHEAD > nextSpawnZ) { spawn(); nextSpawnZ = position + PLAYER_Z + SEG_LEN * AHEAD + gap; }\n"
+   ],
+   [
+    36103,
+    36598,
+    "          speed = Math.min(target, speed + target * dt / 1.2);\n"
+   ],
+   [
+    27006,
+    32640,
+    ""
+   ],
+   [
+    23543,
+    23911,
+    "          <div class=\"mg-hint\" id=\"lrHint\">パッドの左半分をタップで左へ、右半分で右へ1レーン。まるく光るものは取って、赤いトゲトゲはよけよう。</div>\n"
+   ]
+  ]
+ },
+ "index.html": {
+  "size": 73934,
+  "after": "f0b2c2b94c0d63c842f2374d95b12c213806b325",
+  "before": "a6bbaa0c8712a9c156e9b515bc64d80c7763910c",
+  "reverse": [
+   [
+    71590,
+    71640,
+    "  <script src=\"games.js?v=1b8088b53f73\"></script>\n"
+   ]
+  ]
+ },
+ "tests/helpers/approved-notation-v6.cjs": {
+  "size": 6104,
+  "after": "3daed9ad8fda308bb70b6077eb1092fd513b7db4",
+  "before": "d7838c5ada9b6b71262b4fa438af3ba689f50a49",
+  "reverse": [
+   [
+    2417,
+    2482,
+    ""
+   ],
+   [
+    2128,
+    2368,
+    ""
+   ]
+  ]
+ },
+ "tests/helpers/home-ambience-release.json": {
+  "size": 7524,
+  "after": "d6a7915cc89366605dfab11ffd21aa5584a3fe2c",
+  "before": "96edbf422379349aa5d2080af7b195b3d5557879",
+  "reverse": [
+   [
+    6827,
+    6913,
+    "    \"index.html\": \"9da326a0e77b8df0710ed4454f542e735c01b8a24938a88b8420d9535a11aa9c\",\n"
+   ],
+   [
+    4633,
+    4717,
+    "    \"games.js\": \"1b8088b53f73ec0bec95dfdb05feb18f9d53a672d65588d4477d181cb61f3e05\",\n"
+   ],
+   [
+    2,
+    84,
+    "  \"manifest\": \"cd4a14b73b32c14cc0eb2579616efc9e4bbb1b4387b620c52f0932f53ef08cae\",\n"
+   ]
+  ]
+ },
+ "tests/minigame-phase2-space-meteor-test.cjs": {
+  "size": 11565,
+  "after": "80a97ade96a2057ac3deb32cee5c1f7117baca64",
+  "before": "c64308d9c9b5b339aeacf7a799152cfb5652696f",
+  "reverse": [
+   [
+    10661,
+    10841,
+    "  'p3-drive': 'e996694a6a001411',\n  'road-themed': '0d11d7b3623775ca',\n  'road-city': 'e996694a6a001411',\n  'road-jungle': 'e996694a6a001411',\n  'road-desert': 'e996694a6a001411',\n"
+   ],
+   [
+    10363,
+    10644,
+    ""
+   ]
+  ]
+ },
+ "tests/minigame-quality-standards-test.cjs": {
+  "size": 21461,
+  "after": "b671d44b496e804f91fcf6e3ab16830b0b50861c",
+  "before": "a81377b4e87f6951bcf310a472767d3d450e8fbe",
+  "reverse": [
+   [
+    18687,
+    18769,
+    "    assert.ok(said.has('がんばれ!'), 'cheers at the start: ' + [...said]);\n"
+   ],
+   [
+    16664,
+    17517,
+    "  const CHEERS = /^(がんばれ!|よくやった!|ぴったり!|うまい!|その調子!|すごい連続!|とまらない!|名人だ!|いいね!|ナイス!|おちついて!|まだいける!|ゆっくりね!|どんまい!|ラストスパート!|おつかれさま!|\\d+だん!(たかいぞ|いい景色|雲までとどく|星が見える)!)$/;\n"
+   ],
+   [
+    13727,
+    16557,
+    ""
+   ]
+  ]
+ },
+ "tools/minigame-quality/play-check.cjs": {
+  "size": 14657,
+  "after": "3c02c6987ef2599c1e5de0b4d085b7b08f42b218",
+  "before": "ee75a11c222f9760d2cf7b811c525afb36015a86",
+  "reverse": [
+   [
+    13146,
+    13929,
+    "      const attempt = async (id) => { try { return await checkOne(browser, url, id, engine); } catch (e) { return {id, engine, problems: ['exception: ' + String(e.message).split('\\n')[0]]}; } };\n"
+   ],
+   [
+    7109,
+    7137,
+    ""
+   ],
+   [
+    6504,
+    6831,
+    ""
+   ],
+   [
+    504,
+    623,
+    "//   [--engines chromium,webkit] [--shots DIR] [--shot-every N] [--scale 2] [--json FILE] [--assets]\n"
+   ]
+  ]
+ },
+ "tools/pages/allowlist.json": {
+  "size": 330166,
+  "after": "136b23b8373d9598b3398539a7fb81a1aeb3a4c0",
+  "before": "fde4bbda05bf1158ced135d9a1ac9893535dcb9d",
+  "reverse": [
+   [
+    293573,
+    293659,
+    "    \"index.html\": \"9da326a0e77b8df0710ed4454f542e735c01b8a24938a88b8420d9535a11aa9c\",\n"
+   ],
+   [
+    291169,
+    291253,
+    "    \"games.js\": \"1b8088b53f73ec0bec95dfdb05feb18f9d53a672d65588d4477d181cb61f3e05\",\n"
+   ]
+  ]
+ }
+}

@@ -163,12 +163,14 @@ test('road-themed sky no longer shares items with p3-space and uses catalogued a
 // とりなおした。p3-space の 流れ星を いじっても p3-drive / road-themed / 地域3本が かわらない ことを 見る 番人
 // 2026-12-16 第3弾: オーナー指摘で ロードラン系の 後半を 速く した(最高速 23〜28 → 26〜31、pr^1.3)ので
 // 署名を 取りなおした。流れ星の p3-space は 速さを かえて いない(上の テストが そのまま 守る)
+// 2026-12-23 第4弾: オーナー指摘で ブースト・ジャンプの パッドを 道に おいた(乱数を 1列ごとに すこし 多く ひく)ので
+// 取りなおした。p3-space には パッドを おかないので、上の 流れ星の テストは そのまま
 const BEFORE = {
-  'p3-drive': 'e996694a6a001411',
-  'road-themed': '0d11d7b3623775ca',
-  'road-city': 'e996694a6a001411',
-  'road-jungle': 'e996694a6a001411',
-  'road-desert': 'e996694a6a001411',
+  'p3-drive': '3e5365f931a91c18',
+  'road-themed': 'b011c106898a8f60',
+  'road-city': '3e5365f931a91c18',
+  'road-jungle': '3e5365f931a91c18',
+  'road-desert': '3e5365f931a91c18',
 };
 test('p3-drive, road-themed and the regional roads play exactly as before', () => {
   // The daily roster also consumes seeded draws. Replay the local date verified on main.

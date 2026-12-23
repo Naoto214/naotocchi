@@ -237,8 +237,47 @@ test('Q-DF-1 lane-rush late pace: the road family speeds up in the second half o
   assert.ok(now(1) - old(1) >= 3, 'late pace is faster');
 });
 
+test('Q-FN-5 lane rush: boost and jump pads sit on the road between rows, work when crossed, and the pet talks from the sky corner', () => {
+  const BOOST = 'rgba(255,140,40,.92)', JUMP = 'rgba(70,190,110,.92)';
+  const src = fs.readFileSync('games.js', 'utf8'), body = src.slice(src.indexOf('function makeRoadGame'), src.indexOf('const ROAD_GAME_VARIANTS'));
+  const lines = (kind) => body.match(new RegExp(kind + ": \\[([^\\]]*)\\]"))[1].match(/'([^']*)'/g).map((q) => q.slice(1, -1));
+  const BOOSTED = new Set([...lines('boost')]), JUMPED = new Set([...lines('jump')]), TALK = new Set();
+  for (const k of ['start', 'get', 'hit', 'boost', 'smash', 'jump', 'dodge', 'introBoost', 'introJump', 'fast', 'last']) for (const l of lines(k)) TALK.add(l);
+  let boosts = 0, jumps = 0;
+  for (const id of ROADS) for (const seed of [1, 2, 3]) {
+    let padFrames = 0, kinds = new Set(), talkY = [], said = new Set();
+    const r = playRoad(id, seed, {lanes: (t) => [1, 0, 1, 2][Math.floor(t / (450 + seed * 70)) % 4], onFrame: (t, log) => {
+      if (log.some((e) => e.op === 'fill' && (e.fill === BOOST || e.fill === JUMP))) padFrames++;
+      for (const e of log) if (e.op === 'fill' && e.fill === BOOST) kinds.add('boost'); else if (e.op === 'fill' && e.fill === JUMP) kinds.add('jump');
+      for (const e of log) if (e.op === 'fillText' && TALK.has(e.a[0])) { said.add(e.a[0]); talkY.push(e.a[2]); }
+    }});
+    assert.ok(r.score >= 8 && r.score <= 100, `${id}: score ${r.score}`);
+    if (id === 'p3-space') { assert.equal(padFrames, 0, 'no pads on the meteor flight'); continue; }
+    assert.ok(padFrames > 60 && kinds.size === 2, `${id} seed ${seed}: both pads show up (${padFrames} frames, ${[...kinds]})`);
+    assert.ok(said.has('しゅっぱつしんこう〜!'), `${id}: the pet greets at the start`);
+    // ふきだしは 左上の 空(見本の 下・地平線より 上)だけ
+    assert.ok(talkY.every((y) => y > 36 && y < 70), `${id}: talk stays in the top corner ${Math.min(...talkY)}..${Math.max(...talkY)}`);
+    if ([...said].some((l) => BOOSTED.has(l))) boosts++;
+    if ([...said].some((l) => JUMPED.has(l))) jumps++;
+  }
+  assert.ok(boosts >= 3 && jumps >= 3, `crossing a pad boosts or jumps (boost ${boosts}, jump ${jumps} of 15 runs)`);
+  // パッドは 列と 列の まんなか、ブーストの 間は ぶつかっても へらない、ジャンプの 間は とびこえる
+  assert.match(body, /placePad\(nextSpawnZ - gap \/ 2\)/);
+  assert.match(body, /it\.bad && jumpT > 0\) talkSay\('dodge'/);
+  assert.match(body, /it\.bad && boostT > 0\) \{ sfx\('coin'\); it\.got = true;/);
+  assert.match(body, /const PADS = !METEOR/);
+  // ことばえらびで 乱数を つかわない
+  assert.doesNotMatch(body.slice(body.indexOf('const talk ='), body.indexOf('function drawPad')), /Math\.random/);
+});
+
 test('Q-FN-4 stack tower: the pet rides a flying car beside the tower, climbs with it and cheers', () => {
-  const CHEERS = /^(がんばれ!|よくやった!|ぴったり!|うまい!|その調子!|すごい連続!|とまらない!|名人だ!|いいね!|ナイス!|おちついて!|まだいける!|ゆっくりね!|どんまい!|ラストスパート!|おつかれさま!|\d+だん!(たかいぞ|いい景色|雲までとどく|星が見える)!)$/;
+  // ことばは ソースの 文字列から あつめる(\\n は ふきだしの 改行)。1行は 10文字まで = タワーに かぶらない はば
+  const src0 = fs.readFileSync('games.js', 'utf8'), body0 = src0.slice(src0.indexOf('function makeStackGame'), src0.indexOf('const STACK_THEMES'));
+  const rows = new Set();
+  for (const m of body0.slice(body0.indexOf('const buddy'), body0.indexOf('function resetSwing')).matchAll(/'([^']*[!?〜…][^']*)'/g)) for (const r of m[1].split('\\n')) rows.add(r.startsWith('だん!') ? 'Nだん!' : r);
+  for (const m of body0.matchAll(/buddy\.line = [^;]*;/g)) for (const q of m[0].matchAll(/'([^']*)'/g)) for (const r of q[1].split('\\n')) rows.add(r);
+  for (const r of rows) assert.ok([...r].length <= 10, 'short bubble row: ' + r);
+  const CHEERS = {test: (t) => rows.has(t.replace(/^\d+/, 'N'))};
   for (const seed of [1, 2, 3]) {
     let W = null, carX = null, frames = 0, carFrames = 0, said = new Set();
     const r = playGame('stack-themed', seed, {onFrame: (t, log, h) => {
@@ -253,7 +292,7 @@ test('Q-FN-4 stack tower: the pet rides a flying car beside the tower, climbs wi
     assert.ok(r.score !== null, 'game ends');
     assert.ok(W && carX > W * 0.82, `car sits right of the tower footprint (${carX} / ${W})`);
     assert.ok(carFrames > frames * 0.9, `car is drawn every frame ${carFrames}/${frames}`);
-    assert.ok(said.has('がんばれ!'), 'cheers at the start: ' + [...said]);
+    assert.ok(said.has('がんばれ〜!'), 'cheers at the start: ' + [...said]);
     assert.ok(said.size >= 3, 'several different calls: ' + [...said]);
   }
   const src = fs.readFileSync('games.js', 'utf8');

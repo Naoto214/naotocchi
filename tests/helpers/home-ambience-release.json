@@ -1,5 +1,5 @@
 {
-  "manifest": "cd4a14b73b32c14cc0eb2579616efc9e4bbb1b4387b620c52f0932f53ef08cae",
+  "manifest": "b4d5449efead9ce56168cb9770484952bef48a51f6be8eeecb7bfd8746f08c67",
   "files": {
     "assets/ambience-motion/day.webp": "9ae2fc0aff4d499d5797e9108cd604e41cffd9e4d1ca3229a5db371f48ec6d82",
     "assets/ambience-motion/evening.webp": "41b2b5847f831b406d339438d283c41c2864476c57e07fc90f4ea7ea30f5b817",
@@ -45,7 +45,7 @@
     "assets/ambience/tropic1.mp3": "170849ad3a2d285251bdeaa52c66819afe851a5e25780d6d77e95dd1d0bdb858",
     "assets/ambience/water-drop.mp3": "03888d961d31a0585a937c19c61e1038e48ce10aaff2da18817b9b54101ad8df",
     "audio.js": "cd18b543140b618ef34b6b61c293c9b2f1ec53c15c2b5c802c1ba1b4dadfd8ad",
-    "games.js": "1b8088b53f73ec0bec95dfdb05feb18f9d53a672d65588d4477d181cb61f3e05",
+    "games.js": "5caf7c6b50302fa987348988d58728ab0b1b46a66176050f2d734ddefeb875fc",
     "home-ambience.mjs": "e0b0e3a53d9aad7ee69efb5dbfe59c113f4c9d2c394dfdbc4cd32969bb468ee5",
     "home-environment/ambience/calls.mjs": "d35be413c472b1778bb0913016ae1b4472b82816c4227dd07a24082c08e25fbd",
     "home-environment/ambience/chime-motion.mjs": "7db3eb705bcd6e13295a5e41666aabb680b4ca30f0e82e5446d541e5a4a5ffe2",
@@ -65,7 +65,7 @@
     "home-environment/v16/wildlife.mjs": "08997e75429432ff99511a0523951d118bfa3ef3631797f5735cfee2f1501d21",
     "home-production-diorama.js": "6ededf14e60e2fe8e66404b27088bf307ddcd411ed6761479ae5040999db8f07",
     "home-production-world.mjs": "536912fdce877d0c7568e5fc53f7cc8a9e9aa201063806c463f8ae20825b07cb",
-    "index.html": "9da326a0e77b8df0710ed4454f542e735c01b8a24938a88b8420d9535a11aa9c",
+    "index.html": "cfdee3acbf44d6de439728bc1952e8dfb223916193c82c1ed1e76426b9c16502",
     "meguru-3d.mjs": "cf103bcb546b6cb27b54bd8dd78c3737fe5737b465f2a579e417b3e2834c0f91",
     "meguru.js": "6d938c952f095b8d988d7c1703e4f49ee6ff91465eadfa43055eee5d86c430bb",
     "quick.js": "94c0406f516e2c21bf9e4056772dcc0b94f198ec2317b5ff18e44edf461c4f8c",

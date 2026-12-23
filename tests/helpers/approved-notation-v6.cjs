@@ -48,8 +48,11 @@ const minigameQualityPins2 = require('./minigame-quality-release-pins-2.json');
 const reunionPins = require('./reunion-release-pins.json');
 // 第3弾(2026-12-16): ロードランの 後半・つみあげタワーの 声かけ。いちばん あたらしいので 最初に もどす
 const minigameQualityPins3 = require('./minigame-quality-release-pins-3.json');
+// 第4弾(2026-12-23): ロードランの パッド・声かけ、つみあげタワーの ことば。第3弾より あたらしいので さきに もどす
+const minigameQualityPins4 = require('./minigame-quality-release-pins-4.json');
 
 function restoreBeforeShoreSound(file, bytes) {
+  bytes = restoreDelta(file, bytes, minigameQualityPins4[file]);
   bytes = restoreDelta(file, bytes, minigameQualityPins3[file]);
   return restoreDelta(file, bytes, shoreSoundPins[file]);
 }
