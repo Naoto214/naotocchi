@@ -1,0 +1,6 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>六つの世界の見本盤面｜ひとマス図鑑</title><link rel="stylesheet" href="handbook.css"></head>
+<body><main class="world-page"><header><a href="./">ひとマス図鑑に戻る</a><h1>六つの世界の見本盤面</h1></header>
+<div class="filters"><label>世界<select id="world"></select></label><label>1マスの大きさ<select id="size"><option value="36">36px</option><option value="48">48px</option></select></label></div>
+<h2 id="place"></h2><div class="board-options"><label><input id="character" type="checkbox" checked> 主人公</label><label><input id="decoration" type="checkbox" checked> 装飾</label></div>
+<div class="boards"><figure><figcaption>今回の候補 · 未確定</figcaption><div><canvas id="study" aria-label="新しい候補の8×8見本盤面"></canvas></div></figure><figure><figcaption>既存素材での同じ配置</figcaption><div><canvas id="original" aria-label="既存素材の8×8見本盤面"></canvas></div></figure></div>
+<h3>この盤面の素材</h3><div id="swatches"></div><p id="message" role="status"></p></main><script type="module" src="world-boards.mjs"></script></body></html>
