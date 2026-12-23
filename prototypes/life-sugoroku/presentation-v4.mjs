@@ -4,8 +4,19 @@ import {tileIllustration} from './tile-art-v4.mjs';
 export {terrainSvg} from './board-art.mjs';
 export {diceMarkup,itemMarkup,cpuDelay} from './presentation.mjs';
 const esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-export function tileSvg(n,fill,icon,{active=false,visited=false,fork=false,debug=false}={}){
+export function tileSvg(n,fill,icon,{active=false,visited=false,fork=false,debug=false,style}={}){
  const def=tileDefinition(n.type),paint=fill??def.fill,stroke=active?'#c78938':fork?'#b18b3f':visited?'#ae8b4c':'#8c9273';
+ if(style==='waystone'){
+  const numeric=def.effect.money||def.effect.sodachi;
+  return `<g id="tile-${n.id}" data-node="${n.id}" data-tile-type="${n.type}" data-world-region="${esc(n.worldRegion)}" data-shape="${def.shape}" aria-label="${esc(n.label+'：'+def.description)}"><title>${esc(n.label+' · '+def.description)}</title>
+   <g transform="translate(${n.x} ${n.y})"><g class="waystone-face"><ellipse cy="6" rx="25" ry="13" fill="#676947" opacity=".23"/>
+   <path d="M-23 0Q-23-15 0-15Q23-15 23 0V4Q21 18 0 18Q-21 18-23 4Z" fill="#ab9874"/>
+   <ellipse class="tile-surface" cy="-1" rx="23" ry="15.5" fill="${paint}" stroke="${stroke}" stroke-width="${active||fork?3.4:1.6}"/>
+   ${tileIllustration(n.type,{board:true})}
+   ${numeric?`<text text-anchor="middle" y="13" font-size="8" fill="#304438">${esc(def.label)}</text>`:''}
+   </g><text class="waystone-name" y="33" text-anchor="middle" font-weight="650" font-size="13" fill="#354437" stroke="#fff6dc" stroke-width="3.5" paint-order="stroke">${esc(n.label)}</text>
+   ${debug?`<text x="27" y="4" font-size="11">${n.id+1}</text>`:''}</g></g>`;
+ }
  let shape=def.shape==='gable'?'M-22 18V-13L0-24L22-13V18Z':def.shape==='arch'?'M-22 18V-4A22 22 0 0 1 22-4V18Z':def.shape==='cut'?'M-15-20H15L23-12V13L16 20H-16L-23 13V-12Z':null;
  return `<g id="tile-${n.id}" data-node="${n.id}" data-tile-type="${n.type}" data-world-region="${n.worldRegion}" data-shape="${def.shape}" aria-label="${esc(`${n.label}：${def.label}。${def.description}`)}"><title>${esc(`${n.label} · ${def.description}`)}</title><g transform="translate(${n.x} ${n.y})">${shape?`<path class="tile-surface" d="${shape}"`:'<rect class="tile-surface" x="-23" y="-20" width="46" height="40" rx="10"'} fill="${paint}" stroke="${stroke}" stroke-width="${active?4:fork?3:1.7}" filter="url(#tile-shadow)"/><path d="M-15-13H15" stroke="#fff8e4" stroke-width="2" opacity=".7"/>${tileIllustration(n.type,{board:true})}${def.effect.sodachi||def.effect.money?`<text x="0" y="15" text-anchor="middle" font-size="8" fill="#304438">${esc(def.label)}</text>`:''}${debug?`<text class="tile-number" x="18" y="31" text-anchor="middle" fill="#3d5145" stroke="#fff5da" stroke-width="3" paint-order="stroke" font-size="11" font-weight="700">${n.id+1}</text>`:''}</g></g>`;
 }
@@ -27,6 +38,7 @@ function partyOnPath(p,path){
  return out;
 }
 export function followerMotion(p,board,to,route){
+ if(!p.friends?.length&&!p.partner)return [];
  if(route){
   const stops=p.walkPath?.length?p.walkPath:[p.pos];
   const history=[board[stops[0]],...stops.slice(1).flatMap((id,i)=>route(stops[i],id).slice(1))];

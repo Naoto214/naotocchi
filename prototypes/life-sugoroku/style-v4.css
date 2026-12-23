@@ -79,3 +79,6 @@ html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
 
 .region-city { position:absolute; display:flex; align-items:center; gap:3px; color:#223f38; font-weight:bold; font-size:.78rem; text-shadow:0 1px 2px white,0 -1px 2px white; }
 .region-city::before { content:''; width:5px; height:5px; background:#365647; border:1px solid white; border-radius:50%; }
+
+.board-wrap[data-overview="true"] .waystone-name {display:none}
+.board-wrap[data-overview="true"] .waystone-face {transform:scale(1.55)}

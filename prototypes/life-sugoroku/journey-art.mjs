@@ -16,3 +16,29 @@ export function journeyVehicle(mode, x, y) {
  if (!vehicle) return '';
  return `<g aria-hidden="true" class="journey-vehicle" transform="translate(${x} ${y})" fill="none" stroke="#594837" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">${vehicle}</g>`;
 }
+
+// Mixed journeys can change vehicles without resolving a second landing.
+// Offsets use the same waypoint intervals as the pawn and camera animations.
+export function animateJourney(pawn, legs, x, y, duration) {
+ if(!pawn || !legs?.length)return;
+ const count=legs.reduce((sum,leg)=>sum+leg.points.length-1,0);
+ if(count<=0)return;
+ let start=0;
+ for(const {mode,points} of legs){
+  const end=start+(points.length-1)/count;
+  const art=journeyVehicle(mode,x,y);
+  if(art){
+   pawn.insertAdjacentHTML('beforeend',art);
+   const vehicle=pawn.lastElementChild;
+   vehicle.style.opacity='0';
+   vehicle.animate([{opacity:1},{opacity:1}],{delay:duration*start,duration:duration*(end-start)});
+  }
+  if(mode==='walk' && duration>=240){
+   const time=duration*(end-start);
+   pawn.querySelector('image')?.animate([
+    {transform:'translateY(0)'},{transform:'translateY(-2.5px)'},{transform:'translateY(0)'}
+   ],{delay:duration*start,duration:time/Math.max(1,Math.round(time/240)),iterations:Math.max(1,Math.round(time/240))});
+  }
+  start=end;
+ }
+}

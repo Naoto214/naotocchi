@@ -1,5 +1,5 @@
 import {panoramas} from './swiss/views.mjs';
-import * as jungfrau from './jungfrau/board.mjs';
+import * as jungfrau from './jungfrau/full-stage.mjs';
 import {events as regionalEvents,texts as regionalTexts} from './jungfrau/stories.mjs';
 import {BOARD} from './tiles-v4.mjs';
 import {board,width,height,landscape,route,transfers,forkNames,transport} from './swiss/board.mjs';

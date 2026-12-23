@@ -1,4 +1,4 @@
-import {journeyVehicle} from './journey-art.mjs';
+import {animateJourney,journeyVehicle} from './journey-art.mjs';
 import {evolutionPresentation,naturalGrowthGauge} from './evolution-v4.mjs';
 import {stageFor,stages} from './stage-registry.mjs';
 import {guardHomeReturn} from '../../game-home-return.js';
@@ -53,13 +53,16 @@ function animateStep(to,command){
  journeyBusy=true;const epoch=playbackEpoch,revision=state.revision,p=state.players[state.active],from=BOARD[p.pos],next=BOARD[to],pawn=document.querySelector('#pawn-'+p.id);
  root.querySelectorAll('button:not(#cpu-skip)').forEach(b=>b.disabled=true);
  const transfer=stage.transfers?.[from.id+'-'+to];
+ const duration=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?60:transfer&&p.human?1500:p.human && stage.journey?Math.min(1800,Math.max(480,stage.route(from.id,to).length*18)):p.human?350:cpuSpeed==='normal'?520:180;
  if(stage.transport){
   const ride=stage.transport(from.id,to);
   document.querySelector('.map-location').textContent=ride.label+' · '+(transfer||next.label+'へ');
   const shadow=pawn?.querySelector('ellipse');
-  if(shadow)pawn.insertAdjacentHTML('beforeend',journeyVehicle(ride.mode,shadow.cx.baseVal.value,shadow.cy.baseVal.value));
+  if(shadow && stage.journey){
+   animateJourney(pawn,stage.journey(from.id,to),shadow.cx.baseVal.value,shadow.cy.baseVal.value,duration);
+  }else if(shadow)pawn.insertAdjacentHTML('beforeend',journeyVehicle(ride.mode,shadow.cx.baseVal.value,shadow.cy.baseVal.value));
  }
- const duration=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?60:transfer&&p.human?1500:p.human?350:cpuSpeed==='normal'?520:180;
+
  document.querySelector('#tile-'+to)?.classList.add('next-step');
  if(follow&&stage.route){
   const box=document.querySelector('#board-wrap');
@@ -78,7 +81,21 @@ function runCpu(){
  const automatic=state.phase==='official-result'||!state.players[state.active].human;
  if(automatic&&cpuAction(state))cpuTimer=setTimeout(bindRevision(()=>state,()=>go(cpuAction(state))),cpuDelay(state.phase,cpuSpeed,state.pending?.text||(state.phase==='event'?(stage.events||EVENTS).find(e=>e.id===state.pending.eventId)?.text||'':state.phase==='v4-choice'?'3候補から選びます':'')));
 }
-function shell(content){root.innerHTML=`<div class="shell">${content}</div>`;root.querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>{if(img.dataset.fallback)return;img.dataset.fallback='1';img.src=img.src.replace(/\/expressions\/([^/]+)\/(0[1-8])-[^/]+\.png$/,'/$1/$2.png');}));}
+// Keep the same vector ground between turns, including when the match briefly opens
+// a modal or minigame. Only markers, pawns and state-dependent overlays are rebuilt.
+let cachedGround=null, groundStage=null;
+function mountScenery(){
+ const slot=document.getElementById('board-scenery');
+ if(!slot)return;
+ if(!cachedGround || groundStage!==stage){
+  slot.innerHTML=stage.landscape?stage.landscape():terrainSvg();
+  cachedGround=slot;
+  groundStage=stage;
+ }else{
+  slot.replaceWith(cachedGround);
+ }
+}
+function shell(content){root.innerHTML=`<div class="shell">${content}</div>`;mountScenery();root.querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>{if(img.dataset.fallback)return;img.dataset.fallback='1';img.src=img.src.replace(/\/expressions\/([^/]+)\/(0[1-8])-[^/]+\.png$/,'/$1/$2.png');}));}
 function isDebug(){return new URLSearchParams(location.search).get('debug')==='1';}
 
 function followersMarkup(){return [...state.players].sort((a,b)=>(a.id===state.active)-(b.id===state.active)).map(p=>followerPositions(p,BOARD,stage.route).map(f=>{const c=npcFor(f.id),off=partyOffset(p);return `<g id="follower-${p.id}-${f.slot}" class="follower ${p.id===state.active?'active-party':''}" aria-label="${p.id+1}Pの${f.slot==='partner'?(p.married?'配偶者':'恋人'):'仲間'} ${esc(c.label)}"><ellipse cx="${f.x+off}" cy="${f.y-5}" rx="11" ry="4" fill="${colors[p.id]}"/><image href="${asset(c,1)}" x="${f.x-17+off}" y="${f.y-39}" width="34" height="34"/>${f.marker?`<text x="${f.x+13+off}" y="${f.y-34}" font-size="13" fill="#af597e" stroke="white" stroke-width=".5">${f.marker}</text>`:''}</g>`;}).join('')).join('');}
@@ -117,7 +134,7 @@ function focusHeight(box){
  const panorama=box.querySelector('.travel-panorama');
  return box.clientHeight/2+(panorama&&follow?box.clientHeight*.17:0)+10;
 }
-function board(){const p=state.players[state.active],path=state.pending?.staged?state.pending.path:[],forks=state.phase==='branch'?BOARD[p.pos].next:[];return `<p class="map-location">${BOARD[p.pos].label}${isDebug()?` · ${p.pos+1}番マス`:''}</p><div class="board-wrap${stage.route?' swiss-board':''}" id="board-wrap" style="--board-aspect:${stage.width} / ${stage.height}" aria-label="${BOARD.length}マスの人生すごろく盤面。全体・現在地ボタンで切替。ドラッグとピンチで移動"><svg class="board-svg" id="board-svg" style="width:${stage.width}px;height:${stage.height}px" viewBox="0 0 ${stage.width} ${stage.height}" xmlns="http://www.w3.org/2000/svg">${stage.landscape?stage.landscape():terrainSvg()}${path.length>1?`<path class="trail-mark" d="${(stage.route?path.slice(1).flatMap((id,i)=>stage.route(path[i],id)):path.map(id=>BOARD[id])).map((point,i)=>`${i?'L':'M'}${point.x} ${point.y}`).join(' ')}"/>`:''}${BOARD.map(n=>tileSvg(n,tileFill[n.type],undefined,{active:n.id===p.pos,visited:path.includes(n.id),fork:forks.includes(n.id),debug:isDebug()})).join('')}${followersMarkup()}${[...state.players].sort((a,b)=>(a.id===state.active)-(b.id===state.active)).map(q=>{const i=q.id,n=BOARD[q.pos],same=state.players.filter(r=>r.pos===q.pos),j=same.findIndex(r=>r.id===i),off=(j-(same.length-1)/2)*25,py=Math.max(70,n.y);return `<g id="pawn-${i}"><ellipse cx="${n.x+off}" cy="${n.y-14}" rx="16" ry="6" fill="${colors[i]}"/><image href="${asset(q.character,q.stage)}" x="${n.x-27+off}" y="${py-67}" width="54" height="56"/><circle cx="${n.x+off+21}" cy="${py-52}" r="10" fill="${colors[i]}" stroke="white" stroke-width="2"/><text x="${n.x+off+21}" y="${py-48}" fill="white" text-anchor="middle" font-size="11">${i+1}</text></g>`;}).join('')}</svg>${locationPanorama(p.pos)}<div class="board-controls">${button('zoomout','−')}${button('zoomin','＋')}${button('follow','現在地')}${button('overview','全体')}</div></div>${stage.archived?'<small>地図 © swisstopo · 赤線は乗換を含む旅程の略図</small>':''}<details class="legend-details"><summary>マスの見かた</summary><p class="caption">マスを拡大するとアイコンを確認できます。お店は停止時のみ利用できます。</p><div class="legend">${Object.entries(TILE_SCHEMA).map(([type,t])=>`<span>${tileIllustration(type)} ${esc(t.label)}：${esc(t.description)}</span>`).join('')}</div></details>`;}
+function board(){const p=state.players[state.active],path=state.pending?.staged?state.pending.path:[],forks=state.phase==='branch'?BOARD[p.pos].next:[];return `<p class="map-location">${BOARD[p.pos].label}${isDebug()?` · ${p.pos+1}番マス`:''}</p><div class="board-wrap${stage.route?' swiss-board':''}" id="board-wrap" style="--board-aspect:${stage.width} / ${stage.height}" aria-label="${BOARD.length}マスの人生すごろく盤面。全体・現在地ボタンで切替。ドラッグとピンチで移動"><svg class="board-svg" id="board-svg" style="width:${stage.width}px;height:${stage.height}px" viewBox="0 0 ${stage.width} ${stage.height}" xmlns="http://www.w3.org/2000/svg"><g id="board-scenery"></g>${path.length>1?`<path class="trail-mark" d="${(stage.route?path.slice(1).flatMap((id,i)=>stage.route(path[i],id)):path.map(id=>BOARD[id])).map((point,i)=>`${i?'L':'M'}${point.x} ${point.y}`).join(' ')}"/>`:''}${BOARD.map(n=>tileSvg(n,tileFill[n.type],undefined,{active:n.id===p.pos,visited:path.includes(n.id),fork:forks.includes(n.id),debug:isDebug(),style:stage.tileStyle})).join('')}${followersMarkup()}${[...state.players].sort((a,b)=>(a.id===state.active)-(b.id===state.active)).map(q=>{const i=q.id,n=BOARD[q.pos],same=state.players.filter(r=>r.pos===q.pos),j=same.findIndex(r=>r.id===i),off=(j-(same.length-1)/2)*25,groundY=n.y+(stage.tileStyle==='waystone'?12:0),py=Math.max(70,groundY);return `<g id="pawn-${i}"><ellipse cx="${n.x+off}" cy="${groundY-14}" rx="16" ry="6" fill="${colors[i]}"/><image href="${asset(q.character,q.stage)}" x="${n.x-27+off}" y="${py-67}" width="54" height="56"/><circle cx="${n.x+off+21}" cy="${py-52}" r="10" fill="${colors[i]}" stroke="white" stroke-width="2"/><text x="${n.x+off+21}" y="${py-48}" fill="white" text-anchor="middle" font-size="11">${i+1}</text></g>`;}).join('')}</svg>${locationPanorama(p.pos)}<div class="board-controls">${button('zoomout','−')}${button('zoomin','＋')}${button('follow','現在地')}${button('overview','全体')}</div></div>${stage.archived?'<small>地図 © swisstopo · 赤線は乗換を含む旅程の略図</small>':''}<details class="legend-details"><summary>マスの見かた</summary><p class="caption">マスを拡大するとアイコンを確認できます。お店は停止時のみ利用できます。</p><div class="legend">${Object.entries(TILE_SCHEMA).map(([type,t])=>`<span>${tileIllustration(type)} ${esc(t.label)}：${esc(t.description)}</span>`).join('')}</div></details>`;}
 function moveCamera(smooth=false){const svg=document.querySelector('#board-svg');if(svg){svg.parentElement.dataset.follow=String(follow&&!overview);const summary=svg.querySelector('.swiss-overview');if(summary)summary.style.display=camera.scale<.24?'':'none';if(stage.route)svg.parentElement.dataset.overview=String(overview);svg.style.transition=smooth?'transform 350ms ease-in-out':'none';svg.style.transform=`translate(${camera.x}px,${camera.y}px) scale(${camera.scale})`;}}
 function center(){const box=document.querySelector('#board-wrap');if(!box)return;const n=BOARD[state.players[state.active].pos];camera.x=box.clientWidth/2-n.x*camera.scale;camera.y=focusHeight(box)-n.y*camera.scale;moveCamera();}
 function zoom(factor){const b=document.querySelector('#board-wrap'),old=camera.scale;camera.scale=Math.max(stage.route ? .05 : .3,Math.min(1.8,old*factor));camera.x=b.clientWidth/2-(b.clientWidth/2-camera.x)*camera.scale/old;camera.y=b.clientHeight/2-(b.clientHeight/2-camera.y)*camera.scale/old;moveCamera();}

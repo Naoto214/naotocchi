@@ -116,3 +116,6 @@ export function pilotRoads(){
     +bridge()+directionArrow(356,216,197)+directionArrow(397,250,68)+'</g>';
   return cached;
 }
+
+// The regional renderer uses the same ground, rail and cable materials.
+export {trail as roadSurface, railway as railSurface, cable as cableSurface};
