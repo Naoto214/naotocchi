@@ -1752,8 +1752,8 @@ function create3DRenderer(M, o, onLost) {
   const boomMaterial = new THREE.MeshBasicMaterial({side: THREE.DoubleSide});
   const cabinBounds = new THREE.Box3(new THREE.Vector3(-1.09,.49,-2.89),new THREE.Vector3(1.09,2.9,.40));
   const cabinRay=new THREE.Ray(), localShip=new THREE.Matrix4(), cabinHit=new THREE.Vector3();
-  function resolveBoom(b, player, groundY, now, interior = 0) {
-    boomAnchor.set(player.x, groundY + M.ACTOR_SIZE * (.5 + .35 * interior), -player.z);
+  function clipForeground(b, player, groundY, now) {
+    boomAnchor.set(player.x, groundY + M.ACTOR_SIZE * .5, -player.z);
     boomVector.subVectors(camera.position, boomAnchor);
     const length = boomVector.length();
     if (length < 1) return;
@@ -1798,11 +1798,18 @@ function create3DRenderer(M, o, onLost) {
       }
     }
     const elapsed = Math.max(0, Math.min(.1, (now - (b.boomTime ?? now)) / 1000));
-    const previous = b.boomLength ?? safeLength;
-    // Constrain immediately at contact; ease the return as the roof clears.
-    b.boomLength = Math.min(safeLength, previous + (safeLength - previous) * -Math.expm1(-6 * elapsed));
-    b.boomTime = now;
-    camera.position.copy(boomAnchor).addScaledVector(boomVector,b.boomLength);
+    // Clip foreground coverage without moving the camera toward the player.
+    // Convert the hit distance along the ray to depth along the optical axis.
+    camera.getWorldDirection(cabinHit);
+    const cosine=Math.max(0,-cabinHit.dot(boomVector));
+    const playerDepth=length*cosine;
+    const target=Math.max(camera.near,Math.min(playerDepth-M.ACTOR_SIZE*.7,(length-safeLength)*cosine));
+    const previous=b.foregroundNear ?? camera.near;
+    camera.near=Math.max(target,previous+(target-previous)*-Math.expm1(-12*elapsed));
+    camera.near=Math.max(20,Math.min(camera.near,playerDepth-M.ACTOR_SIZE*.7));
+    b.foregroundNear=camera.near;
+    b.boomLength=length;
+    b.boomTime=now;
   }
 
   function draw(view, now) {
@@ -1828,9 +1835,12 @@ function create3DRenderer(M, o, onLost) {
     // narrowing it with W; wider canvases reveal more scenery on either side.
     // The existing off-axis horizon/feet anchors provide the box-garden view.
     // Do not add pitch: that pushes the horizon above a short landscape canvas.
+    camera.near=20;
+    const distance=o.home ? c.dist : M.CAM_PROFILES.default.dist;
+    const height=o.home ? c.height : M.CAM_PROFILES.default.height;
     const coastalView = !o.home && (world.regionId === 'sea' || world.regionId === 'jungle');
-    const F = Math.min(W, H * 1.5) * (coastalView ? 1.03 : .95), HOR = Math.round(H * (HOR_BASE + 0.07 * ((c.height || 1) - 1)));
-    const camH = ((coastalView ? .76 : FEET_FRAC) - HOR / H) * H * c.dist / F;
+    const F = Math.min(W, H * 1.5) * (coastalView ? 1.03 : .95), HOR = Math.round(H * (HOR_BASE + 0.07 * ((height || 1) - 1)));
+    const camH = ((coastalView ? .76 : FEET_FRAC) - HOR / H) * H * distance / F;
     const Hv = 2 * Math.max(HOR, H - HOR);
     camera.fov = (2 * Math.atan((Hv / 2) / F)) * 180 / Math.PI; camera.aspect = W / Hv;
     camera.setViewOffset(W, Hv, 0, Hv / 2 - HOR, W, H);
@@ -1838,38 +1848,20 @@ function create3DRenderer(M, o, onLost) {
     // Terrain v1: カメラは player の 足もとの 高さに ついていく(ゆっくり。段で カメラが はねない)
     const pyT = view.player.deckHeight ?? (built.terr ? built.terr.walkY(view.player.x, view.player.z) : 0);
     built.camY = built.camY == null ? pyT : built.camY + (pyT - built.camY) * 0.15;
-    camera.position.set(c.x - sinY * c.dist, camH + built.camY, -(c.z - cosY * c.dist)); camera.rotation.set(0, -c.yaw, 0);
+    camera.position.set(c.x - sinY * distance, camH + built.camY, -(c.z - cosY * distance)); camera.rotation.set(0, -c.yaw, 0);
     if(o.home)configureHomeCamera(camera,W,H,world.homeCamera);
     else {
       const pitch = c.pitch || 0, vertical = camH - M.ACTOR_SIZE * .5;
-      const boom = c.dist * (1 + Math.max(0,pitch-.6)*1.5);
+      const boom = distance * (1 + Math.max(0,pitch-.6)*1.5);
       const radius = Math.max(camera.near, boom * Math.cos(pitch) - vertical * Math.sin(pitch));
       camera.position.set(c.x - sinY * radius, built.camY + M.ACTOR_SIZE * .5 + vertical * Math.cos(pitch) + boom * Math.sin(pitch), -(c.z - cosY * radius));
       if (built.terr) camera.position.y = Math.max(camera.position.y, built.terr.walkY(camera.position.x, -camera.position.z) + camera.near);
       camera.rotation.set(-pitch, -c.yaw, 0, 'YXZ');
-      let cutaway=0;
-      let occupiedRoof=null;
       for(const {f,roof} of built.roomRoofs){
-        const dx=Math.abs(view.player.x-f.x)-f.width/2, dz=Math.abs(view.player.z-f.z)-f.depth/2;
-        const approach=Math.abs(view.player.x-f.doorX)<f.opening/2 && view.player.z<f.z;
-        const blend=1-smoothT(-5,approach?85:12,Math.max(dx,dz));
-        roof.visible=true;
-        if(blend>cutaway) occupiedRoof=roof;
-        cutaway=Math.max(cutaway,blend);
+        const inside=Math.abs(view.player.x-f.x)<=f.width/2 && Math.abs(view.player.z-f.z)<=f.depth/2;
+        roof.visible=!inside || camera.position.y+camera.near<roof.position.y-6;
       }
-      if(cutaway>0){
-        // Orbit around eye level with the same swipe angles used outdoors.
-        const eye=pyT+M.ACTOR_SIZE*.85, distance=M.ACTOR_SIZE*1.75;
-        const radius=distance*Math.cos(pitch);
-        camera.position.lerp(boomAnchor.set(view.player.x-sinY*radius,
-          Math.max(pyT+camera.near,eye+distance*Math.sin(pitch)),
-          -view.player.z+cosY*radius),cutaway);
-      }
-      resolveBoom(built,view.player,pyT,now ?? t0,cutaway);
-      // In a tight corner the camera reaches the actor before it reaches the wall.
-      built.eyeView=built.boomLength<M.ACTOR_SIZE*(built.eyeView ? .95 : .82);
-      if(built.eyeView) camera.position.copy(boomAnchor);
-      if(occupiedRoof) occupiedRoof.visible=camera.position.y+camera.near<occupiedRoof.position.y-6;
+      clipForeground(built,view.player,pyT,now ?? t0);
     }
     camera.updateProjectionMatrix();camera.updateMatrixWorld();
     if(o.home)alignHomeGround(camera,W,H,view.homeGroundY);
@@ -2004,18 +1996,13 @@ function create3DRenderer(M, o, onLost) {
     const pm = actorMesh(built, player);
     placeActor(built, pm, player, 0, c.yaw, charLight, glyphTexture(pg, o.wrapCtx || null, 'p'), cp, ci(player, true));
     if(o.home){pm.visible=false;pm.userData.seen=actorFrame;built.shadows.count=0;}
-    if(built.eyeView){
-      pm.visible=false;
-      const inst=cp?.instanceOf(player);
-      if(inst) inst.holder.visible=false;
-    }
     if (cp) cp.endFrame();
     // Independent cleanup for 2D fallback billboards and 3D presenter instances.
     for (const [a, m] of built.actors) if (m.userData.seen !== actorFrame) { built.sc.remove(m); m.material.dispose(); built.actors.delete(a); }
     built.shadows.instanceMatrix.needsUpdate = true;
     if (fade || built.hidden.size) fadeOccluders(built, camera.position.x, -camera.position.z, fade && !o.home ? player : null, camera.position.y - pyT, view.frame || 0);
     // player の 絵が この frame で 見えるか(F1)。座標に いる のに 描かれない なら perf 表示 と stats に 出る(frame ごとに 判定)
-    playerVis = built.eyeView ? {ok:true,mode:'first-person',why:'close-camera'} : activeActorVisible(cp, player, pm, built.sc.fog.far, playerDist, camera);
+    playerVis = activeActorVisible(cp, player, pm, built.sc.fog.far, playerDist, camera);
     if (diagOn) collectDiag(view);
     if (!playerVis.ok) playerMiss++;
     if (diag.on && (view.frame || 0) % 4 === 0) { diag.ray = rayProbe(built, player); diag.rayChecks++; if (!diag.ray.seen) diag.occlFrames++; }

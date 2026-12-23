@@ -71,7 +71,10 @@ const roomClearancePins = require('./roomClearance-pins.json');
 
 const opaqueTreesPins = require('./opaqueTrees-pins.json');
 
+const steadyCameraPins = require('./steadyCamera-pins.json');
+
 function restorePerformanceRelease(file, bytes) {
+  bytes = restoreDelta(file, bytes, steadyCameraPins[file]);
   bytes = restoreDelta(file, bytes, opaqueTreesPins[file]);
   bytes = restoreDelta(file, bytes, roomClearancePins[file]);
   bytes = restoreDelta(file, bytes, interiorViewPins[file]);
