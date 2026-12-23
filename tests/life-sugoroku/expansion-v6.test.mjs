@@ -5,10 +5,18 @@ import {POOLS} from '../../prototypes/life-sugoroku/tournament-v4.mjs';
 import * as T from '../../prototypes/life-sugoroku/tournament-v4.mjs';
 import * as E from '../../prototypes/life-sugoroku/engine-v4.mjs';
 import fs from 'node:fs';
-test('formal touch pad function bodies are directly reused',()=>{
- const source=fs.readFileSync(new URL('../../script.js',import.meta.url),'utf8');
+import releasePins from '../helpers/approved-notation-v6.cjs';
+test('isolated touch pad reuses both complete functions from its approved release',()=>{
+ // Main later added the road-run halves pad. Reconstruct the version used by saved tournament inputs.
+ const bytes=fs.readFileSync(new URL('../../script.js',import.meta.url));
+ const source=releasePins.restorePerformanceRelease('script.js',bytes).toString('utf8');
  const code=fs.readFileSync(new URL('../../prototypes/life-sugoroku/official/controls.js',import.meta.url),'utf8');
- assert.ok(code.includes(source.slice(source.indexOf('  function createTouchPad('),source.indexOf('  function bindHeldButton('))));
+ const start=source.indexOf('  function createTouchPad(');
+ const end=source.indexOf('  function bindHeldButton(',start);
+ assert.ok(start>=0 && end>start);
+ const body=source.slice(start,end);
+ assert.ok(body.includes('  function createPadRow('));
+ assert.ok(code.includes(body));
 });
 test('unknown pointer targets are rejected and target history cannot be rewritten',async()=>{
  const r=await createNodeOfficialRuntime();r.start({gameId:'snake-classic',seed:3});
@@ -94,4 +102,20 @@ test('batched native pad move/up replays exactly despite document capture releas
   return distance;
  }
  assert.equal(run(true),46);
+});
+
+test('each selectable game has a control guide and all official canvas motifs resolve to official artwork',async()=>{
+ const {POOLS}=await import('../../prototypes/life-sugoroku/tournament-v4.mjs');
+ const {OFFICIAL_GUIDE}=await import('../../prototypes/life-sugoroku/official-guide.mjs');
+ const base=new URL('../../prototypes/life-sugoroku/',import.meta.url);
+ const games=['quick.js','games.js'].map(file=>fs.readFileSync(new URL('official/'+file,base),'utf8')).join('\n');
+ const vm=await import('node:vm');
+ const realm=vm.createContext({});
+ vm.runInContext(fs.readFileSync(new URL('official/art-v6.js',base),'utf8'),realm);
+ const {descriptors}=realm.NAOKORO_ART_V6;
+ for(const id of Object.values(POOLS).flat())assert.ok(OFFICIAL_GUIDE[id],id);
+ for(const token of new Set(games.match(/\uE000|\p{Regional_Indicator}{2}|[#*0-9][\uFE0E\uFE0F]?\u20E3|\p{Extended_Pictographic}[\uFE0E\uFE0F]?\p{Emoji_Modifier}?(?:\u200D\p{Extended_Pictographic}[\uFE0E\uFE0F]?\p{Emoji_Modifier}?)*/gu)))assert.ok(descriptors[token],token);
+ assert.ok(descriptors['👻'].svg);
+ assert.ok(descriptors['🐣'].asset);
+ assert.match(OFFICIAL_GUIDE.flee,/反対.*スワイプ/);
 });

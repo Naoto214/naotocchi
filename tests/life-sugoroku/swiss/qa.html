@@ -1,0 +1,144 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>なおころ。ユングフラウ試遊室</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f0df;color:#30463b;font:15px system-ui}header{max-width:60rem;margin:auto;padding:.6rem}summary{font-weight:700;cursor:pointer;min-height:40px}fieldset{display:flex;gap:6px;align-items:end;flex-wrap:wrap;margin:0 0 8px;padding:0;border:0}select,button{font:inherit;min-height:44px;border-radius:8px;border:1px solid #b3b6a5;padding:4px 8px;background:#fffcf6;color:inherit}button{background:#31594a;color:white}label{display:grid;flex:1;min-width:0}iframe{display:block;width:100%;height:82dvh;border:0}output{display:block}#numeric-copy{margin:.5rem 0}
+.direct-screen iframe{height:calc(100dvh - 60px)}#screens{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.75rem}#screens h2{width:100%;margin:.55rem 0 0;font-size:1rem}#screens a{padding:.45rem;background:#fff;color:#285441;border-radius:.4rem}#screens a[aria-current]{background:#285441;color:white}</style>
+<header><details open><summary>ユングフラウ試遊室 · 場面を選ぶ</summary>
+<p><a href="/qa/inspection/">分岐の行き先とマスの説明を見る</a></p><p><a href="/qa/full/">通常対戦の全48マス盤面を画像で見る</a></p><p><a href="/qa/scenery/">日本編・以前のスイス編・承認済み12マスを比べる</a></p><p><a href="/qa/gallery/">以前の試遊画面</a></p><nav id="screens" aria-label="場面一覧"></nav>
+<fieldset><label>地域・地点<select id="place"></select></label><button id="visit">現在地へ</button></fieldset>
+<fieldset><label>分岐地点<select id="fork"></select></label><button id="branch">分岐を試す</button></fieldset>
+<fieldset><label>帰還・乗換<select id="return-edge"></select></label><button id="ride">乗ってみる</button></fieldset>
+<fieldset><label>出来事<select id="event"></select></label><button id="open">選択肢へ</button></fieldset>
+<details><summary>数値マスの短文</summary><select id="numeric"></select><p id="numeric-copy"></p></details><output aria-live="polite"></output></details></header><iframe title="対戦盤面"></iframe>
+<script type="module">
+import {playerCatalog} from '/prototypes/life-sugoroku/adapter.mjs';
+import {POOLS,openTournament,GAME_NAMES} from '/prototypes/life-sugoroku/tournament-v4.mjs';
+import {stageFor} from '/prototypes/life-sugoroku/stage-registry.mjs';
+import {createGame,dispatch} from '/prototypes/life-sugoroku/engine-v4.mjs';
+import {TILE_SCHEMA} from '/prototypes/life-sugoroku/tiles-v4.mjs';
+import {offer,select} from '/prototypes/life-sugoroku/rules-v4.mjs';
+const stage=stageFor('jungfrau'),place=document.querySelector('#place'),events=document.querySelector('#event'),frame=document.querySelector('iframe');
+for(const n of stage.board)place.add(new Option(n.region+' · '+n.label,n.id));
+for(const e of stage.events||[])events.add(new Option(e.title,e.id));
+const fork=document.querySelector('#fork'),returnEdge=document.querySelector('#return-edge'),numeric=document.querySelector('#numeric');
+for(const n of stage.board.filter(n=>n.next.length===2))fork.add(new Option(n.label,n.id));
+place.onchange=()=>{if(stage.board[+place.value].next.length===2)fork.value=place.value;};
+for(const edge of Object.keys(stage.transfers||{})){
+ const [from,to]=edge.split('-');returnEdge.add(new Option(stage.board[from].label+' → '+stage.board[to].label,edge));
+}
+for(const [type,rows] of Object.entries(stage.texts||{}))rows.forEach((r,i)=>numeric.add(new Option(TILE_SCHEMA[type].label+' · '+(i+1),r.text)));
+numeric.onchange=()=>document.querySelector('#numeric-copy').textContent=numeric.value;numeric.onchange();
+function fixture(stageId='jungfrau'){
+ const all=playerCatalog(frame.contentWindow.NAOTOCCHI_CHARACTER_WORLD_MASTER_V1);
+ return createGame({stageId,rounds:15,seed:17,players:['dog','cat'].map(id=>({character:all.find(c=>c.id===id),human:true}))});
+}
+function locate(mode){
+ if(new URL(frame.src).searchParams.get('stage')!=='jungfrau'){frame.addEventListener('load',()=>locate(mode),{once:true});loadFrame('jungfrau');return;}
+ const debug=frame.contentWindow.lifeDebug;if(!debug)return;
+ const s=fixture(),p=s.players[0];
+ const e=stage.events.find(e=>e.id===events.value);
+ p.pos=mode==='event'?(e.tiles?.[0]??2):mode==='branch'?+fork.value:mode==='return'?Number(returnEdge.value.split('-')[0]):+place.value;p.walkPath=[p.pos];
+ if(mode==='branch'){
+  if(stage.board[p.pos].next.length!==2){document.querySelector('output').textContent='分岐のある地点を選んでください。';return}
+  s.phase='branch';s.pending={staged:true,remaining:1,dice:[1],path:[p.pos]};
+ }
+ if(mode==='return'){s.phase=stage.board[p.pos].next.length===2?'branch':'moving';s.pending={staged:true,remaining:1,dice:[1],path:[p.pos]};}
+ if(mode==='event'){
+  if(['friend','partner'].includes(e.category))select(p,offer(p,e.category,()=>0,1),0,1);
+  s.phase='event';s.pending={kind:'event',eventId:e.id};
+ }
+ debug.setState(s);frame.contentDocument.querySelector('#follow')?.click();
+ document.querySelector('output').textContent=stage.board[p.pos].label;
+ if(mode==='return'&&s.phase==='branch')frame.contentDocument.querySelector('[data-path="'+returnEdge.value.split('-')[1]+'"]')?.click();
+ frame.scrollIntoView({block:'start'});
+}
+document.querySelector('#visit').onclick=()=>locate('visit');
+document.querySelector('#branch').onclick=()=>locate('branch');
+document.querySelector('#ride').onclick=()=>locate('return');
+document.querySelector('#open').onclick=()=>locate('event');
+const screens=new Map([
+ ['country','国をえらぶ'],['title','スイスの地域選択'],['japan','日本・現在地'],['jungfrau','ユングフラウ・現在地'],['overview','ユングフラウ全体'],
+ ...stage.board.map(n=>['place-'+n.id,n.label]),
+ ...[['japan','日本'],['jungfrau','ユングフラウ']].flatMap(([id,name])=>
+  [['start','出発・もちもの'],['gauge','進化ゲージ'],['time','ときマス着地後'],['time-gauge','若返り後のゲージ'],['branch','分岐'],['forecast','分岐・残り4マス'],['inspect','盤面マスを調べる']].map(([scene,label])=>[id+'-'+scene,name+'・'+label])),
+ ['legend','マス凡例'],['branch','ユングフラウ分岐'],['shop','旅の商店'],['inventory','もちもの例'],['evolution','自然進化'],
+ ...['flee','catch','lights-out'].map(id=>['official-'+id,GAME_NAMES[id]])
+]);
+const selected=new URLSearchParams(location.search).get('screen');
+const sectionStarts={country:'国・地方・全体図','place-0':'ユングフラウの地点','japan-start':'共通ルールを試す',legend:'旅の場面'};
+for(const [id,label] of screens){
+ if(sectionStarts[id]){
+  const heading=document.createElement('h2');heading.textContent=sectionStarts[id];document.querySelector('#screens').append(heading);
+ }
+ const link=document.createElement('a');link.href='?screen='+id;link.textContent=label;
+ if(id===selected)link.setAttribute('aria-current','page');
+ document.querySelector('#screens').append(link);
+}
+function loadFrame(stageId){frame.src='/prototypes/life-sugoroku/?stage='+stageId+'&qa=1&trialQA=1';}
+function showScreen(){
+ if(!screens.has(selected))return;
+ document.body.classList.add('direct-screen');
+ document.querySelector('header>details').open=false;
+ const doc=frame.contentDocument,stageId=selected.startsWith('japan')?'meguru-japan':'jungfrau';
+ const board=stageFor(stageId).board;
+ if(selected==='title'||selected==='country'){
+  for(const link of doc.querySelectorAll('.stage-list a')){
+   const url=new URL(link.href);url.searchParams.set('qa','1');url.searchParams.set('trialQA','1');link.href=url;
+  }
+  frame.scrollIntoView();return;
+ }
+ let s=fixture(stageId);const p=s.players[0];
+ if(selected.startsWith('place-'))p.pos=Number(selected.slice(6));
+ if(selected==='branch'||selected.endsWith('-branch')){
+  p.pos=board.find(n=>n.next.length>1).id;s.phase='branch';s.pending={staged:true,remaining:1,dice:[1],path:[p.pos]};
+ }
+ if(selected.endsWith('-forecast')){
+  p.pos=stageId==='jungfrau'?21:13;
+  s.phase='branch';s.pending={staged:true,remaining:4,dice:[4],path:[p.pos]};
+ }
+ if(selected.endsWith('-inspect'))p.pos=stageId==='jungfrau'?21:13;
+ if(selected==='shop'){p.pos=board.find(n=>n.type==='shop').id;s.phase='shop';s.pending={kind:'shop',tileId:p.pos};}
+ if(selected==='inventory')p.items=['charm','seed','double'];
+ if(selected==='evolution'){
+  s.round=3;for(const player of s.players)player.turns=2;s.phase='result';s.pending={kind:'result',title:'今日の旅',text:'旅を振り返ろう。',delta:{sodachi:0,money:0}};
+ }
+ if(selected.startsWith('official-')){
+  const id=selected.slice(9),pool=POOLS.quick.includes(id)?'quick':'game';
+  p.pos=stage.board.find(n=>n.type===pool).id;
+  s.phase='official';s.pending=openTournament(s,pool,()=>0);s.pending.gameId=id;
+ }
+ if(selected.endsWith('-gauge')||selected.endsWith('-time')){
+  s.round=2;for(const player of s.players)player.turns=1;
+ }
+ if(selected.endsWith('-time')||selected.endsWith('-time-gauge')){
+  if(selected.endsWith('-time-gauge')){
+   s.round=4;for(const player of s.players)player.turns=3;
+   p.stage=2;s.rng=8192; // Fixed draw lands on the rewind outcome.
+  }
+  const tile=board.find(n=>n.type==='time'),from=board.find(n=>n.next.includes(tile.id));
+  p.pos=from.id;p.walkPath=[from.id];
+  s.phase=from.next.length>1?'branch':'moving';s.pending={staged:true,remaining:1,dice:[1],path:[p.pos]};
+  s=dispatch(s,{revision:s.revision,type:s.phase==='branch'?'branch':'step',to:tile.id});
+ }else{p.walkPath=[p.pos];}
+ frame.contentWindow.lifeDebug.setState(s);
+ const click=id=>doc.getElementById(id)?.click();
+ click(selected==='overview'?'overview':'follow');
+ if(selected.endsWith('-inspect')){
+  const tile=doc.querySelector('#board-svg [data-node="'+p.pos+'"]');
+  tile?.dispatchEvent(new frame.contentWindow.KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));
+ }
+ if(selected==='evolution')click('continue');
+ if(selected==='inventory'||selected.endsWith('-start'))click('inventory');
+ if(selected==='legend')doc.querySelector('.legend-details').open=true;
+ if(selected.startsWith('official-')){
+  const host=doc.querySelector('#official-frame');
+  const observer=new MutationObserver(()=>{
+   if(host.querySelector('iframe')){host.scrollIntoView({block:'center'});observer.disconnect();}
+  });
+  observer.observe(host,{childList:true});click('official-start');
+ }
+ const target=selected==='legend'?'.legend-details':selected==='inventory'||selected.endsWith('-start')?'.details':selected.endsWith('-gauge')?'.player-card':selected==='shop'||selected.endsWith('branch')||selected.endsWith('-forecast')||selected.endsWith('-time')?'.actions':selected.startsWith('official-')?'.official-panel':'#board-wrap';
+ frame.scrollIntoView();doc.querySelector(target)?.scrollIntoView({block:'center'});
+}
+frame.addEventListener('load',showScreen,{once:true});
+loadFrame(selected==='title'?'swiss':selected==='country'||selected?.startsWith('japan')?'meguru-japan':'jungfrau');
+</script></html>

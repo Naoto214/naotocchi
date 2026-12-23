@@ -24,6 +24,20 @@ export const BOARD=REGIONS.flatMap((region,s)=>{
  return{id,region,worldRegion,type,next,x,y,label,surface};});
 });
 export const SCHEDULE={10:[2,4,5,7,9],15:[3,5,8,10,13],20:[3,6,10,14,18]};
-export const ITEMS={double:{name:'ダブルサイコロ',price:15,desc:'2個のサイコロで2〜12マス'},slow:{name:'ゆっくりサイコロ',price:8,desc:'1〜3マスで進む'},charm:{name:'おまもり',price:10,desc:'次のマイナス効果を1回ふせぐ'},clock:{name:'ときもどし時計',price:15,desc:'2段階若返る。次の選択イベント2回にそだち＋1'},seed:{name:'そだちの種',price:20,desc:'そだち＋3'},box:{name:'ふしぎな箱',price:10,desc:'お金・そだち・進化のいずれか'}};
+export function naturalGrowthDue(player,round,rounds){
+ return player.stage<8 && round!==player.evolvedRound && round>player.suppressUntil && SCHEDULE[rounds].includes(round);
+}
+
+export const ITEMS={double:{name:'ダブルサイコロ',price:15,desc:'2個のサイコロで2〜12マス'},slow:{name:'ゆっくりサイコロ',price:8,desc:'1〜3マスで進む'},charm:{name:'おまもり',price:10,desc:'次のマイナス効果を1回ふせぐ'},seed:{name:'そだちの種',price:20,desc:'そだち＋3'},box:{name:'ふしぎな箱',price:10,desc:'お金・そだち・進化のいずれか'}};
+export const ITEM_IDS=Object.freeze(Object.keys(ITEMS));
+export const historicalItem=id=>typeof id==='string'&&(id==='clock'||Object.hasOwn(ITEMS,id));
+
+// Old match codes can contain retired clocks. Completed uses and rewards
+// are recorded separately and must survive an inventory migration.
+export function restoreInventory(items){
+ if(!Array.isArray(items)||items.length>3||!items.every(historicalItem))throw Error('所持品が不正です');
+ return items.filter(id=>id!=='clock');
+}
+
 export const MINI_NAMES=['ひかりをキャッチ','おぼえて、ぽん！','まどあかりパズル'];
 export const SAVE_KEY='naotocchi-life-sugoroku-v1',ALBUM_KEY='naotocchi-life-albums-v1';

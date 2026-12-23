@@ -9,7 +9,7 @@ Four seats,1–4human local hotseat and CPUs (debug may run0human). Each of10/15
 
 ## Evolution and time
 Natural pulses at rounds10:[2,4,5,7,9],15:[3,5,8,10,13],20:[3,6,10,14,18]. Applied at end of personal action; each pulse only once, no catch-up. Event evolution resolves first. If an event evolved this turn, consume that round's natural pulse without another evolution. Natural-only final stage6; events reach7/8. Clamp1–8.
-Clock−2stages, retained score/money/location/turn. Suppress natural pulses in current and next personal turn; no queued catch-up. Two future ordinary choice events give+1sodachi each, encouraging revisiting youth. All players receive one clock to make the defining mechanic accessible. Max one item use per turn, inventory3.
+All players start with empty inventories. Old saves retain previously applied stage changes and outstanding effects when held clocks are removed. Inventory capacity is three and a player may use one item per turn.
 Redo adds an alternate-choice record, does not erase the original; each original event once, max2redos/person. Positive redo reward capped+2sodachi/+5money; no evolution/item/time recursion. New losses apply as written. Fate shifts own stage by−1or+1 only.
 
 ## Events and fair CPU
@@ -26,9 +26,9 @@ Save only naotocchi-life-sugoroku-v1 / album key. Imported NTS1.code or main JSO
 ## Transition contract
 turn → optional buy/item → roll → branch (consume one edge per selection) → event/result/redo → continue → next seat. After seat4: mini on rounds divisible by2, otherwise next round. mini → four sequential saved attempts → mini-result (awards once) → next round/done. done rejects commands. Every accepted command increments revision. UI callbacks bind to their rendered revision.
 
-Clock stage decrement is clamped to1, score/money/position/turn unchanged; current+next personal-round natural pulses are suppressed and never caught up. A positive stage effect consumes the same-round pulse. End of action records day, then natural evolution; stage caps at8. Redo is a new bounded entry, never state rewind; no repeat time/item/evolution rewards.
+Following a stage rewind, current+next personal-round natural pulses are suppressed and never caught up. A positive stage effect consumes the same-round pulse. End of action records day, then natural evolution; stage caps at8. Redo is a new bounded entry, never state rewind; no repeat time/item/evolution rewards.
 
 ## Save and UI limitations
 Saving stores all pending branch/event/mini state and rng. Backup retains last valid save; conflict checks reject stale tabs before changing state. A blocked/quota-limited storage shows export instructions. Timed mini reload deliberately restarts the timer with the retained challenge; this owner-private prototype does not claim tamper resistance. Histories are browser-local, latest20 completed games.
 
-Standard CPU chooses visible immediate route type and displayed option values; it does not plan multiple future turns. Clock policy uses a clock at stage4+ before the final3 turns. Species strength is identical. Relationships exist only as match album events, not a separate persistent social simulation.
+Standard CPU chooses visible immediate route type and displayed option values; it does not plan multiple future turns. Species strength is identical. Relationships exist only as match album events, not a separate persistent social simulation.

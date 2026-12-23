@@ -57,3 +57,8 @@
 #game .mg-tap-btn:focus-visible { outline: 3px solid #e3a83b; outline-offset: 2px; }
 #game .mg-tap-btn:disabled { opacity: .55; }
 
+
+.actor-legend { display:flex; align-items:center; justify-content:center; gap:6px; margin-bottom:6px; font-weight:bold; }
+.actor-legend canvas { width:32px; height:32px; }
+.actor-legend canvas:nth-of-type(2) { margin-left:16px; }
+.hud-icon { display:inline-block; width:1.15em; height:1.15em; vertical-align:-.18em; }

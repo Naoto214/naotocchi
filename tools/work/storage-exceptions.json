@@ -198,5 +198,165 @@
   "docs/qa/meguru-seasonal-trees/roof.jpg": {
     "sha256": "158cf42b5a024a25084cae77a916accf341e4917c58dc5136c32373e9c2d4e22",
     "reason": "森の四季と農家の降雪を実機相当の画面で比較する検証資料。"
+  },
+  "docs/jungfrau-stage/qa/country.webp": {
+    "sha256": "dbaa9d91e3cc9c08450aac1826b23b642a33dee1d6fb986f3c137ff38b3a305f",
+    "reason": "本人限定の試遊ギャラリーで「国をえらぶ」を実際の盤面・操作画面と照合するための記録。"
+  },
+  "docs/jungfrau-stage/qa/evolution.webp": {
+    "sha256": "8ec619f23aabc8efd6279dbc535024e79f2b73359f08d398e5d4902c5efd6aeb",
+    "reason": "本人限定の試遊ギャラリーで「自然進化」を実際の盤面・操作画面と照合するための記録。"
+  },
+  "docs/jungfrau-stage/qa/inventory.webp": {
+    "sha256": "a02697de93c00d6144ffd8b84de324672a4f1859308b3464c1bd4c9f74a0284e",
+    "reason": "本人限定の試遊ギャラリーで「もちもの例」を実際の盤面・操作画面と照合するための記録。"
+  },
+  "docs/jungfrau-stage/qa/japan-branch.webp": {
+    "sha256": "6132671c969faa8287a19b19b222b5dde95811da24eac52d50b3438d0df0dea8",
+    "reason": "本人限定の試遊ギャラリーで「日本・分岐」を実際の盤面・操作画面と照合するための記録。"
+  },
+  "docs/jungfrau-stage/qa/japan-gauge.webp": {
+    "sha256": "fb23ab9710b269313cc564998c02f362350ef00670974eb229452f685d790fef",
+    "reason": "本人限定の試遊ギャラリーで「日本・進化ゲージ」を実際の盤面・操作画面と照合するための記録。"
+  },
+  "docs/jungfrau-stage/qa/japan-start.webp": {
+    "sha256": "dd22edaa4de4d4b257c331fe92c1f2aabbb6cbb8ae676173aa64c01b4cd9f6e1",
+    "reason": "本人限定の試遊ギャラリーで「日本・出発・もちもの」を実際の盤面・操作画面と照合するための記録。"
+  },
+  "docs/jungfrau-stage/qa/japan-time-gauge.webp": {
+    "sha256": "0f3a84685d18dbb5e3683e1c5a727f9e1546341228a2e25c36456f5eaaaac0a0",
+    "reason": "本人限定の試遊ギャラリーで「日本・若返り後のゲージ」を実際の盤面・操作画面と照合するための記録。"
+  },
+  "docs/jungfrau-stage/qa/japan-time.webp": {
+    "sha256": "a9bd9b32b19cdce3dcbbd3500136cba7ebfbbddc95a41efeb6a60129feac7f79",
+    "reason": "本人限定の試遊ギャラリーで「日本・ときマス着地後」を実際の盤面・操作画面と照合するための記録。"
+  },
+  "docs/jungfrau-stage/qa/japan.webp": {
+    "sha256": "e48502b348ad015b11f4c59c2caba3c96ab0aa6abd013e9f398996ae5efe5a3f",
+    "reason": "本人限定の試遊ギャラリーで「日本・現在地」を実際の盤面・操作画面と照合するための記録。"
+  },
+  "docs/jungfrau-stage/qa/jungfrau-branch.webp": {
+    "sha256": "f78c69049e8440c043fb0685ffc5a601cb27c8abc441d9b7fb4ba991e16e52be",
+    "reason": "本人限定の試遊ギャラリーで「ユングフラウ・分岐」を実際の盤面・操作画面と照合するための記録。"
+  },
+  "docs/jungfrau-stage/qa/jungfrau-gauge.webp": {
+    "sha256": "fb23ab9710b269313cc564998c02f362350ef00670974eb229452f685d790fef",
+    "reason": "本人限定の試遊ギャラリーで「ユングフラウ・進化ゲージ」を実際の盤面・操作画面と照合するための記録。"
+  },
+  "docs/jungfrau-stage/qa/jungfrau-start.webp": {
+    "sha256": "dd22edaa4de4d4b257c331fe92c1f2aabbb6cbb8ae676173aa64c01b4cd9f6e1",
+    "reason": "本人限定の試遊ギャラリーで「ユングフラウ・出発・もちもの」を実際の盤面・操作画面と照合するための記録。"
+  },
+  "docs/jungfrau-stage/qa/jungfrau-time-gauge.webp": {
+    "sha256": "0f3a84685d18dbb5e3683e1c5a727f9e1546341228a2e25c36456f5eaaaac0a0",
+    "reason": "本人限定の試遊ギャラリーで「ユングフラウ・若返り後のゲージ」を実際の盤面・操作画面と照合するための記録。"
+  },
+  "docs/jungfrau-stage/qa/jungfrau-time.webp": {
+    "sha256": "a9bd9b32b19cdce3dcbbd3500136cba7ebfbbddc95a41efeb6a60129feac7f79",
+    "reason": "本人限定の試遊ギャラリーで「ユングフラウ・ときマス着地後」を実際の盤面・操作画面と照合するための記録。"
+  },
+  "docs/jungfrau-stage/qa/jungfrau.webp": {
+    "sha256": "7cc256437d7f68bbf502fe0224a8c0691e2fb3c67fb57111b5b9af4d33b0a805",
+    "reason": "本人限定の試遊ギャラリーで「ユングフラウ・現在地」を実際の盤面・操作画面と照合するための記録。"
+  },
+  "docs/jungfrau-stage/qa/legend.webp": {
+    "sha256": "89971af4799e0adcf06a24534fd10792f138b095b8f988be5eaa36f4400a7339",
+    "reason": "本人限定の試遊ギャラリーで「マス凡例」を実際の盤面・操作画面と照合するための記録。"
+  },
+  "docs/jungfrau-stage/qa/overview.webp": {
+    "sha256": "2f3c8f119d9fd8d829514531c7d7cac36e9300a957c31a28ebe1e5b4ed417acf",
+    "reason": "本人限定の試遊ギャラリーで「ユングフラウ全体」を実際の盤面・操作画面と照合するための記録。"
+  },
+  "docs/jungfrau-stage/qa/place-0.webp": {
+    "sha256": "7cc256437d7f68bbf502fe0224a8c0691e2fb3c67fb57111b5b9af4d33b0a805",
+    "reason": "本人限定の試遊ギャラリーで「インターラーケン東駅」を実際の盤面・操作画面と照合するための記録。"
+  },
+  "docs/jungfrau-stage/qa/place-13.webp": {
+    "sha256": "78104c141c48316071abb2f69c980ae24fdcab6e0286fbba571845e5cfe57d28",
+    "reason": "本人限定の試遊ギャラリーで「ミューレンの村道」を実際の盤面・操作画面と照合するための記録。"
+  },
+  "docs/jungfrau-stage/qa/place-14.webp": {
+    "sha256": "1b07101fb951f975c6e8466b92a6fbf1db9910c8eb5700666784e593d4e1f74b",
+    "reason": "本人限定の試遊ギャラリーで「ギンメルヴァルト」を実際の盤面・操作画面と照合するための記録。"
+  },
+  "docs/jungfrau-stage/qa/place-16.webp": {
+    "sha256": "37a3c4f021259d284adc63190f91e739f253f9fcefa7d89ee90e97b8d7437be5",
+    "reason": "本人限定の試遊ギャラリーで「トリュンメルバッハの滝」を実際の盤面・操作画面と照合するための記録。"
+  },
+  "docs/jungfrau-stage/qa/place-18.webp": {
+    "sha256": "0555763e9fb4c64879552e8db33d942801edc98c4eb6022d6559ff204599d539",
+    "reason": "本人限定の試遊ギャラリーで「シュタウプバッハの滝」を実際の盤面・操作画面と照合するための記録。"
+  },
+  "docs/jungfrau-stage/qa/place-21.webp": {
+    "sha256": "91e9f5db90d24f1cc5947ab238fb77ac436964c49e30c5a7dcfd149feb9dd912",
+    "reason": "本人限定の試遊ギャラリーで「ヴェンゲンの村」を実際の盤面・操作画面と照合するための記録。"
+  },
+  "docs/jungfrau-stage/qa/place-22.webp": {
+    "sha256": "d9ea27fb94c8ff2e15d9df0b26d16dd3b92577c13a1cc4e57a4213e3a8e314be",
+    "reason": "本人限定の試遊ギャラリーで「メンリッヒェン山上駅」を実際の盤面・操作画面と照合するための記録。"
+  },
+  "docs/jungfrau-stage/qa/place-27.webp": {
+    "sha256": "a9f41a40bb8db59192702283974e7896e3bc4e9fbd9cdc30e49db2f7feb36638",
+    "reason": "本人限定の試遊ギャラリーで「クライネ・シャイデック」を実際の盤面・操作画面と照合するための記録。"
+  },
+  "docs/jungfrau-stage/qa/place-28.webp": {
+    "sha256": "6c5f9aff54f4a9539a76fbc488e33093dad5e9c16c8f15e860fd6110da4500d0",
+    "reason": "本人限定の試遊ギャラリーで「ファルボーデン湖」を実際の盤面・操作画面と照合するための記録。"
+  },
+  "docs/jungfrau-stage/qa/place-29.webp": {
+    "sha256": "8b568707cfc83ced7c196e3a85aad7aa4b2ab653ee89e53b2b3014fa2f15a7ab",
+    "reason": "本人限定の試遊ギャラリーで「アイガーグレッチャー駅」を実際の盤面・操作画面と照合するための記録。"
+  },
+  "docs/jungfrau-stage/qa/place-30.webp": {
+    "sha256": "3984ab9508603dc8cf261f0c7f33f5b5f95dce4efd264b13513e26779b9941e9",
+    "reason": "本人限定の試遊ギャラリーで「ユングフラウヨッホ」を実際の盤面・操作画面と照合するための記録。"
+  },
+  "docs/jungfrau-stage/qa/place-34.webp": {
+    "sha256": "524108522cec8145f03e2da917fbdfe355cfccfc04863b40fb4e17d050f980f4",
+    "reason": "本人限定の試遊ギャラリーで「グリンデルワルト村」を実際の盤面・操作画面と照合するための記録。"
+  },
+  "docs/jungfrau-stage/qa/place-38.webp": {
+    "sha256": "19c46068da1b1050e5dbd76fe0c2ad24f7a103a9b4df54cfce8009abcf7b6393",
+    "reason": "本人限定の試遊ギャラリーで「フィルスト展望台」を実際の盤面・操作画面と照合するための記録。"
+  },
+  "docs/jungfrau-stage/qa/place-39.webp": {
+    "sha256": "2db2239ca9351611c1a372388aef31b2402ae415fdfbcb806641c4dd9ee77597",
+    "reason": "本人限定の試遊ギャラリーで「バッハアルプ湖」を実際の盤面・操作画面と照合するための記録。"
+  },
+  "docs/jungfrau-stage/qa/place-6.webp": {
+    "sha256": "17681bf702e0f1c99594da693c726924caa3a0f27e2034ad49be076d1f5d9ea9",
+    "reason": "本人限定の試遊ギャラリーで「シーニゲ・プラッテ」を実際の盤面・操作画面と照合するための記録。"
+  },
+  "docs/jungfrau-stage/qa/shop.webp": {
+    "sha256": "f6806862069c1c5cae347cc886b20e6d3ee1f79819d27246e7c45465a4e7bde3",
+    "reason": "本人限定の試遊ギャラリーで「旅の商店」を実際の盤面・操作画面と照合するための記録。"
+  },
+  "docs/jungfrau-stage/qa/title.webp": {
+    "sha256": "28ac065eff7ee261a94711ca0b73d146d9c4e00d306e373acce4962d29e975ca",
+    "reason": "本人限定の試遊ギャラリーで「スイスの地域選択」を実際の盤面・操作画面と照合するための記録。"
+  },
+  "docs/life-sugoroku/qa/route-inspection/japan-forecast.webp": {
+    "sha256": "8e4ddaf553018958543c938e982699d6b9d6024c314b5ba3d853f781743b3223",
+    "reason": "本人限定の試遊ギャラリーで「日本編の分岐候補と選んだマスの説明」を実際の盤面・操作画面と照合するための記録。"
+  },
+  "docs/life-sugoroku/qa/route-inspection/japan-inspect.webp": {
+    "sha256": "959236feada1faaeb158b5d133ef9d4de7cb9b735a0ea1e674dc6397be41c1a9",
+    "reason": "本人限定の試遊ギャラリーで「日本編の盤面でマスを調べる」を実際の盤面・操作画面と照合するための記録。"
+  },
+  "docs/life-sugoroku/qa/route-inspection/jungfrau-forecast.webp": {
+    "sha256": "e8a3016471d5f5e67ff593713b4fa8f3de0c7995a017d13bd0faef3dd9dcf579",
+    "reason": "本人限定の試遊ギャラリーで「途中に次の分岐があるユングフラウの道」を実際の盤面・操作画面と照合するための記録。"
+  },
+  "docs/life-sugoroku/qa/route-inspection/jungfrau-inspect.webp": {
+    "sha256": "a83278aefee80c901021408e24a14099eb6294ff2880fb4a356522c55ca82ab0",
+    "reason": "本人限定の試遊ギャラリーで「ユングフラウ地方の盤面でマスを調べる」を実際の盤面・操作画面と照合するための記録。"
+  },
+  "docs/life-sugoroku/qa/route-inspection/japan-compare.webp": {
+    "sha256": "e716dc0de876685d2e0d3756be1fe369b8bbb1fc823af076f01dd9f0f7228591",
+    "reason": "本人限定の試遊ギャラリーで「日本編の2つの道と、この先4マスの表示」を実際の盤面・操作画面と照合するための記録。"
+  },
+  "docs/life-sugoroku/qa/route-inspection/jungfrau-compare.webp": {
+    "sha256": "ea7fbd442568fd13e9eef054655e2b5b3b811411ac0f38636d30b8f27fa3d6a8",
+    "reason": "本人限定の試遊ギャラリーで「ユングフラウ地方の2つの道と、この先4マスの表示」を実際の盤面・操作画面と照合するための記録。"
   }
 }

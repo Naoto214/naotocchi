@@ -2,13 +2,15 @@ import test from 'node:test';import assert from 'node:assert/strict';import fs f
 import notation from '../helpers/approved-notation-v6.cjs';
 const base=new URL('../../prototypes/life-sugoroku/',import.meta.url);
 const blob=b=>createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
-test('formal bytes match the main runtime and retain their historical pins after approved notation edits',async()=>{
+test('isolated and main runtimes reproduce identical canonical bytes after approved release edits',async()=>{
  for(const [file,hash] of [['quick.js','9ec166e8e5fdb36474cdf2062dde3ca7774fd797'],['games.js','2b3a6ccdbd3ec3bde991fa06409b9016dbdda6a5']]){
   const bytes=await fs.readFile(new URL('official/'+file,base));
   const source='prototypes/life-sugoroku/official/'+file;
-  assert.deepEqual(bytes,await fs.readFile(new URL('../../'+file,base)));
+  const original=await fs.readFile(new URL('../../'+file,base));
+  const canonical=notation.restoreBytes(source,bytes);
+  assert.ok(canonical.equals(notation.restoreBytes(file,original)),file+' differs from the main runtime after reversing approved edits');
   assert.equal(blob(bytes),notation.files[source].after);
-  assert.equal(blob(notation.restoreBytes(source,bytes)),hash);
+  assert.equal(blob(canonical),hash);
  }
 });
 for(const id of OFFICIAL_IDS)test(id+' executes official callback, seeded CPU and exact journal replay',async()=>{const run=async opts=>{const r=await createNodeOfficialRuntime();r.start(opts);return r.step(3000-(opts.frame||0));};const a=await run({gameId:id,seed:3,cpu:true});assert.equal(a.done,true);assert.ok(a.score>=0&&a.score<=100);assert.ok(a.inputs.length>0);assert.deepEqual(await run({gameId:id,seed:3,cpu:true}),a);const b=await run({...a,cpu:false,frame:3000});assert.equal(b.score,a.score);assert.equal(b.summary,a.summary);assert.deepEqual(b.inputs,a.inputs);});
@@ -35,7 +37,9 @@ test('CPU host consumes trusted pointer events without changing the CPU journal'
  const vm=await import('node:vm');const source=await fs.readFile(new URL('official-host-v4.js',base),'utf8');
  const capture=source.slice(source.indexOf('function capture(e)'),source.indexOf(' let ticks='));
  for(const cpu of [false,true]){const inputs=[],event={isTrusted:true,type:'pointerdown',clientX:10,clientY:20,preventDefault(){},stopImmediatePropagation(){}};
- const realm=vm.createContext({runtime:{snapshot:()=>({cpu}),input:e=>inputs.push(e)},dirty:false,box:{querySelector:()=>({getBoundingClientRect:()=>({left:0,top:0,width:320,height:300}),height:300,setPointerCapture(){}})},event});
+ const canvas={getBoundingClientRect:()=>({left:0,top:0,width:320,height:300}),height:300,setPointerCapture(){}};
+ event.target={closest:selector=>selector.includes('.mg-canvas')?canvas:null};
+ const realm=vm.createContext({runtime:{snapshot:()=>({cpu}),input:e=>inputs.push(e)},dirty:false,event});
  vm.runInContext(capture+';capture(event)',realm);assert.equal(inputs.length,cpu?0:1);
  }
 });

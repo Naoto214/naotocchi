@@ -2,13 +2,14 @@
 import fs from 'node:fs';import vm from 'node:vm';
 const script=fs.readFileSync('script.js','utf8'),realm=vm.createContext({});
 for(const file of ['prop-illustrations.js','game-symbol-art.js','ui-symbol-art.js','illustration-catalog.js'])vm.runInContext(fs.readFileSync(file,'utf8'),realm);
-const names=['SCENERY_ILLUSTRATIONS','COMMENT_CARE','COMMENT_UI','COMMENT_SYMBOL_KEYS','COMMENT_SYMBOLS','MINIGAME_FOOD'];
+const names=['MASTER_SPECIES_EMOJI','SCENERY_ILLUSTRATIONS','COMMENT_CARE','COMMENT_UI','COMMENT_SYMBOL_KEYS','COMMENT_SYMBOLS','MINIGAME_FOOD'];
 const definitions=names.map(name=>{const start=script.indexOf('  const '+name+' =');if(start<0)throw Error(name);return script.slice(start,script.indexOf(';\n',start)+1);}).join('\n');
-vm.runInContext(definitions+`\nthis.catalog=NaotocchiIllustrationCatalog.create({symbolKeys:COMMENT_SYMBOL_KEYS,symbols:COMMENT_SYMBOLS,careKeys:COMMENT_CARE,uiKeys:COMMENT_UI,food:MINIGAME_FOOD,props:NaotocchiPropIllustrations.definitions,atlases:{ui:'ui',care:'care',scenery:'scenery'},currentActor:()=>({asset:'assets/characters/chicken/02.png',emoji:'🐣',label:'ひな'})});`,realm);
-const games=fs.readFileSync('games.js','utf8'),tokens=[...new Set([...games.matchAll(/\uE000|\p{Regional_Indicator}{2}|\p{Extended_Pictographic}[\uFE0E\uFE0F]?\p{Emoji_Modifier}?(?:\u200D\p{Extended_Pictographic}[\uFE0E\uFE0F]?\p{Emoji_Modifier}?)*/gu)].map(m=>m[0]))];
+vm.runInContext(definitions+`\nconst species=Object.fromEntries(Object.entries(MASTER_SPECIES_EMOJI).map(([id,icons])=>[id,{stages:icons.map((emoji,i)=>({emoji,asset:'assets/characters/'+id+'/'+String(i+1).padStart(2,'0')+'.png'}))}]));this.catalog=NaotocchiIllustrationCatalog.create({species,symbolKeys:COMMENT_SYMBOL_KEYS,symbols:COMMENT_SYMBOLS,careKeys:COMMENT_CARE,uiKeys:COMMENT_UI,food:MINIGAME_FOOD,props:NaotocchiPropIllustrations.definitions,atlases:{ui:'ui',care:'care',scenery:'scenery'},currentActor:()=>({asset:'assets/characters/phoenix/02.png',emoji:'🐣',label:'ひな'})});`,realm);
+const games=['quick.js','games.js'].map(path=>fs.readFileSync('prototypes/life-sugoroku/official/'+path,'utf8')).join('\n'),tokens=[...new Set([...games.matchAll(/\uE000|\p{Regional_Indicator}{2}|[#*0-9][\uFE0E\uFE0F]?\u20E3|\p{Extended_Pictographic}[\uFE0E\uFE0F]?\p{Emoji_Modifier}?(?:\u200D\p{Extended_Pictographic}[\uFE0E\uFE0F]?\p{Emoji_Modifier}?)*/gu)].map(m=>m[0]))];
 const descriptors=Object.fromEntries(tokens.map(t=>[t,realm.catalog.resolve(t)]).filter(([,d])=>d));
 // The neutral actor is the same for all four seats; it changes no species state.
-descriptors['\uE000']={...realm.catalog.resolve('🐣'),emoji:'🐣'};
+descriptors['\uE000']=realm.catalog.resolve('\uE000');
+descriptors['🐣']=descriptors['\uE000'];
 const atlases={ui:'assets/ui/world-items-atlas-v1.png',care:'assets/ui/care-atlas-v2.png',scenery:'assets/ui/season-region-atlas-v1.png'};
 for(const desc of Object.values(descriptors))if(desc.image){desc.atlas=desc.image;delete desc.image;}
 const assets=[...new Set([...Object.values(atlases),...Object.values(descriptors).map(d=>d.asset).filter(Boolean)])];
