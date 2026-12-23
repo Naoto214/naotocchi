@@ -5,10 +5,18 @@ import {POOLS} from '../../prototypes/life-sugoroku/tournament-v4.mjs';
 import * as T from '../../prototypes/life-sugoroku/tournament-v4.mjs';
 import * as E from '../../prototypes/life-sugoroku/engine-v4.mjs';
 import fs from 'node:fs';
-test('formal touch pad function bodies are directly reused',()=>{
- const source=fs.readFileSync(new URL('../../script.js',import.meta.url),'utf8');
+import releasePins from '../helpers/approved-notation-v6.cjs';
+test('isolated touch pad reuses both complete functions from its approved release',()=>{
+ // Main later added the road-run halves pad. Reconstruct the version used by saved tournament inputs.
+ const bytes=fs.readFileSync(new URL('../../script.js',import.meta.url));
+ const source=releasePins.restorePerformanceRelease('script.js',bytes).toString('utf8');
  const code=fs.readFileSync(new URL('../../prototypes/life-sugoroku/official/controls.js',import.meta.url),'utf8');
- assert.ok(code.includes(source.slice(source.indexOf('  function createTouchPad('),source.indexOf('  function bindHeldButton('))));
+ const start=source.indexOf('  function createTouchPad(');
+ const end=source.indexOf('  function bindHeldButton(',start);
+ assert.ok(start>=0 && end>start);
+ const body=source.slice(start,end);
+ assert.ok(body.includes('  function createPadRow('));
+ assert.ok(code.includes(body));
 });
 test('unknown pointer targets are rejected and target history cannot be rewritten',async()=>{
  const r=await createNodeOfficialRuntime();r.start({gameId:'snake-classic',seed:3});
