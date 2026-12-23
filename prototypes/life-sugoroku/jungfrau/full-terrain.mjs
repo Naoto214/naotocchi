@@ -125,6 +125,14 @@ function fieldwork(){
 }
 // Each stop has its own group of ground contacts and a clear entrance.
 // Shared pilot architecture supplies a consistent scale throughout the circuit.
+// Small trackside scenes mark the longer physical stretches between stations.
+const wayside=[
+ ['farmhouse',1165,391,.60],['hut',1204,370,.46],['cow',1133,381,.48],['cow',1119,376,.32],
+ ['hut',1027,427,.54],
+ ['hut',1320,910,.59],['cow',1347,921,.48],['flowers',1310,926,.48],
+ ['hut',2161,807,.50],['flowers',2177,814,.44],['cow',1577,380,.48],
+ ['farmhouse',1704,462,.50],['garden',1725,456,.46],
+];
 const props=[
  [0,'station',579,122,0.8],[0,'train',677,143,0.65],[0,'hotel',574,46,0.66],
  [1,'pavilion',432,73,0.61],[1,'hotel',385,143,0.62],[1,'sailboat',477,72,0.6],
@@ -175,6 +183,9 @@ export function fullLandmarks(){
   if(wet)return '';
   return line(d,'#c5b797',4.5)+line(d,'#e0d1af',2.8);
  }).join('');
+ const jetty=path('M1066 99 1046 76 1049 73 1072 97Z','#af9270')+
+  line('m1046 77 5-2m0 7 5-2m0 8 5-3m0 8 5-2','#d3b188',2)+
+  line('m1047 77-1-6m8 15v-6m9 16v-6', '#816d55',2);
  const sidings=props.filter(([,name])=>name==='rackEngine'||name==='train').map(([,name,x,y,k])=>{
   const w=(name==='rackEngine'?42:57)*k;
   const d=`M${x-w} ${y+4}l${2*w} -7`;
@@ -182,7 +193,7 @@ export function fullLandmarks(){
    `<g transform="translate(0 -2)">${line(d,'#625d4f',1.4)}</g><g transform="translate(0 2)">${line(d,'#625d4f',1.4)}</g>`;
  }).join('');
  foreground=landmarkDefs()+`<g transform="translate(${pilotOrigin.x} ${pilotOrigin.y})">${pilotLandmarks()}</g>`+
-  walks+sidings+[...props].sort((a,b)=>a[3]-b[3]).map(([,name,x,y,s])=>scenery(name,x,y,s)).join('');
+  walks+jetty+sidings+wayside.map(([name,x,y,s])=>scenery(name,x,y,s)).join('')+[...props].sort((a,b)=>a[3]-b[3]).map(([,name,x,y,s])=>scenery(name,x,y,s)).join('');
  return foreground;
 }
 
@@ -232,6 +243,7 @@ function forest(){
   reserve(n.x,n.y,45);
   for(const to of n.next)fullRoute(n.id,to).forEach((p,i)=>{if(i%3===0)reserve(p.x,p.y,29);});
  }
+ wayside.forEach(([,x,y,s])=>reserve(x,y-13*s,32*s));
  props.forEach(([,name,x,y,s])=>reserve(x,y-15*s,['hotel','inn','station'].includes(name)?43*s:29*s));
  Object.values(waterlines).forEach(pts=>pts.forEach(([x,y],i)=>{if(i%2===0)reserve(x,y,17);}));
  const clear=(x,y)=>(cells.get(cell(x,y))||[]).every(([u,v,r])=>(x-u)**2+(y-v)**2>r*r);
