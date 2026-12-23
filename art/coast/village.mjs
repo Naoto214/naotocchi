@@ -1,0 +1,186 @@
+// Original littoral architecture. The occupied ground floors and their doorways
+// belong to makeHarbour(); upper floors and fittings share those measured walls.
+export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
+  if (!world.harbour || world.regionId !== 'sea') return () => {};
+  const wood = '#68432e', trim = '#a56d45', cream = '#f3d99c', glass = '#41676d';
+  const rope = '#987d55', iron = '#475858', honey = '#ffcd74';
+  const masonry = ['#ba9d7c','#c7ae89','#a78c72','#b6a38a'];
+  const colors = new Map();
+  const mat = keep(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
+  const light = keep(new T.MeshStandardMaterial({
+    vertexColors:true,roughness:.48,emissive:'#ffb453',emissiveIntensity:0
+  }));
+  function batch(name, owner=scene, paint=mat) {
+    const p=[], c=[];
+    function tri(a,b,d,color) {
+      if(!colors.has(color)) colors.set(color,new T.Color(color));
+      const rgb=colors.get(color);
+      p.push(...a,...b,...d);
+      for(let i=0;i<3;i++)c.push(rgb.r,rgb.g,rgb.b);
+    }
+    function quad(a,b,d,e,col) {tri(a,b,d,col);tri(a,d,e,col);}
+    function box(x,y,z,w,h,d,col) {
+      const X=w/2,Y=h/2,Z=d/2;
+      const points=[[-X,-Y,-Z],[X,-Y,-Z],[X,-Y,Z],[-X,-Y,Z],[-X,Y,-Z],[X,Y,-Z],[X,Y,Z],[-X,Y,Z]].map(([u,v,t])=>[x+u,y+v,z+t]);
+      for(const [a,b,d,e] of [[0,1,2,3],[7,6,5,4],[4,5,1,0],[5,6,2,1],[6,7,3,2],[7,4,0,3]])quad(points[a],points[b],points[d],points[e],col);
+    }
+    function rod(a,b,r,col,n=5) {
+      const va=new T.Vector3(...a), vb=new T.Vector3(...b);
+      const t=vb.clone().sub(va).normalize();
+      const u=new T.Vector3().crossVectors(t,Math.abs(t.y)<.84?new T.Vector3(0,1,0):new T.Vector3(1,0,0)).normalize();
+      const v=new T.Vector3().crossVectors(t,u);
+      const ring=Array.from({length:n},(_,i)=>u.clone().multiplyScalar(r*Math.cos(i*2*Math.PI/n)).addScaledVector(v,r*Math.sin(i*2*Math.PI/n)));
+      for(let i=0;i<n;i++){
+        const j=(i+1)%n;
+        quad(va.clone().add(ring[i]).toArray(),va.clone().add(ring[j]).toArray(),vb.clone().add(ring[j]).toArray(),vb.clone().add(ring[i]).toArray(),col);
+      }
+    }
+    function finish(){
+      if(!p.length)return null;
+      const geometry=keep(new T.BufferGeometry());
+      geometry.setAttribute('position',new T.Float32BufferAttribute(p,3));
+      geometry.setAttribute('color',new T.Float32BufferAttribute(c,3));
+      geometry.computeVertexNormals();geometry.computeBoundingSphere();
+      const mesh=new T.Mesh(geometry,paint);mesh.name='coast:'+name;owner.add(mesh);
+      return mesh;
+    }
+    return {tri,quad,box,rod,finish};
+  }
+  const street=batch('port-facades'), lamps=batch('lantern-glass',scene,light);
+  const roofs=[];
+  function window(layer,x,y,z,w,h) {
+    layer.box(x,y,z,w+7,h+7,4,wood);
+    layer.box(x,y,z+2.5,w,h,2,glass);
+    layer.box(x,y,z+4,3,h+1,1.8,cream);
+    layer.box(x,y+h*.10,z+4,w+1,3,1.8,cream);
+    layer.box(x,y-h/2-5,z+2,w+14,4,10,trim);
+  }
+  for(const [i,f] of world.harbour.facilities.entries()) {
+    const x=f.x,z=-f.z,w=f.width,d=f.depth,front=z+d/2,base=f.eaveHeight+13;
+    const roof=batch('roof-'+f.spot);
+    const upper=f.use==='fish'?52:f.use==='home'?35:19;
+    const wallTop=base+upper, W=f.roofWidth/2+14,D=f.roofDepth/2+17;
+    const ridgeX=x+(i%2?.055:-.035)*w, ridgeY=wallTop+w*(f.use==='fish'?.32:.29);
+    const tiles=f.use==='fish'?['#924c3a','#ab6148','#ba7054','#c9825d'] :
+      f.use==='hut'?['#4a716f','#638783','#70928c','#587b78'] :
+      (i%2?['#916648','#ae7858','#b88662','#996b51']:['#636f60','#7c8978','#8b9582','#768574']);
+    // The loft is closed on all four sides. The dormer and the ridge beam read
+    // from the pier as well as from the front market lane.
+    roof.box(x,base+upper/2,z,w+7,upper,d+7,f.use==='fish'?'#dfb688':'#eed5aa');
+    for(const side of [-1,1]){
+      const gable=z+side*(d/2+4), eave=z+side*D;
+      roof.tri([x-w/2,wallTop,gable],[ridgeX,ridgeY,gable],[x+w/2,wallTop,gable],'#eac891');
+      roof.box(x,wallTop,gable,w+8,7,9,wood);
+      roof.rod([ridgeX,wallTop,gable],[ridgeX,ridgeY-2,gable],4,wood);
+      for(const dir of [-1,1]){
+        roof.rod([ridgeX+dir*w*.29,wallTop,gable],[ridgeX+dir*w*.12,ridgeY-w*.09,gable],2.8,trim);
+        roof.rod([x+dir*W,wallTop-1,eave],[ridgeX,ridgeY+1,eave],6,wood);
+      }
+      const atticX=ridgeX+w*.19;
+      roof.box(atticX,wallTop+upper*.38,gable+side*3,26,23,5,'#473e35');
+      for(let s=-2;s<=2;s++)roof.box(atticX,wallTop+upper*.38+s*4.1,gable+side*6,27,1.8,3,trim);
+    }
+    // Overlapping tile courses, staggered half a tile; the slightly lifted lip
+    // casts shade at each course. Painted variation follows tiles, not triangles.
+    const rows=10,columns=Math.ceil(D*2/24);
+    for(const side of [-1,1]){
+      const ex=x+side*W;
+      const pt=(t,u,lip)=>[ex+(ridgeX-ex)*t,wallTop+(ridgeY-wallTop)*t+lip,z+u];
+      for(let r=0;r<rows;r++){
+        for(let j=-1;j<columns;j++){
+          const offset=r%2*.5;
+          const u0=Math.max(-D,-D+(j+offset)*2*D/columns);
+          const u1=Math.min(D,-D+(j+1+offset)*2*D/columns);
+          if(u1<=u0)continue;
+          const t0=r/rows,t1=(r+1)/rows;
+          const shade=tiles[Math.abs((j+11)*19+r*7+i*3+Math.floor(Math.sin(j*8.3+r)*7))%tiles.length];
+          roof.quad(pt(t0,u0,2.5),pt(t0,u1,2.5),pt(t1,u1,0),pt(t1,u0,0),shade);
+          roof.quad(pt(t0,u1,2.5),pt(t0,u0,2.5),pt(t0,u0,-.5),pt(t0,u1,-.5),tiles[0]);
+        }
+      }
+      roof.rod([ex,wallTop-2,z-D],[ex,wallTop-2,z+D],4,wood);
+      // Along-side decorative gutter and downspout stay on the shell.
+      street.rod([x+side*(w/2+6),base-5,z-d/2+4],[x+side*(w/2+6),8,z-d/2+4],2.8,iron);
+    }
+    roof.rod([ridgeX,ridgeY+2,z-D-2],[ridgeX,ridgeY+2,z+D+2],5.5,tiles[2],8);
+    // Chimney intersects the slope at its base and has a ceramic cap.
+    const chimneyX=x+w*.24, chimneyZ=z-d*.25;
+    roof.box(chimneyX,ridgeY-10,chimneyZ,22,66,25,'#b78766');
+    roof.box(chimneyX,ridgeY+22,chimneyZ,29,6,32,wood);
+    roof.box(chimneyX,ridgeY+29,chimneyZ,14,10,17,'#a86549');
+
+    // Front sunny balcony above the door. Its brackets spring from the wall;
+    // everything over the entrance clears the existing 161-unit open portal.
+    if(f.use!=='hut') {
+      const bx=x+w*.14, by=base+4, bw=w*.47;
+      roof.box(bx,by,front+18,bw,5,36,wood);
+      for(let j=-3;j<=3;j++)roof.box(bx+j*bw/6,by+12,front+34,3.2,22,3.2,trim);
+      roof.box(bx,by+24,front+34,bw+5,4.5,5,cream);
+      for(const s of [-1,1]){
+        roof.rod([bx+s*bw*.42,by-21,front+4],[bx+s*bw*.42,by,front+32],2.6,wood);
+        window(roof,bx+s*bw*.2,by+20,front+4,bw*.21,23);
+      }
+    }
+    // Side-board siding, frame bands and quay-facing shutters. Keep it flush
+    // with the physics shell; the lower side windows remain clear.
+    for(const side of [-1,1]) {
+      const wx=x+side*(w/2+5);
+      for(let row=0;row<4;row++)street.box(wx,14+row*12,z,3,9,d-9,row%2?'#ac8060':'#ba916d');
+      for(let j=-2;j<=2;j++)street.box(wx,base-35,z+j*d*.20,6,52,6,wood);
+      street.box(wx,base-60,z,7,7,d+4,trim);
+      for(let k=-1;k<=1;k+=2) {
+        street.box(wx+side*3,116,z+k*d*.27,4,64,d*.11,'#66877b');
+        for(let row=0;row<7;row++)street.box(wx+side*6,89+row*9,z+k*d*.27,2,2,d*.105,'#9ba897');
+      }
+    }
+    // Masonry only covers existing solid walls on the front and back.
+    for(const wall of f.walls.filter(wall=>wall.width>wall.depth)){
+      const wz=-wall.z+(wall.z<f.z?5:-5),n=Math.max(1,Math.round(wall.width/38));
+      for(let j=0;j<n;j++)street.box(wall.x-wall.width/2+(j+.5)*wall.width/n,9,wz,wall.width/n-.8,19,5,masonry[(i+j)%4]);
+    }
+    const lx=f.doorX+f.opening/2+12,ly=144;
+    street.rod([lx,ly+18,front+4],[lx,ly+18,front+21],2.2,iron);
+    street.rod([lx,ly+18,front+20],[lx,ly+9,front+20],1.4,iron);
+    lamps.box(lx,ly,front+20,12,15,12,honey);
+    for(const k of [-1,1]){
+      street.box(lx,ly+k*8,front+20,16,3,16,iron);
+      for(const j of [-1,1])street.box(lx+k*5.8,ly,front+20+j*5.8,1.6,15,1.6,iron);
+    }
+    roofs.push({f,mesh:roof.finish()});
+  }
+
+  const {dock}=world.harbour;
+  // Landward retaining stones and iron-banded rubbing piles under the deck.
+  // The gangway side is clear over its entire boarding width.
+  const edge=dock.z-dock.halfWidth+4, span=dock.ramp-dock.end;
+  const piles=Math.max(2,Math.round(span/108));
+  for(let i=0;i<=piles;i++){
+    const x=dock.end+12+(span-24)*i/piles;
+    street.rod([x,-32,-edge],[x,dock.height-1,-edge],8,'#6c5141',8);
+    for(const h of [6,23,40])street.rod([x,h,-edge],[x,h+3,-edge],8.8,iron,8);
+    if(i<piles)street.rod([x,-3,-edge],[x+(span-24)/piles,dock.height-13,-edge],3.4,wood);
+  }
+  street.finish();lamps.finish();
+
+  let pennant=null;
+  if(ferryRoot){
+    const rig=batch('ferry-rigging',ferryRoot);
+    rig.rod([0,2.87,-2.05],[0,4.18,-2.05],.029,cream,8);
+    rig.rod([-.53,3.82,-2.05],[.53,3.82,-2.05],.025,cream);
+    for(const side of [-1,1]){
+      rig.rod([0,4.03,-2.05],[side*.77,2.91,-2.39],.009,rope,4);
+      rig.rod([side*.52,3.82,-2.05],[side*.52,2.92,-1.88],.008,rope,4);
+    }
+    rig.finish();
+    const bunting=batch('captains-pennant',ferryRoot);
+    bunting.tri([0,0,0],[.58,-.055,.04],[0,-.17,0],'#ce503c');
+    pennant=bunting.finish();pennant.position.set(0,4.14,-2.05);
+  }
+  return (air,seconds,env,player)=>{
+    light.emissiveIntensity=env?.time==='night'?.82:env?.time==='evening'?.34:.03;
+    if(pennant)pennant.rotation.y=.16*Math.sin(seconds*(1.6+.23*(air?.wind??1)));
+    for(const {f,mesh} of roofs){
+      mesh.visible=!player || Math.abs(player.x-f.x)>f.width/2 || Math.abs(player.z-f.z)>f.depth/2;
+    }
+  };
+}

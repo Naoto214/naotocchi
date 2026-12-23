@@ -55,6 +55,7 @@ export function createWorldAtmosphere(THREE, world, scene, keep, geography) {
     return keep(new THREE.CanvasTexture(canvas));
   }
   group.add(disc);
+  disc.visible=!world.harbour?.artStudy?.panorama;
   const stars = [], count = 190;
   for (let i = 0; i < count; i++) {
     const y = (i + .5) / count, angle = i * 2.3999632297, r = Math.sqrt(1 - y * y);
@@ -114,7 +115,7 @@ export function createWorldAtmosphere(THREE, world, scene, keep, geography) {
       }
       clouds.position.set(800 * Math.sin(cloudOffset.x), 0, 800 * Math.sin(cloudOffset.y));
       clouds.count = 3 * Math.round(2 + 8 * air.cover);
-      clouds.visible = env.time !== 'night';
+      clouds.visible = env.time !== 'night' && !world.harbour?.artStudy?.panorama;
       wind.value.set(air.x, air.z).multiplyScalar(active ? air.wind : 0);
       rainfall.value = active ? air.rain : 0;
       drops.update(camera, air, animationLevel, dt);
