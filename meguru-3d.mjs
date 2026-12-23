@@ -210,6 +210,8 @@ function createHybridRenderer(M, o, opts) {
     get is3D() { return active; },
     soundscape() { return active ? r3d?.soundscape() : null; },
     get failed() { return failed; },
+    coastFind(player) { return active && r3d?.coastFind(player); },
+    collectCoast(player) { return active && r3d?.collectCoast(player); },
     stats3d() { return r3d ? r3d.stats() : null; },
     probeNow() { return r3d && active ? r3d.probeNow() : null; },   // QA(Geometry pass HQ-2)
     frames3d() { return r3d ? r3d.frames() : 0; },
@@ -745,6 +747,7 @@ function passengerFerry(scene, keep, unit, browAlong) {
 }
 
 function create3DRenderer(M, o, onLost) {
+  const shoreFinds = new Set();
   const canvas2d = o.canvas;
   const doc = canvas2d.ownerDocument || document;
   const gl = doc.createElement('canvas');
@@ -1704,7 +1707,16 @@ function create3DRenderer(M, o, onLost) {
     const ghostGeo = (shape) => GEO[GEO_ALIAS[shape] || shape];
     for (const k of Object.keys(MAT_ALIAS)) ghostMat[k] = ghostMat[MAT_ALIAS[k]];
     const aquatic=o.home&&world.regionId==='river_lake'?createAquaticLife(THREE,sc,keep):null;
-    return { roomRoofs, ferry, leaves: atmosphere ? createLeafFall(THREE, sc, keep) : null, atmosphere, climate, roofSnow, aquatic, livingClock, homeCars, homeWheels, homeWindowMaterial:MAT.homewindowwpanel, rid: world.regionId, motion: world.motion || null, sc, hemi, sun, amb, meshes, boards, actorGeo, shadows, actors: new Map(), disposables, objects: count, lastYaw: null, seasonKey: null, refreshGround, water, waterAnim,
+    let coast = null;
+    if (!o.home && world.harbour?.artStudy) {
+      const {variant}=world.harbour.artStudy;
+      const controller = new AbortController();
+      coast = { variant, state:'loading', found:shoreFinds.size, picked:shoreFinds, controller };
+      import('./art/coast/trial.mjs').then(({mountCoast}) =>
+          mountCoast(THREE,sc,world,M,terr,keep,variant,coast,controller.signal)
+        ).catch(error => { if (!controller.signal.aborted) { coast.state='error'; console.warn('Coast trial',error); } });
+    }
+    return { coast, roomRoofs, ferry, leaves: atmosphere ? createLeafFall(THREE, sc, keep) : null, atmosphere, climate, roofSnow, aquatic, livingClock, homeCars, homeWheels, homeWindowMaterial:MAT.homewindowwpanel, rid: world.regionId, motion: world.motion || null, sc, hemi, sun, amb, meshes, boards, actorGeo, shadows, actors: new Map(), disposables, objects: count, lastYaw: null, seasonKey: null, refreshGround, water, waterAnim,
       setGroundColors: (cols) => { const k = cols ? cols.join(',') : ''; if ((groundOverride ? groundOverride.join(',') : '') === k) return; groundOverride = cols; paintGround(); gt.needsUpdate = true; if (gt2) gt2.needsUpdate = true; },
       occluders, hidden: new Set(), ghostPool: [], ghostTint: new Map(), rayGrid: buildRayGrid(inst, NO_FADE), inst, terr, camY: null, ghostStat: { visible: 0, attached: 0, total: 0 }, ghostMat, ghostGeo, inst, anim: { fall: MAT.fall.map, foam: MAT.foam, mist: MAT.mist, spark: MAT.spark }, prof };
   }
@@ -1874,6 +1886,7 @@ function create3DRenderer(M, o, onLost) {
       if (world.landscapeWeight) world.biomeMix = world.landscapeWeight(view.player.x,view.player.z);
       const air = built.atmosphere.update(env, now || 0, camera, built.sun, animLv, qa?.state);
       built.air = air;
+      built.coast?.update?.(air,built.atmosphere.clock.value);
       built.leaves(view,built.terr,air,now,animLv,(mood.anim || built.motion?.[0]) === 'leaves' && env.season !== 'winter');
       built.roofSnow.value = roofSnowDepth(built.climate, env.season, air.layers.precipitation);
       built.sun.intensity *= 1 - 0.35 * air.cover;
@@ -2227,6 +2240,7 @@ function create3DRenderer(M, o, onLost) {
   }
 
   function disposeScene(b) {
+    b.coast?.controller.abort();
     if (charPresenter) charPresenter.reset();
     for (const m of b.actors.values()) { b.sc.remove(m); m.material.dispose(); }
     for (const g of b.ghostPool) if (g.mesh) b.sc.remove(g.mesh);
@@ -2280,12 +2294,15 @@ function create3DRenderer(M, o, onLost) {
     // 隠す まえに 1 かい 全面を けす(隠れた canvas に まえの frame を のこさない。v2 F2)
     show(on) { if (!on && !lost) { try { renderer.clear(true, true, true); } catch (_) { /* context が ない */ } } gl.style.display = on ? '' : 'none'; if (on) place(); },
     resize(n) { ctx = n.ctx || ctx; W = n.W || W; H = n.H || H; renderer.setSize(W, H, false); place(); },
+    coastFind(player) { return built?.coast?.near?.(player); },
+    collectCoast(player) { return built?.coast?.collect?.(player); },
     stats() {
       const info = renderer.info, xs = frameMs.slice().sort((a, b) => a - b), pick = (q) => (xs.length ? xs[Math.min(xs.length - 1, Math.floor(xs.length * q))] : 0);
       return { mode:renderer.software?'canvas-3d':'webgl', calls: info.render.calls, triangles: info.render.triangles, textures: info.memory.textures, geometries: info.memory.geometries,
         objects: built ? built.objects : 0, actors: built ? built.actors.size : 0, drawMsAvg: xs.length ? xs.reduce((s, v) => s + v, 0) / xs.length : 0, drawMsP95: pick(0.95), pixelRatio: renderer.getPixelRatio(),
         char3d: charPresenter && C3.on ? charPresenter.stats() : null,
         cameraDistance: built?.boomLength,
+        coastArt: built?.coast ? {variant:built.coast.variant,state:built.coast.state,found:built.coast.found} : null,
         ghosts: built ? Object.assign({ hiddenObjects: built.hidden.size, owners: [...built.hidden].map((oc) => oc.ob.id) }, built.ghostStat) : null,
         water: built ? { kind: built.water.kind, meshes: built.water.meshes.map((m) => m.name), ponds: built.water.ponds || 0 } : null,
         player: o.home ? { mode:'dom', pixelVisibility:'DOM_QA_REQUIRED', applicable:false } : Object.assign({ missFrames: playerMiss }, playerVis),

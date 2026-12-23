@@ -1,0 +1,130 @@
+{
+  "meguru.js": {
+    "before": "8c411e3a54fca590e74d24640561ea0b95e726d5",
+    "after": "e1b290b22abd0f2928a5c96e3efd796df6d628a5",
+    "size": 1098059,
+    "reverse": [
+      [
+        1088098,
+        1088281,
+        ""
+      ],
+      [
+        1067980,
+        1068058,
+        ""
+      ],
+      [
+        1067028,
+        1067117,
+        ""
+      ],
+      [
+        1066790,
+        1066844,
+        ""
+      ],
+      [
+        376007,
+        376240,
+        ""
+      ],
+      [
+        375536,
+        375795,
+        ""
+      ],
+      [
+        375024,
+        375484,
+        "      return { dock, berth, landing, boardingSpot, facilities, canvasProps };\n"
+      ]
+    ]
+  },
+  "meguru-3d.mjs": {
+    "before": "20a23d0234d111975e69c22ad9f5e2279e3a67a3",
+    "after": "b7c4da8c8e13b3549d40abb3df526dde17fab953",
+    "size": 190836,
+    "reverse": [
+      [
+        187653,
+        187772,
+        ""
+      ],
+      [
+        186824,
+        186958,
+        ""
+      ],
+      [
+        183697,
+        183730,
+        ""
+      ],
+      [
+        153266,
+        153329,
+        ""
+      ],
+      [
+        140422,
+        141387,
+        "    return { roomRoofs, ferry, leaves: atmosphere ? createLeafFall(THREE, sc, keep) : null, atmosphere, climate, roofSnow, aquatic, livingClock, homeCars, homeWheels, homeWindowMaterial:MAT.homewindowwpanel, rid: world.regionId, motion: world.motion || null, sc, hemi, sun, amb, meshes, boards, actorGeo, shadows, actors: new Map(), disposables, objects: count, lastYaw: null, seasonKey: null, refreshGround, water, waterAnim,\n"
+      ],
+      [
+        55989,
+        56021,
+        ""
+      ],
+      [
+        14169,
+        14311,
+        ""
+      ]
+    ]
+  },
+  "index.html": {
+    "before": "dea8e064bc6caffc6d3dc66ed16e91f790fad8a3",
+    "after": "3f82e516cfb7260b5530c9d1dd0010355c38822b",
+    "size": 73934,
+    "reverse": [
+      [
+        71489,
+        71540,
+        "  <script src=\"meguru.js?v=e65f2badba7b\"></script>\n"
+      ],
+      [
+        71343,
+        71427,
+        "  <template id=\"meguru3dModule\" data-src=\"meguru-3d.mjs?v=e14bf495534a\"></template>\n"
+      ]
+    ]
+  },
+  "tools/pages/allowlist.json": {
+    "before": "d2ed2dd57c83feaaca5b6716e11e803ee26f38f2",
+    "after": "229d91cb07a68697112899f7bf6e4d5423ace04f",
+    "size": 330831,
+    "reverse": [
+      [
+        329396,
+        329936,
+        "    \"assets/ambience/credits.html\": \"e04a3eb4366fd2d1cd25dddbb0a5e85ae4191c10ea062902b2e3eb55e6bb74fc\"\n"
+      ],
+      [
+        294541,
+        294715,
+        "    \"meguru-3d.mjs\": \"e14bf495534aed835197c1c9e90ffac60c318a2b1a09de8710c25f72a1bfeede\",\n    \"meguru.js\": \"e65f2badba7b553c4539fdb71986449f3536c28032800cd9897ef97e1d8cf4d7\",\n"
+      ],
+      [
+        293801,
+        293887,
+        "    \"index.html\": \"e2847840b88440cbc38cc51dc23d8467635cca2c4339532a3986fe532ece07e9\",\n"
+      ],
+      [
+        285780,
+        286033,
+        "    \"world-software.mjs\"\n"
+      ]
+    ]
+  }
+}
