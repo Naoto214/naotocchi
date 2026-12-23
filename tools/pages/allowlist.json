@@ -4837,7 +4837,13 @@
     "world-life.mjs",
     "world-scene.css",
     "world-scene.js",
-    "world-software.mjs"
+    "world-software.mjs",
+    "art/coast/trial.mjs",
+    "art/coast/drying-rack.glb",
+    "art/coast/foreshore.mjs",
+    "art/coast/tidepool.glb",
+    "vendor/three-0.170.0/loaders/GLTFLoader.js",
+    "vendor/three-0.170.0/utils/BufferGeometryUtils.js"
   ],
   "dynamic_families": [
     "assets/characters/**/*.png",
@@ -4926,7 +4932,7 @@
     "home-v8.css": "5b8d58a9f12f0fcd793f76f556a6e605ded679eaf25e48ed92636fc10c2a1603",
     "home-world.mjs": "28bf74a303e5176c590e1c3bf3ddda87cbcbcd8b894dee066c33e2cb8363e2cf",
     "illustration-catalog.js": "75f714c1d6ddb429f2d2eebab23f468d976d8e4201dcbaa10b91adfc3c84da0d",
-    "index.html": "e2847840b88440cbc38cc51dc23d8467635cca2c4339532a3986fe532ece07e9",
+    "index.html": "38f74c1531e30fed6300b84eaeb21dea4925ad5814652db3aac5079993a51367",
     "individuality-data.js": "abff7c551e89d5a4015e335db508ae53aced8583a9f278091dc486dd10e6de28",
     "individuality.js": "58f2b79761d45917fb07eaf8d48c1c2ae0f85e618e85b7bf2729e7691504679a",
     "item-memories.css": "8434fee41472c872e3c3ee168ee78335ce7ba091fb8a60a7c96fe35bec5e0eb8",
@@ -4934,8 +4940,8 @@
     "item-system.js": "1d26efb199fc1881208177167d75b3fc26fa09b5aabd93f65b74d70c60d008c9",
     "life-stage-profiles.js": "96996e9fdeaad4a835b12c4ccead57b00b21753b51675c56279670eadb971119",
     "local-scenery.js": "92cd3ea0c093c3474db3e0dc1aa69baa397a99ea4c037b471cad0f455f08621f",
-    "meguru-3d.mjs": "e14bf495534aed835197c1c9e90ffac60c318a2b1a09de8710c25f72a1bfeede",
-    "meguru.js": "e65f2badba7b553c4539fdb71986449f3536c28032800cd9897ef97e1d8cf4d7",
+    "meguru-3d.mjs": "5fe444565b983ff6f54e055c3db65a1134d37b6f746c0f48d976430944486c47",
+    "meguru.js": "f8e1acb35007988198da7f79543b480936dee0766ec903624655a4169ef0b88b",
     "minigame-reactions.js": "b610f680bcab47c5cde42aa11dad1735f78f759b3c81f10b4e1b7a6a6d31d724",
     "movie-dialogue.js": "d02d262c08995e86edaa476407652ce34de01720ab062f52d4ead98e8fb8ba80",
     "movie.css": "4c9414c01e23e20be0770fc3db0cc612197fdd25b5a9e76be61ecffdcea7f6cc",
@@ -5242,7 +5248,11 @@
     "home-environment/ambience/calls.mjs": "d35be413c472b1778bb0913016ae1b4472b82816c4227dd07a24082c08e25fbd",
     "home-environment/ambience/chime.mjs": "d4bb7eab432ee17f2e3e7abacdb00adb8f10c56c57d6def398c34519ac1e2e97",
     "home-environment/ambience/chime-motion.mjs": "7db3eb705bcd6e13295a5e41666aabb680b4ca30f0e82e5446d541e5a4a5ffe2",
-    "assets/ambience/credits.html": "e04a3eb4366fd2d1cd25dddbb0a5e85ae4191c10ea062902b2e3eb55e6bb74fc"
+    "assets/ambience/credits.html": "e04a3eb4366fd2d1cd25dddbb0a5e85ae4191c10ea062902b2e3eb55e6bb74fc",
+    "art/coast/trial.mjs": "f01ff4b0e4094f133456101bbab329e1393d07930b4e9b2ee7d3f8be170bf115",
+    "art/coast/foreshore.mjs": "ef6acb87a59c8b39887a5bed35bb04da22e1e735c9711a57093ebc1742fd9c37",
+    "vendor/three-0.170.0/loaders/GLTFLoader.js": "f00a241c47de4821e7b6fa9c1d4a93465c263aa892955d1bd3bb324673ed1ef9",
+    "vendor/three-0.170.0/utils/BufferGeometryUtils.js": "b51ca35ecf919b99791cbf8a0f70804da90c400bd36b1b0ec975d50d0ba5567f"
   },
   "forbidden_patterns": [
     "^(?:docs|tests|tools|\\.github)/",

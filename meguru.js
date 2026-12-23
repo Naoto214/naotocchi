@@ -2589,13 +2589,25 @@
       ];
       const canvasProps = [{ ...berth, emoji: '⛵', size: 116, layer: 'spot' },
         ...facilities.map(f => ({ x: f.x, z: f.z, emoji: f.spot === 'hut' ? '🏠' : '🏪', size: f.width, layer: 'spot' }))];
-      return { dock, berth, landing, boardingSpot, facilities, canvasProps };
+      let artStudy=null;
+      const variant = globalThis.location?.search?.match(/[?&]coastArt=([AB])(?:&|$)/)?.[1];
+      if (!island && (variant==='A' || variant==='B')) {
+        const market=facilities.find(f=>f.spot==='fishmarket');
+        artStudy={variant,x:670,z:4450,rack:{x:market.x-market.width/2-75,z:market.z-market.depth/2+90,width:54,depth:150}};
+      }
+      return { dock, berth, landing, boardingSpot, facilities, canvasProps, artStudy };
     }
     function onHarbourPlot(world,x,z,reach) {
+      const study=world.harbour?.artStudy;
+      if(study && ((Math.abs(x-study.x)<185+reach && Math.abs(z-study.z)<85+reach) ||
+          (Math.abs(x-study.rack.x)<study.rack.width/2+reach && Math.abs(z-study.rack.z)<study.rack.depth/2+reach))) return true;
       return world.harbour?.facilities.some(f => Math.abs(x-f.x)<f.roofWidth/2+reach &&
         z>f.z-f.roofDepth/2-reach-90 && z<f.z+f.roofDepth/2+reach);
     }
     function appendHarbourObstacles(world, out) {
+      const rack=world.harbour?.artStudy?.rack;
+      if(rack)out.push({kind:'building',role:'solid',shape:'box',ang:0,x:rack.x,z:rack.z,
+        hw:rack.depth/2+15,hd:rack.width/2+15,r:Math.hypot(rack.depth/2+15,rack.width/2+15)});
       for (const f of world.harbour?.facilities || []) {
         // Allow for the muzzle, hindquarters and turning animation around solid furnishings.
         const padding=ACTOR_SIZE*.26;
@@ -10539,7 +10551,9 @@
         else if(!room && lastInterior) showSpot(sim.spot);
         lastInterior=room;
         const exhibits=room?.exhibits;
+        const shell=renderer.coastFind?.(sim.player);
         setAct(ride ? { kind: 'ride', label: ride.way==='sail' && sim.world.harbour ? (ride.to==='jungle'?'島行き':'本土行き')+'のふねに のる' : ride.action || 'のる' }
+          : shell ? {kind:'collectCoast',label:shell.label || shell.name+'をひろう'}
           : shelf>=0 ? {kind:'inspect',label:exhibits[shelf][0],note:exhibits[shelf][1]}
           : sim.nearest ? { kind: 'talk', label: '💬 はなす' } : null);
         const nearest = sim.nearest;
@@ -10549,6 +10563,7 @@
         // ボタンの なまえだけ かわって「なにが おきるのか」わからない ままに しない。
         // のりばに 立って いる あいだは、gate の verb を そのまま した に 出す
         const hint = ride ? `【${(sim.spot && sim.spot.label) || ride.action}】${ride.verb || ride.action}`
+          : shell ? (shell.hint || '波打ち際に貝が落ちている。')
           : room ? '【'+room.label+'】'+(shelf>=0?'近くの品を調べられる。':'棚に近づいてみよう。')
           : nearest ? `${nearest.label}が ${VERBS[nearest.behavior] || 'いる'}` : sim.spot ? `【${sim.spot.label}】${sim.spot.secret ? 'ひみつの ばしょ。' : ''}${HINT_DEFAULT}` : sim.zone ? `【${sim.zone.label}】${HINT_DEFAULT}` : HINT_DEFAULT;
         if (hint !== lastHint) { lastHint = hint; hintEl.textContent = hint; }
@@ -10833,6 +10848,11 @@
         if (trans?.voyage && act?.kind === 'skipVoyage') { trans.t=trans.duration; return; }
         if(trans?.docked && act?.kind==='disembark') return disembark();
         if (!act || trans) return;
+        if (act.kind === 'collectCoast') {
+          const note=renderer.collectCoast?.(sim.player);
+          if(note){sfx('pop');showBanner(note,3600);}
+          return;
+        }
         if (act.kind === 'inspect') return showBanner(act.note,3600);
         if (act.kind === 'talk') return talk();
         const g = sim.gateHere ? sim.gateHere() : null;
