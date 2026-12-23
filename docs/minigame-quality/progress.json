@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-16",
+ "updated": "2026-12-23",
  "rounds": [
   {
    "date": "2026-12-14",
@@ -52,6 +52,18 @@
    "pr": "#636",
    "deploy": "live",
    "verification": "自動テスト（npm test・ハーネス、全100本の早期終了走査）・手元ブラウザ（Chromium、スクリーンショットで見た目確認）・CI（Chromium・WebKit）で開始→点数→報酬まで通しプレイ。本番操作（Chromium・スマホ幅・タッチ）：11本とも開始→終了→点数→コイン・記録まで確認、版と配信中の中身の一致（62ファイル）も確認（2026-12-16）。WebKitでの本番操作・スマートフォン実機：未実施。本人の再プレイ：未"
+  },
+  {
+   "date": "2026-12-23",
+   "target": "第4弾：ロードランのパッド（ブースト・ジャンプ）と声かけ・つみあげタワーのことば",
+   "summary": "ロードラン系5本（ブースト・ジャンプのパッド、キャラの声かけ）・うちゅうフライト（声かけのみ）・つみあげタワー6本（ばからしく可愛いことば・2行のふきだし）",
+   "standards": [
+    "Q-FN-4",
+    "Q-FN-5"
+   ],
+   "pr": "#638",
+   "deploy": "pr",
+   "verification": "自動テスト（npm test・ハーネス：パッドが出る・通ると効く・ふきだしの位置、ことばの長さ）・手元ブラウザ（Chromium、スマホ幅・2倍のスクリーンショットで見た目確認）・CI（Chromium・WebKit）で開始→点数→報酬まで通しプレイ。本番操作：公開後に実施。WebKitでの本番操作・スマートフォン実機：未実施。本人の再プレイ：未"
   }
  ],
  "games": [
@@ -65,7 +77,9 @@
     "良い物・悪い物の区別がつきにくい",
     "左右ボタンの反応が悪い（小さな矢印以外は無反応）",
     "（調査）点数が物の数に依存",
-    "（本人 2026-12-16）後半もう少し速くてもよい"
+    "（本人 2026-12-16）後半もう少し速くてもよい",
+    "（本人 2026-12-23）絵の上を通ると加速・ジャンプなどバリエーションがほしい",
+    "（本人 2026-12-23）ここでもセリフを（レースの邪魔をしないように）"
    ],
    "improvements": [
     "序盤ゆっくり→徐々に速く・後半は2こ組",
@@ -73,16 +87,17 @@
     "左右2分割パッド（押した瞬間に1レーン）",
     "点数を割合で計算",
     "海テーマの景色から🐚（取る物と同じ絵）を除外",
-    "後半を速く（最高速26〜31・前半はほぼ同じ）"
+    "後半を速く（最高速26〜31・前半はほぼ同じ）",
+    "ブースト（オレンジの矢じるし）・ジャンプ（みどりのバネ）のパッド",
+    "キャラの顔とふきだしを左上の空に（声かけ）"
    ],
    "rolloutFrom": null,
    "autoTest": "pass",
    "browserTest": "pass",
-   "pr": "#626・#636",
-   "deploy": "live",
+   "pr": "#626・#636・#638",
+   "deploy": "pr",
    "ownerFinal": "recheck",
-   "notes": [],
-   "prodTest": "pass"
+   "notes": []
   },
   {
    "id": "stack-themed",
@@ -91,20 +106,21 @@
    "ownerPlay": "yes",
    "issues": [
     "（本人 2026-12-16）少し単調",
-    "（調査）5〜6秒で崩れると記録・コインなし"
+    "（調査）5〜6秒で崩れると記録・コインなし",
+    "（本人 2026-12-23）セリフは良い。もっと本編に合わせてばからしく面白く可愛く"
    ],
    "improvements": [
     "キャラが空とぶくるまでタワーと一緒にのぼり声かけ",
-    "2回落として1だん積めば記録"
+    "2回落として1だん積めば記録",
+    "ことばを本編のノリに（ばからしく可愛く）・2行のふきだし"
    ],
    "rolloutFrom": null,
    "autoTest": "pass",
    "browserTest": "pass",
-   "pr": "#636",
-   "deploy": "live",
+   "pr": "#636・#638",
+   "deploy": "pr",
    "ownerFinal": "recheck",
-   "notes": [],
-   "prodTest": "pass"
+   "notes": []
   },
   {
    "id": "stack-snowman",
@@ -115,16 +131,16 @@
     "（調査）5〜6秒で崩れると記録・コインなし"
    ],
    "improvements": [
-    "つみあげタワーと同じ本体：キャラの声かけ・すぐ崩れても記録"
+    "つみあげタワーと同じ本体：キャラの声かけ・すぐ崩れても記録",
+    "ことばを本編のノリに（つみあげタワーから）"
    ],
    "rolloutFrom": "stack-themed",
    "autoTest": "pass",
    "browserTest": "pass",
-   "pr": "#636",
-   "deploy": "live",
+   "pr": "#636・#638",
+   "deploy": "pr",
    "ownerFinal": "recheck",
-   "notes": [],
-   "prodTest": "pass"
+   "notes": []
   },
   {
    "id": "falling-block-puzzle",
@@ -274,16 +290,16 @@
    "issues": [],
    "improvements": [
     "ロードランと同じ本体：速さ・しるし・2分割パッド・点数",
-    "景色から星（取る物と同じ絵）を除外"
+    "景色から星（取る物と同じ絵）を除外",
+    "声かけ（ロードランから。流れ星の予告を読むゲームなのでパッドはなし）"
    ],
    "rolloutFrom": "road-themed",
    "autoTest": "pass",
    "browserTest": "pass",
-   "pr": "#626",
-   "deploy": "live",
+   "pr": "#626・#638",
+   "deploy": "pr",
    "ownerFinal": "recheck",
-   "notes": [],
-   "prodTest": "pass"
+   "notes": []
   },
   {
    "id": "p3-drive",
@@ -293,16 +309,16 @@
    "issues": [],
    "improvements": [
     "ロードランと同じ本体：速さ・しるし・2分割パッド・点数",
-    "後半の速さ（ロードランから）"
+    "後半の速さ（ロードランから）",
+    "パッド（ブースト・ジャンプ）と声かけ（ロードランから）"
    ],
    "rolloutFrom": "road-themed",
    "autoTest": "pass",
    "browserTest": "pass",
-   "pr": "#626・#636",
-   "deploy": "live",
+   "pr": "#626・#636・#638",
+   "deploy": "pr",
    "ownerFinal": "recheck",
-   "notes": [],
-   "prodTest": "pass"
+   "notes": []
   },
   {
    "id": "fp-dungeon",
@@ -1456,16 +1472,16 @@
    "issues": [],
    "improvements": [
     "ロードランと同じ本体：速さ・しるし・2分割パッド・点数",
-    "後半の速さ（ロードランから）"
+    "後半の速さ（ロードランから）",
+    "パッド（ブースト・ジャンプ）と声かけ（ロードランから）"
    ],
    "rolloutFrom": "road-themed",
    "autoTest": "pass",
    "browserTest": "pass",
-   "pr": "#626・#636",
-   "deploy": "live",
+   "pr": "#626・#636・#638",
+   "deploy": "pr",
    "ownerFinal": "recheck",
-   "notes": [],
-   "prodTest": "pass"
+   "notes": []
   },
   {
    "id": "stack-harvest",
@@ -1476,16 +1492,16 @@
     "（調査）5〜6秒で崩れると記録・コインなし"
    ],
    "improvements": [
-    "つみあげタワーと同じ本体：キャラの声かけ・すぐ崩れても記録"
+    "つみあげタワーと同じ本体：キャラの声かけ・すぐ崩れても記録",
+    "ことばを本編のノリに（つみあげタワーから）"
    ],
    "rolloutFrom": "stack-themed",
    "autoTest": "pass",
    "browserTest": "pass",
-   "pr": "#636",
-   "deploy": "live",
+   "pr": "#636・#638",
+   "deploy": "pr",
    "ownerFinal": "recheck",
-   "notes": [],
-   "prodTest": "pass"
+   "notes": []
   },
   {
    "id": "stack-acorn",
@@ -1496,16 +1512,16 @@
     "（調査）5〜6秒で崩れると記録・コインなし"
    ],
    "improvements": [
-    "つみあげタワーと同じ本体：キャラの声かけ・すぐ崩れても記録"
+    "つみあげタワーと同じ本体：キャラの声かけ・すぐ崩れても記録",
+    "ことばを本編のノリに（つみあげタワーから）"
    ],
    "rolloutFrom": "stack-themed",
    "autoTest": "pass",
    "browserTest": "pass",
-   "pr": "#636",
-   "deploy": "live",
+   "pr": "#636・#638",
+   "deploy": "pr",
    "ownerFinal": "recheck",
-   "notes": [],
-   "prodTest": "pass"
+   "notes": []
   },
   {
    "id": "downhill-mountain",
@@ -1599,16 +1615,16 @@
    "issues": [],
    "improvements": [
     "ロードランと同じ本体：速さ・しるし・2分割パッド・点数",
-    "後半の速さ（ロードランから）"
+    "後半の速さ（ロードランから）",
+    "パッド（ブースト・ジャンプ）と声かけ（ロードランから）"
    ],
    "rolloutFrom": "road-themed",
    "autoTest": "pass",
    "browserTest": "pass",
-   "pr": "#626・#636",
-   "deploy": "live",
+   "pr": "#626・#636・#638",
+   "deploy": "pr",
    "ownerFinal": "recheck",
-   "notes": [],
-   "prodTest": "pass"
+   "notes": []
   },
   {
    "id": "road-desert",
@@ -1618,16 +1634,16 @@
    "issues": [],
    "improvements": [
     "ロードランと同じ本体：速さ・しるし・2分割パッド・点数",
-    "後半の速さ（ロードランから）"
+    "後半の速さ（ロードランから）",
+    "パッド（ブースト・ジャンプ）と声かけ（ロードランから）"
    ],
    "rolloutFrom": "road-themed",
    "autoTest": "pass",
    "browserTest": "pass",
-   "pr": "#626・#636",
-   "deploy": "live",
+   "pr": "#626・#636・#638",
+   "deploy": "pr",
    "ownerFinal": "recheck",
-   "notes": [],
-   "prodTest": "pass"
+   "notes": []
   },
   {
    "id": "stack-sakura",
@@ -1638,16 +1654,16 @@
     "（調査）5〜6秒で崩れると記録・コインなし"
    ],
    "improvements": [
-    "つみあげタワーと同じ本体：キャラの声かけ・すぐ崩れても記録"
+    "つみあげタワーと同じ本体：キャラの声かけ・すぐ崩れても記録",
+    "ことばを本編のノリに（つみあげタワーから）"
    ],
    "rolloutFrom": "stack-themed",
    "autoTest": "pass",
    "browserTest": "pass",
-   "pr": "#636",
-   "deploy": "live",
+   "pr": "#636・#638",
+   "deploy": "pr",
    "ownerFinal": "recheck",
-   "notes": [],
-   "prodTest": "pass"
+   "notes": []
   },
   {
    "id": "ring-flight-summer",
@@ -1673,16 +1689,16 @@
     "（調査）5〜6秒で崩れると記録・コインなし"
    ],
    "improvements": [
-    "つみあげタワーと同じ本体：キャラの声かけ・すぐ崩れても記録"
+    "つみあげタワーと同じ本体：キャラの声かけ・すぐ崩れても記録",
+    "ことばを本編のノリに（つみあげタワーから）"
    ],
    "rolloutFrom": "stack-themed",
    "autoTest": "pass",
    "browserTest": "pass",
-   "pr": "#636",
-   "deploy": "live",
+   "pr": "#636・#638",
+   "deploy": "pr",
    "ownerFinal": "recheck",
-   "notes": [],
-   "prodTest": "pass"
+   "notes": []
   },
   {
    "id": "curling-winter",
