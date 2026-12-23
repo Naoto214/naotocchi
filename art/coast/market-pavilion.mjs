@@ -1,0 +1,249 @@
+// Fish auction shed. Coordinates are local to a post-and-beam bay; +Z is the
+// waterfront counter. Its walk-through aisle is open from front to back-right.
+export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
+  const site=world.harbour.artStudy.marketStall;
+  if(!site)return ()=>{};
+  const root=new T.Group();root.name='coast:fish-auction-shed';
+  root.position.set(site.x,terr.surfaceY(site.x,site.z),-site.z);
+  root.rotation.y=site.yaw;scene.add(root);
+  const timber=keep(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
+  // A grain field shared by all the joinery. Local coordinates keep the fibres
+  // fixed to the moving shed's frame, without texture atlases or repeating seams.
+  const grainMap=keep(new T.TextureLoader().load(new URL('./surfaces/cedar-grain.webp',import.meta.url).href));
+  grainMap.wrapS=grainMap.wrapT=T.RepeatWrapping;
+  timber.customProgramCacheKey=()=>'cedar-auction-shed-v2';
+  timber.onBeforeCompile=shader=>{
+    shader.uniforms.cedarGrain={value:grainMap};
+    shader.vertexShader='varying vec3 woodPoint;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nwoodPoint=position;');
+    shader.fragmentShader='uniform sampler2D cedarGrain; varying vec3 woodPoint;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+      vec3 p=woodPoint;
+      float a=sin(p.y*.044+p.z*.12);
+      float grain=sin((p.x*.86+p.z*.88)+a+.16*sin(p.y*.23))*.5+.5;
+      float fine=sin(p.x*3.13+p.y*.26+p.z*2.15);
+      float fibre=texture2D(cedarGrain,vec2((p.x+p.z)*.011,p.y*.0032)).r;
+      diffuseColor.rgb*=(.91+.09*grain+.019*fine)*(.57+.76*fibre);`);
+  };
+  const frame=batch('market-cedar',root,timber), detail=batch('market-fittings',root);
+  const glow=batch('market-lanterns',root,light);
+  const roof=batch('market-slate',root);
+  const canopy=new T.Group();root.add(canopy);
+  const awning=batch('market-noren',canopy);
+  const vendor=new T.Group();vendor.position.set(-54,6,14);root.add(vendor);
+  const clerk=batch('market-fishmonger',vendor);
+  const armPivot=new T.Group();armPivot.position.set(5,71,6);vendor.add(armPivot);
+  const arm=batch('market-serving-hand',armPivot);
+  const tau=Math.PI*2;
+  const wood='#875c3e', warm='#aa8055', end='#c69765', dark='#533d30', ivory='#f1dec1', indigo='#425b68';
+  const slate=['#535e65','#627177','#787f7f','#646e71','#566b72','#768387'];
+  function ellipse(layer,x,y,z,rx,ry,rz,paint,n=12,rows=6) {
+    const pts=[];
+    for(let i=0;i<=rows;i++){
+      const lat=-Math.PI/2+Math.PI*i/rows;
+      pts.push(Array.from({length:n},(_,j)=>[x+rx*Math.cos(lat)*Math.cos(j*tau/n),y+ry*Math.sin(lat),z+rz*Math.cos(lat)*Math.sin(j*tau/n)]));
+    }
+    for(let i=0;i<rows;i++)for(let j=0;j<n;j++){
+      const k=(j+1)%n;
+      if(i>0)layer.tri(pts[i][j],pts[i+1][j],pts[i][k],paint);
+      if(i<rows-1)layer.tri(pts[i][k],pts[i+1][j],pts[i+1][k],paint);
+    }
+  }
+  // Floor boards have a dark joint beneath rather than a luminous slit through to sand.
+  frame.box(0,1,-1,303,6,174,'#795c46');
+  for(let j=0;j<13;j++)frame.box(0,4.5,-81+j*13.5,301,2,13.1,j%3===0?'#b99d76':'#ad8d6a');
+  for(const x of [-145,145]){
+    for(const z of [-87,77]){
+      frame.box(x,6,z,18,13,19,'#b2a58e');
+      frame.box(x,96,z,12,178,12,wood);
+      frame.box(x,14,z,13,9,13,dark);
+      frame.box(x,172,z,16,7,16,end);
+      frame.rod([x,142,z],[x-Math.sign(x)*37,179,z],3.6,wood,4);
+      frame.rod([x,139,z],[x,177,z-Math.sign(z)*37],3.5,wood,4);
+    }
+    frame.box(x,180,-4,13,14,185,dark);
+  }
+  // Tall fixed shutters and an interior serving hatch in the rear wall.
+  frame.box(0,89,-88,304,175,9,'#946e51');
+  for(let j=-9;j<=9;j++){
+    const x=j*16;
+    frame.box(x,91,-82.3,15.1,164,3,j%4===0?'#bd966c':'#a27d58');
+  }
+  for(const x of [-107,-28,50,116]){
+    detail.box(x,107,-79,52,69,3,'#384b4e');
+    for(const xx of [-26,0,26])frame.box(x+xx,108,-75.9,4,71,4,wood);
+    for(const yy of [-34,-11,12,34])frame.box(x,107+yy,-75.8,55,3,4,trimColor(yy));
+  }
+  function trimColor(i){return i>0?warm:wood;}
+  frame.box(0,177,78,313,15,15,dark);
+  roof.box(0,187,-4,302,10,178,'#6e5141');
+  for(let j=-4;j<=4;j++)roof.box(j*34,174,-4,5,7,179,end);
+  // Gabled street end, wide soffit, pale faceted limewash and projecting rafters.
+  const eave=186,peak=273;
+  for(const side of [-1,1]){
+    const gable=side*88;
+    roof.tri([-149,eave,gable],[0,peak,gable],[149,eave,gable],'#e4ca9f');
+    for(let j=-2;j<=2;j++){
+      const x=j*53,h=peak-eave-Math.abs(x)*.54;
+      roof.box(x,eave+h/2,gable+side*2,6,h,7,wood);
+    }
+    roof.box(0,194,gable+side*2,283,5,7,wood);
+    const louver=side===1?-37:32;
+    roof.box(louver,220,gable+side*5,36,27,5,'#4b4237');
+    for(let k=-2;k<=2;k++)roof.box(louver,220+k*5,gable+side*8,39,2,3,end);
+  }
+  for(const side of [-1,1]){
+    const pt=(t,z,offset=0)=>[side*170*(1-t),182+92*t+offset,z];
+    const rows=10,cols=18;
+    for(let r=0;r<rows;r++){
+      const t=r/rows,u=(r+1)/rows;
+      for(let j=-1;j<cols;j++){
+        const a=Math.max(-106,-106+(j+(r%2)*.5)*212/cols);
+        const b=Math.min(106,-106+(j+1+(r%2)*.5)*212/cols);
+        if(b<=a)continue;
+        const n=(j+2)*31+r*61+(j*r)%13;
+        roof.quad(pt(t,a,1.9),pt(t,b,1.9),pt(u,b),pt(u,a),slate[n%slate.length]);
+        roof.quad(pt(t,b,1.9),pt(t,a,1.9),pt(t,a,-.5),pt(t,b,-.5),'#505359');
+      }
+    }
+    for(const z of [-106,106])roof.rod(pt(0,z),pt(1,z),4.2,wood,5);
+    roof.box(side*170,182,0,7,7,218,dark);
+  }
+  roof.rod([0,276,-109],[0,276,109],4.4,'#6e7779',8);
+
+  // Three separate folded sailcloth panels, hand-printed with an indigo whirl.
+  // The spaces between them are real gaps; cloth, figures and timber are opaque.
+  frame.rod([-139,172,99],[140,172,99],2.3,'#5d5640',8);
+  for(const x of [-132,0,132])frame.rod([x,180,78],[x,170,99],2.3,wood);
+  for(let panel=0;panel<3;panel++){
+    const cx=-82+panel*81,w=76,top=171,drop=34+panel%2*6;
+    const at=(u,v)=>[cx+(u-.5)*w+1.4*v*Math.sin(u*5+panel),top-v*drop+v*v*(2*Math.sin(u*5+panel)-.9*Math.sin(u*15)),
+      98+v*7+3*Math.sin(u*8+panel)*v+2*Math.sin(u*13+v)*v];
+    for(let j=0;j<10;j++)for(let i=0;i<5;i++){
+      const a=j/10,b=(j+1)/10,s=i/5,t=(i+1)/5;
+      awning.quad(at(a,s),at(b,s),at(b,t),at(a,t),j%5===0?'#e2d4b2':'#eee3c4');
+    }
+    for(let i=0;i<26;i++){
+      const stamp=k=>{
+        const t=k/26, angle=t*tau*1.28;
+        return at(.52+(.029+.125*t)*Math.cos(angle),.55+(.035+.21*t)*Math.sin(angle)).map((value,j)=>j===2?value+.9:value);
+      };
+      const a=stamp(i),b=stamp(i+1);
+      awning.quad(a,b,[b[0],b[1]+2.2,b[2]],[a[0],a[1]+2.2,a[2]],indigo);
+    }
+  }
+
+  function lantern(x,z){
+    const y=143;
+    detail.rod([x,y+21,z],[x,167,z],1.5,dark);
+    glow.box(x,y,z,13,24,13,'#ffd783');
+    for(const sy of [-1,1]){
+      detail.box(x,y+sy*13,z,18,4.5,18,dark);
+      for(const sx of [-1,1])detail.box(x+sx*6.3,y,z+sy*6.3,1.5,25,1.5,'#735237');
+    }
+    detail.box(x,y+3,z,15,1.5,15,wood);
+  }
+  lantern(-126,81);lantern(124,69);
+
+  // Sales counter sits on its existing collision footprint. Stock stays within
+  // its frame; the opposite half of the entrance is full character width.
+  const counterX=-63, counterZ=51, counterW=156, depth=45;
+  frame.box(counterX,32,counterZ,counterW,54,depth,'#8e6746');
+  for(let j=0;j<12;j++)frame.box(counterX-counterW/2+(j+.5)*counterW/12,33,counterZ+depth/2,12,48,3,j%3===0?'#ae865e':'#ba946b');
+  for(const y of [12,51])frame.box(counterX,y,counterZ+depth/2+1,counterW+2,6,4,wood);
+  for(const x of [-1,1])frame.box(counterX+x*(counterW/2-4),34,counterZ+depth/2+2,7,49,4,end);
+  frame.box(counterX,60,counterZ,counterW+4,6,depth+3,'#b99a70');
+  function crate(x,y,z,w,d,h){
+    frame.box(x,y+2,z,w,4,d,'#9d805a');
+    for(const side of [-1,1]){
+      for(let row=0;row<2;row++){
+        frame.box(x,y+4+(row+.5)*(h-4)/2,z+side*d/2,w+1,(h-5)/2,2.5,row?end:warm);
+        frame.box(x+side*w/2,y+4+(row+.5)*(h-4)/2,z,2.5,(h-5)/2,d,row?end:warm);
+      }
+    }
+  }
+  function fish(x,y,z,size,angle,red){
+    const ca=Math.cos(angle),sa=Math.sin(angle);
+    const pt=(u,h,v)=>[x+size*(u*ca-v*sa),y+h*size,z+size*(u*sa+v*ca)];
+    const rings=[[-12,.4],[-8,2],[-4,3.2],[2,3.8],[7,3.1],[10,2.4],[12,.55]];
+    const pattern=red?['#c2634e','#c58162','#e1af86','#e5b99a','#bb6e55','#a65642']:['#536b79','#76939b','#b7c9bf','#dce0c6','#9bb1aa','#607c85'];
+    const hoop=(i,j)=>{
+      const [u,r]=rings[i],a=tau*j/6;
+      return pt(u,r*(.68+.64*Math.sin(a)),r*1.23*Math.cos(a));
+    };
+    for(let i=1;i<rings.length;i++)for(let j=0;j<6;j++)detail.quad(hoop(i-1,j),hoop(i,j),hoop(i,j+1),hoop(i-1,j+1),pattern[j]);
+    detail.tri(pt(-10,.5,0),pt(-16,2.2,-4.5),pt(-15,.9,0),pattern[0]);
+    detail.tri(pt(-10,.5,0),pt(-15,.9,0),pt(-16,1.7,4.5),pattern[0]);
+    detail.tri(pt(2,4.1,0),pt(-4,6.2,0),pt(-6,4.1,0),pattern[1]);
+    const eye=pt(8,3.1,1.7);ellipse(detail,...eye,1.0,.55,1,'#252e30',6,3);
+  }
+  for(let j=0;j<3;j++){
+    const x=-113+j*51;crate(x,63,51,46,39,8);
+    for(let k=0;k<5;k++){
+      const xx=x-14+(k%3)*13, zz=40+Math.floor(k/3)*15;
+      fish(xx,71,zz,.72+(k%2)*.09,1.05+(j+k)%3*.19,j===2);
+    }
+  }
+  // Stacked supply boxes and rope reel, entirely behind the selling counter.
+  crate(-112,6,-42,42,44,22);crate(-112,29,-42,40,41,20);
+  crate(-66,6,-45,38,34,20);
+  for(let i=0;i<5;i++){
+    const points=[];
+    for(let j=0;j<=15;j++){
+      const a=j*tau/15,r=12+i*.25;
+      points.push([-114+r*Math.cos(a),51+i*1.5,-43+r*.8*Math.sin(a)]);
+    }
+    for(let j=1;j<points.length;j++)detail.rod(points[j-1],points[j],.8,'#a58c5d',4);
+  }
+
+  // The seller leans toward the catch. Sleeves, scarf, apron and hand are
+  // individually modelled so only the sorting arm moves during the idle loop.
+  const coat='#566b71',apron='#c3ac87',skin='#c58e68';
+  ellipse(clerk,0,56,0,14,25,10,coat);
+  clerk.box(0,38,9,22,33,2.4,apron);
+  clerk.box(0,55,8,20,4,6,'#81694d');
+  for(const side of [-1,1]){
+    clerk.rod([side*6,39,0],[side*7,3,1],5.5,'#4c5656',8);
+    ellipse(clerk,side*7,2,3,6,4,8,'#56483c',8,4);
+  }
+  ellipse(clerk,-1,86,4,10.3,13.4,9.5,skin);
+  ellipse(clerk,0,86,12,2.7,3.3,3.6,skin,8,4);
+  for(const x of [-4,4])ellipse(clerk,x,88,12.1,1.15,.95,.7,'#493a30',6,4);
+  ellipse(clerk,-1,95,3,12,8,10.5,'#b9b7a5',12,5);
+  clerk.box(-1,94,11,21,2.7,10,'#d4cdb7');
+  clerk.rod([-10,70,1],[-18,55,7],5.8,coat,8);
+  clerk.rod([-18,55,7],[-12,54,18],4,skin,8);
+  arm.rod([2,0,0],[12,-9,7],6,coat,8);
+  arm.rod([12,-9,7],[10,-13,23],3.9,skin,8);
+  ellipse(arm,10,-13,23,4,3.5,5.1,skin,9,4);
+
+  // Painted cedar board spans the two center bays. Artwork is original, stays
+  // legible at phone resolution, and never introduces a transparent surface.
+  let nameboard;
+  const canvas=globalThis.document?.createElement('canvas');
+  if(canvas){
+    canvas.width=512;canvas.height=128;
+    const ctx=canvas.getContext('2d');
+    ctx.fillStyle='#533c2e';ctx.fillRect(0,0,512,128);
+    for(let j=0;j<18;j++){ctx.fillStyle=j%3?'#614635':'#4e392d';ctx.fillRect(5,(j*29)%125,502,1+j%2);}
+    ctx.strokeStyle='#ba946e';ctx.lineWidth=3;ctx.strokeRect(9,9,494,110);
+    ctx.font='600 73px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#f2dfbc';
+    ctx.fillText('海 辺 の 魚 市',256,68,455);
+    const map=keep(new T.CanvasTexture(canvas));map.colorSpace=T.SRGBColorSpace;
+    const surface=keep(new T.MeshLambertMaterial({map}));
+    const geo=keep(new T.PlaneGeometry(100,25));
+    nameboard=new T.Mesh(geo,surface);
+    nameboard.position.set(15,200,94);root.add(nameboard);
+    roof.box(15,200,91,105,29,5,dark);
+  }
+  frame.finish();detail.finish();const roofMesh=roof.finish();awning.finish();glow.finish();clerk.finish();arm.finish();
+  const cos=Math.cos(site.yaw),sin=Math.sin(site.yaw);
+  return (air,seconds,player)=>{
+    if(player){
+      const dx=player.x-site.x,dz=site.z-player.z;
+      const localX=dx*cos-dz*sin,localZ=dx*sin+dz*cos;
+      roofMesh.visible=Math.abs(localX)>149 || Math.abs(localZ)>84;
+      if(nameboard)nameboard.visible=roofMesh.visible;
+    }
+    canopy.position.y=(Math.sin(seconds*1.32)+Math.sin(seconds*.73)*.4)*Math.min(1.3,(air?.wind??1)*.23);
+    armPivot.rotation.x=-.16+.12*Math.sin(seconds*1.05)*Math.sin(seconds*.19+.8);
+  };
+}

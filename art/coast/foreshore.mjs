@@ -72,7 +72,9 @@ export function addForeshore(THREE, scene, world, M, terr, keep) {
     const o = mesh(g, mat, land ? 'sand' : 'surf');
     o.renderOrder = land ? 1 : 2;
   }
-  strip(true); strip(false);
+  // The full-bay shader already blends the wet beach, waves, foam and
+  // caustics. A second transparent sheet here obscures the seabed.
+  if(!world.harbour?.artStudy?.harborLife){strip(true);strip(false);}
 
   let seed = 43183;
   function rand() { seed = (Math.imul(seed,1664525) + 1013904223) >>> 0; return seed / 4294967296; }
