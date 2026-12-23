@@ -21,7 +21,7 @@ output{display:block;min-height:1.5em;font-size:.95rem}button:disabled{opacity:.
 </style></head>
 <body><main>
 <header><h1>風景と道の試遊</h1><a href="/qa/">試遊室へ</a></header>
-<nav aria-label="比較する盤面"><button data-scene="japan">日本編</button><button data-scene="current" aria-label="現行ユングフラウ"><span>現行</span><span>ユングフラウ</span></button><button data-scene="pilot">試作の谷</button></nav>
+<nav aria-label="比較する盤面"><button data-scene="japan">日本編</button><button data-scene="current" aria-label="以前のユングフラウ"><span>以前の</span><span>ユングフラウ</span></button><button data-scene="pilot">試作の谷</button></nav>
 <section class="scales" aria-label="表示倍率"><button data-zoom="normal">通常</button><button data-zoom="near">拡大</button><button data-zoom="wide">区間全体</button></section>
 <svg id="map" class="map" aria-label="風景と旅のコマ" role="img" xmlns="http://www.w3.org/2000/svg"><g id="art"></g><g id="pawn">
 <ellipse cy="-13" rx="16" ry="6" fill="#bc865e"/><image href="/assets/characters/dog/01.png" x="-27" y="-67" width="54" height="56"/>
@@ -30,11 +30,12 @@ output{display:block;min-height:1.5em;font-size:.95rem}button:disabled{opacity:.
 <section class="controls"><label>地点を選ぶ<select id="stop"></select></label>
 <output id="location" aria-live="polite"></output><div class="choices" id="choices" aria-label="次に進む道"></div></section>
 <a href="/qa/scenery/captures/">撮影した画面を比較</a></main><script type="module">
+import * as paintedRegion from '/prototypes/life-sugoroku/jungfrau/board.mjs';
 import {stageFor} from '/prototypes/life-sugoroku/stage-registry.mjs';
 import {terrainSvg,tileSvg} from '/prototypes/life-sugoroku/presentation-v4.mjs';
 import {pilotScene,pilotBoard,pilotRoute,width,height} from '/prototypes/life-sugoroku/jungfrau/pilot.mjs';
 
-const japanese=stageFor('meguru-japan'), regional=stageFor('jungfrau');
+const japanese=stageFor('meguru-japan'), regional=paintedRegion;
 const scenes={
  japan:{...japanese,area:japanese.board.slice(10,22),paint:()=>terrainSvg()+japanese.board.map(n=>tileSvg(n)).join('')},
  current:{...regional,area:regional.board.slice(10,22),paint:()=>regional.landscape()+regional.board.map(n=>tileSvg(n)).join('')},

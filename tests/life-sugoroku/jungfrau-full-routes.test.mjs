@@ -48,3 +48,21 @@ test('shared ways are painted once and bridges span the five surveyed outer rout
   assert.deepEqual([...svg.matchAll(/data-bridge="([^"]+)"/g)].map(match=>match[1]).sort(),['4-5','32-33','46-8','4-47','47-0'].sort());
   assert.doesNotMatch(svg,/NaN|undefined|Infinity/);
 });
+
+test('a return ride changes from train to walking at the same frame as the junction',async()=>{
+  const {animateJourney}=await import('../../prototypes/life-sugoroku/journey-art.mjs');
+  const trip=fullJourney(30,31),frames=fullRoute(30,31).length-1;
+  const vehicles=[],steps=[];
+  const pawn={
+    insertAdjacentHTML(_,svg){this.lastElementChild={style:{},animate:(keys,timing)=>vehicles.push({svg,timing})};},
+    querySelector(){return {animate:(keys,timing)=>steps.push(timing)};},
+  };
+  // Ten milliseconds per interval makes it possible to locate the exact transfer frame.
+  animateJourney(pawn,trip,15,25,frames*10);
+  const junction=(trip[0].points.length-1)*10;
+  assert.equal(vehicles.length,1);
+  assert.equal(vehicles[0].timing.delay,0);
+  assert.ok(Math.abs(vehicles[0].timing.duration-junction)<1e-8);
+  assert.equal(steps.length,1);
+  assert.ok(Math.abs(steps[0].delay-junction)<1e-8);
+});

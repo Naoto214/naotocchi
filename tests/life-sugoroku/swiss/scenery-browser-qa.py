@@ -18,8 +18,8 @@ with sync_playwright() as pw:
         page.on('response', lambda r: errors.append(str(r.status)+' '+r.url) if r.status>=400 else None)
         page.goto(base+'/')
         page.locator('.scenery-preview-link a').tap()
-        page.wait_for_selector('#choices button')
-        assert '/qa/scenery/' in page.url
+        page.wait_for_selector('a[href="/qa/?screen=overview"]')
+        assert '/qa/full/' in page.url
         page.goto(base+'/qa/')
         page.locator('a[href="/qa/scenery/"]').tap()
         page.wait_for_selector('#choices button')

@@ -87,7 +87,8 @@ with sync_playwright() as pw:
             page.set_viewport_size({'width':390,'height':height})
         target.evaluate('async e=>{await document.fonts.ready;await Promise.all([...e.querySelectorAll("img")].map(i=>i.decode()));e.scrollIntoView({block:"center"})}')
         if key in ['jungfrau','overview'] or key.startswith('place-'):
-            assert frame.locator('#board-svg > image[href$="valleys.webp"]').count()==1
+            assert frame.locator('#board-scenery .full-roads').count()==1
+            assert frame.locator('#board-scenery image').count()==0
             assert frame.locator('.travel-panorama').count()==0
         png=target.screenshot(animations='disabled')
         Image.open(BytesIO(png)).convert('RGB').save(out/(key+'.webp'),quality=85)
