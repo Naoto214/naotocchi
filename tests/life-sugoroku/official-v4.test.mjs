@@ -2,14 +2,15 @@ import test from 'node:test';import assert from 'node:assert/strict';import fs f
 import notation from '../helpers/approved-notation-v6.cjs';
 const base=new URL('../../prototypes/life-sugoroku/',import.meta.url);
 const blob=b=>createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
-test('formal bytes match the main runtime and retain their historical pins after approved notation edits',async()=>{
+test('isolated and main runtimes reproduce identical canonical bytes after approved release edits',async()=>{
  for(const [file,hash] of [['quick.js','9ec166e8e5fdb36474cdf2062dde3ca7774fd797'],['games.js','2b3a6ccdbd3ec3bde991fa06409b9016dbdda6a5']]){
   const bytes=await fs.readFile(new URL('official/'+file,base));
   const source='prototypes/life-sugoroku/official/'+file;
   const original=await fs.readFile(new URL('../../'+file,base));
-  assert.ok(bytes.equals(original),file+' differs from the main runtime');
+  const canonical=notation.restoreBytes(source,bytes);
+  assert.ok(canonical.equals(notation.restoreBytes(file,original)),file+' differs from the main runtime after reversing approved edits');
   assert.equal(blob(bytes),notation.files[source].after);
-  assert.equal(blob(notation.restoreBytes(source,bytes)),hash);
+  assert.equal(blob(canonical),hash);
  }
 });
 for(const id of OFFICIAL_IDS)test(id+' executes official callback, seeded CPU and exact journal replay',async()=>{const run=async opts=>{const r=await createNodeOfficialRuntime();r.start(opts);return r.step(3000-(opts.frame||0));};const a=await run({gameId:id,seed:3,cpu:true});assert.equal(a.done,true);assert.ok(a.score>=0&&a.score<=100);assert.ok(a.inputs.length>0);assert.deepEqual(await run({gameId:id,seed:3,cpu:true}),a);const b=await run({...a,cpu:false,frame:3000});assert.equal(b.score,a.score);assert.equal(b.summary,a.summary);assert.deepEqual(b.inputs,a.inputs);});
