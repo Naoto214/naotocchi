@@ -1,3 +1,5 @@
+import { addMarketPavilion } from './market-pavilion.mjs';
+
 // Original littoral architecture. The occupied ground floors and their doorways
 // belong to makeHarbour(); upper floors and fittings share those measured walls.
 export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
@@ -48,6 +50,8 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
   }
   const street=batch('port-facades'), lamps=batch('lantern-glass',scene,light);
   const roofs=[];
+  const harborLife=world.harbour.artStudy?.harborLife;
+  const animatePavilion=harborLife ? addMarketPavilion(T,scene,world,terr,keep,batch,light) : null;
   function window(layer,x,y,z,w,h) {
     layer.box(x,y,z,w+7,h+7,4,wood);
     layer.box(x,y,z+2.5,w,h,2,glass);
@@ -138,6 +142,71 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
       const wz=-wall.z+(wall.z<f.z?5:-5),n=Math.max(1,Math.round(wall.width/38));
       for(let j=0;j<n;j++)street.box(wall.x-wall.width/2+(j+.5)*wall.width/n,9,wz,wall.width/n-.8,19,5,masonry[(i+j)%4]);
     }
+    if(harborLife && f.use==='fish'){
+      // The north face looks onto the market approach. The original rear wall
+      // becomes two serving hatches over a continuous, solid waist-high sill.
+      const north=z-d/2;
+      const darkCedar='#5e4633',pine='#b08256',chalk='#e8d2a6';
+      for(const side of [-1,1]){
+        const cx=x+side*w*.25, width=w*.49;
+        for(let j=0;j<13;j++){
+          const bx=cx-width/2+(j+.5)*width/13;
+          street.box(bx,40,north-6,width/13-1,52,5,j%3?'#ad8258':'#bc9367');
+        }
+        street.box(cx,66,north-9,width,6,15,darkCedar);
+        street.box(cx,70,north-12,width-3,5,28,pine);
+        street.box(cx,158,north-8,width+2,8,16,darkCedar);
+        // Sliding shutters stack at the sides, leaving most of the opening clear.
+        const shutterX=cx+side*width*.36;
+        street.box(shutterX,112,north-6,width*.20,80,5,'#48676a');
+        for(let j=-4;j<=4;j++)street.box(shutterX,113+j*8,north-9,width*.19,1.7,3,'#b49366');
+        for(const u of [-1,1]){
+          street.box(shutterX+u*width*.10,111,north-9,4,80,5,darkCedar);
+          street.box(cx+u*(width*.47),112,north-3,5,85,14,pine);
+        }
+        for(let k=0;k<3;k++){
+          const tx=cx+(k-1)*width*.19-side*10;
+          street.box(tx,75,north-11,width*.17,4,20,'#d4b58a');
+          for(const edge of [-1,1])street.box(tx,78,north-11+edge*10,width*.17,3,2,wood);
+          for(let j=0;j<3;j++){
+            const xx=tx-10+j*9,zz=north-12+(j%2)*4;
+            const back=j%3===0?'#ba7057':'#6f8e94', belly=j%3===0?'#e2a381':'#b7c3b3';
+            street.quad([xx-3,80,zz-5],[xx,83,zz-6],[xx+5,81,zz+3],[xx+4,80,zz+7],back);
+            street.tri([xx-3,80,zz-5],[xx+4,80,zz+7],[xx,80,zz+6],belly);
+            street.tri([xx-2,81,zz-5],[xx-4,81,zz-9],[xx+1,81,zz-8],back);
+          }
+        }
+      }
+      for(const bx of [x-w/2+3,x,x+w/2-3]){
+        street.box(bx,110,north-6,10,96,17,wood);
+        street.rod([bx,152,north-4],[bx,174,north-35],2.8,wood);
+      }
+      // Cantilevered, scalloped fabric sunshade leaves a clear view of the goods.
+      const aw=w+15, start=north-4;
+      for(let j=0;j<18;j++){
+        const a=x-aw/2+j*aw/18,b=a+aw/18;
+        const color=j%6===1?'#80969a':j%4===0?'#e1cba4':chalk;
+        roof.quad([a,185,start],[b,185,start],[b,170,start-39],[a,170,start-39],color);
+        roof.quad([a,170,start-39],[b,170,start-39],[b,164,start-39.8],[a,163-(j%3),start-40.2],color);
+      }
+      street.rod([x-aw/2,169,start-39],[x+aw/2,169,start-39],2.4,darkCedar,6);
+      for(const side of [-1,1]){
+        const bx=x+side*w*.39,bz=north-19;
+        street.rod([bx,157,bz],[bx,166,bz],1.2,iron);
+        lamps.box(bx,147,bz,11,19,11,honey);
+        for(const sy of [-1,1])street.box(bx,147+sy*10.5,bz,15,3,15,darkCedar);
+        for(const ux of [-1,1])for(const uz of [-1,1])street.box(bx+ux*5.2,147,bz+uz*5.2,1.4,19,1.4,wood);
+      }
+      // Eave-height loft glazing adds depth to the gable facing the pier.
+      const gableZ=north-7;
+      for(let j=-2;j<=2;j++) {
+        const bx=x+j*w*.16;
+        roof.box(bx,base+upper*.49,gableZ,47,26,4,'#655442');
+        roof.box(bx,base+upper*.49,gableZ-3,40,19,3,'#94a69a');
+        roof.box(bx,base+upper*.49,gableZ-5,2.5,23,2,cream);
+        roof.box(bx,base+upper*.49-8,gableZ-6,43,2.5,3,pine);
+      }
+    }
     const lx=f.doorX+f.opening/2+12,ly=144;
     street.rod([lx,ly+18,front+4],[lx,ly+18,front+21],2.2,iron);
     street.rod([lx,ly+18,front+20],[lx,ly+9,front+20],1.4,iron);
@@ -160,6 +229,19 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
     for(const h of [6,23,40])street.rod([x,h,-edge],[x,h+3,-edge],8.8,iron,8);
     if(i<piles)street.rod([x,-3,-edge],[x+(span-24)/piles,dock.height-13,-edge],3.4,wood);
   }
+  if(harborLife){
+    // Mooring ropes hang along the outer face. The boarding edge and ramp keep
+    // their full walkable width. Rust caps and salt stains sit below the planks.
+    for(let i=0;i<piles;i++){
+      const x=dock.end+12+(span-24)*i/piles,dx=(span-24)/piles,z=-edge+8;
+      for(let j=0;j<6;j++){
+        const point=k=>[x+dx*k/6,dock.height-7-13*Math.sin(k*Math.PI/6),z];
+        street.rod(point(j),point(j+1),1.55,'#b89663',6);
+      }
+      for(const lift of [13,17])street.rod([x,lift,z-8],[x,lift+2.5,z-8],9.4,'#a38963',8);
+      street.box(x,dock.height-2,z-7,20,3,19,'#697676');
+    }
+  }
   street.finish();lamps.finish();
 
   let pennant=null;
@@ -171,12 +253,34 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
       rig.rod([0,4.03,-2.05],[side*.77,2.91,-2.39],.009,rope,4);
       rig.rod([side*.52,3.82,-2.05],[side*.52,2.92,-1.88],.008,rope,4);
     }
+    if(harborLife){
+      // Cabin joinery and ventilators follow the moving ferry in actor units.
+      for(const s of [-1,1]){
+        for(const z of [-2.36,-1.84,-1.32,-.8,-.28]){
+          rig.box(s*.999,1.36,z,.026,.54,.023,cream);
+          rig.box(s*1.002,1.10,z,.045,.033,.45,trim);
+        }
+        for(const z of [-2.4,-1.85,-1.25,-.67])rig.box(s*.998,1.72,z,.025,.12,.075,'#68838a');
+        for(const z of [-2.2,-1.18]){
+          rig.box(s*.815,2.49,z,.034,.43,.028,cream);
+        }
+        // Shallow rubbing strips sit outside the hull, beneath the boarding edge.
+        for(let j=0;j<5;j++){
+          const z=-2.23+j*.9;
+          rig.rod([s*1.275,.32,z],[s*1.286,.32,z+.88],.021,'#b58a63',5);
+        }
+      }
+      for(const z of [-2.4,-1.90,-.93]){
+        rig.box(0,2.91,z,.94,.032,.20,'#bd8c63');
+      }
+    }
     rig.finish();
     const bunting=batch('captains-pennant',ferryRoot);
     bunting.tri([0,0,0],[.58,-.055,.04],[0,-.17,0],'#ce503c');
     pennant=bunting.finish();pennant.position.set(0,4.14,-2.05);
   }
   return (air,seconds,env,player)=>{
+    if(animatePavilion)animatePavilion(air,seconds,player);
     light.emissiveIntensity=env?.time==='night'?.82:env?.time==='evening'?.34:.03;
     if(pennant)pennant.rotation.y=.16*Math.sin(seconds*(1.6+.23*(air?.wind??1)));
     for(const {f,mesh} of roofs){

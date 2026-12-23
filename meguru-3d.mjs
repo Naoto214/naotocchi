@@ -506,6 +506,11 @@ export function terrainGrid(world, M, objects) {
       const outside = Math.max(Math.abs(x-f.x)-f.width/2,Math.abs(z-f.z)-f.depth/2);
       h *= smoothT(cell,cell+100,outside);
     }
+    const stall=world.harbour?.artStudy?.marketStall;
+    if(stall){
+      const outside=Math.max(Math.abs(x-stall.x)-162,Math.abs(z-stall.z)-193);
+      h*=smoothT(cell,cell+100,outside);
+    }
     H[k] = h; wet[k] = wv; AR[k] = ar;
     S[k] = 1 + Math.max(-0.22, Math.min(0.12, h / 70)) + n2(x / 60, z / 60) * 0.04;
   }
@@ -754,6 +759,7 @@ function passengerFerry(scene, keep, unit, browAlong) {
 
 function create3DRenderer(M, o, onLost) {
   const shoreFinds = new Set();
+  const marketVisit = {tickets:2, meals:0, caught:0, crabSeen:false};
   const canvas2d = o.canvas;
   const doc = canvas2d.ownerDocument || document;
   const gl = doc.createElement('canvas');
@@ -1605,7 +1611,13 @@ function create3DRenderer(M, o, onLost) {
         // A room is occupied space. Its walls, floor and stock remain opaque.
         const front=f.z-f.depth/2, rear=front+f.depth, eave=f.eaveHeight;
         const wood='#946a4e', cream='#e4d2ad', trim='#634c40';
-        for (const wall of f.walls) beam(wall.x,0,wall.z,wall.width,eave,wall.depth,cream);
+        for (const wall of f.walls){
+          if(world.harbour.artStudy?.harborLife && f.use==='fish' && wall===f.walls[2]){
+            beam(wall.x,0,wall.z,wall.width,68,wall.depth,cream);
+            beam(wall.x,157,wall.z,wall.width,eave-157,wall.depth,cream);
+            beam(wall.x,68,wall.z,8,89,wall.depth,wood);
+          } else beam(wall.x,0,wall.z,wall.width,eave,wall.depth,cream);
+        }
         // Open portal with a lintel. The sill stays flush with the lane.
         beam(f.doorX,161,front,f.opening,eave-161,9,cream);
         for(const side of [-1,1]) beam(f.doorX+side*(f.opening/2+2),0,front,5,161,14,trim);
@@ -1740,18 +1752,32 @@ function create3DRenderer(M, o, onLost) {
       const {variant}=world.harbour.artStudy;
       const controller = new AbortController();
       // Limit fill rate on dense coastal scenes on high-density touch displays.
-      if(panorama && globalThis.matchMedia?.('(pointer: coarse)').matches && renderer.getPixelRatio()>1.4){
-        renderer.setPixelRatio(1.4);
+      const coastalDpr=world.harbour.artStudy.harborLife ? 1.16 : 1.4;
+      if(panorama && globalThis.matchMedia?.('(pointer: coarse)').matches && renderer.getPixelRatio()>coastalDpr){
+        renderer.setPixelRatio(coastalDpr);
         renderer.setSize(W,H,false);
       }
-      coast = { variant, state:'loading', found:shoreFinds.size, picked:shoreFinds, controller };
+      coast = { variant, harborLife:!!world.harbour.artStudy.harborLife, state:'loading', found:shoreFinds.size, picked:shoreFinds, marketVisit, controller };
       if(panorama){
         import('./art/coast/panorama.mjs').then(({composeCoast})=>{
           if(controller.signal.aborted)return;
           coast.scenery=composeCoast(THREE,sc,world,M,terr,keep,objects,ferry,atmosphere);
+          if(coast.harborLife){
+            const pavilion=sc.getObjectByName('coast:fish-auction-shed');
+            if(pavilion){
+              pavilion.updateWorldMatrix(true,true);
+              coast.pavilion=pavilion;
+              const box=(x,y,z,w,h,d)=>new THREE.Box3(
+                new THREE.Vector3(x-w/2,y-h/2,z-d/2),new THREE.Vector3(x+w/2,y+h/2,z+d/2));
+              coast.pavilionSolids=[box(0,89,-88,304,178,10),box(0,184,-4,311,10,182),
+                box(-63,34,51,156,68,45)];
+              for(const x of [-145,145])for(const z of [-87,77])coast.pavilionSolids.push(box(x,95,z,14,182,14));
+            }
+          }
           if(renderer.shadowMap){
             renderer.shadowMap.enabled=true;
-            sun.castShadow=true;sun.shadow.mapSize.set(768,768);
+            const mapSize=coast.harborLife && renderer.getPixelRatio()<=1.4 ? 512 : 768;
+            sun.castShadow=true;sun.shadow.mapSize.set(mapSize,mapSize);
             Object.assign(sun.shadow.camera,{left:-860,right:860,top:860,bottom:-860,near:20,far:4500});
             sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.0007;sun.shadow.normalBias=2;
             sun.shadow.autoUpdate=false;sc.add(sun.target);
@@ -1839,6 +1865,15 @@ function create3DRenderer(M, o, onLost) {
         for(const hit of rayHits) rc.far=Math.min(rc.far,hit.distance);
       }
       rc.ray.origin.copy(boomAnchor);
+    }
+    const shed=b.coast?.pavilion;
+    if(shed && Math.hypot(shed.position.x-player.x,shed.position.z+player.z)<length+230){
+      localShip.copy(shed.matrixWorld).invert();
+      cabinRay.copy(rc.ray).applyMatrix4(localShip);
+      for(const solid of b.coast.pavilionSolids){
+        if(cabinRay.intersectBox(solid,cabinHit))
+          rc.far=Math.min(rc.far,boomAnchor.distanceTo(cabinHit.applyMatrix4(shed.matrixWorld)));
+      }
     }
     if(b.ferry) {
       const ship=b.ferry.root;
@@ -1937,7 +1972,7 @@ function create3DRenderer(M, o, onLost) {
       if (world.landscapeWeight) world.biomeMix = world.landscapeWeight(view.player.x,view.player.z);
       const air = built.atmosphere.update(env, now || 0, camera, built.sun, animLv, qa?.state);
       built.air = air;
-      built.coast?.update?.(air,built.atmosphere.clock.value);
+      built.coast?.update?.(air,built.atmosphere.clock.value,view.player);
       if(built.coast?.scenery){
         built.coast.scenery(air,built.atmosphere.clock.value,env,view.player,camera);
         built.hemi.color.set(env.time==='night'?'#839cc5':'#cfe5f3');
@@ -1950,6 +1985,8 @@ function create3DRenderer(M, o, onLost) {
             built.sun.shadow.needsUpdate=true;built.shadowTime=env.time;
           }
           subject.set(snapX,pyT,snapZ);
+          if(world.harbour?.artStudy?.harborLife && env.time==='evening')
+            built.sun.position.set(-.70,.105,.70).normalize();
           built.sun.position.multiplyScalar(2100).add(subject);
         }
       }
@@ -2246,9 +2283,11 @@ function create3DRenderer(M, o, onLost) {
   function adaptDpr(now) {
     if (lastNow3) { const g = now - lastNow3; if (g > 50 && g < 1000) diag.longFrames++; if (g < 250) gapsA.push(g); }
     lastNow3 = now;
-    if (!diag.adaptive || gapsA.length < 90) return;
+    const harborLife=built?.coast?.harborLife;
+    if (!diag.adaptive || gapsA.length < (harborLife ? 36 : 90)) return;
     const xs = gapsA.splice(0).sort((a, b) => a - b), med = xs[xs.length >> 1], dpr = renderer.getPixelRatio();
-    if (med > 22 && dpr > 1.5 + 1e-6) { const nd = Math.max(1.5, dpr - 0.25); renderer.setPixelRatio(nd); renderer.setSize(W, H, false); diag.dprSteps.push(nd); }
+    const floor=harborLife ? 1 : 1.5;
+    if (med > (harborLife ? 34 : 22) && dpr > floor + 1e-6) { const nd = Math.max(floor, dpr - 0.25); renderer.setPixelRatio(nd); renderer.setSize(W, H, false); diag.dprSteps.push(nd); }
   }
   // うえの 2D canvas: 名まえ と ふきだし だけ(3D の いちを 画面に うつして えがく)
   const v3 = new THREE.Vector3();

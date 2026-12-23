@@ -2,6 +2,7 @@
 // Geometry is built once, grouped in bands, and reused at two viewing distances.
 export function addGroves(T,scene,world,M,terr,keep,objects) {
   if (world.regionId!=='sea') return () => {};
+  const harborLife=!!world.harbour?.artStudy?.harborLife;
   const tau=2*Math.PI, temp=new T.Object3D();
   let state=5328997;
   const random=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296);
@@ -84,6 +85,80 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
     }
     return finish();
   }
+  // Broadleaf sea laurels frame the old market. Each leaf pair grows from
+  // a real branch; large close-up boughs make shade above the walking lane.
+  function laurel(far) {
+    const {face,finish}=model();
+    function limb(a,b,r0,r1) {
+      const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2], len=Math.hypot(dx,dy,dz);
+      const across=Math.hypot(dx,dz)||1;
+      const u=[dz/across,0,-dx/across],v=[-dx*dy/(across*len),across/len,-dz*dy/(across*len)];
+      const point=(p,r,k)=>p.map((c,j)=>c+r*(u[j]*Math.cos(k*tau/7)+v[j]*Math.sin(k*tau/7)));
+      for(let k=0;k<7;k++) {
+        const l=point(a,r0,k),r=point(a,r0,k+1),h=point(b,r1,k),i=point(b,r1,k+1);
+        face(l,h,r,'#79664c');face(h,i,r,'#897359');
+      }
+    }
+    function leaves(cx,cy,cz,phase) {
+      const tones=['#768d46','#698949','#8b9e4b','#587744','#80943e'];
+      const n=far?6:19;
+      for(let k=0;k<n;k++){
+        const angle=phase+k*2.399963, r=.24*Math.sqrt((k+.5)/n);
+        const x=cx+Math.cos(angle)*r,y=cy+.14*(1-r/.25)+.035*Math.sin(angle*2),z=cz+Math.sin(angle)*r;
+        const d=phase+.56*Math.sin(k)+k*1.7, co=Math.cos(d),si=Math.sin(d);
+        const len=far?.13:.079, w=len*.36, flex=.004;
+        const a=[x,y,z,flex], l=[x+len*co*.48-w*si,y+.009,z+len*si*.48+w*co,flex],
+          h=[x+len*co*.48,y+.024,z+len*si*.48,flex],right=[x+len*co*.48+w*si,y+.006,z+len*si*.48-w*co,flex],
+          tip=[x+len*co,y-.014,z+len*si,flex*2];
+        if(far){face(a,l,tip,tones[k%5]);face(a,tip,right,tones[(k+2)%5]);continue;}
+        face(a,h,l,tones[k%5]);face(h,tip,l,tones[(k+2)%5]);
+        face(a,right,h,tones[(k+1)%5]);face(h,right,tip,tones[k%5]);
+      }
+    }
+    const base=[0,0,0],crotch=[.031,.55,-.013],fork=[-.02,.78,.014];
+    limb(base,crotch,.062,.046);limb(crotch,fork,.045,.027);
+    for(let b=0;b<8;b++){
+      const a=2.39996*b, r=.16+.14*(b%3)/2, arm=[Math.cos(a)*r,.68+.14*Math.sin(b),Math.sin(a)*r];
+      const high=[arm[0]*1.32,arm[1]+.16,arm[2]*1.32];
+      limb(b%2?fork:crotch,arm,.025,.016);limb(arm,high,.017,.009);
+      leaves(high[0],high[1],high[2],a);
+      if(!far && b%2===0){
+        const side=[arm[0]+.095*Math.cos(a+1.4),arm[1]+.095,arm[2]+.095*Math.sin(a+1.4)];
+        limb(arm,side,.010,.003);leaves(side[0],side[1],side[2],a+2);
+      }
+    }
+    leaves(fork[0],1.05,fork[2],1);
+    return finish();
+  }
+  function beachLily() {
+    const {face,finish}=model();
+    for(let i=0;i<17;i++) {
+      const a=i*2.39996, cx=.26*Math.cos(3*a),cz=.23*Math.sin(2*a),co=Math.cos(a),si=Math.sin(a);
+      const len=.38+.32*(.5+.5*Math.cos(a*3)),h=.43+.26*Math.sin(i*.67);
+      function edge(t,sg){
+        const w=.083*Math.sin(Math.PI*t)*sg;
+        return [cx+co*t*len-si*w,h*Math.sin(Math.PI*.83*t)+(.04*(1-Math.abs(sg))*Math.sin(Math.PI*t)),cz+si*t*len+co*w,.025*t*t];
+      }
+      for(let j=0;j<4;j++)for(const sg of [-1,1]){
+        const t=j*.25,e=t+.25,col=sg>0?'#77934b':'#557b46';
+        face(edge(t,0),edge(t,sg),edge(e,sg),col);face(edge(t,0),edge(e,sg),edge(e,0),col);
+      }
+    }
+    for(let k=0;k<3;k++){
+      const x=(k-1)*.29,z=.29*Math.sin(k*2), h=.76+.12*k;
+      face([x-.009,0,z],[x+.009,0,z],[x+.009,h,z],'#8c9951');
+      for(let i=0;i<6;i++) {
+        const a=i*tau/6+k,co=Math.cos(a),si=Math.sin(a);
+        const root=[x,h-.07,z,.01],
+          l=[x+co*.079-si*.039,h+.021,z+si*.079+co*.039,.02],
+          r=[x+co*.079+si*.039,h+.021,z+si*.079-co*.039,.02],
+          tip=[x+co*.17,h-.009,z+si*.17,.03],mid=[x+co*.076,h+.028,z+si*.076,.02];
+        face(root,l,mid,'#ffeacb',0,1);face(root,mid,r,'#fff7df',0,1);
+        face(mid,l,tip,'#ffedd3',0,1);face(mid,tip,r,'#fff9e5',0,1);
+      }
+    }
+    return finish();
+  }
   function groundKit(variant) {
     const {face,finish}=model();
     const grass=variant===0, shrub=variant===1, flower=variant===2;
@@ -112,9 +187,12 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
   }
   const trunks=[0,1,2].map(i=>palm(i,false)), silhouettes=[0,1,2].map(i=>palm(i,true));
   const plants=[0,1,2].map(groundKit), rows=new Map();
+  const crown=harborLife?[laurel(false),laurel(true)]:null;
+  if(harborLife)plants.push(beachLily());
   function record(type,variant,x,z,scale,yaw) {
-    const band=Math.floor(z/650), key=[type,variant,band].join('/');
-    if(!rows.has(key)) rows.set(key,{type,variant,samples:[],band});
+    const band=Math.floor(z/650), column=harborLife?Math.floor(x/480):0;
+    const key=[type,variant,band,column].join('/');
+    if(!rows.has(key)) rows.set(key,{type,variant,samples:[],band,column});
     rows.get(key).samples.push({x,z,y:yAt(x,z),scale,yaw});
   }
   const free=(x,z,r)=> {
@@ -133,7 +211,12 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
     const crown=ob.parts.find(p=>p.shape==='crown');
     if(!crown)continue;
     const h=crown.y-2;
-    record('palm',Math.floor(random()*3),ob.x,ob.z,h,Math.atan2(crown.dz||0,crown.dx||0));
+    const type=harborLife && ob.z>4420 && ob.z<6150 && Math.sin(ob.x+ob.z)>.0 ? 'laurel' : 'palm';
+    const variant=type==='palm'?Math.floor(random()*3):0;
+    record(type,variant,ob.x,ob.z,h,Math.atan2(crown.dz||0,crown.dx||0));
+  }
+  for(const tree of world.harbour.artStudy?.shadeTrees||[]){
+    record('laurel',0,tree.x,tree.z,tree.h,tree.z*.07);
   }
   // Strand → grassy ridge → thicket. Leave long openings along dune crests,
   // and grow companions in patches instead of placing plants on a regular grid.
@@ -144,6 +227,7 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
       const inland=60+random()**1.4*1700, cx=bank+sign*inland,cz=z+random()*82;
       if(cx<lo+42||cx>hi-42||!free(cx,cz,28)) continue;
       const habitat=.48+.28*Math.sin(cz/275+cx/329)+.23*Math.cos(cx/182-cz/460);
+      if(harborLife && cz>4350 && cz<5500 && inland<430 && habitat<.82)continue;
       const kind=inland<210?0:habitat>.63?1:habitat<.34?2:0;
       const members=3+Math.floor(random()*4);
       for(let i=0;i<members;i++){
@@ -153,12 +237,31 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
       }
     }
   }
+  if(harborLife) {
+    // Maritime lilies take root on the upper wrack line, out of the surf.
+    // Leave the centre of the path and both ends of the gangway clear.
+    for(let z=4250;z<5610;z+=118) {
+      if(Math.abs(z-world.harbour.dock.z)<120)continue;
+      const inland=68+random()*180, x=M.shoreX(world,z)+inland;
+      if(!free(x,z,12))continue;
+      for(let n=0;n<2;n++) {
+        const xx=x+random()*32,zz=z+random()*27;
+        record('grass',3,xx,zz,20+random()*14,random()*tau);
+      }
+    }
+    const apron=world.harbour.facilities.find(f=>f.use==='fish');
+    if(apron)for(const border of [-190])for(const dz of [-95,65,240]){
+      const x=apron.x-apron.width/2+border,z=apron.z+dz;
+      if(x<M.shoreX(world,z)+35 || Math.abs(z-world.harbour.dock.z)<120)continue;
+      record('grass',3,x,z,22+random()*13,random()*tau);
+    }
+  }
   // The dark contact at the trunk remains legible on bright sand. Sample the
   // terrain around each root so the edge follows slopes instead of floating.
   const shadeXYZ=[], shadeRGBA=[], shadeIdx=[];
   const umber=new T.Color('#504433');
   for (const row of rows.values()) {
-    if(row.type!=='palm')continue;
+    if(row.type!=='palm' && row.type!=='laurel')continue;
     for (const tree of row.samples) {
       const start=shadeXYZ.length/3, r=.12*tree.scale;
       for (const ring of [0,.5,1]) for(let k=0;k<10;k++) {
@@ -201,18 +304,24 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
     batches.push({instances,bands,far,type});
   }
   for(let i=0;i<3;i++){batch('palm',i,trunks[i],false);batch('palm',i,silhouettes[i],true);batch('grass',i,plants[i],false);}
-  let lastBand;
+  if(harborLife){batch('laurel',0,crown[0],false);batch('laurel',0,crown[1],true);batch('grass',3,plants[3],false);}
+  let lastBand,lastColumn;
   return (air,seconds,env,player)=>{
     clock.value=seconds;breeze.value.set((air?.x??1)*(air?.wind??.4),-(air?.z??0)*(air?.wind??.4));
     bloom.value=env?.season==='winter'||env?.season==='autumn'?0:1;
     const band=Math.floor((player?.z??4450)/650);
-    if(band===lastBand)return;
-    lastBand=band;
+    const column=harborLife?Math.floor((player?.x??1050)/480):0;
+    if(band===lastBand && column===lastColumn)return;
+    lastBand=band;lastColumn=column;
     for(const b of batches){
       const m=b.instances;let n=0;
       for(const row of b.bands){
         const delta=Math.abs(row.band-band);
-        if(b.far ? delta<2||delta>7 : delta>1)continue;
+        if(harborLife){
+          const lateral=Math.abs(row.column-column),near=delta<=1 && lateral<=1;
+          if(b.type==='grass' && !near)continue;
+          if(b.type!=='grass' && (b.far ? near || delta>6 || lateral>5 : !near))continue;
+        } else if(b.far ? delta<2||delta>7 : delta>1)continue;
         m.instanceMatrix.array.set(row.matrices,n*16);n+=row.samples.length;
       }
       m.count=n;m.visible=n>0;m.instanceMatrix.needsUpdate=true;

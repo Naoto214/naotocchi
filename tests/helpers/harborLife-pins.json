@@ -1,0 +1,342 @@
+{
+  "art/coast/foreshore.mjs": {
+    "before": "9028eb7ab028356ea03853b64ff614631f592e39",
+    "after": "0d5b06e3bfad5722c5520b9e1a34e25a2a2f0959",
+    "size": 8270,
+    "reverse": [
+      [
+        3925,
+        4134,
+        "  strip(true); strip(false);\n"
+      ]
+    ]
+  },
+  "art/coast/panorama.mjs": {
+    "before": "bb5c50d52258eed23bc27972ce7f40da0a79146d",
+    "after": "b94dc4c884b14118c84e583836dae1b9b645ae6c",
+    "size": 10295,
+    "reverse": [
+      [
+        9961,
+        10056,
+        ""
+      ],
+      [
+        8088,
+        8853,
+        ""
+      ],
+      [
+        4625,
+        6164,
+        ""
+      ],
+      [
+        1367,
+        2024,
+        ""
+      ],
+      [
+        299,
+        323,
+        "const skyLookup = `\n"
+      ]
+    ]
+  },
+  "art/coast/groves.mjs": {
+    "before": "c3a5b42d34922ef2c2c72bb0aff13d54256aaeb4",
+    "after": "f749f1d154c3358cc0f7bb80f8af8d1503ed6fd1",
+    "size": 17100,
+    "reverse": [
+      [
+        16592,
+        16899,
+        "        if(b.far ? delta<2||delta>7 : delta>1)continue;\n"
+      ],
+      [
+        16294,
+        16450,
+        "    if(band===lastBand)return;\n    lastBand=band;\n"
+      ],
+      [
+        15895,
+        16039,
+        "  let lastBand;\n"
+      ],
+      [
+        13677,
+        13735,
+        "    if(row.type!=='palm')continue;\n"
+      ],
+      [
+        12547,
+        13398,
+        ""
+      ],
+      [
+        12125,
+        12206,
+        ""
+      ],
+      [
+        11191,
+        11543,
+        "    record('palm',Math.floor(random()*3),ob.x,ob.z,h,Math.atan2(crown.dz||0,crown.dx||0));\n"
+      ],
+      [
+        10183,
+        10384,
+        "    const band=Math.floor(z/650), key=[type,variant,band].join('/');\n    if(!rows.has(key)) rows.set(key,{type,variant,samples:[],band});\n"
+      ],
+      [
+        10033,
+        10135,
+        ""
+      ],
+      [
+        4742,
+        8418,
+        ""
+      ],
+      [
+        282,
+        340,
+        ""
+      ]
+    ]
+  },
+  "art/coast/headland.mjs": {
+    "before": "b5ebda32cdc6699dac65b4dc9a393083f00a7e1f",
+    "after": "677b8d86ab04e1efa976af55201de80f1ab8e385",
+    "size": 9943,
+    "reverse": [
+      [
+        5283,
+        8879,
+        ""
+      ],
+      [
+        1261,
+        1923,
+        ""
+      ]
+    ]
+  },
+  "art/coast/trial.mjs": {
+    "before": "9317fcbe845cf751a9fd16c6e25ddcee69d5e2fe",
+    "after": "cbc2774bf8250638926fdc91265fbc0392697602",
+    "size": 7563,
+    "reverse": [
+      [
+        5495,
+        5591,
+        "  trial.update=update;\n"
+      ],
+      [
+        5040,
+        5085,
+        ""
+      ],
+      [
+        4449,
+        4521,
+        ""
+      ],
+      [
+        4252,
+        4424,
+        ""
+      ]
+    ]
+  },
+  "art/coast/village.mjs": {
+    "before": "be3fc7a974dde38a76668b4e89dc8f26abe34a37",
+    "after": "ed40291aad8370c06f196dfac2327bca9c9b255d",
+    "size": 14635,
+    "reverse": [
+      [
+        14263,
+        14323,
+        ""
+      ],
+      [
+        13184,
+        14021,
+        ""
+      ],
+      [
+        12161,
+        12773,
+        ""
+      ],
+      [
+        7806,
+        11131,
+        ""
+      ],
+      [
+        2765,
+        2920,
+        ""
+      ],
+      [
+        0,
+        60,
+        ""
+      ]
+    ]
+  },
+  "meguru.js": {
+    "before": "31b601747cbab559d1c18121abd36c0859bc12dd",
+    "after": "f5fc6a4543d14a8d82b8ff345c6d11001e311042",
+    "size": 1101344,
+    "reverse": [
+      [
+        1071869,
+        1072277,
+        "        if (!(halfRate && frame % 2 === 1)) renderer.draw(sim.view(), now);\n        if (corrFade) fadeCorridor(now, !(halfRate && frame % 2 === 1)); // Phase 4E-2\n"
+      ],
+      [
+        431556,
+        431818,
+        ""
+      ],
+      [
+        392747,
+        393156,
+        ""
+      ],
+      [
+        376776,
+        377590,
+        ""
+      ],
+      [
+        376216,
+        376348,
+        ""
+      ],
+      [
+        375263,
+        376025,
+        "        artStudy={variant,panorama:/[?&]seaScenery=1(?:&|$)/.test(globalThis.location.search),x:670,z:4450,rack:{x:market.x-market.width/2-75,z:market.z-market.depth/2+90,width:54,depth:150}};\n"
+      ]
+    ]
+  },
+  "meguru-3d.mjs": {
+    "before": "66dca75f5cfcd695bd9ca24bb7234b09f2bb84f7",
+    "after": "4b9efa2899802a53ae727164d7f2203acaa743eb",
+    "size": 196917,
+    "reverse": [
+      [
+        184600,
+        184825,
+        "    if (med > 22 && dpr > 1.5 + 1e-6) { const nd = Math.max(1.5, dpr - 0.25); renderer.setPixelRatio(nd); renderer.setSize(W, H, false); diag.dprSteps.push(nd); }\n"
+      ],
+      [
+        184368,
+        184488,
+        "    if (!diag.adaptive || gapsA.length < 90) return;\n"
+      ],
+      [
+        158915,
+        159052,
+        ""
+      ],
+      [
+        158155,
+        158230,
+        "      built.coast?.update?.(air,built.atmosphere.clock.value);\n"
+      ],
+      [
+        151127,
+        151565,
+        ""
+      ],
+      [
+        144357,
+        144519,
+        "            sun.castShadow=true;sun.shadow.mapSize.set(768,768);\n"
+      ],
+      [
+        143637,
+        144278,
+        ""
+      ],
+      [
+        143252,
+        143411,
+        "      coast = { variant, state:'loading', found:shoreFinds.size, picked:shoreFinds, controller };\n"
+      ],
+      [
+        142977,
+        143207,
+        "      if(panorama && globalThis.matchMedia?.('(pointer: coarse)').matches && renderer.getPixelRatio()>1.4){\n        renderer.setPixelRatio(1.4);\n"
+      ],
+      [
+        133399,
+        133805,
+        "        for (const wall of f.walls) beam(wall.x,0,wall.z,wall.width,eave,wall.depth,cream);\n"
+      ],
+      [
+        56570,
+        56640,
+        ""
+      ],
+      [
+        39197,
+        39392,
+        ""
+      ]
+    ]
+  },
+  "index.html": {
+    "before": "89df315497195176e0f78239ef62b89294b11314",
+    "after": "72afe22f143ee5a40031fa7fab222b1d529a284d",
+    "size": 73934,
+    "reverse": [
+      [
+        71489,
+        71540,
+        "  <script src=\"meguru.js?v=ac4faaf9c97b\"></script>\n"
+      ],
+      [
+        71343,
+        71427,
+        "  <template id=\"meguru3dModule\" data-src=\"meguru-3d.mjs?v=a7e85116304b\"></template>\n"
+      ]
+    ]
+  },
+  "tools/pages/allowlist.json": {
+    "before": "7d0bbddc1c7938ecb1f09a550a26fa24bd74d246",
+    "after": "0d5eb1bf77514ea990a50802c6d778c8b33d190c",
+    "size": 331853,
+    "reverse": [
+      [
+        330365,
+        330958,
+        "    \"art/coast/village.mjs\": \"8b2bf2cd239617473c22f466494aa6db94d2e78f43325ee0625722334c5a3968\",\n    \"art/coast/panorama.mjs\": \"1d939df36a684067b835997522b1d83aa430e7d3944c5bd0b8ad24ec555db53a\",\n    \"art/coast/headland.mjs\": \"8c0ef5d3bf4b3a45fd114273af40efa86f6059060db370155f895ef49ecc6e91\",\n    \"art/coast/groves.mjs\": \"11dea9da7efc35b4ffa143cae56a6ee2b51622e8ccd1c7d765995f9f8d97ed8e\"\n"
+      ],
+      [
+        329928,
+        330122,
+        "    \"art/coast/trial.mjs\": \"f01ff4b0e4094f133456101bbab329e1393d07930b4e9b2ee7d3f8be170bf115\",\n    \"art/coast/foreshore.mjs\": \"ef6acb87a59c8b39887a5bed35bb04da22e1e735c9711a57093ebc1742fd9c37\",\n"
+      ],
+      [
+        294969,
+        295143,
+        "    \"meguru-3d.mjs\": \"a7e85116304bca05a574d7631baff347d39484e844d00459e8e45e0140eeb729\",\n    \"meguru.js\": \"ac4faaf9c97bc5816fc642617290a52b517c6ac6bb8e21186471c6419c42c00b\",\n"
+      ],
+      [
+        294229,
+        294315,
+        "    \"index.html\": \"98c044fb8cf9164d0b3d2faf1f0514a0aecf391d311870edc3903ace5138517f\",\n"
+      ],
+      [
+        286265,
+        286461,
+        "    \"art/coast/surfaces/sunset.webp\"\n"
+      ]
+    ]
+  }
+}

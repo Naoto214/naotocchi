@@ -84,7 +84,12 @@ export async function mountCoast(T,scene,world,M,terr,keep,variant,trial,signal)
     shell.visible=!trial.picked.has(id);
     scene.add(shell);return {x,z,shell,id,name:find.name,note:find.note};
   });
+  const life=site.harborLife ? await import('./shore-life.mjs') : null;
+  if(signal.aborted)return;
+  const activities=life?.addShoreLife(T,scene,world,M,terr,keep,trial);
   trial.near=(player)=>{
+    const action=activities?.near(player);
+    if(action)return action;
     let nearest=null,range=96;
     for(const p of pieces){
       const d=Math.hypot(player.x-p.x,player.z-p.z);
@@ -98,6 +103,7 @@ export async function mountCoast(T,scene,world,M,terr,keep,variant,trial,signal)
   trial.collect=(player)=>{
     const p=trial.near(player);
     if(!p)return null;
+    if(p.life)return activities.act(p.life);
     if(p.rack)return trial.found===3 ? '拾った3種が揃った。市場ではサクラガイの薄桃色を「朝焼け色」と呼ぶ。' :
       '潮風で魚の開きが乾いていく。桟橋の手前の磯に、形の違う貝が3種あるそうだ。';
     trial.picked.add(p.id);
@@ -105,7 +111,7 @@ export async function mountCoast(T,scene,world,M,terr,keep,variant,trial,signal)
     trial.found++;
     return p.name+'　'+p.note+'（磯の貝 '+trial.found+'/3）';
   };
-  trial.update=update;
+  trial.update=(air,seconds,player)=>{update(air,seconds);activities?.update(seconds,player);};
   const rack=new T.Group();
   rack.position.set(site.rack.x,height(site.rack.x,site.rack.z),-site.rack.z);
   rack.rotation.y=Math.PI/2;scene.add(rack);

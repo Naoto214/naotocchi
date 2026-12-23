@@ -2593,18 +2593,47 @@
       const variant = globalThis.location?.search?.match(/[?&]coastArt=([AB])(?:&|$)/)?.[1];
       if (!island && (variant==='A' || variant==='B')) {
         const market=facilities.find(f=>f.spot==='fishmarket');
-        artStudy={variant,panorama:/[?&]seaScenery=1(?:&|$)/.test(globalThis.location.search),x:670,z:4450,rack:{x:market.x-market.width/2-75,z:market.z-market.depth/2+90,width:54,depth:150}};
+        const query=new URLSearchParams(globalThis.location.search);
+        const panorama=query.get('seaScenery')==='1';
+        artStudy={variant,panorama,harborLife:panorama && variant==='B' && query.get('harborLife')==='1',
+          x:670,z:4450,rack:{x:market.x-market.width/2-75,z:market.z-market.depth/2+90,width:54,depth:150}};
+      }
+      if(artStudy?.harborLife){
+        const yaw=-124*Math.PI/180;
+        const stall=artStudy.marketStall={x:1045,z:5060,yaw};
+        artStudy.counterFront={x:stall.x-63*Math.cos(yaw)+104*Math.sin(yaw),
+          z:stall.z-63*Math.sin(yaw)-104*Math.cos(yaw)};
+        artStudy.fishing={x:dock.end+205,z:dock.z-28};
+        artStudy.shadeTrees=[{x:1270,z:5395,h:412},{x:1165,z:5510,h:439},{x:1250,z:4780,h:363}];
       }
       return { dock, berth, landing, boardingSpot, facilities, canvasProps, artStudy };
     }
     function onHarbourPlot(world,x,z,reach) {
       const study=world.harbour?.artStudy;
+      const stall=study?.marketStall;
+      if(stall && Math.abs(x-stall.x)<195+reach && Math.abs(z-stall.z)<208+reach)return true;
       if(study && ((Math.abs(x-study.x)<185+reach && Math.abs(z-study.z)<85+reach) ||
           (Math.abs(x-study.rack.x)<study.rack.width/2+reach && Math.abs(z-study.rack.z)<study.rack.depth/2+reach))) return true;
       return world.harbour?.facilities.some(f => Math.abs(x-f.x)<f.roofWidth/2+reach &&
         z>f.z-f.roofDepth/2-reach-90 && z<f.z+f.roofDepth/2+reach);
     }
     function appendHarbourObstacles(world, out) {
+      const stall=world.harbour?.artStudy?.marketStall;
+      for(const tree of world.harbour?.artStudy?.shadeTrees||[]){
+        const hw=tree.h*.052;
+        out.push({kind:'tree',role:'solid',shape:'box',ang:0,x:tree.x,z:tree.z,hw,hd:hw,r:hw*1.42});
+      }
+      if(stall){
+        // Apply the same shed rotation as the visible timbers.
+        const solids=[[0,-87,304,9],[-63,51,156,45]];
+        for(const u of [-145,145])for(const v of [-87,77])solids.push([u,v,14,14]);
+        for(const [u,v,width,depth] of solids){
+          const hw=width/2+8, hd=depth/2+8;
+          const c=Math.cos(stall.yaw),s=Math.sin(stall.yaw);
+          out.push({kind:'building',role:'solid',shape:'box',ang:Math.PI/2-stall.yaw,
+            x:stall.x+u*c+v*s,z:stall.z+u*s-v*c,hw,hd,r:Math.hypot(hw,hd)});
+        }
+      }
       const rack=world.harbour?.artStudy?.rack;
       if(rack)out.push({kind:'building',role:'solid',shape:'box',ang:0,x:rack.x,z:rack.z,
         hw:rack.depth/2+15,hd:rack.width/2+15,r:Math.hypot(rack.depth/2+15,rack.width/2+15)});
@@ -2820,6 +2849,13 @@
                 let x=x0+(x1-x0)*k;
                 const far=Math.max(0,Math.min(1,(z-6730)/510));
                 if(far)x+=(farCove(z)-x)*far;
+                if(world.harbour.artStudy.harborLife && z>4800 && z<5650){
+                  // Sweep the same shoreline under the sand, waves and walk boundary.
+                  const rise=Math.min(1,(z-4800)/185,(5650-z)/285);
+                  const blend=rise*rise*(3-2*rise);
+                  const inlet=787+33*Math.sin((z-4910)/143);
+                  x+=Math.max(0,inlet-x)*blend;
+                }
                 smooth.push([x,z]);
               }
             }
@@ -3305,6 +3341,9 @@
         const { dock } = world.harbour;
         world.marks = (world.marks || []).filter(p => !onHarbourPlot(world,p.x,p.z,p.size||15));
         world.props = world.props.filter(p => {
+          if(world.harbour.artStudy?.harborLife && p.z>3180 && p.z<4470 &&
+             p.x<shoreX(world,p.z)+Math.max(290,p.size||0) &&
+             ['rockwall','ledge','palm','mound','reef','sandwall','rock','lowmound'].includes(objectType3d(p)))return false;
           if (regionId==='sea' && objectType3d(p)==='house' && !p.landmark) return false;
           if (onHarbourPlot(world,p.x,p.z,Math.max(30,(p.size||60)*.8))) return false;
           if (p.landmark || p.mid) return true;
@@ -10588,8 +10627,11 @@
         stepFound(now);
         frameEma += ((now - last0) / 1000 - frameEma) * 0.05;
         if (!halfRate && frameEma > 0.036) halfRate = true; else if (halfRate && tier < 2 && frameEma < 0.024) halfRate = false;
-        if (!(halfRate && frame % 2 === 1)) renderer.draw(sim.view(), now);
-        if (corrFade) fadeCorridor(now, !(halfRate && frame % 2 === 1)); // Phase 4E-2
+        // At an already slow refresh rate, dropping every other frame makes
+        // walking judder. The coastal renderer can reduce pixel density instead.
+        const drawFrame=!halfRate || frame%2===0 || (renderer.is3D && sim.world.harbour?.artStudy?.harborLife && frameEma>.03);
+        if (drawFrame) renderer.draw(sim.view(), now);
+        if (corrFade) fadeCorridor(now, drawFrame); // Phase 4E-2
         rafId = requestAnimationFrame(frameFn);
       }
       // region を こえる あいだ の え。ふだんの たんさくには 1つも 足さない

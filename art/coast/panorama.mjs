@@ -4,7 +4,7 @@ import { addHeadland } from './headland.mjs';
 import { addGroves } from './groves.mjs';
 import { addVillage } from './village.mjs';
 
-const skyLookup = `
+const baseSkyLookup = `
 uniform sampler2D noonSky, lowSky;
 uniform vec3 solar;
 uniform float late, dark, cloud, elapsed;
@@ -29,6 +29,16 @@ vec3 skyRadiance(vec3 ray) {
 }`;
 
 export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere) {
+  const harborLife=!!world.harbour?.artStudy?.harborLife;
+  const skyLookup=harborLife ? baseSkyLookup.replace('vec3 col=mix(noon,dusk,late);', `
+    float high=smoothstep(.025,.44,ray.y);
+    float sunward=smoothstep(-.75,.96,dot(normalize(ray.xz+.00001),normalize(solar.xz+.00001)));
+    vec3 warm=mix(vec3(.83,.32,.13),vec3(1.75,.60,.16),sunward);
+    vec3 violet=mix(vec3(.30,.17,.32),vec3(.21,.25,.48),high);
+    vec3 duskGradient=mix(warm,violet,smoothstep(.015,.28,ray.y));
+    float cloudTone=dot(dusk,vec3(.24,.62,.14));
+    dusk=mix(duskGradient,dusk,.27+high*.20)*(.92+.14*min(1.,cloudTone));
+    vec3 col=mix(noon,dusk,late);`) : baseSkyLookup;
   const loader=new T.TextureLoader();
   function image(url,isColor,repeat=false){
     const texture=keep(loader.load(url.href));
@@ -75,6 +85,34 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere)
     const granular=keep(new T.MeshStandardMaterial({map:albedo,normalMap:normal,normalScale:new T.Vector2(.62,.62),
       color:'#fff1d9',roughness:.91,vertexColors:true}));
     granular.onBeforeCompile=surface.onBeforeCompile;granular.customProgramCacheKey=surface.customProgramCacheKey;
+    if(harborLife) {
+      // The source photograph contains a dark brown mineral mixture. Reuse its
+      // pore and ripple detail but grade dry quartz sand and wet sand separately.
+      const shoreFade=new Float32Array(colors.count);
+      const pos=terrain.geometry.getAttribute('position');
+      for(let i=0;i<pos.count;i++)
+        shoreFade[i]=Math.max(0,pos.getX(i)-M.shoreX(world,-pos.getZ(i)));
+      terrain.geometry.setAttribute('shoreInland',new T.BufferAttribute(shoreFade,1));
+      granular.normalScale.set(.24,.24);
+      const contactPass=surface.onBeforeCompile;
+      granular.customProgramCacheKey=()=> 'tidal-harbor-quartz-v2';
+      granular.onBeforeCompile=(shader,renderer)=>{
+        contactPass(shader,renderer);
+        shader.vertexShader='attribute float shoreInland; varying float sandInland;\n'+shader.vertexShader
+          .replace('#include <begin_vertex>','#include <begin_vertex>\nsandInland=shoreInland;');
+        shader.fragmentShader='varying float sandInland;\n'+shader.fragmentShader
+          .replace('#include <map_fragment>',`
+            #include <map_fragment>
+            float grit=dot(diffuseColor.rgb,vec3(.27,.59,.14));
+            float shell=clamp(.72+.88*grit,.66,1.06);
+            float moisture=1.-smoothstep(7.,104.,sandInland);
+            vec3 sand=mix(vec3(.94,.81,.62),vec3(.60,.475,.33),moisture);
+            diffuseColor.rgb=sand*shell;
+          `);
+      };
+      const wetStrip=scene.getObjectByName('water:wetsand');
+      if(wetStrip)wetStrip.visible=false;
+    }
     terrain.material=granular;
   }
   const water=scene.getObjectByName('water:sea');
@@ -106,6 +144,18 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere)
           waterColor*=mix(1.,.17,dark)*(1.-.3*cloud);
           float fres=.10+.74*pow(1.-max(0.,dot(eye,normal)),3.1);
           vec3 col=mix(waterColor,skyRadiance(bounce),fres);
+          ${harborLife ? `
+            // Clear shallows reveal ribbons of sunlight over a mottled floor.
+            float shelf=1.-smoothstep(80.,410.,depthM);
+            float sunken=sin(p.x*.019+sin(p.y*.016)*1.6)*cos(p.y*.018-.65);
+            float caustic=1.-smoothstep(.028,.17,abs(a+b*.72+c*.32));
+            vec3 bottom=mix(vec3(.16,.40,.35),vec3(.36,.64,.50),.5+.5*sunken);
+            bottom+=caustic*vec3(.18,.20,.105)*atten;
+            col=mix(col,bottom*(1.-dark*.89)*(1.-cloud*.28),shelf*(1.-fres)*.67);
+            float rolls=sin(depthM*.060+t*1.22+p.y*.009+sin(p.y*.028-t*.30));
+            float lace=smoothstep(.76,.96,rolls)*(.50+.5*sin(p.y*.105+a*1.5));
+            col+=vec3(.23,.24,.20)*lace*shelf*atten*(1.-dark*.85);
+          ` : ''}
           float glint=pow(max(dot(bounce,solar),0.),185.)*(.24+.76*max(a*b,0.));
           col+=mix(vec3(1.5,.81,.27),vec3(.5,.67,.94),dark)*glint*(1.-cloud*.86);
           float crest=depthM+5.*sin(p.y*.039)+9.*sin(p.y*.011)-surf*10.;
@@ -125,6 +175,7 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere)
   return (air,seconds,env,player,camera)=>{
     sky.position.copy(camera.position);
     uniforms.solar.value.set(...air.body).normalize();
+    if(harborLife && env.time==='evening')uniforms.solar.value.set(-.70,.105,.70).normalize();
     uniforms.late.value=env.time==='morning'||env.time==='evening'?1:0;
     uniforms.dark.value=env.time==='night'?1:0;
     uniforms.cloud.value=Math.min(1,air.cover);

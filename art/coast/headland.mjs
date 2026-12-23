@@ -24,6 +24,18 @@ export function addHeadland(T, scene, world, M, terr, keep) {
     geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
     geo.computeVertexNormals(); geo.computeBoundingSphere();
     const mat = keep(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
+    if(world.harbour.artStudy?.harborLife && name==='far-beach:arch-and-stacks'){
+      const uv=[],n=geo.attributes.normal;
+      for(let i=0;i<n.count;i++){
+        const x=positions[i*3],y=positions[i*3+1],z=positions[i*3+2];
+        const ax=Math.abs(n.getX(i)),ay=Math.abs(n.getY(i)),az=Math.abs(n.getZ(i));
+        uv.push((ax>az && ax>ay ? z : x)/244,(ay>ax && ay>az ? z : y)/244);
+      }
+      geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+      const surface=keep(new T.TextureLoader().load(new URL('./surfaces/limestone-grain.webp',import.meta.url).href));
+      surface.wrapS=surface.wrapT=T.RepeatWrapping;
+      mat.map=surface;
+    }
     const mesh = new T.Mesh(geo,mat); mesh.name = name; scene.add(mesh);
     positions.length=colors.length=0;
   }
@@ -93,6 +105,79 @@ export function addHeadland(T, scene, world, M, terr, keep) {
     [7310,165,83,83,92],[7856,168,51,60,104],[8045,163,110,90,67],
     [6895,302,120,111,30],[7210,186,91,68,47],[8070,231,93,179,85],
     [8460,370,132,213,244],[8640,582,141,152,177]]) stack(z,d,w,l,h);
+  if(world.harbour?.artStudy?.harborLife) {
+    // The market faces the sea through a smaller limestone spur on the other
+    // side of its inlet. Its vault opens toward the working quay. It lies
+    // completely beyond the bank, with clear water between it and the ferry.
+    const archZ=world.harbour.dock.z-380;
+    const strata=['#c0b59b','#c2b7a1','#ccc3aa','#c8bda4','#d0c4ac','#c6bfa8',
+      '#d9cbb0','#cec3ac','#d6cab2','#d3c8ae','#d8ceba','#c8c0a7'];
+    let prev=null;
+    for(let i=0;i<=56;i++) {
+      const u=i/56, along=-38+u*765, q=(along-420)/120;
+      const frontZ=archZ-21*Math.sin(u*8)-51*u;
+      const lower=Math.abs(q)<1 ? 172*Math.pow(1-q*q,.56) : -19;
+      const shape=Math.pow(Math.max(0,Math.sin(Math.PI*u)),.48);
+      const roof=Math.max(lower+18,12+shape*(253+44*Math.sin(6*u)+21*Math.sin(17*u)+7*Math.cos(38*u)));
+      const face=[],away=[];
+      for (let j=0;j<layers.length;j++){
+        const h=layers[j], bend=h*(1-h)*(.13*Math.sin(6*u+.6*h)+.12*Math.sin(21*u+3*h));
+        const y=lower+(roof-lower)*(h+bend);
+        const crack=6*Math.cos(32*u+1.6*h)+3*Math.sin(87*u+3*h);
+        const z=frontZ+Math.sin(j*1.2+u*18)*1.5+crack-h*h*14+15*Math.cos(19*u+2*h);
+        // Keep the closing end of the cape on the water side of the bank.
+        const off=50+along+12*Math.sin(u*18);
+        face.push(xyz(off,y,z));
+        const bz=z-45-116*shape;
+        away.push([face[j][0]-18*shape,y+5*h,-bz]);
+      }
+      if(prev){
+        const [a,b]=prev;
+        for(let j=0;j<layers.length-1;j++) {
+          const daylight=.98+.07*Math.cos(18*u+layers[j]*.8)+.018*random();
+          quad(a[j],a[j+1],face[j+1],face[j],strata[j],daylight);
+          quad(b[j],away[j],away[j+1],b[j+1],strata[j],daylight*.89);
+        }
+        quad(a[0],face[0],away[0],b[0],'#89948d');
+        quad(a.at(-1),b.at(-1),away.at(-1),face.at(-1),'#789268');
+        // Silhouetted coastal scrub in small clumps, growing from the crest.
+        if (i%2===0 && roof>80){
+          const v=face.at(-1), r=10+random()*20, y=v[1]-3;
+          const peak=[v[0]-3,y+8+random()*15,v[2]+r*.2];
+          for(let k=0;k<7;k++){
+            const a=k*Math.PI*2/7,b=(k+1)*Math.PI*2/7;
+            tri([v[0]+r*Math.cos(a),y,v[2]+r*.72*Math.sin(a)],peak,
+              [v[0]+r*Math.cos(b),y,v[2]+r*.72*Math.sin(b)],k%2?'#768966':'#697e59');
+          }
+        }
+      }
+      if(i===0 || i===56)quad(face[0],away[0],away.at(-1),face.at(-1),'#cfbea3');
+      prev=[face,away];
+    }
+  }
+  if(world.harbour.artStudy?.harborLife){
+    // Intertidal groups crest above the actual water, with low, stained
+    // undercuts and sun-bleached shoulders. Keep the ferry channel clear.
+    for(const [z0,off] of [[5350,38],[5245,65],[5162,104],[5040,71],[4820,117],[4330,86],[4200,170]]){
+      for(let i=0;i<4;i++){
+        const z=z0+(random()-.5)*73,x=bank(z)-off-random()*43;
+        const radius=11+random()*29,height=radius*(.26+.27*random());
+        let last;
+        for(const [h,r,tone] of [[-12,.76,'#677b72'],[1,1,'#718477'],[height*.57,.85,'#968e7e'],[height,.36,'#c3b29b']]){
+          const ring=[];
+          for(let j=0;j<10;j++){
+            const a=j*Math.PI/5,spread=r*radius*(.92+.12*Math.sin(3*a+i));
+            ring.push([x+Math.cos(a)*spread*1.4,h+Math.cos(a+i)*height*.12,-z+Math.sin(a)*spread*.67]);
+          }
+          if(last)for(let j=0;j<10;j++){
+            const n=(j+1)%10;quad(last[j],ring[j],ring[n],last[n],tone,.92+random()*.13);
+          }
+          last=ring;
+        }
+        for(let k=1;k<9;k++)tri(last[0],last[k],last[k+1],'#bdae98');
+      }
+    }
+  }
   flush('far-beach:arch-and-stacks');
 
   // Separated islands leave open water between silhouettes, even broadside.
