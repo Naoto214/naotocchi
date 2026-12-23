@@ -1,3 +1,4 @@
+import {studyMaterials} from './world-studies.mjs';
 import {additions} from './master-library.mjs';
 import{atlasSource}from './atlas-source.mjs';import{materialRules}from '../../engine.mjs';
 export const categories={terrain:'基本地形',gimmick:'ギミック',decoration:'装飾',world:'世界テンプレート'};
@@ -19,8 +20,13 @@ const adopted=new Set(['terrain.floor','terrain.wall','fixture.spike','fixture.g
 export const existingEntries=atlasSource.map(e=>({id:e.id,name:e.name,category:e.id==='terrain.floor'||e.id==='terrain.wall'||e.id==='terrain.water'?'terrain':e.id.startsWith('scenery.')?'decoration':'gimmick',worlds:worldIds,physicsId:e.id,physical:!e.id.startsWith('scenery.'),autotile:e.id.startsWith('terrain.'),status:adopted.has(e.id)?'採用済み':Object.hasOwn(materialRules,e.id)?'試作中':'未承認',placeable:Object.hasOwn(materialRules,e.id),rule:materialRules[e.id]||'図鑑候補。現在の正式エンジンには未実装。',sourceStatus:e.implementation}));
 export const worldEntries=worldIds.map(w=>({id:'v5.world.'+w,key:w,name:worldNames[w]+'の世界',category:'world',worlds:[w],physicsId:null,physical:false,autotile:false,status:'試作中',placeable:true,rule:'背景・既定素材・固定シードの初期表示。物理・能力・盤面署名を変えない。'}));
 export const catalog=[...existingEntries,...terrainEntries,...decorationEntries,...worldEntries];
-export const editorCatalog=[...catalog,...additions.map(e=>({...e,key:e.id,category:e.art.kind==='surface'?'terrain':e.art.kind==='skin'?'gimmick':'decoration',placeable:true,autotile:false,rule:e.physicsId?materialRules[e.physicsId]:'外観のみ。通行や能力に影響しません。'}))];
-export const byId=new Map(editorCatalog.map(e=>[e.id,e]));
+function editorMaterial(e){
+  const category=e.art.kind==='surface'||e.art.kind==='illustration'&&e.physicsId?'terrain':e.art.kind==='skin'?'gimmick':'decoration';
+  return {...e,key:e.id,category,placeable:true,autotile:false,rule:e.rule||materialRules[e.physicsId]||'外観のみ。通行や能力に影響しません。'};
+}
+export const editorCatalog=[...catalog,...studyMaterials.map(editorMaterial)];
+// Retired appearances remain resolvable when an older saved draft is opened.
+export const byId=new Map([...additions.map(editorMaterial),...editorCatalog].map(e=>[e.id,e]));
 export const defaults={
  'fixture.spike':{power:1},'fixture.exit':{exact:1},'fixture.gate':{min:1},'object.crate':{weight:2,min:2},
  'fixture.warp':{pairId:'A'},'fixture.burrow':{pairId:'A',role:'entrance',orientation:'E'},'terrain.tunnel':{max:2},

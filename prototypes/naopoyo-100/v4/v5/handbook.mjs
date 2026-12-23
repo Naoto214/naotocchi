@@ -2,6 +2,7 @@ import {loadMasterArt,paintMaster} from './master-paint.mjs';
 import {additionsById,layers,layerNames} from './master-library.mjs';
 import {usage,savedUses} from './master-index.mjs';
 import {drawSprite} from '../../../naopoyo-rescue/sprites.mjs';
+import {studies} from './world-studies.mjs';
 import {worldNames} from './catalog.mjs';
 import {materials,sections,masterById} from './handbook-data.mjs';
 import {drawPreview} from './previews.mjs';
@@ -68,7 +69,7 @@ function list(){
   $('shelves').replaceChildren();let count=0;
   for(const group of sections){
     const entries=materials.filter(m=>m.section===group&&(!$('section').value||group===$('section').value)
-      &&(!$('region').value||m.worlds.includes($('region').value))
+      &&(!$('region').value||m.worlds.includes($('region').value)||'study-'+m.study===$('region').value)
       &&(!$('function').value||feature(m)===$('function').value)
       &&(!$('approval').value||($('approval').value==='live'?m.live:$('approval').value==='adopted'?m.approved:!m.approved))
       &&(m.name+(m.speciesName||'')+m.id).includes($('search').value.trim()));
@@ -77,7 +78,7 @@ function list(){
     const grid=el('div',shelf);grid.className='grid';
     for(const m of entries){const b=button(grid,'',()=>open(m,b));b.className='pic';b.setAttribute('aria-label',m.name);b.title=m.name;swatch(b,m,m.looks[0],64)}
   }
-  $('status').textContent=count?count+' 件（素材240・操作キャラクター32）':'該当する素材はありません。';
+  $('status').textContent=count?count+' 件':'該当する素材はありません。';
 }
 function open(m,origin){
   current=m;look=m.looks[0];value=2;if(!$('detail').open){scrollTop=window.scrollY;opener=origin}
@@ -89,7 +90,7 @@ function open(m,origin){
   for(const h of m.review.history)el('p',$('history'),h.name+'（当時の判断：'+h.decision+'） '+h.currentDesign+'　'+h.design);
   if(!$('history').children.length)el('p',$('history'),m.review.approvalNote);
   const old=m.id==='object.crate'?'box-study.html':switchIds.includes(m.id)?'switch-study.html':movement.has(m.id)||m.id==='field.updraft'?'movement-study.html':'production-audit.html';
-  if(m.live){
+  if(m.live&&!m.species){
     const liveStage={'terrain.floor':'01','terrain.wall':'02','fixture.exit':'01','fixture.spike':'02','sign.gravity':'06','scenery.lamp':'10'}[m.id];
     el('p',$('history'),'本番「地下牢」面'+liveStage+'の記録');
     const strip=el('div',$('history'));strip.className='archive-strip';
@@ -111,6 +112,15 @@ function open(m,origin){
   $('boardText').textContent='';$('step').disabled=true;
   $('looks').replaceChildren();$('stack').open=false;
   $('contract').textContent=(m.species?m.speciesName+' · 進化段階'+m.level+' / 8　':'')+layerNames[layers.indexOf(m.layer)]+'　'+m.condition+'　'+m.animation;
+  $('studyComparison').hidden=!m.study;
+  if(m.study){
+    const ref=masterById.get(m.reference);
+    $('studyPair').replaceChildren();
+    for(const [entry,label] of [[ref,'既存'],[m,'候補']]){
+      const f=el('figure',$('studyPair'));swatch(f,entry,entry.looks[0],72);el('figcaption',f,label+' · '+entry.name);
+    }
+    $('worldLink').href='worlds.html?world='+m.study;
+  }
   const uses=usage.get(m.id)||[];
   $('where').textContent='初期配置での使用先　'+uses.filter(x=>x.kind==='stage').length+'面・絵本'+uses.filter(x=>x.kind==='book').length+'ページ';
   $('uses').replaceChildren();for(const u of uses){const href=u.kind==='stage'?'../../?stage='+encodeURIComponent(u.number):'../../?book='+u.id;link($('uses'),(u.kind==='stage'?'面':'絵本')+u.number+' '+u.title,href);$('uses').append(' ')}
@@ -198,10 +208,11 @@ function drawStack(){
 }
 $('stack').ontoggle=()=>{if($('stack').open)drawStack()};$('occupant').onchange=drawStack;
 $('region').add(new Option('すべて',''));for(const [id,name] of Object.entries(worldNames))$('region').add(new Option(name,id));
+const biomes=document.createElement('optgroup');biomes.label='今回の見本盤面';for(const s of studies)biomes.append(new Option(s.name,'study-'+s.key));$('region').append(biomes);
 $('function').add(new Option('すべて',''));for(const name of new Set(materials.map(feature)))$('function').add(new Option(name,name));
 for(const id of ['region','approval','function'])$(id).onchange=list;
 for(const name of sections)$('section').add(new Option(name,name));
 $('section').onchange=$('search').oninput=list;
 await Promise.all([loadArt(),loadCharacterArt(),loadMasterArt(),originals.decode()]);list();
 const anchors={'#approved-crates':'object.crate','#approved-air':'field.updraft','#approved-movement':'fixture.warp','#approved-fixtures':'fixture.plate.hold'};
-const initial=materials.find(m=>m.id===anchors[location.hash]);if(initial)open(initial,null);
+const initial=masterById.get(new URLSearchParams(location.search).get('material')||anchors[location.hash]);if(initial)open(initial,null);

@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>保留した候補の選定履歴｜ひとマス図鑑</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f4e9;color:#29473e;font:1rem/1.6 system-ui,sans-serif}main{max-width:66rem;margin:auto;padding:1.2rem}h1{font-size:clamp(1.5rem,4vw,2rem)}a{color:#275e51}label{display:inline-grid;margin:.3rem .6rem .3rem 0}input,select{font:inherit;color:inherit;padding:.45rem;background:#fffdf7;border:1px solid #9ea89a;border-radius:.4rem}#entries{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr));align-items:start;gap:.6rem}details{background:#fffcf4;border:1px solid #cfc9b7;border-radius:.55rem;padding:.5rem .7rem}summary{cursor:pointer;display:grid;grid-template-columns:3rem 1fr auto;align-items:center;gap:.6rem;min-height:3rem;font-weight:650}summary:after{content:'＋'}details[open]>summary:after{content:'−'}summary small{display:block;font-weight:400}canvas{display:block}.sizes{display:flex;align-items:end;gap:.75rem;margin:1rem 0}.sizes figure{margin:0;text-align:center}.sizes figcaption,small{font-size:.8rem}dt{font-size:.84rem;font-weight:bold;margin-top:.55rem}dd{margin:0}.id{overflow-wrap:anywhere;color:#495d55}summary:focus-visible{outline:3px solid #33776d}
+</style></head>
+<body><main><a href="./">ひとマス図鑑へ戻る</a><h1>保留した候補の選定履歴</h1><p>前回追加した164点の原画と検討記録です。素材を開くと、必要性・独自性・描画品質と整理先を確認できます。すべて保留中です。</p>
+<label>候補を検索<input id="query" type="search"></label><label>整理方針<select id="disposition"><option value="">すべて</option></select></label>
+<p id="count" role="status">読み込み中…</p><section id="entries" aria-label="保留した候補"></section></main><script type="module" src="./selection-archive.mjs"></script></body></html>

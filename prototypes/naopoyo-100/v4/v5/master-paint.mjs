@@ -5,9 +5,18 @@ import {approvedMovement} from '../atlas-review/approved-movement.mjs';
 const visitors=new Map();
 let loading;
 export function loadMasterArt(){
-  return loading??=Promise.all([...additionsById.values()].filter(e=>e.art.kind==='visitor').map(async e=>{
-    const img=new Image();img.src=new URL('../../../../assets/characters/'+e.art.species+'/01.png',import.meta.url).href;
-    await img.decode();visitors.set(e.id,img);
+  return loading??=Promise.all([...additionsById.values()].filter(e=>['visitor','illustration'].includes(e.art.kind)).map(async e=>{
+    const img=new Image();img.src=new URL(e.art.kind==='illustration'?'./world-art/'+e.art.file:'../../../../assets/characters/'+e.art.species+'/01.png',import.meta.url).href;
+    await img.decode();
+    if(e.art.kind==='illustration'&&e.physicsId==='terrain.floor'){
+      // Reduce the contrast of repeating ground detail so the formal sprites remain legible.
+      const surface=document.createElement('canvas');
+      surface.width=img.width;surface.height=img.height;
+      const c=surface.getContext('2d');c.drawImage(img,0,0,1,1);
+      const [r,g,b]=c.getImageData(0,0,1,1).data;
+      c.drawImage(img,0,0);c.fillStyle='rgba('+[r,g,b,.26].join(',')+')';c.fillRect(0,0,img.width,img.height);
+      visitors.set(e.id,surface);
+    }else visitors.set(e.id,img);
   }));
 }
 const tones={forest:'#80a465',sea:'#6aaeb6',sky:'#a6a4c4',snow:'#a5c4cd',earth:'#b28a60',cave:'#958faa'};
@@ -70,7 +79,7 @@ export function paintNew(c,e,on,legacy,params={}){
     const path=paths.get(a.motif),g=c.createLinearGradient(22,18,68,85);g.addColorStop(0,'#f3dca8');g.addColorStop(.52,tones[a.world]);g.addColorStop(1,'#6a6759');
     c.fillStyle=g;c.strokeStyle='#4b5449';c.lineWidth=3;c.lineJoin='round';c.fill(path);c.stroke(path);
   }
-  if(a.kind==='visitor'){
+  if(a.kind==='visitor'||a.kind==='illustration'){
     const img=visitors.get(e.id);if(img)c.drawImage(img,0,0,1,1);
   }
   if(a.kind==='skin'){

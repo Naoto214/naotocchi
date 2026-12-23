@@ -35,7 +35,8 @@ export const materials=catalog.map(entry=>{
   return {id:e.id,name:e.name,section,physicsId:e.physicsId,looks,approved,live:live.has(e.id),review:e};
 });
 
-import {additions,layerFor} from './master-library.mjs';
+import {studyMaterials} from './world-studies.mjs';
+import {layerFor} from './master-library.mjs';
 import {actors} from './master-index.mjs';
 import {materialRules} from '../../engine.mjs';
 const existing=new Map(materials.map(e=>[e.id,e]));
@@ -43,7 +44,7 @@ for(const e of materials){
   e.layer=layerFor(e.id);e.worlds=e.review.worlds;e.revision=1;
   e.condition=e.review.details;e.animation=e.review.always;e.art={kind:'original',id:e.id};
 }
-for(const e of [...additions,...actors]){
+for(const e of [...studyMaterials,...actors]){
   const actor=e.art.kind==='actor',source=existing.get(e.physicsId);
   const name=e.name,id=e.id,approved=actor;
   const meaning=e.rule||materialRules[e.physicsId]||(source?.review.meaning)||

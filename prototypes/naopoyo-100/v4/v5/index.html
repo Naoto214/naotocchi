@@ -1,12 +1,12 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ひとマス図鑑｜なおぽよ。</title><link rel="stylesheet" href="handbook.css"></head><body>
-<main><header><a href="../">なおぽよ。</a><h1>ひとマス図鑑</h1></header>
+<main><header><a href="../">なおぽよ。</a><h1>ひとマス図鑑</h1></header><nav class="handbook-nav"><a href="worlds.html">六つの世界の見本盤面</a><a href="selection-archive.html">保留素材の選定履歴</a></nav>
 <div class="filters"><label>分類<select id="section"><option value="">すべて</option></select></label><label>素材を探す<input id="search" type="search" placeholder="木箱、砂、ワープなど"></label></div>
 <details class="refine"><summary>地域・採用状況・機能で絞る</summary><div class="filters"><label>地域<select id="region"></select></label><label>採用状況<select id="approval"><option value="">すべて</option><option value="adopted">採用済み</option><option value="pending">未確定</option><option value="live">本番使用中</option></select></label><label>機能<select id="function"></select></label></div></details>
 <p role="status" id="status">素材を読み込み中…</p><div id="shelves"></div>
 <footer><a href="../atlas-review/production-audit.html">本番との比較</a><a href="catalog-archive.html">旧図鑑・開発資料</a></footer></main>
 <dialog id="detail" aria-labelledby="title"><div class="top"><span id="group"></span><button id="close" aria-label="詳細を閉じる">閉じる ×</button></div>
 <h2 id="title"></h2><p id="flags"></p><div id="hero"></div><p id="rule"></p>
-<section id="appearances"><h3>色・模様・表示の種類</h3><div id="looks"></div><p id="lookName"></p></section>
+<section id="studyComparison" hidden><h3>既存素材と見比べる</h3><div id="studyPair"></div><a id="worldLink">この世界の見本盤面へ</a></section><section id="appearances"><h3>色・模様・表示の種類</h3><div id="looks"></div><p id="lookName"></p></section>
 <section><h3>機能と使用先</h3><p id="contract"></p><details><summary id="where"></summary><div id="uses"></div></details></section><details id="stack"><summary>1マスの重なり</summary><canvas id="stack-art" width="192" height="192" style="width:96px;height:96px"></canvas><label>床の上 <select id="occupant"><option value="actor">いぬ</option><option value="crate">木箱</option><option value="none">空き</option></select></label><p id="stack-label"></p></details><details id="past"><summary>過去のデザインと選定履歴</summary><div id="history"></div></details>
 <details id="test"><summary>8×8盤面で確認</summary><div id="boardWrap"><canvas id="board" aria-label="試作盤面"></canvas></div><p id="boardText"></p><button id="step">見本を1手進める</button> <button id="reset">最初に戻す</button><p><a id="play">操作できる吟味室を開く</a></p></details>
 </dialog><script type="module" src="handbook.mjs"></script></body></html>

@@ -1,3 +1,4 @@
+import {studyMaterials} from './world-studies.mjs';
 // Stable IDs are independent of display order and translated names.
 export const layers=['ground','decoration','fixture','object','actor','foreground'];
 export const layerNames=['背景・地面','地面の模様・装飾','地形・ギミック','箱・移動物','主人公・仲間・番人','前景・遮蔽物・演出'];
@@ -75,7 +76,7 @@ for(const [world,key,name,motif] of [
  ['sea','coil','船着場の綱','coil'],['forest','footprint','けもの道の跡','tracks'],['sky','basket','気球のかご','basket'],
  ['snow','cache','雪道の備蓄壺','jar'],['cave','beacon','帰路の標灯','lamp'],['earth','timberyard','材木置き場','log']
 ])add('v5.deco.landmark-'+key,name,world,null,'decoration',{kind:'prop',motif,world},10);
-export const additionsById=new Map(additions.map(e=>[e.id,e]));
+export const additionsById=new Map([...additions,...studyMaterials].map(e=>[e.id,e]));
 export function layerFor(id){
   const record=additionsById.get(id);if(record)return record.layer;
   if(id.startsWith('actor.')||id.startsWith('npc.'))return 'actor';

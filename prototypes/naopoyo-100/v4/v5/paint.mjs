@@ -12,7 +12,11 @@ function texture(c,e,seed){const key=e.key,world=e.worlds[0],solid=e.physicsId==
  if(['grass','path','earthpath'].includes(key)){c.strokeStyle='#f3e3a73b';c.lineWidth=.38;c.beginPath();c.moveTo(-1,2.5);c.bezierCurveTo(2,3.5,5,2.3,9,4);c.stroke()}
 }
 export function paintMaterials(c,d,{background=true,terrain=true,edges=true}={}){c.save();if(background){c.fillStyle='#c0ced0';c.fillRect(0,0,8,8)}if(!terrain){c.restore();return}const cells=topology(d);for(const id of new Set(cells.map(t=>t.id))){const e=byId.get(id),group=cells.filter(t=>t.id===id),colors=palette[e.key]||palette.grass;c.save();c.beginPath();group.forEach(t=>cellPath(c,t,e.physicsId==='terrain.wall'?.2:.08));c.clip('evenodd');const g=c.createLinearGradient(0,0,3,8);g.addColorStop(0,colors[0]);g.addColorStop(1,colors[1]);c.fillStyle=g;c.fillRect(0,0,8,8);texture(c,e,d.appearance.seed);c.restore()}
- for(const t of cells){const e=additionsById.get(t.id);if(!e)continue;c.save();c.translate(t.x,t.y);c.beginPath();c.rect(0,0,1,1);c.clip();paintNew(c,e,false,tile);c.restore()}
+ for(const t of cells){const e=additionsById.get(t.id);if(!e)continue;c.save();c.translate(t.x,t.y);c.beginPath();c.rect(0,0,1,1);c.clip();
+ if(e.art.kind==='illustration'&&e.physicsId==='terrain.floor'&&!/castle|mine-path/.test(e.art.file)&&seedValue(d.appearance.seed,e.id,t.x,t.y)>.5){
+   c.translate(1,0);c.scale(-1,1);
+ }
+ paintNew(c,e,false,tile);c.restore()}
  if(edges)for(const t of cells){
   const solid=byId.get(t.id).physicsId==='terrain.wall',r=solid?.2:.08;
   // Interior seams stay faint and thin; the collision perimeter joins across cells.
