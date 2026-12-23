@@ -42,13 +42,13 @@
   ]
  },
  "docs/minigame-quality/STANDARDS.md": {
-  "size": 26367,
-  "after": "e49a14dc497472c217510e263fd9a037f01530d3",
+  "size": 26818,
+  "after": "f93036a9c51b23246db42f9c509663367a793fa4",
   "before": "205a07014c0159758cd509beda2523bf660b07e4",
   "reverse": [
    [
     23748,
-    26367,
+    26818,
     ""
    ],
    [
@@ -449,6 +449,33 @@
     13727,
     16557,
     ""
+   ]
+  ]
+ },
+ "tools/minigame-quality/play-check.cjs": {
+  "size": 14657,
+  "after": "3c02c6987ef2599c1e5de0b4d085b7b08f42b218",
+  "before": "ee75a11c222f9760d2cf7b811c525afb36015a86",
+  "reverse": [
+   [
+    13146,
+    13929,
+    "      const attempt = async (id) => { try { return await checkOne(browser, url, id, engine); } catch (e) { return {id, engine, problems: ['exception: ' + String(e.message).split('\\n')[0]]}; } };\n"
+   ],
+   [
+    7109,
+    7137,
+    ""
+   ],
+   [
+    6504,
+    6831,
+    ""
+   ],
+   [
+    504,
+    623,
+    "//   [--engines chromium,webkit] [--shots DIR] [--shot-every N] [--scale 2] [--json FILE] [--assets]\n"
    ]
   ]
  },

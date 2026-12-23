@@ -3,7 +3,7 @@
 // 品質基準 Q-RG-6。本番(GitHub Pages)の 確認にも 使う:
 //   node tools/minigame-quality/play-check.cjs --games fruit-slice,quick:eat            … この リポジトリの ファイルで
 //   node tools/minigame-quality/play-check.cjs --base https://naoto214.github.io/naotocchi/ --games …  … 本番で
-//   [--engines chromium,webkit] [--shots DIR] [--shot-every N] [--scale 2] [--json FILE] [--assets]
+//   [--engines chromium,webkit] [--shots DIR] [--shot-every N] [--scale 2] [--json FILE] [--assets] [--game-limit MS]
 // --assets: index.html の ?v= 版が、配信されている ファイルの 中身(sha256 の 先頭12けた)と 一致するかも たしかめる
 //   (キャッシュ・読みこみ版の ずれが ないこと。--games '' で 版の 確認だけ)
 // しくみ: ページの script.js を 読みこむ ときに、さいごへ 小さな 確認用の 入口(window.mqa)を 足す
@@ -69,9 +69,14 @@ const DRIVER_OF = {'fruit-slice': 'swipe', 'sushi-belt': 'tap', 'space-gunner-3d
 for (const id of ['downhill-snow', 'race-3d', 'street-fight', 'grand-prix-3d', 'jump-quest', 'baseball-batting', 'tennis-rally', 'lunar-lander', 'beach-volley']) DRIVER_OF[id] = 'hold';
 const driverOf = (id) => (id.startsWith('quick:') ? 'quick' : DRIVER_OF[id] || (/^(road-|p3-)/.test(id) ? 'halvesTap' : 'tap'));
 
+// 1本が とまったら(WebKit の ダウンヒルスノーで 2回 あった)、のこりが ぜんぶ まちぼうけに ならない ように
+// 1本 GAME_LIMIT_MS で うちきり、その ときの 画面を のこして 1回 やりなおす
+const GAME_LIMIT_MS = Number(arg('--game-limit', 180000));
+let live = null;
 async function checkOne(browser, url, id, engine) {
   const quick = id.startsWith('quick:'), gid = quick ? id.slice(6) : id;
   const ctx = await browser.newContext({viewport: {width: 390, height: 844}, hasTouch: true, isMobile: engine !== 'firefox', deviceScaleFactor: scale});
+  live = {ctx, id, engine};
   const page = await ctx.newPage(); const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   await page.route(/\/script\.js(\?|$)/, async (route) => {
     const res = await route.fetch(); const body = await res.text();
@@ -157,7 +162,16 @@ async function assetCheck(browser, url) {
     if (checkAssets) { const b = await playwright.chromium.launch(); try { const r = await assetCheck(b, url); results.push(r); console.log(`${r.problems.length ? 'NG' : 'ok'} assets ${r.inputs} files${r.problems.length ? ' :: ' + r.problems.join('; ') : ' match their ?v= tokens'}`); } finally { await b.close(); } }
     for (const engine of engines) {
       const browser = await playwright[engine].launch();
-      const attempt = async (id) => { try { return await checkOne(browser, url, id, engine); } catch (e) { return {id, engine, problems: ['exception: ' + String(e.message).split('\n')[0]]}; } };
+      const attempt = async (id) => {
+        let timer;
+        const limit = new Promise((_, no) => { timer = setTimeout(async () => {
+          const cur = live;
+          if (cur && shots) { const pg = cur.ctx.pages()[0]; if (pg) await Promise.race([pg.screenshot({path: path.join(shots, `${engine}-${id.replace(':', '_')}-stuck.png`)}).catch(() => {}), new Promise((r) => setTimeout(r, 10000))]); }
+          if (cur) cur.ctx.close().catch(() => {});
+          no(new Error(`timed out after ${GAME_LIMIT_MS / 1000}s`));
+        }, GAME_LIMIT_MS); });
+        try { return await Promise.race([checkOne(browser, url, id, engine), limit]); } catch (e) { return {id, engine, problems: ['exception: ' + String(e.message).split('\n')[0]]}; } finally { clearTimeout(timer); }
+      };
       try { for (const id of games) { let r = await attempt(id); if (r.problems.some((p) => p.startsWith('exception'))) { const first = r.problems[0]; r = await attempt(id); r.retried = first; console.log(`  (retry ${id} after ${first})`); } results.push(r); console.log(`${r.problems.length ? 'NG' : 'ok'} ${engine} ${id} score=${r.score} coins=${r.coins ?? '-'} inputs=${r.inputs}${r.problems.length ? ' :: ' + r.problems.join('; ') : ''}`); } }
       finally { await browser.close(); }
     }
