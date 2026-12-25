@@ -210,6 +210,7 @@ function createHybridRenderer(M, o, opts) {
     get is3D() { return active; },
     soundscape() { return active ? r3d?.soundscape() : null; },
     get failed() { return failed; },
+    capturePhoto() { return active ? r3d.capturePhoto() : Promise.resolve(null); },
     fieldNotes() { return active ? r3d?.fieldNotes()||[] : []; },
     reliefHeight(x,z) { return active ? r3d?.reliefHeight(x,z)??0 : 0; },
     coastFind(player) { return active && r3d?.coastFind(player); },
@@ -878,6 +879,7 @@ export function walkPixelRatio(current,medianMs,harborLife=false,mobileBudget=fa
 }
 
 function create3DRenderer(M, o, onLost) {
+  let takePhoto=null;
   const shoreFinds = new Set();
   const marketVisit = {tickets:2, meals:0, caught:0, crabSeen:false};
   const canvas2d = o.canvas;
@@ -2005,6 +2007,13 @@ function create3DRenderer(M, o, onLost) {
       }
       rc.ray.origin.copy(boomAnchor);
     }
+    // Reuse the ordinary opaque-foreground camera policy inside the rock
+    // vault. The station bounds come from the same front/back arch sections.
+    if(b.sc.userData.caveSections && Math.abs(player.z-7605)<length+200){
+      for(const slab of b.sc.userData.caveSections){
+        if(rc.ray.intersectBox(slab,cabinHit))rc.far=Math.min(rc.far,boomAnchor.distanceTo(cabinHit));
+      }
+    }
     const shed=b.coast?.pavilion;
     if(shed && Math.hypot(shed.position.x-player.x,shed.position.z+player.z)<length+230){
       localShip.copy(shed.matrixWorld).invert();
@@ -2254,7 +2263,26 @@ function create3DRenderer(M, o, onLost) {
     if(built.coast?.harborLife && built.sun.castShadow && cp){
       const holder=cp.instanceOf(player)?.holder;
       if(holder && !holder.userData.coastCasts){
-        holder.traverse(node=>{if(node.isMesh && !node.material.transparent)node.castShadow=true;});
+        // The coast's raking light should graze the coat and ears. Preserve
+        // the rig, vertex palette, face atlas and every home material.
+        if(!built.coatMaterial){
+          const coat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.83,side:THREE.DoubleSide});
+          coat.onBeforeCompile=shader=>{
+            shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',
+              `#include <emissivemap_fragment>
+              #ifdef USE_COLOR
+                float furEdge=pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),3.);
+                totalEmissiveRadiance+=vColor.rgb*(.075+.12*furEdge);
+              #endif`);
+          };
+          coat.customProgramCacheKey=()=>'coastal-coat-1';built.coatMaterial=coat;built.disposables.push(coat);
+        }
+        holder.traverse(node=>{
+          if(!node.isMesh || node.material.transparent)return;
+          node.castShadow=true;
+          if(node.material.customProgramCacheKey?.()==='c3d-selflit' && !node.name.startsWith('face:') &&
+              !node.material.map && node.material.emissive?.getHex()===0)node.material=built.coatMaterial;
+        });
         holder.userData.coastCasts=true;built.sun.shadow.needsUpdate=true;
       }
       // The dog, lantern posts and stall share one light direction. Reuse the
@@ -2303,6 +2331,15 @@ function create3DRenderer(M, o, onLost) {
       }
     }
     renderer.render(scene, camera);
+    if(takePhoto){
+      const complete=takePhoto;takePhoto=null;
+      try{
+        const paper=doc.createElement('canvas'),ratio=Math.min(1,640/Math.max(gl.width,gl.height));
+        paper.width=Math.max(1,Math.round(gl.width*ratio));paper.height=Math.max(1,Math.round(gl.height*ratio));
+        paper.getContext('2d').drawImage(gl,0,0,paper.width,paper.height);
+        complete({picture:paper.toDataURL('image/jpeg',.82),env,x:view.sailing?.x??player.x,z:view.sailing?.z??player.z});
+      }catch{complete(null);}
+    }
     drawOverlay(view, now);
     if (t0) { frameMs.push(performance.now() - t0); if (frameMs.length > 240) frameMs.shift(); }
   }
@@ -2559,6 +2596,14 @@ function create3DRenderer(M, o, onLost) {
     // 隠す まえに 1 かい 全面を けす(隠れた canvas に まえの frame を のこさない。v2 F2)
     show(on) { if (!on && !lost) { try { renderer.clear(true, true, true); } catch (_) { /* context が ない */ } } gl.style.display = on ? '' : 'none'; if (on) place(); },
     resize(n) { ctx = n.ctx || ctx; W = n.W || W; H = n.H || H; renderer.setSize(W, H, false); place(); },
+    capturePhoto() {
+      if(takePhoto)return Promise.resolve(null);
+      return new Promise(resolve=>{
+        const done=frame=>{clearTimeout(timeout);resolve(frame);};
+        const timeout=setTimeout(()=>{if(takePhoto===done){takePhoto=null;resolve(null);}},4000);
+        takePhoto=done;
+      });
+    },
     fieldNotes() { return built?.coast?.notes?.entries() || []; },
     reliefHeight(x,z) { return built?.terr?.walkY(x,z) ?? 0; },
     coastFind(player) { return built?.coast?.near?.(player); },

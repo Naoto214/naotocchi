@@ -46,6 +46,8 @@ export function addHeadland(T, scene, world, M, terr, keep) {
   const limestone=['#739290','#a7aea0','#c8bda4','#9e998a','#e0d0af','#aaa894',
     '#dbcaac','#b4ac91','#eadbb8','#ada890','#e4d4b5','#bfbd9b'];
   const previous=[];
+  const caveSections=world.harbour?.artStudy?.reefWalk ? [] : null;
+  if(caveSections)scene.userData.caveSections=caveSections;
   for(let i=0;i<=88;i++) {
     const u=i/88, z=7050+u*1290, w=(z-7605)/177;
     const cave=Math.abs(w)<1 ? 263*Math.pow(1-w*w,.57)*(1+.065*Math.sin(8*w)) : -24;
@@ -64,6 +66,11 @@ export function addHeadland(T, scene, world, M, terr, keep) {
     }
     if(i) {
       const [f,b]=previous;
+      if(caveSections){
+        const box=new T.Box3(),point=new T.Vector3();
+        for(const ring of [front,back,f,b])for(const v of ring)box.expandByPoint(point.fromArray(v));
+        caveSections.push(box);
+      }
       for(let j=0;j<layers.length-1;j++) {
         const sun=.92+.08*Math.cos(u*27)+.065*random();
         quad(f[j],front[j],front[j+1],f[j+1],limestone[j],sun);

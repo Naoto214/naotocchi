@@ -11030,6 +11030,19 @@
       const shipDot=seaChart.querySelector('circle');
       seaChart.querySelector('button').onclick=()=>{seaChart.hidden=true;mapBtn.focus();};
       wrap.appendChild(seaChart);
+      if(/[?&]harborLife=1(?:&|$)/.test(q) && !/[?&]scene=device(?:&|$)/.test(q)){
+        const cameraBtn=document.createElement('button');
+        cameraBtn.type='button';cameraBtn.textContent='写真';cameraBtn.setAttribute('aria-label','浜の写真帳');
+        cameraBtn.style.cssText='position:absolute;right:10px;top:10px;z-index:4;border:0;border-radius:16px;padding:6px 13px;background:#28312edb;color:#fffaf0';
+        cameraBtn.onclick=async()=>{
+          cameraBtn.disabled=true;
+          try{
+            const {openCameraRoll}=await import('./art/coast/camera-roll.mjs');
+            if(running)openCameraRoll(wrap,()=>renderer.capturePhoto(),()=>trans?.voyage?'航海中':plainLabel(sim.world.regionId),()=>{cameraBtn.disabled=false;cameraBtn.focus();});
+          }catch{cameraBtn.disabled=false;}
+        };
+        wrap.appendChild(cameraBtn);
+      }
       function openMap() {
         if(trans?.voyage) {
           seaChart.querySelector('strong').textContent=trans.g.from==='sea'?'本土の港 → ジャングル島':'ジャングル島 → 本土の港';
