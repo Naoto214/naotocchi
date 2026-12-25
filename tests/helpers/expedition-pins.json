@@ -199,83 +199,98 @@
   },
   "art/coast/groves.mjs": {
     "before": "f749f1d154c3358cc0f7bb80f8af8d1503ed6fd1",
-    "after": "19506b03eee650f1e38c4a8515babc05c207adbc",
-    "size": 23187,
+    "after": "278286244e578a301b165665fc4c0fffb07268e3",
+    "size": 23915,
     "reverse": [
       [
-        22064,
-        22986,
+        22792,
+        23714,
         ""
       ],
       [
-        21417,
-        21862,
+        22145,
+        22590,
         "          const lateral=Math.abs(row.column-column),near=delta<=1 && lateral<=1;\n"
       ],
       [
-        21278,
-        21315,
+        22006,
+        22043,
         "      const m=b.instances;let n=0;\n"
       ],
       [
-        20697,
-        21212,
+        21425,
+        21940,
         "    if(band===lastBand && column===lastColumn)return;\n"
       ],
       [
-        20222,
-        20414,
+        20950,
+        21142,
         "  return (air,seconds,env,player)=>{\n"
       ],
       [
-        19995,
-        20195,
+        20723,
+        20923,
         "  if(harborLife){batch('laurel',0,crown[0],false);batch('laurel',0,crown[1],true);batch('grass',3,plants[3],false);}\n"
       ],
       [
-        19569,
-        19716,
+        20297,
+        20444,
         ""
       ],
       [
-        19027,
-        19220,
+        19755,
+        19948,
         ""
       ],
       [
-        18767,
-        18830,
+        19495,
+        19558,
         ""
       ],
       [
-        15956,
-        16738,
+        16684,
+        17466,
         ""
       ],
       [
-        14309,
-        14458,
+        15037,
+        15186,
         "  for(const tree of world.harbour.artStudy?.shadeTrees||[]){\n    record('laurel',0,tree.x,tree.z,tree.h,tree.z*.07);\n"
       ],
       [
-        12879,
-        12976,
+        13607,
+        13704,
         "  const crown=harborLife?[laurel(false),laurel(true)]:null;\n"
       ],
       [
-        9113,
-        9901,
+        9647,
+        10629,
+        "    leaves(fork[0],1.05,fork[2],1);\n"
+      ],
+      [
+        7857,
+        8798,
         ""
       ],
       [
-        7283,
-        8228,
-        ""
+        7212,
+        7616,
+        "        const angle=phase+k*2.399963, r=.24*Math.sqrt((k+.5)/n);\n        const x=cx+Math.cos(angle)*r,y=cy+.14*(1-r/.25)+.035*Math.sin(angle*2),z=cz+Math.sin(angle)*r;\n        const d=phase+.56*Math.sin(k)+k*1.7, co=Math.cos(d),si=Math.sin(d);\n        const len=far?.13:.079, w=len*.36, flex=.004;\n"
       ],
       [
-        6542,
-        6716,
+        6562,
+        7184,
         "      const tones=['#768d46','#698949','#8b9e4b','#587744','#80943e'];\n      const n=far?6:19;\n"
+      ],
+      [
+        6239,
+        6374,
+        "      const point=(p,r,k)=>p.map((c,j)=>c+r*(u[j]*Math.cos(k*tau/7)+v[j]*Math.sin(k*tau/7)));\n      for(let k=0;k<7;k++) {\n"
+      ],
+      [
+        5986,
+        6025,
+        "    function limb(a,b,r0,r1) {\n"
       ],
       [
         5910,
@@ -432,114 +447,119 @@
   },
   "meguru.js": {
     "before": "f5fc6a4543d14a8d82b8ff345c6d11001e311042",
-    "after": "f8a8b4c2647ef27edd31ef7e72fb04c7fe89ee13",
-    "size": 1108507,
+    "after": "84d47703c96b6756135cf7746caa4688ecf744b2",
+    "size": 1108509,
     "reverse": [
       [
-        1105023,
-        1108114,
+        1105025,
+        1108116,
         "    return { socialSession, computeMapData, prepareExpressions, suspendExpressions: () => expressionView?.suspend(), expressionEvents: expressionView?.session, resetExpressions: () => expressionView?.reset(), mapSpotShown, WORLD_GEOGRAPHY, REGION_FRAME, REGION_LAYER_Y, FRAMED_REGIONS, hasFrame, regionFrame, toGlobal, toLocal, dirToGlobal, dirToLocal, yawToGlobal, yawToLocal, CORRIDOR_STAGE_LEN, CORRIDOR_WAY_FACTOR, worldCorridors, orientCorridor, corridorsFrom, corridorDirection, corridorGraph, findRegionRoute, compassLabel, DISTANT_KIND_OF, DISTANT_RULES, distantFeatures, distantRegistry, distantInView, visibleDistant, CORRIDOR_STAGE_WALK, CORRIDOR_TURN_SPREAD, corridorTurnSpread, CORRIDOR_WIDTH, CORRIDOR_TERRAIN_WIDTH, CORRIDOR_STATE_KEYS, walkCorridorSpecs, walkCorridorSpec, orientWalkCorridor, corridorHeadingAt, corridorStageAt, corridorMode, makeCorridorState, corridorEnterState, corridorExitPose, CONTINUOUS_WALK_ALLOWLIST, continuousWalkMode, corridorDistantBlend, CORRIDOR_COVER_SKIP, corridorCoverSkip, CORRIDOR_PRELOAD, CORRIDOR_PRELOAD_LEAD, CORRIDOR_PRELOAD_STATES, corridorPreloadAction, CORRIDOR_REGION_LOOK, CORRIDOR_REGION_TERRAIN, CORRIDOR_END_MIX, corridorStageLook, corridorSceneryEmojis, createCorridorWalk, worldMapPalette, worldMapLayout, drawWorldMap, WMAP_BOUNDS, worldMapSide, worldMapShape, worldTier1, worldCountable, worldMapData, seedWorldRegions, worldLinksFrom, WORLD_PROGRESS_WEIGHT, spotDiscoveryLevel, WORLDS, WORLD_STYLE, HABITAT, NORMAL_REGIONS, RULES, PATH_HALF, CAM_PROFILES, sampleGroundDetails, shoreX, harbourDeckY, SCENERY_FAUNA, isFaunaEmoji, sceneryPools, auditSceneryFauna, auditSceneryCharacters, characterEmojiMap, SCENERY_CHARACTER_ALLOW, SPOT_STATUE_ALLOW, SCENERY_LINES, moodAt, buildRegistry, auditRegistry, auditScenery, sceneryEmojis, EMOJI_MIST, emojiMistFactor, EMOJI_VARY, emojiVary, RIVERMIST_STOPS, NIGHT_LIFT, LEAF_NIGHT, HORIZON_HAZE, LANDMARK_NEAR, landmarkNearAlpha, buildWorld, buildWorldSteps, worldLayers, STRUCT_ROLE, AREA_ROLE, SPOT_PROP_STRUCT, RENDER_TUNING, OCCLUDER_BOX, OCCLUDER_SHIFT, OCCLUDER_LAYERS, SWAY_AMOUNT, companionsOf, partyFormationSlots, PARTY_LOD, partyLod, talkLine, updateActor, wantActivity, spotLife, routeTo, goalFor, stepDistant, lifeTraits, RESIDENT_EMOTIONS, applyReaction, syncExpression, residentExpression, EXPRESSION_QA_RESIDENTS, expressionQaRegistry, LIFE, REGION_LIFE, SPOT_LIFE, TIME_LIFE, WEATHER_LIFE, createSimulation, createCanvasRenderer, start, pathKey, segKey, MARK_SIGHT, seedMapRecords, mapPalette, mapLayout, drawMap, openMapScreen, reachableSpots, pathSegments, nearestPath, onPath, facingOf, spriteFor, wrapAngle, COLLIDER, COLLIDER_ROLE, colliderOf, buildObstacles, buildCollisionGrid, collidersAt, resolveObstacles, collidesAt, penetrationAt, colliderPenetration, moveWithCollision, clampToWorld, standClear, STAND_CLEAR, setRandom, reenterDetail, TRANSITION, transitionPlan, transitionPhaseAt, transitionCover, wayBetween, regionGates, resolveGate, GATE_PICK, WORLD_THEME, WORLD_MOTION, WORLD_SPACE, REGION_LINE, SKY_OVERRIDE, GEO_AREA, GEO_ASPECT,\n"
       ],
       [
-        1101743,
-        1102107,
+        1101745,
+        1102109,
         ""
       ],
       [
-        1101553,
-        1101713,
+        1101555,
+        1101715,
         "          title: () => landscape ? '森と農村のちず' : `${plainLabel(sim.world.regionId)}の ちず`,\n"
       ],
       [
-        1100099,
-        1100973,
+        1100101,
+        1100975,
         ""
       ],
       [
-        1072955,
-        1073425,
+        1072957,
+        1073427,
         "            spotEl.textContent = weight < .32 ? 'こならの森' : weight > .68 ? '丘の農村' : '森と牧草地のあいだ';\n"
       ],
       [
-        982222,
-        982500,
+        982224,
+        982502,
         "      const sim = createSimulation({ landscape, socialSession, regionId: regionId0, locality, discovered: typeof S.discoveredSpots === 'function' ? S.discoveredSpots(regionId0) : [],\n"
       ],
       [
-        979328,
-        979573,
+        979330,
+        979575,
         "      const close = () => { if (!box.parentNode) return; box.parentNode.removeChild(box); if (typeof window !== 'undefined') window.removeEventListener('resize', onResize); if (hooks.onClose) hooks.onClose(); };\n"
       ],
       [
-        967255,
-        969545,
+        967257,
+        969547,
         ""
       ],
       [
-        931596,
-        931927,
+        931598,
+        931929,
         ""
       ],
       [
-        529945,
-        530202,
+        529947,
+        530204,
         "        world = buildWorld(regionId, registry, { locality: opts.locality != null ? opts.locality : init.locality, world3d: init.world3d, landscape: init.landscape });   // world3d: テストだけ(ふだんは フラグ)\n"
       ],
       [
-        500263,
-        500466,
+        500265,
+        500468,
         ""
       ],
       [
-        493305,
-        493436,
+        493307,
+        493438,
         ""
       ],
       [
-        492294,
-        492885,
+        492296,
+        492887,
         ""
       ],
       [
-        391521,
-        391854,
+        391523,
+        391856,
         ""
       ],
       [
-        388485,
-        388590,
+        388487,
+        388592,
         "      let base = opts.landscape ? woodlandMeadow() : WORLDS[regionId] || WORLDS.home;\n"
       ],
       [
-        387561,
-        387763,
+        387563,
+        387765,
         ""
       ],
       [
-        386425,
-        387160,
+        386427,
+        387162,
         ""
       ],
       [
-        385242,
-        385549,
+        385244,
+        385551,
         "    function woodlandMeadow() {\n      return { ...WORLDS.forest, halfW: 1400, len: 2200, terrain: null,\n"
       ],
       [
-        383805,
-        383996,
+        383807,
+        383998,
         "        ground: world.ground, terrain: world.terrain || null, streaming: L.streaming,\n"
       ],
       [
-        375873,
-        376088,
+        375875,
+        376090,
         ""
+      ],
+      [
+        374211,
+        374304,
+        "        room('hut','海の家',spot('hut').x+45,spot('hut').z+65,3.4,2.8,'#427f89','hut'),\n"
       ]
     ]
   },
   "meguru-3d.mjs": {
     "before": "4b9efa2899802a53ae727164d7f2203acaa743eb",
-    "after": "084274e826ac2af08cab83584133c33529929dbd",
+    "after": "196986b9de51bc6f337d7f0812047b8e2a2174eb",
     "size": 209133,
     "reverse": [
       [
@@ -558,8 +578,13 @@
         "      const region = islandShore ? 'sea' : air?.region || world.regionId;\n"
       ],
       [
+        201348,
+        201348,
+        "    if (charPresenter) charPresenter.reset();\n"
+      ],
+      [
         201113,
-        201164,
+        201210,
         ""
       ],
       [
@@ -726,7 +751,7 @@
   },
   "index.html": {
     "before": "72afe22f143ee5a40031fa7fab222b1d529a284d",
-    "after": "57ab066a76d471afd0e1505a8038d70037c74e9f",
+    "after": "559bad3bfbd42533251148c224dafc81a9570757",
     "size": 73934,
     "reverse": [
       [
@@ -743,7 +768,7 @@
   },
   "tools/pages/allowlist.json": {
     "before": "0d5eb1bf77514ea990a50802c6d778c8b33d190c",
-    "after": "3989aeb985c5b7455819fa1520ffba51b02d26ee",
+    "after": "76dbe3ca9f2c48cfde3dacc448abf238ad593798",
     "size": 332468,
     "reverse": [
       [

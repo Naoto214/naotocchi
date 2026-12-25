@@ -2537,10 +2537,10 @@ function create3DRenderer(M, o, onLost) {
   }
 
   function disposeScene(b) {
+    if (charPresenter) charPresenter.reset();
     if(b.ferry)b.ferry.root.userData.retired=true;
     b.coast?.controller.abort();
     if(b.sun.castShadow && renderer.shadowMap){renderer.shadowMap.enabled=false;b.sun.shadow.dispose();}
-    if (charPresenter) charPresenter.reset();
     for (const m of b.actors.values()) { b.sc.remove(m); m.material.dispose(); }
     for (const g of b.ghostPool) if (g.mesh) b.sc.remove(g.mesh);
     b.ghostPool.length = 0; b.hidden.clear();

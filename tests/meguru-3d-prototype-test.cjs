@@ -331,7 +331,15 @@ test('9. 全地域: 3D profile が あり、意味の 表で ぜんぶ 解決し
     assert.equal(o.unresolved.length, 0, rid + ' unresolved: ' + o.unresolved.slice(0, 5).join(','));
     for (const k of Object.keys(o.skipped)) assert.ok(k === 'undefined' || M.HIDDEN3D.has(k) || k === 'fern' || k === 'branch', rid + ' かくして いる ' + k);
     const shown = new Set(o.objects.filter((ob) => ob.collision).map((ob) => ob.pi));
-    for (const ob of w.obstacles) if (ob.role === 'solid' || ob.role === 'boundary') assert.ok(shown.has(ob.pi), rid + ': あたり ' + ob.kind + ' は 見える(見えない かべ なし)');
+    // Harbor walls and furniture render directly from the room plan, outside
+    // the prop registry. Match the complete collider to a rendered rectangle.
+    const roomParts = (w.harbour?.facilities || []).flatMap(room => room.walls.concat(room.fixtures));
+    for (const ob of w.obstacles) if (ob.role === 'solid' || ob.role === 'boundary') {
+      const roomPart = ob.pi == null && ob.kind === 'building' && ob.shape === 'box' && roomParts.some(part =>
+        part.x === ob.x && part.z === ob.z && Math.abs(ob.hw - part.depth / 2 - M.ACTOR_SIZE * .26) < .001 &&
+        Math.abs(ob.hd - part.width / 2 - M.ACTOR_SIZE * .26) < .001);
+      assert.ok(shown.has(ob.pi) || roomPart, rid + ': あたり ' + ob.kind + ' は 見える(見えない かべ なし)');
+    }
     for (const ob of o.objects) { assert.ok(ob.parts.length > 0, rid + ' ' + ob.kind + ' に かたち'); for (const pt of ob.parts) assert.notEqual(pt.shape, 'billboard', rid + ' ' + ob.kind); }
     // きのこ は きのこ・はし は はし・たてもの は たてもの(意味の ちがう 置きかえ なし)
     for (const ob of o.objects) {

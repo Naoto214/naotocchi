@@ -103,12 +103,12 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
   // a real branch; large close-up boughs make shade above the walking lane.
   function laurel(far,marketBough=false) {
     const {face,finish}=model();
-    function limb(a,b,r0,r1) {
+    function limb(a,b,r0,r1,sides=7) {
       const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2], len=Math.hypot(dx,dy,dz);
       const across=Math.hypot(dx,dz)||1;
       const u=[dz/across,0,-dx/across],v=[-dx*dy/(across*len),across/len,-dz*dy/(across*len)];
-      const point=(p,r,k)=>p.map((c,j)=>c+r*(u[j]*Math.cos(k*tau/7)+v[j]*Math.sin(k*tau/7)));
-      for(let k=0;k<7;k++) {
+      const point=(p,r,k)=>p.map((c,j)=>c+r*(u[j]*Math.cos(k*tau/sides)+v[j]*Math.sin(k*tau/sides)));
+      for(let k=0;k<sides;k++) {
         const l=point(a,r0,k),r=point(a,r0,k+1),h=point(b,r1,k),i=point(b,r1,k+1);
         face(l,h,r,'#79664c');face(h,i,r,'#897359');
       }
@@ -116,11 +116,21 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
     function leaves(cx,cy,cz,phase) {
       const tones=marketBough?['#608244','#aab25c','#77934a','#4b7040','#a6a64c']:['#768d46','#698949','#8b9e4b','#587744','#80943e'];
       const n=far?6:marketBough?12:15;
+      // Three woody shoots carry the alternating leaves. The leaf bases and
+      // tapered shoots share the same coordinates at both viewing distances.
+      const shoots=Array.from({length:3},(_,i)=>{
+        const yaw=phase+i*tau/3, length=.19+.025*Math.sin(phase+i);
+        const end=[cx+Math.cos(yaw)*length,cy+.05+.045*Math.cos(yaw),cz+Math.sin(yaw)*length];
+        limb([cx,cy,cz],end,.0047,.0015,3);
+        return {yaw,end};
+      });
       for(let k=0;k<n;k++){
-        const angle=phase+k*2.399963, r=.24*Math.sqrt((k+.5)/n);
-        const x=cx+Math.cos(angle)*r,y=cy+.14*(1-r/.25)+.035*Math.sin(angle*2),z=cz+Math.sin(angle)*r;
-        const d=phase+.56*Math.sin(k)+k*1.7, co=Math.cos(d),si=Math.sin(d);
-        const len=far?.13:.079, w=len*.36, flex=.004;
+        const shoot=shoots[k%3], rank=Math.floor(k/3), fraction=(rank+.75)/(n/3);
+        const x=cx+(shoot.end[0]-cx)*fraction, y=cy+(shoot.end[1]-cy)*fraction;
+        const z=cz+(shoot.end[2]-cz)*fraction;
+        const d=shoot.yaw+(rank%2?1:-1)*(.77+.19*Math.sin(k+phase));
+        const co=Math.cos(d),si=Math.sin(d);
+        const len=(far?.109:.068)*(1+.17*Math.sin(k+phase)),w=len*.29,flex=.003;
         const a=[x,y,z,flex], l=[x+len*co*.48-w*si,y+.009,z+len*si*.48+w*co,flex],
           h=[x+len*co*.48,y+.024,z+len*si*.48,flex],right=[x+len*co*.48+w*si,y+.006,z+len*si*.48-w*co,flex],
           tip=[x+len*co,y-.014,z+len*si,flex*2];
@@ -130,7 +140,7 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
           const tipLift=.032*Math.sin(phase+k*.52);
           function edge(t,width,lift){
             return [x+len*co*t-si*width,y+.024*Math.sin(t*Math.PI)+t*tipLift+lift,
-              z+len*si*t+co*width,flex*(1+t),t,width/w];
+              z+len*si*t+co*width,flex*t,t,width/w];
           }
           const section=[0,.26,.59,.82,1].map(t=>{
             const wide=w*Math.sin(t*Math.PI)**.80;
@@ -160,7 +170,8 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
         limb(arm,side,.010,.003);leaves(side[0],side[1],side[2],a+2);
       }
     }
-    leaves(fork[0],1.05,fork[2],1);
+    const leader=[fork[0]-.018,1.02,fork[2]+.032];
+    limb(fork,leader,.023,.004);leaves(...leader,1);
     if(marketBough){
       // An old sea laurel has grown outward over the lane. Every leaf cluster
       // is attached to a tapered bough; this silhouette is shared by both LODs.
@@ -173,7 +184,8 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
           const lateral=[joint[0]-.048,joint[1]+.035,joint[2]+.083*direction];
           const tip=[lateral[0]-.073,lateral[1]+.045,lateral[2]+.057*direction];
           limb(joint,lateral,.012,.007);limb(lateral,tip,.007,.002);
-          leaves(tip[0],tip[1]-.09,tip[2],j+direction);
+          const hanging=[tip[0]-.035,tip[1]-.078,tip[2]+.009*direction];
+          limb(tip,hanging,.0035,.002,4);leaves(...hanging,j+direction);
         }
       }
     }
