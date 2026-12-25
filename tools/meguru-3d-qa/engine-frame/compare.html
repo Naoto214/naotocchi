@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>同一GLBの静止フレーム計測</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#d5b8a8}canvas{display:block}
+body.viewer{min-height:100vh;background:#faf6ee;color:#283b3b;font:16px/1.6 system-ui,sans-serif}
+main{width:min(100%,660px);padding:24px 18px;margin:auto}h1{font:600 clamp(25px,6vw,34px)/1.35 serif;margin:12px 0}
+p{margin:.7em 0}.viewer canvas{width:100%!important;height:auto!important;max-width:500px;border-radius:12px;touch-action:none}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}a{color:#215a5b}nav a,button{font:inherit;border:1px solid #789594;color:#204f50;border-radius:8px;background:#fffaf0;padding:6px 13px;text-decoration:none}
+nav a[aria-current]{color:white;background:#265c5c}button{cursor:pointer}small{display:block;margin-top:12px;color:#405350}
+img{max-width:100%;border-radius:10px}button:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid #bd6041;outline-offset:3px}
+</style>
+<canvas id="frame"></canvas>
+<script type="module">
+const args=new URL(location.href).searchParams;
+const interactive=!args.has('bench');
+const root=new URL('./',location.href);
+const engine=args.get('engine')||'three';
+const cdn=interactive && location.hostname!=='127.0.0.1' && location.hostname!=='localhost';
+let reset,notice;
+if(interactive){
+  document.title='魚市場を同じカメラで見比べる';
+  document.documentElement.lang='ja';document.body.className='viewer';
+  const main=document.createElement('main');
+  main.innerHTML=`<a href="/islands/">試遊室に戻る</a><h1>魚市場を同じカメラで見比べる</h1>
+    <p>船と店主が見える一瞬を3Dモデルに保存しました。どちらのエンジンでも、同じ形状と色を同じ位置から描きます。</p>
+    <nav aria-label="描画エンジン"><a data-mode="three" href="?engine=three">Three.js</a><a data-mode="babylon" href="?engine=babylon">Babylon.js</a></nav>
+    <p id="status" role="status">港のモデルを読み込み中…</p>
+    <div id="screen"></div><p><button id="reset" type="button" disabled>撮影位置へ戻す</button></p>
+    <small>画面をドラッグするか、画面を選んで矢印キーを押すと、撮影位置の周囲を見渡せます。元の試遊版で見えていた範囲を収録しています。</small>
+    <small>この比較では、海面や樹木の動き・空・音を除き、色を頂点に焼き付けています。</small>
+    <small><a href="./three.png">Three.jsの撮影画像</a> · <a href="./babylon.png">Babylon.jsの撮影画像</a> · <a href="https://www.npmjs.com/package/babylonjs/v/7.54.3">Babylon.js 7.54.3（Apache-2.0）</a></small>`;
+  document.body.append(main);
+  main.querySelector('#screen').append(document.querySelector('canvas'));
+  main.querySelectorAll('[data-mode]').forEach(a=>{if(a.dataset.mode===engine)a.setAttribute('aria-current','page');});
+  notice=main.querySelector('#status');reset=main.querySelector('#reset');
+  window.addEventListener('unhandledrejection',()=>{
+    notice.textContent='3D表示を読み込めませんでした。下の撮影画像で同じ構図を確認できます。';
+  });
+}
+const ref=await (await fetch(new URL('frame-camera.json',root))).json();
+const canvas=document.querySelector('canvas');
+canvas.width=ref.width;canvas.height=ref.height;
+canvas.style.width=ref.width+'px';canvas.style.height=ref.height+'px';
+const start=performance.now();
+function script(src,integrity){
+  return new Promise((resolve,reject)=>{
+    const el=document.createElement('script');el.src=src;if(integrity){el.crossOrigin='anonymous';el.integrity=integrity;}el.onload=resolve;el.onerror=()=>reject(Error(src));document.head.append(el);
+  });
+}
+let draw,stats,setView;
+if(engine==='three'){
+  const vendor=(cdn?'/islands':'')+'/vendor/three-0.170.0/';
+  const T=await import(vendor+'three.module.min.js');
+  const {GLTFLoader}=await import(vendor+'loaders/GLTFLoader.js');
+  const renderer=new T.WebGLRenderer({canvas,antialias:false,alpha:false,preserveDrawingBuffer:true});
+  renderer.setPixelRatio(1);renderer.setSize(ref.width,ref.height,false);
+  const scene=new T.Scene();scene.background=new T.Color(ref.background);
+  const camera=new T.PerspectiveCamera();
+  camera.matrixAutoUpdate=false;
+  setView=view=>{camera.matrix.fromArray(view).invert();camera.updateMatrixWorld(true);};setView(ref.view);
+  camera.projectionMatrix.fromArray(ref.projection);camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+  const model=await new GLTFLoader().loadAsync(new URL('frame.glb',root).href);
+  model.scene.traverse(mesh=>{if(mesh.isMesh)mesh.frustumCulled=false;});
+  scene.add(model.scene);
+  draw=()=>renderer.render(scene,camera);
+  stats=()=>({draws:renderer.info.render.calls,triangles:renderer.info.render.triangles,api:renderer.getContext().getParameter(renderer.getContext().VERSION)});
+}else if(engine==='babylon'){
+  if(cdn){
+    await script('https://cdn.jsdelivr.net/npm/babylonjs@7.54.3/babylon.js','sha384-yjct4TV18XTRofbdPj5DdXcLAxYIKrHlbpuVLtyk9tkIdmAIoCzAPJQ8GkAnG0d7');
+    await script('https://cdn.jsdelivr.net/npm/babylonjs-loaders@7.54.3/babylonjs.loaders.min.js','sha384-b9zl02kti8vyxM7jz32JEszTE9aEwFycXbHWM+kIcm5qcv3MTa0+WeVxX+ywpRNA');
+  }else{await script('/runtime/babylon.js');await script('/runtime/loaders.js');}
+  const B=window.BABYLON;
+  B.SceneLoader.ShowLoadingScreen=false;
+  const renderer=new B.Engine(canvas,false,{alpha:false,preserveDrawingBuffer:true,stencil:false},false);
+  renderer.setHardwareScalingLevel(1);renderer.setSize(ref.width,ref.height);
+  const scene=new B.Scene(renderer);
+  scene.useRightHandedSystem=true;
+  scene.clearColor=B.Color4.FromHexString(ref.background+'ff');
+  scene.imageProcessingConfiguration.toneMappingEnabled=false;
+  const camera=new B.FreeCamera('captured pose',new B.Vector3(),scene);
+  let frozenView=B.Matrix.FromArray(ref.view);camera._getViewMatrix=()=>frozenView;
+  setView=view=>{frozenView=B.Matrix.FromArray(view);camera.getViewMatrix(true);};
+  camera.freezeProjectionMatrix(B.Matrix.FromArray(ref.projection));
+  await B.SceneLoader.AppendAsync(root.href,'frame.glb',scene);
+  for(const mesh of scene.meshes)mesh.alwaysSelectAsActiveMesh=true;
+  await scene.whenReadyAsync();
+  const counter=new B.SceneInstrumentation(scene);
+  draw=()=>scene.render();
+  stats=()=>({draws:counter.drawCallsCounter.current,triangles:scene.getActiveIndices()/3,api:renderer.webGLVersion});
+}else throw Error('Use ?engine=three or ?engine=babylon');
+if(interactive){
+  setView(ref.view);
+  for(let i=0;i<4;i++){await new Promise(requestAnimationFrame);draw();}
+}else draw();
+window.readyFrame={initialMs:performance.now()-start,ref,stats:stats()};
+if(interactive){
+  notice.textContent=engine==='three'?'Three.js r170':'Babylon.js 7.54.3';
+  reset.disabled=false;canvas.tabIndex=0;canvas.setAttribute('aria-label','魚市場の3Dビュー');
+  const v=ref.view,rows=[0,1,2].map(i=>[v[i],v[i+4],v[i+8]]);
+  const eye=[0,1,2].map(i=>-rows.reduce((sum,row,j)=>sum+row[i]*v[12+j],0));
+  const pivot=eye.map((p,i)=>p-rows[2][i]*430);
+  const dot=(a,b)=>a.reduce((n,x,i)=>n+x*b[i],0);
+  let yaw=0,pitch=0,last=null;
+  function rotate(deltaYaw,deltaPitch){
+    yaw=Math.max(-.48,Math.min(.48,yaw+deltaYaw));pitch=Math.max(-.22,Math.min(.22,pitch+deltaPitch));
+    const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+    const [right,up,back]=rows.map(([x,y,z])=>[x*cy+z*sy,y,-x*sy+z*cy]);
+    const basis=[right,up.map((x,i)=>x*cp+back[i]*sp),back.map((x,i)=>x*cp-up[i]*sp)];
+    const pos=pivot.map((x,i)=>x+basis[2][i]*430),view=ref.view.slice();
+    for(let i=0;i<3;i++){for(let j=0;j<3;j++)view[j*4+i]=basis[i][j];view[12+i]=-dot(basis[i],pos);}
+    setView(view);draw();
+  }
+  canvas.onpointerdown=e=>{if(last)return;last=[e.clientX,e.clientY,e.pointerId];canvas.setPointerCapture(e.pointerId);};
+  canvas.onpointermove=e=>{if(!last || last[2]!==e.pointerId)return;rotate((last[0]-e.clientX)*.004,(last[1]-e.clientY)*.003);last=[e.clientX,e.clientY,e.pointerId];};
+  canvas.onlostpointercapture=()=>{last=null;};
+  canvas.onkeydown=e=>{const direction={ArrowLeft:[-.05,0],ArrowRight:[.05,0],ArrowUp:[0,.03],ArrowDown:[0,-.03]}[e.key];if(direction){e.preventDefault();rotate(...direction);}};
+  reset.onclick=()=>{yaw=pitch=0;setView(ref.view);draw();};
+}
+window.measureFrame=async function(seconds){
+  // Warm caches and shaders before timing. RAF here measures whole presented
+  // frames, not precision GPU time, and is capped by the display refresh rate.
+  for(let i=0;i<8;i++){await new Promise(requestAnimationFrame);draw();}
+  const timestamps=[];const cpu=[];
+  return await new Promise(resolve=>{
+    function tick(t){
+      timestamps.push(t);
+      const began=performance.now();draw();cpu.push(performance.now()-began);
+      const elapsed=t-timestamps[0];
+      if(elapsed<seconds*1000){requestAnimationFrame(tick);return;}
+      const dt=timestamps.slice(1).map((v,i)=>v-timestamps[i]).sort((a,b)=>a-b);
+      cpu.sort((a,b)=>a-b);
+      resolve({stats:stats(),frames:dt.length,seconds:elapsed/1000,
+        fps:dt.length*1000/elapsed,p95FrameMs:dt[Math.floor(.95*dt.length)],medianSubmitMs:cpu[Math.floor(.5*cpu.length)]});
+    }
+    requestAnimationFrame(tick);
+  });
+};
+</script>
+</html>
