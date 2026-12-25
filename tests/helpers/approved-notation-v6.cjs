@@ -79,7 +79,10 @@ const coastalPanoramaPins = require('./coastalPanorama-pins.json');
 
 const harborLifePins = require('./harborLife-pins.json');
 
+const expeditionPins = require('./expedition-pins.json');
+
 function restorePerformanceRelease(file, bytes) {
+  bytes = restoreDelta(file, bytes, expeditionPins[file]);
   bytes = restoreDelta(file, bytes, harborLifePins[file]);
   bytes = restoreDelta(file, bytes, coastalPanoramaPins[file]);
   bytes = restoreDelta(file, bytes, coastArtPins[file]);

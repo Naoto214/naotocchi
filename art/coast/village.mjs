@@ -7,20 +7,29 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
   const wood = '#68432e', trim = '#a56d45', cream = '#f3d99c', glass = '#41676d';
   const rope = '#987d55', iron = '#475858', honey = '#ffcd74';
   const masonry = ['#ba9d7c','#c7ae89','#a78c72','#b6a38a'];
+  const harborLife=!!world.harbour.artStudy?.harborLife;
   const colors = new Map();
   const mat = keep(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
   const light = keep(new T.MeshStandardMaterial({
     vertexColors:true,roughness:.48,emissive:'#ffb453',emissiveIntensity:0
   }));
   function batch(name, owner=scene, paint=mat) {
-    const p=[], c=[];
-    function tri(a,b,d,color) {
+    const p=[], c=[], indices=[];
+    function vertices(points,color) {
       if(!colors.has(color)) colors.set(color,new T.Color(color));
-      const rgb=colors.get(color);
-      p.push(...a,...b,...d);
-      for(let i=0;i<3;i++)c.push(rgb.r,rgb.g,rgb.b);
+      const rgb=colors.get(color),first=p.length/3;
+      for(const pt of points){p.push(...pt);c.push(rgb.r,rgb.g,rgb.b);}
+      return first;
     }
-    function quad(a,b,d,e,col) {tri(a,b,d,col);tri(a,d,e,col);}
+    function tri(a,b,d,color) {
+      const i=vertices([a,b,d],color);
+      if(harborLife)indices.push(i,i+1,i+2);
+    }
+    function quad(a,b,d,e,color) {
+      if(!harborLife){tri(a,b,d,color);tri(a,d,e,color);return;}
+      const i=vertices([a,b,d,e],color);
+      indices.push(i,i+1,i+2,i,i+2,i+3);
+    }
     function box(x,y,z,w,h,d,col) {
       const X=w/2,Y=h/2,Z=d/2;
       const points=[[-X,-Y,-Z],[X,-Y,-Z],[X,-Y,Z],[-X,-Y,Z],[-X,Y,-Z],[X,Y,-Z],[X,Y,Z],[-X,Y,Z]].map(([u,v,t])=>[x+u,y+v,z+t]);
@@ -41,7 +50,10 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
       if(!p.length)return null;
       const geometry=keep(new T.BufferGeometry());
       geometry.setAttribute('position',new T.Float32BufferAttribute(p,3));
-      geometry.setAttribute('color',new T.Float32BufferAttribute(c,3));
+      if(harborLife){
+        geometry.setIndex(indices);
+        geometry.setAttribute('color',new T.Uint8BufferAttribute(c.map(v=>Math.round(255*v)),3,true));
+      }else geometry.setAttribute('color',new T.Float32BufferAttribute(c,3));
       geometry.computeVertexNormals();geometry.computeBoundingSphere();
       const mesh=new T.Mesh(geometry,paint);mesh.name='coast:'+name;owner.add(mesh);
       return mesh;
@@ -50,7 +62,6 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
   }
   const street=batch('port-facades'), lamps=batch('lantern-glass',scene,light);
   const roofs=[];
-  const harborLife=world.harbour.artStudy?.harborLife;
   const animatePavilion=harborLife ? addMarketPavilion(T,scene,world,terr,keep,batch,light) : null;
   function window(layer,x,y,z,w,h) {
     layer.box(x,y,z,w+7,h+7,4,wood);
@@ -86,7 +97,7 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
     }
     // Overlapping tile courses, staggered half a tile; the slightly lifted lip
     // casts shade at each course. Painted variation follows tiles, not triangles.
-    const rows=10,columns=Math.ceil(D*2/24);
+    const rows=harborLife?8:10,columns=Math.ceil(D*2/(harborLife?30:24));
     for(const side of [-1,1]){
       const ex=x+side*W;
       const pt=(t,u,lip)=>[ex+(ridgeX-ex)*t,wallTop+(ridgeY-wallTop)*t+lip,z+u];
@@ -230,6 +241,14 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
     if(i<piles)street.rod([x,-3,-edge],[x+(span-24)/piles,dock.height-13,-edge],3.4,wood);
   }
   if(harborLife){
+    // Paired bronze-edged cleats and planked rub rails give the pier its own
+    // silhouette. Keep the landward ramp and the boarding point entirely clear.
+    for(let i=0;i<=piles;i+=2){
+      const x=dock.end+15+(span-32)*i/piles,z=-edge+1;
+      street.box(x,dock.height-1,z,26,4,13,'#776955');
+      street.box(x,dock.height+2,z,9,6,7,'#655f51');
+      street.rod([x-15,dock.height+5,z],[x+15,dock.height+5,z],2.7,'#9b8965',7);
+    }
     // Mooring ropes hang along the outer face. The boarding edge and ramp keep
     // their full walkable width. Rust caps and salt stains sit below the planks.
     for(let i=0;i<piles;i++){
@@ -270,6 +289,53 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
           rig.rod([s*1.275,.32,z],[s*1.286,.32,z+.88],.021,'#b58a63',5);
         }
       }
+      // Turned lifebelts project from their teak cradles and remain on the
+      // cabin sidewalls, well above the open brow. Quarter bands are woven line.
+      for(const side of [-1,1]){
+        for(const z of [-2.6,-.45]){
+          const cx=side*1.013, cy=1.01, radius=.193;
+          rig.box(cx,cy,z,.042,.39,.32,'#8a654a');
+          for(let j=0;j<16;j++){
+            const circle=i=>{
+              const a=i*Math.PI/8;
+              return [cx+side*.07,cy+radius*Math.cos(a),z+radius*Math.sin(a)];
+            };
+            rig.rod(circle(j),circle(j+1),.044,j%4===0?'#efe2ba':'#c25f36',6);
+          }
+        }
+        // Raised bronze cabin lettering reads as a small gilded fish crest.
+        const cx=side*1.016;
+        rig.quad([cx,1.04,-1.68],[cx,1.10,-1.52],[cx,1.055,-1.33],[cx,.995,-1.51],'#d5ad68');
+        rig.tri([cx,1.055,-1.35],[cx,1.115,-1.23],[cx,.995,-1.23],'#c49159');
+      }
+      // Aft-facing varnished doors, round glazed deadlights and rolled metal
+      // drip-edge. Glazing lies against the cabin, clear of the playable deck.
+      for(const x of [-.61,.61]){
+        const ring=(r,j,z)=>[x+r*Math.cos(j*Math.PI/8),1.36+r*Math.sin(j*Math.PI/8),z];
+        for(let j=0;j<16;j++){
+          rig.quad(ring(.167,j,.257),ring(.167,j+1,.257),ring(.135,j+1,.266),ring(.135,j,.266),j<8?'#eed19a':'#917555');
+          rig.tri([x,1.36,.264],ring(.135,j,.264),ring(.135,j+1,.264),j<8?'#87a9ad':'#557d84');
+        }
+      }
+      for(const s of [-1,1])rig.box(s*.322,1.10,.301,.045,1.20,.043,'#98704e');
+      for(const x of [-.24,.24])rig.box(x,.94,.303,.027,.50,.028,'#758274');
+      rig.box(.18,1.13,.33,.14,.032,.032,'#dbb779');
+      rig.rod([-1.07,1.93,.365],[1.07,1.93,.365],.043,'#ae855c',8);
+      // The curved spray rail follows the bow stations instead of cutting
+      // across the prow like a straight board.
+      const fair=[[3.74,.49],[3.46,.73],[3.05,1.01],[2.65,1.13]];
+      for(const s of [-1,1])for(let j=1;j<fair.length;j++){
+        const [pz,pw]=fair[j-1],[z,w]=fair[j];
+        rig.rod([s*pw,.55,-pz],[s*w,.55,-z],.029,'#e0c9a2',6);
+      }
+      for(let j=0;j<13;j++){
+        const z=1.2+j*.195;
+        const width=Math.min(1.96,2.18-.27*Math.max(0,z-2.4));
+        rig.box(0,.5035,z,width,.008,.016,'#986b4b');
+      }
+      // A raised skylight on the wheelhouse catches the sunset from the pier.
+      rig.box(0,2.93,-1.95,.71,.095,.49,'#745b46');
+      for(const x of [-.17,.17])rig.box(x,2.988,-1.95,.30,.025,.41,'#789a9a');
       for(const z of [-2.4,-1.90,-.93]){
         rig.box(0,2.91,z,.94,.032,.20,'#bd8c63');
       }

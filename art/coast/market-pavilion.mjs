@@ -28,7 +28,7 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
   const roof=batch('market-slate',root);
   const canopy=new T.Group();root.add(canopy);
   const awning=batch('market-noren',canopy);
-  const vendor=new T.Group();vendor.position.set(-54,6,14);root.add(vendor);
+  const vendor=new T.Group();vendor.position.set(31,7,51);vendor.rotation.y=-1.27;vendor.scale.setScalar(1.12);root.add(vendor);
   const clerk=batch('market-fishmonger',vendor);
   const armPivot=new T.Group();armPivot.position.set(5,71,6);vendor.add(armPivot);
   const arm=batch('market-serving-hand',armPivot);
@@ -92,7 +92,7 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
   }
   for(const side of [-1,1]){
     const pt=(t,z,offset=0)=>[side*170*(1-t),182+92*t+offset,z];
-    const rows=10,cols=18;
+    const rows=8,cols=15;
     for(let r=0;r<rows;r++){
       const t=r/rows,u=(r+1)/rows;
       for(let j=-1;j<cols;j++){
@@ -134,7 +134,20 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
   function lantern(x,z){
     const y=143;
     detail.rod([x,y+21,z],[x,167,z],1.5,dark);
-    glow.box(x,y,z,13,24,13,'#ffd783');
+    // Folded mulberry paper, squat brass collar and rain hood. Nested rings
+    // taper at both ends and the thin ribs cast real silhouettes against the glow.
+    const shell=[[-15,6.2],[-12,9.0],[0,10.4],[12,9.0],[15,6.3]];
+    for(let row=1;row<shell.length;row++)for(let j=0;j<10;j++){
+      const pt=(k,j)=>{
+        const [h,r]=shell[k],a=j*tau/10;
+        return [x+r*Math.cos(a),y+h,z+r*Math.sin(a)];
+      };
+      glow.quad(pt(row-1,j),pt(row,j),pt(row,j+1),pt(row-1,j+1),
+        row===1?'#dc9142':j%4===0?'#ffd185':'#ffe1a0');
+    }
+    detail.box(x,y+16.2,z,15,3.2,15,'#786143');
+    detail.box(x,y+18.8,z,20,2,20,'#665644');
+    detail.box(x,y-16,z,14,3,14,'#886a47');
     for(const sy of [-1,1]){
       detail.box(x,y+sy*13,z,18,4.5,18,dark);
       for(const sx of [-1,1])detail.box(x+sx*6.3,y,z+sy*6.3,1.5,25,1.5,'#735237');
@@ -148,6 +161,11 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
   const counterX=-63, counterZ=51, counterW=156, depth=45;
   frame.box(counterX,32,counterZ,counterW,54,depth,'#8e6746');
   for(let j=0;j<12;j++)frame.box(counterX-counterW/2+(j+.5)*counterW/12,33,counterZ+depth/2,12,48,3,j%3===0?'#ae865e':'#ba946b');
+  // Mortised paired legs and small iron nailheads break up the long facade.
+  for(let j=0;j<6;j++){
+    const bx=counterX-counterW*.45+j*counterW*.18;
+    for(const y of [13,52])detail.box(bx,y,counterZ+depth/2+3.2,1.9,1.8,1,'#5a5548');
+  }
   for(const y of [12,51])frame.box(counterX,y,counterZ+depth/2+1,counterW+2,6,4,wood);
   for(const x of [-1,1])frame.box(counterX+x*(counterW/2-4),34,counterZ+depth/2+2,7,49,4,end);
   frame.box(counterX,60,counterZ,counterW+4,6,depth+3,'#b99a70');
@@ -173,6 +191,13 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
     detail.tri(pt(-10,.5,0),pt(-16,2.2,-4.5),pt(-15,.9,0),pattern[0]);
     detail.tri(pt(-10,.5,0),pt(-15,.9,0),pt(-16,1.7,4.5),pattern[0]);
     detail.tri(pt(2,4.1,0),pt(-4,6.2,0),pt(-6,4.1,0),pattern[1]);
+    // Three slim dorsal markings hug the back. The gill plate separates the
+    // rounded snout from the body, and each fish catches one line of sky light.
+    for(const u of [-4,0,4]){
+      detail.tri(pt(u,4.1,-1.8),pt(u+.8,4.6,.2),pt(u+2.15,4.0,2.7),red?'#aa6155':'#566f76');
+    }
+    detail.quad(pt(4,4.0,.9),pt(4.6,3.75,2.1),pt(6,2.8,3.25),pt(5.9,3.1,2.8),'#d0c8a9');
+    detail.tri(pt(-6.4,2.8,-.3),pt(.8,4.82,.15),pt(3.8,4.48,.45),'#e7dfc4');
     const eye=pt(8,3.1,1.7);ellipse(detail,...eye,1.0,.55,1,'#252e30',6,3);
   }
   for(let j=0;j<3;j++){
@@ -185,10 +210,10 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
   // Stacked supply boxes and rope reel, entirely behind the selling counter.
   crate(-112,6,-42,42,44,22);crate(-112,29,-42,40,41,20);
   crate(-66,6,-45,38,34,20);
-  for(let i=0;i<5;i++){
+  for(let i=0;i<3;i++){
     const points=[];
-    for(let j=0;j<=15;j++){
-      const a=j*tau/15,r=12+i*.25;
+    for(let j=0;j<=12;j++){
+      const a=j*tau/12,r=12+i*.25;
       points.push([-114+r*Math.cos(a),51+i*1.5,-43+r*.8*Math.sin(a)]);
     }
     for(let j=1;j<points.length;j++)detail.rod(points[j-1],points[j],.8,'#a58c5d',4);
@@ -200,6 +225,9 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
   ellipse(clerk,0,56,0,14,25,10,coat);
   clerk.box(0,38,9,22,33,2.4,apron);
   clerk.box(0,55,8,20,4,6,'#81694d');
+  clerk.quad([-8,79,5],[-4,80,7],[8,57,10],[5,55,10],'#798488');
+  clerk.quad([8,78,5],[10,76,5],[-5,58,10],[-7,59,10],'#394f58');
+  clerk.quad([-5,47,10.4],[4,47,10.4],[4,41,10.4],[-5,41,10.4],'#af916a');
   for(const side of [-1,1]){
     clerk.rod([side*6,39,0],[side*7,3,1],5.5,'#4c5656',8);
     ellipse(clerk,side*7,2,3,6,4,8,'#56483c',8,4);
@@ -209,6 +237,8 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
   for(const x of [-4,4])ellipse(clerk,x,88,12.1,1.15,.95,.7,'#493a30',6,4);
   ellipse(clerk,-1,95,3,12,8,10.5,'#b9b7a5',12,5);
   clerk.box(-1,94,11,21,2.7,10,'#d4cdb7');
+  clerk.tri([-9,93,-1],[-14,89,-4],[-10,83,-5],'#c0c7ba');
+  clerk.tri([-8,93,-2],[-12,91,-7],[-15,88,-10],'#aea996');
   clerk.rod([-10,70,1],[-18,55,7],5.8,coat,8);
   clerk.rod([-18,55,7],[-12,54,18],4,skin,8);
   arm.rod([2,0,0],[12,-9,7],6,coat,8);
@@ -234,7 +264,32 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
     nameboard.position.set(15,200,94);root.add(nameboard);
     roof.box(15,200,91,105,29,5,dark);
   }
-  frame.finish();detail.finish();const roofMesh=roof.finish();awning.finish();glow.finish();clerk.finish();arm.finish();
+  frame.finish();detail.finish();const roofMesh=roof.finish();awning.finish();
+  const lightGlass=glow.finish();clerk.finish();arm.finish();
+  // Bake the common overhang's skylight, corner occlusion and lantern bounce
+  // into the existing vertex colours. This costs no draws or per-frame rays.
+  // Local coordinates also shade the seller and wares inside the same room.
+  root.updateMatrixWorld(true);
+  const fromWorld=root.matrixWorld.clone().invert(), p=new T.Vector3(), normal=new T.Vector3();
+  const matrix=new T.Matrix4(),normalMatrix=new T.Matrix3();
+  root.traverse(mesh=>{
+    if(!mesh.isMesh || mesh===lightGlass || !mesh.material.vertexColors)return;
+    const g=mesh.geometry,pos=g.attributes.position,col=g.attributes.color,norm=g.attributes.normal;
+    if(!col)return;
+    matrix.multiplyMatrices(fromWorld,mesh.matrixWorld);normalMatrix.getNormalMatrix(matrix);
+    for(let i=0;i<pos.count;i++){
+      p.fromBufferAttribute(pos,i).applyMatrix4(matrix);
+      normal.fromBufferAttribute(norm,i).applyMatrix3(normalMatrix).normalize();
+      const covered=p.y<185 && Math.abs(p.x)<155;
+      const depth=T.MathUtils.smoothstep(101-p.z,9,160);
+      const belowEave=Math.max(0,(p.y-132)/55);
+      const corner=covered ? 1-(.06+.23*depth+.18*depth*belowEave) : 1;
+      const up=.91+.09*Math.max(0,normal.y),sky=corner*up;
+      const warmBounce=covered?.12*Math.max(0,1-Math.hypot(p.x+126,p.y-143,p.z-81)/95):0;
+      col.setXYZ(i,col.getX(i)*(sky+warmBounce),col.getY(i)*sky,col.getZ(i)*sky*(covered?1.045:1));
+    }
+    col.needsUpdate=true;
+  });
   const cos=Math.cos(site.yaw),sin=Math.sin(site.yaw);
   return (air,seconds,player)=>{
     if(player){

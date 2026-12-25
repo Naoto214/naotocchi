@@ -48,7 +48,12 @@ test('GT-1. runtime P0(HQ-1 / HQ-2 / HQ-3): すかしは ray で ほんとうに
   assert.match(SRC3D, /r3d\.setDiag\(diagWant \|\| !!opts\.perf\)/, '診断は perf または明示QA opt-inのみ');
   assert.match(SRC3D, /if \(diag\.on && \(view\.frame \|\| 0\) % 4 === 0\) \{ diag\.ray = rayProbe/);
   assert.match(SRC3D, /'ray ' \+ st\.diag\.ray\.seen \+ '\/' \+ st\.diag\.ray\.of/, 'perf 表示に ray の 見え かた');
-  assert.match(SRC3D, /if \(med > 22 && dpr > 1\.5 \+ 1e-6\)/, '解像度の 自動調整(1.5 まで)');
+  const {walkPixelRatio}=await import('../meguru-3d.mjs');
+  assert.equal(walkPixelRatio(2,22),2);
+  assert.equal(walkPixelRatio(1.6,23),1.5);
+  assert.equal(walkPixelRatio(1.5,100),1.5);
+  assert.equal(walkPixelRatio(1.16,35,true),1);
+  assert.equal(walkPixelRatio(.76,44,true,true),.72);
   assert.ok(!/opacity\s*=\s*[^;]*(dist|Math\.hypot)/.test(SRC3D), 'きょりで 透明に しない');
 });
 

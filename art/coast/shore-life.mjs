@@ -1,5 +1,7 @@
 // Trial-only market tickets and catch belong to this walk. Moving between
 // the mainland and island keeps the basket, but never writes a pet save.
+import {makeFieldNotes,shoreCatch} from './field-notes.mjs';
+
 export function addShoreLife(T,scene,world,M,terr,keep,trial){
   const study=world.harbour.artStudy, visit=trial.marketVisit;
   const counter=study.counterFront, pier=study.fishing;
@@ -31,8 +33,12 @@ export function addShoreLife(T,scene,world,M,terr,keep,trial){
   }
   scene.add(crab);
   const crabZ=study.z+116,crabX=Math.max(study.x-76,M.shoreX(world,crabZ)+46);
-  let castAt=null;
-  function update(seconds,player){
+  let storage;
+  try{storage=globalThis.localStorage;}catch{/* Use in-memory notes when storage is disabled. */}
+  const notes=makeFieldNotes(storage);
+  let castAt=null,environment={},castSpecies='アジ';
+  function update(seconds,player,env){
+    environment=env||{};
     const x=crabX+Math.sin(seconds*.54)*27, z=crabZ+Math.cos(seconds*.29)*10;
     crab.position.set(x,terr.surfaceY(x,z)+.6,-z);crab.rotation.y=Math.sin(seconds*.29)*.42;
     crab.visible=Math.hypot(player.x-x,player.z-z)<410;
@@ -47,6 +53,9 @@ export function addShoreLife(T,scene,world,M,terr,keep,trial){
     }
   }
   function near(p){
+    const shelf=study.reefWalk;
+    if(shelf && Math.abs(p.z-shelf.z)<shelf.half && p.x<M.shoreX(world,p.z)-215 && p.x>M.shoreX(world,p.z)-440)
+      return {life:'cave',label:'岩の壁をしらべる',hint:'岩棚の北側に扇の形をした化石が見える。'};
     if(Math.hypot(p.x-pier.x,p.z-pier.z)<84){
       let label='釣り糸をたらす',hint='桟橋の竿を借りて釣りができる。';
       if(castAt!==null){
@@ -65,16 +74,20 @@ export function addShoreLife(T,scene,world,M,terr,keep,trial){
     return null;
   }
   function act(action){
+    if(action==='cave'){
+      if(!visit.caveSeen)notes.record('海食洞の貝層');visit.caveSeen=true;
+      return '波の上に昔の海底が残っている。貝の層を磯の手帳に記録した。';
+    }
     if(action==='market'){
       if(visit.tickets>0){visit.tickets--;visit.meals++;return '焼き魚を一包み受け取った。浜券は残り'+visit.tickets+'枚。';}
       if(visit.caught){visit.caught--;visit.tickets++;return '釣った魚1尾と浜券1枚を交換した。';}
       return '焼きたての魚の香り。桟橋で釣れた魚を持ってくると、浜券と交換できるよ。';
     }
-    if(action==='crab'){visit.crabSeen=true;return '磯の観察記録：イソガニ。石の色にまぎれ、小さなはさみを動かしている。';}
-    if(castAt===null){castAt=performance.now();return '糸をたらした。赤い浮きに注目しよう。';}
+    if(action==='crab'){if(!visit.crabSeen)notes.record('イソガニ');visit.crabSeen=true;return '磯の観察記録：イソガニ。石の色にまぎれ、小さなはさみを動かしている。';}
+    if(castAt===null){castSpecies=shoreCatch(environment);castAt=performance.now();return '糸をたらした。赤い浮きに注目しよう。';}
     const bite=performance.now()-castAt>=2500;castAt=null;
     if(!bite)return 'そっと糸を巻き戻した。';
-    visit.caught++;return 'アジが釣れた！　魚かごに'+visit.caught+'尾。魚市場へ持っていこう。';
+    visit.caught++;notes.record(castSpecies);return castSpecies+'が釣れた！　魚かごに'+visit.caught+'尾。魚市場へ持っていこう。';
   }
-  return {near,act,update};
+  return {near,act,update,notes};
 }

@@ -110,71 +110,133 @@ export function addHeadland(T, scene, world, M, terr, keep) {
     // side of its inlet. Its vault opens toward the working quay. It lies
     // completely beyond the bank, with clear water between it and the ferry.
     const archZ=world.harbour.dock.z-380;
-    const strata=['#c0b59b','#c2b7a1','#ccc3aa','#c8bda4','#d0c4ac','#c6bfa8',
-      '#d9cbb0','#cec3ac','#d6cab2','#d3c8ae','#d8ceba','#c8c0a7'];
-    let prev=null;
-    for(let i=0;i<=56;i++) {
-      const u=i/56, along=-38+u*765, q=(along-420)/120;
-      const frontZ=archZ-21*Math.sin(u*8)-51*u;
-      const lower=Math.abs(q)<1 ? 172*Math.pow(1-q*q,.56) : -19;
-      const shape=Math.pow(Math.max(0,Math.sin(Math.PI*u)),.48);
-      const roof=Math.max(lower+18,12+shape*(253+44*Math.sin(6*u)+21*Math.sin(17*u)+7*Math.cos(38*u)));
-      const face=[],away=[];
-      for (let j=0;j<layers.length;j++){
-        const h=layers[j], bend=h*(1-h)*(.13*Math.sin(6*u+.6*h)+.12*Math.sin(21*u+3*h));
-        const y=lower+(roof-lower)*(h+bend);
-        const crack=6*Math.cos(32*u+1.6*h)+3*Math.sin(87*u+3*h);
-        const z=frontZ+Math.sin(j*1.2+u*18)*1.5+crack-h*h*14+15*Math.cos(19*u+2*h);
-        // Keep the closing end of the cape on the water side of the bank.
-        const off=50+along+12*Math.sin(u*18);
-        face.push(xyz(off,y,z));
-        const bz=z-45-116*shape;
-        away.push([face[j][0]-18*shape,y+5*h,-bz]);
+    const alongAt=u=>-70+878*u;
+    const frontAt=u=>archZ-38*Math.sin(u*6.7)-69*u+14*Math.cos(23*u);
+    const wave=(u,v)=>.48*Math.sin(22*u+2*v)+.29*Math.sin(51*u-3*v)+.23*Math.cos(104*u+5*v);
+    const span=70, levels=15;
+    let previousRow;
+    for(let i=0;i<=span;i++) {
+      const u=i/span, along=alongAt(u), cave=(along-442)/126;
+      const base=Math.abs(cave)<1 ? 173*Math.pow(1-cave*cave,.56)*(1+.093*Math.sin(cave*3.4)) : -23;
+      const shoulders=Math.max(0,Math.sin(Math.PI*u))**.64;
+      const high=Math.max(base+18,6+shoulders*(244+47*Math.sin(6*u+.4)+15*Math.sin(18*u)+10*wave(u,1)));
+      const face=[],back=[];
+      for(let j=0;j<=levels;j++){
+        const h=j/levels;
+        const shear=19*wave(u,h)*Math.sin(Math.PI*h)+9*h*Math.cos(u*24);
+        const alongRow=along+shear;
+        const y=base+(high-base)*h+5*Math.sin(Math.PI*h)*wave(u,h*2.3);
+        // Water-cut talus widens each foot. Deep parallel joints and hollow
+        // alveoli break up the wave-exposed face at several scales.
+        const foot=26*Math.exp(-5*h)*(1-Math.exp(-Math.abs(cave*cave-1)*2));
+        const ribs=26*Math.cos(26*u+1.4*h)+11*Math.cos(49*u-2.5*h);
+        const pockets=7*Math.sin(43*u+5*h)*Math.sin(13*h+u*12);
+        const z=frontAt(u)+foot+ribs*(.45+.65*Math.sin(Math.PI*h))+
+          12*Math.sin(h*5+u*11)+pockets-10*h*h;
+        face.push(xyz(alongRow+124,y,z));
+        back.push([face[j][0]-24*shoulders,y+8*h,-(frontAt(u)-44-104*shoulders+9*wave(u,h))]);
       }
-      if(prev){
-        const [a,b]=prev;
-        for(let j=0;j<layers.length-1;j++) {
-          const daylight=.98+.07*Math.cos(18*u+layers[j]*.8)+.018*random();
-          quad(a[j],a[j+1],face[j+1],face[j],strata[j],daylight);
-          quad(b[j],away[j],away[j+1],b[j+1],strata[j],daylight*.89);
+      if(previousRow){
+        const [old,behind]=previousRow;
+        for(let j=0;j<levels;j++){
+          const h=(j+.5)/levels;
+          const warm=.56+.19*wave(u,h)+.12*Math.cos(u*32+h*5);
+          const dapple=.86+warm*.19;
+          const salt=h>.77?'#d4c7ab':base<0 && h<.11?'#929d96':'#cfc3ab';
+          quad(old[j],old[j+1],face[j+1],face[j],salt,dapple);
+          quad(behind[j],back[j],back[j+1],behind[j+1],salt,dapple*.96);
         }
-        quad(a[0],face[0],away[0],b[0],'#89948d');
-        quad(a.at(-1),b.at(-1),away.at(-1),face.at(-1),'#789268');
-        // Silhouetted coastal scrub in small clumps, growing from the crest.
-        if (i%2===0 && roof>80){
-          const v=face.at(-1), r=10+random()*20, y=v[1]-3;
-          const peak=[v[0]-3,y+8+random()*15,v[2]+r*.2];
-          for(let k=0;k<7;k++){
-            const a=k*Math.PI*2/7,b=(k+1)*Math.PI*2/7;
-            tri([v[0]+r*Math.cos(a),y,v[2]+r*.72*Math.sin(a)],peak,
-              [v[0]+r*Math.cos(b),y,v[2]+r*.72*Math.sin(b)],k%2?'#768966':'#697e59');
-          }
-        }
+        quad(old[0],face[0],back[0],behind[0],'#81918d');
+        quad(old.at(-1),behind.at(-1),back.at(-1),face.at(-1),'#7c8563');
       }
-      if(i===0 || i===56)quad(face[0],away[0],away.at(-1),face.at(-1),'#cfbea3');
-      prev=[face,away];
+      if(i===0 || i===span)quad(face[0],back[0],back.at(-1),face.at(-1),'#c1b397');
+      previousRow=[face,back];
+    }
+    // Interlocking limestone knuckles with their own tilted bedding. Each
+    // knuckle has a weathered toe, a sloping crown and an uneven radial rim.
+    function crag(x,y,z,rx,ry,rz,seed,cover){
+      const sides=9,phase=seed*2.4,radii=[];
+      for(let k=0;k<sides;k++)radii.push(.80+.16*Math.cos(phase+k*1.87)+.13*random());
+      let prev;
+      const bands=[[-.85,.47],[-.43,.92],[.06,1],[.54,.81],[.83,.50]];
+      const cap=[x+rx*.14,y+ry,z-rz*.08];
+      for(let j=0;j<bands.length;j++){
+        const [h,r]=bands[j];
+        const ring=radii.map((v,k)=>{
+          const a=k*2*Math.PI/sides+phase+.09*h;
+          return [x+rx*(Math.cos(a)*v*r+.12*h),
+            y+ry*(h+.094*Math.sin(a+phase)+.06*Math.sin(2*a+j*.6)),
+            z+rz*(Math.sin(a)*r*v-.13*h)];
+        });
+        if(prev)for(let k=0;k<sides;k++){
+          const n=(k+1)%sides;
+          quad(prev[n],prev[k],ring[k],ring[n],cover?
+            (j<3?'#748060':'#85916c'):(j<2?'#b2afa0':'#d0c3a7'),.92+.09*random());
+        }
+        prev=ring;
+      }
+      for(let k=0;k<sides;k++)tri(prev[k],cap,prev[(k+1)%sides],
+        cover?'#929a72':'#d0c3a7',.91+.12*random());
+    }
+    for(let i=0;i<94;i++){
+      const u=.035+random()*.92,along=alongAt(u),q=(along-442)/126;
+      if(Math.abs(q)<1.05)continue;
+      const z=frontAt(u),x=bank(z)+side*(along+125);
+      const scale=.48+random()*.85, height=15+random()*30;
+      crag(x,6+height*.38,-z+15+random()*48,31*scale,height,29*scale,i,false);
+    }
+    for(let i=1;i<43;i++){
+      const u=i/44,along=alongAt(u),cave=(along-442)/126;
+      const base=Math.abs(cave)<1?173*Math.pow(1-cave*cave,.56)*(1+.093*Math.sin(cave*3.4)):-23;
+      const h=Math.max(base+18,6+Math.sin(Math.PI*u)**.64*(244+47*Math.sin(6*u+.4)+15*Math.sin(18*u)+10*wave(u,1)));
+      const z=frontAt(u),x=bank(z)+side*(along+124);
+      crag(x,h-4,-z+18,20+random()*17,10+random()*12,18+random()*16,i,true);
     }
   }
-  if(world.harbour.artStudy?.harborLife){
-    // Intertidal groups crest above the actual water, with low, stained
-    // undercuts and sun-bleached shoulders. Keep the ferry channel clear.
-    for(const [z0,off] of [[5350,38],[5245,65],[5162,104],[5040,71],[4820,117],[4330,86],[4200,170]]){
-      for(let i=0;i<4;i++){
-        const z=z0+(random()-.5)*73,x=bank(z)-off-random()*43;
-        const radius=11+random()*29,height=radius*(.26+.27*random());
-        let last;
-        for(const [h,r,tone] of [[-12,.76,'#677b72'],[1,1,'#718477'],[height*.57,.85,'#968e7e'],[height,.36,'#c3b29b']]){
-          const ring=[];
-          for(let j=0;j<10;j++){
-            const a=j*Math.PI/5,spread=r*radius*(.92+.12*Math.sin(3*a+i));
-            ring.push([x+Math.cos(a)*spread*1.4,h+Math.cos(a+i)*height*.12,-z+Math.sin(a)*spread*.67]);
-          }
-          if(last)for(let j=0;j<10;j++){
-            const n=(j+1)%10;quad(last[j],ring[j],ring[n],last[n],tone,.92+random()*.13);
-          }
-          last=ring;
-        }
-        for(let k=1;k<9;k++)tri(last[0],last[k],last[k+1],'#bdae98');
+  const shelf=world.harbour?.artStudy?.reefWalk;
+  if(shelf){
+    // A wave-planed shelf runs below the existing vault, with lower ragged
+    // edges outside the safe walking surface. No open-water floor or teleport.
+    const offsets=[-shelf.inland,-66,-38,0,32,69,110,151,193,232,276,319,363,404,449,489,532,shelf.reach];
+    let last=null;
+    for(const [i,d] of offsets.entries()){
+      const shoulder=8+6*Math.sin(i*2.3);
+      const zs=[-shelf.half-shoulder,-shelf.half,-44,-15,16,48,shelf.half,shelf.half+shoulder];
+      const row=zs.map((v,j)=>{
+        const z=shelf.z+v,x=bank(z)-d;
+        const h=M.reefShelfY(world,x,Math.min(shelf.z+shelf.half,Math.max(shelf.z-shelf.half,z)));
+        return [x,(h??8)-(j===0||j===7?22:0),-z];
+      });
+      if(last)for(let j=1;j<row.length;j++){
+        const edge=j===1||j===7;
+        quad(last[j-1],last[j],row[j],row[j-1],edge?'#697f71':['#b8afa0','#b2b0a1','#b7ad9a'][(i+j)%3],.96+.035*Math.cos(i*2+j));
+      }
+      last=row;
+    }
+    // Exposed fossil bed on the north shoulder, beyond the walking lane.
+    const x0=bank(shelf.z)-320,z0=shelf.z+shelf.half+9;
+    const point=(x,y,z)=>[x0+x,y,-z0-z];
+    const ledges=[[0,-5],[4,15],[11,36],[18,59],[33,78],[57,91]];
+    for(let j=1;j<ledges.length;j++){
+      const [lo,y0]=ledges[j-1],[hi,y1]=ledges[j];
+      for(let i=0;i<11;i++){
+        const a=-87+i*16,b=a+16,noise=u=>Math.sin(u*.071)*4+Math.cos(u*.029)*6;
+        quad(point(a,y0,lo+noise(a)),point(b,y0,lo+noise(b)),point(b,y1,hi+noise(b)),point(a,y1,hi+noise(a)),j%2?'#958a72':'#b7a685');
+      }
+    }
+    // Paired raised curves in the face of the bed remain visible while
+    // circling the fossil. The fan ribs are geometry, including in silhouette.
+    for(const [cx,cy,sc] of [[-44,32,1],[5,52,.8],[47,30,.65]]){
+      const face=(x,y)=>{
+        const along=cx+x*sc,h=cy+y*sc;
+        const t=Math.max(0,Math.min(1,(h-15)/44));
+        return point(along,h,4+14*t+Math.sin(along*.071)*4+Math.cos(along*.029)*6-2);
+      };
+      for(let j=0;j<9;j++){
+        const a=-1+j*.25,dx=Math.sin(a),dy=Math.cos(a);
+        const tip=face(19*dx,17*dy),base=face(0,-2);
+        const left=face(9*dx-1.1,9*dy+.8),right=face(9*dx+1.1,9*dy+.8);
+        tri(base,left,tip,'#e8d2a0');tri(base,tip,right,'#bcaa81');
       }
     }
   }

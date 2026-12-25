@@ -2603,6 +2603,9 @@
         const stall=artStudy.marketStall={x:1045,z:5060,yaw};
         artStudy.counterFront={x:stall.x-63*Math.cos(yaw)+104*Math.sin(yaw),
           z:stall.z-63*Math.sin(yaw)-104*Math.cos(yaw)};
+        // This reef crosses the actual vault at z=7605 on the far cape.
+        // Both its shelf mesh and traversable boundary use these dimensions.
+        artStudy.reefWalk={z:7605,half:71,reach:570,inland:98};
         artStudy.fishing={x:dock.end+205,z:dock.z-28};
         artStudy.shadeTrees=[{x:1270,z:5395,h:412},{x:1165,z:5510,h:439},{x:1250,z:4780,h:363}];
       }
@@ -2721,7 +2724,7 @@
       const denom = openSpots.length + foundSecrets;
       return {
         regionId: world.regionId, len: world.len, halfW: world.halfW,
-        ground: world.ground, terrain: world.terrain || null, streaming: L.streaming,
+        ground: world.ground, terrain: world.expeditionWetland ? {kind:'creek',half:56,pts:world.expeditionWetland.pts.map(p=>[p.x,p.z,p.w])} : world.terrain || null, streaming: L.streaming,
         zones, spots, spotsHidden, paths, landmarks, destinations: publicDestinations(world),
         here: rec.here || null,
         progress: {
@@ -2745,8 +2748,13 @@
       const u = clamp((x-edge+300)/600,0,1);
       return u*u*(3-2*u);
     }
-    function woodlandMeadow() {
-      return { ...WORLDS.forest, halfW: 1400, len: 2200, terrain: null,
+    function brookSection(z) {
+      const u=(z-1070)/270;
+      return {x:-145*Math.sin(u)-46*Math.sin(u*1.9),z,
+        w:38+68*Math.exp(-((z-1610)**2)/145000)+9*(1-Math.cos(u))};
+    }
+    function woodlandMeadow(expedition) {
+      const plain={ ...WORLDS.forest, halfW: 1400, len: 2200, terrain: null,
         ground: ['#aabe78','#869a60'], path: '#c4b18a', frame:null, fore:null,
         zones: [
           Z('woods','こならの森',{ light:.92, anim:'leaves', tint:'#86a984' }),
@@ -2761,6 +2769,17 @@
           sp('hill','牧草地の見晴らし',500,580,100,'edge',1,{zone:'meadow'})
         ], paths:[['grove','edgecamp','narrow'],['edgecamp','fieldpath','narrow'],['fieldpath','farmyard','narrow']]
       };
+      if(expedition){
+        plain.zones=plain.zones.concat(Z('fen','ヨシの低湿地',{anim:'grass',open:1.07,tint:'#88a486'}));
+        plain.spots=plain.spots.concat(
+          sp('reedbridge','ハンノキ橋',0,1070,75,'path',2,{zone:'fen'}),
+          sp('springbank','湧き水の岸',brookSection(365).x-92,365,90,'rest',1,{zone:'woods'}),
+          sp('reedbed','トンボの入江',brookSection(1630).x+122,1630,105,'grove',2,{zone:'fen'}));
+        plain.paths=plain.paths.filter(([a,b])=>a!=='edgecamp'||b!=='fieldpath')
+          .concat([['edgecamp','reedbridge','narrow'],['reedbridge','fieldpath','narrow'],
+            ['fieldpath','reedbed','narrow'],['grove','springbank','narrow']]);
+      }
+      return plain;
     }
     function populateWoodlandMeadow(world) {
       // All coordinates (including collision and the map) use the same terrain origin.
@@ -2769,6 +2788,10 @@
       for(let i=0;i<690;i++){
         const x=(hrand('wood-x'+i)*2-1)*world.halfW,z=85+hrand('wood-z'+i)*(world.len-170);
         if(Math.hypot(x-world.entry.x,z-world.entry.z)<85)continue;
+        if(world.expeditionWetland){
+          const brook=brookSection(z);
+          if(Math.abs(x-brook.x)<brook.w+55 || world.segments.some(seg=>segDist3d(seg,x,z).d<seg.half+25))continue;
+        }
         const field=meadowWeight(x,z), sample=hrand('wood-species'+i);
         const tree=sample < .64*(1-field)+.025*field;
         const emoji=tree?(i%4?'🌳':'🌲'):(i%13===0?'🪨':i%5===0?'🌼':'🌿');
@@ -2780,7 +2803,7 @@
       world.landscapeWeight=meadowWeight;
     }
     function* buildWorldSteps(regionId, registry, opts = {}) {
-      let base = opts.landscape ? woodlandMeadow() : WORLDS[regionId] || WORLDS.home;
+      let base = opts.landscape ? woodlandMeadow(opts.expeditionLand) : WORLDS[regionId] || WORLDS.home;
       if (regionId === 'sea' && world3dOn(regionId, opts)) {
         const berth = base.spots.find(q => q.id === 'breakwater');
         const apron = sp('quay', '桟橋の入口', berth.x + 335, berth.z, 72, 'path', 0, { zone: 'port' });
@@ -2810,6 +2833,12 @@
         backdrop: (local && local.backdrop) || base.backdrop || 'hills', lane: base.lane || [], wall: (local && local.wall) || base.wall || ['🌳'], hint: base.hint || ['✨'], edge: base.edge || '#8a7a5a', sky: base.sky || null, floor: base.floor || null, glowPath: !!base.glowPath,
         markStyle: base.marks || { color: '#88aa66', kind: 'tuft' }, ambience: base.ambience || null, entry: base.spots[0], hub: base.spots.find((s) => s.hub) || base.spots[1] || base.spots[0] };
       world.segments = pathSegments(base);
+      if(opts.landscape && opts.expeditionLand){
+        const pts=Array.from({length:65},(_,i)=>brookSection(1070+(i-30)*40));
+        world.expeditionWetland={pts,section:brookSection};
+        world._streams3d=[{id:'alder-brook',kind:'creek',half:56,pts,nodes:[],
+          crossings:streamCrossings3d(world,pts,[],[])}];
+      }
       const deckPath = world.segments.find(path => (path.a.id === 'quay' && path.b.id === 'breakwater') ||
         (path.a.id === 'islandPier' && path.b.id === 'quay'));
       if (deckPath) deckPath.half = 40;
@@ -4123,12 +4152,25 @@
       for (let i = 0; i < pts.length - 1; i++) { const [ax, az] = pts[i], [bx, bz] = pts[i + 1]; if (z >= az && z <= bz) return ax + (bx - ax) * ((z - az) / (bz - az || 1)); }
       return pts[pts.length - 1][0];
     }
+    function reefShelfY(world,x,z){
+      const shelf=world.harbour?.artStudy?.reefWalk;
+      if(!shelf || Math.abs(z-shelf.z)>shelf.half)return null;
+      const d=shoreX(world,z)-x;
+      if(d< -shelf.inland || d>shelf.reach)return null;
+      const bank=Math.max(0,1-Math.max(0,d)/145);
+      // Keep the central walkable rock above the highest driven wave.
+      // Its inland edge eases into the sand over the last eighty units.
+      const join=Math.min(1,Math.max(0,(d+shelf.inland)/80));
+      return (17+3*Math.sin((d+27)/67)+1.7*Math.cos((z-shelf.z)/29+d/110)+bank*2)*join;
+    }
     // みずの ある 地域は あるける よこはばが せまい(うみの なかへは はいらない)
     function clampToWorld(pt, world) {
       const hw = world.halfW || RULES.xBound;
       let lo = world.minX != null ? world.minX : -hw, hi = world.maxX != null ? world.maxX : hw;
       const sx = shoreX(world, pt.z);
       if (sx != null) { if (world.terrain.side < 0) lo = sx + 30; else hi = sx - 30; }
+      const shelf=world.harbour?.artStudy?.reefWalk;
+      if(shelf && Math.abs(pt.z-shelf.z)<=shelf.half-13)lo=sx-shelf.reach+16;
       const dock = world.harbour?.dock;
       if (dock && Math.abs(pt.z - dock.z) <= dock.halfWidth - 8) lo = Math.min(lo, dock.end + 8);
       pt.x = clamp(pt.x, lo, hi); pt.z = clamp(pt.z, RULES.zMargin, world.len - RULES.zMargin); return pt;
@@ -4222,6 +4264,9 @@
       const before = penetrationAt(world, ox, oz, rad, skipWater);
       pt.x = nx; pt.z = nz;
       if (!noClamp) {
+        const shelf=world.harbour?.artStudy?.reefWalk;
+        if(shelf && reefShelfY(world,ox,oz)!==null && nx<shoreX(world,nz)+30)
+          pt.z=clamp(nz,shelf.z-shelf.half+13,shelf.z+shelf.half-13);
         const dock = world.harbour?.dock;
         if (dock && harbourDeckY(dock, ox, oz) !== null && nx < shoreX(world, nz) + 30)
           pt.z = clamp(nz, dock.z - dock.halfWidth + 8, dock.z + dock.halfWidth - 8);
@@ -4641,7 +4686,7 @@
       function enterRegion(regionId, opts = {}) {
         if(world)endAccompany('region_change');
         if (opts.registry) registry = opts.registry;
-        world = buildWorld(regionId, registry, { locality: opts.locality != null ? opts.locality : init.locality, world3d: init.world3d, landscape: init.landscape });   // world3d: テストだけ(ふだんは フラグ)
+        world = buildWorld(regionId, registry, { locality: opts.locality != null ? opts.locality : init.locality, world3d: init.world3d, landscape: init.landscape, expeditionLand:init.expeditionLand });   // world3d: テストだけ(ふだんは フラグ)
         world.expr = exprCfg;   // 新しい せかいの 住民は expr なし から はじまる(まえの 地域の 表情は もちこまない)
         party = companionsOf(registry);
         // となりから 入って きた ときは、その connection の 入口 spot から はじめる。
@@ -8721,6 +8766,13 @@
           mc.beginPath(); mc.moveTo(edge, toY(t.pts[0][1]));
           for (const [x, z] of t.pts) mc.lineTo(toX(x), toY(z));
           mc.lineTo(edge, toY(t.pts[t.pts.length - 1][1])); mc.closePath(); mc.fill();
+        } else if(t.kind==='creek') {
+          mc.lineCap='round';
+          for(let i=1;i<t.pts.length;i++){
+            const [x,z,w]=t.pts[i],prev=t.pts[i-1];
+            mc.lineWidth=Math.max(2.5,(w+prev[2])*s);
+            mc.beginPath();mc.moveTo(toX(prev[0]),toY(prev[1]));mc.lineTo(toX(x),toY(z));mc.stroke();
+          }
         } else {
           mc.lineWidth = Math.max(2.5, (t.half || 200) * 2 * s); mc.lineJoin = 'round'; mc.lineCap = 'round';
           mc.beginPath(); t.pts.forEach(([x, z], i) => (i ? mc.lineTo(toX(x), toY(z)) : mc.moveTo(toX(x), toY(z)))); mc.stroke();
@@ -9271,6 +9323,40 @@
       const stack = [];
       const worldBtn = box.querySelector('.mgr-map-world');
       const closeBtn = box.querySelector('.mgr-map-close');
+      let closeRelief=null, mapClosed=false;
+      if(hooks.relief){
+        const reliefBtn=document.createElement('button');
+        reliefBtn.type='button';reliefBtn.className='mg-tap-btn';reliefBtn.textContent='立体';
+        closeBtn.before(reliefBtn);
+        reliefBtn.onclick=async()=>{
+          reliefBtn.disabled=true;
+          try{
+            const {openRelief}=await import('./art/coast/relief.mjs');
+            if(!mapClosed)closeRelief=openRelief(box,hooks.relief(),()=>{closeRelief=null;reliefBtn.focus();});
+          }catch{tip.textContent='立体地図を読み込めませんでした。もう一度お試しください。';tip.classList.remove('hidden');}
+          finally{reliefBtn.disabled=false;}
+        };
+      }
+      if(hooks.notes){
+        const notesBtn=document.createElement('button');
+        notesBtn.type='button';notesBtn.className='mg-tap-btn';notesBtn.textContent='磯の手帳';
+        // Keep the bottom row of map controls reachable at phone width.
+        box.querySelector('.mgr-map-top').appendChild(notesBtn);
+        notesBtn.onclick=()=>{
+          const panel=document.createElement('section');
+          panel.setAttribute('aria-label','磯の手帳');
+          panel.style.cssText='position:absolute;inset:4%;overflow:auto;z-index:12;padding:18px;background:#fff7e5;color:#384640;border:1px solid #9d977d;border-radius:12px';
+          const title=document.createElement('h3');title.textContent='磯の手帳';panel.appendChild(title);
+          const entries=hooks.notes();
+          if(!entries.length){const p=document.createElement('p');p.textContent='桟橋の竿で魚を釣ったり、磯で貝やカニを見つけたりすると、ここに記録されます。';panel.appendChild(p);}
+          for(const entry of entries){
+            const name=document.createElement('strong'),detail=document.createElement('p');
+            name.textContent=entry.name+'　×'+entry.count;detail.textContent=entry.detail;panel.append(name,detail);
+          }
+          const backBtn=document.createElement('button');backBtn.type='button';backBtn.textContent='手帳を閉じる';
+          backBtn.onclick=()=>{panel.remove();notesBtn.focus();};panel.appendChild(backBtn);box.appendChild(panel);backBtn.focus();
+        };
+      }
       // ほかの 地域の ちずは、セーブの きろみから 組む(そこへ ワープは しない #32)
       const foreignCache = new Map();
       let registry = null;
@@ -9414,7 +9500,7 @@
         } else { panX *= z1 / z0; panY *= z1 / z0; } // がめんの まんなかは そのまま
         zoom = z1; draw();
       });
-      const close = () => { if (!box.parentNode) return; box.parentNode.removeChild(box); if (typeof window !== 'undefined') window.removeEventListener('resize', onResize); if (hooks.onClose) hooks.onClose(); };
+      const close = () => { if (!box.parentNode) return; mapClosed=true; closeRelief?.(); box.parentNode.removeChild(box); if (typeof window !== 'undefined') window.removeEventListener('resize', onResize); if (hooks.onClose) hooks.onClose(); };
       closeBtn.addEventListener('click', () => { if (!back()) close(); });
       worldBtn.addEventListener('click', goWorld);
       const onResize = () => { measure(); draw(); };
@@ -9448,7 +9534,8 @@
       const regionId0 = landscape || exprQaOn ? 'forest' : regionOf(state.regionId, 'meguru:start');
       // 表情 QA の あいだは セーブに なにも 書かない(であった・はなした・spot / ちずの きろく。QA の 住民や forest の 発見を のこさない)
       const persistOk = !exprQaOn && !landscape;
-      const sim = createSimulation({ landscape, socialSession, regionId: regionId0, locality, discovered: typeof S.discoveredSpots === 'function' ? S.discoveredSpots(regionId0) : [],
+      const expeditionLand=landscape && /[?&]expeditionLand=1(?:&|$)/.test(q);
+      const sim = createSimulation({ landscape, expeditionLand, socialSession, regionId: regionId0, locality, discovered: typeof S.discoveredSpots === 'function' ? S.discoveredSpots(regionId0) : [],
         residentExpression: !/[?&]mgexpr=0(?:&|$)/.test(q), forceEmotion: forceM ? forceM[1] : null,
         registry: exprQaOn ? expressionQaRegistry() : undefined });
       let running = true, rafId = null, last = null, frame = 0, banner = null, bannerUntil = 0, lastHint = null;
@@ -10576,7 +10663,10 @@
           updateGuide();
           if (landscape) {
             const weight = meadowWeight(sim.player.x, sim.player.z);
-            spotEl.textContent = weight < .32 ? 'こならの森' : weight > .68 ? '丘の農村' : '森と牧草地のあいだ';
+            const brook=sim.world.expeditionWetland?.section(sim.player.z);
+            spotEl.textContent = brook && Math.hypot(sim.player.x,sim.player.z-1070)<80 ? 'ハンノキ橋' :
+              brook && Math.abs(brook.x-sim.player.x)<brook.w+110 ?
+                (sim.player.z<590?'湧き水の岸':sim.player.z>1360?'ヨシの低湿地':'ハンノキの小川') : weight < .32 ? 'こならの森' : weight > .68 ? '丘の農村' : '森と牧草地のあいだ';
             spotEl.classList.remove('hidden');
           }
         }
@@ -10952,8 +11042,13 @@
         last = null;
         sfx('open');
         mapScreen = openMapScreen(container, sim, {
-          title: () => landscape ? '森と農村のちず' : `${plainLabel(sim.world.regionId)}の ちず`,
+          title: () => expeditionLand ? '森・湿地・農村のちず' : landscape ? '森と農村のちず' : `${plainLabel(sim.world.regionId)}の ちず`,
           world: worldRecord,
+          notes: sim.world.harbour?.artStudy?.harborLife ? ()=>renderer.fieldNotes?.()||[] : null,
+          relief: /[?&]harborLife=1(?:&|$)/.test(q) && renderer.reliefHeight ? ()=>({
+            world:sim.world,player:sim.player,geo:WORLD_GEOGRAPHY,shape:worldMapShape,
+            label:plainLabel,ground:renderer.reliefHeight,shore:shoreX
+          }) : null,
           guide: target => { destination = { ...target, region: sim.world.regionId }; guide.hidden = false; updateGuide(); },
           onClose: () => { mapScreen = null; if (running) { last = null; layoutCanvas(); rafId = requestAnimationFrame(frameFn); } },
         });
@@ -10985,7 +11080,7 @@
       return { stop, layoutInfo, foundInfo, quietMark: quietMarkInfo, spotLevel, openMap, closeMap: () => { if (mapScreen) mapScreen.close(); }, get mapOpen() { return !!mapScreen; }, get mapScreen() { return mapScreen; }, get running() { return running; }, sim, renderer, exprQa, get world() { return sim.world; }, get party() { return sim.party; }, get player() { return sim.player; }, talk, enterWorld, get nearest() { return sim.nearest; }, setPlayer(x, z) { sim.setPlayer(x, z); }, get canvasSize() { return { W, H }; }, get corridor() { return corridorInfo(); }, get corridorStats() { return corrStats; } };
     }
 
-    return { socialSession, computeMapData, prepareExpressions, suspendExpressions: () => expressionView?.suspend(), expressionEvents: expressionView?.session, resetExpressions: () => expressionView?.reset(), mapSpotShown, WORLD_GEOGRAPHY, REGION_FRAME, REGION_LAYER_Y, FRAMED_REGIONS, hasFrame, regionFrame, toGlobal, toLocal, dirToGlobal, dirToLocal, yawToGlobal, yawToLocal, CORRIDOR_STAGE_LEN, CORRIDOR_WAY_FACTOR, worldCorridors, orientCorridor, corridorsFrom, corridorDirection, corridorGraph, findRegionRoute, compassLabel, DISTANT_KIND_OF, DISTANT_RULES, distantFeatures, distantRegistry, distantInView, visibleDistant, CORRIDOR_STAGE_WALK, CORRIDOR_TURN_SPREAD, corridorTurnSpread, CORRIDOR_WIDTH, CORRIDOR_TERRAIN_WIDTH, CORRIDOR_STATE_KEYS, walkCorridorSpecs, walkCorridorSpec, orientWalkCorridor, corridorHeadingAt, corridorStageAt, corridorMode, makeCorridorState, corridorEnterState, corridorExitPose, CONTINUOUS_WALK_ALLOWLIST, continuousWalkMode, corridorDistantBlend, CORRIDOR_COVER_SKIP, corridorCoverSkip, CORRIDOR_PRELOAD, CORRIDOR_PRELOAD_LEAD, CORRIDOR_PRELOAD_STATES, corridorPreloadAction, CORRIDOR_REGION_LOOK, CORRIDOR_REGION_TERRAIN, CORRIDOR_END_MIX, corridorStageLook, corridorSceneryEmojis, createCorridorWalk, worldMapPalette, worldMapLayout, drawWorldMap, WMAP_BOUNDS, worldMapSide, worldMapShape, worldTier1, worldCountable, worldMapData, seedWorldRegions, worldLinksFrom, WORLD_PROGRESS_WEIGHT, spotDiscoveryLevel, WORLDS, WORLD_STYLE, HABITAT, NORMAL_REGIONS, RULES, PATH_HALF, CAM_PROFILES, sampleGroundDetails, shoreX, harbourDeckY, SCENERY_FAUNA, isFaunaEmoji, sceneryPools, auditSceneryFauna, auditSceneryCharacters, characterEmojiMap, SCENERY_CHARACTER_ALLOW, SPOT_STATUE_ALLOW, SCENERY_LINES, moodAt, buildRegistry, auditRegistry, auditScenery, sceneryEmojis, EMOJI_MIST, emojiMistFactor, EMOJI_VARY, emojiVary, RIVERMIST_STOPS, NIGHT_LIFT, LEAF_NIGHT, HORIZON_HAZE, LANDMARK_NEAR, landmarkNearAlpha, buildWorld, buildWorldSteps, worldLayers, STRUCT_ROLE, AREA_ROLE, SPOT_PROP_STRUCT, RENDER_TUNING, OCCLUDER_BOX, OCCLUDER_SHIFT, OCCLUDER_LAYERS, SWAY_AMOUNT, companionsOf, partyFormationSlots, PARTY_LOD, partyLod, talkLine, updateActor, wantActivity, spotLife, routeTo, goalFor, stepDistant, lifeTraits, RESIDENT_EMOTIONS, applyReaction, syncExpression, residentExpression, EXPRESSION_QA_RESIDENTS, expressionQaRegistry, LIFE, REGION_LIFE, SPOT_LIFE, TIME_LIFE, WEATHER_LIFE, createSimulation, createCanvasRenderer, start, pathKey, segKey, MARK_SIGHT, seedMapRecords, mapPalette, mapLayout, drawMap, openMapScreen, reachableSpots, pathSegments, nearestPath, onPath, facingOf, spriteFor, wrapAngle, COLLIDER, COLLIDER_ROLE, colliderOf, buildObstacles, buildCollisionGrid, collidersAt, resolveObstacles, collidesAt, penetrationAt, colliderPenetration, moveWithCollision, clampToWorld, standClear, STAND_CLEAR, setRandom, reenterDetail, TRANSITION, transitionPlan, transitionPhaseAt, transitionCover, wayBetween, regionGates, resolveGate, GATE_PICK, WORLD_THEME, WORLD_MOTION, WORLD_SPACE, REGION_LINE, SKY_OVERRIDE, GEO_AREA, GEO_ASPECT,
+    return { socialSession, computeMapData, prepareExpressions, suspendExpressions: () => expressionView?.suspend(), expressionEvents: expressionView?.session, resetExpressions: () => expressionView?.reset(), mapSpotShown, WORLD_GEOGRAPHY, REGION_FRAME, REGION_LAYER_Y, FRAMED_REGIONS, hasFrame, regionFrame, toGlobal, toLocal, dirToGlobal, dirToLocal, yawToGlobal, yawToLocal, CORRIDOR_STAGE_LEN, CORRIDOR_WAY_FACTOR, worldCorridors, orientCorridor, corridorsFrom, corridorDirection, corridorGraph, findRegionRoute, compassLabel, DISTANT_KIND_OF, DISTANT_RULES, distantFeatures, distantRegistry, distantInView, visibleDistant, CORRIDOR_STAGE_WALK, CORRIDOR_TURN_SPREAD, corridorTurnSpread, CORRIDOR_WIDTH, CORRIDOR_TERRAIN_WIDTH, CORRIDOR_STATE_KEYS, walkCorridorSpecs, walkCorridorSpec, orientWalkCorridor, corridorHeadingAt, corridorStageAt, corridorMode, makeCorridorState, corridorEnterState, corridorExitPose, CONTINUOUS_WALK_ALLOWLIST, continuousWalkMode, corridorDistantBlend, CORRIDOR_COVER_SKIP, corridorCoverSkip, CORRIDOR_PRELOAD, CORRIDOR_PRELOAD_LEAD, CORRIDOR_PRELOAD_STATES, corridorPreloadAction, CORRIDOR_REGION_LOOK, CORRIDOR_REGION_TERRAIN, CORRIDOR_END_MIX, corridorStageLook, corridorSceneryEmojis, createCorridorWalk, worldMapPalette, worldMapLayout, drawWorldMap, WMAP_BOUNDS, worldMapSide, worldMapShape, worldTier1, worldCountable, worldMapData, seedWorldRegions, worldLinksFrom, WORLD_PROGRESS_WEIGHT, spotDiscoveryLevel, WORLDS, WORLD_STYLE, HABITAT, NORMAL_REGIONS, RULES, PATH_HALF, CAM_PROFILES, sampleGroundDetails, shoreX, harbourDeckY, reefShelfY, SCENERY_FAUNA, isFaunaEmoji, sceneryPools, auditSceneryFauna, auditSceneryCharacters, characterEmojiMap, SCENERY_CHARACTER_ALLOW, SPOT_STATUE_ALLOW, SCENERY_LINES, moodAt, buildRegistry, auditRegistry, auditScenery, sceneryEmojis, EMOJI_MIST, emojiMistFactor, EMOJI_VARY, emojiVary, RIVERMIST_STOPS, NIGHT_LIFT, LEAF_NIGHT, HORIZON_HAZE, LANDMARK_NEAR, landmarkNearAlpha, buildWorld, buildWorldSteps, worldLayers, STRUCT_ROLE, AREA_ROLE, SPOT_PROP_STRUCT, RENDER_TUNING, OCCLUDER_BOX, OCCLUDER_SHIFT, OCCLUDER_LAYERS, SWAY_AMOUNT, companionsOf, partyFormationSlots, PARTY_LOD, partyLod, talkLine, updateActor, wantActivity, spotLife, routeTo, goalFor, stepDistant, lifeTraits, RESIDENT_EMOTIONS, applyReaction, syncExpression, residentExpression, EXPRESSION_QA_RESIDENTS, expressionQaRegistry, LIFE, REGION_LIFE, SPOT_LIFE, TIME_LIFE, WEATHER_LIFE, createSimulation, createCanvasRenderer, start, pathKey, segKey, MARK_SIGHT, seedMapRecords, mapPalette, mapLayout, drawMap, openMapScreen, reachableSpots, pathSegments, nearestPath, onPath, facingOf, spriteFor, wrapAngle, COLLIDER, COLLIDER_ROLE, colliderOf, buildObstacles, buildCollisionGrid, collidersAt, resolveObstacles, collidesAt, penetrationAt, colliderPenetration, moveWithCollision, clampToWorld, standClear, STAND_CLEAR, setRandom, reenterDetail, TRANSITION, transitionPlan, transitionPhaseAt, transitionCover, wayBetween, regionGates, resolveGate, GATE_PICK, WORLD_THEME, WORLD_MOTION, WORLD_SPACE, REGION_LINE, SKY_OVERRIDE, GEO_AREA, GEO_ASPECT,
       // 3D prototype(meguru-3d.mjs が つかう。2D では つかわない)
       WORLD3D_REGIONS, REGION3D, SEM3D, HIDDEN3D, LANDMARK3D_TYPE, discoveryNotice, world3dOn, relocateRoadSolids3d, worldObjects3d, objectType3d, sceneDressing3d, nearestPath, streams3d, streamDist3d, OBJ3D_HEAD, ACTOR_SIZE, FERRY_BROW_ALONG, glyphSprite, imageFor, TIME_LIGHT, WEATHER_LIGHT, VERBS };
   };

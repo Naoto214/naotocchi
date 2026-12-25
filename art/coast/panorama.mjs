@@ -28,9 +28,100 @@ vec3 skyRadiance(vec3 ray) {
       (pow(orb,350.)*.23+smoothstep(.99979,.99997,orb)*1.25);
 }`;
 
+function harborSea(skyLookup,baked) {
+  // The atlas stores two independent horizontal slopes plus a cellular foam
+  // mask. Its mip chain filters out distant ripples without shimmer.
+  return `varying float depthM; varying vec3 point;
+    uniform sampler2D rippleAtlas;
+    uniform vec4 vessel; uniform float vesselUnit;
+    float boxHit(vec3 origin,vec3 direction,vec3 center,vec3 radius) {
+      vec3 inv=sign(direction)/max(abs(direction),vec3(.0001));
+      vec3 a=(center-radius-origin)*inv,b=(center+radius-origin)*inv;
+      vec3 lo=min(a,b),hi=max(a,b);
+      float near=max(lo.x,max(lo.y,lo.z)),far=min(hi.x,min(hi.y,hi.z));
+      return far>=max(.0,near)?max(.001,near):1.e4;
+    }
+    uniform vec2 gust; uniform float surf;
+    ${skyLookup}
+    void main() {
+      vec3 eye=normalize(cameraPosition-point);
+      float dist=distance(cameraPosition,point);
+      float reach=1.-smoothstep(950.,5300.,dist);
+      vec2 wind=normalize(gust+vec2(.54,.23));
+      vec2 uv=point.xz*.006;
+      vec3 wave=texture2D(rippleAtlas,uv+elapsed*(wind*.017+vec2(.007,0.))).rgb;
+      vec2 slope=wave.rg-.5;
+      ${baked ? '' : `
+        vec2 counter=vec2(uv.y*.77+uv.x*.39,uv.x*-.77+uv.y*.39);
+        slope+=.66*(texture2D(rippleAtlas,counter*1.87-elapsed*.020*wind).rg-.5);
+      `}
+      float swell=sin(point.x*.019+point.z*.006+elapsed*.94);
+      vec3 n=normalize(vec3((slope.x*.44+.037*swell)*reach,1.,slope.y*.34*reach));
+      vec3 reflected=reflect(-eye,n);
+      float grazing=1.-clamp(dot(n,eye),.0,1.);
+      float fr=.025+.83*pow(grazing,4.);
+      float depth=smoothstep(-12.,475.,depthM);
+      float sandRipple=.5+.5*sin(point.z*.095+point.x*.041+3.*wave.r);
+      vec3 bottom=mix(vec3(.33,.48,.40),vec3(.55,.63,.49),sandRipple*.67+.22*wave.b);
+      vec3 shallows=mix(bottom,vec3(.03,.42,.38),smoothstep(-10.,147.,depthM)*.91);
+      vec3 sea=mix(shallows,vec3(.012,.19,.238),depth);
+      sea=mix(sea,vec3(.006,.087,.126),smoothstep(430.,1800.,depthM));
+      sea*=1.-.90*dark; sea*=1.-.26*cloud;
+      vec3 horizon=mix(mix(vec3(.51,.71,.79),vec3(1.35,.65,.32),late),
+        vec3(.047,.060,.084),dark);
+      vec3 refl=${baked?'horizon': 'skyRadiance(vec3(reflected.x,max(.008,reflected.y),reflected.z))'};
+      // Approximate the actual sailing hull's reflection with the same local
+      // dimensions as the 3D vessel. Its wake breaks up the edges naturally.
+      vec2 delta=(point.xz-vessel.xy)/vesselUnit;
+      vec2 forward=vessel.zw,right=vec2(forward.y,-forward.x);
+      vec3 shipSpace=vec3(dot(delta,right),.025,dot(delta,forward));
+      float skirt=length(shipSpace.xz/vec2(1.52,4.05));
+      float hullShade=(1.-smoothstep(.82,1.47,skirt));
+      sea*=1.-.44*hullShade;
+      ${baked ? '' : `
+        if(length(delta)<22. && reflected.y>0.){
+          vec3 ray=vec3(dot(reflected.xz,right),reflected.y,dot(reflected.xz,forward));
+          float hull=boxHit(shipSpace,ray,vec3(0.,.25,.06),vec3(1.21,.24,3.71));
+          float cabin=boxHit(shipSpace,ray,vec3(0.,1.20,-1.23),vec3(.97,.69,1.47));
+          float bridge=boxHit(shipSpace,ray,vec3(0.,2.36,-1.67),vec3(.80,.42,.875));
+          float closest=min(hull,min(cabin,bridge));
+          if(closest<27.){
+            vec3 hit=shipSpace+closest*ray;
+            vec3 paint=vec3(.046,.098,.106);
+            if(closest!=hull){
+              float glass=step(.24,fract((hit.z+hit.x)*1.92))*
+                (1.-smoothstep(.23,.30,abs(hit.y-(closest==cabin?1.37:2.38))));
+              paint=mix(vec3(.56,.47,.36),vec3(.077,.145,.147),glass);
+            }
+            refl=mix(refl,paint*(1.-dark*.85),.82);
+          }
+        }`}
+      vec3 col=mix(sea,refl,fr*.86);
+      vec3 halfAngle=normalize(eye+solar);
+      float spec=pow(max(0.,dot(halfAngle,n)),270.);
+      col+=vec3(1.76,1.02,.44)*spec*(1.-.88*cloud)*(1.-dark);
+      float shore=depthM+5.*sin(point.z*.037+wave.r)+3.*sin(point.z*.098)-surf*12.;
+      float runup=8.+sin(elapsed*.81+point.z*.013)*7.;
+      float vertical=shore-runup;
+      float front=exp(-abs(vertical)*.30);
+      float wake=exp(-max(0.,vertical)*.067)*smoothstep(-1.,3.,vertical);
+      float froth=clamp(.83*front+wave.b*wake*1.3,0.,1.);
+      float breaker=shore-42.-11.*swell;
+      froth=max(froth,exp(-abs(breaker)*.18)*wave.b*(.40+.42*length(gust)));
+      col=mix(col,mix(vec3(.85,.91,.84),vec3(.24,.28,.34),dark),froth*.91);
+      float haze=smoothstep(2100.,9700.,dist);
+      col=mix(col,horizon,haze*.83);
+      gl_FragColor=vec4(col,.73+.27*smoothstep(0.,110.,depthM));
+      #include <colorspace_fragment>
+    }`;
+}
+
 export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere) {
   const harborLife=!!world.harbour?.artStudy?.harborLife;
-  const skyLookup=harborLife ? baseSkyLookup.replace('vec3 col=mix(noon,dusk,late);', `
+  const baked=harborLife && new URLSearchParams(globalThis.location?.search).get('coastLight')==='baked';
+  const skyLookup=harborLife ? baseSkyLookup
+    .replace('uniform sampler2D noonSky, lowSky;', 'uniform sampler2D noonSky, lowSky, cloudField;')
+    .replace('vec3 col=mix(noon,dusk,late);', `
     float high=smoothstep(.025,.44,ray.y);
     float sunward=smoothstep(-.75,.96,dot(normalize(ray.xz+.00001),normalize(solar.xz+.00001)));
     vec3 warm=mix(vec3(.83,.32,.13),vec3(1.75,.60,.16),sunward);
@@ -38,6 +129,15 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere)
     vec3 duskGradient=mix(warm,violet,smoothstep(.015,.28,ray.y));
     float cloudTone=dot(dusk,vec3(.24,.62,.14));
     dusk=mix(duskGradient,dusk,.27+high*.20)*(.92+.14*min(1.,cloudTone));
+    vec2 cloudUV=vec2(az/6.2831853+.662+elapsed*.00085,
+      .19+.46*asin(clamp(ray.y,-.99,1.)) + .027*sin(az+1.));
+    vec3 cloudData=texture2D(cloudField,cloudUV).rgb;
+    float cloudBody=smoothstep(.18,.90,cloudData.r)*smoothstep(-.01,.15,ray.y);
+    vec3 cloudShade=mix(vec3(.48,.29,.29),vec3(.72,.47,.43),sunward);
+    vec3 fringe=vec3(1.25,.78,.53)*(.65+.55*sunward);
+    vec3 eveningCloud=mix(cloudShade,fringe,smoothstep(.33,.72,cloudData.g));
+    dusk=mix(dusk,eveningCloud,cloudBody*(.54+.24*cloud));
+    noon=mix(noon,mix(vec3(.46,.54,.61),vec3(.92,.92,.84),cloudData.g),cloudBody*.30);
     vec3 col=mix(noon,dusk,late);`) : baseSkyLookup;
   const loader=new T.TextureLoader();
   function image(url,isColor,repeat=false){
@@ -55,22 +155,31 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere)
     late:{value:1},dark:{value:0},cloud:{value:0},elapsed:atmosphere.clock,
     gust:atmosphere.wind,surf:atmosphere.pulse
   };
+  if(harborLife){
+    uniforms.vessel={value:new T.Vector4(1e7,1e7,0,1)};
+    uniforms.vesselUnit={value:M.ACTOR_SIZE};
+    uniforms.rippleAtlas={value:image(new URL('./surfaces/tidal-ripples.webp',import.meta.url),false,true)};
+    uniforms.cloudField={value:image(new URL('./surfaces/cirrus-field.webp',import.meta.url),false,true)};
+  }
   const sky=new T.Mesh(keep(new T.SphereGeometry(10300,40,16)),keep(new T.ShaderMaterial({
-    uniforms,side:T.BackSide,depthWrite:false,depthTest:false,
-    vertexShader:'varying vec3 ray; void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    uniforms,side:T.BackSide,depthWrite:false,depthTest:harborLife,
+    vertexShader:`varying vec3 ray; void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+        ${harborLife?'gl_Position.z=gl_Position.w;':''}}`,
     fragmentShader:`varying vec3 ray; ${skyLookup}
       void main(){gl_FragColor=vec4(skyRadiance(ray),1.);
       #include <colorspace_fragment>
       }`
   })));
-  sky.frustumCulled=false;sky.renderOrder=-100;scene.add(sky);
+  sky.frustumCulled=false;// The far-depth sky shades only unoccupied pixels after opaque terrain
+  // and buildings. Transparent water and foliage overlays still follow it.
+  sky.renderOrder=harborLife?1000:-100;scene.add(sky);
   // Photographic sand colour and detail normals follow world coordinates, with
   // coarser tonal variation baked into the underlying continuous heightfield.
   const terrain=scene.getObjectByName('terrain');
   if(terrain){
     const albedo=image(new URL('./surfaces/sand.webp',import.meta.url),true,true);
-    const normal=image(new URL('./surfaces/sand-normal.webp',import.meta.url),false,true);
-    albedo.repeat.setScalar(1.7);normal.repeat.copy(albedo.repeat);
+    const normal=baked?null:image(new URL('./surfaces/sand-normal.webp',import.meta.url),false,true);
+    albedo.repeat.setScalar(1.7);normal?.repeat.copy(albedo.repeat);
     // The original ground colours already contain the sand albedo. Keep
     // their variation, while letting the photographed sand supply its hue.
     const colors=terrain.geometry.getAttribute('color');
@@ -82,8 +191,9 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere)
     const surface=terrain.material;surface.map=albedo;surface.color.set('#fff0d5');
     // Lambert uses the existing contact-shadow shader. Upgrade only the response
     // to lighting and retain its uniforms and world-coordinate contact maps.
-    const granular=keep(new T.MeshStandardMaterial({map:albedo,normalMap:normal,normalScale:new T.Vector2(.62,.62),
-      color:'#fff1d9',roughness:.91,vertexColors:true}));
+    const granular=keep(baked ? new T.MeshLambertMaterial({map:albedo,color:'#fff1d9',vertexColors:true}) :
+      new T.MeshStandardMaterial({map:albedo,normalMap:normal,normalScale:new T.Vector2(.62,.62),
+        color:'#fff1d9',roughness:.91,vertexColors:true}));
     granular.onBeforeCompile=surface.onBeforeCompile;granular.customProgramCacheKey=surface.customProgramCacheKey;
     if(harborLife) {
       // The source photograph contains a dark brown mineral mixture. Reuse its
@@ -93,9 +203,9 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere)
       for(let i=0;i<pos.count;i++)
         shoreFade[i]=Math.max(0,pos.getX(i)-M.shoreX(world,-pos.getZ(i)));
       terrain.geometry.setAttribute('shoreInland',new T.BufferAttribute(shoreFade,1));
-      granular.normalScale.set(.24,.24);
+      granular.normalScale?.set(.24,.24);
       const contactPass=surface.onBeforeCompile;
-      granular.customProgramCacheKey=()=> 'tidal-harbor-quartz-v2';
+      granular.customProgramCacheKey=()=> 'tidal-harbor-quartz-'+(baked?'baked':'lit');
       granular.onBeforeCompile=(shader,renderer)=>{
         contactPass(shader,renderer);
         shader.vertexShader='attribute float shoreInland; varying float sandInland;\n'+shader.vertexShader
@@ -104,7 +214,9 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere)
           .replace('#include <map_fragment>',`
             #include <map_fragment>
             float grit=dot(diffuseColor.rgb,vec3(.27,.59,.14));
-            float shell=clamp(.72+.88*grit,.66,1.06);
+            float shell=clamp(.64+1.24*grit,.61,1.11);
+            float sandRipple=.5+.5*sin(vMapUv.y*34.+1.52*sin(vMapUv.x*8.7)+vMapUv.x*17.);
+            shell*=.966+.050*sandRipple;
             float moisture=1.-smoothstep(7.,104.,sandInland);
             vec3 sand=mix(vec3(.94,.81,.62),vec3(.60,.475,.33),moisture);
             diffuseColor.rgb=sand*shell;
@@ -127,7 +239,7 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere)
           point.x-=surf*10.*exp(-abs(depthM)*.008);
           point.y+=sin(point.x*.009+point.z*.004+elapsed)*(1.+.7*length(gust));
           gl_Position=projectionMatrix*modelViewMatrix*vec4(point,1.);}`,
-      fragmentShader:`varying float depthM;varying vec3 point;uniform vec2 gust;uniform float surf;
+      fragmentShader:harborLife ? harborSea(skyLookup,baked) : `varying float depthM;varying vec3 point;uniform vec2 gust;uniform float surf;
         ${skyLookup}
         void main(){
           vec2 p=point.xz;
@@ -144,18 +256,6 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere)
           waterColor*=mix(1.,.17,dark)*(1.-.3*cloud);
           float fres=.10+.74*pow(1.-max(0.,dot(eye,normal)),3.1);
           vec3 col=mix(waterColor,skyRadiance(bounce),fres);
-          ${harborLife ? `
-            // Clear shallows reveal ribbons of sunlight over a mottled floor.
-            float shelf=1.-smoothstep(80.,410.,depthM);
-            float sunken=sin(p.x*.019+sin(p.y*.016)*1.6)*cos(p.y*.018-.65);
-            float caustic=1.-smoothstep(.028,.17,abs(a+b*.72+c*.32));
-            vec3 bottom=mix(vec3(.16,.40,.35),vec3(.36,.64,.50),.5+.5*sunken);
-            bottom+=caustic*vec3(.18,.20,.105)*atten;
-            col=mix(col,bottom*(1.-dark*.89)*(1.-cloud*.28),shelf*(1.-fres)*.67);
-            float rolls=sin(depthM*.060+t*1.22+p.y*.009+sin(p.y*.028-t*.30));
-            float lace=smoothstep(.76,.96,rolls)*(.50+.5*sin(p.y*.105+a*1.5));
-            col+=vec3(.23,.24,.20)*lace*shelf*atten*(1.-dark*.85);
-          ` : ''}
           float glint=pow(max(dot(bounce,solar),0.),185.)*(.24+.76*max(a*b,0.));
           col+=mix(vec3(1.5,.81,.27),vec3(.5,.67,.94),dark)*glint*(1.-cloud*.86);
           float crest=depthM+5.*sin(p.y*.039)+9.*sin(p.y*.011)-surf*10.;
@@ -174,11 +274,15 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere)
   const town=addVillage(T,scene,world,M,terr,keep,ferry?.root);
   return (air,seconds,env,player,camera)=>{
     sky.position.copy(camera.position);
+    if(harborLife && ferry?.root){
+      const boat=ferry.root;
+      uniforms.vessel.value.set(boat.position.x,boat.position.z,Math.sin(boat.rotation.y),Math.cos(boat.rotation.y));
+    }
     uniforms.solar.value.set(...air.body).normalize();
     if(harborLife && env.time==='evening')uniforms.solar.value.set(-.70,.105,.70).normalize();
     uniforms.late.value=env.time==='morning'||env.time==='evening'?1:0;
     uniforms.dark.value=env.time==='night'?1:0;
     uniforms.cloud.value=Math.min(1,air.cover);
-    trees(air,seconds,env,player);town(air,seconds,env,player);
+    trees(air,seconds,env,player,camera);town(air,seconds,env,player);
   };
 }

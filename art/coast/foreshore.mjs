@@ -80,6 +80,41 @@ export function addForeshore(THREE, scene, world, M, terr, keep) {
   function rand() { seed = (Math.imul(seed,1664525) + 1013904223) >>> 0; return seed / 4294967296; }
   // Layered, weathered intertidal granite. Stations keep the ferry fairway open.
   const stonePos=[], stoneCol=[];
+  const tidalStone=!!world.harbour?.artStudy?.harborLife;
+  const salt=new THREE.Color(), tau=Math.PI*2;
+  // Individual granite boulders follow oblique joints in the intertidal
+  // shelf. Fluting, cross-fractures and basal staining read across the cove.
+  function wavecut(x,z,r,h,az) {
+    const rings=[], n=14, flank=.47+rand()*.42;
+    const lobes=Array.from({length:n},(_,i)=>.89+.10*Math.cos(i*3+az)+.12*rand());
+    for(const [sy,radius] of [[-.58,.87],[-.05,1.01],[.18,.98],[.45,.91],[.62,.78],[.84,.57],[.96,.26]]){
+      const ring=[];
+      for(let i=0;i<n;i++){
+        const a=i*tau/n, rim=r*radius*lobes[i]*(.98+.045*Math.cos(a*4+sy*1.7));
+        const u=Math.cos(a)*rim+r*.20*sy,v=Math.sin(a)*rim*flank;
+        ring.push([x+u*Math.cos(az)-v*Math.sin(az),
+          1+h*(sy+.14*Math.cos(a-.2)*radius+.055*Math.sin(a*4+az)), -z+u*Math.sin(az)+v*Math.cos(az)]);
+      }
+      rings.push(ring);
+    }
+    const lookup=['#44585c','#586864','#727973','#86877b','#959182','#afab98'];
+    for(let j=1;j<rings.length;j++)for(let k=0;k<n;k++){
+      const l=(k+1)%n;
+      salt.set(lookup[j-1]).multiplyScalar(.92+.09*Math.sin(k+az)+.035*rand());
+      tri(rings[j-1][k],rings[j][k],rings[j][l],salt);
+      tri(rings[j-1][k],rings[j][l],rings[j-1][l],salt);
+    }
+    const peak=[x+r*.22*Math.cos(az),1+h,-z+r*.22*Math.sin(az)];
+    for(let k=0;k<n;k++)tri(rings[6][k],peak,rings[6][(k+1)%n],salt.set('#a6a08c'));
+    // Small colonies occupy a few adjacent faces at the high-tide line.
+    for(let j=0;j<17;j++){
+      const k=j%3,l=(k+1)%n,t=rand(),a=rings[2][k],b=rings[2][l];
+      const cx=a[0]*(1-t)+b[0]*t, cy=a[1]*(1-t)+b[1]*t+rand()*4, cz=a[2]*(1-t)+b[2]*t;
+      const size=1.1+rand()*1.8, apex=[cx+size*.2,cy+size,cz+size*.2];
+      for(let v=0;v<4;v++)tri([cx+Math.cos(v*tau/4)*size,cy,cz+Math.sin(v*tau/4)*size],apex,
+        [cx+Math.cos((v+1)*tau/4)*size,cy,cz+Math.sin((v+1)*tau/4)*size],salt.set(v%2?'#a59d8c':'#c5baa1'));
+    }
+  }
   function tri(a,b,c,color) {
     stonePos.push(...a,...b,...c);
     for (let v=0;v<3;v++) stoneCol.push(color.r,color.g,color.b);
@@ -88,6 +123,11 @@ export function addForeshore(THREE, scene, world, M, terr, keep) {
     for (let j=0;j<7;j++) {
       const z=z0+(rand()-.5)*148*scale, x=bank(z)+side*(depth+(rand()-.5)*115*scale);
       const r=(20+rand()*34)*scale, height=r*(.46+rand()*.6);
+      if(tidalStone){
+        wavecut(x,z,r*(.88+rand()*.64),height*.71,-.30+rand()*.40);
+        if(j%3===0)wavecut(x+r*.8,z+r*.15,r*.5,height*.26,.38);
+        continue;
+      }
       const originY = 1, rings=[], sides=9, phase=rand()*Math.PI*2;
       const radii=Array.from({length:sides},()=>.72+.44*rand());
       for (const [fraction,y] of [[1,-.48],[1.09,.22],[.85,.62],[.52,.94]]) {
