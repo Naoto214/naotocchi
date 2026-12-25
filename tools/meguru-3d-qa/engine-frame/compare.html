@@ -24,7 +24,7 @@ if(interactive){
   document.title='魚市場を同じカメラで見比べる';
   document.documentElement.lang='ja';document.body.className='viewer';
   const main=document.createElement('main');
-  main.innerHTML=`<a href="/islands/">試遊室に戻る</a><h1>魚市場を同じカメラで見比べる</h1>
+  main.innerHTML=`<a href="/expedition/">試遊室に戻る</a><h1>魚市場を同じカメラで見比べる</h1>
     <p>船と店主が見える一瞬を3Dモデルに保存しました。どちらのエンジンでも、同じ形状と色を同じ位置から描きます。</p>
     <nav aria-label="描画エンジン"><a data-mode="three" href="?engine=three">Three.js</a><a data-mode="babylon" href="?engine=babylon">Babylon.js</a></nav>
     <p id="status" role="status">港のモデルを読み込み中…</p>
@@ -52,7 +52,7 @@ function script(src,integrity){
 }
 let draw,stats,setView;
 if(engine==='three'){
-  const vendor=(cdn?'/islands':'')+'/vendor/three-0.170.0/';
+  const vendor=(cdn?'/expedition':'')+'/vendor/three-0.170.0/';
   const T=await import(vendor+'three.module.min.js');
   const {GLTFLoader}=await import(vendor+'loaders/GLTFLoader.js');
   const renderer=new T.WebGLRenderer({canvas,antialias:false,alpha:false,preserveDrawingBuffer:true});

@@ -58,6 +58,8 @@ LinuxのソフトウェアWebKit、iPhone 13相当の画面設定。各版で新
 
 [測定値](../../tools/meguru-3d-qa/expedition/benchmark.json) ・ [継続試遊の時系列](../../tools/meguru-3d-qa/expedition/soak.csv)
 
+通常の13地域の固定開始データを個別に起動し、全地域で地域ID、正の三角形数、5フレーム以上のWebGL描画を確認。欠損アセット、JavaScript例外、シェーダーエラーは0件だった。本人限定の配信先でも市場の撮影と湿地の開始位置を確認した。
+
 ## 再開地点
 
 海岸は meguru3d=1、meguruEnvQA=1、coastArt=B、seaScenery=1、harborLife=1。軽量版は coastLight=baked、省負荷版はさらに coastBudget=mobile。湿地は meguruLand=1 と expeditionLand=1。本人限定試遊室では育成セーブをメモリ内のサンプルに差し替える。

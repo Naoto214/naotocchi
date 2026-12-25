@@ -41,4 +41,4 @@ python tools/meguru-3d-qa/engine-frame/run.py --out /tmp/meguru-frame --runtime-
 
 ## 本人限定試遊室での表示
 
-`compare.html` を `/engine-frame/` として配信し、同階層に生成済みの `frame.glb`、`frame-camera.json`、`three.png`、`babylon.png` を配置する。既存のThreeモジュールは `/islands/vendor/three-0.170.0/` を使用。Babylon.js本体とローダーはApache-2.0の公式npm版を固定URLとSHA-384 SRIで参照する。標準のGitHub Pages配信物には含めない。切替先のURLは `?engine=three` と `?engine=babylon`。
+`compare.html` を `/engine-frame/` として配信し、同階層に生成済みの `frame.glb`、`frame-camera.json`、`three.png`、`babylon.png` を配置する。既存のThreeモジュールは `/expedition/vendor/three-0.170.0/` を使用。Babylon.js本体とローダーはApache-2.0の公式npm版を固定URLとSHA-384 SRIで参照する。標準のGitHub Pages配信物には含めない。切替先のURLは `?engine=three` と `?engine=babylon`。
