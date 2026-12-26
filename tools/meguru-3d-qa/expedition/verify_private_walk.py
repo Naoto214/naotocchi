@@ -5,6 +5,7 @@ import json
 import os
 import sys
 from urllib.parse import urlsplit
+from collections import Counter
 
 from check_private_room import HOST, PATH, read_keys, read_site
 
@@ -14,6 +15,9 @@ ORIGIN = 'https://' + HOST
 async def exercise(key, chromium):
     # Browser debug transports, recordings and request headers never receive the key.
     from playwright.async_api import async_playwright
+
+    failures = Counter()
+    stage = "browser"
 
     async def serve_trial(route):
         url = urlsplit(route.request.url)
@@ -25,9 +29,11 @@ async def exercise(key, chromium):
         try:
             status, headers, body = await asyncio.to_thread(read_site, path, key)
             if status != 200:
+                failures[str(status)] += 1
                 return await route.fulfill(status=502, body=b'')
             await route.fulfill(status=200, body=body, content_type=headers.get_content_type())
         except Exception:
+            failures['transport'] += 1
             await route.abort()
 
     async with async_playwright() as pw:
@@ -35,17 +41,27 @@ async def exercise(key, chromium):
         context = await browser.new_context(viewport={'width': 390, 'height': 844}, service_workers='block')
         await context.route('**/*', serve_trial)
         page = await context.new_page()
+        page.set_default_timeout(90000)
         async def enter(link, condition):
+            nonlocal stage
+            stage = 'open-room'
             await page.goto(ORIGIN + PATH, wait_until='domcontentloaded', timeout=120000)
+            stage = 'select-entry'
             await page.get_by_role('link', name=link, exact=True).first.click()
+            stage = 'load-scene'
             await page.wait_for_function(condition, timeout=150000)
-        await enter('魚市場から歩く', "window.__meguruRun?.renderer.stats3d().coastArt?.state==='ready' && __meguruRun.renderer.stats3d().panorama")
-        await page.get_by_role('button', name='浜の写真帳', exact=True).click()
-        await page.get_by_role('button', name='この景色を撮る').click()
-        await page.wait_for_function("""document.querySelector('[download$=".jpg"]')?.href.startsWith('data:image/jpeg;base64,')""")
-        print(json.dumps({'market': 'ready', 'photograph': 'saved'}), flush=True)
-        await enter('林の草地から歩く', 'window.__meguruRun?.renderer?.is3D && __meguruRun.world.expeditionWetland')
-        print(json.dumps({'wetland': 'ready'}), flush=True)
+        try:
+            await enter('魚市場から歩く', "window.__meguruRun?.renderer?.stats3d?.()?.coastArt?.state==='ready' && __meguruRun.renderer.stats3d().panorama")
+            stage = 'photograph'
+            await page.get_by_role('button', name='浜の写真帳', exact=True).click()
+            await page.get_by_role('button', name='この景色を撮る').click()
+            await page.wait_for_function("""document.querySelector('[download$=".jpg"]')?.href.startsWith('data:image/jpeg;base64,')""")
+            print(json.dumps({'market': 'ready', 'photograph': 'saved'}), flush=True)
+            await enter('林の草地から歩く', 'window.__meguruRun?.renderer?.is3D && __meguruRun.world.expeditionWetland')
+            print(json.dumps({'wetland': 'ready'}), flush=True)
+        except Exception:
+            print(json.dumps({'stage': stage, 'httpFailures': dict(failures)}), flush=True)
+            raise
         await browser.close()
 
 
