@@ -60,7 +60,7 @@ def survey(p, url, out):
             if a['arrived']:return
         save();raise AssertionError(f'Blocked walking to {key} at {a["stop"]}')
     def geographical(dest):
-        path=p.evaluate("""async id=>{const r=__meguruRun,m=await import('/art/coast/relief.mjs');
+        path=p.evaluate("""async id=>{const r=__meguruRun,m=await import(new URL('art/coast/relief.mjs',location.href));
           const route=m.shoreWalkingRoute(r.world,r.player,id);
           if(!route)throw Error('No route for '+id+' at '+[r.player.x,r.player.z]);
           return route.waypoints.map(q=>[q.id,q.x,q.z])}""",dest)

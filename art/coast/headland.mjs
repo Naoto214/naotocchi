@@ -320,24 +320,23 @@ export function addHeadland(T, scene, world, M, terr, keep, cache) {
   if(shelf){
     // A wave-planed shelf runs below the existing vault, with lower ragged
     // edges outside the safe walking surface. No open-water floor or teleport.
-    const offsets=[-shelf.inland,-66,-38,0,32,69,110,151,193,232,276,319,363,404,449,489,532,shelf.reach];
+    const offsets=shelf.spanAt?Array.from({length:38},(_,i)=>-shelf.inland+i*(shelf.reach+shelf.inland)/37):[-shelf.inland,-66,-38,0,32,69,110,151,193,232,276,319,363,404,449,489,532,shelf.reach];
     let last=null;
     for(const [i,d] of offsets.entries()){
       const shoulder=8+6*Math.sin(i*2.3);
       const fray=world.hinterland?14+9*Math.sin(d*.019)+5*Math.cos(d*.041):0;
       const wing=world.hinterland?10+8*Math.sin(d*.024+.5):0;
-      const zs=[-shelf.half-shoulder-wing,-shelf.half,-44,-15,16,48,shelf.half,shelf.half+shoulder+fray];
-      const row=zs.map((v,j)=>{
-        const tip=world.hinterland?Math.max(0,(d-420)/145)*(18*Math.cos(v*.045)+11*Math.sin(v*.083)):0;
-        const z=shelf.z+v;
-        const spine=bank(shelf.z+Math.max(-shelf.half,Math.min(shelf.half,v)));
-        const x=(world.hinterland?spine:bank(z))-d+tip;
-        const h=M.reefShelfY(world,x,Math.min(shelf.z+shelf.half,Math.max(shelf.z-shelf.half,z)));
-        const edge=j===0||j===7;
+      const [lo,hi]=shelf.spanAt?.(d)??[shelf.z-shelf.half,shelf.z+shelf.half];
+      const fractions=[0,.13,.33,.51,.68,.84,1];
+      const zs=shelf.spanAt?[lo-shoulder-wing,...fractions.map(t=>lo+(hi-lo)*t),hi+shoulder+fray]:
+        [-shelf.half-shoulder,-shelf.half,-44,-15,16,48,shelf.half,shelf.half+shoulder].map(v=>shelf.z+v);
+      const row=zs.map((z,j)=>{
+        const edge=j===0||j===zs.length-1, onBed=Math.max(lo,Math.min(hi,z));
+        const x=bank(shelf.spanAt?onBed:z)-d, h=M.reefShelfY(world,x,onBed);
         return [x,(h??8)-(edge?(world.hinterland?20+5*Math.sin(d*.03+j):22):0),-z];
       });
       if(last)for(let j=1;j<row.length;j++){
-        const edge=j===1||j===7;
+        const edge=j===1||j===row.length-1;
         quad(last[j-1],last[j],row[j],row[j-1],edge?'#697f71':['#b8afa0','#b2b0a1','#b7ad9a'][(i+j)%3],.96+.035*Math.cos(i*2+j));
       }
       last=row;

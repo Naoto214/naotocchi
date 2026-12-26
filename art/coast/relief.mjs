@@ -131,7 +131,8 @@ export function atlasLocal(data){
   const {world,player,ground,shore}=data,scale=SURVEY_SCALE;
   const sample=(x,z)=>{
     const shelf=world.harbour?.artStudy?.reefWalk;
-    const onShelf=shelf && Math.abs(z/scale-shelf.z)<shelf.half && x/scale>=shore(world,z/scale)-shelf.reach;
+    const span=shelf?.spanAt?.(shore(world,z/scale)-x/scale);
+    const onShelf=shelf && (span ? z/scale>=span[0] && z/scale<=span[1] : Math.abs(z/scale-shelf.z)<shelf.half) && x/scale>=shore(world,z/scale)-shelf.reach;
     const wet=!onShelf && world.terrain?.kind==='coast' && (x/scale-shore(world,z/scale))*world.terrain.side>0;
     const height=ground(x/scale,z/scale)*scale;
     const forest=world.landscapeWeight?.(x/scale,z/scale)??1;

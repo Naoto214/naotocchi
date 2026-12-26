@@ -3584,6 +3584,16 @@
       ]};
       trial.observations.push(...local.expeditionWetland.observations.map(p=>({...p,x:p.x+dx,z:p.z+dz,source:p.spot,spot:id(p.spot)})));
       world.hinterland=trial;
+      const shelf=world.harbour.artStudy?.reefWalk;
+      if(shelf){
+        // Both margins of the wave-cut platform are offset in real walking
+        // coordinates. The fossil bed keeps its original accessible shoulder.
+        shelf.spanAt=d=>{
+          const fan=30*(1-clamp((d+40)/145,0,1)),groove=Math.sin((d+21)*.026),tongue=Math.cos(d*.014-.7);
+          return [shelf.z-(shelf.half+fan+14*groove+13*tongue),
+            shelf.z+shelf.half+fan+22*Math.sin(d*.0235+.7)+16*Math.cos(d*.040-.8)];
+        };
+      }
       world.maxX=6170;world.len=dz+local.len;
       const imported=[];
       for(const prop of local.props){
@@ -4985,14 +4995,17 @@
     }
     function reefShelfY(world,x,z){
       const shelf=world.harbour?.artStudy?.reefWalk;
-      if(!shelf || Math.abs(z-shelf.z)>shelf.half)return null;
+      if(!shelf || Math.abs(z-shelf.z)>shelf.half+80)return null;
       const d=shoreX(world,z)-x;
+      const span=shelf.spanAt?.(d);
+      if(span ? z<span[0]-.01 || z>span[1]+.01 : Math.abs(z-shelf.z)>shelf.half)return null;
       if(d< -shelf.inland || d>shelf.reach)return null;
       const bank=Math.max(0,1-Math.max(0,d)/145);
       // Keep the central walkable rock above the highest driven wave.
       // Its inland edge eases into the sand over the last eighty units.
       const join=Math.min(1,Math.max(0,(d+shelf.inland)/80));
-      return (17+3*Math.sin((d+27)/67)+1.7*Math.cos((z-shelf.z)/29+d/110)+bank*2)*join;
+      const terrace=span ? 4*Math.sin(d*.024+(z-shelf.z)*.017)+3.2*Math.tanh(3*Math.sin(.039*d-.028*(z-shelf.z))) : 0;
+      return (17+terrace+3*Math.sin((d+27)/67)+1.7*Math.cos((z-shelf.z)/29+d/110)+bank*2)*join;
     }
     // みずの ある 地域は あるける よこはばが せまい(うみの なかへは はいらない)
     function clampToWorld(pt, world) {
@@ -5030,7 +5043,10 @@
         else lo=Math.max(lo,lake.x+wadeEdge);
       }
       const shelf=world.harbour?.artStudy?.reefWalk;
-      if(shelf && Math.abs(pt.z-shelf.z)<=shelf.half-13)lo=sx-shelf.reach+16;
+      if(shelf && Math.abs(pt.z-shelf.z)<shelf.half+80){
+        const span=shelf.spanAt?.(sx-pt.x)??[shelf.z-shelf.half,shelf.z+shelf.half];
+        if(pt.z>=span[0]+13 && pt.z<=span[1]-13)lo=sx-shelf.reach+16;
+      }
       const dock = pierAtZ(world.harbour, pt.z);
       if (dock && Math.abs(pt.z - dock.z) <= dock.halfWidth - 8) lo = Math.min(lo, dock.end + 8);
       pt.x = clamp(pt.x, lo, hi); pt.z = clamp(pt.z, RULES.zMargin, (world.hinterland?.northLimit(pt.x)??world.len) - RULES.zMargin); return pt;
@@ -5125,8 +5141,10 @@
       pt.x = nx; pt.z = nz;
       if (!noClamp) {
         const shelf=world.harbour?.artStudy?.reefWalk;
-        if(shelf && reefShelfY(world,ox,oz)!==null && nx<shoreX(world,nz)+30)
-          pt.z=clamp(nz,shelf.z-shelf.half+13,shelf.z+shelf.half-13);
+        if(shelf && reefShelfY(world,ox,oz)!==null && nx<shoreX(world,nz)+30){
+          const span=shelf.spanAt?.(shoreX(world,nz)-nx)??[shelf.z-shelf.half,shelf.z+shelf.half];
+          pt.z=clamp(nz,span[0]+13,span[1]-13);
+        }
         const dock = pierAtZ(world.harbour, oz);
         if (dock && harbourDeckY(dock, ox, oz) !== null && nx < shoreX(world, nz) + 30)
           pt.z = clamp(nz, dock.z - dock.halfWidth + 8, dock.z + dock.halfWidth - 8);
@@ -11161,6 +11179,7 @@
           trans.first = !!(r && r.first);
           // むきと からだの いきおいを ひきつぐ(こえた しゅんかんに ふりむかない・とまらない)
           const diveLook=trans.dive?{yaw:sim.camera.yaw,pitch:sim.camera.pitch}:null;
+          if(diveLook)carry.yaw=null; // The rig already keeps the exact look direction.
           enterWorld(g.to, { at: g.at, heading: g.enterFacing != null ? g.enterFacing : 0, carry, quiet: true });
           if(diveLook){sim.camera.yaw=diveLook.yaw;sim.camera.pitch=diveLook.pitch;}
 
@@ -11639,9 +11658,11 @@
           }
           flushMarks();
           let transitionStep=dt;
+          const waitingForDepthSwap=trans.dive && !trans.swapped;
           if(trans.dive){
             const d=trans.dive,tick=perfNow();
-            transitionStep=d.since===null || document.hidden?0:Math.max(0,tick-d.since)*.001*trans.plan.total/d.seconds;
+            const elapsed=d.since===null || document.hidden?0:Math.max(0,tick-d.since)*.001;
+            transitionStep=Math.min(elapsed/d.seconds,.066)*trans.plan.total;
             d.since=document.hidden?null:tick;
           }
           stepTransition(transitionStep);
@@ -11652,7 +11673,8 @@
             diveMeter.value=depth/d.span;
             const label=(d.down?'海食洞から潜水':'サンゴ礁から浮上')+'　水深 '+Math.round(depth/d.span*100)+'%';
             if(diveText.textContent!==label)diveText.textContent=label;
-            renderer.draw({...walking,diving:{progress:k,depth,dx:d.dx,dz:d.dz,reduced:trans.plan.reduced}},now);
+            renderer.draw({...walking,diving:{progress:k,depth,span:d.span,dx:d.dx,dz:d.dz,reduced:trans.plan.reduced}},now);
+            if(waitingForDepthSwap && trans.swapped)d.since=document.hidden?null:perfNow();
           }else{
             renderer.draw(walking, now);
             if(trans && !trans.voyage)drawTransition(ctx2d,trans);
@@ -12104,12 +12126,14 @@
       seaChart.style.cssText='position:absolute;inset:12% 4% auto;padding:12px;background:#f4f0de;color:#24474a;border:2px solid #82725a;border-radius:12px;z-index:8;text-align:center;box-shadow:0 3px 12px #0004';
       seaChart.innerHTML='<strong></strong><svg style="display:block;position:static;width:100%;height:auto;max-height:24vh" viewBox="0 0 300 156" aria-label="船の現在位置"><rect width="300" height="156" rx="8" fill="#b9dbda"/><g data-geography><path fill="#8fae7c" d="M175 0H300V76L269 68 250 45 229 41 219 24Z M15 143Q1 109 40 105Q60 103 75 135L62 149Z"/><path d="M246 38L52 128" stroke="#567e82" stroke-dasharray="5 3" fill="none"/><g font-size="13" fill="#193e41"><text x="218" y="22">本土の港</text><text x="65" y="148">ジャングル島</text></g></g><circle r="6" stroke="#fff" stroke-width="2" fill="#ae492c"/></svg><output></output> <button type="button" class="mg-tap-btn">甲板へ戻る</button>';
       const shipDot=seaChart.querySelector('circle');
-      const diveGauge=document.createElement('div'),diveText=document.createElement('span'),diveMeter=document.createElement('meter');
-      diveGauge.hidden=true;diveGauge.style.cssText='position:absolute;top:48px;left:9px;background:#123d48e6;color:#fff4d7;padding:6px 10px;border-radius:7px;font-size:12px;line-height:1.3;pointer-events:none;z-index:3';
-      diveMeter.max=1;diveMeter.style.cssText='display:block;width:100%;height:7px;margin-top:2px';diveMeter.setAttribute('aria-label','海面からサンゴ礁の水深');
-      diveGauge.appendChild(diveText);diveGauge.appendChild(diveMeter);
-      if(/[?&]coastHinterland=1(?:&|$)/.test(q))wrap.appendChild(diveGauge);
       const surveyedCoast=/[?&]coastHinterland=1(?:&|$)/.test(q);
+      let diveGauge,diveText,diveMeter;
+      if(surveyedCoast){
+        diveGauge=document.createElement('div');diveText=document.createElement('span');diveMeter=document.createElement('meter');
+        diveGauge.hidden=true;diveGauge.style.cssText='position:absolute;top:48px;left:9px;background:#123d48e6;color:#fff4d7;padding:6px 10px;border-radius:7px;font-size:12px;line-height:1.3;pointer-events:none;z-index:3';
+        diveMeter.max=1;diveMeter.style.cssText='display:block;width:100%;height:7px;margin-top:2px';diveMeter.setAttribute('aria-label','海面からサンゴ礁の水深');
+        diveGauge.append(diveText,diveMeter);wrap.appendChild(diveGauge);
+      }
       const outerBerth=/[?&]coastOuterPort=1(?:&|$)/.test(q);
       let closePassageMap=null;
       if(surveyedCoast){
