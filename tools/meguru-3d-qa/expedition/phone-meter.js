@@ -13,6 +13,8 @@
     let gl,ext,pending=null,open=false,nextQuery=0,paused=false,disjoints=0;
     let frames=0,prep=0,submit=0,calls=0,triangles=0,minDpr=Infinity,maxDpr=0;
     let gpuMs=0,gpuSamples=0;
+    let lastDrawTime=null;
+    const frameGaps=[];
     function discard(){
       if(pending && !gl.isContextLost()){
         if(open)gl.endQuery(ext.TIME_ELAPSED_EXT);
@@ -37,7 +39,10 @@
       },
       before(now){
         paused=isPaused();
-        if(paused || !ext || now<nextQuery || gl.isContextLost())return;
+        if(paused){lastDrawTime=null;return;}
+        if(lastDrawTime!==null && now>lastDrawTime)frameGaps.push(now-lastDrawTime);
+        lastDrawTime=now;
+        if(!ext || now<nextQuery || gl.isContextLost())return;
         nextQuery=now+500;poll();
         if(!pending && !gl.getQuery(ext.TIME_ELAPSED_EXT,gl.CURRENT_QUERY)){
           pending=gl.createQuery();
@@ -51,11 +56,17 @@
         minDpr=Math.min(minDpr,dpr);maxDpr=Math.max(maxDpr,dpr);
       },
       interrupt:onInterrupt,
+      resetClock(){lastDrawTime=null;},
       finish(){
         poll();discard();
         if(!frames)return null;
+        frameGaps.sort((a,b)=>a-b);
+        const count=frameGaps.length;
+        const percentageWithin=ms=>Math.round(100*frameGaps.filter(gap=>gap<=ms).length/count);
+        const pacing=count?{intervals:count,within34ms:percentageWithin(34),within17ms:percentageWithin(17),
+          over100ms:frameGaps.filter(gap=>gap>100).length,p95Ms:rounded(frameGaps[Math.ceil(count*.95)-1])}:null;
         return {frames,prepareMs:rounded(prep/frames),renderMs:rounded(submit/frames),
-          calls:Math.round(calls/frames),triangles:Math.round(triangles/frames),
+          calls:Math.round(calls/frames),triangles:Math.round(triangles/frames),pacing,
           minDpr,maxDpr,gpuSupported:!!ext,gpuSamples,gpuMs:gpuSamples?rounded(gpuMs/gpuSamples):null,disjoints};
       }
     };
@@ -86,6 +97,12 @@
         detail.textContent='1描画平均　'+m.calls+' 呼出／'+m.triangles.toLocaleString('ja-JP')+' 三角形　倍率 '+m.minDpr+(m.maxDpr===m.minDpr?'':'〜'+m.maxDpr)+
           '　3D準備 '+m.prepareMs+' ms　render呼出 '+m.renderMs+' ms　GPU '+mode+(m.disjoints?'　GPU時計リセット '+m.disjoints+'回':'');
         history.appendChild(detail);
+        if(m.pacing){
+          const cadence=document.createElement('div');
+          cadence.textContent='実際の描画間隔　34 ms以内 '+m.pacing.within34ms+'%　17 ms以内 '+m.pacing.within17ms+
+            '%　100 msを超えた回数 '+m.pacing.over100ms+'回';
+          history.appendChild(cadence);
+        }
       }
     }
     status.textContent='魚市場からいつもどおり歩いてください。結果はこのブラウザに保存します。';
@@ -102,7 +119,7 @@
       detach=renderer.measureFrames?.(sampler);
       const pageExit=()=>finish('計測を中断しました。');
       window.addEventListener('pagehide',pageExit,{once:true});
-      function resetClock(){prevTime=performance.now();prevCounter=renderer.frames3d();sinceDraw=0;}
+      function resetClock(){prevTime=performance.now();prevCounter=renderer.frames3d();sinceDraw=0;sampler.resetClock();}
       document.addEventListener('visibilitychange',resetClock);
       function finish(message){
         if(stopped)return;
@@ -126,7 +143,7 @@
         intervals.sort((a,b)=>a-b);
         rows=rows.concat({date:new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'}),
           mode:new URLSearchParams(location.search).get('coastLight')==='baked'?'軽量':'標準',
-          fps:Math.round(frames*1e4/elapsed)/10,p95:Math.round(intervals[Math.ceil(intervals.length*.95)-1]),
+          fps:Math.round(frames*1e4/elapsed)/10,p95:Math.round(frame?.pacing?.p95Ms ?? intervals[Math.ceil(intervals.length*.95)-1]),
           frame,dpr:renderer.stats3d()?.pixelRatio,viewport:innerWidth+'×'+innerHeight}).slice(-6);
         try{localStorage.setItem(key,JSON.stringify(rows));}catch{/* Keep in-memory results available. */}
         renderHistory();
