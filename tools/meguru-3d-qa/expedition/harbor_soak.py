@@ -81,7 +81,7 @@ def main():
         content = subprocess.check_output(["git", "show", revision + ":" + path], cwd=ROOT)
         reference[path] = hashlib.sha256(content).hexdigest()
 
-    result = {"revision": revision, "watershed": args.watershed, "towns": args.towns, "cycles": [], "minutes": [], "pageErrors": 0}
+    result = {"revision": revision, "watershed": args.watershed, "towns": args.towns, "crossings": [], "cycles": [], "minutes": [], "pageErrors": 0}
 
     def save():
         temp = args.out.with_name(args.out.name + ".tmp")
@@ -157,13 +157,21 @@ def main():
 
         def cross(destination):
             page.evaluate(POSE, "landing")
+            began = time.monotonic()
             act(("島" if destination == "jungle" else "本土") + "行きのふねに のる")
             act("入港まで スキップ")
             act("桟橋へ おりる")
+            left_deck = time.monotonic()
+            wait_ms = 120000 if args.towns else 45000
             page.wait_for_function("id=>__meguruRun.renderer.is3D && __meguruRun.world.regionId===id",
-                                   arg=destination, timeout=45000)
+                                   arg=destination, polling=200, timeout=wait_ms)
+            landed = time.monotonic()
             if destination == "sea":
-                page.wait_for_function(ACTORS_READY, timeout=60000)
+                page.wait_for_function(ACTORS_READY, polling=200, timeout=max(60000,wait_ms))
+            result["crossings"].append({"to":destination, "boardUntilLandingInputSeconds":round(left_deck-began,2),
+                                       "landingToWorldSeconds":round(landed-left_deck,2),
+                                       "worldToArtSeconds":round(time.monotonic()-landed,2)})
+            save()
             page.wait_for_timeout(1250)
 
         def market():

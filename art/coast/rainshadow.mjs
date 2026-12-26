@@ -77,18 +77,44 @@ function tent(b,x,y,z,scale,front,col){
   for(let i=0;i<5;i++)b.leaf(x+w*.3+i%2*12*scale,y+9*scale,z+(i-2)*10*scale,12*scale,12*scale,9*scale,i%2?'#c2a065':'#9d805b',7);
 }
 
+const washExtent={left:5180,right:8830,low:8630,high:11490};
+const sectorWidth=940, drawDistance=3450;
+
 export function addRainShadow(T,scene,land,terrain,keep){
+  // A player at the fish market cannot see any plateau sector. Keep its
+  // physical terrain, routes and spring coordinates live and wake the prop
+  // meshes before even the most distant currently drawn sector comes in range.
+  const p=land.pool,well=land.point('well');
+  let left=Math.min(washExtent.left,p.x-2*p.rx,well.x+59),right=Math.max(washExtent.right,p.x+2*p.rx,well.x+59);
+  let low=Math.min(washExtent.low,p.z-2*p.rz,well.z+18),high=Math.max(washExtent.high,p.z+2*p.rz,well.z+18);
+  for(const sites of [land.palms,land.talus,land.tents])for(const site of sites){
+    left=Math.min(left,site.x);right=Math.max(right,site.x);low=Math.min(low,site.z);high=Math.max(high,site.z);
+  }
+  const center=v=>(Math.floor(v/sectorWidth)+.5)*sectorWidth;
+  left=center(left);right=center(right);low=center(low);high=center(high);
+  let update=null;
+  return (player,env,air,seconds)=>{
+    if(!update){
+      const dx=Math.max(0,left-player.x,player.x-right),dz=Math.max(0,low-player.z,player.z-high);
+      if(dx*dx+dz*dz>(drawDistance+500)**2)return;
+      update=buildPlateau(T,scene,land,terrain,keep);
+    }
+    update(player,env,air,seconds);
+  };
+}
+
+function buildPlateau(T,scene,land,terrain,keep){
   const sectors=new Map(),visible=[];
   const part=(x,z)=>{
-    const i=Math.floor(x/940),j=Math.floor(z/940),key=i+':'+j;
-    if(!sectors.has(key))sectors.set(key,{x:(i+.5)*940,z:(j+.5)*940,b:createWorldBatch(T)});
+    const i=Math.floor(x/sectorWidth),j=Math.floor(z/sectorWidth),key=i+':'+j;
+    if(!sectors.has(key))sectors.set(key,{x:(i+.5)*sectorWidth,z:(j+.5)*sectorWidth,b:createWorldBatch(T)});
     return sectors.get(key).b;
   };
   for(const q of land.talus)
     stone(part(q.x,q.z),q.x,terrain.sample(q.x,q.z)-8,q.z,q.w,q.h,q.d,q.ang,q.red?red:pale,q.seed);
   const {pool}=land;
   for(let i=0;i<262;i++){
-    const x=5180+rand(i,7)*3650,z=8630+rand(i,3)*2860;
+    const x=washExtent.left+rand(i,7)*(washExtent.right-washExtent.left),z=washExtent.low+rand(i,3)*(washExtent.high-washExtent.low);
     const d=land.riverbed(x,z),damp=land.poolRadius(x,z);
     if(damp<1.6|| (land.weight(x,z)<.34))continue;
     const b=part(x,z),y=terrain.sample(x,z),r=4+rand(i,5)*8;
@@ -183,6 +209,6 @@ export function addRainShadow(T,scene,land,terrain,keep){
       pose.updateMatrix();bodies.setMatrixAt(i,pose.matrix);
     }
     if(bodies.visible)bodies.instanceMatrix.needsUpdate=true;
-    for(const p of visible)p.mesh.visible=(p.x-player.x)**2+(p.z-player.z)**2<3450**2;
+    for(const p of visible)p.mesh.visible=(p.x-player.x)**2+(p.z-player.z)**2<drawDistance**2;
   };
 }
