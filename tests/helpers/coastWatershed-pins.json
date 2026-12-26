@@ -1774,37 +1774,37 @@
   },
   "tools/pages/allowlist.json": {
     "before": "d2fd038c629e519092b2b829689db5c88edbd041",
-    "after": "8ad355cbb9c09d141f706bd2395670d64f2f96fc",
-    "size": 335084,
+    "after": "24eb5ee41068af4608b6fede6cfb604aeb486cad",
+    "size": 335234,
     "reverse": [
       [
-        332359,
-        334189,
+        332400,
+        334339,
         "    \"art/coast/relief.mjs\": \"0340296d1f56c25cc4044b4008ff1cd161c0f7044aaed118ce80c2cdfcbeb21e\",\n    \"art/coast/visible-surface.mjs\": \"61122aa51ba41485e80f3c30eb7a347a7f8a7432af5e3a55693e14c01a2faadb\"\n"
       ],
       [
-        331362,
-        332259,
+        331403,
+        332300,
         "    \"art/coast/village.mjs\": \"d7f813c2e10d6460e781771d060a4d1eedd27ca1277aa4ee523a38c85cb657fb\",\n    \"art/coast/panorama.mjs\": \"df14eda4706b871ed16e143fd5a32681194007e0c7ed516bfc430df61642ce03\",\n    \"art/coast/headland.mjs\": \"6af9a89e7cb0b9435f883730f7d116749006f9eceb7fbad0aa08ac850faa2b69\",\n    \"art/coast/groves.mjs\": \"5828ad7def4fe00767735745ae827c48e519ffb41b5443d0687f0844e0d01c35\",\n    \"art/coast/market-pavilion.mjs\": \"8b888ef53b8963296b92f5fe3347e6df3fb8d502ba89be119ab5a0904638e47b\",\n    \"art/coast/shore-life.mjs\": \"0e80e17034a6d1c9cbbf658063b1d3f004e89fc68cb870a9a1781916bc43f591\",\n    \"art/coast/camera-roll.mjs\": \"c98191e8a837dcecdf39a447525d36f640f1ea37ac6ad24767fa23efc474446e\",\n    \"art/coast/field-notes.mjs\": \"f137c14398018f3663322215aec2238858cc8f79574f2717b217429a65eaf56b\",\n    \"art/coast/packet-boat.mjs\": \"39740ce9c3b6caf1a82cd388b17cf1854b8b9bbc16de184dd13c667244c75df6\",\n"
       ],
       [
-        330925,
-        331020,
+        330966,
+        331061,
         "    \"art/coast/trial.mjs\": \"7ffaecada89ea14003a254bf466a7a1e930fdca356d8908876d95ec6977e82ef\",\n"
       ],
       [
-        295966,
-        296140,
+        296007,
+        296181,
         "    \"meguru-3d.mjs\": \"892e385a5299dc0df14e3b21e6ddd31ba3acad226e3b9439499e610221561232\",\n    \"meguru.js\": \"b586adb28f54dd938fb045e485b9d9ca374bbb1e01253f5e246d3aaa5cc6e4f0\",\n"
       ],
       [
-        295226,
-        295312,
+        295267,
+        295353,
         "    \"index.html\": \"5c21c8001733b03cb7a810bf46c5aa57ffa35f45996ded1346d44d66fe016ca8\",\n"
       ],
       [
         286710,
-        287458,
+        287499,
         "    \"art/coast/visible-surface.mjs\"\n"
       ]
     ]
