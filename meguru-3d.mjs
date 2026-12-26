@@ -215,6 +215,7 @@ function createHybridRenderer(M, o, opts) {
     reliefHeight(x,z) { return active ? r3d?.reliefHeight(x,z)??0 : 0; },
     coastFind(player) { return active && r3d?.coastFind(player); },
     collectCoast(player) { return active && r3d?.collectCoast(player); },
+    measureFrames(probe) { return active ? r3d?.measureFrames(probe) : null; },
     stats3d() { return r3d ? r3d.stats() : null; },
     probeNow() { return r3d && active ? r3d.probeNow() : null; },   // QA(Geometry pass HQ-2)
     frames3d() { return r3d ? r3d.frames() : 0; },
@@ -929,8 +930,8 @@ function create3DRenderer(M, o, onLost) {
     if (parent.style && getComputedStyle(parent).position === 'static') parent.style.position = 'relative';
     canvas2d.style.position = 'relative'; canvas2d.style.zIndex = '1';
   };
-  let lost = false;
-  const onContextLost = (e) => { e.preventDefault(); lost = true; onLost(); };
+  let lost = false, frameProbe = null;
+  const onContextLost = (e) => { e.preventDefault(); lost = true; frameProbe?.interrupt(); onLost(); };
   gl.addEventListener('webglcontextlost', onContextLost, false);
   const oldStyle = { position: canvas2d.style.position, zIndex: canvas2d.style.zIndex };
   const query = doc.defaultView?.location?.search;
@@ -942,6 +943,7 @@ function create3DRenderer(M, o, onLost) {
   function releaseRenderer() {
     if (released) return;
     released = true;
+    frameProbe?.interrupt();frameProbe=null;
     qa?.panel.remove();
     gl.removeEventListener('webglcontextlost', onContextLost, false);
     try { if (renderer) { try { renderer.dispose(); } finally { renderer.forceContextLoss(); } } }
@@ -2444,7 +2446,13 @@ function create3DRenderer(M, o, onLost) {
         m.setMatrixAt(rf.i,tmp.matrix);m.instanceMatrix.needsUpdate=true;m.frustumCulled=false;
       }
     }
-    renderer.render(scene, camera);
+    if(frameProbe){
+      const probe=frameProbe,prepared=performance.now();
+      probe.before(prepared);
+      const submit=performance.now();
+      try{renderer.render(scene,camera);}
+      finally{probe.after(prepared-t0,performance.now()-submit,renderer.info.render,renderer.getPixelRatio());}
+    }else renderer.render(scene, camera);
     if(takePhoto){
       const complete=takePhoto;takePhoto=null;
       try{
@@ -2748,6 +2756,11 @@ function create3DRenderer(M, o, onLost) {
     get charPresenter() { return charPresenter; },
     // QA: いまの カメラ と player で すぐ ray を しらべる(headless の walk audit 用)。frames = 描いた frame の 数
     probeNow() { return built && diag.lastPlayer ? Object.assign({ frames: diag.frames, ghosts: built.ghostStat.visible, hidden: built.hidden.size }, rayProbe(built, diag.lastPlayer)) : null; },
+    measureFrames(probe) {
+      if(flags.get('scene')!=='device' || flags.get('harborLife')!=='1' || !qa || frameProbe || lost || released)return null;
+      probe.connect(renderer.getContext());frameProbe=probe;
+      return ()=>{if(frameProbe===probe)frameProbe=null;};
+    },
     frames() { return diag.frames; },
     triBreakdown() { if (!built) return null; const out = {}; for (const [k, m] of Object.entries(built.meshes)) { const g = m.geometry, n = (g.index ? g.index.count : g.attributes.position.count) / 3; out[k] = { inst: m.count, tri: n, total: n * m.count }; } return out; },
     setAdaptiveDpr(on) { diag.adaptive = !!on; },
