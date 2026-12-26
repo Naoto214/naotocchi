@@ -25,6 +25,8 @@ test('prepared, partly prepared and invalidated ferry surveys retain the genuine
   assert.notEqual(sim.world,firstMainland);
   assert.notEqual(sim.world.residents,firstMainland.residents);
   assert.equal(ready.key,firstMainland.ferrySceneryKey);
+  const changed={...registry,residents:registry.residents.concat({key:'test-arriving-resident'})};
+  assert.notEqual(sim.prepareFerryArrival('sea',changed,null).key,ready.key);
   assert.ok(sim.world.hinterland);
   assert.deepEqual([sim.world.harbour.landing.x,sim.world.harbour.landing.z],[115,4742]);
 
@@ -34,4 +36,12 @@ test('prepared, partly prepared and invalidated ferry surveys retain the genuine
   assert.equal(stale.world,null);
   assert.notEqual(stale.key,sim.world.ferrySceneryKey);
   assert.equal(sim.world.regionId,'jungle');
+});
+
+test('ordinary 3D walks never register a returning expedition shore', () => {
+  const h=harness({fullDisplay:true,deterministic:true});
+  h.sandbox.URLSearchParams=URLSearchParams;
+  h.sandbox.location.search='?meguru3d=1';
+  const sim=h.api.meguruMod.createSimulation({world3d:true,regionId:'sea'});
+  assert.equal(sim.world.ferrySceneryKey,undefined);
 });

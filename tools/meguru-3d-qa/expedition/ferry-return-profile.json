@@ -1123,6 +1123,155 @@
         "meguru-3d.mjs": "9df4da6c95b2fe6ac53f595192d09bca12dd19ee4725aed020c4ebec3cb84c47",
         "art/coast/trial.mjs": "2a5760043582cb4fcaed390b4d2b06ce1201c98483c56f2d097ca184cc2a4b08"
       }
+    },
+    "webkit-clock": {
+      "description": "WebKit after anchoring the route clock at the boarding input",
+      "browser": "webkit",
+      "completed": true,
+      "pageErrors": [],
+      "sceneBuilds": 2,
+      "fullShaderCompiles": 2,
+      "GLBRequests": {
+        "/expedition/art/coast/tidepool.glb": 1,
+        "/expedition/art/coast/drying-rack.glb": 1
+      },
+      "trips": [
+        {
+          "to": "jungle",
+          "mode": "normal",
+          "boardToDock": 25.012,
+          "disembarkToControlFrame": 1.297,
+          "disembarkToDressedFrame": 1.297,
+          "dockedAt": [
+            -1200,
+            702
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 1,
+          "restoreCount": 0,
+          "geometries": 108,
+          "textures": 25,
+          "programs": 106,
+          "liveBuffers": 576
+        },
+        {
+          "to": "sea",
+          "mode": "normal",
+          "boardToDock": 24.543,
+          "disembarkToControlFrame": 1.886,
+          "disembarkToDressedFrame": 1.886,
+          "dockedAt": [
+            -1335,
+            3592
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 1,
+          "restoreCount": 1,
+          "geometries": 145,
+          "textures": 36,
+          "programs": 107,
+          "liveBuffers": 674
+        }
+      ],
+      "afterExit": {
+        "canvases": 0,
+        "contextLost": true,
+        "geometries": 26,
+        "textures": 2,
+        "counts": {
+          "createTexture": 88,
+          "deleteTexture": 82,
+          "createBuffer": 1709,
+          "deleteBuffer": 1583,
+          "createProgram": 109,
+          "deleteProgram": 99
+        }
+      },
+      "sourceSHA256": {
+        "meguru.js": "8e491a89edcffacb00b5d2296fa3094483da809af495c907748fccb17a7fcb8a",
+        "meguru-3d.mjs": "9df4da6c95b2fe6ac53f595192d09bca12dd19ee4725aed020c4ebec3cb84c47",
+        "art/coast/trial.mjs": "2a5760043582cb4fcaed390b4d2b06ce1201c98483c56f2d097ca184cc2a4b08"
+      }
+    },
+    "chromium-clock": {
+      "description": "Final Chromium private room with the boarding-anchored clock",
+      "browser": "chromium",
+      "completed": true,
+      "pageErrors": [],
+      "sceneBuilds": 2,
+      "fullShaderCompiles": 2,
+      "GLBRequests": {
+        "/expedition/art/coast/tidepool.glb": 1,
+        "/expedition/art/coast/drying-rack.glb": 1
+      },
+      "trips": [
+        {
+          "to": "jungle",
+          "mode": "normal",
+          "boardToDock": 38.432,
+          "disembarkToControlFrame": 5.125,
+          "disembarkToDressedFrame": 5.125,
+          "dockedAt": [
+            -1200,
+            702
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 1,
+          "restoreCount": 0,
+          "geometries": 107,
+          "textures": 22,
+          "programs": 106,
+          "liveBuffers": 574
+        },
+        {
+          "to": "sea",
+          "mode": "normal",
+          "boardToDock": 25.328,
+          "disembarkToControlFrame": 1.817,
+          "disembarkToDressedFrame": 1.817,
+          "dockedAt": [
+            -1335,
+            3592
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 1,
+          "restoreCount": 1,
+          "geometries": 145,
+          "textures": 35,
+          "programs": 108,
+          "collectedHeapMiB": 43.989,
+          "liveBuffers": 676
+        }
+      ],
+      "initialHeapMiB": 32.828,
+      "endHeapMiB": 43.989,
+      "afterExit": {
+        "canvases": 0,
+        "contextLost": true,
+        "geometries": 26,
+        "textures": 2,
+        "counts": {
+          "createTexture": 86,
+          "deleteTexture": 80,
+          "createBuffer": 1711,
+          "deleteBuffer": 1585,
+          "createProgram": 111,
+          "deleteProgram": 101
+        }
+      },
+      "sourceSHA256": {
+        "meguru.js": "6db0b211ab0c93147569b4659144106d1e866266b66a00fdf50894f7287ff549",
+        "meguru-3d.mjs": "6ed4a1fd041f93e8113621073cdd6ac362f5fccf532943b0871bd944e209f9bb",
+        "art/coast/trial.mjs": "2a5760043582cb4fcaed390b4d2b06ce1201c98483c56f2d097ca184cc2a4b08"
+      }
     }
   }
 }
