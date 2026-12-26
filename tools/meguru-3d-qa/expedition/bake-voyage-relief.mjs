@@ -1,6 +1,7 @@
 // Rebuild the offshore relief LOD from the two actual walkable port surveys.
 // Run with node tools/meguru-3d-qa/expedition/bake-voyage-relief.mjs > art/coast/voyage-relief.mjs
 import {harness} from '../../../tests/helpers/runtime-harness.cjs';
+import {shippingRanges,seaRangePoint} from '../../../art/coast/headland.mjs';
 import {terrainGrid} from '../../../meguru-3d.mjs';
 
 const h=harness({fullDisplay:true,deterministic:true});
@@ -23,17 +24,41 @@ for(const id of ['sea','jungle']){
   }
   // Retain one representative crown per patch, at the source tree's actual
   // centre, base and height. Selection is deterministic for a reproducible LOD.
-  const cells=new Map();
+  const cells=new Map(),foliage=[];
   for(const tree of objects){
     if(!['conifer','broadleaf','palm','bigtree','buttress'].includes(tree.type))continue;
     const key=Math.floor(tree.x/390)+','+Math.floor(tree.z/390);
     const crown=tree.parts.find(p=>p.shape==='crown' || p.shape==='frond');
     if(!crown)continue;
     const radius=crown.r || crown.len*.68, top=crown.y+radius*(crown.sy||.25);
+    if(id==='jungle'){
+      for(const part of tree.parts.filter(p=>p.shape==='crown')){
+        foliage.push([tree.x+(part.dx||0),tree.z+(part.dz||0),part.r,part.y+part.r*(part.sy||.6)]);
+      }
+    }
     if(top < (cells.get(key)?.[3] || 0))continue;
     cells.set(key,[tree.x,tree.z,terrain.surfaceY(tree.x,tree.z),top,radius,tree.type==='palm'?1:0].map(Math.round));
   }
-  out[id]={berth:world.harbour.berth,maxX:Math.round(world.maxX),rows,crowns:[...cells.values()]};
+  // A distant tropical forest reads as several canopy layers. Reuse every
+  // actual sub-crown when sampling the lower canopy instead of inventing a
+  // ridge behind the harbour. Open beaches and clearings keep clear samples.
+  const undergrowth=id!=='jungle'?null:rows.map(([z,coast])=>lengths.map(offset=>{
+    const x=Math.min(world.maxX,coast+offset);
+    if(offset<140)return 0;
+    let top=0;
+    for(const [tx,tz,r,h] of foliage){
+      const span=r+145,d=((x-tx)**2+(z-tz)**2)/(span*span);
+      if(d<1)top=Math.max(top,h*.58*(1-d));
+    }
+    return Math.round(top);
+  }));
+  const islets=id==='sea'?shippingRanges.map(range=>Array.from({length:19},(_,i)=>
+    [0,.16,.46,.72,1].map(v=>{
+      const [d,y,z]=seaRangePoint(range,i/18,v);
+      return [M.shoreX(world,z)-d,y,z].map(Math.round);
+    })
+  )):null;
+  out[id]={islets,undergrowth,berth:world.harbour.berth,maxX:Math.round(world.maxX),rows,crowns:[...cells.values()]};
 }
 h.sandbox.location.search+='&coastOuterPort=1';
 out.sea.outerBerth=M.createSimulation({world3d:true,regionId:'sea',registry}).world.harbour.berth;

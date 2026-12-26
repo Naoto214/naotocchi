@@ -1,5 +1,28 @@
 // Eroded limestone beyond the dry beach. Distances follow the game's world
 // map (+z along the coast); Three renders that axis as -z.
+const originalRanges=[[-900,2830,2940,760,410,2],[3170,3380,2850,850,489,1],
+  [6280,3010,2640,700,462,0],[8200,4100,2110,620,347,3]];
+// There is a real strait for both berths. Ship and deck camera pass at local
+// z 4294.5 (outer) and 5444.5 (market) while crossing this line of headlands.
+export const shippingRanges=[originalRanges[0],[2720,3380,820,610,326,1],
+  originalRanges[2],originalRanges[3]];
+
+export function seaRangePoint(range,u,v){
+  const [z0,off,length,width,height,phase]=range;
+  const envelope=Math.sin(Math.PI*u)**.72;
+  const mesa=.70*Math.exp(-((u-.35-.065*Math.cos(phase))**2)/.020);
+  const shoulder=.50*Math.exp(-((u-.73+.06*Math.sin(phase))**2)/.016);
+  const ledges=.04*Math.sin(39*u+phase)+.015*Math.sin(87*u);
+  const ravine=.10*Math.exp(-((u-.24+.035*Math.sin(8*v+phase))**2)/.006);
+  const foothill=.22*Math.exp(-((v-.245-.055*Math.sin(12*u+phase))**2)/.012)*
+    (.50+.34*Math.cos(14*u)+.18*Math.sin(31*u));
+  const watershed=.48+.14*Math.sin(7*u+phase);
+  const grade=Math.max(0,v<watershed?v/watershed:(1-v)/(1-watershed));
+  const relief=grade**1.30*(.24+mesa+shoulder+ledges);
+  const heights=height*envelope*Math.max(0,relief+foothill-ravine*grade);
+  const z=z0+length*u,d=off+width*(.15*Math.sin(11*u+phase)+.067*Math.sin(27*u));
+  return [d+v*width*envelope,-22+heights,z];
+}
 export function addHeadland(T, scene, world, M, terr, keep) {
   if (world.regionId !== 'sea' || world.terrain?.kind !== 'coast') return;
   const side = world.terrain.side, bank = z => M.shoreX(world, z);
@@ -338,21 +361,8 @@ export function addHeadland(T, scene, world, M, terr, keep) {
     // overlapping silhouettes. Every sample refers to the same coast section.
     const steps=51,levels=[0,.04,.14,.28,.45,.61,.79,.92,1];
     const shelf=['#b6b29b','#9caa97','#8b9b85','#758e79','#627d72','#71887d','#7d9690','#889d98'];
-    function point(u,v){
-      const envelope=Math.sin(Math.PI*u)**.72;
-      const mesa=.70*Math.exp(-((u-.35-.065*Math.cos(phase))**2)/.020);
-      const shoulder=.50*Math.exp(-((u-.73+.06*Math.sin(phase))**2)/.016);
-      const ledges=.04*Math.sin(39*u+phase)+.015*Math.sin(87*u);
-      const ravine=.10*Math.exp(-((u-.24+.035*Math.sin(8*v+phase))**2)/.006);
-      const foothill=.22*Math.exp(-((v-.245-.055*Math.sin(12*u+phase))**2)/.012)*
-        (.50+.34*Math.cos(14*u)+.18*Math.sin(31*u));
-      const watershed=.48+.14*Math.sin(7*u+phase);
-      const grade=Math.max(0,v<watershed?v/watershed:(1-v)/(1-watershed));
-      const relief=grade**1.30*(.24+mesa+shoulder+ledges);
-      const heights=height*envelope*Math.max(0,relief+foothill-ravine*grade);
-      const z=z0+length*u,d=off+width*(.15*Math.sin(11*u+phase)+.067*Math.sin(27*u));
-      return xyz(d+v*width*envelope,-22+heights,z);
-    }
+    const range=[z0,off,length,width,height,phase];
+    const point=(u,v)=>xyz(...seaRangePoint(range,u,v));
     let last;
     for(let i=0;i<=steps;i++){
       const u=i/steps,row=levels.map(v=>point(u,v));
@@ -379,8 +389,7 @@ export function addHeadland(T, scene, world, M, terr, keep) {
       }
     }
   }
-  for(const [z,d,l,w,h,p] of [[-900,2830,2940,760,410,2],[3170,3380,2850,850,489,1],
-    [6280,3010,2640,700,462,0],[8200,4100,2110,620,347,3]]) {
+  for(const [z,d,l,w,h,p] of world.harbour?.artStudy?.harborLife?shippingRanges:originalRanges) {
     if(world.harbour?.artStudy?.harborLife)coastalRange(z,d,l,w,h,p);
     else ridge(z,d,l,w,h,p,'#829f9c','#719197');
   }

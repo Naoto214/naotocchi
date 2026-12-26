@@ -83,3 +83,18 @@ test('a view away from the sea submits no nautical mesh while land keeps true th
     assert.equal(land.visible,false);
   }
 });
+
+test('both deck cameras and hulls fit within the charted channel at every crossing',()=>{
+  for(const outer of [false,true]){
+    const nav=voyageNavigation(outer);
+    let closest=Infinity;
+    for(let i=0;i<=500;i++){
+      const p=nav.local('sea',nav.position(false,i/1000));
+      for(const ridge of relief.sea.islets)for(const row of ridge)for(const [x,,z] of row){
+        closest=Math.min(closest,Math.hypot(x-p.x,z-p.z));
+      }
+    }
+    // 4.2 actor heights of camera boom plus the breadth of the promenade.
+    assert.ok(closest>650,'insufficient clearance from offshore land: '+closest);
+  }
+});

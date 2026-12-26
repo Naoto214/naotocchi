@@ -43,7 +43,10 @@ export function voyageNavigation(outerPort){
     const rows=survey.rows, edge=rows.map(([z,x])=>toSeaChart(region,x,z));
     edge.push(toSeaChart(region,survey.maxX,rows.at(-1)[0]),toSeaChart(region,survey.maxX,rows[0][0]));
     return 'M'+edge.map(xy).join('L')+'Z';
-  }).join(' ');
+  }).join(' ')+relief.sea.islets.map(rows=>{
+    const rim=[...rows.map(r=>r[0]),...rows.map(r=>r.at(-1)).reverse()];
+    return ' M'+rim.map(([x,,z])=>xy(toSeaChart('sea',x,z))).join('L')+'Z';
+  }).join('');
   const route='M'+Array.from({length:65},(_,i)=>xy(position(false,i/64))).join('L');
   const marks=[...stacks,{...start,name:outerPort?'本土の外港':'本土の港'},{...islandOrigin,name:'島の港'}];
   const labels=marks.map(({name,x,z},index)=>{
@@ -68,11 +71,11 @@ export function voyageNavigation(outerPort){
 // offshore stacks. Their positions and angular sizes always use chart units.
 function passageRelief(T,scene,keep,common){
   const positions=[],colours=[],owners=[],indices=[];
-  const bounds=Array.from({length:3},()=>new T.Box3());
+  const bounds=Array.from({length:4},()=>new T.Box3());
   const sample=new T.Vector3();
   const vertex=(x,y,z,c,owner)=>{
     positions.push(x,y,z);colours.push(...c);owners.push(owner);
-    bounds[Math.min(2,owner)].expandByPoint(sample.set(x,y,z));
+    bounds[owner===3?2:owner===4?3:owner].expandByPoint(sample.set(x,y,z));
     return owners.length-1;
   };
   function form(x,z,y,r,h,rz,c,owner,style,seed){
@@ -86,7 +89,7 @@ function passageRelief(T,scene,keep,common){
         const ridge=1+.14*Math.sin(3*a+seed)+.08*Math.sin(a*5-v*3);
         const sunward=.92+.13*Math.cos(a+1)+.08*v;
         const light=(style==='rock' && (j===1 || j===5) ? 1.18:1)*sunward;
-        vertex(x+r*(Math.cos(a)*ridge*scale+bend*v),y+h*(v+v*.035*Math.sin(a*3+seed)),
+        vertex(x+r*(Math.cos(a)*ridge*scale+bend*v),y+h*(v+v*(style==='tree'?.13:.035)*Math.sin(a*3+seed)),
           z+rz*Math.sin(a)*ridge*scale,c.map(k=>k*light),owner);
         if(j){const k=first+(j-1)*sides+i,n=first+(j-1)*sides+(i+1)%sides;indices.push(k,n,k+sides,n,n+sides,k+sides);}
       }
@@ -94,7 +97,7 @@ function passageRelief(T,scene,keep,common){
     const tip=vertex(x+bend*r,y+1.03*h,z,c,owner),top=first+(rings.length-1)*sides;
     for(let i=0;i<sides;i++)indices.push(top+i,top+(i+1)%sides,tip);
   }
-  let seaEnd,reefEnd;
+  let coastEnd,seaEnd,reefEnd;
   for(const [id,survey] of Object.entries(relief)){
     if(id==='jungle'){
       seaEnd=indices.length;
@@ -112,10 +115,11 @@ function passageRelief(T,scene,keep,common){
     survey.rows.forEach(([z,coast,...heights],row)=>{
       offsets.forEach((distance,col)=>{
         const p=toSeaChart(id,Math.min(survey.maxX,coast+distance),z);
+        const lower=survey.undergrowth?.[row][col] || 0;
         const golden=distance<90, hill=heights[col]>180;
         const light=.90+.08*Math.sin(z/230+distance/390)+.06*Math.cos(distance/180);
-        const c=(golden?[.47,.43,.32]:hill?[.16,.24,.21]:[.106,.197,.15]).map(t=>t*light);
-        const i=vertex(p.x,heights[col]-1,p.z,c,owner);
+        const c=(lower>12?[.047,.118,.081]:golden?[.47,.43,.32]:hill?[.16,.24,.21]:[.106,.197,.15]).map(t=>t*light);
+        const i=vertex(p.x,heights[col]+lower-1,p.z,c,owner);
         if(row && col){const prev=i-offsets.length;indices.push(prev-1,prev,i-1,prev,i,i-1);}
       });
     });
@@ -127,6 +131,21 @@ function passageRelief(T,scene,keep,common){
       form(p.x,p.z,base,Math.max(9,radius*(palm?.12:.18)),height-thickness*.55,
         Math.max(8,radius*.13),[.086,.094,.075],owner,'trunk',seed);
       form(p.x,p.z,base+height-thickness,radius,thickness,radius*.93,colour,owner,palm?'palm':'tree',seed);
+      if(id==='jungle' && !palm && radius>145){
+        // One offset bough breaks the skyline of the tall emergent trees.
+        // Lower crowns have already been consolidated into the ground LOD.
+        form(p.x+radius*.62*Math.sin(z),p.z+radius*.58*Math.cos(x),
+          base+height-thickness*1.44,radius*.65,thickness*.90,radius*.70,colour,owner,'tree',seed+.86);
+      }
+    }
+    if(id==='sea')coastEnd=indices.length;
+    for(const rows of survey.islets || []){
+      for(let i=0;i<rows.length;i++)for(let j=0;j<rows[i].length;j++){
+        const [x,y,z]=rows[i][j],p=toSeaChart(id,x,z);
+        const colour=j===0 || j===4?[.35,.36,.28]:j===1?[.22,.27,.20]:[.11,.195,.15];
+        const k=vertex(p.x,y,p.z,colour,4),stride=rows[i].length;
+        if(i && j)indices.push(k-stride-1,k-stride,k-1,k-stride,k,k-1);
+      }
     }
   }
   const geom=keep(new T.BufferGeometry());
@@ -150,7 +169,7 @@ function passageRelief(T,scene,keep,common){
         float veil=1.-exp(-dist*(.000052+cover*.00009));haze=veil;
         landColour=mix(color*mix(vec3(1.),vec3(1.16,.91,.79),sunset),mist,veil);
         landColour=mix(landColour,landColour*vec3(.08,.12,.22),night);
-        bool localLand=landOwner== (chart.z>0.?0.:1.);
+        bool localLand=landOwner==(chart.z>0.?0.:1.) || (landOwner==4. && chart.z>0.);
         visibility=localLand?blend:1.;
         dir.xz*=chart.z;
         // Compress only GPU depth. Off-axis size, elevation and parallax
@@ -175,7 +194,10 @@ function passageRelief(T,scene,keep,common){
         float incidence=dot(n,sun);
         vec3 colour=landColour*(1.+(.27*incidence+.1*max(0.,n.y))*(1.-haze));
         float alpha=visibility;
-        if(owner==2.){
+        if(owner<2. || owner==4.){
+          float foliage=.5*sin(surveyPoint.x*.035+sin(surveyPoint.z*.025))+ .5*sin(surveyPoint.y*.037+surveyPoint.z*.028);
+          colour*=1.+.105*foliage*(1.-haze);
+        }else if(owner==2.){
           // Strata dip into the surf. Filter the bands by their projected
           // footprint to keep the gullies steady as the ferry recedes.
           float bed=surveyPoint.y*.18+surveyPoint.x*.022+sin(surveyPoint.z*.024);
@@ -204,7 +226,7 @@ function passageRelief(T,scene,keep,common){
     frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
     let begin=indices.length,end=0;
     for(let owner=0;owner<bounds.length;owner++){
-      if(!blend && owner===own)continue;
+      if(!blend && (owner===own || (owner===3 && own===0)))continue;
       const b=bounds[owner];
       // Test the four sides at the physical chart position. The native far
       // plane is deliberately omitted so a distant island remains visible.
@@ -217,8 +239,8 @@ function passageRelief(T,scene,keep,common){
         if(p.distanceToPoint(camera.position)+n.x*sign*x+n.y*y+n.z*sign*z<0){inFrame=false;break;}
       }
       if(!inFrame)continue;
-      begin=Math.min(begin,owner===0?0:owner===2?seaEnd:reefEnd);
-      end=Math.max(end,owner===0?seaEnd:owner===2?reefEnd:indices.length);
+      begin=Math.min(begin,owner===0?0:owner===3?coastEnd:owner===2?seaEnd:reefEnd);
+      end=Math.max(end,owner===0?coastEnd:owner===3?seaEnd:owner===2?reefEnd:indices.length);
     }
     farLand.visible=end>begin;
     if(farLand.visible)geom.setDrawRange(begin,end-begin);

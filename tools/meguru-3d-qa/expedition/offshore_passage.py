@@ -56,18 +56,21 @@ FRAME_PROBE = """
       if(window.qaProfileLand){
         // Interleave both orders on the same animation frame, flushing WebGL
         // before ending each sample. No graph rebuild, PNG or DOM in timing.
-        const gl=renderer.getContext(),measure=visible=>{
-          land.visible=visible;const start=performance.now();
-          renderer.render(scene,camera);gl.finish();
-          return performance.now()-start;
+        const gl=renderer.getContext(),g=land.geometry,range={...g.drawRange};
+        const set=mode=>{
+          land.visible=mode!=='off';
+          g.setDrawRange(mode==='all'?0:range.start,mode==='all'?g.index.count:range.count);
         };
-        const off=[],on=[];
-        for(let i=0;i<16;i++){
-          if(i%2){on.push(measure(true));off.push(measure(false));}
-          else {off.push(measure(false));on.push(measure(true));}
+        set('all');renderer.render(scene,camera);
+        const samePixels=capture()===current;
+        const samples={off:[],on:[],all:[]},order=['off','on','all'];
+        for(let i=0;i<12;i++)for(let j=0;j<3;j++){
+          const mode=order[(i+j)%3];set(mode);
+          const start=performance.now();renderer.render(scene,camera);gl.finish();
+          samples[mode].push(performance.now()-start);
         }
-        land.visible=true;renderer.render(scene,camera);
-        paired={off,on,triangles:land.geometry.drawRange.count/3,total:renderer.info.render.triangles};
+        set('on');renderer.render(scene,camera);
+        paired={...samples,samePixels,triangles:range.count/3,unculled:g.index.count/3,total:renderer.info.render.triangles};
       }
       window.qaMarkFrame={current,previous,mark,row,paired};
     }
@@ -218,6 +221,7 @@ def sightseeing(page, folder, approach):
             (folder/f'mark-{i}-{key}.png').write_bytes(base64.b64decode(data[key]))
         result={'mark':name,'routePosition':row['seaPoint'],'progress':row['progress'],'yaw':row['yaw']}
         if data.get('paired'):
+            assert data['paired']['samePixels'], 'view culling changed the visible shore'
             result['pairedMs']=data['paired']
         results.append(result)
     act(page,'桟橋へ おりる')
