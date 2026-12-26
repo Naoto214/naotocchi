@@ -24,6 +24,7 @@ parser.add_argument("--out", required=True, type=Path)
 parser.add_argument("--runtime-dir", type=Path)
 parser.add_argument("--game-url", help="Optional already-seeded local Meguru playroom")
 parser.add_argument("--browser", choices=["webkit", "chromium"], default="webkit")
+parser.add_argument("--webkit", help="Optional WebKit executable")
 parser.add_argument("--chromium", help="Optional Chromium executable")
 parser.add_argument("--seconds", type=float, default=5)
 parser.add_argument("--mode", choices=["both", "capture", "compare"], default="both")
@@ -90,6 +91,9 @@ def capture(page, base):
         page.locator("#travelBtn").click()
         page.locator("#meguruEnterBtn").click()
     page.wait_for_function("window.__engineFrame && window.__meguruRun?.renderer.stats3d().coastArt?.state==='ready' && __meguruRun.renderer.stats3d().panorama", timeout=120000)
+    for name, value in [("時刻","evening"),("季節","summer"),("天候","sunny")]:
+        page.get_by_label(name,exact=True).select_option(value,force=True)
+    page.wait_for_function("()=>{const e=__meguruRun.renderer.soundscape().env;return e.time==='evening'&&e.season==='summer'&&e.weather==='sunny'}")
     page.evaluate("""()=>{const r=__meguruRun;r.setPlayer(900,5290);r.sim.setCameraMotion(false);
         r.player.heading=r.sim.camera.yaw=-143*Math.PI/180;r.sim.camera.pitch=-.055;r.sim.placeParty();}""")
     page.wait_for_timeout(650)
@@ -207,7 +211,7 @@ def main():
         with sync_playwright() as pw:
             def open_browser():
                 if args.browser == "webkit":
-                    return pw.webkit.launch()
+                    return pw.webkit.launch(executable_path=args.webkit)
                 return pw.chromium.launch(executable_path=args.chromium, args=["--enable-unsafe-swiftshader"])
             if args.mode != "compare":
                 browser = open_browser()

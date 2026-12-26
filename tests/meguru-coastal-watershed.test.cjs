@@ -1,0 +1,104 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {harness}=require('./helpers/runtime-harness.cjs');
+
+function trial(withSurvey) {
+  const h=harness({deterministic:true,fullDisplay:true});
+  h.sandbox.URLSearchParams=URLSearchParams;
+  h.sandbox.location.search='?coastArt=B&seaScenery=1&harborLife=1'+(withSurvey?'&coastHinterland=1':'');
+  const M=h.api.meguruMod,sim=M.createSimulation({world3d:true,regionId:'sea',registry:M.buildRegistry()});
+  sim.setCameraMotion(false);
+  return {M,sim,world:sim.world};
+}
+
+function walk(sim,to,reference) {
+  for(let i=0;i<620;i++){
+    const dx=to.x-sim.player.x,dz=to.z-sim.player.z;
+    if(Math.hypot(dx,dz)<12)return;
+    if(i%14===0)sim.step(.02,{x:0,y:0},true);
+    sim.camera.yaw=Math.atan2(dx,dz);
+    assert.ok(!sim.step(.02,{x:0,y:-1},true).some(e=>e.type==='gate'));
+    assert.equal(sim.world,reference);
+  }
+  assert.fail(`Blocked approaching ${to.id}: ${sim.player.x},${sim.player.z}`);
+}
+test('two broad coast–inland entrances, the native fishmarket and the operating ship share one simulation', async ()=>{
+  const {M,sim,world:w}=trial(true),h=w.hinterland;
+  assert.ok(h);
+  sim.setPlayer(900,5290);
+  const point=id=>w.spots.find(s=>s.id===id);
+  for(const id of ['inland-marketbend','inland-dune','inland-hedge','inland-grove','inland-edgecamp',
+    'inland-reedbridge','inland-fieldpath','inland-farmyard','inland-lakeinlet','inland-lakerise','inland-gaugebeach',
+    'inland-shorecurve','inland-driftbay','inland-springhead','inland-moraineseat','inland-snowtracks',
+    'inland-ptarmigan','inland-highsummit','inland-ptarmigan','inland-snowtracks','inland-moraineseat',
+    'inland-treeline','inland-westshore','inland-grove','inland-edgecamp','inland-reedbridge','inland-fieldpath','inland-reedbridge',
+    'inland-edgecamp','inland-south','inland-netroad','inland-sealane','port'])walk(sim,point(id),w);
+  walk(sim,{x:860,z:4520},w);walk(sim,point('quay'),w);
+  const berth=w.harbour.landing;
+  walk(sim,berth,w);
+  assert.equal(sim.gateHere()?.to,'jungle');
+  const {terrainGrid,BRIDGE_DECK_Y}=await import('../meguru-3d.mjs');
+  const terrain=terrainGrid(w,M,M.worldObjects3d(w).objects);
+  const bridge=h.brook.crossings.find(c=>c.kind==='bridge');
+  assert.equal(terrain.walkY(bridge.x,bridge.z),BRIDGE_DECK_Y);
+  assert.equal(bridge.spot,'inland-reedbridge');
+  const nativeTerrain=terrainGrid(h.survey,M,[]);
+  const local=M.buildWorld('forest',M.buildRegistry(),{landscape:true,expeditionLand:true,world3d:true});
+  for(const name of ['edgecamp','grove','farmyard','reedbridge','reedbed','gaugebeach','moraineseat','highsummit']){
+    const native=local.spots.find(s=>s.id===name),joined=point('inland-'+name);
+    assert.equal(joined.x-native.x,h.dx);assert.equal(joined.z-native.z,h.dz);
+    assert.ok(Math.abs(terrain.walkY(joined.x,joined.z)-nativeTerrain.walkY(native.x,native.z))<22);
+  }
+  // Two off-road crossings of the old x=2500 border, over 500 units apart.
+  for(const z of [4170,4695]){
+    sim.setPlayer(2440,z);
+    walk(sim,{x:2610,z},w);
+    walk(sim,{x:2440,z},w);
+  }
+  const md=sim.mapData(),extent=M.mapLayout(md,370,360,1,0,0);
+  assert.ok(extent.toX(h.farm.x)<370 && extent.toX(h.farm.x)>0);
+  assert.ok(Math.abs(extent.fromX(extent.toX(h.farm.x))-h.farm.x)<1e-8);
+  const {shoreWalkingRoute}=await import('../art/coast/relief.mjs');
+  const route=shoreWalkingRoute(w,point('inland-apron'),'inland-farmyard');
+  sim.setPlayer(point('inland-apron').x,point('inland-apron').z);
+  for(const dest of route.waypoints)walk(sim,dest,w);
+  // A player trying the guide from the original shop or dock has to pass
+  // actual walls and stalls. Surveyed bends take them round the back.
+  for(const start of ['fishmarket','quay']){
+    sim.setPlayer(point(start).x,point(start).z);
+    const walkInland=shoreWalkingRoute(w,sim.player,'inland-highsummit');
+    assert.ok(walkInland.waypoints.some(q=>q.id==='inland-yardturn'));
+    for(const dest of walkInland.waypoints)walk(sim,dest,w);
+  }
+});
+test('the coastal survey is opt-in; the old shore profile, pier and market stay aligned',()=>{
+  const old=trial(false).world,next=trial(true).world;
+  assert.equal(old.hinterland,undefined);
+  assert.equal(old.spots.some(s=>s.id.startsWith('inland-')),false);
+  assert.equal(old.maxX,2500);
+  const coords=pts=>Array.from(pts,q=>[q[0],q[1]]);
+  assert.deepEqual(coords(old.terrain.pts),coords(next.terrain.pts));
+  assert.deepEqual([old.harbour.landing.x,old.harbour.landing.z],[next.harbour.landing.x,next.harbour.landing.z]);
+  const fp=w=>w.harbour.facilities.map(f=>[f.x,f.z,f.width,f.depth]);
+  assert.equal(JSON.stringify(fp(old)),JSON.stringify(fp(next)));
+});
+
+test('the lake blocks deep-water walking in the shared coast, and the trip journal survives the ferry',()=>{
+  const {M,world,sim}=trial(true),h=world.hinterland;
+  const z=h.dz+2910,lake=h.section(z);
+  for(const sign of [-1,1]){
+    const p=M.clampToWorld({x:lake.x+sign*8,z},world);
+    assert.ok(Math.abs(p.x-lake.x)>lake.w*.9);
+  }
+  const nearCoast=M.clampToWorld({x:850,z:9000},world);
+  assert.ok(nearCoast.z<8000);
+  const peak=world.spots.find(q=>q.id==='inland-highsummit');
+  assert.equal(M.clampToWorld({x:peak.x,z:peak.z},world).z,peak.z);
+  const wet=h.survey.expeditionWetland;
+  wet.inspect('snowtracks',{season:'summer',time:'day'});
+  wet.inspect('ptarmigan',{season:'summer',time:'day'});
+  assert.equal(wet.entries().length,2);
+  sim.enterRegion('jungle');sim.enterRegion('sea');
+  assert.equal(sim.world.hinterland.survey.expeditionWetland.entries().length,2);
+  assert.equal(trial(true).world.hinterland.survey.expeditionWetland.entries().length,0);
+});

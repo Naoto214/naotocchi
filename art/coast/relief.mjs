@@ -18,7 +18,18 @@ function mesh(nx,nz,extent,sample) {
   }
   return {points,faces};
 }
-function atlasWorld(data){
+function chartLocation(data,anchors){
+    let weight=0,x=0,z=0;
+    for(const [local,region] of anchors){
+      const site=data.world.spots.find(s=>s.id===local),geo=data.geo.regions[region];
+      const dx=data.player.x-site.x,dz=data.player.z-site.z,d2=dx*dx+dz*dz;
+      if(d2<1e-9){x=geo.mapX;z=geo.mapY;weight=1;break;}
+      const w=1/(d2*d2);
+      x+=w*(geo.mapX-dx*.00034);z+=w*(geo.mapY+dz*.00045);weight+=w;
+    }
+    return {x:x/weight,z:z/weight,label:'現在地',here:true};
+}
+export function atlasWorld(data){
   const regions=Object.entries(data.geo.regions).filter(([,g])=>g.layer==='ground');
   const sample=(x,z)=>{
     let best=-2,id='sea';
@@ -35,7 +46,17 @@ function atlasWorld(data){
   const m=mesh(49,53,[-9.2,5.4,-10.2,7],sample);
   const markers=regions.map(([id,g])=>({x:g.mapX,z:g.mapY,label:data.label(id)}));
   const g=data.geo.regions[data.world.regionId];
-  if(g?.layer==='ground'){
+  if(data.world.expeditionWetland){
+    // Survey control points register this one physical watershed to the
+    // approved regional chart. Between them the position moves continuously.
+    const anchors=[['grove','forest'],['farmyard','countryside'],['gaugebeach','river_lake'],
+      ['moraineseat','mountain'],['highsummit','snow']];
+    markers.push(chartLocation(data,anchors));
+  }else if(data.world.hinterland){
+    const control=[['inland-apron','sea'],['inland-grove','forest'],['inland-farmyard','countryside'],
+      ['inland-gaugebeach','river_lake'],['inland-moraineseat','mountain'],['inland-highsummit','snow']];
+    markers.push(chartLocation(data,control));
+  }else if(g?.layer==='ground'){
     const {rx,ry}=data.shape(data.world.regionId),angle=g.axis*Math.PI/180;
     const u=data.player.x/data.world.halfW*rx,v=(data.player.z/data.world.len*2-1)*ry;
     markers.push({x:g.mapX+u*Math.cos(angle)+v*Math.sin(angle),z:g.mapY-u*Math.sin(angle)+v*Math.cos(angle),label:'現在地',here:true});
@@ -44,13 +65,15 @@ function atlasWorld(data){
   return {...m,markers,sample,lines,span:18,cx:-2,cz:-1.6};
 }
 const SURVEY_SCALE=1/560;
-const shoreStops=['edgecamp','grove','reedbridge','springbank','reedbed','farmyard','lakeinlet','lakerise','gaugebeach','driftbay'];
+const shoreStops=['edgecamp','grove','reedbridge','springbank','reedbed','farmyard','lakeinlet','lakerise','gaugebeach','driftbay','westshore','treeline','springhead','moraineseat','snowtracks','ptarmigan','highsummit'];
 const separation=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 
 // Start on the nearest surveyed stretch of path, split it at the player's
 // perpendicular projection, and follow only edges present in the walking world.
 export function shoreWalkingRoute(world,player,id){
-  if(!world.expeditionWetland || !shoreStops.includes(id))return null;
+  if(typeof id!=='string')return null;
+  const coastStop=world.hinterland && (id.startsWith('inland-')||['dunes','fishmarket','quay','breakwater'].includes(id));
+  if(!coastStop && (!world.expeditionWetland || !shoreStops.includes(id)))return null;
   const adjacency=new Map(),cost=new Map(),previous=new Map();
   let start=null;
   for(const seg of world.segments){
@@ -105,10 +128,16 @@ export function atlasLocal(data){
     const height=ground(x/scale,z/scale)*scale;
     const forest=world.landscapeWeight?.(x/scale,z/scale)??1;
     const land=world.expeditionWetland && forest<.4?'#88a788':height>.42?'#879579':height>.16?'#b7b98d':'#dfc596';
-    return {h:wet?0:height,color:wet?'#64acb3':land};
+    if(world.hinterland && world.hinterland.mask(x/scale,z/scale)>.4){
+      const inland=world.hinterland;
+      const region=inland.survey.expeditionWetland.region(x/scale-inland.dx,z/scale-inland.dz);
+      return {h:height,color:region==='snow'?'#e1edea':region==='mountain'?'#a09b83':x/scale>inland.dx?'#b8b682':'#829e75'};
+    }
+    const upland=world.expeditionWetland?.region(x/scale,z/scale);
+    return {h:wet?0:height,color:wet?'#64acb3':upland==='snow'?'#dfebe9':upland==='mountain'?'#a09b83':land};
   };
-  const half=world.halfW*scale,len=world.len*scale;
-  const m=mesh(42,75,[-half,half,0,len],sample);
+  const minX=(world.minX??-world.halfW)*scale,maxX=(world.maxX??world.halfW)*scale,len=world.len*scale;
+  const m=mesh(42,75,[minX,maxX,0,len],sample);
   const contours=[],lakeBanks=[];
   if(world.expeditionWetland){
     // Contours use the walking mesh. They expose the low rise and opposite
@@ -130,21 +159,24 @@ export function atlasLocal(data){
     // The shoreline is a cartographic overlay. Mixing long water triangles
     // into a painter sort of short land triangles would stripe the basin.
     const wet=world.expeditionWetland;
-    const samples=[wet.section(0),...wet.pts.filter(q=>q.z>0 && q.z<world.len),wet.section(world.len)];
+    const samples=[wet.section(0),...wet.pts.filter(q=>q.z>0 && q.z<world.len)];
     samples.forEach((q,i)=>{
       const a=samples[Math.max(0,i-1)],b=samples[Math.min(samples.length-1,i+1)];
       const dx=b.x-a.x,dz=b.z-a.z,f=q.w*.88/(Math.hypot(dx,dz)||1);
       lakeBanks.push([-1,1].map(side=>[(q.x+side*dz*f)*scale,(q.z-side*dx*f)*scale,-9*scale]));
     });
   }
-  const markers=(world.spots||[]).filter(s=>(world.expeditionWetland && shoreStops.includes(s.id))||s.hub||['fishmarket','quay','breakwater','rockpool','farCape','islandPier','reedbed','reedbridge','springbank'].includes(s.id)).map(s=>({id:s.id,x:s.x*scale,z:s.z*scale,label:s.label||s.name||s.id}));
+  if(world.hinterland){
+    for(const q of world.hinterland.brook.pts)lakeBanks.push([-1,1].map(side=>[(q.x+side*q.w)*scale,q.z*scale,-9*scale]));
+  }
+  const markers=(world.spots||[]).filter(s=>(world.hinterland && s.id.startsWith('inland-'))||(world.expeditionWetland && shoreStops.includes(s.id))||s.hub||['fishmarket','quay','breakwater','rockpool','farCape','islandPier','reedbed','reedbridge','springbank'].includes(s.id)).map(s=>({id:s.id,x:s.x*scale,z:s.z*scale,label:s.label||s.name||s.id}));
   markers.push({x:player.x*scale,z:player.z*scale,label:'現在地',here:true});
   const lines=[];
-  if(world.expeditionWetland)for(const {a,b} of world.segments)lines.push(mapPath([a,b]));
+  if(world.expeditionWetland||world.hinterland)for(const {a,b} of world.segments)lines.push(mapPath([a,b]));
   const shelf=world.harbour?.artStudy?.reefWalk;
   if(shelf){const bank=shore(world,shelf.z);lines.push([[bank*scale,shelf.z*scale],[(bank-shelf.reach)*scale,shelf.z*scale]]);markers.push({x:(bank-320)*scale,z:shelf.z*scale,label:'海食洞'});}
   if(world.harbour){const p=world.harbour.dock;lines.push([[p.ramp*scale,p.z*scale],[p.end*scale,p.z*scale]]);}
-  return {...m,markers,sample,lines,contours,lakeBanks,span:Math.max(len,half*2)*1.18,cx:0,cz:len/2};
+  return {...m,markers,sample,lines,contours,lakeBanks,span:Math.max(len,maxX-minX)*1.18,cx:(minX+maxX)/2,cz:len/2};
 }
 function shaded(hex,k){
   const n=parseInt(hex.slice(1),16);
@@ -157,13 +189,14 @@ export function openRelief(host,data,onClose){
   panel.innerHTML='<strong>世界の立体地図</strong><canvas aria-label="なぞって地形を回す" style="width:100%;height:0;flex:1;touch-action:none"></canvas><small></small><div style="display:flex;gap:4px"><button type="button">この地域</button><button type="button" aria-label="縮小">−</button><button type="button" aria-label="拡大">＋</button><button type="button">地図に戻る</button></div>';
   host.appendChild(panel);
   const [switcher,minus,plus,close]=panel.querySelectorAll('button'),canvas=panel.querySelector('canvas'),ctx=canvas.getContext('2d');
-  const world=atlasWorld(data),isShore=!!data.world.expeditionWetland;
+  const world=atlasWorld(data),isShore=!!(data.world.expeditionWetland||data.world.hinterland);
   let local=isShore?atlasLocal(data):null,model=local||world,yaw=-.18,pitch=.86,zoom=1,last=null,route=null,selected='';
   let picker,walk;
   if(isShore){
     picker=document.createElement('select');picker.setAttribute('aria-label','徒歩で向かう場所');
     picker.add(new Option('行き先を選ぶ',''));
-    for(const stop of shoreStops){
+    const stops=data.world.hinterland?['fishmarket','quay','breakwater','dunes','inland-apron','inland-grove','inland-reedbridge','inland-farmyard','inland-gaugebeach','inland-moraineseat','inland-snowtracks','inland-ptarmigan','inland-highsummit']:shoreStops;
+    for(const stop of stops){
       const spot=data.world.spots.find(s=>s.id===stop);
       if(spot)picker.add(new Option(spot.label,spot.id));
     }
@@ -223,7 +256,7 @@ export function openRelief(host,data,onClose){
   }
   function refresh(){
     const shore=isShore && model===local;
-    panel.querySelector('strong').textContent=shore?'森と水鏡湖の立体地図':model===world?'世界の立体地図':'足もとの立体地図';
+    panel.querySelector('strong').textContent=shore?(data.world.hinterland?'港・水鏡湖・雪嶺の立体地図':'森・水鏡湖・雪嶺の立体地図'):model===world?'世界の立体地図':'足もとの立体地図';
     panel.querySelector('small').textContent=shore
       ? route?'道順　'+route.waypoints.map(q=>q.label).join(' → '):selected?'現在地は小道の外です。茶色の道に戻ると道順を案内できます。':'茶色は歩ける小道、青緑は水辺です。'
       : model===world?'地域の位置と水系を示す鳥瞰図。なぞって回転。':'歩いている地形の高さと現在地。なぞって回転。';

@@ -1,0 +1,185 @@
+{
+  "browser": "webkit",
+  "scope": "Frozen real port, glTF metallic-roughness and punctual lights, fixed/orbit camera",
+  "engines": {
+    "three": {
+      "full": {
+        "width": 338,
+        "height": 352,
+        "initialMs": 2245,
+        "browserPssMiB": 279.0,
+        "samples": {
+          "still": {
+            "stats": {
+              "draws": 95,
+              "triangles": 97820,
+              "api": "WebGL 2.0"
+            },
+            "motion": "still",
+            "frames": 30,
+            "seconds": 4.064,
+            "fps": 7.381889763779528,
+            "p95FrameMs": 218,
+            "medianSubmitMs": 60
+          },
+          "orbit": {
+            "stats": {
+              "draws": 95,
+              "triangles": 97820,
+              "api": "WebGL 2.0"
+            },
+            "motion": "orbit",
+            "frames": 29,
+            "seconds": 4.054,
+            "fps": 7.153428712382832,
+            "p95FrameMs": 296,
+            "medianSubmitMs": 70
+          }
+        }
+      },
+      "compact": {
+        "width": 237,
+        "height": 246,
+        "initialMs": 1326,
+        "browserPssMiB": 346.3,
+        "samples": {
+          "still": {
+            "stats": {
+              "draws": 95,
+              "triangles": 97820,
+              "api": "WebGL 2.0"
+            },
+            "motion": "still",
+            "frames": 34,
+            "seconds": 4.081,
+            "fps": 8.331291350159274,
+            "p95FrameMs": 191,
+            "medianSubmitMs": 64
+          },
+          "orbit": {
+            "stats": {
+              "draws": 95,
+              "triangles": 97820,
+              "api": "WebGL 2.0"
+            },
+            "motion": "orbit",
+            "frames": 37,
+            "seconds": 4.008,
+            "fps": 9.231536926147704,
+            "p95FrameMs": 150,
+            "medianSubmitMs": 61
+          }
+        }
+      },
+      "pairedBakedFull": {
+        "stats": {
+          "draws": 95,
+          "triangles": 97820,
+          "api": "WebGL 2.0"
+        },
+        "motion": "still",
+        "frames": 26,
+        "seconds": 4.059,
+        "fps": 6.405518600640552,
+        "p95FrameMs": 247,
+        "medianSubmitMs": 84
+      }
+    },
+    "babylon": {
+      "full": {
+        "width": 338,
+        "height": 352,
+        "initialMs": 6537,
+        "browserPssMiB": 332.0,
+        "samples": {
+          "still": {
+            "stats": {
+              "draws": 95,
+              "triangles": 97820,
+              "api": 2
+            },
+            "motion": "still",
+            "frames": 29,
+            "seconds": 4.066,
+            "fps": 7.132316773241515,
+            "p95FrameMs": 237,
+            "medianSubmitMs": 55
+          },
+          "orbit": {
+            "stats": {
+              "draws": 95,
+              "triangles": 97820,
+              "api": 2
+            },
+            "motion": "orbit",
+            "frames": 18,
+            "seconds": 4.095,
+            "fps": 4.395604395604396,
+            "p95FrameMs": 383,
+            "medianSubmitMs": 137
+          }
+        }
+      },
+      "compact": {
+        "width": 237,
+        "height": 246,
+        "initialMs": 4725,
+        "browserPssMiB": 413.2,
+        "samples": {
+          "still": {
+            "stats": {
+              "draws": 95,
+              "triangles": 97820,
+              "api": 2
+            },
+            "motion": "still",
+            "frames": 19,
+            "seconds": 4.135,
+            "fps": 4.594921402660217,
+            "p95FrameMs": 279,
+            "medianSubmitMs": 143
+          },
+          "orbit": {
+            "stats": {
+              "draws": 95,
+              "triangles": 97820,
+              "api": 2
+            },
+            "motion": "orbit",
+            "frames": 23,
+            "seconds": 4.141,
+            "fps": 5.554213957981164,
+            "p95FrameMs": 226,
+            "medianSubmitMs": 107
+          }
+        }
+      },
+      "pairedBakedFull": {
+        "stats": {
+          "draws": 95,
+          "triangles": 97820,
+          "api": 2
+        },
+        "motion": "still",
+        "frames": 24,
+        "seconds": 4.002,
+        "fps": 5.997001499250374,
+        "p95FrameMs": 249,
+        "medianSubmitMs": 74
+      }
+    }
+  },
+  "matchedGeometry": {
+    "triangles": 97820,
+    "batches": 95,
+    "materials": 63,
+    "directionalLights": 4,
+    "identicalPositionAndIndexBuffers": true
+  },
+  "pixels": {
+    "threeDirectionMAE": 19.26,
+    "babylonDirectionMAE": 16.419,
+    "westEngineMAE": 2.072,
+    "eastEngineMAE": 6.038
+  }
+}

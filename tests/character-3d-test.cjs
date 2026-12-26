@@ -343,7 +343,7 @@ test('23. 地域の きりかえ(scene の つくりなおし)で 3D を のこ�
   frame(p, list, 16);
   assert.equal(holders(next), 2); assert.equal(holders(scene), 0);
   const src = M3D();
-  assert.match(src, /function disposeScene\(b\) \{\n\s+if \(charPresenter\) charPresenter\.reset\(\);/);
+  assert.match(src, /function disposeScene\(b(?:, retiringMaterials)?\) \{\n\s+if \(charPresenter\) charPresenter\.reset\(\);/);
 });
 test('24. 2D → 3D → 2D: 古い model / 顔 / かげ を のこさない', async () => {
   const { p, scene } = await presenter();

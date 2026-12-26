@@ -1,5 +1,7 @@
+import {addHinterland} from './hinterland.mjs';
 // The sea and sky sample the same angular radiance field. Only the sky hemisphere
 // comes from photographs. Shore, islands, buildings, people and boats have depth.
+import { partitionTidalSurface, bakeIslandCrests } from './breakwater.mjs';
 import { addHeadland } from './headland.mjs';
 import { createSurfaceCuller } from './visible-surface.mjs';
 import { addGroves } from './groves.mjs';
@@ -52,10 +54,24 @@ vec3 skyRadiance(vec3 ray) {
   return field*field*2.+solarRadiance(ray);
 }`;
 
-function skyField(T,renderer,keep,uniforms,skyLookup) {
-  const target=keep(new T.WebGLRenderTarget(768,256,{depthBuffer:false,stencilBuffer:false}));
+// Most reflected rays graze the horizon. Squared elevation devotes more of the
+// compact field to the lowest part of the sky; the sun disc stays analytical.
+const waterSkyLookup = `
+uniform sampler2D waterSkyField;
+uniform vec3 solar;
+uniform float late,dark,cloud,elapsed;
+${sunDisk}
+vec3 skyRadiance(vec3 ray) {
+  ray=normalize(ray);
+  vec2 uv=vec2(.5+atan(ray.z,ray.x)/6.2831853,sqrt(clamp(ray.y,0.,1.)));
+  vec3 field=texture2D(waterSkyField,uv).rgb;
+  return field*field*2.+solarRadiance(ray);
+}`;
+
+function skyField(T,renderer,keep,uniforms,skyLookup,waterOnly=false) {
+  const target=keep(new T.WebGLRenderTarget(waterOnly?256:768,waterOnly?32:256,{depthBuffer:false,stencilBuffer:false}));
   target.texture.wrapS=T.RepeatWrapping;
-  uniforms.skyField={value:target.texture};
+  uniforms[waterOnly?'waterSkyField':'skyField']={value:target.texture};
   const pass=new T.Scene(), camera=new T.Camera();
   const mat=keep(new T.ShaderMaterial({
     uniforms,depthWrite:false,depthTest:false,
@@ -64,23 +80,28 @@ function skyField(T,renderer,keep,uniforms,skyLookup) {
     fragmentShader:`varying vec2 skyUV;
       ${skyLookup}
       void main(){
-        float az=(skyUV.x-.5)*6.2831853,elev=(skyUV.y-.5)*3.14159265;
-        vec3 ray=vec3(cos(elev)*cos(az),sin(elev),cos(elev)*sin(az));
+        float az=(skyUV.x-.5)*6.2831853;
+        ${waterOnly?`float height=skyUV.y*skyUV.y, radius=sqrt(1.-height*height);
+          vec3 ray=vec3(radius*cos(az),height,radius*sin(az));`:
+          `float elev=(skyUV.y-.5)*3.14159265;
+          vec3 ray=vec3(cos(elev)*cos(az),sin(elev),cos(elev)*sin(az));`}
         gl_FragColor=vec4(sqrt(max(vec3(0.),diffuseSky(ray))*.5),1.);
       }`
   }));
   const screen=new T.Mesh(keep(new T.PlaneGeometry(2,2)),mat);
   screen.frustumCulled=false;pass.add(screen);
   let at=-Infinity,lastTime,lastCover=-1,lastSources=-1;
+  const lastSun=new T.Vector3();
   return (seconds,env)=>{
     const cover=uniforms.cloud.value;
     const sources=uniforms.noonSky.value.version+uniforms.lowSky.value.version+uniforms.cloudField.value.version;
     if(env.time===lastTime && Math.abs(lastCover-cover)<.04 && lastSources===sources &&
-        seconds>=at && seconds-at<2.2)return;
+        seconds>=at && seconds-at<(waterOnly?4.5:2.2) && lastSun.distanceToSquared(uniforms.solar.value)<.0001)return;
     const previous=renderer.getRenderTarget();
     renderer.setRenderTarget(target);
     try{renderer.render(pass,camera);}finally{renderer.setRenderTarget(previous);}
     at=seconds;lastTime=env.time;lastCover=cover;lastSources=sources;
+    lastSun.copy(uniforms.solar.value);
   };
 }
 
@@ -88,7 +109,28 @@ function harborSea(skyLookup,baked) {
   // The atlas stores two independent horizontal slopes plus a cellular foam
   // mask. Its mip chain filters out distant ripples without shimmer.
   return `varying float depthM; varying vec3 point;
-    uniform sampler2D rippleAtlas;
+    uniform sampler2D rippleAtlas, bayFloor, islandCrests;
+    uniform float rainfall;
+    uniform vec4 ridgeBounds;
+    uniform float ridgeHeight;
+    float reflectedIslands(vec3 origin,vec3 ray) {
+      if(abs(ray.x)<.18 || ray.y<0. || ray.y>.48)return 0.;
+      float range=(ridgeBounds.x+.50*ridgeBounds.y-origin.x)/ray.x;
+      if(range<0.)return 0.;
+      // Estimate the shore crossing, then refine its range at the actual crest.
+      float v=(origin.z+range*ray.z-ridgeBounds.z)/ridgeBounds.w;
+      vec4 sampleRidge=texture2D(islandCrests,vec2(v,.5));
+      range=(ridgeBounds.x+ridgeBounds.y*sampleRidge.r-origin.x)/ray.x;
+      v=(origin.z+range*ray.z-ridgeBounds.z)/ridgeBounds.w;
+      if(v<0. || v>1. || range<0.)return 0.;
+      sampleRidge=texture2D(islandCrests,vec2(v,.5));
+      range=(ridgeBounds.x+ridgeBounds.y*sampleRidge.r-origin.x)/ray.x;
+      float top=sampleRidge.g*ridgeHeight, hit=origin.y+range*ray.y;
+      float penumbra=20.+min(110.,.025*range);
+      float visibility=1.-.76*smoothstep(2300.,6900.,range);
+      return visibility*sampleRidge.a*(1.-smoothstep(top-penumbra,top+penumbra,hit))*
+             smoothstep(-.002,.021,ray.y);
+    }
     uniform vec4 vessel; uniform float vesselUnit;
     float boxHit(vec3 origin,vec3 direction,vec3 center,vec3 radius) {
       vec3 inv=sign(direction)/max(abs(direction),vec3(.0001));
@@ -107,25 +149,75 @@ function harborSea(skyLookup,baked) {
       vec2 uv=point.xz*.006;
       vec3 wave=texture2D(rippleAtlas,uv+elapsed*(wind*.017+vec2(.007,0.))).rgb;
       vec2 slope=wave.rg-.5;
+      float raindrop=0.;
+      if(rainfall>.01 && dist<950.){
+        // Each raindrop expands within its own world-space cell and dies before
+        // crossing its edge. Neighbouring impacts have different phases.
+        vec2 dropUV=point.xz*.021;
+        vec2 cell=floor(dropUV);
+        vec3 h=fract(vec3(cell.xyx)*vec3(.1031,.1030,.0973));
+        h+=dot(h,h.yzx+33.33);
+        vec3 seed=fract((h.xxy+h.yzz)*h.zyx);
+        vec2 offset=fract(dropUV)-(.27+.46*seed.xy);
+        float radius=length(offset), age=fract(elapsed*(.62+.43*seed.y)+seed.z);
+        float band=(radius-.24*age)*29.;
+        raindrop=(1.-smoothstep(.58,1.,age))*exp(-band*band)*
+                 smoothstep(.035,.17,age)*rainfall*(1.-smoothstep(470.,950.,dist));
+        slope+=.62*raindrop*band*offset/max(.003,radius);
+      }
       ${baked ? '' : `
         vec2 counter=vec2(uv.y*.77+uv.x*.39,uv.x*-.77+uv.y*.39);
         slope+=.66*(texture2D(rippleAtlas,counter*1.87-elapsed*.020*wind).rg-.5);
       `}
-      float swell=sin(point.x*.019+point.z*.006+elapsed*.94);
-      vec3 n=normalize(vec3((slope.x*.44+.037*swell)*reach,1.,slope.y*.34*reach));
+      // Broad, crossing swell tilts the short capillary ripples into small
+      // windward facets; the distant surface stays quiet under mip filtering.
+      vec2 weathered=texture2D(bayFloor,point.xz*.00079+elapsed*vec2(.0007,-.0005)).rb;
+      vec2 swell=sin(vec2(dot(point.xz,vec2(.014,.005)) + elapsed*.68,
+                           dot(point.xz,vec2(-.006,.017)) - elapsed*.87)
+                           + weathered*7.);
+      float swellReach=1.-smoothstep(220.,2600.,dist);
+      vec3 n=normalize(vec3((slope.x*.43+(.019*swell.x+.015*swell.y)*swellReach)*reach,
+                            1.,(slope.y*.31+.020*swell.y*swellReach)*reach));
       vec3 reflected=reflect(-eye,n);
       float grazing=1.-clamp(dot(n,eye),.0,1.);
       float fr=.025+.83*pow(grazing,4.);
-      float depth=smoothstep(-12.,475.,depthM);
-      float sandRipple=.5+.5*sin(point.z*.095+point.x*.041+3.*wave.r);
-      vec3 bottom=mix(vec3(.33,.48,.40),vec3(.55,.63,.49),sandRipple*.67+.22*wave.b);
-      vec3 shallows=mix(bottom,vec3(.03,.42,.38),smoothstep(-10.,147.,depthM)*.91);
-      vec3 sea=mix(shallows,vec3(.012,.19,.238),depth);
+      vec3 sea=vec3(.011,.185,.223);
+      vec3 bedData=vec3(.5);
+      // Pale sediment tongues run out between the submerged olive ledges.
+      // Refracted sunlight stays attached to the floor, with a small oscillation
+      // driven by the surface; it fades with depth, clouds and nightfall.
+      if(depthM<550.){
+        vec2 floorUV=vec2(.0015*point.x+.00032*point.z,.00122*point.z-.0004*point.x);
+        bedData=texture2D(bayFloor,floorUV).rgb;
+        float rock=smoothstep(.48,.76,bedData.r+.055*(wave.b-.5));
+        vec3 bottom=mix(vec3(.63,.552,.35),vec3(.105,.18,.124),rock);
+        vec2 rayUV=point.xz*.0027+slope*.033+vec2(elapsed*.0026,-elapsed*.0011);
+        float caustic=texture2D(bayFloor,rayUV).g;
+        bottom+=vec3(.27,.31,.19)*caustic*(1.-cloud*.86)*(1.-dark);
+        float pool=smoothstep(-8.,480.,depthM+22.*(bedData.b-.5));
+        vec3 lagoon=mix(vec3(.038,.44,.38),vec3(.015,.27,.276),pool);
+        vec3 floorColor=mix(bottom,lagoon,.29+.71*smoothstep(-8.,284.,depthM));
+        sea=mix(floorColor,sea,smoothstep(170.,550.,depthM));
+      }
       sea=mix(sea,vec3(.006,.087,.126),smoothstep(430.,1800.,depthM));
       sea*=1.-.90*dark; sea*=1.-.26*cloud;
       vec3 horizon=mix(mix(vec3(.51,.71,.79),vec3(1.35,.65,.32),late),
         vec3(.047,.060,.084),dark);
       vec3 refl=${baked?'horizon': 'skyRadiance(vec3(reflected.x,max(.008,reflected.y),reflected.z))'};
+      // A distant patch covers many differently tilted facets. Integrate the
+      // broad, azimuth-dependent skylight there instead of reflecting every
+      // saturated cloud band with mirror sharpness.
+      float towardSun=max(0.,dot(normalize(reflected.xz+.00001),normalize(solar.xz+.00001)));
+      vec3 roughDusk=mix(vec3(.285,.35,.48),vec3(.95,.62,.43),towardSun*towardSun);
+      vec3 roughSky=mix(mix(vec3(.37,.58,.66),roughDusk,late),vec3(.018,.032,.061),dark);
+      refl=mix(refl,roughSky,.60*smoothstep(280.,2750.,dist));
+      float hills=reflectedIslands(point,reflected);
+      vec3 islandTone=mix(mix(vec3(.12,.27,.27),vec3(.26,.235,.25),late),
+                          vec3(.012,.018,.031),dark);
+      // Distant terrain reaches the water through the same warm haze as its
+      // visible peaks. Small tilted facets interrupt its shadowed reflection.
+      float facet=mix(.53,1.,smoothstep(.20,.77,wave.r+.22*weathered.y));
+      refl=mix(refl,mix(roughSky*.73,islandTone,.45),hills*facet*.48);
       // Approximate the actual sailing hull's reflection with the same local
       // dimensions as the 3D vessel. Its wake breaks up the edges naturally.
       vec2 delta=(point.xz-vessel.xy)/vesselUnit;
@@ -152,25 +244,40 @@ function harborSea(skyLookup,baked) {
             refl=mix(refl,paint*(1.-dark*.85),.82);
           }
         }`}
-      vec3 col=mix(sea,refl,fr*.86);
+      vec3 col=mix(sea,refl,fr*.86)+vec3(.04,.058,.066)*raindrop*(1.-.88*dark);
       vec3 halfAngle=normalize(eye+solar);
       float spec=pow(max(0.,dot(halfAngle,n)),270.);
-      col+=vec3(1.76,1.02,.44)*spec*(1.-.88*cloud)*(1.-dark);
-      float shore=depthM+5.*sin(point.z*.037+wave.r)+3.*sin(point.z*.098)-surf*12.;
-      float runup=-10.+sin(elapsed*.81+point.z*.013)*9.;
-      runup+=7.*sin(point.z*.032+2.7*wave.b);
-      float vertical=shore-runup;
-      float front=exp(-abs(vertical)*.14);
-      float film=smoothstep(-8.,6.,vertical);
-      float wake=exp(-max(0.,vertical)*.067)*smoothstep(-1.,3.,vertical);
-      float lace=smoothstep(.17,.66,wave.b+.19*sin(point.x*.12+point.z*.074));
-      float froth=clamp(front*(.54+.50*lace)+lace*wake*.93,0.,1.);
-      float breaker=shore-42.-11.*swell;
-      froth=max(froth,exp(-abs(breaker)*.18)*wave.b*(.40+.42*length(gust)));
-      col=mix(col,mix(vec3(.85,.91,.84),vec3(.24,.28,.34),dark),froth*.91);
+      col+=vec3(1.76,1.02,.44)*spec*(1.-.88*cloud)*(1.-dark)*(1.-.78*hills);
+      float coverage=1.;
+      #ifndef OFFSHORE
+      // Curving wavelets break over exposed outcrops first. On a protected
+      // sandbar they dissolve into a thinner wash; gaps separate the crests.
+      float exposure=smoothstep(.24,.75,bedData.b);
+      float drift=elapsed*.0029;
+      vec2 coastUV=vec2(point.z*.00111+drift,point.z*.00031-drift*.4);
+      vec2 pocket=texture2D(bayFloor,coastUV+vec2(.26,.41)).br;
+      float bow=12.*(bedData.r-.5)+18.*(pocket.y-.5);
+      float shore=depthM-surf*(6.+9.*exposure)-bow;
+      float uprush=sin(elapsed*.73+point.z*.0047+4.*pocket.x);
+      float lip=shore+9.-uprush*(7.+10.*pocket.x);
+      float film=smoothstep(-7.,7.,lip);
+      vec2 frothUV=vec2(point.x*.010+point.z*.0027,point.z*.009)
+          + vec2(elapsed*.014,elapsed*-.004)+slope*.11;
+      float cells=texture2D(bayFloor,frothUV).g;
+      float lace=smoothstep(.20,.61,wave.b+.25*cells);
+      float crest=exp(-abs(lip)*.16)*(.22+.62*lace);
+      float wash=exp(-max(0.,lip)*.067)*smoothstep(-1.,4.,lip);
+      float froth=crest+wash*(.17+.68*cells)*lace;
+      float reef=shore-29.-22.*pocket.y-13.*swell.y;
+      float crestEnds=smoothstep(.32,.71,pocket.x+.13*swell.x);
+      froth=max(froth,exp(-abs(reef)*.14)*crestEnds*(.20+.76*lace));
+      col=mix(col,mix(vec3(.81,.91,.82),vec3(.20,.25,.29),dark),
+              clamp(froth*(.62+.33*exposure),0.,.94));
+      coverage=film*mix(.43,1.,smoothstep(-5.,130.,depthM))+froth*(1.-film)*.24;
+      #endif
       float haze=smoothstep(2100.,9700.,dist);
       col=mix(col,horizon,haze*.83);
-      gl_FragColor=vec4(col,film*mix(.43,1.,smoothstep(-5.,130.,depthM))+froth*(1.-film)*.24);
+      gl_FragColor=vec4(col,coverage);
       #include <colorspace_fragment>
     }`;
 }
@@ -200,9 +307,13 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
     noon=mix(noon,mix(vec3(.46,.54,.61),vec3(.92,.92,.84),cloudData.g),cloudBody*.30);
     // Sunset turns from peach near the disc to rose and then cool indigo
     // overhead. Water samples this same directional radiance.
-    float belt=exp(-pow((ray.y-.16)*5.6,2.));
-    vec3 twilight=dusk*mix(vec3(1.15,.78,.69),vec3(.83,.76,1.10),high);
-    twilight+=vec3(.19,.025,.055)*belt*(.30+.70*sunward);
+    float belt=exp(-pow((ray.y-.14)*7.0,2.));
+    float zenith=smoothstep(.05,.31,ray.y);
+    vec3 twilight=dusk*mix(vec3(1.05,.69,.52),vec3(.48,.53,.87),zenith);
+    twilight+=vec3(.16,.022,.051)*belt*(.30+.70*sunward);
+    // The horizon glows around the real sun. The rest of the bay keeps a cool skylight.
+    float glow=pow(max(0.,dot(ray,solar)),16.)*exp(-max(0.,ray.y)*9.);
+    twilight+=vec3(.58,.24,.04)*glow;
     dusk=mix(dusk,twilight,sunsetWarm*(1.-.65*cloud));
     vec3 col=mix(noon,dusk,late);`) : baseSkyLookup;
   const loader=new T.TextureLoader();
@@ -223,14 +334,20 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
   };
   if(harborLife){
     uniforms.sunsetWarm={value:0};
+    uniforms.rainfall={value:0};
     uniforms.vessel={value:new T.Vector4(1e7,1e7,0,1)};
     uniforms.vesselUnit={value:M.ACTOR_SIZE};
+    uniforms.bayFloor={value:image(new URL('./surfaces/bay-floor.webp',import.meta.url),false,true)};
     uniforms.rippleAtlas={value:image(new URL('./surfaces/tidal-ripples.webp',import.meta.url),false,true)};
     uniforms.cloudField={value:image(new URL('./surfaces/cirrus-field.webp',import.meta.url),false,true)};
   }
   const cacheSky=harborLife && renderer?.isWebGLRenderer && options.get('coastSky')==='atlas';
   const refreshSky=cacheSky ? skyField(T,renderer,keep,uniforms,skyLookup) : null;
   const visibleSky=refreshSky ? sampledSky : skyLookup;
+  const cacheReflections=harborLife && !baked && !refreshSky && renderer?.isWebGLRenderer &&
+    options.get('coastReflection')!=='direct';
+  const refreshWaterSky=cacheReflections ? skyField(T,renderer,keep,uniforms,skyLookup,true) : null;
+  const reflectedSky=refreshWaterSky ? waterSkyLookup : visibleSky;
   const sky=new T.Mesh(keep(new T.SphereGeometry(10300,40,16)),keep(new T.ShaderMaterial({
     uniforms,side:T.BackSide,depthWrite:false,depthTest:harborLife,
     vertexShader:`varying vec3 ray; void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
@@ -273,9 +390,28 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
       for(let i=0;i<pos.count;i++)
         shoreFade[i]=Math.max(0,pos.getX(i)-M.shoreX(world,-pos.getZ(i)));
       terrain.geometry.setAttribute('shoreInland',new T.BufferAttribute(shoreFade,1));
+      if(world.hinterland){
+        const inlandTint=new Float32Array(colors.count*3),alpine=new Float32Array(colors.count*2);
+        for(let i=0;i<colors.count;i++){
+          const x=pos.getX(i),z=-pos.getZ(i),weight=world.hinterland.mask(x,z);
+          const u=x-world.hinterland.dx,v=z-world.hinterland.dz;
+          const meadow=.5+.5*Math.tanh((u-70*Math.sin(v/260))/360);
+          const trail=weight*(1-T.MathUtils.smoothstep(terr.segD(x,z),-8,26));
+          inlandTint.set([weight,meadow,trail],i*3);
+          if(weight && v>1850){
+            const height=world.hinterland.survey.expeditionWetland.rise(u,v);
+            const slope=Math.hypot(terr.sample(x+40,z)-terr.sample(x-40,z),terr.sample(x,z+40)-terr.sample(x,z-40))/80;
+            const drift=36*Math.sin(v*.006+u*.009)+14*Math.sin(.018*u+.009*v);
+            alpine[i*2]=T.MathUtils.smoothstep(height,125,395);
+            alpine[i*2+1]=T.MathUtils.smoothstep(height+drift,365,520)*(1-T.MathUtils.smoothstep(slope,.55,1.2));
+          }
+        }
+        terrain.geometry.setAttribute('watershedLand',new T.BufferAttribute(inlandTint,3));
+        terrain.geometry.setAttribute('alpineLand',new T.BufferAttribute(alpine,2));
+      }
       granular.normalScale?.set(.32,.32);
       const contactPass=surface.onBeforeCompile;
-      granular.customProgramCacheKey=()=> 'tidal-harbor-quartz-'+(baked?'baked':'lit');
+      granular.customProgramCacheKey=()=> 'tidal-harbor-quartz-'+(baked?'baked':'lit')+(world.hinterland?'-watershed':'');
       granular.onBeforeCompile=(shader,renderer)=>{
         contactPass(shader,renderer);
         shader.vertexShader='attribute float shoreInland; varying float sandInland;\n'+shader.vertexShader
@@ -290,7 +426,19 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
             float moisture=1.-smoothstep(7.,104.,sandInland);
             vec3 sand=mix(vec3(.99,.795,.55),vec3(.55,.392,.258),moisture);
             diffuseColor.rgb=sand*shell;
+            ${world.hinterland?`
+              float fleck=.88+.12*sin(vMapUv.x*4.1+1.9*sin(vMapUv.y*2.8));
+              vec3 woodland=mix(vec3(.114,.137,.068),vec3(.206,.28,.112),vWatershed.y)*fleck;
+              woodland=mix(woodland,vec3(.32,.235,.137),vWatershed.z*.74);
+              vec3 upland=mix(woodland,vec3(.245,.253,.213)*fleck,vAlpine.x);
+              upland=mix(upland,vec3(.80,.875,.90),vAlpine.y);
+              diffuseColor.rgb=mix(diffuseColor.rgb,upland*(.70+.37*shell),vWatershed.x);
+            `:''}
           `);
+        if(world.hinterland){
+          shader.vertexShader='attribute vec3 watershedLand; attribute vec2 alpineLand; varying vec3 vWatershed; varying vec2 vAlpine;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWatershed=watershedLand;vAlpine=alpineLand;');
+          shader.fragmentShader='varying vec3 vWatershed; varying vec2 vAlpine;\n'+shader.fragmentShader;
+        }
       };
       const wetStrip=scene.getObjectByName('water:wetsand');
       if(wetStrip)wetStrip.visible=false;
@@ -317,7 +465,7 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
           point.x-=surf*10.*exp(-abs(depthM)*.008);
           point.y+=sin(point.x*.009+point.z*.004+elapsed)*(1.+.7*length(gust));
           gl_Position=projectionMatrix*modelViewMatrix*vec4(point,1.);}`,
-      fragmentShader:harborLife ? harborSea(visibleSky,baked) : `varying float depthM;varying vec3 point;uniform vec2 gust;uniform float surf;
+      fragmentShader:harborLife ? harborSea(reflectedSky,baked) : `varying float depthM;varying vec3 point;uniform vec2 gust;uniform float surf;
         ${skyLookup}
         void main(){
           vec2 p=point.xz;
@@ -345,9 +493,30 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
           #include <colorspace_fragment>
         }`
     }));
+    if(harborLife && renderer?.isWebGLRenderer && options.get('coastWater')!=='layered' && partitionTidalSurface(g,149.5)){
+      const intertidal=water.material;
+      const offshore=keep(new T.ShaderMaterial({
+        uniforms,vertexShader:intertidal.vertexShader,fragmentShader:intertidal.fragmentShader,
+        side:intertidal.side,defines:{OFFSHORE:1}
+      }));
+      water.material=[intertidal,offshore];
+    }
     const foam=scene.getObjectByName('water:foam');if(foam)foam.visible=false;
   }
   addHeadland(T,scene,world,M,terr,keep);
+  if(harborLife && water){
+    const ridge=scene.getObjectByName('far-beach:offshore-ridges');
+    if(ridge){
+      const crest=bakeIslandCrests(ridge.geometry);
+      const map=keep(new T.DataTexture(crest.data,crest.samples,1));
+      map.minFilter=map.magFilter=T.LinearFilter;
+      map.needsUpdate=true;
+      uniforms.islandCrests={value:map};
+      uniforms.ridgeBounds={value:new T.Vector4(...crest.bounds)};
+      uniforms.ridgeHeight={value:crest.height};
+    }
+  }
+  const inland=world.hinterland ? addHinterland(T,scene,world,terr,keep,objects) : null;
   const trees=addGroves(T,scene,world,M,terr,keep,objects);
   const town=addVillage(T,scene,world,M,terr,keep,ferry?.root);
   // These three meshes receive light but do not cast into other patches.
@@ -364,18 +533,24 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
       pending.splice(i,1);
     }
     for(const update of visibleSurfaces)update(camera);
+    inland?.(player,env,air,seconds);
     sky.position.copy(camera.position);
     if(harborLife && ferry?.root){
       const boat=ferry.root;
       uniforms.vessel.value.set(boat.position.x,boat.position.z,Math.sin(boat.rotation.y),Math.cos(boat.rotation.y));
     }
     uniforms.solar.value.set(...air.body).normalize();
-    if(harborLife && env.time==='evening')uniforms.solar.value.set(-.70,.105,.70).normalize();
+    if(harborLife && env.time==='evening')uniforms.solar.value.set(-.835,.077,.545).normalize();
     uniforms.late.value=env.time==='morning'||env.time==='evening'?1:0;
     uniforms.dark.value=env.time==='night'?1:0;
     uniforms.cloud.value=Math.min(1,air.cover);
-    if(harborLife)uniforms.sunsetWarm.value=env.time==='evening'?1:0;
+    if(harborLife){
+      uniforms.sunsetWarm.value=env.time==='evening'?1:0;
+      uniforms.rainfall.value=air.rain;
+    }
     refreshSky?.(seconds,env);
-    trees(air,seconds,env,player,camera);town(air,seconds,env,player);
+    refreshWaterSky?.(seconds,env);
+    trees(air,seconds,env,player,camera,uniforms.solar.value);town(air,seconds,env,player,camera);
+    return uniforms.solar.value;
   };
 }
