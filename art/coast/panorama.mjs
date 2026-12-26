@@ -256,24 +256,34 @@ function harborSea(skyLookup,baked) {
       float drift=elapsed*.0029;
       vec2 coastUV=vec2(point.z*.00111+drift,point.z*.00031-drift*.4);
       vec2 pocket=texture2D(bayFloor,coastUV+vec2(.26,.41)).br;
-      float bow=12.*(bedData.r-.5)+18.*(pocket.y-.5);
-      float shore=depthM-surf*(6.+9.*exposure)-bow;
-      float uprush=sin(elapsed*.73+point.z*.0047+4.*pocket.x);
-      float lip=shore+9.-uprush*(7.+10.*pocket.x);
-      float film=smoothstep(-7.,7.,lip);
-      vec2 frothUV=vec2(point.x*.010+point.z*.0027,point.z*.009)
-          + vec2(elapsed*.014,elapsed*-.004)+slope*.11;
+      // The water runs up the sloping sand along short, oblique arcs. A quiet
+      // lee separates the breaking sections; the crest does not span the bay.
+      float along=point.z;
+      float inlet=sin(along*.018+8.*pocket.x)+.44*sin(along*.043+5.*pocket.y);
+      float uprush=sin(elapsed*.73+along*.0047+4.*pocket.x);
+      float lip=depthM+7.-(7.+10.*exposure)*surf-(8.+8.*pocket.y)*uprush-12.*inlet;
+      float film=smoothstep(-8.,6.,lip);
+      vec2 frothUV=vec2(point.x*.010+along*.0027,along*.009)
+          +vec2(elapsed*.014,elapsed*-.004)+slope*.11;
       float cells=texture2D(bayFloor,frothUV).g;
-      float lace=smoothstep(.20,.61,wave.b+.25*cells);
-      float crest=exp(-abs(lip)*.16)*(.22+.62*lace);
-      float wash=exp(-max(0.,lip)*.067)*smoothstep(-1.,4.,lip);
-      float froth=crest+wash*(.17+.68*cells)*lace;
-      float reef=shore-29.-22.*pocket.y-13.*swell.y;
-      float crestEnds=smoothstep(.32,.71,pocket.x+.13*swell.x);
-      froth=max(froth,exp(-abs(reef)*.14)*crestEnds*(.20+.76*lace));
-      col=mix(col,mix(vec3(.81,.91,.82),vec3(.20,.25,.29),dark),
-              clamp(froth*(.62+.33*exposure),0.,.94));
-      coverage=film*mix(.43,1.,smoothstep(-5.,130.,depthM))+froth*(1.-film)*.24;
+      float lace=smoothstep(.20,.65,wave.b+.28*cells);
+      float tongue=smoothstep(-.83,.56,inlet+.51*swell.x);
+      float leading=(1.-smoothstep(1.5,7.+6.*tongue,abs(lip)))*(.42+.57*lace)*(.28+.72*tongue);
+      float trail=exp(-max(lip,0.)*.070)*smoothstep(1.,7.,lip)*(.14+.68*cells)*lace;
+      float alongPhase=along*.0092+elapsed*.51+4.7*pocket.y;
+      float arc=sin(alongPhase);
+      float breaker=depthM-43.-19.*pocket.x-21.*arc-11.*sin(alongPhase*1.75+.82);
+      float breaking=smoothstep(-.25,.59,cos(alongPhase)+.28*swell.x);
+      float curl=(1.-smoothstep(2.,12.+5.*breaking,abs(breaker)))*breaking*(.56+.43*lace);
+      float spill=smoothstep(-25.,-3.,breaker)*(1.-smoothstep(-3.,4.,breaker))
+        *breaking*(.21+.38*cells)*lace;
+      float froth=max(leading+trail,curl+spill);
+      vec3 wetFoam=mix(mix(vec3(.99,1.,.92),vec3(.90,.79,.68),late*.52),vec3(.091,.135,.17),dark);
+      col=mix(col,wetFoam*(1.-.16*cloud),min(.95,froth));
+      // A clear receding film lingers landward of the last white edge.
+      float recede=(1.-film)*smoothstep(-33.,-12.,lip)*(.11+.13*(1.-uprush)*.5);
+      coverage=recede+film*mix(.38,1.,smoothstep(-5.,130.,depthM));
+      coverage=mix(coverage,.96,clamp(froth*1.2,0.,1.));
       #endif
       float haze=smoothstep(2100.,9700.,dist);
       col=mix(col,horizon,haze*.83);

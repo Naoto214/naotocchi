@@ -2653,7 +2653,7 @@
         // Face the selling aisle towards the shore approach. Collision posts,
         // the shop action and the visible counter use this same transform.
         const yaw=-143*Math.PI/180;
-        const stall=artStudy.marketStall={x:994,z:5060,yaw};
+        const stall=artStudy.marketStall={x:994,z:5060,yaw,seller:{across:31,depth:51}};
         artStudy.counterFront={x:stall.x-63*Math.cos(yaw)+104*Math.sin(yaw),
           z:stall.z-63*Math.sin(yaw)-104*Math.cos(yaw)};
         // This reef crosses the actual vault at z=7605 on the far cape.
@@ -2683,6 +2683,7 @@
       if(stall){
         // Apply the same shed rotation as the visible timbers.
         const solids=[[0,-87,304,9],[-63,51,156,45]];
+        if(stall.seller)solids.push([stall.seller.across,stall.seller.depth,22,18]);
         for(const u of [-145,145])for(const v of [-87,77])solids.push([u,v,14,14]);
         for(const [u,v,width,depth] of solids){
           const hw=width/2+8, hd=depth/2+8;
@@ -11363,8 +11364,12 @@
         if(Number.isFinite(destination.photoYaw)){
           const distance=Math.hypot(dx,dz);
           if(distance<=24){
-            const diff=destination.photoYaw-sim.view().camera.yaw,turn=Math.atan2(Math.sin(diff),Math.cos(diff));
-            text=Math.abs(turn)<.15?'撮影地点・同じ向きです':'撮影地点・'+(turn>0?'右':'左')+'を向く';
+            const camera=sim.view().camera;
+            const diff=destination.photoYaw-camera.yaw,turn=Math.atan2(Math.sin(diff),Math.cos(diff));
+            const tilt=destination.photoPitch-camera.pitch;
+            if(Math.abs(turn)>=.10)text='撮影地点・'+(turn>0?'右':'左')+'を向く';
+            else if(Number.isFinite(tilt) && Math.abs(tilt)>=.06)text=tilt>0?'撮影地点・少し下を見る':'撮影地点・少し上を見る';
+            else text='撮影地点・同じ向きです';
           }else text=arrow+' 撮影地点';
         }
         if(guide.textContent!==text)guide.textContent=text;
@@ -11387,14 +11392,11 @@
             const {openCameraRoll}=await import('./art/coast/camera-roll.mjs');
             const place=()=>trans?.voyage?'航海中':(!spotEl.classList.contains('hidden') && spotEl.textContent) || plainLabel(sim.world.regionId);
             const chart=()=>trans?.voyage?null:sim.world.regionId+(sim.world.hinterland?'-watershed':'');
-            const shutter=()=>{
-              const location={chart:chart(),place:place(),yaw:sim.view().camera.yaw};
-              return renderer.capturePhoto().then(frame=>frame && {...frame,...location});
-            };
+            const shutter=()=>renderer.capturePhoto().then(frame=>frame && {...frame,place:place()});
             if(running)openCameraRoll(wrap,shutter,place,()=>{cameraBtn.disabled=false;cameraBtn.focus();},{
               chart,
               guide(item){
-                destination={x:item.x,z:item.z,label:'撮影地点',region:sim.world.regionId,photoYaw:item.yaw};
+                destination={x:item.x,z:item.z,label:'撮影地点',region:sim.world.regionId,photoYaw:item.yaw,photoPitch:item.pitch};
                 guide.hidden=false;updateGuide();
               }
             });

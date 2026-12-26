@@ -1,0 +1,629 @@
+{
+  "scope": "Local Playwright WebKit / iPhone 13 viewport / 338 × 323 framebuffer / DPR 1, Linux software graphics. Private game entry. Summer, clear evening for still frames. RGB equality computed from the WebGL framebuffer; timings include draw and a synchronizing read. Hardware GPU timer unavailable. No handset measurement.",
+  "procedure": "Run rock_submission.py against a local comparison URL for submissions. Add --paired --orbit on the latest URL to measure every source rock vs packed submission in the same running scene and repeat at five yaw offsets. No scene, asset or animation reload between A and B.",
+  "poses": {
+    "quay": [
+      310,
+      4700,
+      71,
+      0.04
+    ],
+    "market": [
+      900,
+      5290,
+      -143,
+      -0.055
+    ],
+    "cave": [
+      290,
+      7530,
+      -85,
+      0.13
+    ]
+  },
+  "oldRoom_vs_unculled_f8548ce1": {
+    "quay": {
+      "total": [
+        99728,
+        181627
+      ],
+      "topAdditions": [
+        [
+          "watershed:canopy",
+          47377
+        ],
+        [
+          "terrain",
+          6260
+        ],
+        [
+          "world:pebble",
+          6120
+        ],
+        [
+          "watershed:distant-foothills",
+          5040
+        ],
+        [
+          "watershed:distant-headwaters",
+          3840
+        ],
+        [
+          "far-beach:offshore-ridges",
+          2494
+        ],
+        [
+          "watershed:farmhouse",
+          2284
+        ],
+        [
+          "far-beach:wind-pines",
+          2160
+        ],
+        [
+          "packet-boat:rigging-and-fittings",
+          2078
+        ]
+      ],
+      "sourceInstances": {
+        "world:pebble": {
+          "inst": 549,
+          "within": 125
+        },
+        "world:mound": {
+          "inst": 75,
+          "within": 8
+        },
+        "world:cliff": {
+          "inst": 16,
+          "within": 3
+        }
+      }
+    },
+    "market": {
+      "total": [
+        133325,
+        153018
+      ],
+      "topAdditions": [
+        [
+          "world:pebble",
+          6120
+        ],
+        [
+          "watershed:distant-foothills",
+          5040
+        ],
+        [
+          "far-beach:offshore-ridges",
+          2494
+        ],
+        [
+          "far-beach:wind-pines",
+          2160
+        ],
+        [
+          "packet-boat:rigging-and-fittings",
+          2078
+        ],
+        [
+          "water:creek",
+          1236
+        ],
+        [
+          "groves:grass",
+          1036
+        ],
+        [
+          "groves:laurel:far",
+          746
+        ],
+        [
+          "groves:laurel",
+          708
+        ]
+      ],
+      "sourceInstances": {
+        "world:pebble": {
+          "inst": 549,
+          "within": 38
+        },
+        "world:mound": {
+          "inst": 75,
+          "within": 23
+        },
+        "world:cliff": {
+          "inst": 16,
+          "within": 0
+        }
+      }
+    }
+  },
+  "culling": {
+    "quay": {
+      "views": [
+        {
+          "degrees": 0,
+          "triangles": [
+            179366,
+            159564
+          ],
+          "calls": [
+            118,
+            118
+          ],
+          "differingPixels": 0,
+          "maximumChannelDifference": 0,
+          "meanChannelDifference": 0
+        },
+        {
+          "degrees": -45,
+          "triangles": [
+            130555,
+            110201
+          ],
+          "calls": [
+            97,
+            96
+          ],
+          "differingPixels": 0,
+          "maximumChannelDifference": 0,
+          "meanChannelDifference": 0
+        },
+        {
+          "degrees": 45,
+          "triangles": [
+            111524,
+            100702
+          ],
+          "calls": [
+            72,
+            72
+          ],
+          "differingPixels": 0,
+          "maximumChannelDifference": 0,
+          "meanChannelDifference": 0
+        },
+        {
+          "degrees": 90,
+          "triangles": [
+            84226,
+            65206
+          ],
+          "calls": [
+            52,
+            52
+          ],
+          "differingPixels": 0,
+          "maximumChannelDifference": 0,
+          "meanChannelDifference": 0
+        },
+        {
+          "degrees": 180,
+          "triangles": [
+            72956,
+            57704
+          ],
+          "calls": [
+            48,
+            48
+          ],
+          "differingPixels": 0,
+          "maximumChannelDifference": 0,
+          "meanChannelDifference": 0
+        }
+      ],
+      "refreshedShadow": {
+        "differingPixels": 0,
+        "maximumChannelDifference": 0,
+        "meanChannelDifference": 0
+      },
+      "changedTint": {
+        "differingPixels": 0,
+        "maximumChannelDifference": 0,
+        "meanChannelDifference": 0
+      },
+      "inlandCanopyPixels": {
+        "differingPixels": 0,
+        "maximumChannelDifference": 0,
+        "meanChannelDifference": 0
+      },
+      "samples": {
+        "all": [
+          497,
+          405,
+          452,
+          474,
+          532,
+          412,
+          428,
+          407
+        ],
+        "culled": [
+          489,
+          287,
+          427,
+          400,
+          485,
+          494,
+          470,
+          475
+        ]
+      },
+      "canopySubmissions": {
+        "batches": 3,
+        "count": 299,
+        "inFrustum": 299
+      },
+      "originalIDUpdate": {
+        "originalId": 3,
+        "firstEmittedMatrixMatches": true,
+        "firstEmittedColorMatches": true
+      },
+      "promotedShadowCaster": {
+        "source": 549,
+        "submitted": 549
+      }
+    },
+    "market": {
+      "views": [
+        {
+          "degrees": 0,
+          "triangles": [
+            153018,
+            130630
+          ],
+          "calls": [
+            106,
+            105
+          ],
+          "differingPixels": 0,
+          "maximumChannelDifference": 0,
+          "meanChannelDifference": 0
+        },
+        {
+          "degrees": -45,
+          "triangles": [
+            133149,
+            111427
+          ],
+          "calls": [
+            63,
+            63
+          ],
+          "differingPixels": 0,
+          "maximumChannelDifference": 0,
+          "meanChannelDifference": 0
+        },
+        {
+          "degrees": 45,
+          "triangles": [
+            145374,
+            126086
+          ],
+          "calls": [
+            117,
+            116
+          ],
+          "differingPixels": 0,
+          "maximumChannelDifference": 0,
+          "meanChannelDifference": 0
+        },
+        {
+          "degrees": 90,
+          "triangles": [
+            145665,
+            124243
+          ],
+          "calls": [
+            78,
+            76
+          ],
+          "differingPixels": 0,
+          "maximumChannelDifference": 0,
+          "meanChannelDifference": 0
+        },
+        {
+          "degrees": 180,
+          "triangles": [
+            123827,
+            105525
+          ],
+          "calls": [
+            60,
+            60
+          ],
+          "differingPixels": 0,
+          "maximumChannelDifference": 0,
+          "meanChannelDifference": 0
+        }
+      ],
+      "refreshedShadow": {
+        "differingPixels": 0,
+        "maximumChannelDifference": 0,
+        "meanChannelDifference": 0
+      },
+      "changedTint": {
+        "differingPixels": 0,
+        "maximumChannelDifference": 0,
+        "meanChannelDifference": 0
+      },
+      "inlandCanopyPixels": {
+        "differingPixels": 0,
+        "maximumChannelDifference": 0,
+        "meanChannelDifference": 0
+      },
+      "samples": {
+        "all": [
+          289,
+          208,
+          204,
+          206,
+          225,
+          208,
+          177,
+          248
+        ],
+        "culled": [
+          204,
+          196,
+          222,
+          470,
+          208,
+          220,
+          251,
+          216
+        ]
+      },
+      "canopySubmissions": null,
+      "originalIDUpdate": {
+        "originalId": 1,
+        "firstEmittedMatrixMatches": true,
+        "firstEmittedColorMatches": true
+      },
+      "promotedShadowCaster": {
+        "source": 549,
+        "submitted": 549
+      }
+    },
+    "cave": {
+      "views": [
+        {
+          "degrees": 0,
+          "triangles": [
+            69507,
+            47033
+          ],
+          "calls": [
+            41,
+            41
+          ],
+          "differingPixels": 0,
+          "maximumChannelDifference": 0,
+          "meanChannelDifference": 0
+        },
+        {
+          "degrees": -45,
+          "triangles": [
+            70269,
+            45827
+          ],
+          "calls": [
+            43,
+            41
+          ],
+          "differingPixels": 0,
+          "maximumChannelDifference": 0,
+          "meanChannelDifference": 0
+        },
+        {
+          "degrees": 45,
+          "triangles": [
+            99739,
+            80971
+          ],
+          "calls": [
+            56,
+            56
+          ],
+          "differingPixels": 0,
+          "maximumChannelDifference": 0,
+          "meanChannelDifference": 0
+        },
+        {
+          "degrees": 90,
+          "triangles": [
+            127860,
+            116358
+          ],
+          "calls": [
+            136,
+            136
+          ],
+          "differingPixels": 0,
+          "maximumChannelDifference": 0,
+          "meanChannelDifference": 0
+        },
+        {
+          "degrees": 180,
+          "triangles": [
+            102041,
+            82181
+          ],
+          "calls": [
+            52,
+            52
+          ],
+          "differingPixels": 0,
+          "maximumChannelDifference": 0,
+          "meanChannelDifference": 0
+        }
+      ],
+      "refreshedShadow": {
+        "differingPixels": 0,
+        "maximumChannelDifference": 0,
+        "meanChannelDifference": 0
+      },
+      "changedTint": {
+        "differingPixels": 0,
+        "maximumChannelDifference": 0,
+        "meanChannelDifference": 0
+      },
+      "inlandCanopyPixels": {
+        "differingPixels": 0,
+        "maximumChannelDifference": 0,
+        "meanChannelDifference": 0
+      },
+      "samples": {
+        "all": [
+          139,
+          135,
+          124,
+          107,
+          104,
+          169,
+          203,
+          127
+        ],
+        "culled": [
+          98,
+          121,
+          93,
+          119,
+          122,
+          162,
+          144,
+          272
+        ]
+      },
+      "canopySubmissions": null,
+      "originalIDUpdate": {
+        "originalId": 2,
+        "firstEmittedMatrixMatches": true,
+        "firstEmittedColorMatches": true
+      },
+      "promotedShadowCaster": {
+        "source": 549,
+        "submitted": 549
+      }
+    }
+  },
+  "orbitMotion": {
+    "scope": "Matched iPhone 13 layout Linux WebKit software, DPR 1. 3.2s each, shared host. Stages from the local packaged playroom, unmodified models.",
+    "samples": [
+      {
+        "stage": "all",
+        "iteration": 1,
+        "pose": "market",
+        "motion": "turn",
+        "seconds": 3.306,
+        "frames": 5,
+        "p95Ms": 816,
+        "calls": 118,
+        "triangles": 144172,
+        "dpr": 1,
+        "textures": 35,
+        "fps": 1.51
+      },
+      {
+        "stage": "all",
+        "iteration": 1,
+        "pose": "jetty",
+        "motion": "turn",
+        "seconds": 3.507,
+        "frames": 7,
+        "p95Ms": 811,
+        "calls": 116,
+        "triangles": 172489,
+        "dpr": 1,
+        "textures": 35,
+        "fps": 2.0
+      },
+      {
+        "stage": "packed",
+        "iteration": 1,
+        "pose": "market",
+        "motion": "turn",
+        "seconds": 3.386,
+        "frames": 8,
+        "p95Ms": 979,
+        "calls": 108,
+        "triangles": 130710,
+        "dpr": 1,
+        "textures": 35,
+        "fps": 2.36
+      },
+      {
+        "stage": "packed",
+        "iteration": 1,
+        "pose": "jetty",
+        "motion": "turn",
+        "seconds": 3.314,
+        "frames": 7,
+        "p95Ms": 698,
+        "calls": 114,
+        "triangles": 150861,
+        "dpr": 1,
+        "textures": 35,
+        "fps": 2.11
+      },
+      {
+        "stage": "packed",
+        "iteration": 2,
+        "pose": "market",
+        "motion": "turn",
+        "seconds": 3.535,
+        "frames": 14,
+        "p95Ms": 359,
+        "calls": 107,
+        "triangles": 131017,
+        "dpr": 1,
+        "textures": 35,
+        "fps": 3.96
+      },
+      {
+        "stage": "packed",
+        "iteration": 2,
+        "pose": "jetty",
+        "motion": "turn",
+        "seconds": 3.347,
+        "frames": 7,
+        "p95Ms": 559,
+        "calls": 107,
+        "triangles": 142805,
+        "dpr": 1,
+        "textures": 35,
+        "fps": 2.09
+      },
+      {
+        "stage": "all",
+        "iteration": 2,
+        "pose": "market",
+        "motion": "turn",
+        "seconds": 3.487,
+        "frames": 7,
+        "p95Ms": 705,
+        "calls": 115,
+        "triangles": 154206,
+        "dpr": 1,
+        "textures": 35,
+        "fps": 2.01
+      },
+      {
+        "stage": "all",
+        "iteration": 2,
+        "pose": "jetty",
+        "motion": "turn",
+        "seconds": 3.776,
+        "frames": 7,
+        "p95Ms": 630,
+        "calls": 119,
+        "triangles": 179236,
+        "dpr": 1,
+        "textures": 35,
+        "fps": 1.85
+      }
+    ]
+  },
+  "interpretation": "The 299 inland crowns intersect the camera frustum at the standard quay. Removing all three batches changes zero visible pixels in that pose. They remain present: normal frustum tests cannot prove occlusion at another angle or across the pier. This implementation culls only off-screen non-shadow-casting stones. Caster promotion preserves full source coverage. Motion samples on a shared software host are too short to infer a hardware FPS gain."
+}

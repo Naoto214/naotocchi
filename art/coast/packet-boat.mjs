@@ -2,6 +2,7 @@
 // draw for the fittings on both sea charts, including while under way.
 export function outfitPacketBoat(T,root,keep){
   let xyz=[],rgb=[],indices=[];
+  const litPanes=[];
   const ink=new T.Color();
   const V=(x,y,z)=>new T.Vector3(x,y,z);
   function vertex(p,paint) {
@@ -68,15 +69,17 @@ export function outfitPacketBoat(T,root,keep){
   }
   // Warm reflected sky above the darker glass of the sea. Opaque glass keeps
   // the promenade and the cabin correctly occluded as the camera goes around.
-  function pane(lowA,lowB,highB,highA,low,high) {
+  function pane(lowA,lowB,highB,highA,low,high,light) {
     const first=xyz.length/3;
     vertex(lowA,low);vertex(lowB,low);vertex(highB,high);vertex(highA,high);
     indices.push(first,first+1,first+2,first,first+2,first+3);
+    litPanes.push({first,light});
   }
   for(const side of [-1,1]) {
     for(const z of [-2.36,-1.84,-1.32,-.8,-.28]) {
       const p=(y,d)=>V(side*.999,y,z+d);
-      pane(p(1.126,-.202),p(1.126,.202),p(1.618,.202),p(1.618,-.202),'#334e52','#819795');
+      const cabinLamp=.46+.41*(.5+.5*Math.cos(z*4.8));
+      pane(p(1.126,-.202),p(1.126,.202),p(1.618,.202),p(1.618,-.202),'#334e52','#819795',cabinLamp);
       pipe(p(1.09,-.24),p(1.09,.24),.021,'#bdac84',.021,5);
       quad(p(1.626,-.226),p(1.626,.226),p(1.66,.226),p(1.66,-.226),'#735e49');
     }
@@ -86,7 +89,7 @@ export function outfitPacketBoat(T,root,keep){
     for(let i=0;i<4;i++){
       const z=-2.54+i*.44;
       pane(sidePoint(2.25,z).add(V(side*.006,0,0)),sidePoint(2.25,z+.37).add(V(side*.006,0,0)),
-        sidePoint(2.68,z+.37).add(V(side*.006,0,0)),sidePoint(2.68,z).add(V(side*.006,0,0)),'#31464c','#91a6a0');
+        sidePoint(2.68,z+.37).add(V(side*.006,0,0)),sidePoint(2.68,z).add(V(side*.006,0,0)),'#31464c','#91a6a0',.18);
     }
     // A shallow crown and a shaded return soften the old square roofline.
     const roofClear=V(side*.99,2.837,-2.69),roofStern=V(side*.99,2.837,-.655);
@@ -100,7 +103,7 @@ export function outfitPacketBoat(T,root,keep){
   for(const z of [-2.611,-.719]) {
     for(const x of [-.52,0,.52]) {
       const p=(y,dx)=>V(x+dx,y,z);
-      pane(p(2.27,-.207),p(2.27,.207),p(2.67,.207),p(2.67,-.207),'#324d53','#8fa6a4');
+      pane(p(2.27,-.207),p(2.27,.207),p(2.67,.207),p(2.67,-.207),'#324d53','#8fa6a4',.18);
     }
   }
   // Cabin joinery and ventilators follow the moving ferry in actor units.
@@ -175,9 +178,28 @@ export function outfitPacketBoat(T,root,keep){
   pipe(V(-.42,3.83,-2.22),V(.42,3.83,-2.22),.023,'#7d7763',.023,6);
   for(const side of [-1,1]) pipe(V(side*.86,2.90,-2.51),V(0,4.13,-2.20),.0075,'#76756b',.0075,4);
   const material=keep(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
+  // Opaque cabin glass shares its existing draw with the hull fittings. Only
+  // window vertices receive lamplight; the wheelhouse stays dim for the pilot.
+  const cabinLight={value:0};
+  material.onBeforeCompile=shader=>{
+    shader.uniforms.cabinLight=cabinLight;
+    shader.vertexShader='attribute float lampMask; varying float cabinGlow;\n'+shader.vertexShader.replace(
+      '#include <begin_vertex>','#include <begin_vertex>\n cabinGlow=lampMask;');
+    shader.fragmentShader='uniform float cabinLight; varying float cabinGlow;\n'+shader.fragmentShader.replace(
+      '#include <emissivemap_fragment>',
+      '#include <emissivemap_fragment>\n totalEmissiveRadiance+=vec3(.90,.43,.13)*cabinLight*cabinGlow;');
+  };
+  material.customProgramCacheKey=()=>'packet-cabin-lights-v1';
   function finish(name){
     const g=keep(new T.BufferGeometry());
     g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
+    const mask=new Uint8Array(xyz.length/3);
+    for(const {first,light} of litPanes){
+      mask.fill(Math.round(120*light),first,first+2);
+      mask.fill(Math.round(255*light),first+2,first+4);
+    }
+    g.setAttribute('lampMask',new T.Uint8BufferAttribute(mask,1,true));
+    litPanes.length=0;
     g.setIndex(indices);g.computeVertexNormals();g.computeBoundingSphere();
     const mesh=new T.Mesh(g,material);mesh.name=name;mesh.receiveShadow=true;root.add(mesh);
     xyz=[];rgb=[];indices=[];
@@ -188,5 +210,6 @@ export function outfitPacketBoat(T,root,keep){
   triangle(V(.06,-.06,.31),V(.11,-.19,.57),V(.055,-.24,.31),'#d5b688');
   const pennant=finish('packet-boat:weather-pennant');
   pennant.position.set(0,4.27,-2.17);
+  pennant.userData.cabinLight=cabinLight;
   return pennant;
 }

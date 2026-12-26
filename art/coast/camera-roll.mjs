@@ -49,6 +49,7 @@ export function openCameraRoll(host,shutter,where,onClose,revisit){
       const label=[place,frame.env.season,frame.env.time,frame.env.weather].map(k=>labels[k]||k).filter(Boolean).join('・');
       const item={id:Date.now(),label,picture:frame.picture,x:Math.round(frame.x),z:Math.round(frame.z)};
       if(frame.chart && Number.isFinite(frame.yaw))Object.assign(item,{chart:frame.chart,yaw:frame.yaw,place});
+      if(item.chart && Number.isFinite(frame.pitch))item.pitch=frame.pitch;
       const items=[...recent(),item].slice(-6);memory.splice(0,memory.length,...items);
       let retained=true;try{localStorage.setItem(key,JSON.stringify(items));}catch{retained=false;}
       tip.textContent=retained?'写真を残しました。':'この散歩の間だけ表示できます。「写真を保存」で書き出せます。';refresh();

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createPloverWalk, ploverPatches, spendsDayOnStrand} from '../../../art/coast/strand-plovers.mjs';
-import {makeFieldNotes} from '../../../art/coast/field-notes.mjs';
+import {makeFieldNotes, fishmongerStory} from '../../../art/coast/field-notes.mjs';
 
 test('strand birds move continuously to the other beach when approached and resume feeding',()=>{
   const patches=ploverPatches(z=>z*.1);
@@ -34,4 +34,14 @@ test('an observation is possible at dusk, tracks outlast the birds, and only the
   makeFieldNotes(storage).record('シロチドリ');
   assert.equal(makeFieldNotes(storage).entries()[0].name,'シロチドリ');
   assert.equal(values.get('naotocchi-save-v1'),'old');
+});
+
+test('the fishmonger recognises either order of exploring the cave and watching shorebirds',()=>{
+  const night={time:'night',weather:'sunny'};
+  const cave={name:'海食洞の貝層'}, bird={name:'シロチドリ'};
+  assert.match(fishmongerStory([],night),/明るい日/);
+  assert.match(fishmongerStory([cave],night),/三つ指/);
+  assert.match(fishmongerStory([bird],night),/洞の北壁/);
+  assert.equal(fishmongerStory([bird,cave],night),fishmongerStory([cave,bird],night));
+  assert.match(fishmongerStory([cave,bird],night),/今日の浜/);
 });

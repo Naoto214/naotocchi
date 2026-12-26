@@ -31,3 +31,13 @@ export function shoreCatch(env){
   if(env.season==='winter')return 'メバル';
   return 'アジ';
 }
+
+export function fishmongerStory(entries, env){
+  const bird=entries.some(entry=>entry.name==='シロチドリ');
+  const cave=entries.some(entry=>entry.name==='海食洞の貝層');
+  if(bird && cave)return '「貝の層、波よりずっと上にあったろう。昔の浜があそこに残って、今日の浜にはあの小鳥が足あとをつけてるんだ」';
+  if(bird)return '「白い首輪の子を見たんだね。あの浜を岬まで歩いてごらん。洞の北壁に、岩になった扇貝が並んでるよ」';
+  if(cave)return '「あの貝、じいちゃんも子どもの頃に見たんだって。帰りの浜では足もとを見てみな。三つ指の跡は見つけたかい？」';
+  if(env.time==='night' || env.weather==='snow')return '「小鳥は今ごろ休んでるよ。砂に残った三つ指の跡を覚えておいて、明るい日にそっと見においで」';
+  return '「今朝は小さな足あとが二列あったよ。市場から岬へ、砂浜を歩いてごらん。波が引いたら、少し立ち止まってね」';
+}

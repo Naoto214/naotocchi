@@ -62,12 +62,13 @@ def verify(page, url):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--url', required=True, help='Seeded localhost market URL')
+    parser.add_argument('--webkit', help='Optional WebKit executable')
     args = parser.parse_args()
     address = urlsplit(args.url)
     if address.scheme != 'http' or address.hostname not in {'localhost','127.0.0.1'}:
         parser.error('A local HTTP game is required')
     with sync_playwright() as pw:
-        browser = pw.webkit.launch()
+        browser = pw.webkit.launch(executable_path=args.webkit)
         page = browser.new_page(**pw.devices['iPhone 13'])
         print(json.dumps(verify(page, args.url)))
         browser.close()

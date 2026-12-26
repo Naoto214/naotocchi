@@ -224,27 +224,59 @@ export function addHinterland(T,scene,world,terrain,keep,objects){
     near.push(keep(prototypeGeometry(T,'near-'+species,()=>canopy(T,species,true))));
     far.push(keep(prototypeGeometry(T,'far-'+species,()=>canopy(T,species,false))));
   }
-  const treeGroups=new Map(),lod=[],matrix=new T.Object3D();
+  const treeGroups=new Map(),lod=[],matrix=new T.Object3D(),speciesCounts=[0,0,0];
   const all=objects.filter(ob=>ob.pi!=null && world.props[ob.pi]?.hinterlandProp);
   for(const ob of all){
     if(!world.props[ob.pi].hinterlandTree)continue;
     const species=ob.type==='conifer'?2:ob.pi%4===1?1:0;
     const key=[Math.floor(ob.x/600),Math.floor(ob.z/600),species].join(',');
     if(!treeGroups.has(key))treeGroups.set(key,{species,trees:[]});
-    treeGroups.get(key).trees.push(ob);
+    treeGroups.get(key).trees.push(ob);speciesCounts[species]++;
   }
+  const batches=[near,far].map(geometries=>geometries.map((g,i)=>{
+    g.computeBoundingSphere();
+    const group=keep(new T.InstancedMesh(g,leaves,speciesCounts[i]));
+    group.name='watershed:canopy';group.frustumCulled=false;group.count=0;
+    group.instanceMatrix.setUsage(T.DynamicDrawUsage);scene.add(group);
+    return {group,active:[],next:[]};
+  }));
+  // Preserve the original near/far boundary for every stand. Pool instances
+  // by species and level, then submit only trees intersecting the actual view.
   for(const {species,trees} of treeGroups.values()){
-    const group=keep(new T.InstancedMesh(near[species],leaves,trees.length));
+    const samples=[];
     let x=0,z=0;
-    trees.forEach((ob,i)=>{
+    for(const ob of trees){
       const ground=terrain.surfaceY(ob.x,ob.z),height=ob.height*(species===2?1.2:1.37);
       matrix.position.set(ob.x,ground,-ob.z);matrix.rotation.set(0,ob.pi*1.73,0);
-      matrix.scale.set(height*(species===2?.8:1.03),height*(species===2?1.24:1.46),height*(species===2?.78:1.01));matrix.updateMatrix();group.setMatrixAt(i,matrix.matrix);
+      matrix.scale.set(height*(species===2?.8:1.03),height*(species===2?1.24:1.46),height*(species===2?.78:1.01));matrix.updateMatrix();
+      const bounds=near[species].boundingSphere.clone().union(far[species].boundingSphere).applyMatrix4(matrix.matrix);
+      samples.push({bounds,matrix:Float32Array.from(matrix.matrix.elements)});
       x+=ob.x;z+=ob.z;
-    });
-    group.computeBoundingSphere();group.name='watershed:canopy';
-    scene.add(group);lod.push({group,species,x:x/trees.length,z:z/trees.length});
+    }
+    lod.push({samples,species,x:x/trees.length,z:z/trees.length,level:0});
   }
+  const frustum=new T.Frustum(),projection=new T.Matrix4();
+  const previousSceneRender=scene.onBeforeRender;
+  scene.onBeforeRender=function(renderer,root,camera,...rest){
+    previousSceneRender.call(this,renderer,root,camera,...rest);
+    frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+    for(const chunk of lod){
+      const next=batches[chunk.level][chunk.species].next;
+      for(const tree of chunk.samples)if(frustum.intersectsSphere(tree.bounds))next.push(tree);
+    }
+    for(const level of batches)for(const batch of level){
+      const {group,active,next}=batch;
+      group.visible=next.length>0;group.count=next.length;
+      if(next.length!==active.length || next.some((tree,i)=>tree!==active[i])){
+        for(let i=0;i<next.length;i++)group.instanceMatrix.array.set(next[i].matrix,i*16);
+        if(next.length){
+          group.instanceMatrix.clearUpdateRanges();group.instanceMatrix.addUpdateRange(0,next.length*16);
+          group.instanceMatrix.needsUpdate=true;
+        }
+      }
+      batch.active=next;batch.next=active;active.length=0;
+    }
+  };
   const farmGeos=[false,true].map(barn=>keep(prototypeGeometry(T,barn?'barn':'house',()=>farmhouse(T,barn))));
   for(const ob of all.filter(o=>o.type==='house' && o.collision)){
     const obj=new T.Mesh(farmGeos[ob.kind==='barn'?1:0],timber);
@@ -279,7 +311,7 @@ export function addHinterland(T,scene,world,terrain,keep,objects){
   return (player,environment)=>{
     for(const chunk of lod){
       const d2=(chunk.x-player.x)**2+(chunk.z-player.z)**2;
-      chunk.group.geometry=d2<1200**2?near[chunk.species]:far[chunk.species];
+      chunk.level=d2<1200**2?0:1;
     }
     if(season===environment.season)return;
     season=environment.season;

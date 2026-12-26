@@ -1,12 +1,17 @@
 // Trial-only market tickets and catch belong to this walk. Moving between
 // the mainland and island keeps the basket, but never writes a pet save.
-import {makeFieldNotes,shoreCatch} from './field-notes.mjs';
+import {makeFieldNotes,shoreCatch,fishmongerStory} from './field-notes.mjs';
 import {addStrandPlovers, ploverPatches} from './strand-plovers.mjs';
 import {addPierShoal} from './pier-shoal.mjs';
 
 export function addShoreLife(T,scene,world,M,terr,keep,trial){
   const study=world.harbour.artStudy, visit=trial.marketVisit;
   const counter=study.counterFront, pier=study.fishing;
+  const stall=study.marketStall, seller=stall?.seller;
+  const sellerSpot=seller && {
+    x:stall.x+seller.across*Math.cos(stall.yaw)+seller.depth*Math.sin(stall.yaw),
+    z:stall.z+seller.across*Math.sin(stall.yaw)-seller.depth*Math.cos(stall.yaw)
+  };
   const updateShoal=addPierShoal(T,scene,keep,pier);
   const patches=ploverPatches(z=>M.shoreX(world,z));
   const plovers=addStrandPlovers(T,scene,keep,patches,(x,z)=>terr.surfaceY(x,z));
@@ -40,7 +45,7 @@ export function addShoreLife(T,scene,world,M,terr,keep,trial){
   const crabZ=study.z+116,crabX=Math.max(study.x-76,M.shoreX(world,crabZ)+46);
   let storage;
   try{storage=globalThis.localStorage;}catch{/* Use in-memory notes when storage is disabled. */}
-  const notes=makeFieldNotes(storage);
+  const notes=visit.notes ??= makeFieldNotes(storage);
   let castAt=null,environment={},castSpecies='アジ';
   function update(seconds,player,env){
     environment=env||{};
@@ -76,6 +81,8 @@ export function addShoreLife(T,scene,world,M,terr,keep,trial){
       return {life:'market',label:visit.tickets?'焼き魚を買う（浜券1枚）':visit.caught?'釣った魚を浜券に交換':'今日の焼き魚をみる',
         hint:'浜券 '+visit.tickets+'枚・焼き魚 '+visit.meals+'食・釣った魚 '+visit.caught+'尾。桟橋の魚は浜券と交換できる。'};
     }
+    if(sellerSpot && Math.hypot(p.x-sellerSpot.x,p.z-sellerSpot.z)<85)
+      return {life:'fishmonger',label:'魚屋さんに浜の話を聞く',hint:'魚を並べていた店主が手を止め、浜の方を指さした。'};
     if(crab.visible && Math.hypot(p.x-crab.position.x,p.z+crab.position.z)<83)
       return {life:'crab',label:visit.crabSeen?'カニを観察する':'磯のカニを見つける',hint:'石のきわを小さな赤いカニが横歩きしている。'};
     if(plovers.atTracks(p))return {life:'tracks',label:'砂の足あとをたどる',hint:'三つ指の小さな跡が水際へ続いている。'};
@@ -83,6 +90,7 @@ export function addShoreLife(T,scene,world,M,terr,keep,trial){
     return null;
   }
   function act(action){
+    if(action==='fishmonger')return fishmongerStory(notes.entries(),environment);
     if(action==='tracks')return environment.time==='night'?'三つ指の跡が二列。鳥は休みに行ったようだ。明るいうちに、波打ち際を見てみよう。':'三つ指の跡が波打ち際へ続く。少し離れて足を止めると、砂色の背中が動いた。';
     if(action==='plover'){
       if(!visit.ploverSeen)notes.record('シロチドリ');

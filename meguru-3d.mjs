@@ -1442,6 +1442,44 @@ function create3DRenderer(M, o, onLost) {
       }while(!prepared.terrain && performance.now()<until);
     }
   }
+  // Rock colliders and camera ghosts retain their original per-instance IDs.
+  // Send only the visible stones to WebGL, in the same order and material.
+  function visibleRockBatch(source,keep){
+    const count=source.count,mesh=keep(new THREE.InstancedMesh(source.geometry,source.material,count));
+    mesh.instanceColor=source.instanceColor.clone();
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
+    mesh.frustumCulled=false;mesh.name='strand:'+source.name;
+    const bounds=[],matrix=new THREE.Matrix4(),ids=new Int32Array(count);
+    source.geometry.computeBoundingSphere();
+    for(let i=0;i<count;i++){
+      source.getMatrixAt(i,matrix);
+      const sphere=source.geometry.boundingSphere.clone().applyMatrix4(matrix);
+      sphere.radius+=.01;bounds.push(sphere);
+    }
+    let lastCount=-1,lastMatrix=-1,lastColor=-1,lastVisible,lastCaster;
+    const dirty=()=>lastMatrix!==source.instanceMatrix.version || lastColor!==source.instanceColor.version ||
+      lastVisible!==source.visible || lastCaster!==mesh.castShadow;
+    function update(frustum){
+      let used=0,changed=false;
+      for(let i=0;i<count;i++){
+        // A caster outside the eye frustum may still shadow the deck or beach.
+        if(!mesh.castShadow && !frustum.intersectsSphere(bounds[i]))continue;
+        if(ids[used]!==i)changed=true;
+        ids[used++]=i;
+      }
+      mesh.visible=source.visible && used>0;
+      if(!changed && used===lastCount && !dirty())return;
+      lastVisible=source.visible;lastCaster=mesh.castShadow;
+      lastCount=mesh.count=used;lastMatrix=source.instanceMatrix.version;lastColor=source.instanceColor.version;
+      for(const [from,to] of [[source.instanceMatrix,mesh.instanceMatrix],[source.instanceColor,mesh.instanceColor]]){
+        const width=from.itemSize,original=from.array,packed=to.array;
+        for(let i=0;i<used;i++)for(let j=0;j<width;j++)packed[i*width+j]=original[ids[i]*width+j];
+        from.clearUpdateRanges();to.clearUpdateRanges();
+        if(used){to.addUpdateRange(0,used*width);to.needsUpdate=true;}
+      }
+    }
+    return {mesh,update,dirty};
+  }
   function buildWorldScene(world) {
     const sc = new THREE.Scene();
     const prepared=ferryGround.get(world);
@@ -2181,7 +2219,9 @@ function create3DRenderer(M, o, onLost) {
         putSign(end?(island?'本土行きのりば':'島行きのりば'):(island?'⚓ 島の港':'⚓ 島行き港'),x,y+h,z,end?100:83);
       }
     }
-    const meshes = {};
+    const meshes = {},rockBatches=[];
+    const packRocks=renderer.isWebGLRenderer && world.harbour?.artStudy?.harborLife &&
+      flags.get('coastRockCull')!=='all';
     MAT.crownBig = flat('#ffffff');
     if (atmosphere) windMaterial(MAT.crownBig, atmosphere, 'crown');
     for (const shape of Object.keys(inst)) {
@@ -2202,7 +2242,11 @@ function create3DRenderer(M, o, onLost) {
         list.forEach((it, i) => { if (!it.leafy) return; c.fromArray(base, i * 3); const L = Math.max(0, Math.min(1, (c.r * 0.3 + c.g * 0.59 + c.b * 0.11 - 0.2) / 0.5)); c.copy(L < 0.5 ? AUT_DARK : AUT_MID).lerp(L < 0.5 ? AUT_MID : AUT_LITE, L < 0.5 ? L * 2 : L * 2 - 1); c.toArray(aut, i * 3); });
         m.userData.colors = { base, autumn: aut };
       }
-      sc.add(m); meshes[shape] = m;
+      meshes[shape]=m;
+      if(packRocks && ['pebble','cliff','mound'].includes(shape)){
+        m.name=shape;
+        const group=visibleRockBatch(m,keep);sc.add(group.mesh);rockBatches.push(group);
+      }else sc.add(m);
     }
     // 立て看板(草花・小物): 絵文字 ごとに 1 つの InstancedMesh。y 軸だけ カメラへ むける(まいフレーム むきだけ そろえる)
     const boards = [];
@@ -2312,7 +2356,7 @@ function create3DRenderer(M, o, onLost) {
         if(interior.visible)update(air,t,env,localPosition,camera);
       };
     }
-    return { coast, roomRoofs, ferry, wetland, leaves: atmosphere ? createLeafFall(THREE, sc, keep) : null, atmosphere, climate, roofSnow, aquatic, livingClock, homeCars, homeWheels, homeWindowMaterial:MAT.homewindowwpanel, rid: world.regionId, motion: world.motion || null, sc, hemi, sun, amb, meshes, boards, actorGeo, shadows, actors: new Map(), disposables, objects: count, lastYaw: null, seasonKey: null, refreshGround, water, waterAnim,
+    return { coast, roomRoofs, rockBatches, ferry, wetland, leaves: atmosphere ? createLeafFall(THREE, sc, keep) : null, atmosphere, climate, roofSnow, aquatic, livingClock, homeCars, homeWheels, homeWindowMaterial:MAT.homewindowwpanel, rid: world.regionId, motion: world.motion || null, sc, hemi, sun, amb, meshes, boards, actorGeo, shadows, actors: new Map(), disposables, objects: count, lastYaw: null, seasonKey: null, refreshGround, water, waterAnim,
       setGroundColors: (cols) => { const k = cols ? cols.join(',') : ''; if ((groundOverride ? groundOverride.join(',') : '') === k) return; groundOverride = cols; paintGround(); gt.needsUpdate = true; if (gt2) gt2.needsUpdate = true; },
       occluders, hidden: new Set(), ghostPool: [], ghostTint: new Map(), rayGrid: buildRayGrid(inst, NO_FADE), inst, terr, camY: null, ghostStat: { visible: 0, attached: 0, total: 0 }, ghostMat, ghostGeo, inst, anim: { fall: MAT.fall.map, foam: MAT.foam, mist: MAT.mist, spark: MAT.spark }, prof };
   }
@@ -2436,6 +2480,7 @@ function create3DRenderer(M, o, onLost) {
     b.boomTime=now;
   }
 
+  const rockFrustum=new THREE.Frustum(),rockProjection=new THREE.Matrix4(),previousRockProjection=new THREE.Matrix4();
   function draw(view, now) {
 
     if (lost) throw new Error('webgl context lost');
@@ -2471,7 +2516,12 @@ function create3DRenderer(M, o, onLost) {
     if(built.ferry) {
       const {root,wake,foam,brow}=built.ferry, berth=world.harbour.berth;
       const motion=view.sailing, t=(now||0)*.001, speed=motion?.speed||0;
-      if(built.ferry.pennant)built.ferry.pennant.rotation.y=animLv ? .18*Math.sin(t*(1.6+.23*(built.air?.wind??1))):0;
+      if(built.ferry.pennant){
+        const pennant=built.ferry.pennant;
+        pennant.rotation.y=animLv ? .18*Math.sin(t*(1.6+.23*(built.air?.wind??1))):0;
+        if(pennant.userData.cabinLight)pennant.userData.cabinLight.value=
+          view.env?.time==='night'?1:view.env?.time==='evening'?.22:0;
+      }
       const swell=animLv ? .45+Math.min(1.6,built.air?.wind ?? .5) : 0;
       root.position.set(motion?.x??berth.x,2.2+swell*Math.sin(t*1.14)*1.6,-(motion?.z??berth.z));
       root.rotation.set(swell*.004*Math.sin(t*.9),motion?.yaw??Math.PI/2,swell*.007*Math.sin(t*.72),'YXZ');
@@ -2745,6 +2795,12 @@ function create3DRenderer(M, o, onLost) {
     if (fade || built.hidden.size) fadeOccluders(built, camera.position.x, -camera.position.z, fade && !o.home ? player : null, camera.position.y - pyT, view.frame || 0);
     // player の 絵が この frame で 見えるか(F1)。座標に いる のに 描かれない なら perf 表示 と stats に 出る(frame ごとに 判定)
     playerVis = activeActorVisible(cp, player, pm, built.sc.fog.far, playerDist, camera);
+    if(built.rockBatches.length){
+      rockProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+      const moved=!rockProjection.equals(previousRockProjection);
+      if(moved){rockFrustum.setFromProjectionMatrix(rockProjection);previousRockProjection.copy(rockProjection);}
+      for(const group of built.rockBatches)if(moved || group.dirty())group.update(rockFrustum);
+    }
     if (diagOn) collectDiag(view);
     if (!playerVis.ok) playerMiss++;
     if (diag.on && (view.frame || 0) % 4 === 0) { diag.ray = rayProbe(built, player); diag.rayChecks++; if (!diag.ray.seen) diag.occlFrames++; }
@@ -2788,7 +2844,12 @@ function create3DRenderer(M, o, onLost) {
         const paper=doc.createElement('canvas'),ratio=Math.min(1,640/Math.max(gl.width,gl.height));
         paper.width=Math.max(1,Math.round(gl.width*ratio));paper.height=Math.max(1,Math.round(gl.height*ratio));
         paper.getContext('2d').drawImage(gl,0,0,paper.width,paper.height);
-        complete({picture:paper.toDataURL('image/jpeg',.82),env,x:view.sailing?.x??player.x,z:view.sailing?.z??player.z});
+        complete({
+          picture:paper.toDataURL('image/jpeg',.82), env,
+          x:view.sailing?.x??player.x, z:view.sailing?.z??player.z,
+          chart:view.sailing?null:world.regionId+(world.hinterland?'-watershed':''),
+          yaw:c.yaw, pitch:c.pitch
+        });
       }catch{complete(null);}
     }
     drawOverlay(view, now);

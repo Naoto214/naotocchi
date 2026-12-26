@@ -1,0 +1,43 @@
+{
+  "platform": "Linux WebKit, simulated iPhone 13 using the local six-region coastal trial. Ordinary game interaction and collision; field-route steering uses short simulated movement-stick samples. Camera guide testing places the player at measured control points.",
+  "trip": {
+    "steps": [
+      26,
+      11,
+      7,
+      38,
+      15,
+      13,
+      37,
+      10
+    ],
+    "autoGates": 0,
+    "dayBird": true,
+    "nightTracks": true,
+    "sellerClearance": 41.4,
+    "shopkeeperBefore": "tracks",
+    "shopkeeperAfter": "cave",
+    "pageErrors": 0
+  },
+  "postcard": {
+    "photo": {
+      "chart": "sea-watershed",
+      "x": 900,
+      "z": 5290,
+      "yaw": -2.4958208303518914,
+      "pitch": -0.39,
+      "label": "魚棚の表通り・夏・昼・晴れ",
+      "bytes": 41915
+    },
+    "yawAfterGuidance": 0,
+    "teleports": 0,
+    "onArrival": [
+      "turn",
+      "up",
+      "down",
+      "aligned"
+    ],
+    "bearingOnlyPhoto": "aligned",
+    "errors": []
+  }
+}
