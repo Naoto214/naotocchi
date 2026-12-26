@@ -40,6 +40,10 @@ class CredentialBoundary(unittest.TestCase):
         with patch.object(room, 'read_site', return_value=(200, {}, b'login')):
             self.assertEqual(room.probe('test-only')[0], 'unexpected')
 
+    def test_redirect_requires_further_verification(self):
+        with patch.object(room, 'read_site', return_value=(302, {'Location': '/moved'}, b'')):
+            self.assertNotEqual(room.probe('test-only')[0], 'denied')
+
     def test_unlabelled_opaque_value_is_checked_before_publication(self):
         known = (b'unit-test-example',)
         self.assertTrue(publish.suspicious(b'stack with unit-test-example in a message', known))

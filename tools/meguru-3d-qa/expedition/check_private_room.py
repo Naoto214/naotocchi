@@ -68,7 +68,14 @@ def main():
         return False
     empty, old, new = (probe(k) for k in (None, keys['old'], keys['new']))
     print(json.dumps({'anonymous': empty, 'retired': old, 'current': new}), flush=True)
-    return empty[0] in ('redirect', 'denied') and old[0] in ('redirect', 'denied') and new[0] == 'room'
+    # A redirect alone does not establish that its destination is protected.
+    if empty[0] != 'denied' or old[0] != 'denied' or new[0] != 'room':
+        return False
+    for path in ('/expedition/meguru.js', '/engine-frame/', '/evidence/expedition-waterfront.mp4'):
+        if any(read_site(path, key)[0] not in (401, 403) for key in (None, keys['old'])):
+            return False
+    print(json.dumps({'protectedAssetChecks': 6}), flush=True)
+    return True
 
 
 if __name__ == '__main__':
