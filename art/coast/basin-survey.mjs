@@ -31,7 +31,7 @@ export function surveyedHeight(region,x,z){
   return rowHeight(s,a,x)*(1-t)+rowHeight(s,b,x)*t;
 }
 
-export function basinSurvey(world,player,outer=!!world.harbour?.fishingPier,visited={}){
+export function basinSurvey(world,player,outer=!!world.harbour?.fishingPier,visited={},walkingPierHeight=null){
   const points=[],faces=[],overviewFaces=[],lines=[],rivers=[],piers=[],routes=[],cables=[],markers=[],layers=[];
   const sample=(x,z)=>{
     const chart={x:x/scale,z:-z/scale};
@@ -141,7 +141,10 @@ export function basinSurvey(world,player,outer=!!world.harbour?.fishingPier,visi
   }else if(world.gondolaUpper){
     const platform=world.spots.find(s=>s.id==='stop'),summit=shores.sea.summit;
     here=surveyedPoint('sea',summit[0]+player.x-platform.x,summit[1]+player.z-platform.z,summit[2]);
-  }else here=onMap(world.regionId,player.x,player.z);
+  }else{
+    here=onMap(world.regionId,player.x,player.z);
+    if(walkingPierHeight!=null)here.h=walkingPierHeight*scale;
+  }
   markers.push({...here,label:'現在地',here:true});
   const bounds=points.reduce((a,p)=>[Math.min(a[0],p.x),Math.max(a[1],p.x),Math.min(a[2],p.z),Math.max(a[3],p.z)],[Infinity,-Infinity,Infinity,-Infinity]);
   return {points,faces,overviewFaces,lines,rivers,piers,cables,markers,routes,channel,coastlines:Object.values(coastlines),layers,sample,

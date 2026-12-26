@@ -200,7 +200,9 @@ export function atlasLocal(data){
     for(let z=3340;z<8600;z+=44)townBanks.push([-1,1].map(side=>[(town.riverX(z)+side*town.riverWidth(z))*scale,z*scale,0]));
   }
   const markers=(world.spots||[]).filter(s=>(world.hinterland && s.id.startsWith('inland-'))||(world.expeditionWetland && shoreStops.includes(s.id))||s.hub||['fishmarket','quay','breakwater','rockpool','farCape','islandPier','reedbed','reedbridge','springbank'].includes(s.id)).map(s=>({id:s.id,x:s.x*scale,z:s.z*scale,label:s.label||s.name||s.id}));
-  markers.push({x:player.x*scale,z:player.z*scale,label:'現在地',here:true});
+  const here={x:player.x*scale,z:player.z*scale,label:'現在地',here:true};
+  if(data.walkingPierHeight!=null)here.h=data.walkingPierHeight*scale;
+  markers.push(here);
   const lines=[];
   if(world.expeditionWetland||world.hinterland)for(const {a,b} of world.segments)lines.push(mapPath([a,b]));
   const shelf=world.harbour?.artStudy?.reefWalk;

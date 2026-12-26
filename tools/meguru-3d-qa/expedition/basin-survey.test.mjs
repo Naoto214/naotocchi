@@ -58,3 +58,38 @@ test('the approved deep-sea mouth starts directly beneath the physical cave and 
   assert.deepEqual([walked.x,walked.z,walked.h],Object.values(surveyedPoint('sea',rock[2]-210,rock[3]+210,-1600)));
   assert.ok(!a.markers.some(p=>p.id==='upper-platform'||p.id==='memory_lake'));
 });
+
+test('only a pedestrian on the real pier or ramp pins both maps to its walking height',async()=>{
+  const [{atlasLocal},{default:harnessModule}]=await Promise.all([
+    import('../../../art/coast/relief.mjs'),import('../../../tests/helpers/runtime-harness.cjs')
+  ]);
+  const h=harnessModule.harness({fullDisplay:true,deterministic:true});
+  h.sandbox.URLSearchParams=URLSearchParams;
+  h.sandbox.location.search='?coastArt=B&seaScenery=1&harborLife=1&coastHinterland=1&coastOuterPort=1';
+  const M=h.api.meguruMod,registry=M.buildRegistry();
+  for(const region of ['sea','jungle']){
+    const {world}=M.createSimulation({regionId:region,registry,world3d:true});
+    const d=world.harbour.dock;
+    const scenarios=[
+      [d.end,d.z+d.halfWidth,d.height],
+      [d.end-.01,d.z,null],
+      [(d.end+d.ramp)/2,d.z+d.halfWidth+.01,null],
+      [(d.ramp+d.land)/2,d.z,d.height/2],
+      [d.land,d.z,0],
+      [d.land+.01,d.z,null]
+    ];
+    for(const [x,z,expected] of scenarios){
+      const player={x,z},height=M.harbourDeckY(M.pierAtZ(world.harbour,z),x,z);
+      assert.equal(height,expected);
+      const local=atlasLocal({world,player,shore:M.shoreX,ground:()=>0,walkingPierHeight:height});
+      const shared=basinSurvey(world,player,true,{},height);
+      for(const model of [local,shared]){
+        const here=model.markers.find(m=>m.here);
+        assert.equal(here.h,expected===null?undefined:expected/560);
+      }
+    }
+    // Voyage uses its own timeline pin, never the on-foot elevation override.
+    const player=world.harbour.landing;
+    assert.equal(basinSurvey(world,player,true).markers.find(m=>m.here).h,undefined);
+  }
+});

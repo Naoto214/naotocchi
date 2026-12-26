@@ -10326,7 +10326,7 @@
             if(data.survey){
               const {basinSurvey}=await import('./art/coast/basin-survey.mjs');
               if(mapClosed)return;
-              data.basin=basinSurvey(data.world,data.player,data.outerPort,data.discovery.layers);
+              data.basin=basinSurvey(data.world,data.player,data.outerPort,data.discovery.layers,data.walkingPierHeight);
             }
             if(!mapClosed)closeRelief=openRelief(box,data,()=>{closeRelief=null;reliefBtn.focus();});
           }catch{tip.textContent='立体地図を読み込めませんでした。もう一度お試しください。';tip.classList.remove('hidden');}
@@ -12307,6 +12307,7 @@
           emptyNotes:watershedNotes?'岸の水位標や雪に残った足跡を調べると、今回の旅の発見をここで読み返せます。':null,
           relief: (expeditionLand || /[?&]harborLife=1(?:&|$)/.test(q)) && renderer.reliefHeight ? ()=>({
             world:sim.world,player:sim.player,geo:WORLD_GEOGRAPHY,shape:worldMapShape,
+            walkingPierHeight:surveyedCoast?harbourDeckY(pierAtZ(sim.world.harbour,sim.player.z),sim.player.x,sim.player.z):null,
             survey:surveyedCoast && (['sea','jungle','deepsea'].includes(sim.world.regionId)||sim.world.gondolaUpper),outerPort:outerBerth,
             discovery:worldMapData({...worldRecord(),here:sim.world.regionId,label:plainLabel}),
             label:plainLabel,ground:renderer.reliefHeight,shore:shoreX,
