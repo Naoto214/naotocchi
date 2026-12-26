@@ -1,0 +1,173 @@
+{
+  "engine": "Linux WebKit / iPhone 13 viewport emulation",
+  "complete": true,
+  "walkingSteps": 562,
+  "stepsByLeg": [
+    [
+      "inland-lift-grove",
+      80
+    ],
+    [
+      "inland-lift-torii",
+      55
+    ],
+    [
+      "inland-lift-pass",
+      64
+    ],
+    [
+      "inland-lift-platform",
+      65
+    ],
+    [
+      "sky-walk",
+      18
+    ],
+    [
+      "sky-return",
+      17
+    ],
+    [
+      "inland-lift-pass",
+      64
+    ],
+    [
+      "inland-lift-torii",
+      64
+    ],
+    [
+      "inland-lift-grove",
+      54
+    ],
+    [
+      "inland-farmyard",
+      81
+    ]
+  ],
+  "events": [
+    "星の上駅行きに のる",
+    "星の上駅で おりる",
+    "谷の下駅行きに のる",
+    "駅まで スキップ",
+    "谷の下駅で おりる"
+  ],
+  "landings": [
+    {
+      "tag": "native-upper",
+      "region": "star_stop",
+      "x": 0,
+      "z": 250,
+      "ground": 0
+    },
+    {
+      "tag": "returned",
+      "region": "sea",
+      "x": 5480,
+      "z": 3700,
+      "ground": 146
+    },
+    {
+      "tag": "farm-return",
+      "region": "sea",
+      "x": 4949.238551147973,
+      "z": 4800.871610081453,
+      "ground": 8.785306842620741e-10
+    }
+  ],
+  "errors": [],
+  "stagedSkip": {
+    "complete": true,
+    "stops": [
+      {
+        "tag": "upper-first-frames",
+        "region": "sea",
+        "spot": "inland-lift-platform",
+        "x": 3962,
+        "z": 8140,
+        "ground": 327.88898997000894,
+        "cam": [
+          1.382300767579509,
+          0.2
+        ],
+        "progress": 1,
+        "height": 4800,
+        "mode": "webgl",
+        "action": "星の上駅で おりる",
+        "tri": 45538
+      },
+      {
+        "tag": "day-rain",
+        "region": "sea",
+        "spot": "inland-lift-platform",
+        "x": 3962,
+        "z": 8140,
+        "ground": 327.88898997000894,
+        "cam": [
+          1.382300767579509,
+          0.2
+        ],
+        "progress": 1,
+        "height": 4800,
+        "mode": "webgl",
+        "action": "星の上駅で おりる",
+        "tri": 44530
+      },
+      {
+        "tag": "lower-return",
+        "region": "sea",
+        "spot": "inland-lift-platform",
+        "x": 5480,
+        "z": 3700,
+        "ground": 146,
+        "cam": [
+          0.09,
+          0.09
+        ],
+        "progress": 0,
+        "height": 146,
+        "mode": "webgl",
+        "action": "星の上駅行きに のる",
+        "tri": 167727
+      }
+    ],
+    "errors": []
+  },
+  "forestBuffersBorrowed": {
+    "near": true,
+    "far": true,
+    "material": true,
+    "nearDraw": 11,
+    "farDraw": 21,
+    "temporary": false
+  },
+  "winterEvergreenVertices": 2544,
+  "manualOrbitAfterDisembarking": {
+    "upper": [
+      1.634300767579509,
+      0.11600000000000002
+    ],
+    "lower": [
+      0.8003007675795093,
+      0.38
+    ],
+    "maximumAssertedErrorRadians": 0.0001,
+    "settledUpperWebGL": {
+      "width": 338,
+      "height": 340,
+      "rect": [
+        26,
+        84.1875,
+        338,
+        340
+      ],
+      "style": [
+        "block",
+        "visible"
+      ],
+      "lost": false,
+      "triangles": 69128
+    },
+    "errors": []
+  },
+  "audio": "existing repository ambience mp3, served locally to WebKit with HTTP range"
+}

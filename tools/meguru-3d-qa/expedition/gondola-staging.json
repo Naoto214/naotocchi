@@ -1,0 +1,110 @@
+{
+  "comparisons": "7 alternating Node runs using identical map/renderer data; both implementations are rendered to settled lower and upper station geometry. No renderer/GPU timing. Upper landings have a cabin, stone shelf, shelter and cable on the first draw.",
+  "sha256ByMesh": {
+    "lift:cable-and-trestles": "e7d2708d3b89fde516981ae64ecde2923b088a57cd1e9306cfdcef91984dca38",
+    "lift:cedar-near": "366efe14a398493ec30afd13be45747588b8790b35de4f5c3fe3745f8aac5c80",
+    "lift:cedar-ridge": "44ce180badec8af2d36babf4f303c47e8d38ae8c92733e71e2c3ab3dc0e4c704",
+    "lift:cloud-sea": "636cc1cde07e86bd69d506a8b26e4c64a0482756370f426e615439d8dc9615fe",
+    "lift:lower-ticket-hall": "2006db6b955f65ed1b61df3c428b810e9a6baf1a86df87b294c3b82b44eea103",
+    "lift:old-torii": "76c21e23084d1be280960ac8c020be6846117de982c3c7c236ae97457a0ecb32",
+    "lift:running-cabin": "b61321782f33414d69ef15f5eb715e9caa63372a3910afba600aca3d00137f9f",
+    "lift:star-platform": "f8aa7f445dd333238c5dc28ac9c96f3cf9e572fbcf00c8664f5a0e1eb8688275",
+    "lift:upper-cloud-shelf": "7fee730830c37ebba50aacbd4cffa558c1cf9fbef871808b6fdce5d77d800374"
+  },
+  "initialUpperGroups": [
+    "lift:foothill-station",
+    "lift:temporary-wire",
+    "lift:running-cabin",
+    "lift:upper-cloud-shelf",
+    "lift:star-platform"
+  ],
+  "runs": [
+    {
+      "immediate": {
+        "wallMax": 108.938,
+        "wallTotal": 109.207,
+        "mainProcessCpuMax": 173.462
+      },
+      "split": {
+        "wallMax": 23.309,
+        "wallTotal": 72.451,
+        "mainProcessCpuMax": 12.934
+      }
+    },
+    {
+      "split": {
+        "wallMax": 6.246,
+        "wallTotal": 30.613,
+        "mainProcessCpuMax": 8.928
+      },
+      "immediate": {
+        "wallMax": 84.294,
+        "wallTotal": 84.486,
+        "mainProcessCpuMax": 85.835
+      }
+    },
+    {
+      "immediate": {
+        "wallMax": 100.258,
+        "wallTotal": 100.575,
+        "mainProcessCpuMax": 97.23
+      },
+      "split": {
+        "wallMax": 30.602,
+        "wallTotal": 79.806,
+        "mainProcessCpuMax": 16.546
+      }
+    },
+    {
+      "split": {
+        "wallMax": 5.419,
+        "wallTotal": 23.382,
+        "mainProcessCpuMax": 5.744
+      },
+      "immediate": {
+        "wallMax": 30.368,
+        "wallTotal": 30.454,
+        "mainProcessCpuMax": 32.517
+      }
+    },
+    {
+      "immediate": {
+        "wallMax": 45.041,
+        "wallTotal": 45.114,
+        "mainProcessCpuMax": 47.378
+      },
+      "split": {
+        "wallMax": 26.88,
+        "wallTotal": 83.24,
+        "mainProcessCpuMax": 14.298
+      }
+    },
+    {
+      "split": {
+        "wallMax": 8.013,
+        "wallTotal": 41.547,
+        "mainProcessCpuMax": 9.193
+      },
+      "immediate": {
+        "wallMax": 71.512,
+        "wallTotal": 72.034,
+        "mainProcessCpuMax": 80.972
+      }
+    },
+    {
+      "immediate": {
+        "wallMax": 68.026,
+        "wallTotal": 68.144,
+        "mainProcessCpuMax": 62.678
+      },
+      "split": {
+        "wallMax": 9.462,
+        "wallTotal": 33.714,
+        "mainProcessCpuMax": 9.317
+      }
+    }
+  ],
+  "reference": "8d2f3b5b single-frame study",
+  "candidate": "39ae9a8a staged and shared study",
+  "materials": "In the live renderer the new cedars borrow the existing forest bark and leaf material as well as its two immutable mesh buffers."
+}
