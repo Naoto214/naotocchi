@@ -19,10 +19,13 @@ if __name__ == '__main__':
         if args.candidate:
             if urlsplit(args.room).hostname not in {'localhost','127.0.0.1'}:
                 raise ValueError('Local source comparisons require a loopback room')
+            def local_source(route):
+                name = Path(urlsplit(route.request.url).path).name
+                route.fulfill(body=(args.candidate/'art/coast'/name).read_bytes(),content_type='text/javascript')
             for name in ('shore-life.mjs','pier-visitor.mjs'):
-                ctx.route('**/art/coast/'+name+'*',lambda route,n=name:route.fulfill(
-                    body=(args.candidate/'art/coast'/n).read_bytes(),content_type='text/javascript'))
+                ctx.route('**/art/coast/'+name+'*',local_source)
         page = ctx.new_page()
+        page.set_default_navigation_timeout(180000)
         errors = []
         page.on('pageerror', lambda err: errors.append(str(err)[:160]))
         page.goto(args.room,wait_until='domcontentloaded')
