@@ -3304,6 +3304,107 @@
       world.maxX=9850;
     }
 
+    function attachHomeValley(world,trial,fade){
+      const home=WORLDS.home,id=k=>'inland-home-'+k,angle=190*Math.PI/180,co=Math.cos(angle),si=Math.sin(angle);
+      const sites=home.spots.map(s=>({...s,id:id(s.id),zone:id(s.zone),
+        x:5480+co*s.x+si*s.z,z:8090-si*s.x+co*s.z}));
+      const point=k=>sites.find(s=>s.id===id(k));
+      const paths=home.paths.map(([a,b,kind])=>[id(a),id(b),kind]);
+      const foot=sp(id('millpath'),'水車小径の栗の辻',4920,5365,80,'path',0,{zone:id('far')});
+      const shore=sp(id('willows'),'柳の土手道',4650,6515,65,'path',0,{zone:id('back')});
+      paths.push(['inland-farmyard',foot.id,'narrow'],[foot.id,id('bigtree'),'narrow'],
+        ['inland-lakerise',id('bigtree'),'narrow'],['inland-shorecurve',shore.id,'narrow'],[shore.id,id('bench'),'narrow']);
+      world.spots.push(...sites,foot,shore);world.paths.push(...paths);
+      const segments=pathSegments({spots:world.spots,paths});world.segments.push(...segments);
+      for(const zn of home.zones){
+        const members=sites.filter(s=>s.zone===id(zn.id));
+        world.zones.push({...zn,id:id(zn.id),x:members.reduce((v,s)=>v+s.x,0)/members.length,
+          z:members.reduce((v,s)=>v+s.z,0)/members.length,spots:members.map(s=>s.id)});
+      }
+      const pool=point('pond'),mouthZ=6124,mouth=trial.section(mouthZ);
+      const channel=[[pool.x,pool.z,26,10],[5311,5740,30,9],[5204,5823,34,7],[5120,5948,37,6],
+        [4940,6020,38,4.8],[4775,6094,42,3.6],[mouth.x+mouth.w-38,mouthZ,52,2.2]];
+      const sampleChannel=(x,z)=>{
+        let nearest=Infinity,width=0,level=0;
+        for(let i=1;i<channel.length;i++){
+          const [ax,az,aw,ah]=channel[i-1],[bx,bz,bw,bh]=channel[i],dx=bx-ax,dz=bz-az;
+          const t=clamp(((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz),0,1),d=Math.hypot(x-ax-dx*t,z-az-dz*t);
+          if(d<nearest){nearest=d;width=aw+(bw-aw)*t;level=ah+(bh-ah)*t;}
+        }
+        return {distance:nearest,width,level};
+      };
+      const weight=(x,z)=>{
+        if(x<4300||x>6550||z<5110||z>8160)return 0;
+        const section=trial.section(z);
+        return fade(section.x+section.w+38,section.x+section.w+265,x)*(1-fade(6150,6470,x))*
+          fade(5110,5570,z)*(1-fade(7730,8160,z));
+      };
+      const plots=[],solids=[];
+      function height(x,z,base){
+        if(z<5080 || z>8180 || x<4190 || x>6550)return base;
+        const damp=weight(x,z),u=(x-5200)/950,v=(z-6370)/1120;
+        const terrace=27+16*u+20*v+9*Math.cos(z/230+x/490)+14*u*u+12*v*v;
+        let result=base+(terrace-base)*damp;
+        const pond=Math.hypot((x-pool.x)/112,(z-pool.z)/87);
+        if(pond<1.9)result=0.3+(result-.3)*fade(.76,1.8,pond);
+        if(z>5610 && z<6250 && x<=pool.x+110){
+          const c=sampleChannel(x,z);
+          result=c.level-12+(result-c.level+12)*fade(c.width*.50,c.width+74,c.distance);
+        }
+        for(const b of plots){
+          const outside=Math.max(Math.abs(x-b.x)-b.w*.5,Math.abs(z-b.z)-b.d*.5);
+          if(outside<135)result=b.floor+(result-b.floor)*fade(36,135,outside);
+        }
+        return result;
+      }
+      const clearSite=(x,z,w,d)=>weight(x,z)>.60 && world.segments.every(s=>segDist3d(s,x,z).d>Math.hypot(w,d)*.5+42)
+        && plots.every(b=>{
+          const yard=b.kind==='engawa'?170:43;
+          return Math.abs(x-b.x)>(w+b.w)/2+58 || z-d/2>b.z+b.d/2+48 || z+d/2<b.z-b.d/2-yard;
+        })
+        && (!trial.city || trial.city.parcels.every(p=>Math.abs(x-p.x)>(w+p.w)/2+20 || Math.abs(z-p.z)>(d+p.d)/2+20));
+      function allocate(key,kind,w,d,candidates){
+        const spot=point(key);
+        const offsets=candidates.concat(Array.from({length:100},(_,i)=>{const radius=252+Math.floor(i/20)*66;return [Math.round(radius*Math.cos(i*2.4)),Math.round(radius*Math.sin(i*2.4))];}));
+        const found=offsets.find(([dx,dz])=>clearSite(spot.x+dx,spot.z+dz,w,d));
+        if(!found)return;
+        const x=spot.x+found[0],z=spot.z+found[1],floor=height(x,z,44);
+        const b={kind,x,z,w,d,floor};plots.push(b);
+        const wall=(wx,wz,width,depth)=>solids.push({x:wx,z:wz,hw:depth/2,hd:width/2,r:Math.hypot(width,depth)/2,ang:0,shape:'box',role:'solid',kind:'valley:'+kind});
+        if(kind==='engawa'){
+          wall(x,z+d*.5,w,10);for(const side of [-1,1])wall(x+side*w*.5,z,10,d);
+          wall(x+w*.31,z-d*.12,w*.36,9);wall(x-w*.30,z+d*.24,w*.25,22);
+        }else wall(x,z,w,d);
+      }
+      allocate('house','engawa',354,236,[[275,115],[-220,225],[276,-155],[-296,-130]]);
+      allocate('shed','shed',224,154,[[190,120],[160,-180],[-185,102]]);
+      allocate('gate','cottage',268,191,[[212,-155],[-250,120],[170,200]]);
+      allocate('garden','cottage',247,161,[[-242,102],[248,75],[-94,-235],[238,-650]]);
+      const treeAt=point('bigtree'),tree={x:treeAt.x+126,z:treeAt.z-110};
+      solids.push({x:tree.x,z:tree.z,r:28,hw:28,hd:28,shape:'circle',role:'solid',kind:'valley:elm'});
+      const old=trial.extent;
+      trial.extent=z=>Math.max(old(z),6170+325*fade(5300,5700,z)*(1-fade(7240,7820,z)));
+      world.maxX=Math.max(world.maxX,6495);
+      const porch=(x,z)=>plots.find(b=>b.kind==='engawa' && Math.abs(x-b.x)<b.w*.5 && z>b.z-b.d*.5-22 && z<b.z+b.d*.5);
+      const frogs={x:pool.x+83,z:pool.z+37,awake:env=>!!env && ['spring','summer'].includes(env.season) &&
+        (env.weather==='rain' || env.time==='evening' || env.time==='night')};
+      const valley={porch,sites,segments,point,weight,height,channel,pool,tree,frogs,sampleChannel,plots,solids};
+      trial.valley=valley;
+      const occupier=p=>plots.some(b=>Math.abs(p.x-b.x)<b.w/2+94 && Math.abs(p.z-b.z)<b.d/2+115 ||
+        b.kind==='engawa' && Math.abs(p.x-b.x)<140 && p.z>b.z-b.d/2-170 && p.z<=b.z-b.d/2);
+      const encroaches=p=>occupier(p) ||
+        segments.some(s=>segDist3d(s,p.x,p.z).d<65) || Math.hypot(p.x-tree.x,p.z-tree.z)<155 ||
+        Math.hypot((p.x-pool.x)/163,(p.z-pool.z)/132)<1 ||
+        (p.z>5640 && p.z<6200 && p.x<=pool.x+80 && sampleChannel(p.x,p.z).distance<70);
+      world.props=world.props.filter(p=>!p.hinterlandProp || !encroaches(p));
+      if(trial.city)trial.city.trees=trial.city.trees.filter(p=>!occupier(p));
+      trial.observations.push({spot:id('pond'),x:frogs.x,z:frogs.z,label:'池の縁をそっとのぞく',available:frogs.awake,
+        note:'水芭蕉の葉陰からアマガエルが跳ねた。小さな波紋の向こうに、もう一匹が座っている。'});
+      const house=plots.find(p=>p.kind==='engawa');
+      if(house)trial.observations.push({spot:id('house'),x:house.x-38,z:house.z+16,label:'縁側の帳面をひらく',
+        note:'今朝の欄に「庭先の梨を二籠、水車小径を通って浜へ」。欄外に、湖から飛んできた灰色のサギの絵がある。'});
+    }
+
     function attachHarbourWatershed(world,journal,registry){
       const dx=4100,dz=3350,forest=woodlandMeadow(true);
 
@@ -3417,6 +3518,7 @@
       world.props.push(...imported);
       if(/[?&]coastCity=1(?:&|$)/.test(globalThis.location?.search||''))attachShonaiTown(world,trial,fade,registry);
       if(trial.city && /[?&]coastRainshadow=1(?:&|$)/.test(globalThis.location?.search||''))attachRainShadow(world,trial,fade);
+      if(/[?&]coastValley=1(?:&|$)/.test(globalThis.location?.search||''))attachHomeValley(world,trial,fade);
       trial.farm=spots.find(p=>p.id==='inland-farmyard');
     }
     function* buildWorldSteps(regionId, registry, opts = {}) {
@@ -4008,6 +4110,7 @@
       appendHarbourObstacles(world, world.obstacles);
       if(world.hinterland?.city)world.obstacles.push(...world.hinterland.city.walls);
       if(world.hinterland?.dry)world.obstacles.push(...world.hinterland.dry.solids);
+      if(world.hinterland?.valley)world.obstacles.push(...world.hinterland.valley.solids);
       world.collision = buildCollisionGrid(world.obstacles);
       world.moodSpots = world.spots.filter((q) => q.mood);   // ばしょ ごとの きぶん(ふつうは 0〜3 こ)
       // あたりはんていは じゅうみんの あとに つくるので、うまれた ばしょが 木や

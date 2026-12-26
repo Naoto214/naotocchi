@@ -846,6 +846,7 @@ function* sampleTerrain(world,M,objects,sliceRows) {
       if(urban)h+=(town.elevation(x,z)-h)*urban;
       const dry=inlet.dry,lee=dry?.weight(x,z);
       if(lee)h+=(dry.elevation(x,z)-h)*lee;
+      if(inlet.valley)h=inlet.valley.height(x,z,h);
     }
     for (const f of world.harbour?.facilities || []) {
       const outside = Math.max(Math.abs(x-f.x)-f.width/2,Math.abs(z-f.z)-f.depth/2);
@@ -867,6 +868,8 @@ function* sampleTerrain(world,M,objects,sliceRows) {
   const walkY = (x, z) => {
     const dockY = world.harbour && M.harbourDeckY(M.pierAtZ(world.harbour,z), x, z);
     if (dockY != null) return dockY;
+    const porch=world.hinterland?.valley?.porch(x,z);
+    if(porch)return porch.floor+15;
     const town=world.hinterland?.city;
     if(town && Math.abs(z-town.bridgeZ)<50){
       const across=Math.abs(x-town.riverX(town.bridgeZ));
@@ -1016,6 +1019,7 @@ export function distToPolyline(pts, x, z) {
 }
 // この 池(water の spot)は 大きな 水(川の 帯 / 海・湖の 面)に かくれるか。かくれる 池は おかない(池の ならび 禁止)
 export function pondCovered(world, q, shoreXAt) {
+  if(world.hinterland?.valley && q.id==='inland-home-pond')return true;
   const t = world.terrain; if (!t) return false;
   if (q.r >= 280) return false;   // 湖(大きな 水)は 川が そそいで いても じぶんの 面を もつ(川の 帯の 上に のる)
   if ((t.kind === 'river' || t.kind === 'chasm') && t.pts) return distToPolyline(t.pts, q.x, q.z) < (t.half || 200) + q.r * 0.6;

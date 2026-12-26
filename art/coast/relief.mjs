@@ -175,6 +175,16 @@ export function atlasLocal(data){
   if(world.hinterland){
     for(const q of world.hinterland.brook.pts)lakeBanks.push([-1,1].map(side=>[(q.x+side*q.w)*scale,q.z*scale,-9*scale]));
   }
+  const valleyBanks=[];
+  const tributary=world.hinterland?.valley;
+  if(tributary){
+    const channel=tributary.channel;
+    for(let i=0;i<channel.length;i++){
+      const p=channel[i],a=channel[Math.max(0,i-1)],b=channel[Math.min(channel.length-1,i+1)];
+      const dx=b[0]-a[0],dz=b[1]-a[1],f=p[2]/Math.hypot(dx,dz);
+      valleyBanks.push([-1,1].map(side=>[(p[0]-dz*f*side)*scale,(p[1]+dx*f*side)*scale,p[3]*scale]));
+    }
+  }
   const townBanks=[];
   if(world.hinterland?.city){
     const town=world.hinterland.city;
@@ -195,7 +205,7 @@ export function atlasLocal(data){
       markers.push({x:p.x*scale,z:p.z*scale,label:'魚市場の釣り桟橋'});
     }
   }
-  return {...m,markers,sample,lines,contours,lakeBanks,townBanks,span:Math.max(len,maxX-minX)*1.18,cx:(minX+maxX)/2,cz:len/2};
+  return {...m,markers,sample,lines,contours,lakeBanks,valleyBanks,townBanks,span:Math.max(len,maxX-minX)*1.18,cx:(minX+maxX)/2,cz:len/2};
 }
 function shaded(hex,k){
   const n=parseInt(hex.slice(1),16);
@@ -245,7 +255,7 @@ export function openRelief(host,data,onClose){
       ctx.fillStyle=shaded(p.color,Math.max(.74,Math.min(1.15,.96+(p.h-q.h)*.32)));
       ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(c[0],c[1]);ctx.closePath();ctx.fill();ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=.55;ctx.stroke();
     }
-    for(const banks of [model.lakeBanks,model.townBanks]){
+    for(const banks of [model.lakeBanks,model.townBanks,model.valleyBanks]){
       if(!banks?.length)continue;
       ctx.beginPath();ctx.moveTo(...project(...banks[0][0]).slice(0,2));
       for(const q of banks)ctx.lineTo(...project(...q[0]).slice(0,2));

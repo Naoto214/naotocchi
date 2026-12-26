@@ -354,3 +354,6 @@ export function farmerDay(T,scene,terrain,keep,farm,collides=()=>false){
       desired==='store'?'納屋に収める':index===field?'畑の葉を選る':moving?'収穫を運ぶ':'野菜を仕分ける';
   };
 }
+
+// The valley houses share the coast's cedar, limewash and fired-clay atlas.
+export {joinery as settlementJoinery,CEDAR,STONE,SLATE,LIME,CLAY,WEAVE,PLAIN};

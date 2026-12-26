@@ -5,6 +5,8 @@ import {addHinterland} from './hinterland.mjs';
 // The sea and sky sample the same angular radiance field. Only the sky hemisphere
 // comes from photographs. Shore, islands, buildings, people and boats have depth.
 import { partitionTidalSurface, bakeIslandCrests } from './breakwater.mjs';
+import {addHomeValley} from './home-valley.mjs';
+import {farmMaterial} from './farmstead.mjs';
 import { addHeadland } from './headland.mjs';
 import { createSurfaceCuller } from './visible-surface.mjs';
 import { addGroves } from './groves.mjs';
@@ -419,7 +421,8 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
           const meadow=.5+.5*Math.tanh((u-70*Math.sin(v/260))/360);
           const trail=weight*(1-T.MathUtils.smoothstep(terr.segD(x,z),-8,26));
           inlandTint.set([weight,meadow,trail],i*3);
-          urban[i]=world.hinterland.city?.weight(x,z)||0;
+          const home=world.hinterland.valley?.weight(x,z)||0;
+          urban[i]=(world.hinterland.city?.weight(x,z)||0)*(1-home);
           if(dry){
             const plateau=world.hinterland.dry,w=plateau.weight(x,z);
             if(w)dry.set([w,Math.min(1,plateau.rock(x,z)/65),Math.max(0,1-plateau.riverbed(x,z)/112),pos.getY(i)],i*4);
@@ -428,8 +431,8 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
             const height=world.hinterland.survey.expeditionWetland.rise(u,v);
             const slope=Math.hypot(terr.sample(x+40,z)-terr.sample(x-40,z),terr.sample(x,z+40)-terr.sample(x,z-40))/80;
             const drift=36*Math.sin(v*.006+u*.009)+14*Math.sin(.018*u+.009*v);
-            alpine[i*2]=T.MathUtils.smoothstep(height,125,395);
-            alpine[i*2+1]=T.MathUtils.smoothstep(height+drift,365,520)*(1-T.MathUtils.smoothstep(slope,.55,1.2));
+            alpine[i*2]=(1-home)*T.MathUtils.smoothstep(height,125,395);
+            alpine[i*2+1]=(1-home)*T.MathUtils.smoothstep(height+drift,365,520)*(1-T.MathUtils.smoothstep(slope,.55,1.2));
           }
         }
         if(dry)terrain.geometry.setAttribute('dryCountry',new T.BufferAttribute(dry,4));
@@ -577,10 +580,12 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
       uniforms.ridgeHeight={value:crest.height};
     }
   }
+  const sharedCraft=world.hinterland?.valley?farmMaterial(T,keep):null;
+  const homeValley=sharedCraft?addHomeValley(T,scene,world.hinterland.valley,terr,keep,sharedCraft):null;
   const plateau=world.hinterland?.dry ? addRainShadow(T,scene,world.hinterland.dry,terr,keep) : null;
   const city=world.hinterland?.city ? addCityQuarter(T,scene,world.hinterland.city,terr,keep) : null;
   const shipyard=world.harbour?.artStudy?.shipyard ? addSlipway(T,scene,world.harbour.artStudy.shipyard,terr,keep) : null;
-  const inland=world.hinterland ? addHinterland(T,scene,world,terr,keep,objects,(x,z,r)=>M.collidesAt(world,x,z,r)) : null;
+  const inland=world.hinterland ? addHinterland(T,scene,world,terr,keep,objects,(x,z,r)=>M.collidesAt(world,x,z,r),sharedCraft) : null;
   const trees=addGroves(T,scene,world,M,terr,keep,objects);
   const town=addVillage(T,scene,world,M,terr,keep,ferry?.root);
   // These three meshes receive light but do not cast into other patches.
@@ -599,6 +604,7 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
     for(const update of visibleSurfaces)update(camera);
     inland?.(player,env,air,seconds);
     city?.(player,env,air,seconds);
+    homeValley?.(player,env,air,seconds);
     plateau?.(player,env,air,seconds);
     shipyard?.(player,env,air,seconds);
     if(world.hinterland && scene.fog){

@@ -511,7 +511,7 @@ function alderMargins(T,scene,world,terrain,keep,timber,leaves,objects) {
   return {update,present};
 }
 
-export function addHinterland(T,scene,world,terrain,keep,objects,collides){
+export function addHinterland(T,scene,world,terrain,keep,objects,collides,sharedCraft){
   const h=world.hinterland;
   distantWatershed(T,scene,world,terrain,keep);
   const timber=keep(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
@@ -580,7 +580,7 @@ export function addHinterland(T,scene,world,terrain,keep,objects,collides){
   };
   const homes=all.filter(o=>o.type==='house' && o.collision);
   const shells=['kitchen','barn'].map(style=>keep(prototypeGeometry(T,'farm-'+style,()=>farmShell(T,style))));
-  const craft=homes.length?farmMaterial(T,keep):null;
+  const craft=homes.length?(sharedCraft||farmMaterial(T,keep)):null;
   const dwellings=[],distantShells=[];
   let kitchens=0;
   for(const ob of homes){
