@@ -1,0 +1,307 @@
+{
+  "environment": "Linux Node and WebKit on software graphics, iPhone 13 browser layout; physical device FPS, thermals and memory not measured",
+  "terrain": {
+    "scope": "Node CPU, complete original objects, matched inputs, every four float buffers byte-identical, exact 60000 path-distance queries per configuration",
+    "rows": [
+      {
+        "region": "sea",
+        "extended": true,
+        "alg": "before",
+        "n": 0,
+        "buildMs": 1696,
+        "queryMs": 539,
+        "vertices": 18161,
+        "paths": 151
+      },
+      {
+        "region": "sea",
+        "extended": true,
+        "alg": "after",
+        "n": 0,
+        "buildMs": 1586,
+        "queryMs": 401,
+        "vertices": 18161,
+        "paths": 151
+      },
+      {
+        "region": "sea",
+        "extended": true,
+        "alg": "after",
+        "n": 1,
+        "buildMs": 1257,
+        "queryMs": 317,
+        "vertices": 18161,
+        "paths": 151
+      },
+      {
+        "region": "sea",
+        "extended": true,
+        "alg": "before",
+        "n": 1,
+        "buildMs": 1391,
+        "queryMs": 338,
+        "vertices": 18161,
+        "paths": 151
+      },
+      {
+        "region": "sea",
+        "extended": true,
+        "alg": "before",
+        "n": 2,
+        "buildMs": 1369,
+        "queryMs": 464,
+        "vertices": 18161,
+        "paths": 151
+      },
+      {
+        "region": "sea",
+        "extended": true,
+        "alg": "after",
+        "n": 2,
+        "buildMs": 1150,
+        "queryMs": 66,
+        "vertices": 18161,
+        "paths": 151
+      },
+      {
+        "region": "sea",
+        "extended": true,
+        "alg": "after",
+        "n": 3,
+        "buildMs": 568,
+        "queryMs": 69,
+        "vertices": 18161,
+        "paths": 151
+      },
+      {
+        "region": "sea",
+        "extended": true,
+        "alg": "before",
+        "n": 3,
+        "buildMs": 709,
+        "queryMs": 246,
+        "vertices": 18161,
+        "paths": 151
+      },
+      {
+        "region": "sea",
+        "extended": false,
+        "alg": "before",
+        "n": 0,
+        "buildMs": 90,
+        "queryMs": 283,
+        "vertices": 5772,
+        "paths": 49
+      },
+      {
+        "region": "sea",
+        "extended": false,
+        "alg": "after",
+        "n": 0,
+        "buildMs": 80,
+        "queryMs": 307,
+        "vertices": 5772,
+        "paths": 49
+      },
+      {
+        "region": "jungle",
+        "extended": false,
+        "alg": "before",
+        "n": 0,
+        "buildMs": 164,
+        "queryMs": 634,
+        "vertices": 8023,
+        "paths": 61
+      },
+      {
+        "region": "jungle",
+        "extended": false,
+        "alg": "after",
+        "n": 0,
+        "buildMs": 165,
+        "queryMs": 459,
+        "vertices": 8023,
+        "paths": 61
+      }
+    ]
+  },
+  "chart": [
+    {
+      "implementation": "before",
+      "samples": [
+        {
+          "mode": "local",
+          "ms": [
+            288,
+            283,
+            303,
+            266,
+            324,
+            275,
+            230,
+            351,
+            265,
+            287
+          ],
+          "median": 281.0,
+          "image": "e8268350441264c2d0926e0040e61e7eed42ec6f42e99f4d4f7c92b5146b1930"
+        },
+        {
+          "mode": "world",
+          "ms": [
+            262,
+            216,
+            206,
+            196,
+            221,
+            205,
+            225,
+            203,
+            194,
+            186
+          ],
+          "median": 204.0,
+          "image": "dd08c8a006aef0f76484a89067079331baf658af5c5aa642cc46e4c1c87c91b5"
+        }
+      ]
+    },
+    {
+      "implementation": "after",
+      "samples": [
+        {
+          "mode": "local",
+          "ms": [
+            279,
+            218,
+            188,
+            199,
+            200,
+            186,
+            159,
+            173,
+            194,
+            183
+          ],
+          "median": 187.0,
+          "image": "e8268350441264c2d0926e0040e61e7eed42ec6f42e99f4d4f7c92b5146b1930"
+        },
+        {
+          "mode": "world",
+          "ms": [
+            109,
+            107,
+            104,
+            103,
+            107,
+            121,
+            125,
+            125,
+            134,
+            128
+          ],
+          "median": 123.0,
+          "image": "dd08c8a006aef0f76484a89067079331baf658af5c5aa642cc46e4c1c87c91b5"
+        }
+      ]
+    },
+    {
+      "implementation": "after",
+      "samples": [
+        {
+          "mode": "local",
+          "ms": [
+            244,
+            192,
+            186,
+            183,
+            213,
+            259,
+            251,
+            337,
+            301,
+            192
+          ],
+          "median": 232.0,
+          "image": "e8268350441264c2d0926e0040e61e7eed42ec6f42e99f4d4f7c92b5146b1930"
+        },
+        {
+          "mode": "world",
+          "ms": [
+            204,
+            212,
+            226,
+            196,
+            142,
+            133,
+            133,
+            122,
+            148,
+            195
+          ],
+          "median": 145.0,
+          "image": "dd08c8a006aef0f76484a89067079331baf658af5c5aa642cc46e4c1c87c91b5"
+        }
+      ]
+    },
+    {
+      "implementation": "before",
+      "samples": [
+        {
+          "mode": "local",
+          "ms": [
+            290,
+            267,
+            312,
+            295,
+            215,
+            252,
+            292,
+            281,
+            276,
+            317
+          ],
+          "median": 286.5,
+          "image": "e8268350441264c2d0926e0040e61e7eed42ec6f42e99f4d4f7c92b5146b1930"
+        },
+        {
+          "mode": "world",
+          "ms": [
+            243,
+            215,
+            217,
+            230,
+            175,
+            159,
+            172,
+            215,
+            216,
+            184
+          ],
+          "median": 199.5,
+          "image": "dd08c8a006aef0f76484a89067079331baf658af5c5aa642cc46e4c1c87c91b5"
+        }
+      ]
+    }
+  ],
+  "farm": {
+    "drawCalls": [
+      49,
+      50
+    ],
+    "submittedTriangles": [
+      105078,
+      111123
+    ],
+    "buildingLODTriangles": [
+      5229,
+      1412
+    ]
+  },
+  "passage": {
+    "landmarkTriangles": [
+      24813,
+      2856
+    ],
+    "matchedViews": 2
+  }
+}

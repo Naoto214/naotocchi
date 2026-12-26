@@ -4,6 +4,7 @@ import {makeFieldNotes,shoreCatch,fishmongerStory} from './field-notes.mjs';
 import {addStrandPlovers, ploverPatches} from './strand-plovers.mjs';
 import {makeFlightWatch} from './reedbed-watch.mjs';
 import {addMarshFireflies} from './marsh-fireflies.mjs';
+import {pierVisitor} from './pier-visitor.mjs';
 import {addPierShoal} from './pier-shoal.mjs';
 
 export function addShoreLife(T,scene,world,M,terr,keep,trial){
@@ -14,6 +15,8 @@ export function addShoreLife(T,scene,world,M,terr,keep,trial){
     x:stall.x+seller.across*Math.cos(stall.yaw)+seller.depth*Math.sin(stall.yaw),
     z:stall.z+seller.across*Math.sin(stall.yaw)-seller.depth*Math.cos(stall.yaw)
   };
+  const visitor=world.hinterland && new URLSearchParams(globalThis.location?.search).get('coastFishing')==='shoal' &&
+    pierVisitor(T,scene,keep,pier,world.harbour.dock.height);
   const updateShoal=addPierShoal(T,scene,keep,pier);
   const watchFlight=trial.wetlandFlight && makeFlightWatch(T,trial.wetlandFlight);
   const fireflies=world.hinterland && addMarshFireflies(T,scene,keep,world.hinterland,
@@ -75,6 +78,7 @@ export function addShoreLife(T,scene,world,M,terr,keep,trial){
   try{storage=globalThis.localStorage;}catch{/* Use in-memory notes when storage is disabled. */}
   const notes=visit.notes ??= makeFieldNotes(storage);
   let castAt=null,environment={},castSpecies='アジ';
+  const hasBite=()=>visitor?visitor.bite:performance.now()-castAt>=2500;
   function update(seconds,player,env,air){
     environment=env||{};
     fireflies?.update(seconds,player,environment,air);
@@ -85,11 +89,12 @@ export function addShoreLife(T,scene,world,M,terr,keep,trial){
     const nearRod=Math.hypot(player.x-pier.x,player.z-pier.z)<720;
     rod.visible=nearRod;
     if(!nearRod || Math.hypot(player.x-pier.x,player.z-pier.z)>106)castAt=null;
-    const active=castAt!==null,elapsed=active?(performance.now()-castAt)/1000:0;
+    const active=castAt!==null;
+    if(visitor){if(!active)visitor.reset();visitor.update(seconds,nearRod);}
     updateShoal(seconds,nearRod,active,environment);
     float.visible=thread.visible=active;
     if(active){
-      float.position.y=-52+Math.sin(seconds*3)*1.2-(elapsed>=2.5?4+3*Math.sin(seconds*10):0);
+      float.position.y=-52+Math.sin(seconds*3)*1.2-(hasBite()?4+3*Math.sin(seconds*10):visitor?.nibble?2*Math.sin(seconds*6):0);
       line.attributes.position.setY(1,float.position.y+2);line.attributes.position.needsUpdate=true;
     }
   }
@@ -100,9 +105,9 @@ export function addShoreLife(T,scene,world,M,terr,keep,trial){
     if(Math.hypot(p.x-pier.x,p.z-pier.z)<84){
       let label='釣り糸をたらす',hint='小魚が光る水面のそばで、桟橋の竿を借りられる。';
       if(castAt!==null){
-        const bite=performance.now()-castAt>=2500;
+        const bite=hasBite();
         label=bite?'魚を引き上げる':'糸を巻き戻す';
-        hint=bite?'浮きが沈んだ！':'赤い浮きが沈むまで待とう。';
+        hint=bite?'浮きが沈んだ！':visitor?.nibble?'浮きが細かく震えた。水面の魚が向きを変える。':'赤い浮きが沈むまで待とう。';
       }
       return {life:'fish',label,hint};
     }
@@ -148,8 +153,8 @@ export function addShoreLife(T,scene,world,M,terr,keep,trial){
       return '焼きたての魚の香り。桟橋で釣れた魚を持ってくると、浜券と交換できるよ。';
     }
     if(action==='crab'){if(!visit.crabSeen)notes.record('イソガニ');visit.crabSeen=true;return '磯の観察記録：イソガニ。石の色にまぎれ、小さなはさみを動かしている。';}
-    if(castAt===null){castSpecies=shoreCatch(environment);castAt=performance.now();return '糸をたらした。赤い浮きに注目しよう。';}
-    const bite=performance.now()-castAt>=2500;castAt=null;
+    if(castAt===null){castSpecies=shoreCatch(environment);castAt=performance.now();if(visitor)visitor.cast(castSpecies,visitor.time);return '糸をたらした。赤い浮きに注目しよう。';}
+    const bite=hasBite();castAt=null;if(visitor)visitor.reset();
     if(!bite)return 'そっと糸を巻き戻した。';
     visit.caught++;notes.record(castSpecies);return castSpecies+'が釣れた！　魚かごに'+visit.caught+'尾。魚市場へ持っていこう。';
   }
