@@ -42,24 +42,31 @@ function carriage(frame) {
   // Open lookout windows retain the player's silhouette from the usual orbit.
   block(0,-8,0,136,8,121,CEDAR,'#a58d6c');
   for(const x of [-64,64])for(const z of [-55,55]){
-    block(x,0,z,6,134,6,PLAIN,'#4c655f');
-    block(x,127,z,9,9,9,CLAY,'#c99b67');
+    block(x,0,z,6,150,6,PLAIN,'#4c655f');
+    block(x,143,z,9,9,9,CLAY,'#c99b67');
   }
   for(const z of [-58,58]){
     block(0,0,z,135,35,6,CLAY,'#ba8163');block(0,35,z,138,5,8,CEDAR,warm);
     block(0,10,z,132,4,7.5,PLAIN,'#d9c395');
-    block(0,126,z,137,9,7,PLAIN,green);
+    block(0,142,z,137,9,7,PLAIN,green);
   }
   // The lower-station doorway is flush with the west side of the gravel apron.
   for(const x of [-66,66])for(const z of [-42,42])block(x,0,z,6,34,27,CLAY,'#9d6450');
-  for(const x of [-72,72]){
-    face([[x,135,-66],[x,135,66],[0,149,66],[0,149,-66]],SLATE,'#88a9a0');
-    block(x,131,0,5,5,136,PLAIN,'#7a988a');
+  // Two short weather hoods shelter the end benches. The middle viewing bay
+  // stays open all the way to its narrow hanger arch, including at the platform.
+  for(const x of [-69,69]){
+    for(const [a,b] of [[-66,-37],[37,66]]){
+      face([[x,152,a],[x,152,b],[0,166,b],[0,166,a]],SLATE,'#88a9a0');
+      block(x,148,(a+b)/2,5,5,b-a,PLAIN,'#7a988a');
+    }
+    beam([x,151,-56],[x,151,56],2.6,'#829a86',5);
   }
-  for(const z of [-65,65]){
-    beam([-70,135,z],[0,149,z],2.4,'#a3ad98',5);beam([0,149,z],[70,135,z],2.4,'#a3ad98',5);
+  for(const z of [-65,-37,37,65]){
+    beam([-68,152,z],[0,166,z],2.4,'#a3ad98',5);beam([0,166,z],[68,152,z],2.4,'#a3ad98',5);
   }
-  for(const x of [-26,26])beam([x,143,0],[0,177,0],3.3,iron,5);
+  for(const x of [-64,64]){
+    beam([x,150,0],[0,177,0],3.4,iron,5);
+  }
   block(0,174,0,9,22,12,PLAIN,iron);block(0,194,0,16,6,22,PLAIN,dark);
 }
 function trellis(frame,q,ground,index) {
