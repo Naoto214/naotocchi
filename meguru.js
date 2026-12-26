@@ -2825,6 +2825,13 @@
       };
     };
 
+    // 組んだ ときと 同じ 条件か(住民の 台帳・まち・じかん・てんき・きせつ・ひづけ)。ちがえば つかわず、いつもどおり 組む
+    function worldBuildKey(regionId, registry, opts) {
+      const e = env(), day = typeof S.dailyKey === 'function' ? S.dailyKey() : '';
+      const loc = opts && opts.locality ? opts.locality.profileId || opts.locality.name || '' : '';
+      return JSON.stringify([regionId, loc, e.time, e.weather, e.season, day, registry ? registry.residents : null, registry ? registry.naoto : null, world3dOn(regionId, opts)]);
+    }
+
     function buildWorld(regionId, registry, opts = {}) {
       { const pre = takeCorridorWorld(regionId, registry, opts); if (pre) return pre; } // Phase 4E-2
       const it = buildWorldSteps(regionId, registry, opts);
@@ -4990,14 +4997,14 @@
       }
       function prepareFerryArrival(regionId, registry, locality) {
         const opts=arrivalOptions(locality);
-        return {regionId,key:corridorWorldKey(regionId,registry,opts),
+        return {regionId,key:worldBuildKey(regionId,registry,opts),
           steps:buildWorldSteps(regionId,registry,opts),world:null};
       }
       function enterRegion(regionId, opts = {}) {
         if(world)endAccompany('region_change');
         if (opts.registry) registry = opts.registry;
         const options=arrivalOptions(opts.locality),survey=opts.ferrySurvey;
-        if(survey && survey.regionId===regionId && survey.key===corridorWorldKey(regionId,registry,options)){
+        if(survey && survey.regionId===regionId && survey.key===worldBuildKey(regionId,registry,options)){
           // A skip may catch the iterator halfway. Finish that same survey.
           while(!survey.world){const step=survey.steps.next();if(step.done)survey.world=step.value;}
           world=survey.world;
@@ -8473,20 +8480,14 @@
     // prepare で 組んだ world を commit の buildWorld に 1 かい だけ わたす(同じ 到着で 2 かい 組まない)。メモリの なか だけ
     var corridorHandoff = null;
     const CORRIDOR_HANDOFF_STATS = { offers: 0, hits: 0, misses: 0, drops: 0 };
-    // 組んだ ときと 同じ 条件か(住民の 台帳・まち・じかん・てんき・きせつ・ひづけ)。ちがえば つかわず、いつもどおり 組む
-    function corridorWorldKey(regionId, registry, opts) {
-      const e = env(), day = typeof S.dailyKey === 'function' ? S.dailyKey() : '';
-      const loc = opts && opts.locality ? opts.locality.profileId || opts.locality.name || '' : '';
-      return JSON.stringify([regionId, loc, e.time, e.weather, e.season, day, registry ? registry.residents : null, registry ? registry.naoto : null, world3dOn(regionId, opts)]);
-    }
-    function offerCorridorWorld(regionId, registry, opts, world, key) { corridorHandoff = { regionId, key: key || corridorWorldKey(regionId, registry, opts), world }; CORRIDOR_HANDOFF_STATS.offers++; }
+    function offerCorridorWorld(regionId, registry, opts, world, key) { corridorHandoff = { regionId, key: key || worldBuildKey(regionId, registry, opts), world }; CORRIDOR_HANDOFF_STATS.offers++; }
     function dropCorridorWorld() { if (corridorHandoff) CORRIDOR_HANDOFF_STATS.drops++; corridorHandoff = null; }
     // buildWorld の いりぐちで よぶ。1 かい きり(あっても なくても ここで からに する)
     function takeCorridorWorld(regionId, registry, opts) {
       const h = corridorHandoff;
       if (!h) return null;
       corridorHandoff = null;
-      if (h.regionId === regionId && h.key === corridorWorldKey(regionId, registry, opts)) { CORRIDOR_HANDOFF_STATS.hits++; return h.world; }
+      if (h.regionId === regionId && h.key === worldBuildKey(regionId, registry, opts)) { CORRIDOR_HANDOFF_STATS.hits++; return h.world; }
       CORRIDOR_HANDOFF_STATS.misses++;
       return null;
     }
@@ -10713,7 +10714,7 @@
           if (corrFault && corrFault.registry) throw new Error('test registry failure');
           const registry = buildRegistry(), popts = { locality: typeof S.selectedLocality === 'function' ? S.selectedLocality() : null };
           pre.registry = registry; pre.opts = popts;
-          pre.key = corridorWorldKey(c.g.to, registry, popts);    // 組みはじめ の じかん・てんき で きめる(かわったら 着いた ときに つかわない)
+          pre.key = worldBuildKey(c.g.to, registry, popts);    // 組みはじめ の じかん・てんき で きめる(かわったら 着いた ときに つかわない)
           pre.it = buildWorldSteps(c.g.to, registry, popts);
         } catch (err) { preloadFail(c, err); }
       }
@@ -10771,7 +10772,7 @@
         const pre = c.pre, h = corridorHandoff;
         if (corrFault && corrFault.commit) return false;
         return pre.state === 'ready' && corr === c && !!h && h.regionId === c.g.to && pre.conn === c.g.id && pre.to === c.g.to
-          && c.walk.state.s >= c.walk.spec.walkLength && h.key === corridorWorldKey(c.g.to, buildRegistry(), { locality: typeof S.selectedLocality === 'function' ? S.selectedLocality() : null });
+          && c.walk.state.s >= c.walk.spec.walkLength && h.key === worldBuildKey(c.g.to, buildRegistry(), { locality: typeof S.selectedLocality === 'function' ? S.selectedLocality() : null });
       }
       // 着いた ときの きまり: 組みかけ なら のこりを いま 組む。つかえなければ すてて、4E-2 の 着き方(ここで 組む)に まかせる
       function preloadFinish(c) {

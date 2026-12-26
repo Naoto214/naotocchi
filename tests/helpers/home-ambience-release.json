@@ -1,5 +1,5 @@
 {
-  "manifest": "0d7f88e8138b2d8e5ad37045114630eb4056065402620e530eee546b937a030b",
+  "manifest": "08dadf5bd33a0dc5d9fc77e546bece7377d28db21aa9fddabe4c9fa850fefd95",
   "files": {
     "art/coast/foreshore.mjs": "f12177b6d54364b515e4c094d0e06faaaaab90c4d46354ebfdb35b60a719bed0",
     "art/coast/groves.mjs": "ecfcff818708b40a3947dc13c8a4bafe4e639b18181bdefce4cf6cd9a3e8381e",
@@ -75,9 +75,9 @@
     "home-environment/v16/wildlife.mjs": "08997e75429432ff99511a0523951d118bfa3ef3631797f5735cfee2f1501d21",
     "home-production-diorama.js": "6ededf14e60e2fe8e66404b27088bf307ddcd411ed6761479ae5040999db8f07",
     "home-production-world.mjs": "536912fdce877d0c7568e5fc53f7cc8a9e9aa201063806c463f8ae20825b07cb",
-    "index.html": "7d2bab7c419082de37e90b59b021259cb3200e48d87c56bc4b084087d5814aaa",
+    "index.html": "29fab0a106349cfa1083578a018123d17f3c87f348c26d1b60420a5cefea8250",
     "meguru-3d.mjs": "2d6d9f0c01a3040cee2be9e1da14dd548471363ad2a72e778f34c2993e206afd",
-    "meguru.js": "3481987ade5dab6942e4618f7d40cef193da0b720ebfa92503ec7c7fbc1b99e4",
+    "meguru.js": "f3eb95e96bba8e324b5898da36fb112dfcb92207d26d3221492de706eda545f9",
     "script.js": "043f920f763ead739d04d13f7197fdb3fdf0d68ec709b4f78de83dde9d696204",
     "style.css": "ab51a308cc7bc8ef496426332a9dce95ad5d3cde7f079e74c6f7b534aa90d19b",
     "ui.css": "d67bcd99128a0dfc4ec0c60a43e21469c4670dfecc71f1bafa4145fd0599446d",

@@ -1168,272 +1168,297 @@
   },
   "meguru.js": {
     "before": "93ac6427a268e0b0640278a0d9d14cf86a0ca70a",
-    "after": "84eab43b816020ac4c51046645e0022894855d25",
-    "size": 1134491,
+    "after": "db8b27f51f13a377356499769f2061233066c0bf",
+    "size": 1134471,
     "reverse": [
       [
-        1130998,
-        1134098,
+        1130978,
+        1134078,
         "    return { socialSession, computeMapData, prepareExpressions, suspendExpressions: () => expressionView?.suspend(), expressionEvents: expressionView?.session, resetExpressions: () => expressionView?.reset(), mapSpotShown, WORLD_GEOGRAPHY, REGION_FRAME, REGION_LAYER_Y, FRAMED_REGIONS, hasFrame, regionFrame, toGlobal, toLocal, dirToGlobal, dirToLocal, yawToGlobal, yawToLocal, CORRIDOR_STAGE_LEN, CORRIDOR_WAY_FACTOR, worldCorridors, orientCorridor, corridorsFrom, corridorDirection, corridorGraph, findRegionRoute, compassLabel, DISTANT_KIND_OF, DISTANT_RULES, distantFeatures, distantRegistry, distantInView, visibleDistant, CORRIDOR_STAGE_WALK, CORRIDOR_TURN_SPREAD, corridorTurnSpread, CORRIDOR_WIDTH, CORRIDOR_TERRAIN_WIDTH, CORRIDOR_STATE_KEYS, walkCorridorSpecs, walkCorridorSpec, orientWalkCorridor, corridorHeadingAt, corridorStageAt, corridorMode, makeCorridorState, corridorEnterState, corridorExitPose, CONTINUOUS_WALK_ALLOWLIST, continuousWalkMode, corridorDistantBlend, CORRIDOR_COVER_SKIP, corridorCoverSkip, CORRIDOR_PRELOAD, CORRIDOR_PRELOAD_LEAD, CORRIDOR_PRELOAD_STATES, corridorPreloadAction, CORRIDOR_REGION_LOOK, CORRIDOR_REGION_TERRAIN, CORRIDOR_END_MIX, corridorStageLook, corridorSceneryEmojis, createCorridorWalk, worldMapPalette, worldMapLayout, drawWorldMap, WMAP_BOUNDS, worldMapSide, worldMapShape, worldTier1, worldCountable, worldMapData, seedWorldRegions, worldLinksFrom, WORLD_PROGRESS_WEIGHT, spotDiscoveryLevel, WORLDS, WORLD_STYLE, HABITAT, NORMAL_REGIONS, RULES, PATH_HALF, CAM_PROFILES, sampleGroundDetails, shoreX, harbourDeckY, reefShelfY, SCENERY_FAUNA, isFaunaEmoji, sceneryPools, auditSceneryFauna, auditSceneryCharacters, characterEmojiMap, SCENERY_CHARACTER_ALLOW, SPOT_STATUE_ALLOW, SCENERY_LINES, moodAt, buildRegistry, auditRegistry, auditScenery, sceneryEmojis, EMOJI_MIST, emojiMistFactor, EMOJI_VARY, emojiVary, RIVERMIST_STOPS, NIGHT_LIFT, LEAF_NIGHT, HORIZON_HAZE, LANDMARK_NEAR, landmarkNearAlpha, buildWorld, buildWorldSteps, worldLayers, STRUCT_ROLE, AREA_ROLE, SPOT_PROP_STRUCT, RENDER_TUNING, OCCLUDER_BOX, OCCLUDER_SHIFT, OCCLUDER_LAYERS, SWAY_AMOUNT, companionsOf, partyFormationSlots, PARTY_LOD, partyLod, talkLine, updateActor, wantActivity, spotLife, routeTo, goalFor, stepDistant, lifeTraits, RESIDENT_EMOTIONS, applyReaction, syncExpression, residentExpression, EXPRESSION_QA_RESIDENTS, expressionQaRegistry, LIFE, REGION_LIFE, SPOT_LIFE, TIME_LIFE, WEATHER_LIFE, createSimulation, createCanvasRenderer, start, pathKey, segKey, MARK_SIGHT, seedMapRecords, mapPalette, mapLayout, drawMap, openMapScreen, reachableSpots, pathSegments, nearestPath, onPath, facingOf, spriteFor, wrapAngle, COLLIDER, COLLIDER_ROLE, colliderOf, buildObstacles, buildCollisionGrid, collidersAt, resolveObstacles, collidesAt, penetrationAt, colliderPenetration, moveWithCollision, clampToWorld, standClear, STAND_CLEAR, setRandom, reenterDetail, TRANSITION, transitionPlan, transitionPhaseAt, transitionCover, wayBetween, regionGates, resolveGate, GATE_PICK, WORLD_THEME, WORLD_MOTION, WORLD_SPACE, REGION_LINE, SKY_OVERRIDE, GEO_AREA, GEO_ASPECT,\n"
       ],
       [
-        1127811,
-        1127900,
+        1127791,
+        1127880,
         "              if(!expeditionLand || !waypoints.length)return;\n"
       ],
       [
-        1127113,
-        1127509,
+        1127093,
+        1127489,
         "          notes: sim.world.harbour?.artStudy?.harborLife ? ()=>renderer.fieldNotes?.()||[] : null,\n"
       ],
       [
-        1126926,
-        1127083,
+        1126906,
+        1127063,
         "          title: () => expeditionLand ? '森・湿地・農村・湖のちず' : landscape ? '森と農村のちず' : `${plainLabel(sim.world.regionId)}の ちず`,\n"
       ],
       [
-        1126768,
-        1126874,
+        1126748,
+        1126854,
         ""
       ],
       [
-        1125407,
-        1126140,
+        1125387,
+        1126120,
         "            if(running)openCameraRoll(wrap,()=>renderer.capturePhoto(),()=>trans?.voyage?'航海中':plainLabel(sim.world.regionId),()=>{cameraBtn.disabled=false;cameraBtn.focus();});\n"
       ],
       [
-        1122663,
-        1123483,
+        1122643,
+        1123463,
         "        const text=(!route || route.length===1) && Math.hypot(dx,dz)<(route?45:120) ? target.label+'に到着' : arrow+' '+target.label;\n"
       ],
       [
-        1121223,
-        1121606,
+        1121203,
+        1121586,
         ""
       ],
       [
-        1120274,
-        1120479,
+        1120254,
+        1120459,
         ""
       ],
       [
-        1099620,
-        1099806,
+        1099600,
+        1099786,
         "          : shoreFind ? '【水鏡湖】'+shoreFind.label+'と、岸のようすがわかる。'\n"
       ],
       [
-        1098400,
-        1098679,
+        1098380,
+        1098659,
         "          : shoreFind ? {kind:'inspect',label:shoreFind.label,note:shoreFind.note}\n"
       ],
       [
-        1097883,
-        1098002,
+        1097863,
+        1097982,
         ""
       ],
       [
-        1094753,
-        1095279,
+        1094733,
+        1095259,
         "            const brook=sim.world.expeditionWetland?.section(sim.player.z);\n            spotEl.textContent = brook && sim.player.z>2130 && Math.abs(brook.x-sim.player.x)<brook.w+650 ? (sim.spot?.zone==='lakeshore'?sim.spot.label:'水鏡湖の岸') : brook && Math.hypot(sim.player.x,sim.player.z-1070)<80 ? 'ハンノキ橋' :\n"
       ],
       [
-        1093924,
-        1094657,
+        1093904,
+        1094637,
         ""
       ],
       [
-        1052298,
-        1052960,
+        1074433,
+        1074626,
+        "          && c.walk.state.s >= c.walk.spec.walkLength && h.key === corridorWorldKey(c.g.to, buildRegistry(), { locality: typeof S.selectedLocality === 'function' ? S.selectedLocality() : null });\n"
+      ],
+      [
+        1070187,
+        1070362,
+        "          pre.key = corridorWorldKey(c.g.to, registry, popts);    // 組みはじめ の じかん・てんき で きめる(かわったら 着いた ときに つかわない)\n"
+      ],
+      [
+        1052284,
+        1052946,
         ""
       ],
       [
-        1050330,
-        1050447,
+        1050316,
+        1050433,
         ""
       ],
       [
-        1049379,
-        1049485,
+        1049365,
+        1049471,
         "          enterWorld(trip.g.to,{quiet:true}); trip.swapped=true;\n"
       ],
       [
-        1047589,
-        1047984,
+        1047575,
+        1047970,
         ""
       ],
       [
-        1047471,
-        1047540,
+        1047457,
+        1047526,
         ""
       ],
       [
-        1044153,
-        1044224,
+        1044139,
+        1044210,
         "          carry: opts.carry || null });\n"
       ],
       [
-        1001841,
-        1001933,
+        1001827,
+        1001919,
         "      const persistOk = !exprQaOn && !landscape;\n"
       ],
       [
-        988781,
-        988929,
+        988767,
+        988915,
         "            name.textContent=entry.name+'　×'+entry.count;detail.textContent=entry.detail;panel.append(name,detail);\n"
       ],
       [
-        988412,
-        988650,
+        988398,
+        988636,
         "          if(!entries.length){const p=document.createElement('p');p.textContent='桟橋の竿で魚を釣ったり、磯で貝やカニを見つけたりすると、ここに記録されます。';panel.appendChild(p);}\n"
       ],
       [
-        988267,
-        988373,
+        988253,
+        988359,
         "          const title=document.createElement('h3');title.textContent='磯の手帳';panel.appendChild(title);\n"
       ],
       [
-        988037,
-        988092,
+        988023,
+        988078,
         "          panel.setAttribute('aria-label','磯の手帳');\n"
       ],
       [
-        987715,
-        987811,
+        987701,
+        987797,
         "        notesBtn.type='button';notesBtn.className='mg-tap-btn';notesBtn.textContent='磯の手帳';\n"
       ],
       [
-        987599,
-        987658,
+        987585,
+        987644,
         ""
       ],
       [
-        946698,
-        946767,
+        946684,
+        946753,
         "      const cx = W / 2 + panX, cy = H / 2 + panY;\n"
       ],
       [
-        946501,
-        946604,
+        946487,
+        946590,
         "      const wW = md.halfW * 2, wH = md.len;\n"
       ],
       [
-        766286,
-        766340,
+        904503,
+        904642,
+        "      if (h.regionId === regionId && h.key === corridorWorldKey(regionId, registry, opts)) { CORRIDOR_HANDOFF_STATS.hits++; return h.world; }\n"
+      ],
+      [
+        903924,
+        904123,
+        "    // 組んだ ときと 同じ 条件か(住民の 台帳・まち・じかん・てんき・きせつ・ひづけ)。ちがえば つかわず、いつもどおり 組む\n    function corridorWorldKey(regionId, registry, opts) {\n      const e = env(), day = typeof S.dailyKey === 'function' ? S.dailyKey() : '';\n      const loc = opts && opts.locality ? opts.locality.profileId || opts.locality.name || '' : '';\n      return JSON.stringify([regionId, loc, e.time, e.weather, e.season, day, registry ? registry.residents : null, registry ? registry.naoto : null, world3dOn(regionId, opts)]);\n    }\n    function offerCorridorWorld(regionId, registry, opts, world, key) { corridorHandoff = { regionId, key: key || corridorWorldKey(regionId, registry, opts), world }; CORRIDOR_HANDOFF_STATS.offers++; }\n"
+      ],
+      [
+        766879,
+        766933,
         "        if (world.harbour) {\n          const d = world.harbour.dock;\n"
       ],
       [
-        572378,
-        572479,
+        572971,
+        573072,
         "        RULES, enterRegion, step, talk, view, hitTest, dist, mapData, controls,\n"
       ],
       [
-        548786,
-        549294,
+        549382,
+        549887,
         "        world = buildWorld(regionId, registry, { locality: opts.locality != null ? opts.locality : init.locality, world3d: init.world3d, landscape: init.landscape, expeditionLand:init.expeditionLand });   // world3d: テストだけ(ふだんは フラグ)\n"
       ],
       [
-        548163,
-        548635,
+        548762,
+        549231,
         ""
       ],
       [
-        541585,
-        541727,
+        542184,
+        542326,
         ""
       ],
       [
-        518686,
-        518735,
+        519285,
+        519334,
         "        const dock = world.harbour?.dock;\n"
       ],
       [
-        511756,
-        511901,
+        512355,
+        512500,
         "      pt.x = clamp(pt.x, lo, hi); pt.z = clamp(pt.z, RULES.zMargin, world.len - RULES.zMargin); return pt;\n"
       ],
       [
-        511609,
-        511658,
+        512208,
+        512257,
         "      const dock = world.harbour?.dock;\n"
       ],
       [
-        510603,
-        511157,
+        511202,
+        511756,
         "      if (sx != null) { if (world.terrain.side < 0) lo = sx + 30; else hi = sx - 30; }\n      if(world.expeditionWetland && pt.z>2020){\n"
       ],
       [
-        451452,
-        451640,
+        452051,
+        452239,
         ""
       ],
       [
-        451297,
-        451417,
+        451896,
+        452016,
         "          if (p.x > dock.end-110 && p.x < dock.land+40 && Math.abs(p.z-dock.z) < 130) return false;\n"
       ],
       [
-        451012,
-        451101,
+        451611,
+        451700,
         "          if (regionId === 'jungle' || Math.abs(p.z-dock.z) < 620) {\n"
       ],
       [
-        450339,
-        450380,
+        450938,
+        450979,
         "        const { dock } = world.harbour;\n"
       ],
       [
-        412433,
-        412507,
+        413032,
+        413106,
         ""
       ],
       [
-        408839,
-        408936,
+        409438,
+        409535,
         "      if(opts.landscape && opts.expeditionLand){\n        const count=Math.ceil((world.len+200+130)/40)+1;\n        const pts=Array.from({length:count},(_,i)=>brookSection(-130+i*40));\n        // Survey objects are located from the same shoreline used for navigation.\n        const gauge=brookSection(2910),bay=brookSection(3370);\n        const observations=[\n          {spot:'gaugebeach',x:gauge.x+gauge.w*.95,z:gauge.z,label:'水位標を読む',\n            note:'白い目盛りの上に、去年の増水で残った細い泥の線がある。'},\n          {spot:'driftbay',x:bay.x+bay.w,z:bay.z,label:'流木を調べる',\n            note:'岸で丸く磨かれた枝の間に、細いヨシと小石が挟まっている。'}\n        ];\n        world.expeditionWetland={pts,section:brookSection,observations};\n        world._streams3d=[{id:'alder-brook',kind:'creek',half:56,pts,nodes:[],\n          crossings:streamCrossings3d(world,pts,[],[])}];\n        world.expeditionWetland.distance=indexWetlandChannel(world._streams3d[0]);\n      }\n"
       ],
       [
-        397964,
-        405734,
+        398563,
+        406333,
         ""
       ],
       [
-        396624,
-        397818,
+        397223,
+        398417,
         "      for(const [struct,x,z,size] of [['farmhouse',770,1600,220],['barn',1050,1500,185],['farmhouse',900,1830,200],['hayroll',650,1680,100],['woodfence',690,1520,105]]) {\n"
       ],
       [
-        395934,
-        396018,
+        396533,
+        396617,
         "        const z=i<690?85+hrand('wood-z'+i)*2030:2200+hrand('wood-z'+i)*(world.len-2285);\n"
       ],
       [
-        395127,
-        395550,
+        395726,
+        396149,
         "            ['gaugebeach','shorecurve','narrow'],['shorecurve','driftbay','narrow']]);\n"
       ],
       [
-        393994,
-        394715,
+        394593,
+        395314,
         "          sp('driftbay','流木の入り江',bay.x+bay.w+36,3370,55,'rest',1,{zone:'lakeshore'}));\n"
       ],
       [
-        393074,
-        393320,
+        393673,
+        393919,
         "          Z('lakeshore','水鏡湖の岸',{anim:'water',open:1.1,tint:'#bad9d5'}));\n"
       ],
       [
-        392891,
-        392915,
+        393490,
+        393514,
         "        plain.len=3860;\n"
       ],
       [
-        391725,
-        391868,
+        392324,
+        392467,
         "      return {x:creekX*(1-blend)-70*blend,z,w:creekW*(1-blend)+(40+520*lake*lake)*blend};\n"
       ],
       [
-        389833,
-        391222,
+        390432,
+        391821,
+        ""
+      ],
+      [
+        388956,
+        389555,
         ""
       ],
       [
@@ -1495,7 +1520,7 @@
   },
   "index.html": {
     "before": "50d8fc108d17e1056e6d5b06c40437c36e2a3270",
-    "after": "253cc498d3a01bc86f6b84c9fe35bb12f940af32",
+    "after": "0b312f516a1776102359f2b7c394a7482dbb6c00",
     "size": 73934,
     "reverse": [
       [
@@ -1512,7 +1537,7 @@
   },
   "tools/pages/allowlist.json": {
     "before": "d2fd038c629e519092b2b829689db5c88edbd041",
-    "after": "e81c985664db82125944ae0ab69fb14be51ad2e8",
+    "after": "f7274f4de369499cf9e2f64772a5ab2b5806f74f",
     "size": 333331,
     "reverse": [
       [
