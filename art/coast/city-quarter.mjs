@@ -305,27 +305,39 @@ function tree(b,x,y,z,size,style){
 }
 
 export function addCityQuarter(T,scene,city,terr,keep){
-  const texture=keep(atlas(T)),material=keep(new T.MeshLambertMaterial({vertexColors:true,map:texture,side:T.DoubleSide}));
   const lamp={value:.25};
-  material.onBeforeCompile=shader=>{
-    shader.uniforms.cityLamp=lamp;
-    shader.vertexShader='attribute float lamp; varying float vCityLight;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCityLight=lamp;');
-    shader.fragmentShader='uniform float cityLamp; varying float vCityLight;\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vec3(1.,.65,.25)*cityLamp*vCityLight;');
-  };
-  const chunks=new Map(),blocks=[];
-  function sector(x,z,far=false){
+  let material=null;
+  function cityMaterial(){
+    if(material)return material;
+    material=keep(new T.MeshLambertMaterial({vertexColors:true,map:keep(atlas(T)),side:T.DoubleSide}));
+    material.onBeforeCompile=shader=>{
+      shader.uniforms.cityLamp=lamp;
+      shader.vertexShader='attribute float lamp; varying float vCityLight;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCityLight=lamp;');
+      shader.fragmentShader='uniform float cityLamp; varying float vCityLight;\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vec3(1.,.65,.25)*cityLamp*vCityLight;');
+    };
+    return material;
+  }
+  // Register work by the same 850-unit cells used for visibility. Roads, walls
+  // and trees keep their original insertion order within each draw.
+  const chunks=new Map();
+  function sector(x,z){
     const cx=Math.floor(x/850),cz=Math.floor(z/850),key=cx+':'+cz;
-    if(!chunks.has(key))chunks.set(key,{cx:(cx+.5)*850,cz:(cz+.5)*850,b:createWorldBatch(T),far:createWorldBatch(T)});
-    return far?chunks.get(key).far:chunks.get(key).b;
+    if(!chunks.has(key))chunks.set(key,{cx:(cx+.5)*850,cz:(cz+.5)*850,detail:[],distant:[],proxyVisible:true});
+    return chunks.get(key);
   }
   for(const p of city.parcels){
     // Sample the same ground surface as paws. The plinth spans local grade.
-    const b=sector(p.x,p.z),y=terr.sample(p.x,p.z);
-    b.height(y,1.55);building(b,p,y);b.height(0,1);
-    const far=sector(p.x,p.z,true),h=p.kind==='clock'?406:p.kind==='office'?325:p.kind==='station'?218:p.kind==='home'?175+(p.seed%3)*55:175;
-    far.box(p.x,y-9,p.z,p.w,h+9,p.d,p.kind==='station'||p.kind==='clock'?'#ad8164':palette[p.seed%palette.length],-6);
-    far.roof(p.x,y+h,p.z,p.w+16,p.d+16,p.kind==='clock'?82:39,roofs[p.seed%4]);
-    for(const f of [-1,1])far.box(p.x,y+h*.46,p.z+f*(p.d*.5+1),p.w*.69,19,3,'#91a5a0');
+    const cell=sector(p.x,p.z);
+    cell.detail.push(b=>{
+      const y=terr.sample(p.x,p.z);
+      b.height(y,1.55);building(b,p,y);b.height(0,1);
+    });
+    cell.distant.push(far=>{
+      const y=terr.sample(p.x,p.z),h=p.kind==='clock'?406:p.kind==='office'?325:p.kind==='station'?218:p.kind==='home'?175+(p.seed%3)*55:175;
+      far.box(p.x,y-9,p.z,p.w,h+9,p.d,p.kind==='station'||p.kind==='clock'?'#ad8164':palette[p.seed%palette.length],-6);
+      far.roof(p.x,y+h,p.z,p.w+16,p.d+16,p.kind==='clock'?82:39,roofs[p.seed%4]);
+      for(const f of [-1,1])far.box(p.x,y+h*.46,p.z+f*(p.d*.5+1),p.w*.69,19,3,'#91a5a0');
+    });
   }
   // Each face samples ground at its own corners. Setts in the shop street,
   // gravel below the station and brick at the clock hill are one walking mesh.
@@ -339,10 +351,12 @@ export function addCityQuarter(T,scene,city,terr,keep){
     const paved=!park&&!riverside;
     const tone=park?'#baa98a':riverside?'#b4ab8d':resid?'#c5b1a0':'#c3b3a0';
     for(let j=0;j<n;j++){
-      const p=j/n,q=(j+1)/n,m=(p+q)/2,bb=sector(a.x+dx*m,a.z+dz*m);
-      const xy=(t,k,h)=>ground(a.x+dx*t+nx*k,a.z+dz*t+nz*k,h);
-      bb.quad(xy(p,-width,1.6),xy(q,-width,1.6),xy(q,width,1.6),xy(p,width,1.6),tone,1,paved?-5:-6);
-      if(paved)for(const side of [-1,1])bb.quad(xy(p,width*side,2),xy(q,width*side,2),xy(q,(width+5)*side,2),xy(p,(width+5)*side,2),'#d3c5ad');
+      const p=j/n,q=(j+1)/n,m=(p+q)/2;
+      sector(a.x+dx*m,a.z+dz*m).detail.push(bb=>{
+        const xy=(t,k,h)=>ground(a.x+dx*t+nx*k,a.z+dz*t+nz*k,h);
+        bb.quad(xy(p,-width,1.6),xy(q,-width,1.6),xy(q,width,1.6),xy(p,width,1.6),tone,1,paved?-5:-6);
+        if(paved)for(const side of [-1,1])bb.quad(xy(p,width*side,2),xy(q,width*side,2),xy(q,(width+5)*side,2),xy(p,(width+5)*side,2),'#d3c5ad');
+      });
     }
   }
   const booth=(b,x,y,z,f,colour)=>{
@@ -351,129 +365,147 @@ export function addCityQuarter(T,scene,city,terr,keep){
     for(const side of [-1,1])b.box(x+side*20,y+1,z+f*11,4,25,4,'#755a44');
   };
   for(const p of city.parcels){
-    const {x,z,w,d,front:f,kind}=p,bb=sector(x,z),y=terr.sample(x,z),fz=z+f*d/2;
-    const isShop=['bakery','cafe','arcade','stall'].includes(kind);
-    if(isShop){
-      const xx=x+w*.31;
-      // A display just inside one side leaves the middle entrance passable.
-      bb.height(y,1.55);booth(bb,xx,y,fz-f*14,f,kind==='stall'?'#ce9665':'#dfb579');
-      for(let j=0;j<3;j++)bb.box(x-w*.35+j*8,y+30,fz-f*7,5,10+j,7,['#a28d62','#b9ad81','#8b9d88'][j]);bb.height(0,1);
-    }
-    if(kind==='home'){
-      bb.height(y,1.55);
-      const side=p.seed%2?1:-1,wings=p.seed%3,corner=x+side*w*.26,zz=fz+f*8;
-      if(wings!==1){
-        bb.box(corner,y+33,zz,w*.29,5,12,'#987351',-4);
-        for(let j=-1;j<=1;j++)bb.leaf(corner+j*12,y+42,zz,8,7.6,6,j===0?'#c89977':'#7e9869',6);
-      }else{
-        bb.bar([x-side*w*.42,y+48,zz],[x+side*w*.07,y+48,zz],.8,.8,'#907d5e',4);
-        for(let j=0;j<3;j++)bb.box(x-side*(w*.34-j*14),y+33,zz,10,15,2,['#adc5be','#d8ceaf','#a58278'][j]);
+    const {x,z,w,d,front:f,kind}=p;
+    sector(x,z).detail.push(bb=>{
+      const y=terr.sample(x,z),fz=z+f*d/2;
+      const isShop=['bakery','cafe','arcade','stall'].includes(kind);
+      if(isShop){
+        const xx=x+w*.31;
+        // A display just inside one side leaves the middle entrance passable.
+        bb.height(y,1.55);booth(bb,xx,y,fz-f*14,f,kind==='stall'?'#ce9665':'#dfb579');
+        for(let j=0;j<3;j++)bb.box(x-w*.35+j*8,y+30,fz-f*7,5,10+j,7,['#a28d62','#b9ad81','#8b9d88'][j]);bb.height(0,1);
       }
-      if(p.seed%4===0){
-        const ax=x+side*w*.33;bb.box(ax,y+82,zz,55,5,20,'#89755a',-4);
-        for(const a of [-1,0,1])bb.box(ax+a*24,y+86,zz+f*9,3,13,3,'#8c806b');
-        bb.box(ax,y+98,zz+f*9,53,3,3,'#9b907a');
+      if(kind==='home'){
+        bb.height(y,1.55);
+        const side=p.seed%2?1:-1,wings=p.seed%3,corner=x+side*w*.26,zz=fz+f*8;
+        if(wings!==1){
+          bb.box(corner,y+33,zz,w*.29,5,12,'#987351',-4);
+          for(let j=-1;j<=1;j++)bb.leaf(corner+j*12,y+42,zz,8,7.6,6,j===0?'#c89977':'#7e9869',6);
+        }else{
+          bb.bar([x-side*w*.42,y+48,zz],[x+side*w*.07,y+48,zz],.8,.8,'#907d5e',4);
+          for(let j=0;j<3;j++)bb.box(x-side*(w*.34-j*14),y+33,zz,10,15,2,['#adc5be','#d8ceaf','#a58278'][j]);
+        }
+        if(p.seed%4===0){
+          const ax=x+side*w*.33;bb.box(ax,y+82,zz,55,5,20,'#89755a',-4);
+          for(const a of [-1,0,1])bb.box(ax+a*24,y+86,zz+f*9,3,13,3,'#8c806b');
+          bb.box(ax,y+98,zz+f*9,53,3,3,'#9b907a');
+        }
+        bb.height(0,1);
       }
-      bb.height(0,1);
-    }
+    });
   }
   const clock=city.parcels.find(p=>p.kind==='clock');
   if(clock){
-    const {x,z,w,d}=clock,b=sector(x,z),y=terr.sample(x,z);
-    for(const side of [-1,1]){
-      const xx=x+side*(w*.5+19);
-      b.box(xx,y-3,z,25,12,d+106,'#a89e87',-5);
-      for(let j=-2;j<=2;j++){const zz=z+j*33;b.leaf(xx,y+13,zz,12,8.2,16,'#829168',7);}
-    }
-
+    const {x,z,w,d}=clock;
+    sector(x,z).detail.push(b=>{
+      const y=terr.sample(x,z);
+      for(const side of [-1,1]){
+        const xx=x+side*(w*.5+19);
+        b.box(xx,y-3,z,25,12,d+106,'#a89e87',-5);
+        for(let j=-2;j<=2;j++){const zz=z+j*33;b.leaf(xx,y+13,zz,12,8.2,16,'#829168',7);}
+      }
+    });
   }
   const station=city.point('station');
   for(const sd of [-1,1])for(let j=0;j<7;j++){
-    const x=station.x+(j-3)*118,z=station.z-238+sd*12,b=sector(x,z),y=terr.sample(x,z);
-    b.box(x,y+.6,z,118,2.6,2.8,'#695f54');
-    if(sd===1)for(let sleeper=-2;sleeper<=2;sleeper++)b.box(x+sleeper*24,y-.3,z-12,7,1.8,38,'#8a775d');
+    const x=station.x+(j-3)*118,z=station.z-238+sd*12;
+    sector(x,z).detail.push(b=>{
+      const y=terr.sample(x,z);
+      b.box(x,y+.6,z,118,2.6,2.8,'#695f54');
+      if(sd===1)for(let sleeper=-2;sleeper<=2;sleeper++)b.box(x+sleeper*24,y-.3,z-12,7,1.8,38,'#8a775d');
+    });
   }
   for(let z=3320;z<8570;z+=36){
-    const z2=z+36,x=city.riverX(z),xx=city.riverX(z2),w=city.riverWidth(z),v=city.riverWidth(z2),b=sector(x,z);
-    const quay=z>4840 && z<6720;
-    for(const s of [-1,1]){
-      const stone=quay && (s<0 || Math.abs(z-city.bridgeZ)<280);
-      const offset=stone?36:22;
-      const x1=x+s*(w+offset),x2=xx+s*(v+offset);
-      const h1=terr.sample(x1,z),h2=terr.sample(x2,z2);
-      const edge1=ground(x1,z),edge2=ground(x2,z2);
-      b.quad([x+s*w,-2.2,z],[xx+s*v,-2.2,z2],edge2,edge1,stone?'#aaa18b':'#b5ad86',1,stone?-5:-6);
-      if(stone){
-        b.quad(edge1,edge2,ground(x2+s*6,z2),ground(x1+s*6,z),'#c1af8f');
-        b.quad(ground(x1+s*6,z),ground(x2+s*6,z2),ground(x2+s*34,z2),ground(x1+s*34,z),'#c4b793',1,-5);
-        if((z-3320)%108===0 && Math.abs(z-city.bridgeZ)>72){
-          b.box(x1+s*8,h1,z,5,18,6,'#8d826c');
-          b.bar([x1+s*8,h1+17,z],[x2+s*8,h2+17,z2],1.3,1.3,'#978772',4);
+    const x=city.riverX(z);
+    sector(x,z).detail.push(b=>{
+      const z2=z+36,xx=city.riverX(z2),w=city.riverWidth(z),v=city.riverWidth(z2);
+      const quay=z>4840 && z<6720;
+      for(const s of [-1,1]){
+        const stone=quay && (s<0 || Math.abs(z-city.bridgeZ)<280);
+        const offset=stone?36:22;
+        const x1=x+s*(w+offset),x2=xx+s*(v+offset);
+        const h1=terr.sample(x1,z),h2=terr.sample(x2,z2);
+        const edge1=ground(x1,z),edge2=ground(x2,z2);
+        b.quad([x+s*w,-2.2,z],[xx+s*v,-2.2,z2],edge2,edge1,stone?'#aaa18b':'#b5ad86',1,stone?-5:-6);
+        if(stone){
+          b.quad(edge1,edge2,ground(x2+s*6,z2),ground(x1+s*6,z),'#c1af8f');
+          b.quad(ground(x1+s*6,z),ground(x2+s*6,z2),ground(x2+s*34,z2),ground(x1+s*34,z),'#c4b793',1,-5);
+          if((z-3320)%108===0 && Math.abs(z-city.bridgeZ)>72){
+            b.box(x1+s*8,h1,z,5,18,6,'#8d826c');
+            b.bar([x1+s*8,h1+17,z],[x2+s*8,h2+17,z2],1.3,1.3,'#978772',4);
+          }
+        }
+        if(!stone && (z-3320)%72===0){
+          const xx=x1+s*4,yy=terr.sample(xx,z);
+          for(let k=0;k<4;k++)b.bar([xx+k*4,yy,z+k],[xx+k*4+s*3,yy+12+k*2,z+k+1],1.7,.4,'#85925f',4);
         }
       }
-      if(!stone && (z-3320)%72===0){
-        const xx=x1+s*4,yy=terr.sample(xx,z);
-        for(let k=0;k<4;k++)b.bar([xx+k*4,yy,z+k],[xx+k*4+s*3,yy+12+k*2,z+k+1],1.7,.4,'#85925f',4);
-      }
-    }
-
-
+    });
   }
   // A single water surface crosses all draw cells. Its specular ripples and
   // sky reflection stay continuous when the surrounding architecture changes LOD.
-  const waterPos=[],bankCoord=[],indices=[];
-  for(let z=3320;z<=8584;z+=28){
-    const x=city.riverX(z),w=city.riverWidth(z),i=waterPos.length/3;
-    for(let j=0;j<=4;j++){const v=j*.5-1;waterPos.push(x+v*w,.85,-z);bankCoord.push(v);}
-    if(i)for(let j=0;j<4;j++)indices.push(i+j-5,i+j-4,i+j,i+j-4,i+j+1,i+j);
-  }
-  const waterGeom=keep(new T.BufferGeometry());
-  waterGeom.setAttribute('position',new T.Float32BufferAttribute(waterPos,3));
-  waterGeom.setAttribute('bank',new T.Float32BufferAttribute(bankCoord,1));waterGeom.setIndex(indices);
-  const waterUniforms={clock:{value:0},wind:{value:.4},sun:{value:new T.Vector3()},haze:{value:new T.Color('#d1cebd')},night:{value:0}};
-  const waterMat=keep(new T.ShaderMaterial({uniforms:waterUniforms,side:T.DoubleSide,
-    vertexShader:`attribute float bank;varying float vBank;varying vec3 vWorld;
-      void main(){vBank=bank;vWorld=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vWorld,1.);}`,
-    fragmentShader:`varying float vBank;varying vec3 vWorld;uniform float clock,wind,night;uniform vec3 sun,haze;
-      void main(){
-        vec2 p=vWorld.xz;float t=clock*(.76+.19*wind);
-        float rip=sin(p.y*.044+p.x*.06+t*1.4+sin(p.x*.029-t))+.5*sin(p.x*.097-p.y*.063+t*1.9);
-        float ripple=sin(p.x*.04+p.y*.084-t*1.3);
-        vec3 n=normalize(vec3(.071*rip,1.,.043*ripple)),viewDir=normalize(cameraPosition-vWorld);
-        float fres=.075+.34*pow(1.-max(0.,dot(n,viewDir)),2.),edge=smoothstep(.58,1.,abs(vBank));
-        vec3 bed=mix(vec3(.027,.127,.137),vec3(.12,.261,.221),edge);
-        float glint=pow(max(dot(normalize(sun+viewDir),n),0.),52.);
-        vec3 reflection=mix(vec3(.15,.32,.35),haze,.28);
-        vec3 water=mix(bed,reflection,fres)+(.006+.009*wind)*rip+glint*vec3(.14,.105,.052);
-        water*=1.-.64*night;float fogFactor=smoothstep(1550.,3400.,distance(cameraPosition,vWorld));
-        gl_FragColor=vec4(mix(water,haze,fogFactor),1.);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }`}));
-  const water=new T.Mesh(waterGeom,waterMat);water.name='shonai:river';scene.add(water);
-  const bridgeZ=city.bridgeZ,bx=city.riverX(bridgeZ),bridge=sector(bx,bridgeZ);
-  bridge.box(bx,12,bridgeZ,246,6,96,'#ab957b');
-  for(const d of [-1,1]){
-    const z=bridgeZ+d*49;
-    for(let j=0;j<8;j++){
-      const x=bx-122+j*35;
-      bridge.bar([x,17,z],[x,53,z],2.8,2.8,'#536c65');
-      if(j<7){bridge.bar([x,20,z],[x+35,49,z],1.75,1.75,'#728279');bridge.bar([x,49,z],[x+35,20,z],1.75,1.75,'#728279');}
+  let water=null;
+  function buildRiver(){
+    const waterPos=[],bankCoord=[],indices=[];
+    for(let z=3320;z<=8584;z+=28){
+      const x=city.riverX(z),w=city.riverWidth(z),i=waterPos.length/3;
+      for(let j=0;j<=4;j++){const v=j*.5-1;waterPos.push(x+v*w,.85,-z);bankCoord.push(v);}
+      if(i)for(let j=0;j<4;j++)indices.push(i+j-5,i+j-4,i+j,i+j-4,i+j+1,i+j);
     }
-    bridge.bar([bx-123,53,z],[bx+124,53,z],3,3,'#586c64');
-    for(const s of [-1,1])bridge.box(bx+s*94,-16,z-d*8,12,32,14,'#8b8072');
+    const waterGeom=keep(new T.BufferGeometry());
+    waterGeom.setAttribute('position',new T.Float32BufferAttribute(waterPos,3));
+    waterGeom.setAttribute('bank',new T.Float32BufferAttribute(bankCoord,1));waterGeom.setIndex(indices);
+    const waterUniforms={clock:{value:0},wind:{value:.4},sun:{value:new T.Vector3()},haze:{value:new T.Color('#d1cebd')},night:{value:0}};
+    const waterMat=keep(new T.ShaderMaterial({uniforms:waterUniforms,side:T.DoubleSide,
+      vertexShader:`attribute float bank;varying float vBank;varying vec3 vWorld;
+        void main(){vBank=bank;vWorld=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vWorld,1.);}`,
+      fragmentShader:`varying float vBank;varying vec3 vWorld;uniform float clock,wind,night;uniform vec3 sun,haze;
+        void main(){
+          vec2 p=vWorld.xz;float t=clock*(.76+.19*wind);
+          float rip=sin(p.y*.044+p.x*.06+t*1.4+sin(p.x*.029-t))+.5*sin(p.x*.097-p.y*.063+t*1.9);
+          float ripple=sin(p.x*.04+p.y*.084-t*1.3);
+          vec3 n=normalize(vec3(.071*rip,1.,.043*ripple)),viewDir=normalize(cameraPosition-vWorld);
+          float fres=.075+.34*pow(1.-max(0.,dot(n,viewDir)),2.),edge=smoothstep(.58,1.,abs(vBank));
+          vec3 bed=mix(vec3(.027,.127,.137),vec3(.12,.261,.221),edge);
+          float glint=pow(max(dot(normalize(sun+viewDir),n),0.),52.);
+          vec3 reflection=mix(vec3(.15,.32,.35),haze,.28);
+          vec3 water=mix(bed,reflection,fres)+(.006+.009*wind)*rip+glint*vec3(.14,.105,.052);
+          water*=1.-.64*night;float fogFactor=smoothstep(1550.,3400.,distance(cameraPosition,vWorld));
+          gl_FragColor=vec4(mix(water,haze,fogFactor),1.);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }`}));
+    const mesh=new T.Mesh(waterGeom,waterMat);mesh.name='shonai:river';scene.add(mesh);
+    return {mesh,uniforms:waterUniforms};
   }
-  for(const side of [-1,1]){
-    const x1=bx+side*122,x2=bx+side*156,y=terr.sample(x2,bridgeZ);
-    bridge.quad([x1,18,bridgeZ-48],[x1,18,bridgeZ+48],[x2,y+.7,bridgeZ+48],[x2,y+.7,bridgeZ-48],'#ad9d80');
-  }
-  bridge.sign(bx-90,21,bridgeZ-50,43,13,-1,5);
+  const bridgeZ=city.bridgeZ,bx=city.riverX(bridgeZ);
+  sector(bx,bridgeZ).detail.push(bridge=>{
+    bridge.box(bx,12,bridgeZ,246,6,96,'#ab957b');
+    for(const d of [-1,1]){
+      const z=bridgeZ+d*49;
+      for(let j=0;j<8;j++){
+        const x=bx-122+j*35;
+        bridge.bar([x,17,z],[x,53,z],2.8,2.8,'#536c65');
+        if(j<7){bridge.bar([x,20,z],[x+35,49,z],1.75,1.75,'#728279');bridge.bar([x,49,z],[x+35,20,z],1.75,1.75,'#728279');}
+      }
+      bridge.bar([bx-123,53,z],[bx+124,53,z],3,3,'#586c64');
+      for(const s of [-1,1])bridge.box(bx+s*94,-16,z-d*8,12,32,14,'#8b8072');
+    }
+    for(const side of [-1,1]){
+      const x1=bx+side*122,x2=bx+side*156,y=terr.sample(x2,bridgeZ);
+      bridge.quad([x1,18,bridgeZ-48],[x1,18,bridgeZ+48],[x2,y+.7,bridgeZ+48],[x2,y+.7,bridgeZ-48],'#ad9d80');
+    }
+    bridge.sign(bx-90,21,bridgeZ-50,43,13,-1,5);
+  });
   for(const t of city.trees){
-    const y=terr.sample(t.x,t.z),h=t.size*1.2,far=sector(t.x,t.z,true);
-    tree(sector(t.x,t.z),t.x,y,t.z,h,t.style);
-    far.bar([t.x,y,t.z],[t.x+3,y+h*.66,t.z],h*.05,h*.024,'#7b6d55',5);
-    for(let i=0;i<3;i++)far.leaf(t.x+Math.cos(i*2.1)*h*.13,y+h*(.66+i*.055),t.z+Math.sin(i*2.1)*h*.14,
-      h*.24,h*.25,h*.23,i===2?'#82966c':'#70885e',5);
+    const h=t.size*1.2,cell=sector(t.x,t.z);
+    cell.detail.push(b=>tree(b,t.x,terr.sample(t.x,t.z),t.z,h,t.style));
+    cell.distant.push(far=>{
+      const y=terr.sample(t.x,t.z);
+      far.bar([t.x,y,t.z],[t.x+3,y+h*.66,t.z],h*.05,h*.024,'#7b6d55',5);
+      for(let i=0;i<3;i++)far.leaf(t.x+Math.cos(i*2.1)*h*.13,y+h*(.66+i*.055),t.z+Math.sin(i*2.1)*h*.14,
+        h*.24,h*.25,h*.23,i===2?'#82966c':'#70885e',5);
+    });
   }
   // Use the opaque foreground policy of the main camera for doors, fixtures
   // and roofs even though many physical premises share one render batch.
@@ -486,24 +518,57 @@ export function addCityQuarter(T,scene,city,terr,keep){
     return {x:p.x,z:p.z,r:Math.max(p.w,p.d)*.55,solids};
   });
   scene.userData.cityCamera=parcels;
-  for(const {cx,cz,b,far} of chunks.values()){
-    const mesh=new T.Mesh(keep(indexCityQuads(T,b.finish())),material);
-    mesh.name='shonai:quarter:'+cx+':'+cz;mesh.receiveShadow=true;
-    const proxy=new T.Mesh(keep(indexCityQuads(T,far.finish())),material);proxy.name='shonai:distant:'+cx+':'+cz;
-    scene.add(mesh,proxy);blocks.push({mesh,proxy,cx,cz});
+  let warming=null;
+  function build(cell,distant,deadline=Infinity){
+    const draws=distant?cell.distant:cell.detail;
+    if(!draws.length)return;
+    const work=(!distant && cell.partial) || {batch:createWorldBatch(T),cursor:0};
+    while(work.cursor<draws.length){
+      draws[work.cursor++](work.batch);
+      if(work.cursor<draws.length && deadline!==Infinity && performance.now()>=deadline){
+        cell.partial=work;
+        return;
+      }
+    }
+    if(!distant)cell.partial=null;
+    draws.length=0;
+    const mesh=new T.Mesh(keep(indexCityQuads(T,work.batch.finish())),cityMaterial());
+    mesh.name='shonai:'+(distant?'distant:':'quarter:')+cell.cx+':'+cell.cz;
+    mesh.receiveShadow=!distant;
+    scene.add(mesh);
+    if(distant)cell.proxy=mesh;else cell.mesh=mesh;
+    return mesh;
   }
   return (player,env,air,seconds)=>{
-    water.visible=player.x>5800;
-    if(water.visible){
+    if(player.x>5800 && !water)water=buildRiver();
+    if(water)water.mesh.visible=player.x>5800;
+    if(water?.mesh.visible){
+      const waterUniforms=water.uniforms;
       waterUniforms.clock.value=seconds;waterUniforms.wind.value=air.wind;
       waterUniforms.sun.value.set(...air.body).normalize();waterUniforms.night.value=env.time==='night'?1:0;
       if(scene.fog)waterUniforms.haze.value.copy(scene.fog.color);
     }
     lamp.value=env.time==='night'?1.15:env.time==='evening'?.72:.12;
-    for(const c of blocks){
+    let nextDetail=null,nearest=Infinity;
+    for(const c of chunks.values()){
       const d2=(c.cx-player.x)**2+(c.cz-player.z)**2;
-      const far=d2>(c.proxy.visible?1500:1680)**2;
-      c.mesh.visible=!far;c.proxy.visible=far && d2<3500**2;
+      const far=d2>(c.proxyVisible?1500:1680)**2;
+      c.proxyVisible=far && d2<3500**2;
+      if(!far && c.detail.length)build(c,false);
+      if(c.proxyVisible && c.distant.length)build(c,true);
+      if(c.mesh)c.mesh.visible=!far;
+      if(c.proxy)c.proxy.visible=c.proxyVisible;
+      // Give the current cell priority so a moving walker finishes one batch
+      // before starting another. A jump into town still fills required draws now.
+      if(c.proxyVisible && d2<2010**2 && c.detail.length && (c===warming || d2<nearest)){
+        nextDetail=c;nearest=c===warming?-1:d2;
+      }
+    }
+    if(warming && warming!==nextDetail)warming.partial=null;
+    warming=nextDetail;
+    if(warming){
+      const ready=build(warming,false,performance.now()+2);
+      if(ready){ready.visible=false;warming=null;}
     }
   };
 }
