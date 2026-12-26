@@ -6,6 +6,7 @@ import json
 import mimetypes
 import re
 import subprocess
+import struct
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -26,6 +27,7 @@ parser.add_argument("--browser", choices=["webkit", "chromium"], default="webkit
 parser.add_argument("--chromium", help="Optional Chromium executable")
 parser.add_argument("--seconds", type=float, default=5)
 parser.add_argument("--mode", choices=["both", "capture", "compare"], default="both")
+parser.add_argument("--materials", action="store_true", help="Capture the matched baked/lit pair and compare portable PBR lighting")
 args = parser.parse_args()
 args.out.mkdir(exist_ok=True, parents=True)
 if args.mode != "capture":
@@ -39,7 +41,7 @@ class LocalFiles(BaseHTTPRequestHandler):
     def do_GET(self):
         path = unquote(urlsplit(self.path).path).lstrip("/")
         root = ROOT
-        if path in ("frame-camera.json", "frame.glb"):
+        if path in ("frame-camera.json", "frame.glb", "lit-frame-camera.json", "lit-frame.glb", "lit-baked.glb"):
             root = args.out
         elif path == "compare.html":
             root = HERE
@@ -92,17 +94,32 @@ def capture(page, base):
         r.player.heading=r.sim.camera.yaw=-143*Math.PI/180;r.sim.camera.pitch=-.055;r.sim.placeParty();}""")
     page.wait_for_timeout(650)
     module = (HERE / "capture.mjs").read_text().replace("export function captureFrame", "function captureFrame")
-    page.evaluate("""()=>{""" + module + """
-      const f=window.__engineFrame;window.__captureResult=captureFrame(f.T,f.scene,f.camera,f.renderer);}""")
-    camera = page.evaluate("window.__captureResult.camera")
-    size = page.evaluate("window.__captureResult.data.length")
-    with (args.out / "frame.glb").open("wb") as out:
-        for offset in range(0, size, 65536):
-            segment = page.evaluate("""o=>{const a=__captureResult.data.subarray(o,o+65536);
-               let s='';for(const b of a)s+=String.fromCharCode(b);return btoa(s);}""", offset)
-            out.write(base64.b64decode(segment))
-    (args.out / "frame-camera.json").write_text(json.dumps(camera, indent=2))
-    page.locator(".mgr-wrap").screenshot(path=args.out / "game.png", scale="css")
+    variants = ["baked", "lit"] if args.materials else ["legacy"]
+    # Both captures run synchronously within one browser frame.
+    page.evaluate("""variants=>{""" + module + """
+      const f=window.__engineFrame;
+      window.__frames=Object.fromEntries(variants.map(v=>[v,captureFrame(f.T,f.scene,f.camera,f.renderer,v)]));
+    }""", variants)
+    reference = None
+    for variant in variants:
+        camera = page.evaluate("v=>__frames[v].camera", variant)
+        if reference is not None and camera != reference:
+            raise AssertionError("The two snapshots differ in pose or triangle count")
+        reference = camera
+        size = page.evaluate("v=>__frames[v].data.length", variant)
+        filename = {"legacy": "frame.glb", "baked": "lit-baked.glb", "lit": "lit-frame.glb"}[variant]
+        with (args.out / filename).open("wb") as out:
+            for offset in range(0, size, 262144):
+                segment = page.evaluate("""([v,o])=>{
+                  const a=__frames[v].data.subarray(o,o+262144);
+                  let result='';
+                  for(let i=0;i<a.length;i+=8192)result+=String.fromCharCode(...a.subarray(i,i+8192));
+                  return btoa(result);
+                }""", [variant, offset])
+                out.write(base64.b64decode(segment))
+    prefix = "lit-" if args.materials else ""
+    (args.out / (prefix + "frame-camera.json")).write_text(json.dumps(reference, indent=2))
+    page.locator(".mgr-wrap").screenshot(path=args.out / (prefix + "game.png"), scale="css")
     print("Exported", camera["draws"], "batches,", camera["triangles"], "triangles,", size, "GLB bytes", flush=True)
 
 def browser_pss_mib():
@@ -121,6 +138,66 @@ def browser_pss_mib():
         except psutil.Error:
             pass
     return round(total / 1048576, 1) if total else None
+
+def verify_pair():
+    def read(name):
+        data = (args.out / name).read_bytes()
+        json_size = struct.unpack_from("<I", data, 12)[0]
+        doc = json.loads(data[20:20 + json_size])
+        binary = memoryview(data)[28 + json_size:]
+        def raw(accessor):
+            view = doc["bufferViews"][doc["accessors"][accessor]["bufferView"]]
+            return binary[view["byteOffset"]:view["byteOffset"] + view["byteLength"]]
+        return doc, raw
+
+    baked, baked_buffer = read("lit-baked.glb")
+    lit, lit_buffer = read("lit-frame.glb")
+    if len(lit["meshes"]) != len(baked["meshes"]):
+        raise AssertionError("Matched GLBs differ in draw batches")
+    triangles = 0
+    for old, new in zip(baked["meshes"], lit["meshes"]):
+        a, b = old["primitives"][0], new["primitives"][0]
+        attributes = b["attributes"]
+        if baked_buffer(a["indices"]) != lit_buffer(b["indices"]) or (
+                baked_buffer(a["attributes"]["POSITION"]) != lit_buffer(attributes["POSITION"])):
+            raise AssertionError("Position or triangle index bytes differ")
+        if lit["accessors"][attributes["NORMAL"]]["count"] != lit["accessors"][attributes["POSITION"]]["count"]:
+            raise AssertionError("A captured vertex is missing its normal")
+        triangles += lit["accessors"][b["indices"]]["count"] // 3
+    lights = lit["extensions"]["KHR_lights_punctual"]["lights"]
+    return {"triangles": triangles, "batches": len(lit["meshes"]), "materials": len(lit["materials"]),
+            "directionalLights": len([light for light in lights if light["type"] == "directional"]),
+            "identicalPositionAndIndexBuffers": True}
+
+
+def compare_lit_images():
+    from PIL import Image, ImageChops, ImageDraw, ImageStat
+    pictures = {}
+    for engine in ["three", "babylon"]:
+        for direction, suffix in [("west", ""), ("east", "-east")]:
+            with Image.open(args.out / f"lit-{engine}{suffix}.png") as shot:
+                pictures[engine, direction] = shot.convert("RGB")
+    def difference(a, b):
+        diff = ImageChops.difference(a, b)
+        return round(sum(ImageStat.Stat(diff).mean) / 3, 3)
+    values = {engine + "DirectionMAE": difference(pictures[engine, "west"], pictures[engine, "east"])
+              for engine in ("three", "babylon")}
+    if min(values.values()) < 1:
+        raise AssertionError("Changing light direction did not change the rendered port")
+    values.update({direction + "EngineMAE": difference(pictures["three", direction], pictures["babylon", direction])
+                   for direction in ("west", "east")})
+    w, h = pictures["three", "west"].size
+    sheet = Image.new("RGB", (w * 2 + 18, (h + 28) * 2 + 6), "#f5f2ea")
+    labels = ImageDraw.Draw(sheet)
+    for row, engine in enumerate(("three", "babylon")):
+        for col, direction in enumerate(("west", "east")):
+            x, y = 6 + (w + 6) * col, (h + 28) * row
+            title = ("Three.js" if engine == "three" else "Babylon.js") + "   /   " + direction
+            labels.text((x, y + 6), title, fill="#26393d")
+            sheet.paste(pictures[engine, direction], (x, y + 24))
+    sheet.save(args.out / "lit-light-compare.jpg", quality=93)
+    return values
+
 
 def main():
     server = ThreadingHTTPServer(("127.0.0.1", 0), LocalFiles)
@@ -146,6 +223,8 @@ def main():
                     runs = {}
                     for quality in ("full", "compact"):
                         url = f"{base}/compare.html?bench=1&engine={engine}&quality={quality}"
+                        if args.materials:
+                            url += "&shading=lit"
                         page.goto(url, wait_until="domcontentloaded")
                         page.wait_for_function("window.readyFrame", timeout=120000)
                         ready = page.evaluate("window.readyFrame")
@@ -159,11 +238,28 @@ def main():
                                          "initialMs": ready["initialMs"], "browserPssMiB": browser_pss_mib(),
                                          "samples": timings}
                         if quality == "full":
-                            page.locator("#frame").screenshot(path=args.out / (engine + ".png"), scale="css")
+                            prefix = "lit-" if args.materials else ""
+                            page.locator("#frame").screenshot(path=args.out / (prefix + engine + ".png"), scale="css")
+                            if args.materials:
+                                page.evaluate("window.setFrameLight('east')")
+                                page.locator("#frame").screenshot(path=args.out / ("lit-" + engine + "-east.png"), scale="css")
+                                page.evaluate("window.setFrameLight('west')")
+                    if args.materials:
+                        page.goto(f"{base}/compare.html?bench=1&engine={engine}&shading=baked")
+                        page.wait_for_function("window.readyFrame", timeout=120000)
+                        baked = page.evaluate("s=>window.measureFrame(s,'still')", args.seconds)
+                        if round(baked["stats"]["triangles"]) != ready["ref"]["triangles"]:
+                            raise AssertionError("Baked and lit renders have different triangle counts")
+                        runs["pairedBakedFull"] = baked
+                        page.locator("#frame").screenshot(path=args.out / ("lit-baked-" + engine + ".png"), scale="css")
                     report["engines"][engine] = runs
                     browser.close()
                     print(engine, report["engines"][engine], flush=True)
-                (args.out / "report.json").write_text(json.dumps(report, indent=2))
+                if args.materials:
+                    report["scope"] = "Frozen real port, glTF metallic-roughness and punctual lights, fixed/orbit camera"
+                    report["matchedGeometry"] = verify_pair()
+                    report["pixels"] = compare_lit_images()
+                (args.out / ("lit-report.json" if args.materials else "report.json")).write_text(json.dumps(report, indent=2))
     finally:
         server.shutdown()
 if __name__ == "__main__":

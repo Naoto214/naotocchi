@@ -57,3 +57,26 @@ python tools/meguru-3d-qa/engine-frame/run.py --out /tmp/meguru-frame --runtime-
 負荷の軽い以前の固定フレームではエンジンの順序が入れ替わっている。端末で両方の「5秒間見回して計測」を使うと、その端末の解像度別の値を確認できる。波、季節、音、キャラクターの更新を含むゲーム全体については既存のThree.js試遊に計測器を用意した。
 
 [同一フレームの全測定値](waterfront-motion.json) ・ [ゲーム動作の計測方法と結果](../expedition/SURFACE-PROFILE.md)
+
+## 焼き込みと、材質を照らす港の比較
+
+`--materials` を付けると、ゲームの同じ1フレームから「焼き込み」と「材質と光」の2つのGLBを同時に取り出す。画面で材質を選び、光の向きは西と東を切り替えられる。同じ明るさ・色温度の主光源を向きだけ変えて比較する。空からの補助光と砂からの照り返しは共通。キャラクターの位置、ポーズ、投影行列、ウィンドウの大きさも共通である。
+
+材質側には現在の頂点法線、インスタンス色、頂点色、元の材質のベースカラー・発光色・メタリック・粗さを格納する。金属性・粗さを持たない元材質には0と0.86を使用する。スキン付きメッシュはポーズを反映して法線を変換する。ゲーム専用シェーダーの水面には比較用の基準色を使う。標準glTFのmetallic-roughnessと `KHR_lights_punctual` を各エンジンのローダーで読み、光源とマテリアルの応答を描画する。テクスチャ、法線マップ、空・水のシェーダー、影、環境反射、風、音、ゲームの進行は比較範囲外である。
+
+```sh
+python tools/meguru-3d-qa/engine-frame/run.py --materials --out /tmp/meguru-frame --runtime-dir /tmp/meguru-babylon
+```
+
+比較画像にはPythonのPillowを使用する。ソフトウェア描画のWebKitで収録した港の2モデルは94バッチ、93,651三角形。両ファイルの全プリミティブで頂点座標配列とインデックス配列がバイト単位で一致した。材質側は61材質、主光2灯と補助光2灯を含む。西から東へ切り替えたとき、色の平均絶対差（255階調）はThree.jsで19.58、Babylon.jsで23.19だった。
+
+| 固定モデルを描く条件 | Three.js r170 | Babylon.js 7.54.3 |
+|---|---:|---:|
+| 338×352、焼き込み・静止 | 17.5 fps | 6.7 fps |
+| 338×352、材質と光・静止 | 5.8 fps | 6.9 fps |
+| 338×352、材質と光・見回し | 7.4 fps | 7.7 fps |
+| 237×246、材質と光・見回し | 9.7 fps | 11.0 fps |
+
+各4秒の試験を共有Linuxホストで実施。iPhone実機の測定は別途必要である。
+
+配信時は新しい `compare.html` と同階層に、`lit-frame-camera.json`、`lit-baked.glb`、`lit-frame.glb`、`lit-baked-three.png`、`lit-baked-babylon.png`、`lit-three.png`、`lit-babylon.png`、`lit-three-east.png`、`lit-babylon-east.png` を置く。焼き込み側もこの新しい撮影のGLBとカメラを使う。西日と東日を並べた `lit-light-compare.jpg`、元のゲーム画面 `lit-game.png`、実測結果 `lit-report.json` も同じ出力ディレクトリに保存する。以前の測定用ファイルはそのまま使える。

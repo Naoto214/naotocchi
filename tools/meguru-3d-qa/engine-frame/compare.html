@@ -19,8 +19,14 @@ const interactive=!args.has('bench');
 const root=new URL('./',location.href);
 const engine=args.get('engine')||'three';
 const cdn=interactive && location.hostname!=='127.0.0.1' && location.hostname!=='localhost';
+const shading=args.get('shading') || (interactive?'baked':'legacy');
+const paired=shading!=='legacy';
+const lit=shading==='lit';
+const modelFile=lit?'lit-frame.glb':paired?'lit-baked.glb':'frame.glb';
+const shotPrefix=lit?'lit-':paired?'lit-baked-':'';
+const initialLight=args.get('light')==='east'?'east':'west';
 const resolution=args.get('quality')==='compact' ? .7 : 1;
-let reset,notice,measure,measuring=false;
+let reset,notice,measure,lightSelect,measuring=false;
 if(interactive){
   document.title='魚市場を同じカメラで見比べる';
   document.documentElement.lang='ja';document.body.className='viewer';
@@ -28,26 +34,43 @@ if(interactive){
   main.innerHTML=`<a href="/expedition/">試遊室に戻る</a><h1>魚市場を同じカメラで見比べる</h1>
     <p>船と店主が見える一瞬を3Dモデルに保存しました。どちらのエンジンでも、同じ形状と色を同じ位置から描きます。</p>
     <nav aria-label="描画エンジン"><a data-mode="three" href="?engine=three">Three.js</a><a data-mode="babylon" href="?engine=babylon">Babylon.js</a></nav>
+    <label>材質 <select id="shading"><option value="baked">焼き込み</option><option value="lit">材質と光</option></select></label>
+    <label id="light-control">光の向き <select id="light"><option value="west">西から</option><option value="east">東から</option></select></label>
     <label>描画解像度 <select id="quality"><option value="full">原寸</option><option value="compact">各辺70%</option></select></label>
     <p id="status" role="status">港のモデルを読み込み中…</p>
     <div id="screen"></div><p><button id="reset" type="button" disabled>撮影位置へ戻す</button> <button id="measure" type="button" disabled>5秒間見回して計測</button></p>
     <output id="result" aria-live="polite"></output>
     <small>画面をドラッグするか、画面を選んで矢印キーを押すと、撮影位置の周囲を見渡せます。元の試遊版で見えていた範囲を収録しています。</small>
-    <small>この比較では、海面や樹木の動き・空・音を除き、色を頂点に焼き付けています。</small>
-    <small><a href="./three.png">Three.jsの撮影画像</a> · <a href="./babylon.png">Babylon.jsの撮影画像</a> · <a href="https://www.npmjs.com/package/babylonjs/v/7.54.3">Babylon.js 7.54.3（Apache-2.0）</a></small>`;
+    <small>材質と光では、屋根や岩に当たる光の向きを変えられます。テクスチャ、空・水面の専用シェーダー、影、動き、音は試遊版で確認できます。</small>
+    <small><a data-shot="three" href="./${shotPrefix}three.png">Three.jsの撮影画像</a> · <a data-shot="babylon" href="./${shotPrefix}babylon.png">Babylon.jsの撮影画像</a> · <a href="https://www.npmjs.com/package/babylonjs/v/7.54.3">Babylon.js 7.54.3（Apache-2.0）</a></small>`;
   document.body.append(main);
   main.querySelector('#screen').append(document.querySelector('canvas'));
   main.querySelectorAll('[data-mode]').forEach(a=>{if(a.dataset.mode===engine)a.setAttribute('aria-current','page');});
   const quality=main.querySelector('#quality');
   quality.value=resolution===1?'full':'compact';
-  quality.onchange=()=>{const url=new URL(location.href);url.searchParams.set('quality',quality.value);location.assign(url);};
-  for(const a of main.querySelectorAll('[data-mode]')){const link=new URL(a.href);link.searchParams.set('quality',quality.value);a.href=link.href;}
+  const mode=main.querySelector('#shading');mode.value=lit?'lit':'baked';
+  lightSelect=main.querySelector('#light');lightSelect.value=initialLight;
+  main.querySelector('#light-control').hidden=!lit;lightSelect.disabled=true;
+  function viewerLink(target){
+    const url=new URL(location.pathname,location.origin);
+    url.searchParams.set('engine',target);url.searchParams.set('quality',quality.value);
+    url.searchParams.set('shading',mode.value);url.searchParams.set('light',lightSelect.value);
+    return url;
+  }
+  function links(){
+    for(const a of main.querySelectorAll('[data-mode]'))a.href=viewerLink(a.dataset.mode);
+    const suffix=lit && lightSelect.value==='east'?'-east':'';
+    for(const a of main.querySelectorAll('[data-shot]'))a.href='./'+shotPrefix+a.dataset.shot+suffix+'.png';
+  }
+  quality.onchange=mode.onchange=()=>location.assign(viewerLink(engine));
+  lightSelect.onchange=()=>{window.setFrameLight(lightSelect.value);links();};
+  links();
   notice=main.querySelector('#status');reset=main.querySelector('#reset');measure=main.querySelector('#measure');
   window.addEventListener('unhandledrejection',()=>{
     notice.textContent='3D表示を読み込めませんでした。下の撮影画像で同じ構図を確認できます。';
   });
 }
-const ref=await (await fetch(new URL('frame-camera.json',root))).json();
+const ref=await (await fetch(new URL(paired?'lit-frame-camera.json':'frame-camera.json',root))).json();
 const canvas=document.querySelector('canvas');
 const renderWidth=Math.round(ref.width*resolution),renderHeight=Math.round(ref.height*resolution);
 canvas.width=renderWidth;canvas.height=renderHeight;
@@ -59,6 +82,7 @@ function script(src,integrity){
   });
 }
 let draw,stats,setView;
+const lights=[];
 if(engine==='three'){
   const vendor=(cdn?'/expedition':'')+'/vendor/three-0.170.0/';
   const T=await import(vendor+'three.module.min.js');
@@ -70,8 +94,8 @@ if(engine==='three'){
   camera.matrixAutoUpdate=false;
   setView=view=>{camera.matrix.fromArray(view).invert();camera.updateMatrixWorld(true);};setView(ref.view);
   camera.projectionMatrix.fromArray(ref.projection);camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
-  const model=await new GLTFLoader().loadAsync(new URL('frame.glb',root).href);
-  model.scene.traverse(mesh=>{if(mesh.isMesh)mesh.frustumCulled=false;});
+  const model=await new GLTFLoader().loadAsync(new URL(modelFile,root).href);
+  model.scene.traverse(mesh=>{if(mesh.isMesh)mesh.frustumCulled=false;if(mesh.isDirectionalLight)lights.push(mesh);});
   scene.add(model.scene);
   draw=()=>renderer.render(scene,camera);
   stats=()=>({draws:renderer.info.render.calls,triangles:renderer.info.render.triangles,api:renderer.getContext().getParameter(renderer.getContext().VERSION)});
@@ -90,15 +114,33 @@ if(engine==='three'){
   scene.imageProcessingConfiguration.toneMappingEnabled=false;
   const camera=new B.FreeCamera('captured pose',new B.Vector3(),scene);
   let frozenView=B.Matrix.FromArray(ref.view);camera._getViewMatrix=()=>frozenView;
-  setView=view=>{frozenView=B.Matrix.FromArray(view);camera.getViewMatrix(true);};
+  setView=view=>{
+    frozenView=B.Matrix.FromArray(view);
+    camera.position.copyFrom(frozenView.clone().invert().getTranslation());
+    camera.getViewMatrix(true);
+  };setView(ref.view);
   camera.freezeProjectionMatrix(B.Matrix.FromArray(ref.projection));
-  await B.SceneLoader.AppendAsync(root.href,'frame.glb',scene);
+  await B.SceneLoader.AppendAsync(root.href,modelFile,scene);
+  lights.push(...scene.lights);
   for(const mesh of scene.meshes)mesh.alwaysSelectAsActiveMesh=true;
   await scene.whenReadyAsync();
   const counter=new B.SceneInstrumentation(scene);
   draw=()=>scene.render();
   stats=()=>({draws:counter.drawCallsCounter.current,triangles:scene.getActiveIndices()/3,api:renderer.webGLVersion});
 }else throw Error('Use ?engine=three or ?engine=babylon');
+if(lit){
+  const west=lights.find(light=>light.name.startsWith('HarborWest'));
+  const east=lights.find(light=>light.name.startsWith('HarborEast'));
+  if(!west || !east)throw Error('Missing port light');
+  const keyIntensity=west.intensity;
+  window.setFrameLight=side=>{
+    west.intensity=side==='east'?0:keyIntensity;
+    east.intensity=side==='east'?keyIntensity:0;
+    draw();
+  };
+  window.setFrameLight(initialLight);
+  if(lightSelect)lightSelect.disabled=false;
+}
 if(interactive){
   setView(ref.view);
   for(let i=0;i<4;i++){await new Promise(requestAnimationFrame);draw();}
