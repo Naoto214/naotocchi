@@ -90,7 +90,11 @@ export function addShoreLife(T,scene,world,M,terr,keep,trial){
     rod.visible=nearRod;
     if(!nearRod || Math.hypot(player.x-pier.x,player.z-pier.z)>106)castAt=null;
     const active=castAt!==null;
-    if(visitor){if(!active)visitor.reset();visitor.update(seconds,nearRod);}
+    if(visitor){
+      if(!active)visitor.reset();
+      const castSeconds=active?(performance.now()-castAt)/1000:0;
+      visitor.update(seconds,nearRod,castSeconds);
+    }
     updateShoal(seconds,nearRod,active,environment);
     float.visible=thread.visible=active;
     if(active){

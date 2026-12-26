@@ -74,12 +74,14 @@ export function pierVisitor(T,scene,keep,pier,deckY){
     if(!geometries.has(name))geometries.set(name,keep(animal(T,name)));
     guest.geometry=geometries.get(name);
   }
-  function update(time,nearby){
+  function update(time,nearby,castSeconds){
     at=time;
     if(!nearby){reset();return;}
     if(start===null)return;
     const t=Math.max(0,time-start),approach=2.4+span*.05;
-    const progress=Math.min(1,t/approach),left=1-progress;
+    // Body motion follows the weather clock. A paused breeze or dropped frame
+    // must still let the fish reach the hook after the same real wait.
+    const progress=Math.min(1,Math.max(0,castSeconds)/approach),left=1-progress;
     const sway=Math.sin(t*2.6)*left;
     // The model faces +X. Its head and the float share an actual world target.
     const direction=side>0?Math.PI:0;
