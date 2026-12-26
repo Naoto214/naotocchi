@@ -84,98 +84,98 @@
       "near": 0,
       "far": 0,
       "frames": 1,
-      "maxUpdateWallMs": 0.1
+      "maxUpdateWallMs": 0.18
     },
     {
       "tag": "farm",
       "geometryCount": 9,
-      "geometryBytes": 774054,
+      "geometryBytes": 783912,
       "sharedForestBytes": 73800,
-      "exclusiveGeometryBytes": 700254,
+      "exclusiveGeometryBytes": 710112,
       "visibleBatchesBeforeFrustumCulling": 9,
-      "trianglesBeforeFrustumCulling": 19422,
+      "trianglesBeforeFrustumCulling": 19528,
       "near": 4,
       "far": 28,
       "frames": 19,
-      "maxUpdateWallMs": 31.65
+      "maxUpdateWallMs": 88.36
     },
     {
       "tag": "torii",
       "geometryCount": 9,
-      "geometryBytes": 774054,
+      "geometryBytes": 783912,
       "sharedForestBytes": 73800,
-      "exclusiveGeometryBytes": 700254,
+      "exclusiveGeometryBytes": 710112,
       "visibleBatchesBeforeFrustumCulling": 9,
-      "trianglesBeforeFrustumCulling": 24406,
+      "trianglesBeforeFrustumCulling": 24512,
       "near": 11,
       "far": 21,
       "frames": 1,
-      "maxUpdateWallMs": 0.17
+      "maxUpdateWallMs": 0.23
     },
     {
       "tag": "platform",
       "geometryCount": 9,
-      "geometryBytes": 774054,
+      "geometryBytes": 783912,
       "sharedForestBytes": 73800,
-      "exclusiveGeometryBytes": 700254,
+      "exclusiveGeometryBytes": 710112,
       "visibleBatchesBeforeFrustumCulling": 8,
-      "trianglesBeforeFrustumCulling": 16574,
+      "trianglesBeforeFrustumCulling": 16680,
       "near": 0,
       "far": 32,
       "frames": 1,
-      "maxUpdateWallMs": 0.39
+      "maxUpdateWallMs": 0.09
     },
     {
       "tag": "first-pylon",
       "geometryCount": 9,
-      "geometryBytes": 774054,
+      "geometryBytes": 783912,
       "sharedForestBytes": 73800,
-      "exclusiveGeometryBytes": 700254,
+      "exclusiveGeometryBytes": 710112,
       "visibleBatchesBeforeFrustumCulling": 9,
-      "trianglesBeforeFrustumCulling": 20134,
+      "trianglesBeforeFrustumCulling": 20240,
       "near": 5,
       "far": 27,
       "frames": 1,
-      "maxUpdateWallMs": 0.15
+      "maxUpdateWallMs": 0.3
     },
     {
       "tag": "upper-valley",
       "geometryCount": 9,
-      "geometryBytes": 774054,
+      "geometryBytes": 783912,
       "sharedForestBytes": 73800,
-      "exclusiveGeometryBytes": 700254,
+      "exclusiveGeometryBytes": 710112,
       "visibleBatchesBeforeFrustumCulling": 8,
-      "trianglesBeforeFrustumCulling": 14942,
+      "trianglesBeforeFrustumCulling": 15048,
       "near": 0,
       "far": 20,
       "frames": 1,
-      "maxUpdateWallMs": 0.06
+      "maxUpdateWallMs": 0.05
     },
     {
       "tag": "upper",
       "geometryCount": 9,
-      "geometryBytes": 774054,
+      "geometryBytes": 783912,
       "sharedForestBytes": 73800,
-      "exclusiveGeometryBytes": 700254,
+      "exclusiveGeometryBytes": 710112,
       "visibleBatchesBeforeFrustumCulling": 5,
-      "trianglesBeforeFrustumCulling": 11096,
+      "trianglesBeforeFrustumCulling": 11202,
       "near": 0,
       "far": 0,
       "frames": 1,
-      "maxUpdateWallMs": 0
+      "maxUpdateWallMs": 0.02
     },
     {
       "tag": "returned",
       "geometryCount": 9,
-      "geometryBytes": 774054,
+      "geometryBytes": 783912,
       "sharedForestBytes": 73800,
-      "exclusiveGeometryBytes": 700254,
+      "exclusiveGeometryBytes": 710112,
       "visibleBatchesBeforeFrustumCulling": 8,
-      "trianglesBeforeFrustumCulling": 16574,
+      "trianglesBeforeFrustumCulling": 16680,
       "near": 0,
       "far": 32,
       "frames": 1,
-      "maxUpdateWallMs": 0.08
+      "maxUpdateWallMs": 0.09
     }
   ]
 }

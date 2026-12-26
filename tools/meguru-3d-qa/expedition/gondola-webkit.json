@@ -169,5 +169,174 @@
     },
     "errors": []
   },
-  "audio": "existing repository ambience mp3, served locally to WebKit with HTTP range"
+  "audio": "existing repository ambience mp3, served locally to WebKit with HTTP range",
+  "stationCanopyComparison": {
+    "environment": "Linux WebKit, same iPhone 13 CSS viewport, summer evening, same two rider orbits. Settled upper capture after five further animation frames; upper repeated at 15 and 25.",
+    "previous": {
+      "complete": true,
+      "errors": [],
+      "events": [
+        "星の上駅行きに のる",
+        "駅まで スキップ",
+        "星の上駅で おりる",
+        "谷の下駅行きに のる",
+        "駅まで スキップ",
+        "谷の下駅で おりる"
+      ],
+      "stops": [
+        {
+          "tag": "upper-after-orbit",
+          "region": "star_stop",
+          "spot": "stop",
+          "x": 0,
+          "z": 250,
+          "ground": 0,
+          "cam": [
+            1.634300767579509,
+            0.11600000000000002
+          ],
+          "progress": null,
+          "height": null,
+          "mode": "webgl",
+          "action": "谷の下駅行きに のる",
+          "tri": 69128
+        },
+        {
+          "tag": "sky-exposure-5",
+          "region": "star_stop",
+          "spot": "stop",
+          "x": 0,
+          "z": 250,
+          "ground": 0,
+          "cam": [
+            1.634300767579509,
+            0.11600000000000002
+          ],
+          "progress": null,
+          "height": null,
+          "mode": "webgl",
+          "action": "谷の下駅行きに のる",
+          "tri": 69128
+        },
+        {
+          "tag": "lower-after-orbit",
+          "region": "sea",
+          "spot": "inland-lift-platform",
+          "x": 5480,
+          "z": 3700,
+          "ground": 146,
+          "cam": [
+            0.8003007675795093,
+            0.38
+          ],
+          "progress": 0,
+          "height": 146,
+          "mode": "webgl",
+          "action": "星の上駅行きに のる",
+          "tri": 129035
+        }
+      ],
+      "canvas": {
+        "width": 338,
+        "height": 340,
+        "rect": [
+          26,
+          84.1875,
+          338,
+          340
+        ],
+        "style": [
+          "block",
+          "visible"
+        ],
+        "lost": false,
+        "triangles": 69128
+      }
+    },
+    "current": {
+      "complete": true,
+      "errors": [],
+      "events": [
+        "星の上駅行きに のる",
+        "駅まで スキップ",
+        "星の上駅で おりる",
+        "谷の下駅行きに のる",
+        "駅まで スキップ",
+        "谷の下駅で おりる"
+      ],
+      "stops": [
+        {
+          "tag": "upper-after-orbit",
+          "region": "star_stop",
+          "spot": "stop",
+          "x": 0,
+          "z": 250,
+          "ground": 0,
+          "cam": [
+            1.634300767579509,
+            0.11600000000000002
+          ],
+          "progress": null,
+          "height": null,
+          "mode": "webgl",
+          "action": "谷の下駅行きに のる",
+          "tri": 69234
+        },
+        {
+          "tag": "sky-exposure-5",
+          "region": "star_stop",
+          "spot": "stop",
+          "x": 0,
+          "z": 250,
+          "ground": 0,
+          "cam": [
+            1.634300767579509,
+            0.11600000000000002
+          ],
+          "progress": null,
+          "height": null,
+          "mode": "webgl",
+          "action": "谷の下駅行きに のる",
+          "tri": 69234
+        },
+        {
+          "tag": "lower-after-orbit",
+          "region": "sea",
+          "spot": "inland-lift-platform",
+          "x": 5480,
+          "z": 3700,
+          "ground": 146,
+          "cam": [
+            0.8003007675795093,
+            0.38
+          ],
+          "progress": 0,
+          "height": 146,
+          "mode": "webgl",
+          "action": "星の上駅行きに のる",
+          "tri": 129141
+        }
+      ],
+      "canvas": {
+        "width": 338,
+        "height": 340,
+        "rect": [
+          26,
+          84.1875,
+          338,
+          340
+        ],
+        "style": [
+          "block",
+          "visible"
+        ],
+        "lost": false,
+        "triangles": 69234
+      }
+    },
+    "carTrianglesAdded": 106,
+    "drawBatchesAdded": 0,
+    "upper": "Both ears and the head, torso and feet are visible through the physical opening.",
+    "lower": "The opaque edge still overlaps part of the ears at this oblique angle."
+  }
 }

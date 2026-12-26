@@ -12,7 +12,18 @@ import harnessModule from '../../../tests/helpers/runtime-harness.cjs';
 const previous='8d2f3b5b',path='art/coast/gondola-valley.mjs';
 const snapshot=readFileSync(0,'utf8');
 if(!snapshot.includes('export function addGondolaValley'))throw Error('Pipe the baseline gondola-valley.mjs source on stdin.');
-const portable=snapshot.replace(/from '(\.\/[^']+)'/g,(_,relative)=>{
+// Isolate scheduling from subsequent art changes. Both constructors assemble
+// today's cabin from the same recipe; the older scheduler itself stays intact.
+const current=readFileSync(new URL('../../../'+path,import.meta.url),'utf8');
+function cabinRange(source){
+  const start=source.indexOf('function carriage(frame) {');
+  const end=source.indexOf('function trellis(',start);
+  assert.ok(start>=0 && end>start,'Cannot isolate the cabin artwork');
+  return [start,end];
+}
+const [oldStart,oldEnd]=cabinRange(snapshot),[newStart,newEnd]=cabinRange(current);
+const artMatched=snapshot.slice(0,oldStart)+current.slice(newStart,newEnd)+snapshot.slice(oldEnd);
+const portable=artMatched.replace(/from '(\.\/[^']+)'/g,(_,relative)=>{
   const url=new URL(relative,new URL('../../../'+path,import.meta.url));
   return 'from '+JSON.stringify(url.href);
 });
@@ -70,4 +81,4 @@ assert.deepEqual(oldUpper.buffers,upper.buffers);
 for(const mesh of ['lift:running-cabin','lift:upper-cloud-shelf','lift:star-platform','lift:temporary-wire']){
   assert.ok(upper.firstFrame.includes(mesh),'Missing on direct arrival '+mesh);
 }
-console.log(JSON.stringify({previous,runs,sha256ByMesh:upper.buffers,initialUpperMeshes:upper.firstFrame},null,2));
+console.log(JSON.stringify({previous,artMatched:'Current carriage recipe in both constructors',runs,sha256ByMesh:upper.buffers,initialUpperMeshes:upper.firstFrame},null,2));
