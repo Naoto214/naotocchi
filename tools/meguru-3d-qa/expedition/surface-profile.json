@@ -395,5 +395,47 @@
     ],
     "errors": 0,
     "failed": 0
+  },
+  "atlasFerryReturns": {
+    "samples": [
+      {
+        "region": "jungle",
+        "texture": 17,
+        "geometry": 75,
+        "position": [
+          -1200,
+          702
+        ]
+      },
+      {
+        "region": "sea",
+        "texture": 29,
+        "geometry": 134,
+        "position": [
+          115,
+          4742
+        ]
+      },
+      {
+        "region": "jungle",
+        "texture": 17,
+        "geometry": 75,
+        "position": [
+          -1200,
+          702
+        ]
+      },
+      {
+        "region": "sea",
+        "texture": 29,
+        "geometry": 134,
+        "position": [
+          115,
+          4742
+        ]
+      }
+    ],
+    "pageErrors": 0,
+    "failedAssets": 0
   }
 }
