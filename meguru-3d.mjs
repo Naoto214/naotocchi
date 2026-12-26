@@ -2352,6 +2352,7 @@ function create3DRenderer(M, o, onLost) {
       const groundPlants=objects.filter(o=>o.pi!=null && world.props[o.pi]?.hinterlandProp && o.type==='grass' && o.pi%3===0)
         .map(o=>({...o,x:o.x-h.dx,z:o.z-h.dz}));
       const update=wetlandLife(interior,survey,localSoil,keep,groundPlants);
+      if(coast)coast.wetlandFlight={bodies:interior.getObjectByName('wetland:dragonflies'),camera};
       const localPosition={x:0,z:0};
       wetland=(air,t,env,player,camera)=>{
         localPosition.x=player.x-h.dx;localPosition.z=player.z-h.dz;

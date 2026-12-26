@@ -2,6 +2,7 @@
 // the mainland and island keeps the basket, but never writes a pet save.
 import {makeFieldNotes,shoreCatch,fishmongerStory} from './field-notes.mjs';
 import {addStrandPlovers, ploverPatches} from './strand-plovers.mjs';
+import {makeFlightWatch} from './reedbed-watch.mjs';
 import {addPierShoal} from './pier-shoal.mjs';
 
 export function addShoreLife(T,scene,world,M,terr,keep,trial){
@@ -13,6 +14,7 @@ export function addShoreLife(T,scene,world,M,terr,keep,trial){
     z:stall.z+seller.across*Math.sin(stall.yaw)-seller.depth*Math.cos(stall.yaw)
   };
   const updateShoal=addPierShoal(T,scene,keep,pier);
+  const watchFlight=trial.wetlandFlight && makeFlightWatch(T,trial.wetlandFlight);
   const patches=ploverPatches(z=>M.shoreX(world,z));
   const plovers=addStrandPlovers(T,scene,keep,patches,(x,z)=>terr.surfaceY(x,z));
   const rod=new T.Group(), crab=new T.Group();
@@ -87,9 +89,15 @@ export function addShoreLife(T,scene,world,M,terr,keep,trial){
       return {life:'crab',label:visit.crabSeen?'カニを観察する':'磯のカニを見つける',hint:'石のきわを小さな赤いカニが横歩きしている。'};
     if(plovers.atTracks(p))return {life:'tracks',label:'砂の足あとをたどる',hint:'三つ指の小さな跡が水際へ続いている。'};
     if(plovers.watchable(p))return {life:'plover',label:'浜の小鳥を観察する',hint:'波のあとを走る小鳥が足を止めた。少し離れると、くちばしで砂を探る様子が見える。'};
+    if(watchFlight?.(p))return {life:'dragonfly',label:'水辺のトンボを観察する',hint:'青緑の細い体が、水の上でふっと向きを変えた。'};
     return null;
   }
   function act(action){
+    if(action==='dragonfly'){
+      if(visit.dragonflySeen)return '水面すれすれを飛んでは、また同じ流れに戻ってくる。四枚の翅がちらりと光った。';
+      visit.dragonflySeen=true;notes.record('水辺のトンボ');
+      return '青緑のトンボ。細い体を水平にして流れを横切る。旅の手帳に記録した。';
+    }
     if(action==='fishmonger')return fishmongerStory(notes.entries(),environment);
     if(action==='tracks')return environment.time==='night'?'三つ指の跡が二列。鳥は休みに行ったようだ。明るいうちに、波打ち際を見てみよう。':'三つ指の跡が波打ち際へ続く。少し離れて足を止めると、砂色の背中が動いた。';
     if(action==='plover'){
