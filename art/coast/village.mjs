@@ -463,7 +463,7 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
     pennant=bunting.finish();pennant.position.set(0,4.14,-2.05);
   }
   return (air,seconds,env,player,camera)=>{
-    if(animatePavilion)animatePavilion(air,seconds,player,camera);
+    if(animatePavilion)animatePavilion(air,seconds,player,camera,env);
     light.emissiveIntensity=env?.time==='night'?.82:env?.time==='evening'?.34:.03;
     if(pennant)pennant.rotation.y=.16*Math.sin(seconds*(1.6+.23*(air?.wind??1)));
     for(const {f,mesh} of roofs){

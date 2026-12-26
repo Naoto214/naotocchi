@@ -13,6 +13,63 @@ export function belowEaves(eyeX,eyeY,eyeZ,playerX,playerZ,halfW,halfD,eave){
   return eyeY+(subjectY-eyeY)*Math.min(1,t)<eave;
 }
 
+// Both work surfaces are on the existing sales counter. Its public side stays
+// available for buying meals and for the fishmonger's stories throughout the day.
+const breamPlaces={
+  basket:[4,85.6,39],  // the rim sits above the sloping ice bed
+  tray:[-13,73.3,62]
+};
+
+export function fishmongerShift(T,seller){
+  const fish=new T.Vector3().fromArray(breamPlaces.basket),hand=fish.clone(),target=new T.Vector3(),source=new T.Vector3(),reachFrom=new T.Vector3();
+  const state={fish,hand,action:'入荷かごを整える',lookX:fish.x,lookZ:fish.z,serving:false,lift:0};
+  let load='basket',job=null,started=0,previous=null,attending=false;
+  return (time,environment,nearX,nearZ)=>{
+    const hour=environment?.time||'day',inside=environment?.weather==='rain'||environment?.weather==='storm';
+    const closing=inside||hour==='night'||hour==='evening';
+    const desired=closing?'basket':'tray';
+    const atSeller=Math.hypot(nearX-seller.across,nearZ-seller.depth);
+    const atCounter=Math.hypot(nearX+63,nearZ-104);
+    const distance=Math.min(atSeller,atCounter);
+    attending=distance<(attending?92:82);
+    if(previous===null){started=time;previous=time;}
+    const dt=Math.max(0,Math.min(.4,time-previous));previous=time;
+    if(!job && !attending && load!==desired){
+      job=desired;started=time;
+      reachFrom.copy(hand);source.fromArray(breamPlaces[load]);target.fromArray(breamPlaces[job]);
+    }
+    state.serving=attending&&!job;
+    state.lift=0;
+    if(job){
+      const sec=Math.max(0,time-started);
+      // First the fingers meet the stock. Only then does the fish leave its support.
+      const t=T.MathUtils.clamp((sec-1.0)/2.4,0,1),mix=t*t*(3-2*t),arc=Math.sin(Math.PI*t);
+      fish.lerpVectors(source,target,mix);fish.y+=13*arc;
+      hand.copy(fish);hand.y+=3.65;
+      if(sec<1)hand.lerp(reachFrom,1-T.MathUtils.smoothstep(sec,0,1));
+      state.action=job==='tray'?'タイを氷台に並べる':'タイをかごに戻す';
+      state.lookX=fish.x;state.lookZ=fish.z;state.lift=arc;
+      if(sec>=3.5){load=job;job=null;started=time;}
+    }else{
+      fish.fromArray(breamPlaces[load]);
+      if(attending){
+        // Leave the fish resting on the stall and show the customer an empty hand.
+        const angle=Math.atan2(nearX-seller.across,nearZ-seller.depth);
+        const wave=.5+.5*Math.sin((time-started)*1.8);
+        target.set(seller.across+26*Math.sin(angle+.16),80+wave*6,
+          seller.depth+26*Math.cos(angle+.16));
+        state.action='お客に応じる';state.lookX=nearX;state.lookZ=nearZ;
+      }else{
+        const t=.5+.5*Math.sin((time-started)*(closing?.82:1.13));
+        target.set(fish.x+4+5*t,fish.y+5+3*Math.sin(t*Math.PI),fish.z-3+6*t);
+        state.action=closing?'入荷かごを整える':'氷台の魚を整える';state.lookX=target.x;state.lookZ=target.z;
+      }
+      hand.lerp(target,1-Math.exp(-dt*5.5));
+    }
+    return state;
+  };
+}
+
 // Fish auction shed. Coordinates are local to a post-and-beam bay; +Z is the
 // waterfront counter. Its walk-through aisle is open from front to back-right.
 export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
@@ -78,6 +135,7 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
   }
   const awning=batch('market-noren',canopy,linen);
   const vendor=new T.Group();vendor.position.set(site.seller?.across??31,7,site.seller?.depth??51);vendor.rotation.y=-1.27;vendor.scale.setScalar(1.12);root.add(vendor);
+  vendor.name='market:seller';
   const clerk=batch('market-fishmonger',vendor);
   const armPivot=new T.Group();armPivot.position.set(5,71,6);vendor.add(armPivot);
   const arm=batch('market-serving-hand',armPivot);
@@ -352,11 +410,23 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
       stock.tri(c,top,d,ice[(idx+3)%5]);stock.tri(d,top,a,ice[(idx+1)%5]);
     }
     for(let k=0;k<3;k++){
-      if(j===2 && k===2)continue; // This sea bream is in the seller's hand.
-      const zz=39+11*k, xx=x+(k%2===0?-3:3);
+      if(j===2 && k===2)continue; // The seller transfers this bream between basket and tray.
+      const zz=39+11*k, xx=x+(j===2&&k===0?-9:k%2===0?-3:3);
       const angle=.23+.1*((j+k)%3);
       fish(stock,xx,iceAt(zz)+2,zz,(k%2===0?.94:1.12),angle,['mackerel','grunt','bream'][j],-.43);
     }
+  }
+  // Splint basket on a small level cedar foot beside the tilted catch trays.
+  // Every slat shares the existing fittings batch, including the crossed rim ties.
+  const [bx,by,bz]=breamPlaces.basket;
+  frame.box(bx,by-1.6,bz,19,2,13,'#a28356');
+  const rim=(j,level)=>{
+    const a=tau*j/12,r=level/5.5;
+    return [bx+(8+2*r)*Math.cos(a),by+level,bz+(5+1.6*r)*Math.sin(a)];
+  };
+  for(let j=0;j<12;j++){
+    detail.rod(rim(j,-.3),rim(j,5.5),.62,'#b3925b',4);
+    for(const y of [1.2,3.6,5.4])detail.rod(rim(j,y),rim(j+1,y),y===5.4?.89:.53,j%2?'#c2a36c':'#987744',4);
   }
   // Stacked supply boxes and rope reel, entirely behind the selling counter.
   crate(-112,6,-42,42,44,22);crate(-112,29,-42,40,41,20);
@@ -405,8 +475,9 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
   arm.rod([2,0,0],[12,-9,7],6,coat,8);
   arm.rod([12,-9,7],[4,-13,21],3.9,skin,8);
   ellipse(arm,4,-13,21,4,3.5,5.1,skin,9,4);
-  // The wrist turns one of the sea bream over the tray at selling height.
-  fish(arm,2,-17.5,23,.69,.35,'bream');
+  // One physical fish follows the wrist between the basket and its own tray.
+  const working=batch('market-working-bream',root);
+  fish(working,0,0,0,.69,.22,'bream');
   arm.rod([0,-13.4,19],[1.4,-16.6,23],1.75,skin,6);
 
   // Painted cedar board spans the two center bays. Artwork is original, stays
@@ -438,6 +509,11 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
   }
   canopyMesh.geometry.setAttribute('uv',new T.BufferAttribute(clothUV,2));
   const lightGlass=glow.finish();clerk.finish();arm.finish();
+  const bream=working.finish();bream.position.fromArray(breamPlaces.basket);
+  const seller=site.seller||{across:31,depth:51},shift=fishmongerShift(T,seller);
+  const shoulder=new T.Vector3(5,71,6),wrist=new T.Vector3(4,-13,21),wristLength=wrist.length();
+  const neutral=wrist.clone().normalize(),direction=new T.Vector3(),up=new T.Vector3(0,1,0);
+  let lastMove=null,stance=0;
   // Bake the common overhang's skylight, corner occlusion and lantern bounce
   // into the existing vertex colours. This costs no draws or per-frame rays.
   // Local coordinates also shade the seller and wares inside the same room.
@@ -466,7 +542,7 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
     col.needsUpdate=true;
   });
   const cos=Math.cos(site.yaw),sin=Math.sin(site.yaw);
-  return (air,seconds,player,camera)=>{
+  return (air,seconds,player,camera,env)=>{
     if(player){
       const dx=player.x-site.x,dz=site.z-player.z;
       const localX=dx*cos-dz*sin,localZ=dx*sin+dz*cos;
@@ -475,10 +551,25 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
       roofMesh.visible=Math.abs(localX)>149 || Math.abs(localZ)>84 || (!!eye && belowEaves(
         ex*cos-ez*sin,eye.y-root.position.y+camera.near,ex*sin+ez*cos,localX,localZ,170,106,eave-6));
       if(nameboard)nameboard.visible=roofMesh.visible;
+      if(Math.abs(localX)<900 && Math.abs(localZ)<900){
+        const work=shift(seconds,env,localX,localZ);
+        const dt=lastMove===null?.2:Math.min(.4,Math.max(0,seconds-lastMove));
+        lastMove=seconds;vendor.userData.activity=work.action;
+        bream.position.copy(work.fish);bream.rotation.z=.13*work.lift;
+        const bearing=Math.atan2(work.lookX-seller.across,work.lookZ-seller.depth);
+        const delta=Math.atan2(Math.sin(bearing-vendor.rotation.y),Math.cos(bearing-vendor.rotation.y));
+        vendor.rotation.y+=delta*(1-Math.exp(-dt*4));
+        // A half-step fits inside the original seller collider. Keep the shoulder
+        // and wrist attached while the same individual bream crosses the counter.
+        stance+=((work.serving?1.4:5.8)-stance)*(1-Math.exp(-dt*4));
+        vendor.position.x=seller.across+Math.sin(vendor.rotation.y)*stance;
+        vendor.position.z=seller.depth+Math.cos(vendor.rotation.y)*stance;
+        direction.copy(work.hand).sub(vendor.position).applyAxisAngle(up,-vendor.rotation.y)
+          .multiplyScalar(1/vendor.scale.x).sub(shoulder);
+        armPivot.scale.setScalar(T.MathUtils.clamp(direction.length()/wristLength,.66,1.23));
+        armPivot.quaternion.setFromUnitVectors(neutral,direction.normalize());
+      }
     }
     canopy.position.y=(Math.sin(seconds*1.32)+Math.sin(seconds*.73)*.4)*Math.min(1.3,(air?.wind??1)*.23);
-    const sorting=.5+.5*Math.sin(seconds*.86);
-    armPivot.rotation.x=-.06-.30*sorting;
-    armPivot.rotation.z=.045*Math.sin(seconds*.86);
   };
 }
