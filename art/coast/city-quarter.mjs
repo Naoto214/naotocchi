@@ -399,10 +399,11 @@ export function addCityQuarter(T,scene,city,terr,keep){
         float rip=sin(p.y*.044+p.x*.06+t*1.4+sin(p.x*.029-t))+.5*sin(p.x*.097-p.y*.063+t*1.9);
         float ripple=sin(p.x*.04+p.y*.084-t*1.3);
         vec3 n=normalize(vec3(.071*rip,1.,.043*ripple)),viewDir=normalize(cameraPosition-vWorld);
-        float fres=.18+.55*pow(1.-max(0.,dot(n,viewDir)),2.),edge=smoothstep(.58,1.,abs(vBank));
-        vec3 bed=mix(vec3(.048,.147,.154),vec3(.165,.266,.222),edge);
+        float fres=.075+.34*pow(1.-max(0.,dot(n,viewDir)),2.),edge=smoothstep(.58,1.,abs(vBank));
+        vec3 bed=mix(vec3(.027,.127,.137),vec3(.12,.261,.221),edge);
         float glint=pow(max(dot(normalize(sun+viewDir),n),0.),52.);
-        vec3 water=mix(bed,haze*.72,fres)+(.014+.016*wind)*rip+glint*vec3(.47,.34,.17);
+        vec3 reflection=mix(vec3(.15,.32,.35),haze,.28);
+        vec3 water=mix(bed,reflection,fres)+(.006+.009*wind)*rip+glint*vec3(.14,.105,.052);
         water*=1.-.64*night;float fogFactor=smoothstep(1550.,3400.,distance(cameraPosition,vWorld));
         gl_FragColor=vec4(mix(water,haze,fogFactor),1.);
         #include <tonemapping_fragment>
