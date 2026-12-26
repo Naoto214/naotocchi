@@ -11079,7 +11079,7 @@
           trans.duration=reducedMotion ? 8 : 24;
           if (/[?&]harborLife=1(?:&|$)/.test(q) && /[?&]seaScenery=1(?:&|$)/.test(q) && /[?&]coastArt=B(?:&|$)/.test(q)){
             trans.passageWind=renderer.soundscape?.()?.air?.wind ?? .5;
-            if(surveyedCoast)trans.voyageClockAt=perfNow();
+            if(surveyedCoast)trans.travelClockAt=perfNow();
             if(!/[?&]coastStreaming=blocking(?:&|$)/.test(q))
               trans.survey=sim.prepareFerryArrival(g.to,exprQa?expressionQaRegistry():buildRegistry(),S.selectedLocality?.());
           }
@@ -11099,7 +11099,7 @@
         if(down)enterWorld('sea',{at:g.at,quiet:true});
         const line=sim.world.hinterland.lift;
         line.progress=down?1:0;
-        trans={lift:true,g,down,elapsed:0,duration:reducedMotion?4:18,docked:false};
+        trans={lift:true,g,down,elapsed:0,duration:reducedMotion?4:18,docked:false,travelClockAt:perfNow()};
         // The open side faces across the valley. Riders can orbit from here.
         sim.camera.yaw=Math.PI*.44;sim.camera.pitch=.20;
         showSpot({label:down?'ゴンドラ・下り':'ゴンドラ・上り'});
@@ -11107,9 +11107,17 @@
         setAct({kind:'skipGondola',label:'駅まで スキップ'});
         hintEl.textContent=down?'杉林と畑を見ながら、谷の駅へ降りていく。':'山腹の支柱を越え、雲の上の停留所へ。';
       }
-      function rideGondola(dt,now) {
+      // A delayed animation frame can predate boarding. Move the vehicle by
+      // visible elapsed time while walking and deck input keep their short steps.
+      function passageSeconds(trip,fallback) {
+        if(trip.travelClockAt===undefined)return fallback;
+        const tick=perfNow(),previous=trip.travelClockAt;
+        trip.travelClockAt=document.hidden?null:tick;
+        return document.hidden || previous===null ? 0 : Math.max(0,tick-previous)/1000;
+      }
+      function rideGondola(now) {
         const trip=trans,line=sim.world.hinterland.lift;
-        trip.elapsed=Math.min(trip.duration,trip.elapsed+dt);
+        trip.elapsed=Math.min(trip.duration,trip.elapsed+passageSeconds(trip,0));
         const t=trip.elapsed/trip.duration,eased=t*t*(3-2*t);
         line.progress=trip.down?1-eased:eased;
         const car=line.carAt(line.progress),yaw=sim.camera.yaw;
@@ -11138,15 +11146,7 @@
       }
       function sail(dt, now) {
         const trip=trans, deck=trip.deck;
-        // Start at boarding input: a delayed RAF timestamp may predate that
-        // input. Deck movement keeps its bounded simulation step.
-        let sailingSeconds=dt;
-        if(trip.voyageClockAt!==undefined){
-          const tick=perfNow();
-          sailingSeconds=document.hidden || trip.voyageClockAt===null ? 0 : Math.max(0,(tick-trip.voyageClockAt)/1000);
-          trip.voyageClockAt=document.hidden ? null : tick;
-        }
-        trip.t=Math.min(trip.duration,trip.t+sailingSeconds);
+        trip.t=Math.min(trip.duration,trip.t+passageSeconds(trip,dt));
         const progress=trip.t/trip.duration;
         const fromIsland=trip.g.from==='jungle';
         if(trip.passageWind!=null && !trip.navigation){
@@ -11708,11 +11708,11 @@
         // とじたら そのまま つづきから(ロックを のこさない)
         if (typeof S.menuOpen === 'function' && S.menuOpen()) {
           if(trans?.dive)trans.dive.since=null;
-          if(trans?.voyageClockAt!==undefined)trans.voyageClockAt=null;
+          if(trans?.travelClockAt!==undefined)trans.travelClockAt=null;
           last = null; rafId = requestAnimationFrame(frameFn); return;
         }
         if (corr) { stepCorridor(dt, now); rafId = requestAnimationFrame(frameFn); return; } // Phase 4E-2
-        if(trans?.lift){rideGondola(document.hidden?0:Math.min(.5,(now-last0)/1000),now);rafId=requestAnimationFrame(frameFn);return;}
+        if(trans?.lift){rideGondola(now);rafId=requestAnimationFrame(frameFn);return;}
         if(trans?.voyage) {
           const elapsed=Math.max(0,(now-last0)/1000);
           sail(Math.min(.25,elapsed),now);
@@ -12325,17 +12325,17 @@
       travelBtn.addEventListener('click', () => { if (trans) return; if (typeof S.openTravel === 'function') S.openTravel(); });
       homeBtn.addEventListener('click', () => stop());
       // iOS suspends requestAnimationFrame when the tab is hidden. The first
-      // visible frame must not ferry the player across that hidden interval.
-      const resetVoyageClock=()=>{
+      // visible frame must not move a vehicle across that hidden interval.
+      const resetPassageClock=()=>{
         if(trans?.dive)trans.dive.since=document.hidden?null:perfNow();
-        if(trans?.voyageClockAt!==undefined){
-          trans.voyageClockAt=document.hidden?null:perfNow();
+        if(trans?.travelClockAt!==undefined){
+          trans.travelClockAt=document.hidden?null:perfNow();
           last=null;
         }
       };
-      if(surveyedCoast)document.addEventListener('visibilitychange',resetVoyageClock);
+      if(surveyedCoast)document.addEventListener('visibilitychange',resetPassageClock);
       function stop() {
-        if(surveyedCoast)document.removeEventListener('visibilitychange',resetVoyageClock);
+        if(surveyedCoast)document.removeEventListener('visibilitychange',resetPassageClock);
         if (!running) return; closePassageMap?.(); sim.endAccompany('exit'); running = false; if (rafId) cancelAnimationFrame(rafId);
         if (corr) preloadAbort(corr, 'stop'); // Phase 4E-2
         dropCorridorWorld(); // Phase 4E-2
