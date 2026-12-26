@@ -1,6 +1,7 @@
 import {palette,shores} from './basin-survey-data.mjs';
 import {fromSeaChart,toSeaChart,voyageNavigation} from './offshore-passage.mjs';
 import {relief} from './voyage-relief.mjs';
+import {REEF_DROP} from './reef-passage.mjs';
 
 // The chart uses one scale on all three axes. Its north points up; the deck
 // navigator uses the same horizontal space with south pointing down the page.
@@ -129,7 +130,7 @@ export function basinSurvey(world,player,outer=!!world.harbour?.fishingPier,visi
   const rockMouth=shores.sea.pins.find(pin=>pin[0]==='seacave');
   if(rockMouth && (world.regionId==='deepsea'||visited.deep)){
     const [, ,x,z]=rockMouth;
-    const marker={...surveyedPoint('sea',x,z,-1600),id:'deep-reef',label:'深海の浮上点',layer:'deep'};
+    const marker={...surveyedPoint('sea',x,z,-REEF_DROP),id:'deep-reef',label:'深海の浮上点',layer:'deep'};
     layers.push({marker,ground:(surveyedHeight('sea',x,z)??0)*scale,linked:true,sky:false});
     markers.push(marker);
   }
@@ -137,7 +138,7 @@ export function basinSurvey(world,player,outer=!!world.harbour?.fishingPier,visi
     const mouth=world.spots.find(s=>s.id==='reef');
     // The authored sea and deep-sea frames have the same horizontal axes.
     // The trial lines up the player's two boarding points at the vertical seam.
-    here=surveyedPoint('sea',rockMouth[2]+player.x-mouth.x,rockMouth[3]+player.z-mouth.z,-1600);
+    here=surveyedPoint('sea',rockMouth[2]+player.x-mouth.x,rockMouth[3]+player.z-mouth.z,-REEF_DROP);
   }else if(world.gondolaUpper){
     const platform=world.spots.find(s=>s.id==='stop'),summit=shores.sea.summit;
     here=surveyedPoint('sea',summit[0]+player.x-platform.x,summit[1]+player.z-platform.z,summit[2]);

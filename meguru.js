@@ -11067,10 +11067,9 @@
         setAct(null);
         const descent=g.from==='sea' && g.to==='deepsea' && g.at==='reef';
         const ascent=g.from==='deepsea' && g.to==='sea' && g.at==='seacave';
-        if(renderer.reefPassageReady && (descent || ascent)){
+        if(renderer.reefPassageDepth > 0 && (descent || ascent)){
           const mouth=sim.world.spots.find(s=>s.id===(descent?'seacave':'reef'));
-          const range=Math.abs(REGION_FRAME.deepsea.y-REGION_FRAME.sea.y);
-          trans.dive={down:descent,span:range,seconds:reducedMotion?1.6:plan.repeat?6.5:9,
+          trans.dive={down:descent,span:renderer.reefPassageDepth,seconds:reducedMotion?1.6:plan.repeat?6.5:9,
             since:perfNow(),dx:sim.player.x-mouth.x,dz:sim.player.z-mouth.z};
           diveGauge.hidden=false;
         }

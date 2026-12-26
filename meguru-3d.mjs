@@ -270,6 +270,7 @@ function createHybridRenderer(M, o, opts) {
     soundscape() { return active ? r3d?.soundscape() : null; },
     ferryChart() { return active ? r3d?.ferryChart() : null; },
     get reefPassageReady() {return active && !!r3d?.reefPassageReady;},
+    get reefPassageDepth() {return active ? r3d?.reefPassageDepth ?? 0 : 0;},
     prepareFerryGround(world,budget,key) { if(active)r3d?.prepareFerryGround(world,budget,key); },
     get failed() { return failed; },
     capturePhoto() { return active ? r3d.capturePhoto() : Promise.resolve(null); },
@@ -1256,10 +1257,10 @@ function create3DRenderer(M, o, onLost) {
   const oldStyle = { position: canvas2d.style.position, zIndex: canvas2d.style.zIndex };
   const query = doc.defaultView?.location?.search;
   const flags=new URLSearchParams(query||'');
-  let reefFactory=null,reefPassage=null;
+  let reefModule=null,reefPassage=null;
   if(!o.home && flags.get('coastHinterland')==='1' && flags.get('harborLife')==='1' &&
      flags.get('coastArt')==='B' && flags.get('seaScenery')==='1' && flags.get('coastDive')!=='0'){
-    import('./art/coast/reef-passage.mjs').then(mod=>{reefFactory=mod.createReefPassage;})
+    import('./art/coast/reef-passage.mjs').then(mod=>{reefModule=mod;})
       .catch(()=>{/* The authored dive remains available if the experiment cannot load. */});
   }
   const mobileBudget=!o.home && flags.get('harborLife')==='1' && flags.get('coastBudget')==='mobile';
@@ -3047,8 +3048,8 @@ function create3DRenderer(M, o, onLost) {
         m.setMatrixAt(rf.i,tmp.matrix);m.instanceMatrix.needsUpdate=true;m.frustumCulled=false;
       }
     }
-    if(view.diving && reefFactory){
-      reefPassage??=reefFactory(THREE);
+    if(view.diving && reefModule){
+      reefPassage??=reefModule.createReefPassage(THREE);
       const d=view.diving;
       const swimmers=[player,...(view.party||[])].map(a=>cp?.instanceOf(a)?.holder||built.actors.get(a)).filter(a=>a?.visible);
       const anchor={x:player.x-d.dx*(1-d.progress),z:player.z-d.dz*(1-d.progress),y:pyT};
@@ -3317,7 +3318,8 @@ function create3DRenderer(M, o, onLost) {
     for (const x of b.disposables) if (x && x.dispose) dispose(x);
   }
   return {
-    get reefPassageReady(){return !!reefFactory;},
+    get reefPassageReady(){return !!reefModule;},
+    get reefPassageDepth(){return reefModule?.REEF_DROP ?? 0;},
     draw,prepareFerryGround, ferryChart:()=>passageChart,
     soundscape() {
       if(lastView?.sailing && built?.air) {
