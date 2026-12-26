@@ -120,13 +120,21 @@ export function addHeadland(T, scene, world, M, terr, keep) {
     const alongAt=u=>-70+878*u;
     const frontAt=u=>archZ-38*Math.sin(u*6.7)-69*u+14*Math.cos(23*u);
     const wave=(u,v)=>.48*Math.sin(22*u+2*v)+.29*Math.sin(51*u-3*v)+.23*Math.cos(104*u+5*v);
+    // Shared by the front, the roof scrub and the foot boulders. The open
+    // throat is wide enough to see sky through both faces from the market;
+    // the landward shoulder carries the heavier part of the tilted roof.
+    const throat=along=>(along-416)/188;
+    function section(u){
+      const along=alongAt(u),q=throat(along);
+      const foot=Math.abs(q)<1 ? 286*Math.pow(1-q*q,.62)*(1-.11*q+.045*Math.sin(5*q)) : -23;
+      const shoulders=Math.max(0,Math.sin(Math.PI*u))**.66;
+      const crown=11+shoulders*(306+68*Math.sin(6*u+.52)+29*Math.sin(17*u)+9*wave(u,1));
+      return {along,foot,shoulders,crown:Math.max(foot+34,crown)};
+    }
     const span=70, levels=15;
     let previousRow;
     for(let i=0;i<=span;i++) {
-      const u=i/span, along=alongAt(u), cave=(along-442)/126;
-      const base=Math.abs(cave)<1 ? 173*Math.pow(1-cave*cave,.56)*(1+.093*Math.sin(cave*3.4)) : -23;
-      const shoulders=Math.max(0,Math.sin(Math.PI*u))**.64;
-      const high=Math.max(base+18,6+shoulders*(244+47*Math.sin(6*u+.4)+15*Math.sin(18*u)+10*wave(u,1)));
+      const u=i/span,{along,foot:base,shoulders,crown:high}=section(u),cave=throat(along);
       const face=[],back=[];
       for(let j=0;j<=levels;j++){
         const h=j/levels;
@@ -138,7 +146,8 @@ export function addHeadland(T, scene, world, M, terr, keep) {
         const foot=26*Math.exp(-5*h)*(1-Math.exp(-Math.abs(cave*cave-1)*2));
         const ribs=26*Math.cos(26*u+1.4*h)+11*Math.cos(49*u-2.5*h);
         const pockets=7*Math.sin(43*u+5*h)*Math.sin(13*h+u*12);
-        const z=frontAt(u)+foot+ribs*(.45+.65*Math.sin(Math.PI*h))+
+        const bed=Math.cos(y*.063+along*.013+wave(u,.4));
+        const z=frontAt(u)+foot+9*bed+ribs*(.45+.65*Math.sin(Math.PI*h))+
           12*Math.sin(h*5+u*11)+pockets-10*h*h;
         face.push(xyz(alongRow+124,y,z));
         back.push([face[j][0]-24*shoulders,y+8*h,-(frontAt(u)-44-104*shoulders+9*wave(u,h))]);
@@ -148,10 +157,11 @@ export function addHeadland(T, scene, world, M, terr, keep) {
         for(let j=0;j<levels;j++){
           const h=(j+.5)/levels;
           const warm=.56+.19*wave(u,h)+.12*Math.cos(u*32+h*5);
-          const dapple=.86+warm*.19;
-          const salt=h>.77?'#d4c7ab':base<0 && h<.11?'#929d96':'#cfc3ab';
+          const y=(old[j][1]+face[j+1][1])*.5,bed=Math.cos(y*.063+along*.013+wave(u,.4));
+          const dapple=.88+warm*.19+.075*bed;
+          const salt=y<24?'#758783':h>.80?'#e0ccb0':bed<-.35?'#b5a89e':'#cfb99e';
           quad(old[j],old[j+1],face[j+1],face[j],salt,dapple);
-          quad(behind[j],back[j],back[j+1],behind[j+1],salt,dapple*.96);
+          quad(behind[j],back[j],back[j+1],behind[j+1],salt,dapple*.93);
         }
         quad(old[0],face[0],back[0],behind[0],'#81918d');
         quad(old.at(-1),behind.at(-1),back.at(-1),face.at(-1),'#7c8563');
@@ -186,16 +196,15 @@ export function addHeadland(T, scene, world, M, terr, keep) {
         cover?'#929a72':'#d0c3a7',.91+.12*random());
     }
     for(let i=0;i<94;i++){
-      const u=.035+random()*.92,along=alongAt(u),q=(along-442)/126;
+      const u=.035+random()*.92,along=alongAt(u),q=throat(along);
       if(Math.abs(q)<1.05)continue;
       const z=frontAt(u),x=bank(z)+side*(along+125);
       const scale=.48+random()*.85, height=15+random()*30;
       crag(x,6+height*.38,-z+15+random()*48,31*scale,height,29*scale,i,false);
     }
     for(let i=1;i<43;i++){
-      const u=i/44,along=alongAt(u),cave=(along-442)/126;
-      const base=Math.abs(cave)<1?173*Math.pow(1-cave*cave,.56)*(1+.093*Math.sin(cave*3.4)):-23;
-      const h=Math.max(base+18,6+Math.sin(Math.PI*u)**.64*(244+47*Math.sin(6*u+.4)+15*Math.sin(18*u)+10*wave(u,1)));
+      const u=i/44,{along,crown:h}=section(u);
+      if(u>.54 && u<.77 && i%3!==0)continue; // exposed, wind-scoured outer lip
       const z=frontAt(u),x=bank(z)+side*(along+124);
       crag(x,h-4,-z+18,20+random()*17,10+random()*12,18+random()*16,i,true);
     }
