@@ -157,17 +157,20 @@ function harborSea(skyLookup,baked) {
       float spec=pow(max(0.,dot(halfAngle,n)),270.);
       col+=vec3(1.76,1.02,.44)*spec*(1.-.88*cloud)*(1.-dark);
       float shore=depthM+5.*sin(point.z*.037+wave.r)+3.*sin(point.z*.098)-surf*12.;
-      float runup=8.+sin(elapsed*.81+point.z*.013)*7.;
+      float runup=-10.+sin(elapsed*.81+point.z*.013)*9.;
+      runup+=7.*sin(point.z*.032+2.7*wave.b);
       float vertical=shore-runup;
-      float front=exp(-abs(vertical)*.30);
+      float front=exp(-abs(vertical)*.14);
+      float film=smoothstep(-8.,6.,vertical);
       float wake=exp(-max(0.,vertical)*.067)*smoothstep(-1.,3.,vertical);
-      float froth=clamp(.83*front+wave.b*wake*1.3,0.,1.);
+      float lace=smoothstep(.17,.66,wave.b+.19*sin(point.x*.12+point.z*.074));
+      float froth=clamp(front*(.54+.50*lace)+lace*wake*.93,0.,1.);
       float breaker=shore-42.-11.*swell;
       froth=max(froth,exp(-abs(breaker)*.18)*wave.b*(.40+.42*length(gust)));
       col=mix(col,mix(vec3(.85,.91,.84),vec3(.24,.28,.34),dark),froth*.91);
       float haze=smoothstep(2100.,9700.,dist);
       col=mix(col,horizon,haze*.83);
-      gl_FragColor=vec4(col,.73+.27*smoothstep(0.,110.,depthM));
+      gl_FragColor=vec4(col,film*mix(.43,1.,smoothstep(-5.,130.,depthM))+froth*(1.-film)*.24);
       #include <colorspace_fragment>
     }`;
 }
@@ -177,7 +180,7 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
   const options=new URLSearchParams(globalThis.location?.search);
   const baked=harborLife && options.get('coastLight')==='baked';
   const skyLookup=harborLife ? baseSkyLookup
-    .replace('uniform sampler2D noonSky, lowSky;', 'uniform sampler2D noonSky, lowSky, cloudField;')
+    .replace('uniform sampler2D noonSky, lowSky;', 'uniform sampler2D noonSky, lowSky, cloudField; uniform float sunsetWarm;')
     .replace('vec3 col=mix(noon,dusk,late);', `
     float high=smoothstep(.025,.44,ray.y);
     float sunward=smoothstep(-.75,.96,dot(normalize(ray.xz+.00001),normalize(solar.xz+.00001)));
@@ -195,6 +198,12 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
     vec3 eveningCloud=mix(cloudShade,fringe,smoothstep(.33,.72,cloudData.g));
     dusk=mix(dusk,eveningCloud,cloudBody*(.54+.24*cloud));
     noon=mix(noon,mix(vec3(.46,.54,.61),vec3(.92,.92,.84),cloudData.g),cloudBody*.30);
+    // Sunset turns from peach near the disc to rose and then cool indigo
+    // overhead. Water samples this same directional radiance.
+    float belt=exp(-pow((ray.y-.16)*5.6,2.));
+    vec3 twilight=dusk*mix(vec3(1.15,.78,.69),vec3(.83,.76,1.10),high);
+    twilight+=vec3(.19,.025,.055)*belt*(.30+.70*sunward);
+    dusk=mix(dusk,twilight,sunsetWarm*(1.-.65*cloud));
     vec3 col=mix(noon,dusk,late);`) : baseSkyLookup;
   const loader=new T.TextureLoader();
   function image(url,isColor,repeat=false){
@@ -213,6 +222,7 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
     gust:atmosphere.wind,surf:atmosphere.pulse
   };
   if(harborLife){
+    uniforms.sunsetWarm={value:0};
     uniforms.vessel={value:new T.Vector4(1e7,1e7,0,1)};
     uniforms.vesselUnit={value:M.ACTOR_SIZE};
     uniforms.rippleAtlas={value:image(new URL('./surfaces/tidal-ripples.webp',import.meta.url),false,true)};
@@ -263,7 +273,7 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
       for(let i=0;i<pos.count;i++)
         shoreFade[i]=Math.max(0,pos.getX(i)-M.shoreX(world,-pos.getZ(i)));
       terrain.geometry.setAttribute('shoreInland',new T.BufferAttribute(shoreFade,1));
-      granular.normalScale?.set(.24,.24);
+      granular.normalScale?.set(.32,.32);
       const contactPass=surface.onBeforeCompile;
       granular.customProgramCacheKey=()=> 'tidal-harbor-quartz-'+(baked?'baked':'lit');
       granular.onBeforeCompile=(shader,renderer)=>{
@@ -274,11 +284,11 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
           .replace('#include <map_fragment>',`
             #include <map_fragment>
             float grit=dot(diffuseColor.rgb,vec3(.27,.59,.14));
-            float shell=clamp(.64+1.24*grit,.61,1.11);
+            float shell=clamp(.53+1.72*grit,.49,1.12);
             float sandRipple=.5+.5*sin(vMapUv.y*34.+1.52*sin(vMapUv.x*8.7)+vMapUv.x*17.);
             shell*=.966+.050*sandRipple;
             float moisture=1.-smoothstep(7.,104.,sandInland);
-            vec3 sand=mix(vec3(.94,.81,.62),vec3(.60,.475,.33),moisture);
+            vec3 sand=mix(vec3(.99,.795,.55),vec3(.55,.392,.258),moisture);
             diffuseColor.rgb=sand*shell;
           `);
       };
@@ -290,7 +300,15 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
   const water=scene.getObjectByName('water:sea');
   if(water){
     const g=water.geometry,p=g.attributes.position,d=new Float32Array(p.count);
-    for(let i=0;i<p.count;i++)d[i]=M.shoreX(world,-p.getZ(i))-p.getX(i);
+    for(let i=0;i<p.count;i++){
+      const x=p.getX(i), z=p.getZ(i), depth=M.shoreX(world,-z)-x;
+      // Allow the wash to thin out over the beach. The old first row ended at
+      // the nominal shore, clipping the advancing wave into a hard edge.
+      const runup=harborLife && Math.abs(depth)<1 ? 46 : 0;
+      if(runup)p.setX(i,x+runup);
+      d[i]=depth-runup;
+    }
+    if(harborLife){p.needsUpdate=true;g.computeBoundingSphere();}
     g.setAttribute('shoreDistance',new T.BufferAttribute(d,1));
     water.material=keep(new T.ShaderMaterial({uniforms,side:T.DoubleSide,transparent:true,depthWrite:false,
       vertexShader:`attribute float shoreDistance; varying float depthM; varying vec3 point;
@@ -356,6 +374,7 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
     uniforms.late.value=env.time==='morning'||env.time==='evening'?1:0;
     uniforms.dark.value=env.time==='night'?1:0;
     uniforms.cloud.value=Math.min(1,air.cover);
+    if(harborLife)uniforms.sunsetWarm.value=env.time==='evening'?1:0;
     refreshSky?.(seconds,env);
     trees(air,seconds,env,player,camera);town(air,seconds,env,player);
   };

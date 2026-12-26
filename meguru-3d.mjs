@@ -2000,6 +2000,19 @@ function create3DRenderer(M, o, onLost) {
               for(const x of [-145,145])for(const z of [-87,77])coast.pavilionSolids.push(box(x,95,z,14,182,14));
             }
           }
+          if(coast.harborLife){
+            // Soft contact directly under feet, with the long shadow supplied
+            // by the directional sun. Existing actor positions drive both.
+            const contact=shadows.material;
+            contact.customProgramCacheKey=()=>'shore-foot-contact';
+            contact.onBeforeCompile=shader=>{
+              shader.vertexShader='varying vec2 footUv;\n'+shader.vertexShader.replace(
+                '#include <uv_vertex>','#include <uv_vertex>\nfootUv=uv*2.-1.;');
+              shader.fragmentShader='varying vec2 footUv;\n'+shader.fragmentShader.replace(
+                '#include <alphamap_fragment>','#include <alphamap_fragment>\ndiffuseColor.a*=1.-smoothstep(.13,1.,length(footUv));');
+            };
+            contact.needsUpdate=true;
+          }
           if(renderer.shadowMap){
             renderer.shadowMap.enabled=true;
             const mapSize=mobileBudget ? 256 : coast.harborLife && renderer.getPixelRatio()<=1.4 ? 512 : 768;
@@ -2219,6 +2232,15 @@ function create3DRenderer(M, o, onLost) {
         built.hemi.color.set(env.time==='night'?'#839cc5':'#cfe5f3');
         built.hemi.groundColor.set('#bda88a');
         built.hemi.intensity*=.88;built.sun.intensity*=1.28;
+        if(built.coast.harborLife && env.time==='evening'){
+          // Warm sand bounce and a cooler fill reach the character and the shop.
+          const clear=1-Math.min(1,air.cover);
+          built.hemi.color.lerp(TMPC.set('#e0d9df'),clear);
+          built.hemi.groundColor.lerp(TMPC.set('#f2c899'),clear);
+          built.hemi.intensity*=1+.22*clear;
+          built.sun.color.lerp(TMPC.set('#ffd194'),clear);
+          built.sun.intensity*=1+.14*clear;
+        }
         if(built.sun.castShadow){
           const subject=built.sun.target.position;
           const snapX=Math.round(view.player.x/96)*96,snapZ=-Math.round(view.player.z/96)*96;
