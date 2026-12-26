@@ -1,3 +1,4 @@
+import {farmShell,farmMaterial,placeFarmShell,farmerDay} from './farmstead.mjs';
 // The harbour and its leeward farm use the same coordinates, terrain and
 // colliders. Repeated tree families share vertex-coloured meshes per grove.
 function builder(T) {
@@ -99,54 +100,38 @@ function canopy(T,kind,near){
   if(kind!==2)crown(b,-.018,.88,.01,.17,.139,3.3+kind,kind,near);
   return b.finish(true);
 }
-function farmhouse(T,barn){
-  const b=builder(T),wood=barn?'#8d6150':'#765940',plaster=barn?'#ad8266':'#d3b99a';
-  b.box(0,0,0,1,.55,1,plaster);
-  for(const z of [-.501,.501]){
-    b.tri([-.5,.545,z],[0,.94,z],[.5,.545,z],wood);
-    for(const x of [-.47,0,.47])b.box(x,0,z,.047,.566,.039,wood);
-    for(const side of [-1,1]){
-      const x=side*.24;
-      b.box(x,.233,z,.235,.223,.028,'#584f43');
-      b.box(x,.251,z*1.04,.20,.18,.014,'#687f79');
-      b.box(x,.25,z*1.062,.014,.18,.015,wood);
-      b.box(x,.228,z*1.073,.25,.016,.042,'#876e51');
-    }
-    for(let j=0;j<9;j++)b.box((j-4)*.105,.548,z,.015,(1-Math.abs(j-4)/4.6)*.315,.035,'#9c8067');
-  }
-  for(const sign of [-1,1]){
-    const x=sign*.61,ridge=[0,.99,-.61];
-    b.quad(ridge,[x,.515,-.61],[x,.515,.61],[0,.99,.61],barn?'#94614e':'#a9694e');
-    for(let i=0;i<10;i++){
-      const z=-.56+i*.122;
-      b.limb([0,.992,z],[x,.527,z],.013,.018,barn?'#ac7860':'#b4785d',4);
-    }
-    b.box(sign*.498,0,.06,.029,.51,.31,'#534537');
-    for(let plank=0;plank<5;plank++){
-      const z=-.068+.057*plank;
-      b.box(sign*.517,.018,z,.023,.47,.053,barn?'#8e6651':'#967449');
-    }
-    for(const y of [.085,.372])b.box(sign*.531,y,.05,.023,.022,.31,'#755741');
-    b.limb([sign*.541,.104,-.076],[sign*.541,.368,.178],.012,.012,'#775a42',4);
-  }
-  for(const sign of [-1,1]){
-    for(const x of [-.45,-.21,.21,.45])b.box(x,0,sign*.575,.032,.48,.028,'#69513d');
-    b.box(0,.40,sign*.55,1.07,.027,.20,'#886548');
-    for(let i=0;i<8;i++)b.box((i-3.5)*.13,.392,sign*.585,.033,.037,.19,'#75543e');
-    for(let j=0;j<6;j++)b.box(sign*.502,.063+j*.073,-.31,.016,.010,.31,'#9c8163');
-  }
-  b.box(0,.98,0,.058,.027,1.26,'#b78163');
-  return b.finish();
-}
-function fieldRows(T) {
+function fieldRows(T,far=false) {
   const b=builder(T);
-  for(let row=0;row<3;row++)for(let i=0;i<5;i++){
-    const x=(row-1)*10+(i%2)*1.3,z=(i-2)*12,y=2+Math.sin(i+row);
-    for(let n=0;n<5;n++){
-      const a=n*2.4+i,c=Math.cos(a),s=Math.sin(a),r=3.8+(i+n)%3;
-      const root=[x,0,z],tip=[x+r*c,y+2,z+r*s],mid=[x+c*2,y+4,z+s*2];
-      b.tri(root,mid,[x+2*c-s*2,y+1.6,z+2*s+c*2],n%2?'#728447':'#587545');
-      b.tri(mid,tip,[x+2*c-s*2,y+1.6,z+2*s+c*2],'#879652');
+  // Broad formed beds with recessed irrigation furrows. Each planted row
+  // reads at walking height; folded outer brassica leaves cradle a pale heart.
+  for(let row=0;row<3;row++){
+    const cx=(row-1)*10.7,lo=-29,hi=29;
+    const colours=['#745b40','#876848','#766044'];
+    for(let i=0;i<3;i++){
+      const z=lo+(hi-lo)*i/3,zz=z+(hi-lo)/3,h=2+.32*Math.sin(row*4+i);
+      b.quad([cx-5.4,-.8,z],[cx-5.4,-.8,zz],[cx-3.6,h,zz],[cx-3.6,h,z],colours[row],.9);
+      b.quad([cx-3.6,h,z],[cx-3.6,h,zz],[cx+3.6,h,zz],[cx+3.6,h,z],colours[row]);
+      b.quad([cx+3.6,h,z],[cx+3.6,h,zz],[cx+5.4,-.8,zz],[cx+5.4,-.8,z],colours[row],.88);
+    }
+    if(far){
+      const colour=row===1?'#89965d':'#799063';
+      b.quad([cx-2.8,2,lo+1],[cx-2.8,2,hi-1],[cx,6.6,hi-1],[cx,6.6,lo+1],colour);
+      b.quad([cx,6.6,lo+1],[cx,6.6,hi-1],[cx+2.8,2,hi-1],[cx+2.8,2,lo+1],colour,1.16);
+      continue;
+    }
+    for(let i=0;i<4;i++){
+      const x=cx+1.1*Math.sin(i+row*4),z=-22+i*14.5+(row%2)*1.5,r=4.2+(i+row)%3;
+      for(let n=0;n<5;n++){
+        const a=n*2.4+i,c=Math.cos(a),s=Math.sin(a),w=1.1+r*.24,h=(row===1?9:5)+(n%2)*1.8;
+        const root=[x,2,z],mid=[x+r*.55*c,h*.83,z+r*.55*s],tip=[x+r*c,h-1.4,z+r*s];
+        const left=[mid[0]-s*w,h-1,mid[2]+c*w],right=[mid[0]+s*w,h-1,mid[2]-c*w];
+        const shades=row===1?['#83934d','#a7ad63']:['#537447','#849766'];
+        b.quad(root,left,tip,mid,shades[0]);b.quad(root,mid,tip,right,shades[1]);
+      }
+      if(row!==1){
+        const h=6+i%2,top=[x,h+1.5,z],north=[x,4,z-2],east=[x+2,4,z],south=[x,4,z+2],west=[x-2,4,z];
+        b.tri(north,top,east,'#afbd88');b.tri(east,top,south,'#8aa374');b.tri(south,top,west,'#7c976c');b.tri(west,top,north,'#a1b27e');
+      }
     }
   }
   return b.finish();
@@ -526,7 +511,7 @@ function alderMargins(T,scene,world,terrain,keep,timber,leaves,objects) {
   return {update,present};
 }
 
-export function addHinterland(T,scene,world,terrain,keep,objects){
+export function addHinterland(T,scene,world,terrain,keep,objects,collides){
   const h=world.hinterland;
   distantWatershed(T,scene,world,terrain,keep);
   const timber=keep(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
@@ -569,11 +554,13 @@ export function addHinterland(T,scene,world,terrain,keep,objects){
     lod.push({samples,species,x:x/trees.length,z:z/trees.length,level:0});
   }
   const frustum=new T.Frustum(),projection=new T.Matrix4();
+  let presentCrops;
   const previousSceneRender=scene.onBeforeRender;
   scene.onBeforeRender=function(renderer,root,camera,...rest){
     previousSceneRender.call(this,renderer,root,camera,...rest);
     frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
     margin?.present(frustum);
+    presentCrops?.(frustum);
     for(const chunk of lod){
       const next=batches[chunk.level][chunk.species].next;
       for(const tree of chunk.samples)if(frustum.intersectsSphere(tree.bounds))next.push(tree);
@@ -591,14 +578,22 @@ export function addHinterland(T,scene,world,terrain,keep,objects){
       batch.active=next;batch.next=active;active.length=0;
     }
   };
-  const farmGeos=[false,true].map(barn=>keep(prototypeGeometry(T,barn?'barn':'house',()=>farmhouse(T,barn))));
-  for(const ob of all.filter(o=>o.type==='house' && o.collision)){
-    const obj=new T.Mesh(farmGeos[ob.kind==='barn'?1:0],timber);
-    obj.position.set(ob.x,terrain.surfaceY(ob.x,ob.z),-ob.z);
-    obj.rotation.y=ob.rot||0;
-    obj.scale.set(ob.collision.hw*2,Math.max(245,ob.height*.85),ob.collision.hd*2);
-    obj.name='watershed:'+ob.kind;scene.add(obj);
+  const homes=all.filter(o=>o.type==='house' && o.collision);
+  const shells=['kitchen','barn'].map(style=>keep(prototypeGeometry(T,'farm-'+style,()=>farmShell(T,style))));
+  const craft=homes.length?farmMaterial(T,keep):null;
+  const dwellings=[],distantShells=[];
+  let kitchens=0;
+  for(const ob of homes){
+    const style=ob.kind==='barn'?1:kitchens++===0?0:2;
+    if(!shells[style])shells[style]=keep(prototypeGeometry(T,'farm-drying',()=>farmShell(T,'drying')));
+    const name=['kitchen','barn','drying'][style];
+    if(!distantShells[style])distantShells[style]=keep(prototypeGeometry(T,'farm-far-'+name,()=>farmShell(T,name,true)));
+    const obj=new T.Mesh(shells[style],craft.mat);
+    placeFarmShell(obj,ob,terrain.surfaceY(ob.x,ob.z));
+    obj.name='farm:'+name;obj.castShadow=true;obj.receiveShadow=true;scene.add(obj);
+    dwellings.push({obj,near:shells[style],far:distantShells[style]});
   }
+  const workday=homes.length?farmerDay(T,scene,terrain,keep,h.farm,collides):null;
   const stand=builder(T),xx=h.farm.x+29,zz=h.farm.z+18;
   for(const x of [-19,19])for(const z of [-9,9])stand.box(x,0,z,2.3,13,2.3,'#775b40');
   stand.box(0,12.4,0,43,2.5,23,'#a18057');
@@ -613,17 +608,54 @@ export function addHinterland(T,scene,world,terrain,keep,objects){
   const table=new T.Mesh(keep(stand.finish()),timber);
   table.position.set(xx,terrain.surfaceY(xx,zz),-zz);table.scale.setScalar(2.1);scene.add(table);
   const cropGeo=keep(prototypeGeometry(T,'crops',()=>fieldRows(T))),patch=[];
-  for(let i=0;i<6;i++)for(let j=0;j<6;j++){
-    const x=h.farm.x-295+i*34,z=h.farm.z+76+j*61;
-    if(terrain.segD(x,z)<35)continue;
-    patch.push([x,z]);
+  // Two contiguous kitchen gardens flank the through-road. Form the plots
+  // on its actual shoulders; individual tiled beds no longer dot the lane.
+  for(const [offX,offZ,nx,nz] of [[-440,80,4,3],[-61,270,3,4]]){
+    for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){
+      const x=h.farm.x+offX+i*32.2,z=h.farm.z+offZ+j*58;
+      if(terrain.segD(x,z)<10 || collides?.(x,z,22))continue;
+      patch.push([x,z]);
+    }
   }
+  const farCrop=homes.length?keep(prototypeGeometry(T,'crops-far',()=>fieldRows(T,true))):cropGeo;
   const crop=keep(new T.InstancedMesh(cropGeo,leaves,patch.length));
-  patch.forEach(([x,z],i)=>{matrix.position.set(x,terrain.surfaceY(x,z),-z);matrix.rotation.set(0,.07,0);matrix.scale.setScalar(1);matrix.updateMatrix();crop.setMatrixAt(i,matrix.matrix);});
-  crop.computeBoundingSphere();crop.name='watershed:crops';scene.add(crop);
+  cropGeo.computeBoundingSphere();crop.frustumCulled=false;
+  crop.name='watershed:crops';crop.instanceMatrix.setUsage(T.DynamicDrawUsage);scene.add(crop);
+  const planted=patch.map(([x,z])=>{
+    matrix.position.set(x,terrain.surfaceY(x,z),-z);
+    const tiltX=Math.atan((terrain.surfaceY(x,z+12)-terrain.surfaceY(x,z-12))/24);
+    const tiltZ=Math.atan((terrain.surfaceY(x+12,z)-terrain.surfaceY(x-12,z))/24);
+    matrix.rotation.set(tiltX,.04,tiltZ);matrix.scale.setScalar(1);matrix.updateMatrix();
+    return {matrix:Float32Array.from(matrix.matrix.elements),bounds:cropGeo.boundingSphere.clone().applyMatrix4(matrix.matrix)};
+  });
+  let previous=[],visible=[];
+  presentCrops=frustum=>{
+    if(!crop.visible)return;
+    for(const bed of planted)if(frustum.intersectsSphere(bed.bounds))visible.push(bed);
+    crop.count=visible.length;
+    if(visible.length!==previous.length || visible.some((bed,i)=>bed!==previous[i])){
+      for(let i=0;i<visible.length;i++)crop.instanceMatrix.array.set(visible[i].matrix,i*16);
+      if(visible.length){
+        crop.instanceMatrix.clearUpdateRanges();crop.instanceMatrix.addUpdateRange(0,visible.length*16);
+        crop.instanceMatrix.needsUpdate=true;
+      }
+    }
+    const reuse=previous;previous=visible;visible=reuse;visible.length=0;
+  };
   let season;
   return (player,environment,air,seconds)=>{
     margin?.update(player,environment.season,air,seconds);
+    const fieldDist2=(player.x-h.farm.x)**2+(player.z-h.farm.z)**2;
+    crop.geometry=fieldDist2<(crop.geometry===cropGeo?1050:930)**2?cropGeo:farCrop;
+    if(craft){
+      const level=environment.time==='night'?.80:environment.time==='evening'?.55:environment.weather==='rain'?.18:.04;
+      craft.evening.value=level;craft.phase.value=(seconds||0)*2.1;craft.breeze.value=Math.min(1.5,air?.wind??.5);
+      for(const {obj,near,far} of dwellings){
+        const d2=(player.x-obj.position.x)**2+(player.z+obj.position.z)**2;
+        obj.geometry=d2<(obj.geometry===near?1450:1320)**2?near:far;
+      }
+      workday(player,environment,seconds||0);
+    }
     for(const chunk of lod){
       const d2=(chunk.x-player.x)**2+(chunk.z-player.z)**2;
       chunk.level=d2<1200**2?0:1;
