@@ -1,0 +1,137 @@
+{
+  "environment": "Linux WebKit, iPhone 13 viewport, DPR 1, shared software renderer. One scripted 24-second-each-way return voyage per variant; runs overlap other QA/browser/Node workloads. No pixel readback in timing passes. These are timings of particular frames, not a physical iPhone target or an isolated speed ratio.",
+  "scene": "summer evening, sunny, coastHinterland=1, coastArt=B, seaScenery=1, harborLife=1",
+  "timing": "Elapsed performance.now() from advancing the simulation to finishing the first submission using the incoming coast. Includes JS/driver waiting; does not imply GPU fence completion.",
+  "variants": {
+    "blocking": {
+      "jungle-ordinary": {
+        "landing": [
+          -1200,
+          702
+        ],
+        "frames": 97,
+        "simReady": false,
+        "parts": {
+          "simulation": 1922,
+          "retire": 85,
+          "scene": 3758,
+          "compile": 1117,
+          "firstRender": 2887
+        },
+        "gridReady": false,
+        "total": 9919,
+        "preparationMs": {
+          "frames": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 0
+        }
+      },
+      "sea-ordinary": {
+        "landing": [
+          115,
+          4742
+        ],
+        "frames": 96,
+        "simReady": false,
+        "parts": {
+          "simulation": 1005,
+          "retire": 39,
+          "scene": 5302,
+          "compile": 525,
+          "firstRender": 798
+        },
+        "gridReady": false,
+        "total": 7777,
+        "preparationMs": {
+          "frames": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 0
+        }
+      }
+    },
+    "streamed": {
+      "jungle-ordinary": {
+        "landing": [
+          -1200,
+          702
+        ],
+        "frames": 97,
+        "simReady": true,
+        "parts": {
+          "simulation": 201,
+          "retire": 80,
+          "scene": 2636,
+          "compile": 1253,
+          "firstRender": 1061
+        },
+        "gridReady": true,
+        "total": 6066,
+        "preparationMs": {
+          "frames": 47,
+          "median": 57,
+          "p90": 85,
+          "max": 845
+        }
+      },
+      "sea-ordinary": {
+        "landing": [
+          115,
+          4742
+        ],
+        "frames": 103,
+        "simReady": true,
+        "parts": {
+          "simulation": 89,
+          "retire": 23,
+          "scene": 437,
+          "compile": 241,
+          "firstRender": 107
+        },
+        "gridReady": true,
+        "total": 1028,
+        "preparationMs": {
+          "frames": 53,
+          "median": 0,
+          "p90": 53,
+          "max": 208
+        }
+      }
+    }
+  },
+  "pixelContinuity": {
+    "comparison": "Latest horizon against the previous native chart switch, outbound consecutive full gameplay frames, software WebKit. Moving water and vessel allow nonzero deviation.",
+    "frameSize": [
+      320,
+      333
+    ],
+    "formerMeanAbsoluteRGB255": 25.2825,
+    "sharedMeanAbsoluteRGB255": 2.3863,
+    "formerSkyROI": 24.3952,
+    "sharedSkyROI": 0.0
+  },
+  "samplesExactlyMatched": {
+    "channels": [
+      "H",
+      "S",
+      "wet",
+      "AR"
+    ],
+    "jungle": 8023,
+    "mainlandWithHinterland": 12319
+  },
+  "sameFrameLayerFiltering": {
+    "method": "8-second reduced-motion voyage. On the first frame from the incoming chart with full offshore cover, render again with the original camera layers; compare every RGB pixel before movement resumes.",
+    "jungle": {
+      "width": 338,
+      "height": 352,
+      "differingRGBPixels": 0
+    },
+    "sea": {
+      "width": 338,
+      "height": 352,
+      "differingRGBPixels": 0
+    }
+  }
+}

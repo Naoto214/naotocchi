@@ -27,6 +27,14 @@ FRAME_PROBE = """
     if(!row.swapped && row.progress>.44)edge='leaving';
     if(row.swapped && frames.length && !frames[frames.length-1].swapped)edge='arriving';
     if(edge && !window.qaMeasureTime)window.qaDeckShots[edge]=renderer.domElement.toDataURL('image/png').split(',')[1];
+    if(edge==='arriving' && !window.qaMeasureTime && camera.layers.mask===2){
+      // Both exports share every input, animation and projection. Change
+      // only the layer filter, then leave the displayed camera as we found it.
+      const layerMask=camera.layers.mask;
+      camera.layers.set(0);renderer.render(scene,camera);
+      window.qaDeckShots.unfiltered=renderer.domElement.toDataURL('image/png').split(',')[1];
+      camera.layers.mask=layerMask;renderer.render(scene,camera);
+    }
     frames.push(row);
   }
 """
@@ -116,7 +124,9 @@ def route(page, dest, skip, folder):
         before, after = frames[index-1:index+1]
         assert before['progress'] < .5 <= after['progress']
         assert before['sky'] == after['sky'] == 1 and before['coat'] and after['coat']
-        assert before['wind'] == after['wind'] and after['clock'] >= before['clock'] > 0
+        assert before['wind'] == after['wind'] and after['clock'] >= before['clock'] >= 0
+        if not page.evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches"):
+            assert before['clock'] > 0
         assert abs(after['phase'] - before['phase']) < .4 and after['clock']-before['clock'] <= .251
         assert before['deck'] == after['deck']
         for row in frames:
@@ -140,6 +150,7 @@ def main():
     parser.add_argument('out', type=Path)
     parser.add_argument('--webkit', help='optional WebKit pw_run.sh from the installed matching build')
     parser.add_argument('--measure-time',action='store_true',help='Time normal crossings without synchronous screenshot readbacks')
+    parser.add_argument('--reduced-motion',action='store_true',help='Exercise the shorter, supported motion setting')
     args = parser.parse_args()
     if urlsplit(args.url).hostname not in {"localhost","127.0.0.1","::1"}:
         parser.error("Use a local QA seed")
@@ -147,6 +158,8 @@ def main():
     with sync_playwright() as pw:
         browser = pw.webkit.launch(executable_path=args.webkit)
         page = browser.new_page(**dict(pw.devices['iPhone 13'], device_scale_factor=1, service_workers='block'))
+        if args.reduced_motion:
+            page.emulate_media(reduced_motion='reduce')
         page.add_init_script("window.qaMeasureTime="+str(args.measure_time).lower()+""";
           window.qaStage=null;
           window.qaTimed=(name,action)=>{

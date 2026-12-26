@@ -252,5 +252,21 @@
     702
   ],
   "pageErrors": [],
-  "missingResources": []
+  "missingResources": [],
+  "separateJournalRoundTrip": {
+    "platform": "Linux Chromium SwiftShader, iPhone 13 viewport, DPR 1, shared host",
+    "method": "Start at each observation for this ferry-only check. Use visible in-game actions to investigate, board, skip and disembark in both directions.",
+    "islandLanding": [
+      -1200,
+      702
+    ],
+    "journalAfterMainlandReturn": [
+      "雪の鞍部",
+      "岩陰の吹きだまり"
+    ],
+    "outboundWorkflowSeconds": 34.3,
+    "returnWorkflowSeconds": 55.26,
+    "pageErrors": [],
+    "missingResources": []
+  }
 }
