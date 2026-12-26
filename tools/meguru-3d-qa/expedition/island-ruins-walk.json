@@ -1,0 +1,160 @@
+{
+  "method": "Summer, sunny evening. QA placement at mainland boarding gate only. Actual pointer press, drag and room buttons for ferry board/skip/disembark and every island step. Lower-bound movement from successive stop coordinates. Independent known-coordinate protected-root comparison is in island-fork-visibility.json.",
+  "minimumWalkDistance": 4948.83,
+  "finalDistanceToLanding": 27.8,
+  "input": {
+    "pads": 12,
+    "looks": 33,
+    "trusted": true,
+    "pointerType": "mouse"
+  },
+  "errors": [],
+  "ambienceRequests": [
+    "frog0.mp3",
+    "frog1.mp3",
+    "gull0.mp3",
+    "gull1.mp3",
+    "jungle.mp3",
+    "leaves.mp3",
+    "ridge.mp3",
+    "shore-a.mp3",
+    "shore-b.mp3",
+    "surf.mp3",
+    "tropic0.mp3",
+    "tropic1.mp3"
+  ],
+  "stops": [
+    {
+      "x": -1200,
+      "z": 702,
+      "yaw": 1.5707963267948966,
+      "spot": null,
+      "region": "jungle",
+      "calls": 64,
+      "triangles": 106364,
+      "habitat": "sea",
+      "view": "landing"
+    },
+    {
+      "x": -1200,
+      "z": 702,
+      "yaw": 1.5407963267948954,
+      "spot": "islandPier",
+      "region": "jungle",
+      "calls": 101,
+      "triangles": 178088,
+      "habitat": "sea",
+      "view": "pier-shore"
+    },
+    {
+      "x": -379.13170732299335,
+      "z": 655.3540542165985,
+      "yaw": -1.8672241119224002,
+      "spot": "quay",
+      "region": "jungle",
+      "calls": 79,
+      "triangles": 131086,
+      "habitat": "sea",
+      "view": "quay-to-sea"
+    },
+    {
+      "x": -194.80126772476606,
+      "z": 604.6258871135817,
+      "yaw": 0.44996119525718825,
+      "spot": "islandBeach",
+      "region": "jungle",
+      "calls": 107,
+      "triangles": 292870,
+      "habitat": "jungle",
+      "view": "beach-fringe"
+    },
+    {
+      "x": -194.80126772476606,
+      "z": 604.6258871135817,
+      "yaw": -0.03603880474281196,
+      "spot": "islandBeach",
+      "region": "jungle",
+      "calls": 110,
+      "triangles": 304040,
+      "habitat": "jungle",
+      "view": "beach-fork"
+    },
+    {
+      "x": -18.978881623313054,
+      "z": 259.4890837820305,
+      "yaw": -1.4339416267752645,
+      "spot": "entry",
+      "region": "jungle",
+      "calls": 80,
+      "triangles": 134308,
+      "habitat": "jungle",
+      "view": "entry-to-harbor"
+    },
+    {
+      "x": -14.449816878250788,
+      "z": 829.7658587442095,
+      "yaw": 0.1911203675220574,
+      "spot": "clearing",
+      "region": "jungle",
+      "calls": 109,
+      "triangles": 299230,
+      "habitat": "jungle",
+      "view": "clearing"
+    },
+    {
+      "x": 9.899999999999999,
+      "z": 899.1197989244927,
+      "yaw": -0.8468796324779424,
+      "spot": "clearing",
+      "region": "jungle",
+      "calls": 102,
+      "triangles": 187243,
+      "habitat": "jungle",
+      "view": "ruins-branch"
+    },
+    {
+      "x": 0.7108543250285719,
+      "z": 1687.8690047351056,
+      "yaw": 0.3185813397963151,
+      "spot": "ruins",
+      "region": "jungle",
+      "calls": 83,
+      "triangles": 244836,
+      "habitat": "jungle",
+      "view": "ruins"
+    },
+    {
+      "x": -158.7328710130398,
+      "z": 632.815304799434,
+      "yaw": -1.5906033552532124,
+      "spot": "islandBeach",
+      "region": "jungle",
+      "calls": 80,
+      "triangles": 134858,
+      "habitat": "jungle",
+      "view": "return-beach"
+    },
+    {
+      "x": -331.3294940537902,
+      "z": 652.7690288349374,
+      "yaw": -1.6626033552532125,
+      "spot": "quay",
+      "region": "jungle",
+      "calls": 80,
+      "triangles": 132124,
+      "habitat": "sea",
+      "view": "return-quay"
+    },
+    {
+      "x": -1205.7843920068674,
+      "z": 674.8133598685037,
+      "yaw": -1.5399572724797994,
+      "spot": "islandPier",
+      "region": "jungle",
+      "calls": 66,
+      "triangles": 110296,
+      "habitat": "sea",
+      "view": "returned"
+    }
+  ]
+}
