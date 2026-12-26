@@ -12,7 +12,7 @@ from check_private_room import HOST, PATH, read_keys, read_site
 ORIGIN = 'https://' + HOST
 
 
-async def exercise(key, chromium):
+async def exercise(key, chromium, with_engines):
     # Browser debug transports, recordings and request headers never receive the key.
     from playwright.async_api import async_playwright
 
@@ -59,6 +59,28 @@ async def exercise(key, chromium):
             print(json.dumps({'market': 'ready', 'photograph': 'saved'}), flush=True)
             await enter('林の草地から歩く', 'window.__meguruRun?.renderer?.is3D && __meguruRun.world.expeditionWetland')
             print(json.dumps({'wetland': 'ready'}), flush=True)
+            if with_engines:
+                triangle_count = None
+                for engine in ('three', 'babylon'):
+                    stage = 'engine-' + engine
+                    await page.goto(ORIGIN + '/engine-frame/?shading=lit&engine=' + engine,
+                                    wait_until='domcontentloaded', timeout=120000)
+                    await page.wait_for_function('window.readyFrame?.stats?.triangles > 0', timeout=150000)
+                    triangles = await page.evaluate('window.readyFrame.stats.triangles')
+                    if triangle_count is not None and triangles != triangle_count:
+                        raise AssertionError()
+                    triangle_count = triangles
+                    canvas = page.locator('#frame')
+                    west = await canvas.screenshot()
+                    await page.locator('#light').select_option('east')
+                    east = await canvas.screenshot()
+                    if west == east:
+                        raise AssertionError()
+                    resources_local = await page.evaluate('''() => performance.getEntriesByType('resource')
+                        .every(r => new URL(r.name).origin === location.origin)''')
+                    if not resources_local:
+                        raise AssertionError()
+                    print(json.dumps({'engine': engine, 'triangles': triangles, 'lightChanged': True}), flush=True)
         except Exception:
             print(json.dumps({'stage': stage, 'httpFailures': dict(failures)}), flush=True)
             raise
@@ -68,6 +90,7 @@ async def exercise(key, chromium):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--chromium', default=None)
+    parser.add_argument('--with-engines', action='store_true', help='also verify matching port geometry and directional light')
     args = parser.parse_args()
     os.environ.pop('DEBUG', None)
     os.environ.pop('PWDEBUG', None)
@@ -75,6 +98,6 @@ if __name__ == '__main__':
         key = read_keys()['new']
         if not isinstance(key, str) or not key:
             raise ValueError()
-        asyncio.run(exercise(key, args.chromium))
+        asyncio.run(exercise(key, args.chromium, args.with_engines))
     except Exception:
         sys.exit('Private walk verification did not complete.')
