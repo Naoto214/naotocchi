@@ -3017,6 +3017,121 @@
     // grove, farm, stream and bridge keep their original distances/bearings.
     // The Shonai lowland is on the far side of the oak divide. The native
     // city's street bearings, junctions, districts and landmarks stay together.
+    // The rain shadow sits northwest of the lowland. The mountain pass and
+    // caravan track approach opposite sides of one continuous catchment.
+    function attachRainShadow(world,trial,fade){
+      const native=WORLDS.desert,id=s=>'inland-dry-'+s;
+      const included=['gate','well','dune1','dunecrest','dune2','dunehollow','canyon','canyonnarrow','canyonshade',
+        'oasis','oasiscamp','oasisback','caravan','tentwell','camel','cliff','mesa1','mesashade','ruins','ruinsteps','pillars','ruinyard'];
+      const nativeSpots=native.spots.filter(s=>included.includes(s.id));
+      // Rotated survey keeps the old bearings; the caravan faces town and the
+      // entrance faces the alpine notch. The wadi runs north to the spring.
+      const spots=nativeSpots.map(s=>({...s,id:id(s.id),zone:id(s.zone),r:s.r*.60,surveyWater:s.kind==='water',
+        x:5400+.185*s.x+.57*s.z,z:9350-.57*s.x+.185*s.z}));
+      const byKey=new Map(nativeSpots.map((s,i)=>[s.id,spots[i]])),point=k=>byKey.get(k);
+      const notch=sp(id('windnotch'),'雨陰の峠',4905,8710,86,'rest',1,{zone:id('edge')});
+      const shoulder=sp(id('bench'),'風の石だな',4630,8090,66,'path',1,{zone:id('edge')});
+      const kiln=sp(id('loadyard'),'栗畑の積替え場',6870,7840,59,'path',0,{zone:'inland-city-uptown'});
+      const orchard=sp(id('freightroad'),'荷馬車のつづら折り',7040,8490,66,'path',1,{zone:id('camp')});
+      const paths=native.paths.filter(([a,b])=>byKey.has(a)&&byKey.has(b)).map(([a,b,k])=>[id(a),id(b),k]);
+      paths.push(['inland-springhead',shoulder.id,'narrow'],[shoulder.id,notch.id,'narrow'],[notch.id,id('gate'),'narrow'],
+        ['inland-city-citygarden',kiln.id,'narrow'],[kiln.id,orchard.id,'narrow'],[orchard.id,id('caravan'),'narrow']);
+      world.spots.push(...spots,notch,shoulder,kiln,orchard);world.paths.push(...paths);
+      const segments=pathSegments({spots:world.spots,paths});world.segments.push(...segments);
+      for(const zone of native.zones){
+        const sites=spots.filter(p=>p.zone===id(zone.id));if(!sites.length)continue;
+        world.zones.push({...zone,id:id(zone.id),x:sites.reduce((a,s)=>a+s.x,0)/sites.length,
+          z:sites.reduce((a,s)=>a+s.z,0)/sites.length,spots:sites.map(s=>s.id)});
+      }
+      const oasis=point('oasis'),pool={x:oasis.x+210,z:oasis.z+85,rx:196,rz:118};
+      const poolRadius=(x,z)=>Math.hypot((x-pool.x)/pool.rx,(z-pool.z)/pool.rz);
+      const weight=(x,z)=>fade(4280,5320,x)*fade(7820+440*fade(5250,6830,x),8850+140*fade(5250,6830,x),z);
+      const wadi=[...['well','dune1','canyon','canyonnarrow','canyonshade','oasis'].map(point),pool];
+      const riverbed=(x,z)=>{
+        let best=Infinity;
+        for(let i=1;i<wadi.length;i++){
+          const a=wadi[i-1],b=wadi[i],dx=b.x-a.x,dz=b.z-a.z;
+          const t=Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz)));
+          best=Math.min(best,Math.hypot(x-a.x-t*dx,z-a.z-t*dz));
+        }
+        return best;
+      };
+      const mesas=[
+        [5770,10120,240,120,99,.82],[6140,10540,226,145,154,-.43],[6350,11030,166,350,194,.45],
+        [6890,11445,305,146,215,-.76],[7310,11265,175,110,126,.43],[7870,11438,225,155,174,-.42],
+        [8300,10620,270,198,245,.32],[7760,9820,205,120,137,.35],[6020,8950,162,88,96,-.42]
+      ];
+      function rock(x,z){
+        let relief=0;
+        for(const [cx,cz,rx,rz,h,angle] of mesas){
+          if(Math.abs(cx-x)>Math.max(rx,rz)*1.52||Math.abs(cz-z)>Math.max(rx,rz)*1.52)continue;
+          const dx=x-cx,dz=z-cz,a=Math.cos(angle),b=Math.sin(angle);
+          const u=(dx*a-dz*b)/rx,v=(dx*b+dz*a)/rz;
+          const r=Math.pow(Math.abs(u)**3+Math.abs(v)**3,1/3)+.056*Math.sin(x/65+z/82)+.028*Math.sin(z/38-x/89);
+          relief=Math.max(relief,h*((1-fade(.67,1.26,r))*.76+(1-fade(.88,1.49,r))*.24));
+        }
+        return relief;
+      }
+      function elevation(x,z){
+        const bed=riverbed(x,z),incision=fade(54,236,bed);
+        const drift=12+17*(.5+.5*Math.cos(x/145+z/91+.7*Math.sin(x/233)))**2;
+        const divide=151*Math.exp(-(((x-4940-(z-8770)*.30)/380)**2));
+        const floor=23+15*Math.sin(z/650)+incision*(31+drift)+divide+rock(x,z)*(.4+.6*incision);
+        const t=poolRadius(x,z);
+        return -17+(floor+17)*fade(.81,2.08,t);
+      }
+      // Thin volunteer saplings only along the old wagon rut in this variant.
+      const intrudes=p=>segments.some(s=>segDist3d(s,p.x,p.z).d<36);
+      trial.city.trees=trial.city.trees.filter(p=>!intrudes(p));
+      trial.city.walls=trial.city.walls.filter(p=>p.kind!=='city:tree'||!intrudes(p));
+      const oldLimit=trial.northLimit,oldExtent=trial.extent;
+      trial.northLimit=x=>oldLimit(x)+2590*fade(4130,5590,x);
+      trial.extent=z=>Math.max(oldExtent(z),6170+3120*fade(7690,8540,z));
+      world.len+=2590;
+      const solids=[],palms=[],tents=[],talus=[];
+      const noise=(a,b)=>{const n=Math.sin(81.17*a+.739*b)*31645.31;return n-Math.floor(n);};
+      const roadClear=(x,z,r)=>!segments.some(s=>segDist3d(s,x,z).d<r+42);
+      const circle=(x,z,r,kind)=>solids.push({x,z,r,hw:r,hd:r,ang:0,shape:'circle',role:'solid',kind});
+      for(let i=0;i<24;i++){
+        const a=i*2.39996+.23,r=1.24+noise(i,3)*.73;
+        const x=pool.x+Math.cos(a)*pool.rx*r,z=pool.z+Math.sin(a)*pool.rz*r;
+        if(Math.cos(a)<-.63 && Math.abs(Math.sin(a))<.76)continue;
+        if(!roadClear(x,z,10))continue;
+        palms.push({x,z,h:150+noise(i,5)*93,seed:i});circle(x,z,9,'dry:palm');
+      }
+      for(const [key,dx,dz,scale,direction,tint] of [
+        ['caravan',-120,-142,1,1,'#a46b54'],['caravan',125,-45,.85,-1,'#8f8670'],
+        ['tentwell',-100,92,.77,1,'#937766'],['oasiscamp',146,51,.76,-1,'#8d8272']
+      ]){
+        const near=point(key),x=near.x+dx,z=near.z+dz;
+        if(!roadClear(x,z,60*scale))continue;
+        tents.push({x,z,s:scale,f:direction,tint});
+        solids.push({x,z:z-direction*62*scale,r:87*scale,hw:4,hd:86*scale,ang:0,shape:'box',role:'solid',kind:'dry:tentwall'});
+        for(const flag of [-1,1])circle(x+flag*89*scale,z+direction*63*scale,3.5,'dry:tentpole');
+      }
+      for(const [i,[cx,cz,rx,rz,high,ang]] of mesas.entries())for(let j=0;j<16;j++){
+        const a=(j+noise(i,j)*.55)*6.28/16,r=.87+.28*noise(i+4,j+2);
+        const u=Math.cos(a)*rx*r,v=Math.sin(a)*rz*r,x=cx+u*Math.cos(ang)+v*Math.sin(ang),z=cz+u*Math.sin(ang)-v*Math.cos(ang);
+        const w=19+noise(i,j+3)*57,d=16+noise(j,i)*31;
+        if(riverbed(x,z)<74||!roadClear(x,z,Math.max(w,d)))continue;
+        talus.push({x,z,w,d,h:17+noise(i+5,j)*high*.22,ang:ang+.37*j,red:j%3!==0,seed:i*19+j});
+        circle(x,z,Math.min(w,d)*.85,'dry:talus');
+      }
+      circle(point('well').x+59,point('well').z+18,30,'dry:well');
+      trial.dry={spots,point,weight,riverbed,rock,mesas,pool,poolRadius,elevation,palms,tents,talus,solids};
+      trial.dry.insectHours=env=>env && ['spring','summer'].includes(env.season) &&
+        ['morning','day'].includes(env.time) && !['rain','snow','storm'].includes(env.weather);
+      trial.dry.perch={x:oasis.x-17,z:oasis.z+133};
+      trial.observations.push({spot:id('oasis'),...trial.dry.perch,label:'水ぎわのトンボを見守る',
+        note:'藍色のトンボが葦の先を離れ、同じ水面をひと回りして戻ってきた。',
+        available:env=>trial.dry.insectHours(env)});
+      for(const [key,label,note] of [
+        ['well','井戸の縄をたぐる','擦り減った縁まで湿っている。山に降った雨が砂岩の地層に入り、井戸にしみ出している。'],
+        ['caravan','荷袋の織り目をみる','袋の小麦には庄内川の駅印。峠から届いた荷を、ここで日陰の天幕に移す。'],
+        ['oasis','湧水の石を見てみる','赤い崖の根元で地下水が砂を押し上げ、小さな泡となって水面に浮かぶ。']
+      ]){const p=point(key);trial.observations.push({spot:p.id,x:p.x,z:p.z,label,note});}
+    }
+
     function attachShonaiTown(world,trial,fade,registry) {
       const native=WORLDS.city,scale=.67,ox=7650,oz=3630,id=q=>'inland-city-'+q;
       const spots=native.spots.map(s=>({...s,id:id(s.id),zone:id(s.zone),r:s.r*scale,
@@ -3280,6 +3395,7 @@
       }
       world.props.push(...imported);
       if(/[?&]coastCity=1(?:&|$)/.test(globalThis.location?.search||''))attachShonaiTown(world,trial,fade,registry);
+      if(trial.city && /[?&]coastRainshadow=1(?:&|$)/.test(globalThis.location?.search||''))attachRainShadow(world,trial,fade);
       trial.farm=spots.find(p=>p.id==='inland-farmyard');
     }
     function* buildWorldSteps(regionId, registry, opts = {}) {
@@ -3869,6 +3985,7 @@
       yield;
       appendHarbourObstacles(world, world.obstacles);
       if(world.hinterland?.city)world.obstacles.push(...world.hinterland.city.walls);
+      if(world.hinterland?.dry)world.obstacles.push(...world.hinterland.dry.solids);
       world.collision = buildCollisionGrid(world.obstacles);
       world.moodSpots = world.spots.filter((q) => q.mood);   // ばしょ ごとの きぶん(ふつうは 0〜3 こ)
       // あたりはんていは じゅうみんの あとに つくるので、うまれた ばしょが 木や
@@ -4651,6 +4768,13 @@
       if(world.hinterland){
         const h=world.hinterland;
         hi=Math.min(hi,h.extent(pt.z));
+        if(h.dry){
+          const dry=h.dry,dist=dry.poolRadius(pt.x,pt.z);
+          if(dist<.84){
+            const a=Math.atan2((pt.z-dry.pool.z)/dry.pool.rz,(pt.x-dry.pool.x)/dry.pool.rx);
+            pt.x=dry.pool.x+dry.pool.rx*.84*Math.cos(a);pt.z=dry.pool.z+dry.pool.rz*.84*Math.sin(a);
+          }
+        }
         const town=h.city;
         if(town && town.weight(pt.x,pt.z)>.8 && Math.abs(pt.z-town.bridgeZ)>47){
           const cx=town.riverX(pt.z),w=town.riverWidth(pt.z)*.92;
@@ -11215,6 +11339,8 @@
             const waterside=section.w>0 && Math.abs(section.x-sim.player.x)<section.w+120;
             const room=inland.city?.roomAt(sim.player.x,sim.player.z);
             const name=room?inland.city.label[room.kind]:sim.spot?.id.startsWith('inland-')?sim.spot.label:
+              inland.valley?.weight(sim.player.x,sim.player.z)>.52?'湖東の家並み':
+              inland.dry?.weight(sim.player.x,sim.player.z)>.52?'雨陰の砂岩台地':
               inland.city?.weight(sim.player.x,sim.player.z)>.55?'庄内川のまち':
               zone==='snow'?'風紋の雪原':zone==='mountain'?'氷河の尾根':waterside?(z>2020?'水鏡湖の岸':'ハンノキの小川'):
               x>210?'丘の農村':'こならの森';
@@ -11259,7 +11385,7 @@
         lastInterior=room;
         const exhibits=room?.exhibits;
         const shell=renderer.coastFind?.(sim.player);
-        const inlandFind=sim.world.hinterland?.observations.find(p=>Math.hypot(p.x-sim.player.x,p.z-sim.player.z)<85);
+        const inlandFind=sim.world.hinterland?.observations.find(p=>Math.hypot(p.x-sim.player.x,p.z-sim.player.z)<85 && (!p.available || p.available(renderer.soundscape?.()?.env)));
         const shoreFind=sim.world.expeditionWetland?.observations.find(p=>Math.hypot(p.x-sim.player.x,p.z-sim.player.z)<95);
         setAct(ride ? { kind: 'ride', label: ride.way==='sail' && sim.world.harbour ? (ride.to==='jungle'?'島行き':'本土行き')+'のふねに のる' : ride.action || 'のる' }
           : shell ? {kind:'collectCoast',label:shell.label || shell.name+'をひろう'}
@@ -11276,7 +11402,7 @@
         // のりばに 立って いる あいだは、gate の verb を そのまま した に 出す
         const hint = ride ? `【${(sim.spot && sim.spot.label) || ride.action}】${ride.verb || ride.action}`
           : shell ? (shell.hint || '波打ち際に貝が落ちている。')
-          : inlandFind ? '【'+(inlandFind.spot.startsWith('inland-city-')?sim.world.hinterland.city.label[sim.world.hinterland.city.roomAt(sim.player.x,sim.player.z)?.kind]||'庄内川のまち':sim.spot?.label||'港の里山')+'】'+inlandFind.label+'。'
+          : inlandFind ? '【'+(inlandFind.spot.startsWith('inland-city-')?sim.world.hinterland.city.label[sim.world.hinterland.city.roomAt(sim.player.x,sim.player.z)?.kind]||'庄内川のまち':sim.spot?.label||(inlandFind.spot.startsWith('inland-dry-')?'雨陰の台地':'港の里山'))+'】'+inlandFind.label+'。'
           : shoreFind ? '【'+(sim.spot?.label||'水源の道')+'】'+shoreFind.label+'。'
           : room ? '【'+room.label+'】'+(shelf>=0?'近くの品を調べられる。':'棚に近づいてみよう。')
           : nearest ? `${nearest.label}が ${VERBS[nearest.behavior] || 'いる'}` : sim.spot ? `【${sim.spot.label}】${sim.spot.secret ? 'ひみつの ばしょ。' : ''}${HINT_DEFAULT}` : sim.zone ? `【${sim.zone.label}】${HINT_DEFAULT}` : HINT_DEFAULT;

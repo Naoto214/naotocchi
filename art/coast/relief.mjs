@@ -130,6 +130,10 @@ export function atlasLocal(data){
     const land=world.expeditionWetland && forest<.4?'#88a788':height>.42?'#879579':height>.16?'#b7b98d':'#dfc596';
     if(world.hinterland && world.hinterland.mask(x/scale,z/scale)>.4){
       const inland=world.hinterland;
+      const valley=inland.valley;
+      if(valley && valley.weight(x/scale,z/scale)>.52)return {h:height,color:'#a9b786'};
+      const dry=inland.dry;
+      if(dry && dry.weight(x/scale,z/scale)>.54)return {h:height,color:dry.poolRadius(x/scale,z/scale)<1?'#75aaa0':dry.rock(x/scale,z/scale)>65?'#b38766':'#d3b986'};
       const town=inland.city;
       if(town && town.weight(x/scale,z/scale)>.55)return {h:height,color:Math.abs(x/scale-town.riverX(z/scale))<town.riverWidth(z/scale)?'#73a8ae':height>.23?'#9da480':'#c2af94'};
       const region=inland.survey.expeditionWetland.region(x/scale-inland.dx,z/scale-inland.dz);
@@ -212,6 +216,8 @@ export function openRelief(host,data,onClose){
     picker.add(new Option('行き先を選ぶ',''));
     const stops=data.world.hinterland?['fishmarket','quay','breakwater','dunes','inland-apron','inland-grove','inland-reedbridge','inland-farmyard','inland-gaugebeach','inland-moraineseat','inland-snowtracks','inland-ptarmigan','inland-highsummit']:shoreStops;
     if(data.world.hinterland?.city)stops.push('inland-city-station','inland-city-bakery','inland-city-market','inland-city-eastbank','inland-city-tower');
+    if(data.world.hinterland?.valley)stops.push('inland-home-yard','inland-home-house','inland-home-garden','inland-home-pond','inland-home-bigtree');
+    if(data.world.hinterland?.dry)stops.push('inland-dry-windnotch','inland-dry-caravan','inland-dry-canyon','inland-dry-oasis');
     for(const stop of stops){
       const spot=data.world.spots.find(s=>s.id===stop);
       if(spot)picker.add(new Option(spot.label,spot.id));

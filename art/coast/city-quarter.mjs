@@ -56,7 +56,7 @@ const palette=['#c8ad89','#b69b86','#d2c2a2','#b1b9a5','#b9aca5','#c9b198'];
 const roofs=['#595e60','#765244','#67604e','#637270'];
 const seed=(x,z)=>{const t=Math.sin(x*1.37+z*.453)*24828.5;return t-Math.floor(t);};
 
-function batch(T){
+export function createWorldBatch(T){
   const positions=[],colors=[],uv=[],glow=[],col=new T.Color();
   let level=0,stretch=1;
   function quad(a,b,c,d,tint,shade=1,tag=-1){
@@ -274,7 +274,7 @@ export function addCityQuarter(T,scene,city,terr,keep){
   const chunks=new Map(),blocks=[];
   function sector(x,z,far=false){
     const cx=Math.floor(x/850),cz=Math.floor(z/850),key=cx+':'+cz;
-    if(!chunks.has(key))chunks.set(key,{cx:(cx+.5)*850,cz:(cz+.5)*850,b:batch(T),far:batch(T)});
+    if(!chunks.has(key))chunks.set(key,{cx:(cx+.5)*850,cz:(cz+.5)*850,b:createWorldBatch(T),far:createWorldBatch(T)});
     return far?chunks.get(key).far:chunks.get(key).b;
   }
   for(const p of city.parcels){

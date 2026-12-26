@@ -1,3 +1,4 @@
+import {addRainShadow} from './rainshadow.mjs';
 import {addCityQuarter} from './city-quarter.mjs';
 import {addHinterland} from './hinterland.mjs';
 // The sea and sky sample the same angular radiance field. Only the sky hemisphere
@@ -383,6 +384,7 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
   const terrain=scene.getObjectByName('terrain');
   if(terrain){
     const albedo=image(new URL('./surfaces/sand.webp',import.meta.url),true,true);
+    const strataTexture=world.hinterland?.dry?image(new URL('./surfaces/limestone-grain.webp',import.meta.url),false,true):null;
     const normal=baked?null:image(new URL('./surfaces/sand-normal.webp',import.meta.url),false,true);
     albedo.repeat.setScalar(1.7);normal?.repeat.copy(albedo.repeat);
     // The original ground colours already contain the sand albedo. Keep
@@ -409,7 +411,7 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
         shoreFade[i]=Math.max(0,pos.getX(i)-M.shoreX(world,-pos.getZ(i)));
       terrain.geometry.setAttribute('shoreInland',new T.BufferAttribute(shoreFade,1));
       if(world.hinterland){
-        const inlandTint=new Float32Array(colors.count*3),alpine=new Float32Array(colors.count*2),urban=new Float32Array(colors.count);
+        const inlandTint=new Float32Array(colors.count*3),alpine=new Float32Array(colors.count*2),urban=new Float32Array(colors.count),dry=world.hinterland.dry?new Float32Array(colors.count*4):null;
         for(let i=0;i<colors.count;i++){
           const x=pos.getX(i),z=-pos.getZ(i),weight=world.hinterland.mask(x,z);
           const u=x-world.hinterland.dx,v=z-world.hinterland.dz;
@@ -417,6 +419,10 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
           const trail=weight*(1-T.MathUtils.smoothstep(terr.segD(x,z),-8,26));
           inlandTint.set([weight,meadow,trail],i*3);
           urban[i]=world.hinterland.city?.weight(x,z)||0;
+          if(dry){
+            const plateau=world.hinterland.dry,w=plateau.weight(x,z);
+            if(w)dry.set([w,Math.min(1,plateau.rock(x,z)/65),Math.max(0,1-plateau.riverbed(x,z)/112),pos.getY(i)],i*4);
+          }
           if(weight && v>1850 && urban[i]<1){
             const height=world.hinterland.survey.expeditionWetland.rise(u,v);
             const slope=Math.hypot(terr.sample(x+40,z)-terr.sample(x-40,z),terr.sample(x,z+40)-terr.sample(x,z-40))/80;
@@ -425,13 +431,14 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
             alpine[i*2+1]=T.MathUtils.smoothstep(height+drift,365,520)*(1-T.MathUtils.smoothstep(slope,.55,1.2));
           }
         }
+        if(dry)terrain.geometry.setAttribute('dryCountry',new T.BufferAttribute(dry,4));
         terrain.geometry.setAttribute('urbanLand',new T.BufferAttribute(urban,1));
         terrain.geometry.setAttribute('watershedLand',new T.BufferAttribute(inlandTint,3));
         terrain.geometry.setAttribute('alpineLand',new T.BufferAttribute(alpine,2));
       }
       granular.normalScale?.set(.32,.32);
       const contactPass=surface.onBeforeCompile;
-      granular.customProgramCacheKey=()=> 'tidal-harbor-quartz-'+(baked?'baked':'lit')+(world.hinterland?'-watershed':'');
+      granular.customProgramCacheKey=()=> 'tidal-harbor-quartz-'+(baked?'baked':'lit')+(world.hinterland?'-watershed':'')+(world.hinterland?.dry?'-plateau':'');
       granular.onBeforeCompile=(shader,renderer)=>{
         contactPass(shader,renderer);
         shader.vertexShader='attribute float shoreInland; varying float sandInland;\n'+shader.vertexShader
@@ -455,6 +462,17 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
               vec3 verge=mix(vec3(.175,.253,.145),vec3(.31,.345,.175),fleck*.85);
               vec3 street=mix(vec3(.33,.295,.242),vec3(.42,.394,.326),shell);
               upland=mix(upland,mix(verge,street,vWatershed.z),vUrban);
+              ${world.hinterland.dry?`
+                float ripple=.96+.04*sin(vMapUv.x*52.+vMapUv.y*31.+2.1*sin(vMapUv.y*3.2));
+                float mineral=texture2D(leeStone,vMapUv*1.64+vDry.w*vec2(.0008,.0026)).r;
+                float inclined=vDry.w*.088+vMapUv.y*1.9+1.7*sin(vMapUv.x*2.);
+                float bedding=.92+.08*smoothstep(.41,.79,sin(inclined+.69*sin(inclined*.46))+mineral*.4);
+                float flecks=.79+.37*mineral;
+                vec3 leeSand=mix(vec3(.58,.373,.196),vec3(.83,.635,.349),ripple*shell);
+                vec3 bluff=mix(vec3(.46,.204,.121),vec3(.78,.478,.286),mineral*.65);
+                vec3 wash=mix(leeSand,vec3(.59,.474,.352),vDry.z*.84);
+                upland=mix(upland,mix(wash,bluff*bedding*flecks,vDry.y),vDry.x);
+              `:''}
               diffuseColor.rgb=mix(diffuseColor.rgb,upland*(.70+.37*shell),vWatershed.x);
             `:''}
           `);
@@ -475,6 +493,11 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
         if(world.hinterland){
           shader.vertexShader='attribute vec3 watershedLand; attribute vec2 alpineLand; attribute float urbanLand; varying vec3 vWatershed; varying vec2 vAlpine; varying float vUrban;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWatershed=watershedLand;vAlpine=alpineLand;vUrban=urbanLand;');
           shader.fragmentShader='varying vec3 vWatershed; varying vec2 vAlpine; varying float vUrban;\n'+shader.fragmentShader;
+          if(world.hinterland.dry){
+            shader.vertexShader='attribute vec4 dryCountry; varying vec4 vDry;\n'+shader.vertexShader.replace('vUrban=urbanLand;','vUrban=urbanLand;vDry=dryCountry;');
+            shader.uniforms.leeStone={value:strataTexture};
+            shader.fragmentShader='uniform sampler2D leeStone; varying vec4 vDry;\n'+shader.fragmentShader;
+          }
         }
       };
       const wetStrip=scene.getObjectByName('water:wetsand');
@@ -553,6 +576,7 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
       uniforms.ridgeHeight={value:crest.height};
     }
   }
+  const plateau=world.hinterland?.dry ? addRainShadow(T,scene,world.hinterland.dry,terr,keep) : null;
   const city=world.hinterland?.city ? addCityQuarter(T,scene,world.hinterland.city,terr,keep) : null;
   const inland=world.hinterland ? addHinterland(T,scene,world,terr,keep,objects,(x,z,r)=>M.collidesAt(world,x,z,r)) : null;
   const trees=addGroves(T,scene,world,M,terr,keep,objects);
@@ -573,6 +597,7 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
     for(const update of visibleSurfaces)update(camera);
     inland?.(player,env,air,seconds);
     city?.(player,env,air,seconds);
+    plateau?.(player,env,air,seconds);
     if(world.hinterland && scene.fog){
       // Looking down from a high saddle exposes the sky below the physical
       // horizon. Let it meet the same haze as the distant valley ground.

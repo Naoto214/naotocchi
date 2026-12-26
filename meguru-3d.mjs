@@ -738,7 +738,7 @@ function* sampleTerrain(world,M,objects,sliceRows) {
   const crossings = []; for (const st of streams) for (const c of st.crossings) crossings.push(c);
   const anchorIds = new Set(); for (const st of streams) for (const nd of st.nodes || []) if (nd.spot) anchorIds.add(nd.spot.id);
   const ownPool = new Set((objects || []).filter((ob) => ob.spot && ob.parts && ob.parts.some((pt) => pt.shape === 'pool')).map((ob) => ob.spot));   // たきつぼ を もつ spot は たきの 物が 水を もつ
-  const ponds = spots.filter((q) => q.kind === 'water' && !anchorIds.has(q.id) && !ownPool.has(q.id) && !pondCovered(world, q, (w, z) => (M.shoreX ? M.shoreX(w, z) : null)));
+  const ponds = spots.filter((q) => q.kind === 'water' && !q.surveyWater && !anchorIds.has(q.id) && !ownPool.has(q.id) && !pondCovered(world, q, (w, z) => (M.shoreX ? M.shoreX(w, z) : null)));
   const flat = (objects || []).filter((o) => /^(house|tower|temple|wall|dome|tent|lm_)/.test(o.type)).map((o) => ({ x: o.x, z: o.z, r: o.collision ? Math.max(o.collision.hw, o.collision.hd) : o.halfW * 0.5 }));
   const cliffs = R.cliffFoot ? (objects || []).filter((o) => o.type === 'rockwall' || o.type === 'ledge').map((o) => ({ x: o.x, z: o.z, r: o.collision ? Math.max(o.collision.hw, o.collision.hd) : 60 })) : [];
   const surveyTerrain=!!(world.expeditionWetland || world.hinterland);
@@ -844,6 +844,8 @@ function* sampleTerrain(world,M,objects,sliceRows) {
       h+=inlet.duneSaddle?.(x,z)??0;
       const town=inlet.city,urban=town?.weight(x,z);
       if(urban)h+=(town.elevation(x,z)-h)*urban;
+      const dry=inlet.dry,lee=dry?.weight(x,z);
+      if(lee)h+=(dry.elevation(x,z)-h)*lee;
     }
     for (const f of world.harbour?.facilities || []) {
       const outside = Math.max(Math.abs(x-f.x)-f.width/2,Math.abs(z-f.z)-f.depth/2);
@@ -1658,7 +1660,7 @@ function create3DRenderer(M, o, onLost) {
     const disc = keep(new THREE.CylinderGeometry(1, 1, 1, 28));
     // たき(ランドマーク)が たきつぼ を もつ spot は、spot の 池の かわりに その たきつぼ を つかう
     const ownPool = new Set(objects.filter((ob) => ob.spot && ob.parts.some((pt) => pt.shape === 'pool')).map((ob) => ob.spot));
-    const land = (world.spots || []).filter((q) => q.kind !== 'water' && !gaps.some((c) => Math.hypot(c.x - q.x, c.z - q.z) < q.r + c.w)), ponds = (world.spots || []).filter((q) => q.kind === 'water' && !ownPool.has(q.id) && !(terr && terr.anchorIds.has(q.id)));
+    const land = (world.spots || []).filter((q) => q.kind !== 'water' && !gaps.some((c) => Math.hypot(c.x - q.x, c.z - q.z) < q.r + c.w)), ponds = (world.spots || []).filter((q) => q.kind === 'water' && !q.surveyWater && !ownPool.has(q.id) && !(terr && terr.anchorIds.has(q.id)));
     const pads = new THREE.InstancedMesh(disc, pathMat, Math.max(1, land.length));
     land.forEach((q, i) => { tmp.position.set(q.x, 0.7, -q.z); tmp.rotation.set(0, 0, 0); tmp.scale.set(q.r * 0.85, 1.4, q.r * 0.85); tmp.updateMatrix(); pads.setMatrixAt(i, tmp.matrix); });
     pads.count = land.length; pads.visible=!panorama && !world.expeditionWetland; pads.userData.softwareSurface=-2;road.userData.softwareSurface=-2;sc.add(keep(pads));
@@ -3109,9 +3111,11 @@ function create3DRenderer(M, o, onLost) {
       const brook=inland && inlet.distance(player.x,player.z);
       const inlandRegion=inland && (inlet.survey.expeditionWetland.region(player.x-inlet.dx,player.z-inlet.dz)||
         (brook.d<brook.w+140?'river_lake':player.x>inlet.dx+190?'countryside':'forest'));
+      const onPlateau=inlet?.dry?.weight(player.x,player.z)>.53;
       const town=inlet?.city,cityRegion=town && town.weight(player.x,player.z)>.55 &&
         (Math.abs(player.x-town.riverX(player.z))<town.riverWidth(player.z)+130?'river_lake':'city');
-      const region = cityRegion || inlandRegion || upland || (riparian ? 'river_lake' : islandShore ? 'sea' : air?.region || world.regionId);
+      const village=inlet?.valley?.weight(player.x,player.z)>.52;
+      const region = (village?'home':null) || (onPlateau?'desert':null) || cityRegion || inlandRegion || upland || (riparian ? 'river_lake' : islandShore ? 'sea' : air?.region || world.regionId);
       let water = 1, waterPan;
       if (region === 'sea') {
         const bank = M.shoreX(world, player.z);
