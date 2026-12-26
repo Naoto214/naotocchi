@@ -131,7 +131,7 @@ function mountSummitRock(T,scene,line,keep,grain){
   const shelf=new T.Mesh(g,mat);shelf.name='lift:upper-cloud-shelf';scene.add(shelf);
 }
 // Individual lobes share a height field and continuous normals within each bank.
-function cloudSea(T,scene,line,keep){
+function* cloudSea(T,scene,line,keep){
   const xyz=[],colors=[],indices=[],n=32,rings=9,tau=2*Math.PI;
   const cool=new T.Color('#c1bad0'),warm=new T.Color('#fff0da'),tone=new T.Color();
   function vertex(x,y,z,light){
@@ -171,6 +171,7 @@ function cloudSea(T,scene,line,keep){
     }
     const base=vertex(cx,cy-rz*.33,cz,.06),rim=rows.at(-1);
     for(let k=0;k<n;k++)indices.push(rim[k],rim[(k+1)%n],base);
+    if(i%3===2)yield;
   }
   const geometry=keep(new T.BufferGeometry());
   geometry.setAttribute('position',new T.Float32BufferAttribute(xyz,3));
@@ -179,58 +180,109 @@ function cloudSea(T,scene,line,keep){
   const mat=keep(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,emissive:'#a29eb4',emissiveIntensity:.18}));
   const mesh=new T.Mesh(geometry,mat);mesh.name='lift:cloud-sea';scene.add(mesh);
 }
-function cedarStand(T,near,points,terr,keep){
-  const foliage=woodlandMaterial(T,keep),matrix=new T.Object3D();
-  const batches=[false,true].map(detail=>{
-    const mesh=keep(new T.InstancedMesh(keep(woodlandCrown(T,2,detail)),foliage.material,points.length));
-    mesh.name=detail?'lift:cedar-near':'lift:cedar-ridge';mesh.count=0;mesh.frustumCulled=false;near.add(mesh);return mesh;
-  });
+function cedarStand(T,near,points,terr,keep,shared){
+  const foliage=shared?.foliage || woodlandMaterial(T,keep),matrix=new T.Object3D();
+  const batches=[];
+  function addDetail(detail){
+    const shape=shared?.[detail?'near':'far'] || keep(woodlandCrown(T,2,detail));
+    const mesh=keep(new T.InstancedMesh(shape,foliage.material,points.length));
+    mesh.name=detail?'lift:cedar-near':'lift:cedar-ridge';mesh.count=0;mesh.frustumCulled=false;near.add(mesh);batches.push(mesh);
+  }
+  addDetail(false);
   const locations=points.map(p=>({...p,y:terr.walkY(p.x,p.z)}));
   let lastX=-1e5,lastZ=-1e5,lastY=-1e5;
-  return (player,env,air,seconds)=>{
-    foliage.update(env,air,seconds);
+  function update(player,env,air,seconds){
+    if(!shared)foliage.update(env,air,seconds);
     const altitude=player.deckHeight ?? terr.walkY(player.x,player.z);
     if(Math.hypot(player.x-lastX,player.z-lastZ,altitude-lastY)<72)return;
     lastX=player.x;lastZ=player.z;lastY=altitude;for(const mesh of batches)mesh.count=0;
     for(const p of locations){
       const distance=Math.hypot(p.x-player.x,p.z-player.z,Math.max(0,altitude-p.y-.60*p.size));
       if(distance>1600)continue;
-      const mesh=batches[distance<345?1:0];
+      const mesh=batches[distance<345 && batches.length>1?1:0];
       matrix.position.set(p.x,p.y,-p.z);matrix.rotation.y=p.yaw;
       matrix.scale.set(p.size*.75,p.size*1.09,p.size*.76);matrix.updateMatrix();mesh.setMatrixAt(mesh.count++,matrix.matrix);
     }
     for(const mesh of batches)mesh.instanceMatrix.needsUpdate=true;
-  };
+  }
+  return {update,fillNear(){addDetail(true);lastX=-1e5;}};
 }
 
 export function addGondolaValley(T,scene,line,terr,keep,atlas,stoneGrain=null) {
   const near=new T.Group();near.name='lift:foothill-station';scene.add(near);
-  let wires=null,cabin=null,cedars=null;
-  function construct(){
-    const stationCraft=joinery(T);station(stationCraft,false);
-    mount(T,near,stationCraft,atlas,keep,'lift:lower-ticket-hall',line.platform.x,line.floor,line.platform.z);
-    const trees=joinery(T);grove(trees,line,terr);mount(T,near,trees,atlas,keep,'lift:old-torii');
-    cedars=cedarStand(T,near,line.cedars,terr,keep);
+  let wires=null,cabin=null,cedars=null,lower=null,upper=null,shelf=false;
+  let wireOutline=null;
+  function removeOutline(){
+    if(!wireOutline)return;
+    scene.remove(wireOutline);wireOutline.geometry.dispose();wireOutline.material.dispose();wireOutline=null;
+  }
+  function firstCable(){
+    const points=[];
+    for(let i=0;i<=96;i++){
+      const p=line.carAt(i/96);points.push(p.x,p.height+196,-p.z);
+    }
+    const geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.Float32BufferAttribute(points,3));
+    wireOutline=new T.Line(geometry,new T.LineBasicMaterial({color:'#55625c'}));
+    wireOutline.name='lift:temporary-wire';scene.add(wireOutline);keep({dispose:removeOutline});
+  }
+  function lowerStation(){
+    if(lower)return;
+    const shell=joinery(T);station(shell,false);
+    lower=mount(T,near,shell,atlas,keep,'lift:lower-ticket-hall',line.platform.x,line.floor,line.platform.z);
+  }
+  function upperStation(){
+    if(upper)return;
+    const shell=joinery(T);station(shell,true);
+    upper=mount(T,scene,shell,atlas,keep,'lift:star-platform',line.summit.x,line.summit.height,line.summit.z);
+  }
+  function upperShelf(){
+    if(shelf)return;
+    mountSummitRock(T,scene,line,keep,stoneGrain);shelf=true;
+  }
+  function* furnish(){
+    lowerStation();
+    const gate=joinery(T);grove(gate,line,terr);mount(T,near,gate,atlas,keep,'lift:old-torii');
+    yield;
+    cedars=cedarStand(T,near,line.cedars,terr,keep,scene.userData.railwayCedars);
+    yield;
     const track=joinery(T);
-    for(let i=1;i<line.cable.length-1;i++)trellis(track,line.cable[i],terr.walkY(line.cable[i].x,line.cable[i].z),i);
-    mountSummitRock(T,scene,line,keep,stoneGrain);
-    cloudSea(T,scene,line,keep);
-    const top=joinery(T);station(top,true);mount(T,scene,top,atlas,keep,'lift:star-platform',line.summit.x,line.summit.height,line.summit.z);
+    for(let i=1;i<line.cable.length-1;i++){
+      const q=line.cable[i];trellis(track,q,terr.walkY(q.x,q.z),i);
+      yield;
+    }
     let prev=line.carAt(0);
     for(let i=1;i<=96;i++){
       const next=line.carAt(i/96);
       track.beam([prev.x,prev.height+196,-prev.z],[next.x,next.height+196,-next.z],3.4,'#55625c',4);
       prev=next;
     }
-    wires=mount(T,scene,track,atlas,keep,'lift:cable-and-trestles');
-    const box=joinery(T);carriage(box);cabin=mount(T,scene,box,atlas,keep,'lift:running-cabin');
+    wires=mount(T,scene,track,atlas,keep,'lift:cable-and-trestles');removeOutline();
+    yield;
+    cedars.fillNear();
+    yield;
+    upperShelf();
+    yield;
+    upperStation();
+    yield;
+    yield* cloudSea(T,scene,line,keep);
   }
+  let building=furnish();
   return (player,env,air,seconds)=>{
     const distance=Math.hypot(player.x-line.platform.x,player.z-line.platform.z);
-    if(!cabin && (distance<2200 || line.progress>0))construct();
-    if(!cabin)return;
-    near.visible=distance<2400;wires.visible=distance<4700 || line.progress>0;
-    if(near.visible)cedars(player,env,air,seconds);
+    const approaching=distance<2900 || line.progress>0;
+    if(!cabin){
+      if(!approaching)return;
+      firstCable();
+      const shell=joinery(T);carriage(shell);cabin=mount(T,scene,shell,atlas,keep,'lift:running-cabin');
+      if(line.progress>.68){upperShelf();upperStation();}
+      else lowerStation();
+    }else if(line.progress>.68 && !upper){
+      // Even a skip on the first frame must meet a solid floor and the upper shelter.
+      upperShelf();upperStation();
+    }else if(approaching && building && building.next().done)building=null;
+    near.visible=distance<2400;
+    if(wires)wires.visible=distance<4700 || line.progress>0;
+    if(near.visible)cedars?.update(player,env,air,seconds);
     const p=line.carAt(line.progress);cabin.position.set(p.x,p.height,-p.z);
   };
 }

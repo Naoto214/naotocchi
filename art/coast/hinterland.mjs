@@ -510,6 +510,8 @@ export function addHinterland(T,scene,world,terrain,keep,objects,collides,shared
     near.push(keep(prototypeGeometry(T,'near-'+species,()=>woodlandCrown(T,species,true))));
     far.push(keep(prototypeGeometry(T,'far-'+species,()=>woodlandCrown(T,species,false))));
   }
+  // The railway uses these same evergreen draw ranges, material and GPU buffers.
+  if(h.lift)scene.userData.railwayCedars={near:near[2],far:far[2],foliage};
   const treeGroups=new Map(),lod=[],matrix=new T.Object3D(),speciesCounts=[0,0,0];
   const all=objects.filter(ob=>ob.pi!=null && world.props[ob.pi]?.hinterlandProp);
   for(const ob of all){
