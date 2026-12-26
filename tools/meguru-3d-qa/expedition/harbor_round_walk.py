@@ -23,8 +23,10 @@ ROUTE_STEP=STEP.replace("async ([x,z])", "async ([x,z,gap])").replace("if(d<10)"
 
 STATE="""()=>{const r=__meguruRun,s=r.renderer.stats3d(),h=r.world.harbour,v=r.renderer.soundscape(),c=window.walkDemo3d;
 const crab=c?.scene?.getObjectByName('island-fringe:fiddler-crabs');
+const button=document.querySelector('#mgrTalk');
+const action=button?.getClientRects().length && getComputedStyle(button).visibility !== 'hidden' ? button.textContent.trim() : null;
 return {region:r.world.regionId,pos:[r.player.x,r.player.z],yaw:r.sim.camera.yaw,where:document.querySelector('.mgr-spot')?.textContent,
-calls:s.calls,triangles:s.triangles,mode:s.mode,panorama:s.panorama,curAction:document.querySelector('#mgrTalk')?.innerText,
+calls:s.calls,triangles:s.triangles,mode:s.mode,panorama:s.panorama,curAction:action,
 env:v?.env?.time,weather:v?.env?.weather,frames:r.renderer.frames3d(),visibleCrabInstances:crab?.visible?crab.count:0,
 normalBatches:c?.scene?.getObjectByName('coast:port-facades')?.geometry.attributes.normal.array.constructor.name,
 glError:c?.renderer?.getContext().getError()??null};}"""

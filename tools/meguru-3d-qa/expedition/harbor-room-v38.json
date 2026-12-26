@@ -28,5 +28,48 @@
   ],
   "missingPictures": [],
   "newPictures": [],
-  "workerBytes": 66909166
+  "workerBytes": 66909166,
+  "privateDeployment": {
+    "siteVersion": 38,
+    "siteSource": "2cbaeabe26d86dfcec427e011e6c02fd2089e5e1",
+    "gameRuntime": "414c8396938fda3d08d8fd8f583f2a5b5e78bb7f",
+    "status": "succeeded",
+    "audience": {
+      "owner": 1,
+      "externalVisitors": 0,
+      "groups": 0
+    },
+    "anonymousStatus": {
+      "/expedition/": 401,
+      "/evidence/expedition-rockpool.mp4": 401
+    }
+  },
+  "regionEntrances": {
+    "runtime": "414c8396",
+    "method": "Open each gallery entrance in the built worker with upstream disabled, and inspect its initial game save. Rendering is tested separately at the coast.",
+    "entrances": [
+      "home",
+      "sea",
+      "forest",
+      "river_lake",
+      "countryside",
+      "city",
+      "mountain",
+      "snow",
+      "desert",
+      "jungle",
+      "deepsea",
+      "star_stop",
+      "memory_lake"
+    ]
+  },
+  "chromiumStartup": {
+    "requests": 261,
+    "httpError": {
+      "status": 404,
+      "path": "/favicon.ico"
+    },
+    "pageErrors": 0,
+    "end": "Three seconds after talking to the cook"
+  }
 }

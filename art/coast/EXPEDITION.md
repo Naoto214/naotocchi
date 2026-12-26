@@ -8,7 +8,7 @@
 
 第37版で評判のよかった通常視点と縮尺を引き継ぎ、魚屋の木組み、帆布、頭上の樹冠、波をかぶる岩棚、海食洞を同じ夕日の下で調整した。市場の窓で浜の料理人と話し、釣り桟橋の手前の岩に歩いて寄る。イソガニは距離と海況に応じて食事と退避を繰り返す。観察後に窓へ戻ると会話が変わる。観察は試遊の手帳に残る。[同じ磯で第37版と歩き比べる](https://naotocchi-meguru-walk.kerzion214.chatgpt.site/expedition/#shore-watch) ・ [環境音付きの連続収録、2.4倍速](https://naotocchi-meguru-walk.kerzion214.chatgpt.site/evidence/expedition-rockpool.mp4)
 
-ランタイムは `414c8396`。夏の夕方5構図で前版と比較し、雨・夜は市場と磯で個別に試した。第37版で有効だった近景・中景・遠景の構図、実際の戸口に基づく縮尺、岩と波が接する位置、共通の光と風を、次の地域にも使える制作基準として残した。[美術の共通基準](ART-STANDARD.md) ・ [比較画面と描画負荷](../../tools/meguru-3d-qa/expedition/HARBOR-V38.md)
+第38版のランタイムは `414c8396`、本人限定室の保存ソースは `2cbaeabe`。夏の夕方5構図で前版と比較し、雨・夜は市場と磯で個別に試した。第37版で有効だった近景・中景・遠景の構図、実際の戸口に基づく縮尺、岩と波が接する位置、共通の光と風を、次の地域にも使える制作基準として残した。[美術の共通基準](ART-STANDARD.md) ・ [比較画面と描画負荷](../../tools/meguru-3d-qa/expedition/HARBOR-V38.md) ・ [配布版での30秒旋回を各版2回測定](../../tools/meguru-3d-qa/expedition/MARKET-FRAME-CADENCE.md)
 
 ## 第37版　市場から振り返って岬の家へ
 

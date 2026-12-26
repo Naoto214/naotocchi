@@ -35,9 +35,9 @@ def visit(browser, device, url, folder):
     viewport, pad = page.locator('.mgr-wrap'), page.locator('.mg-pad-vector')
 
     def state():
-        return page.evaluate("""()=>{const r=__meguruRun;return {
+        return page.evaluate("""()=>{const r=__meguruRun,b=document.querySelector('#mgrTalk');return {
           x:r.player.x,z:r.player.z,yaw:r.sim.camera.yaw,area:document.querySelector('.mgr-spot')?.textContent,
-          action:document.querySelector('#mgrTalk')?.innerText.trim(),input:traces};}""")
+          action:b?.getClientRects().length && getComputedStyle(b).visibility !== 'hidden' ? b.textContent.trim() : null,input:traces};}""")
 
     def record(label):
         route.append({'name':label, **state()})
@@ -90,7 +90,15 @@ def visit(browser, device, url, folder):
         record('魚棚の前')
         page.get_by_role('button',name='鮮魚をみる',exact=True).tap(timeout=30000)
         record('鮮魚をみる')
-        viewport.screenshot(path=str(folder/'on-the-floor.jpg'), type='jpeg', quality=88, scale='css')
+        # The item description can move the surrounding controls after a tap.
+        # Photograph the rendered viewport at its current bounds without
+        # waiting for the continuously updating game element to become stable.
+        clip = viewport.evaluate("""node => {
+            node.scrollIntoView({block:'center',behavior:'instant'});
+            const b=node.getBoundingClientRect(),x=Math.max(0,b.x),y=Math.max(0,b.y);
+            return {x,y,width:Math.min(innerWidth,b.right)-x,height:Math.min(innerHeight,b.bottom)-y};
+        }""")
+        page.screenshot(path=str(folder/'on-the-floor.jpg'), clip=clip, type='jpeg', quality=88, scale='css', timeout=120000)
         walk(hall['x']+5,hall['z'],27)
         walk(door,front+55,20)
         walk(door,front-68,20)
