@@ -117,7 +117,12 @@ export function captureFrame(T,scene,camera,renderer,variant="legacy") {
               }
               norm.applyNormalMatrix(normalMatrix);
             }else norm.set(0,1,0);
-            if(lit)normals.push(norm.x,norm.y,norm.z);
+            if(lit){
+              // Collapsed pole/tip triangles have no geometric normal. glTF
+              // still requires a unit NORMAL on those unshaded vertices.
+              if(norm.lengthSq()<1e-12)norm.set(0,1,0);
+              normals.push(norm.x,norm.y,norm.z);
+            }
             const vertexChannel=k=>col&&mat.vertexColors?col.getComponent(source,k):1;
             const byte=value=>Math.round(255*T.MathUtils.clamp(value,0,1));
             if(lit){

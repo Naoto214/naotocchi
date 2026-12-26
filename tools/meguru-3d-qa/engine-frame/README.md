@@ -68,15 +68,15 @@ python tools/meguru-3d-qa/engine-frame/run.py --out /tmp/meguru-frame --runtime-
 python tools/meguru-3d-qa/engine-frame/run.py --materials --out /tmp/meguru-frame --runtime-dir /tmp/meguru-babylon
 ```
 
-比較画像にはPythonのPillowを使用する。ソフトウェア描画のWebKitで収録した港の2モデルは94バッチ、93,651三角形。両ファイルの全プリミティブで頂点座標配列とインデックス配列がバイト単位で一致した。材質側は61材質、主光2灯と補助光2灯を含む。西から東へ切り替えたとき、色の平均絶対差（255階調）はThree.jsで19.58、Babylon.jsで23.19だった。
+比較画像にはPythonのPillowを使用する。ソフトウェア描画のWebKitで収録した港の2モデルは94バッチ、93,651三角形。両ファイルの全プリミティブで頂点座標配列とインデックス配列がバイト単位で一致した。材質側は61材質、主光2灯と補助光2灯を含む。西から東へ切り替えたとき、色の平均絶対差（255階調）はThree.jsで19.58、Babylon.jsで16.73だった。エンジン間の平均絶対差は西日で2.18階調、東日で5.89階調だった。
 
 | 固定モデルを描く条件 | Three.js r170 | Babylon.js 7.54.3 |
 |---|---:|---:|
-| 338×352、焼き込み・静止 | 17.5 fps | 6.7 fps |
-| 338×352、材質と光・静止 | 5.8 fps | 6.9 fps |
-| 338×352、材質と光・見回し | 7.4 fps | 7.7 fps |
-| 237×246、材質と光・見回し | 9.7 fps | 11.0 fps |
+| 338×352、焼き込み・静止 | 10.2 fps | 11.0 fps |
+| 338×352、材質と光・静止 | 14.7 fps | 7.6 fps |
+| 338×352、材質と光・見回し | 17.2 fps | 8.0 fps |
+| 237×246、材質と光・見回し | 14.9 fps | 11.7 fps |
 
-各4秒の試験を共有Linuxホストで実施。iPhone実機の測定は別途必要である。
+各4秒の試験を共有Linuxホストで実施。時間帯ごとの実行負荷には幅があり、iPhone実機の測定は別途必要である。照明を追加する過程で、Babylon.jsの砂が黒くなる事例を確認した。ネイティブカメラに位置と注視点を渡すと、PBRが参照する視点が撮影位置と一致し、この欠けが解消した。撮影時のビュー行列との最大成分差は0.000168。
 
 配信時は新しい `compare.html` と同階層に、`lit-frame-camera.json`、`lit-baked.glb`、`lit-frame.glb`、`lit-baked-three.png`、`lit-baked-babylon.png`、`lit-three.png`、`lit-babylon.png`、`lit-three-east.png`、`lit-babylon-east.png` を置く。焼き込み側もこの新しい撮影のGLBとカメラを使う。西日と東日を並べた `lit-light-compare.jpg`、元のゲーム画面 `lit-game.png`、実測結果 `lit-report.json` も同じ出力ディレクトリに保存する。以前の測定用ファイルはそのまま使える。
