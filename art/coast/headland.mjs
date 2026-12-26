@@ -82,11 +82,41 @@ export function addHeadland(T, scene, world, M, terr, keep, cache) {
     mount(name,geo);positions.length=colors.length=0;
   }
   function mount(name,geo){
-    const mat = keep(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
+    const coastRock=world.hinterland && name==='far-beach:arch-and-stacks';
+    const mat = keep(coastRock ? new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.82})
+      : new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
     if(world.harbour.artStudy?.harborLife && name==='far-beach:arch-and-stacks'){
       const surface=keep(new T.TextureLoader().load(new URL('./surfaces/limestone-grain.webp',import.meta.url).href));
       surface.wrapS=surface.wrapT=T.RepeatWrapping;
       mat.map=surface;
+      if(coastRock){
+        mat.customProgramCacheKey=()=>'coast-tilted-limestone-1';
+        mat.onBeforeCompile=shader=>{
+          shader.vertexShader='varying vec3 ledgePoint; varying vec3 ledgeNormal;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+            '#include <begin_vertex>\nledgePoint=position;ledgeNormal=normal;');
+          shader.fragmentShader='varying vec3 ledgePoint; varying vec3 ledgeNormal;\n'+shader.fragmentShader;
+          shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
+            vec3 ledgeAxis=abs(normalize(ledgeNormal));
+            // Oblique world-space bedding continues through the rock instead
+            // of bending upwards to trace the cut-out arch of the cave.
+            vec3 q=ledgePoint;
+            float strata=q.y*.043+q.z*.004+q.x*.0024+sin(q.z*.0061+q.x*.004)*.61;
+            vec2 faceUv=vec2(q.x*.0032+q.z*.0043,q.y*.0058);
+            vec2 topUv=q.xz*vec2(.0044,.0049);
+            vec3 grain=texture2D(map,mix(faceUv,topUv,smoothstep(.43,.85,ledgeAxis.y))).rgb;
+            float seam=1.-smoothstep(.04,.20,abs(sin(strata+(grain.r-.7)*.88)));
+            float joint=1.-smoothstep(.025,.16,abs(sin(q.x*.024+q.z*.019+.41*sin(q.y*.019)+.48*sin(q.z*.043))));
+            float mineral=clamp(.5+.32*sin(strata*.48)+.12*sin(strata*1.9)+.45*(grain.r-.72),0.,1.);
+            float cap=smoothstep(.52,.94,ledgeNormal.y)*smoothstep(62.,190.,q.y);
+            vec3 limestone=mix(vec3(.83,.81,.71),vec3(1.13,1.01,.87),mineral);
+            vec3 surfaceColour=limestone*mix(.75,1.14,grain.r)*(1.-.19*seam-.10*joint);
+            surfaceColour=mix(surfaceColour,vec3(.67,.74,.51)*(.80+.26*grain.r),cap*.60);
+            float wet=1.-smoothstep(6.,37.+7.*sin(q.z*.044),q.y);
+            diffuseColor.rgb*=mix(surfaceColour,surfaceColour*vec3(.62,.73,.68),wet);`);
+          shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>',
+            '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.59,wet);');
+        };
+      }
     }
     if(world.harbour?.artStudy?.harborLife && name==='far-beach:offshore-ridges'){
       // Keep air perspective over the sea while the sunlit headlands retain
@@ -112,17 +142,22 @@ export function addHeadland(T, scene, world, M, terr, keep, cache) {
   if(caveSections)scene.userData.caveSections=caveSections;
   for(let i=0;i<=88;i++) {
     const u=i/88, z=7050+u*1290, w=(z-7605)/177;
-    const cave=Math.abs(w)<1 ? 263*Math.pow(1-w*w,.57)*(1+.065*Math.sin(8*w)) : -24;
+    const sculpted=!!world.hinterland;
+    const opening=sculpted?w+.105*Math.sin(w*2.17+.9)-.055:w;
+    const cave=Math.abs(opening)<1 ? 263*Math.pow(1-opening*opening,sculpted?.45:.57)*
+      (1+.065*Math.sin(8*w)+(sculpted?.054*Math.cos(13*w-.8):0)) : -24;
     const shoulders=Math.pow(Math.max(0,Math.sin(Math.PI*u)),.42);
     const roof=22+shoulders*(365+51*Math.sin(8*u-.9)+18*Math.sin(25*u)+10*Math.sin(53*u));
     const foot=Math.min(cave,roof-30);
     const face=194+58*Math.cos(9*u)+26*Math.sin(21*u)+16*Math.cos(43*u);
     const bevel=11*Math.sin(u*98)+7*Math.sin(u*171);
+    const terrace=sculpted?19*Math.sin(u*21+.4)+13*Math.cos(u*61)+8*Math.sin(u*117):0;
     const front=[],back=[];
     for(let j=0;j<layers.length;j++) {
       const h=layers[j], y=foot+(roof-foot)*h;
-      const ledge=(j%2 ? -7 : 4) + h*h*29;
-      const x=face+ledge+bevel*(.15+.85*Math.sin(h*2.3+.25));
+      const ledge=(sculpted?0:(j%2 ? -7 : 4)) + h*h*29;
+      const stratified=sculpted?9*Math.cos(y*.038+.69*Math.sin(z*.009))+5*Math.sin(y*.087+z*.007):0;
+      const x=face+ledge+bevel*(.15+.85*Math.sin(h*2.3+.25))+terrace*(1-.6*h)+stratified;
       front.push(xyz(x,y,z));
       back.push(xyz(x+75+224*shoulders+26*Math.cos(u*10+h),y+9*Math.sin(h*4+u*9),z));
     }
@@ -135,13 +170,19 @@ export function addHeadland(T, scene, world, M, terr, keep, cache) {
       }
       for(let j=0;j<layers.length-1;j++) {
         const sun=.92+.08*Math.cos(u*27)+.065*random();
-        quad(f[j],front[j],front[j+1],f[j+1],limestone[j],sun);
-        quad(b[j+1],back[j+1],back[j],b[j],limestone[j],sun*.88);
+        const tint=sculpted?'#c7beac':limestone[j];
+        quad(f[j],front[j],front[j+1],f[j+1],tint,sun);
+        quad(b[j+1],back[j+1],back[j],b[j],tint,sun*.88);
       }
       quad(f[0],b[0],back[0],front[0],'#8e968d');
       quad(f.at(-1),front.at(-1),back.at(-1),b.at(-1),'#84926a',.94+.13*random());
     }
-    if(i===0 || i===88) quad(front[0],back[0],back.at(-1),front.at(-1),'#d3c6a4');
+    if(i===0 || i===88)quad(front[0],back[0],back.at(-1),front.at(-1),'#d3c6a4');
+    if(sculpted && i>9 && i<83 && i%10===2){
+      const crest=front.at(-1),inner=back.at(-1);
+      const t=.22+.18*Math.sin(i*2.1);
+      pineRoots.push({x:crest[0]+(inner[0]-crest[0])*t,y:crest[1]+(inner[1]-crest[1])*t-1,z:crest[2],seed:i+53});
+    }
     previous.splice(0,2,front,back);
   }
 
@@ -283,11 +324,17 @@ export function addHeadland(T, scene, world, M, terr, keep, cache) {
     let last=null;
     for(const [i,d] of offsets.entries()){
       const shoulder=8+6*Math.sin(i*2.3);
-      const zs=[-shelf.half-shoulder,-shelf.half,-44,-15,16,48,shelf.half,shelf.half+shoulder];
+      const fray=world.hinterland?14+9*Math.sin(d*.019)+5*Math.cos(d*.041):0;
+      const wing=world.hinterland?10+8*Math.sin(d*.024+.5):0;
+      const zs=[-shelf.half-shoulder-wing,-shelf.half,-44,-15,16,48,shelf.half,shelf.half+shoulder+fray];
       const row=zs.map((v,j)=>{
-        const z=shelf.z+v,x=bank(z)-d;
+        const tip=world.hinterland?Math.max(0,(d-420)/145)*(18*Math.cos(v*.045)+11*Math.sin(v*.083)):0;
+        const z=shelf.z+v;
+        const spine=bank(shelf.z+Math.max(-shelf.half,Math.min(shelf.half,v)));
+        const x=(world.hinterland?spine:bank(z))-d+tip;
         const h=M.reefShelfY(world,x,Math.min(shelf.z+shelf.half,Math.max(shelf.z-shelf.half,z)));
-        return [x,(h??8)-(j===0||j===7?22:0),-z];
+        const edge=j===0||j===7;
+        return [x,(h??8)-(edge?(world.hinterland?20+5*Math.sin(d*.03+j):22):0),-z];
       });
       if(last)for(let j=1;j<row.length;j++){
         const edge=j===1||j===7;

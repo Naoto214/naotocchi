@@ -80,7 +80,7 @@ const separation=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 // perpendicular projection, and follow only edges present in the walking world.
 export function shoreWalkingRoute(world,player,id){
   if(typeof id!=='string')return null;
-  const coastStop=world.hinterland && (id.startsWith('inland-')||['dunes','fishmarket','quay','breakwater'].includes(id));
+  const coastStop=world.hinterland && (id.startsWith('inland-')||['dunes','fishmarket','quay','breakwater','seacave'].includes(id));
   if(!coastStop && (!world.expeditionWetland || !shoreStops.includes(id)))return null;
   const adjacency=new Map(),cost=new Map(),previous=new Map();
   let start=null;
@@ -213,15 +213,16 @@ export function atlasLocal(data){
       markers.push({x:p.x*scale,z:p.z*scale,label:'魚市場の釣り桟橋'});
     }
   }
-  return {...m,markers,sample,lines,contours,lakeBanks,valleyBanks,townBanks,span:Math.max(len,maxX-minX)*1.18,cx:(minX+maxX)/2,cz:len/2};
+  const cables=world.hinterland?.lift?[world.hinterland.lift.cable.map(p=>[p.x*scale,p.z*scale,p.height*scale])]:[];
+  return {...m,markers,sample,lines,cables,contours,lakeBanks,valleyBanks,townBanks,span:Math.max(len,maxX-minX)*1.18,cx:(minX+maxX)/2,cz:len/2};
 }
 function shaded(hex,k){
   const n=parseInt(hex.slice(1),16);
   return 'rgb('+[n>>16,(n>>8)&255,n&255].map(c=>Math.min(255,Math.round(c*k))).join(',')+')';
 }
 // Topology and face paint stay fixed while the player rotates the survey.
-function terrainPainter(model){
-  const {points,faces}=model,px=new Float64Array(points.length),py=new Float64Array(points.length);
+function terrainPainter(model,faces){
+  const {points}=model,px=new Float64Array(points.length),py=new Float64Array(points.length);
   const depth=new Float64Array(points.length),centre=new Float64Array(faces.length);
   const order=Array.from({length:faces.length},(_,i)=>i);
   const paint=faces.map(([a,,c])=>shaded(points[a].color,Math.max(.74,Math.min(1.15,.96+(points[a].h-points[c].h)*.32))));
@@ -237,6 +238,8 @@ function terrainPainter(model){
     ctx.lineWidth=.55;
     for(const i of order){
       const [a,b,c]=faces[i];
+      if((px[a]<-1 && px[b]<-1 && px[c]<-1)||(px[a]>w+1 && px[b]>w+1 && px[c]>w+1) ||
+         (py[a]<-1 && py[b]<-1 && py[c]<-1)||(py[a]>h+1 && py[b]>h+1 && py[c]>h+1))continue;
       ctx.fillStyle=ctx.strokeStyle=paint[i];
       ctx.beginPath();ctx.moveTo(px[a],py[a]);ctx.lineTo(px[b],py[b]);ctx.lineTo(px[c],py[c]);ctx.closePath();ctx.fill();ctx.stroke();
     }
@@ -249,16 +252,24 @@ export function openRelief(host,data,onClose){
   panel.innerHTML='<strong>世界の立体地図</strong><canvas aria-label="一本指で回転、二本指で移動と拡大" style="width:100%;height:0;flex:1;touch-action:none"></canvas><small></small><div style="display:flex;gap:4px"><button type="button">この地域</button><button type="button" aria-label="縮小">−</button><button type="button" aria-label="拡大">＋</button><button type="button">現在地</button><button type="button">地図に戻る</button></div>';
   host.appendChild(panel);
   const [switcher,minus,plus,locate,close]=panel.querySelectorAll('button'),canvas=panel.querySelector('canvas'),ctx=canvas.getContext('2d');
-  const world=atlasWorld(data),isShore=!!(data.world.expeditionWetland||data.world.hinterland);
+  const basin=data.basin,world=basin||atlasWorld(data),isShore=!data.atSea && !!(data.world.expeditionWetland||data.world.hinterland);
   let local=isShore?atlasLocal(data):null,model=local||world,yaw=-.18,pitch=.86,zoom=1,focus=null,route=null,selected='';
-  let picker,walk;
+  let picker,walk,shipPin,updateShip;
+  if(model===basin){yaw=-.57; pitch=.98;}
+  if(data.atSea){
+    switcher.hidden=true;
+    shipPin=document.createElement('span');shipPin.setAttribute('aria-label',data.vehicleLabel||'航行中の船');
+    shipPin.textContent='●';shipPin.style.cssText='position:absolute;color:#b94422;font:900 19px system-ui;line-height:1;text-shadow:0 0 2px white;transform:translate(-50%,-50%);pointer-events:none';
+    panel.appendChild(shipPin);
+  }
   if(isShore){
     picker=document.createElement('select');picker.setAttribute('aria-label','徒歩で向かう場所');
     picker.add(new Option('行き先を選ぶ',''));
-    const stops=data.world.hinterland?['fishmarket','quay','breakwater','dunes','inland-apron','inland-grove','inland-reedbridge','inland-farmyard','inland-gaugebeach','inland-moraineseat','inland-snowtracks','inland-ptarmigan','inland-highsummit']:shoreStops;
+    const stops=data.world.hinterland?['fishmarket','quay','breakwater','seacave','dunes','inland-apron','inland-grove','inland-reedbridge','inland-farmyard','inland-gaugebeach','inland-moraineseat','inland-snowtracks','inland-ptarmigan','inland-highsummit']:shoreStops;
     if(data.world.hinterland?.city)stops.push('inland-city-station','inland-city-bakery','inland-city-market','inland-city-eastbank','inland-city-tower');
     if(data.world.hinterland?.valley)stops.push('inland-home-yard','inland-home-house','inland-home-garden','inland-home-pond','inland-home-bigtree');
     if(data.world.hinterland?.dry)stops.push('inland-dry-windnotch','inland-dry-caravan','inland-dry-canyon','inland-dry-oasis');
+    if(data.world.hinterland?.lift)stops.push('inland-lift-torii','inland-lift-platform');
     for(const stop of stops){
       const spot=data.world.spots.find(s=>s.id===stop);
       if(spot)picker.add(new Option(spot.label,spot.id));
@@ -276,16 +287,22 @@ export function openRelief(host,data,onClose){
     const dpr=Math.min(2,devicePixelRatio||1),pixelsW=Math.round(w*dpr),pixelsH=Math.round(h*dpr);
     if(canvas.width!==pixelsW)canvas.width=pixelsW;
     if(canvas.height!==pixelsH)canvas.height=pixelsH;
-    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.lineCap='butt';ctx.lineJoin='miter';ctx.setLineDash([]);ctx.fillStyle='#dbe8dd';ctx.fillRect(0,0,w,h);
+    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.lineCap='butt';ctx.lineJoin='miter';ctx.setLineDash([]);ctx.fillStyle=model===basin?'#f3eedc':'#dbe8dd';ctx.fillRect(0,0,w,h);
     const k=Math.min(w,h)*zoom/model.span,co=Math.cos(yaw),si=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
     const cx=focus?.x??model.cx,cz=focus?.z??model.cz;
     function project(x,z,e){
       x-=cx;z-=cz;const depth=-x*si+z*co;
       return [w*.5+k*(x*co+z*si),h*.52-k*(depth*sp+e*cp),depth*cp-e*sp];
     }
-    if(!painters.has(model))painters.set(model,terrainPainter(model));
-    painters.get(model)(ctx,w,h,k,co,si,cp,sp,cx,cz);
-    for(const banks of [model.lakeBanks,model.townBanks,model.valleyBanks]){
+    if(model.channel){
+      ctx.beginPath();
+      model.channel.forEach(([x,z],i)=>{const [u,v]=project(x,z,0);if(i)ctx.lineTo(u,v);else ctx.moveTo(u,v);});
+      ctx.closePath();ctx.fillStyle='#a3cbd0';ctx.fill();
+    }
+    const faces=zoom<1.55 && model.overviewFaces ? model.overviewFaces : model.faces;
+    if(!painters.has(faces))painters.set(faces,terrainPainter(model,faces));
+    painters.get(faces)(ctx,w,h,k,co,si,cp,sp,cx,cz);
+    for(const banks of model.rivers??[model.lakeBanks,model.townBanks,model.valleyBanks]){
       if(!banks?.length)continue;
       ctx.beginPath();ctx.moveTo(...project(...banks[0][0]).slice(0,2));
       for(const q of banks)ctx.lineTo(...project(...q[0]).slice(0,2));
@@ -301,9 +318,12 @@ export function openRelief(host,data,onClose){
     }
     function drawLine(line,color,width){
       ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineJoin='round';ctx.lineCap='round';
-      ctx.beginPath();line.forEach(([x,z],i)=>{const [a,b]=project(x,z,model.sample(x,z).h+.02);if(i)ctx.lineTo(a,b);else ctx.moveTo(a,b);});ctx.stroke();
+      ctx.beginPath();line.forEach(([x,z,e],i)=>{const [a,b]=project(x,z,e??(model.sample(x,z).h+.02));if(i)ctx.lineTo(a,b);else ctx.moveTo(a,b);});ctx.stroke();
     }
-    for(const line of model.lines)drawLine(line,model===world?'#4e98a7':'#806f56',model===local&&isShore?1.5:2.4);
+    for(const line of model.coastlines??[])drawLine(line,'#6d9890',1);
+    for(const line of model.lines)drawLine(line,model===world&&!basin?'#4e98a7':'#806f56',model===basin?.85:model===local&&isShore?1.5:2.4);
+    for(const line of model.piers??[])drawLine(line,'#65492f',2.3);
+    for(const cable of model.cables??[])drawLine(cable,'#725777',1.35);
     if(model===world){
       for(const r of model.routes){
         ctx.setLineDash(r.sea?[2,3]:[4,3]);
@@ -321,34 +341,57 @@ export function openRelief(host,data,onClose){
       }
     }
     if(model===local && route)drawLine(mapPath([route.foot,...route.waypoints]),'#ac4b25',3.5);
-    let used=[];
-    const priority=m=>m.here?2:m.id===selected||m.layer?1:0;
+    const used=[];
+    const regional={'sea-landing':'本土の港','jungle-landing':'ジャングル島の港','inland-highsummit':'雪嶺','inland-city-square':'庄内川の街','inland-dry-oasis':'砂漠のオアシス','inland-grove':'こなら林','inland-lift-platform':'山ろく駅','upper-platform':'星の上駅'};
+    const priority=m=>m.here?5:m.id===selected||m.layer?4:(m.id?.endsWith('-landing')||m.id==='upper-platform')?3:regional[m.id]?2:0;
     for(const m of [...model.markers].sort((a,b)=>priority(b)-priority(a))){
+      if(m.here && data.atSea)continue;
       const [x,y]=project(m.x,m.z,m.h??model.sample(m.x,m.z).h+.05);
       ctx.beginPath();ctx.arc(x,y,m.here?5:2.7,0,Math.PI*2);ctx.fillStyle=m.here?'#b94422':m.layer==='sky'?'#685486':m.layer==='deep'?'#235b77':'#26494a';ctx.fill();
+      if(model===basin && zoom<1.45 && !m.here && !m.layer && !regional[m.id])continue;
+      const label=model===basin && zoom<1.45 && regional[m.id] ? (m.id==='sea-landing'?m.label:regional[m.id]):m.label;
       ctx.font='bold 12px system-ui';
-      const width=ctx.measureText(m.label).width+12;
+      const width=ctx.measureText(label).width+12;
       if(!m.here&&used.some(p=>Math.abs(x-p.x)<(width+p.width)/2&&Math.abs(y-p.y)<18))continue;
-      used.push({x,y,width});ctx.textAlign='center';ctx.font='bold 12px system-ui';ctx.lineWidth=3;ctx.strokeStyle='#fbf6e9';ctx.strokeText(m.label,x,y-8);ctx.fillText(m.label,x,y-8);
+      used.push({x,y,width});ctx.textAlign='center';ctx.font='bold 12px system-ui';ctx.lineWidth=3;ctx.strokeStyle='#fbf6e9';ctx.strokeText(label,x,y-8);ctx.fillText(label,x,y-8);
+    }
+    if(model===basin){
+      const ox=25,oy=30,dx=si,dy=-co*sp,length=Math.hypot(dx,dy);
+      const nx=dx/length,ny=dy/length;
+      ctx.beginPath();ctx.arc(ox,oy,18,0,Math.PI*2);ctx.fillStyle='#f7f3e5';ctx.fill();
+      ctx.strokeStyle='#899a91';ctx.lineWidth=1;ctx.stroke();
+      ctx.beginPath();ctx.moveTo(ox+11*nx,oy+11*ny);ctx.lineTo(ox-7*nx-4*ny,oy-7*ny+4*nx);ctx.lineTo(ox-7*nx+4*ny,oy-7*ny-4*nx);ctx.closePath();ctx.fillStyle='#38585b';ctx.fill();
+      ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillText('北',ox+23*nx,oy+23*ny+3);
+    }
+    if(shipPin){
+      updateShip=()=>{
+        const pos=data.shipPosition();
+        if(!pos){dispose();return;}
+        const [x,y]=project(pos.x,pos.z,pos.h??0);
+        shipPin.hidden=x<0 || x>w || y<0 || y>h;
+        shipPin.style.left=(canvas.offsetLeft+x)+'px';shipPin.style.top=(canvas.offsetTop+y)+'px';
+      };
+      updateShip();
     }
   }
   function refresh(){
     const shore=isShore && model===local;
-    panel.querySelector('strong').textContent=shore?(data.world.hinterland?'港・水鏡湖・雪嶺の立体地図':'森・水鏡湖・雪嶺の立体地図'):model===world?'世界の立体地図':'足もとの立体地図';
+    panel.querySelector('strong').textContent=shore?(data.world.hinterland?'港・水鏡湖・雪嶺の立体地図':'森・水鏡湖・雪嶺の立体地図'):model===basin?'本土と島の立体地図':model===world?'世界の立体地図':'足もとの立体地図';
     panel.querySelector('small').textContent=shore
       ? route?'道順　'+route.waypoints.map(q=>q.label).join(' → '):selected?'現在地は小道の外です。茶色の道に戻ると道順を案内できます。':'茶色は歩ける小道、青緑は水辺です。'
-      : model===world?'見つけた地域の山並みと水系。破線は記録した経路です。なぞって回転。':'歩いている地形の高さと現在地。なぞって回転。';
+      : model===basin?'茶色は道、破線は船の航路、紫はゴンドラ。余白は測量範囲外です。':model===world?'見つけた地域の山並みと水系。破線は記録した経路です。なぞって回転。':'歩いている地形の高さと現在地。なぞって回転。';
     if(picker){picker.parentElement.style.display=shore?'flex':'none';walk.disabled=!route;}
     locate.disabled=!model.markers.some(m=>m.here);
     locate.textContent=focus?'全景':'現在地';
-    switcher.textContent=model===world?'この地域':'世界全体';draw();
+    if(data.vehicleLabel)close.textContent='ゴンドラへ戻る';
+    switcher.textContent=model===world?'この地域':basin?'本土と島':'世界全体';draw();
   }
-  switcher.onclick=()=>{if(!local)local=atlasLocal(data);model=model===world?local:world;zoom=1;focus=null;refresh();};
+  switcher.onclick=()=>{if(!local)local=atlasLocal(data);model=model===world?local:world;zoom=1;focus=null;if(model===basin){yaw=-.57;pitch=.98;}refresh();};
   minus.onclick=()=>{zoom=Math.max(.65,zoom/1.25);draw();};plus.onclick=()=>{zoom=Math.min(3.5,zoom*1.25);draw();};
   let pendingDraw=0;
   const invalidate=()=>{if(!pendingDraw)pendingDraw=requestAnimationFrame(()=>{pendingDraw=0;draw();});};
   locate.onclick=()=>{
-    focus=focus?null:model.markers.find(m=>m.here);
+    focus=focus?null:data.atSea?data.shipPosition():model.markers.find(m=>m.here);
     zoom=focus?2.5:1;refresh();
   };
   const fingers=new Map();
@@ -384,6 +427,8 @@ export function openRelief(host,data,onClose){
   };
   canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>fingers.delete(e.pointerId);
   const observer=new ResizeObserver(draw);observer.observe(canvas);
-  function dispose(){observer.disconnect();if(pendingDraw)cancelAnimationFrame(pendingDraw);panel.remove();onClose();}
+  const shipClock=shipPin?setInterval(()=>updateShip?.(),160):null;
+  let disposed=false;
+  function dispose(){if(disposed)return;disposed=true;if(shipClock)clearInterval(shipClock);observer.disconnect();if(pendingDraw)cancelAnimationFrame(pendingDraw);panel.remove();onClose();}
   close.onclick=dispose;refresh();close.focus();return dispose;
 }
