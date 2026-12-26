@@ -1,5 +1,6 @@
 // The boatwright's tidal cradle is one draw, built around the slip's working
 // axis. The opened garboards reveal real bent frames and floor timbers.
+import {boatyardSilhouette} from './shipyard-silhouette.mjs';
 import {createWorldBatch} from './city-quarter.mjs';
 
 export function addSlipway(T,scene,yard,terrain,keep){
@@ -127,6 +128,8 @@ export function addSlipway(T,scene,yard,terrain,keep){
   const geometry=keep(b.finish());
   geometry.deleteAttribute('uv');geometry.deleteAttribute('lamp');
   const mesh=new T.Mesh(geometry,wood);mesh.name='coast:boatwright-slip';mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);
+  const distant=new T.Mesh(keep(boatyardSilhouette(T,x,z,terrain)),wood);
+  distant.name='coast:boatwright-silhouette';distant.visible=false;scene.add(distant);
   // Supply the same near-plane protection used by occupied premises. The
   // gantry legs do not make opaque boxes all the way to the overhead pulley.
   const solids=yard.solids.map(o=>{
@@ -134,5 +137,10 @@ export function addSlipway(T,scene,yard,terrain,keep){
     return new T.Box3(new T.Vector3(o.x-o.hd,-14,-o.z-o.hw),new T.Vector3(o.x+o.hd,top,-o.z+o.hw));
   });
   (scene.userData.cityCamera ||= []).push({x,z,r:265,solids});
-  return player=>{mesh.visible=(player.x-x)**2+(player.z-z)**2<2450**2;};
+  return player=>{
+    const distance=(player.x-x)**2+(player.z-z)**2;
+    const detailed=distance<(mesh.visible?2010:1800)**2;
+    mesh.visible=detailed;
+    distant.visible=!detailed && distance<((scene.fog?.far||6500)+750)**2;
+  };
 }
