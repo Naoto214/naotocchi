@@ -1,0 +1,399 @@
+{
+  "platform": "Linux WebKit, simulated iPhone 13 layout, DPR 1",
+  "samples": [
+    {
+      "iteration": 1,
+      "mode": "whole",
+      "pose": "market",
+      "motion": "turn",
+      "seconds": 4.211,
+      "frames": 11,
+      "p95Ms": 590,
+      "calls": 112,
+      "triangles": 157001,
+      "dpr": 1,
+      "textures": 30
+    },
+    {
+      "iteration": 1,
+      "mode": "whole",
+      "pose": "jetty",
+      "motion": "turn",
+      "seconds": 4.336,
+      "frames": 14,
+      "p95Ms": 675,
+      "calls": 97,
+      "triangles": 139552,
+      "dpr": 1,
+      "textures": 30
+    },
+    {
+      "iteration": 1,
+      "mode": "whole",
+      "pose": "arch",
+      "motion": "turn",
+      "seconds": 4.19,
+      "frames": 15,
+      "p95Ms": 590,
+      "calls": 46,
+      "triangles": 88826,
+      "dpr": 1,
+      "textures": 30
+    },
+    {
+      "iteration": 1,
+      "mode": "visible",
+      "pose": "market",
+      "motion": "turn",
+      "seconds": 4.038,
+      "frames": 21,
+      "p95Ms": 370,
+      "calls": 106,
+      "triangles": 136095,
+      "dpr": 1,
+      "textures": 30
+    },
+    {
+      "iteration": 1,
+      "mode": "visible",
+      "pose": "jetty",
+      "motion": "turn",
+      "seconds": 4.034,
+      "frames": 29,
+      "p95Ms": 202,
+      "calls": 104,
+      "triangles": 99982,
+      "dpr": 1,
+      "textures": 30
+    },
+    {
+      "iteration": 1,
+      "mode": "visible",
+      "pose": "arch",
+      "motion": "turn",
+      "seconds": 4.027,
+      "frames": 38,
+      "p95Ms": 413,
+      "calls": 46,
+      "triangles": 64246,
+      "dpr": 1,
+      "textures": 30
+    },
+    {
+      "iteration": 1,
+      "mode": "atlas",
+      "pose": "market",
+      "motion": "turn",
+      "seconds": 4.192,
+      "frames": 12,
+      "p95Ms": 476,
+      "calls": 112,
+      "triangles": 137933,
+      "dpr": 1,
+      "textures": 31
+    },
+    {
+      "iteration": 1,
+      "mode": "atlas",
+      "pose": "jetty",
+      "motion": "turn",
+      "seconds": 4.205,
+      "frames": 6,
+      "p95Ms": 1027,
+      "calls": 95,
+      "triangles": 105483,
+      "dpr": 1,
+      "textures": 31
+    },
+    {
+      "iteration": 1,
+      "mode": "atlas",
+      "pose": "arch",
+      "motion": "turn",
+      "seconds": 4.12,
+      "frames": 7,
+      "p95Ms": 985,
+      "calls": 46,
+      "triangles": 63214,
+      "dpr": 1,
+      "textures": 31
+    },
+    {
+      "iteration": 2,
+      "mode": "atlas",
+      "pose": "market",
+      "motion": "turn",
+      "seconds": 4.157,
+      "frames": 7,
+      "p95Ms": 1021,
+      "calls": 112,
+      "triangles": 123042,
+      "dpr": 1,
+      "textures": 31
+    },
+    {
+      "iteration": 2,
+      "mode": "atlas",
+      "pose": "jetty",
+      "motion": "turn",
+      "seconds": 4.212,
+      "frames": 9,
+      "p95Ms": 585,
+      "calls": 96,
+      "triangles": 97302,
+      "dpr": 1,
+      "textures": 31
+    },
+    {
+      "iteration": 2,
+      "mode": "atlas",
+      "pose": "arch",
+      "motion": "turn",
+      "seconds": 4.05,
+      "frames": 14,
+      "p95Ms": 487,
+      "calls": 46,
+      "triangles": 64650,
+      "dpr": 1,
+      "textures": 31
+    },
+    {
+      "iteration": 2,
+      "mode": "visible",
+      "pose": "market",
+      "motion": "turn",
+      "seconds": 4.426,
+      "frames": 7,
+      "p95Ms": 983,
+      "calls": 104,
+      "triangles": 136550,
+      "dpr": 1,
+      "textures": 30
+    },
+    {
+      "iteration": 2,
+      "mode": "visible",
+      "pose": "jetty",
+      "motion": "turn",
+      "seconds": 4.475,
+      "frames": 5,
+      "p95Ms": 1351,
+      "calls": 90,
+      "triangles": 104663,
+      "dpr": 1,
+      "textures": 30
+    },
+    {
+      "iteration": 2,
+      "mode": "visible",
+      "pose": "arch",
+      "motion": "turn",
+      "seconds": 4.129,
+      "frames": 13,
+      "p95Ms": 420,
+      "calls": 46,
+      "triangles": 64318,
+      "dpr": 1,
+      "textures": 30
+    },
+    {
+      "iteration": 2,
+      "mode": "whole",
+      "pose": "market",
+      "motion": "turn",
+      "seconds": 4.139,
+      "frames": 9,
+      "p95Ms": 646,
+      "calls": 112,
+      "triangles": 158987,
+      "dpr": 1,
+      "textures": 30
+    },
+    {
+      "iteration": 2,
+      "mode": "whole",
+      "pose": "jetty",
+      "motion": "turn",
+      "seconds": 4.347,
+      "frames": 11,
+      "p95Ms": 480,
+      "calls": 103,
+      "triangles": 141952,
+      "dpr": 1,
+      "textures": 30
+    },
+    {
+      "iteration": 2,
+      "mode": "whole",
+      "pose": "arch",
+      "motion": "turn",
+      "seconds": 4.172,
+      "frames": 16,
+      "p95Ms": 361,
+      "calls": 46,
+      "triangles": 88826,
+      "dpr": 1,
+      "textures": 30
+    }
+  ],
+  "revision": "c965335b",
+  "scope": "Local Linux WebKit with iPhone 13 layout; 4s turn at each pose in both orders, concurrent shared-host work",
+  "synchronizedFrameComparisons": {
+    "samples": [
+      [
+        "market",
+        {
+          "pixels": 146608,
+          "channels": 3,
+          "changed": 0,
+          "large": 0,
+          "mean": 0,
+          "cache": 0.1901647022445342,
+          "cacheLarge": 1,
+          "costMs": {
+            "whole": [
+              189,
+              231,
+              295,
+              464,
+              562,
+              493
+            ],
+            "visible": [
+              201,
+              199,
+              244,
+              416,
+              233,
+              269
+            ],
+            "atlas": [
+              264,
+              224,
+              212,
+              178,
+              258,
+              225
+            ]
+          }
+        }
+      ],
+      [
+        "jetty",
+        {
+          "pixels": 146608,
+          "channels": 3,
+          "changed": 0,
+          "large": 0,
+          "mean": 0,
+          "cache": 0.22057914074720797,
+          "cacheLarge": 0,
+          "costMs": {
+            "whole": [
+              404,
+              248,
+              439,
+              550,
+              348,
+              796
+            ],
+            "visible": [
+              333,
+              292,
+              213,
+              425,
+              419,
+              407
+            ],
+            "atlas": [
+              456,
+              454,
+              657,
+              580,
+              550,
+              463
+            ]
+          }
+        }
+      ],
+      [
+        "arch",
+        {
+          "pixels": 146608,
+          "channels": 3,
+          "changed": 0,
+          "large": 0,
+          "mean": 0,
+          "cache": 0.09492205973298411,
+          "cacheLarge": 0,
+          "costMs": {
+            "whole": [
+              298,
+              283,
+              204,
+              106,
+              126,
+              93
+            ],
+            "visible": [
+              160,
+              168,
+              104,
+              195,
+              182,
+              188
+            ],
+            "atlas": [
+              126,
+              147,
+              119,
+              192,
+              308,
+              208
+            ]
+          }
+        }
+      ],
+      [
+        "rotated",
+        {
+          "pixels": 146608,
+          "channels": 3,
+          "changed": 0,
+          "large": 0,
+          "mean": 0,
+          "cache": 0.004579104369020336,
+          "cacheLarge": 0,
+          "costMs": {
+            "whole": [
+              257,
+              161,
+              265,
+              656,
+              294,
+              212
+            ],
+            "visible": [
+              125,
+              251,
+              236,
+              135,
+              151,
+              127
+            ],
+            "atlas": [
+              223,
+              189,
+              184,
+              163,
+              120,
+              98
+            ]
+          }
+        }
+      ]
+    ],
+    "errors": 0,
+    "failed": 0
+  }
+}
