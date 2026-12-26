@@ -3107,7 +3107,7 @@
       trial.city.walls=trial.city.walls.filter(p=>p.kind!=='city:tree'||!intrudes(p));
       const oldLimit=trial.northLimit,oldExtent=trial.extent;
       trial.northLimit=x=>oldLimit(x)+2590*fade(4130,5590,x);
-      trial.extent=z=>Math.max(oldExtent(z),6170+3120*fade(7690,8540,z));
+      trial.extent=z=>z<=7690?oldExtent(z):Math.max(oldExtent(z),6170+3120*fade(7690,8540,z));
       world.len+=2590;
       const solids=[],palms=[],tents=[],talus=[];
       const noise=(a,b)=>{const n=Math.sin(81.17*a+.739*b)*31645.31;return n-Math.floor(n);};
@@ -3383,7 +3383,10 @@
       const treeAt=point('bigtree'),tree={x:treeAt.x+126,z:treeAt.z-110};
       solids.push({x:tree.x,z:tree.z,r:28,hw:28,hd:28,shape:'circle',role:'solid',kind:'valley:elm'});
       const old=trial.extent;
-      trial.extent=z=>Math.max(old(z),6170+325*fade(5300,5700,z)*(1-fade(7240,7820,z)));
+      trial.extent=z=>{
+        const extra=325*fade(5300,5700,z)*(1-fade(7240,7820,z));
+        return extra>0?Math.max(old(z),6170+extra):old(z);
+      };
       world.maxX=Math.max(world.maxX,6495);
       const porch=(x,z)=>plots.find(b=>b.kind==='engawa' && Math.abs(x-b.x)<b.w*.5 && z>b.z-b.d*.5-22 && z<b.z+b.d*.5);
       const frogs={x:pool.x+83,z:pool.z+37,awake:env=>!!env && ['spring','summer'].includes(env.season) &&

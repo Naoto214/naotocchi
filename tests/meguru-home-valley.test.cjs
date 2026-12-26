@@ -23,6 +23,7 @@ const base='coastArt=B&harborLife=1&seaScenery=1&coastHinterland=1';
 test('native neighbourhood dimensions, walk, spring and occupied veranda share the lake survey',async()=>{
   const {w,sim,M,registry}=survey(base+'&coastCity=1&coastRainshadow=1&coastValley=1'),v=w.hinterland.valley;
   const home=M.buildWorld('home',registry,{world3d:true});
+  assert.equal(w.hinterland.extent(0),2500);
   assert.equal(v.sites.length,home.spots.length);
   for(const q of home.spots)for(const t of home.spots){
     const a=v.point(q.id),b=v.point(t.id);
@@ -58,7 +59,10 @@ test('native neighbourhood dimensions, walk, spring and occupied veranda share t
   }
 });
 test('the valley activates specifically within the private harbour watershed',()=>{
-  for(const config of ['coastValley=1',base,base.replace('coastArt=B','coastArt=A')+'&coastValley=1']){
+  const previous=survey(base).w.hinterland,trial=survey(base+'&coastValley=1').w.hinterland;
+  for(const z of [0,2600,3050,4330,5300,7820,8600])assert.equal(trial.extent(z),previous.extent(z));
+  assert.ok(trial.extent(6100)>previous.extent(6100));
+  for(const config of ['coastValley=1',base.replace('coastArt=B','coastArt=A')+'&coastValley=1']){
     assert.equal(survey(config).w.hinterland?.valley,undefined);
   }
 });
