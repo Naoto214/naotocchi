@@ -437,6 +437,22 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
         record('grass',shrub?1:0,x,z,shrub?35+i*3:18+i*2.3,a);
       }
     }
+    if(world.hinterland?.duneSaddle){
+      // Sand binds around tussocks on the upwind shoulder. Woody leaves fill
+      // sheltered pockets to leeward; leave the crest open between hummocks.
+      for(let patch=0;patch<25;patch++){
+        const z=5950+patch*42+37*Math.sin(patch*1.87);
+        const lee=patch%3===1;
+        const cx=lee?2290+130*Math.cos(patch*2.65):1955+120*Math.sin(patch*1.54);
+        const angle=patch*2.39996, spread=15+patch%4*6;
+        for(let i=0;i<4;i++){
+          const a=angle+i*2.39996, x=cx+Math.cos(a)*spread*Math.sqrt(i);
+          const pz=z+Math.sin(a)*spread*.7*Math.sqrt(i);
+          if(free(x,pz,10))
+            record('grass',lee && i<2?1:0,x,pz,(lee?39:29)+8*Math.sin(a),a);
+        }
+      }
+    }
     // Maritime lilies take root on the upper wrack line, out of the surf.
     // Leave the centre of the path and both ends of the gangway clear.
     for(let z=4250;z<5610;z+=118) {

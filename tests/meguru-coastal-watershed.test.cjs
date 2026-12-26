@@ -102,3 +102,24 @@ test('the lake blocks deep-water walking in the shared coast, and the trip journ
   assert.equal(sim.world.hinterland.survey.expeditionWetland.entries().length,2);
   assert.equal(trial(true).world.hinterland.survey.expeditionWetland.entries().length,0);
 });
+
+test('the northern dune saddle can be crossed off trail from the cape to the west shore and back', async ()=>{
+  const {M,sim,world}=trial(true);
+  const {terrainGrid}=await import('../meguru-3d.mjs');
+  const ground=terrainGrid(world,M,M.worldObjects3d(world).objects);
+  const route=[[900,5550],[1224,6018],[2070,6520],[2790,6412],
+    [2826,6484],[2940,6520],[3070,6540],[3215,5700]];
+  sim.setPlayer(...route[0]);
+  for(const [x,z] of [...route.slice(1),...route.slice(0,-1).reverse()])walk(sim,{x,z},world);
+  // Four transects clear the visibly raised sand, well away from mapped paths.
+  for(const z of [6360,6440,6520,6600]){
+    const p=M.nearestPath({x:2500,z},world);
+    assert.ok(p.dist-p.half>300);
+    assert.ok(world.hinterland.duneSaddle(2200,z)>40);
+    sim.setPlayer(2110,z);
+    walk(sim,{x:2940,z},world);
+    for(let x=2110;x<=2850;x+=50)
+      assert.ok(Math.abs(ground.walkY(x+20,z)-ground.walkY(x,z))<20);
+  }
+  assert.ok(world.props.some(p=>p.struct==='searock' && p.z>7000 && p.x>2300));
+});

@@ -840,6 +840,7 @@ function* sampleTerrain(world,M,objects,sliceRows) {
         }
         h+=(land-h)*blend;
       }
+      h+=inlet.duneSaddle?.(x,z)??0;
     }
     for (const f of world.harbour?.facilities || []) {
       const outside = Math.max(Math.abs(x-f.x)-f.width/2,Math.abs(z-f.z)-f.depth/2);

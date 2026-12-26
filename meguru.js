@@ -3064,7 +3064,29 @@
       const brook={id:'port-alder-brook',kind:'creek',half:56,pts:brookPts,nodes:[],crossings:streamCrossings3d(world,brookPts,[],[])};
       world._streams3d=streams3d(world).concat(brook);
       const distance=indexWetlandChannel(brook);
-      const trial={dx,dz,mask,extent,northLimit,section,brook,distance,survey:local,observations:[
+      // Wind has cut a saddle through the former back edge of the beach.
+      // Both shoulders, the hollow between them and the lee slope are walkable.
+      function duneSaddle(x,z){
+        if(z<=5740 || z>=7100 || x<=1540 || x>=3030)return 0;
+        const along=z-6460,crest=2185+74*Math.sin(along/255);
+        const across=(x-crest)/(x<crest?255:365);
+        const shoulders=49+82*(1-Math.exp(-((along/240)**2)));
+        const edge=fade(5740,5960,z)*(1-fade(6800,7100,z))*
+          fade(1540,1720,x)*(1-fade(2770,3030,x));
+        return shoulders*Math.exp(-across*across)*edge;
+      }
+      // These old side/backdrop meshes were designed to seal a stage.
+      // Replace only the outcrops seated in this saddle with embedded shingle;
+      // keep the two large end rocks and all prop indices used by seeded art.
+      world.props=world.props.map(p=>{
+        if(p.x>1540 && p.x<2700 && p.z>5960 && p.z<6860 && objectType3d(p)==='parasol')
+          return {x:p.x,z:p.z,ang:p.ang,emoji:'🌿',layer:'ground',size:41,solid:false};
+        if(!['duneridge','seacliff'].includes(p.struct) ||
+            !['side','frame'].includes(p.layer) || p.x<1850 || p.x>2510 ||
+            p.z<6000 || p.z>6850)return p;
+        return {x:p.x,z:p.z,ang:p.ang,emoji:'🪨',layer:'ground',size:30+p.size*.022,solid:false};
+      });
+      const trial={dx,dz,mask,extent,northLimit,section,brook,distance,duneSaddle,survey:local,observations:[
         {spot:'inland-grove',x:dx-788,z:dz+1420,label:'樹皮のくぼみを調べる',note:'樹液がしみ出す木肌に、小さな虫の食べ跡。遠くでカモメが鳴いている。'},
         {spot:'inland-farmyard',x:dx+850,z:dz+1460,label:'収穫かごをのぞく',note:'籠には朝どれの青菜。畑の道から今日も港の魚市場へ運ばれる。'}
       ]};
