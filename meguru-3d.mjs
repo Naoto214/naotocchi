@@ -15,6 +15,25 @@ import { createSoftwareRenderer } from './world-software.mjs';
 import { createWorldAtmosphere, windMaterial, shoreMaterial, waterPresence, environmentControls, roofSnowMaterial, roofSnowDepth } from './world-atmosphere.mjs';
 import { installWind, drawProjectedLife, createAquaticLife } from './world-ambient.mjs';
 
+// The coast stone material samples UVs even on the smallest visible rocks. Keep
+// each surviving corner's original spherical seam coordinates when culling.
+export function exposedMoundGeometry(source, withRockMap) {
+  const pos = source.attributes.position;
+  const positions = [], uvs = [], sourceUV = source.attributes.uv;
+  for (let f = 0; f < pos.count; f += 3) {
+    if (pos.getY(f) < -0.15 && pos.getY(f + 1) < -0.15 && pos.getY(f + 2) < -0.15) continue;
+    for (let i = f; i < f + 3; i++) {
+      positions.push(pos.getX(i), pos.getY(i), pos.getZ(i));
+      if (withRockMap) uvs.push(sourceUV.getX(i), sourceUV.getY(i));
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  if (withRockMap) g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  g.computeVertexNormals();
+  return g;
+}
+
 export const THREE_REVISION = THREE.REVISION;
 // Home's DOM cast owns its screen position. Align the clear ground beneath it,
 // without changing the exploration camera or inventing terrain collision.
@@ -1162,14 +1181,13 @@ function create3DRenderer(M, o, onLost) {
     return canvasTexture(c);
   }
   // 岩の かたまり(mound): 半分 うまった だ円。頂点を 内がわへ すこし ずらして ごつごつ(あたりの まる の そとへ 出ない)
-  function ruggedMound() {
+  function ruggedMound(withRockMap = false) {
     const g0 = new THREE.IcosahedronGeometry(1, 1), pos = g0.attributes.position;
     for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), k = 1 - 0.12 * hash01(Math.round(x * 1000) + ',' + Math.round(y * 1000) + ',' + Math.round(z * 1000)); pos.setXYZ(i, x * k, o.home?Math.max(0,y*k):y*k, z * k); }
     // Geometry pass(予算): 地面の 下に うまる 三角形(3 頂点とも y < −0.15)は つくらない(80 → 約 45)
-    const keepTri = []; for (let f = 0; f < pos.count; f += 3) if (!(pos.getY(f) < -0.15 && pos.getY(f + 1) < -0.15 && pos.getY(f + 2) < -0.15)) for (let k = 0; k < 3; k++) keepTri.push(pos.getX(f + k), pos.getY(f + k), pos.getZ(f + k));
+    const exposed = exposedMoundGeometry(g0, withRockMap);
     g0.dispose();
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(keepTri, 3)); g.computeVertexNormals();
-    return g;
+    return exposed;
   }
   // ぬれた 地面: まんなか くらく、ふちへ すける(たきつぼ の まわり・ながれ の まわり)
   function wetTexture(ground) {
@@ -1411,7 +1429,7 @@ function create3DRenderer(M, o, onLost) {
       // 小物は 三角形を けちる(そこ なし・かど すくなめ): くき 12・草 4・かさ 36・はしら 10
       stem: up(new THREE.CylinderGeometry(0.8, 1, 1, 6, 1, true)), blade: up(new THREE.ConeGeometry(1, 1, 4, 1, true)), petal: keep(new THREE.CircleGeometry(1, 6).rotateX(-Math.PI / 2)),
       statueHead: keep(statueHeadGeometry()), nut: keep(new THREE.IcosahedronGeometry(1, 0)), pebble: keep(new THREE.IcosahedronGeometry(1, 0).translate(0, 0.25, 0)), post: up(new THREE.CylinderGeometry(0.9, 1, 1, 5, 1, true)),
-      board: up(new THREE.BoxGeometry(1, 1, 0.12)), mound: keep(ruggedMound()), box: up(noBottom(new THREE.BoxGeometry(2, 1, 2))), roof4: up(new THREE.ConeGeometry(1, 1, 4)), roof6: up(new THREE.ConeGeometry(1, 1, 6)), roof8: up(new THREE.ConeGeometry(1, 1, 8)),
+      board: up(new THREE.BoxGeometry(1, 1, 0.12)), mound: keep(ruggedMound(panorama)), box: up(noBottom(new THREE.BoxGeometry(2, 1, 2))), roof4: up(new THREE.ConeGeometry(1, 1, 4)), roof6: up(new THREE.ConeGeometry(1, 1, 6)), roof8: up(new THREE.ConeGeometry(1, 1, 8)),
       wcone4: up(new THREE.ConeGeometry(1, 1, 4, 1, true)), wcone6: up(new THREE.ConeGeometry(1, 1, 6, 1, true)), ring: keep(new THREE.TorusGeometry(1, 0.08, 4, 12)),
       // Geometry pass(予算): かべの 前の うすい 板(まど・わく・入口・看板の 面)は 正面 1 まい(2 三角形)。箱(12)の 見えない 5 面を つくらない。
       // 原型の parts は 箱(rx / h / rz)の まま。rz が うすい(≤ 2.6)ものだけ ここで 板に する。正面 = ローカル +z(箱の 前の 面と おなじ いち)
