@@ -19,7 +19,8 @@ const interactive=!args.has('bench');
 const root=new URL('./',location.href);
 const engine=args.get('engine')||'three';
 const cdn=interactive && location.hostname!=='127.0.0.1' && location.hostname!=='localhost';
-let reset,notice;
+const resolution=args.get('quality')==='compact' ? .7 : 1;
+let reset,notice,measure,measuring=false;
 if(interactive){
   document.title='魚市場を同じカメラで見比べる';
   document.documentElement.lang='ja';document.body.className='viewer';
@@ -27,22 +28,29 @@ if(interactive){
   main.innerHTML=`<a href="/expedition/">試遊室に戻る</a><h1>魚市場を同じカメラで見比べる</h1>
     <p>船と店主が見える一瞬を3Dモデルに保存しました。どちらのエンジンでも、同じ形状と色を同じ位置から描きます。</p>
     <nav aria-label="描画エンジン"><a data-mode="three" href="?engine=three">Three.js</a><a data-mode="babylon" href="?engine=babylon">Babylon.js</a></nav>
+    <label>描画解像度 <select id="quality"><option value="full">原寸</option><option value="compact">各辺70%</option></select></label>
     <p id="status" role="status">港のモデルを読み込み中…</p>
-    <div id="screen"></div><p><button id="reset" type="button" disabled>撮影位置へ戻す</button></p>
+    <div id="screen"></div><p><button id="reset" type="button" disabled>撮影位置へ戻す</button> <button id="measure" type="button" disabled>5秒間見回して計測</button></p>
+    <output id="result" aria-live="polite"></output>
     <small>画面をドラッグするか、画面を選んで矢印キーを押すと、撮影位置の周囲を見渡せます。元の試遊版で見えていた範囲を収録しています。</small>
     <small>この比較では、海面や樹木の動き・空・音を除き、色を頂点に焼き付けています。</small>
     <small><a href="./three.png">Three.jsの撮影画像</a> · <a href="./babylon.png">Babylon.jsの撮影画像</a> · <a href="https://www.npmjs.com/package/babylonjs/v/7.54.3">Babylon.js 7.54.3（Apache-2.0）</a></small>`;
   document.body.append(main);
   main.querySelector('#screen').append(document.querySelector('canvas'));
   main.querySelectorAll('[data-mode]').forEach(a=>{if(a.dataset.mode===engine)a.setAttribute('aria-current','page');});
-  notice=main.querySelector('#status');reset=main.querySelector('#reset');
+  const quality=main.querySelector('#quality');
+  quality.value=resolution===1?'full':'compact';
+  quality.onchange=()=>{const url=new URL(location.href);url.searchParams.set('quality',quality.value);location.assign(url);};
+  for(const a of main.querySelectorAll('[data-mode]')){const link=new URL(a.href);link.searchParams.set('quality',quality.value);a.href=link.href;}
+  notice=main.querySelector('#status');reset=main.querySelector('#reset');measure=main.querySelector('#measure');
   window.addEventListener('unhandledrejection',()=>{
     notice.textContent='3D表示を読み込めませんでした。下の撮影画像で同じ構図を確認できます。';
   });
 }
 const ref=await (await fetch(new URL('frame-camera.json',root))).json();
 const canvas=document.querySelector('canvas');
-canvas.width=ref.width;canvas.height=ref.height;
+const renderWidth=Math.round(ref.width*resolution),renderHeight=Math.round(ref.height*resolution);
+canvas.width=renderWidth;canvas.height=renderHeight;
 canvas.style.width=ref.width+'px';canvas.style.height=ref.height+'px';
 const start=performance.now();
 function script(src,integrity){
@@ -56,7 +64,7 @@ if(engine==='three'){
   const T=await import(vendor+'three.module.min.js');
   const {GLTFLoader}=await import(vendor+'loaders/GLTFLoader.js');
   const renderer=new T.WebGLRenderer({canvas,antialias:false,alpha:false,preserveDrawingBuffer:true});
-  renderer.setPixelRatio(1);renderer.setSize(ref.width,ref.height,false);
+  renderer.setPixelRatio(1);renderer.setSize(renderWidth,renderHeight,false);
   const scene=new T.Scene();scene.background=new T.Color(ref.background);
   const camera=new T.PerspectiveCamera();
   camera.matrixAutoUpdate=false;
@@ -75,7 +83,7 @@ if(engine==='three'){
   const B=window.BABYLON;
   B.SceneLoader.ShowLoadingScreen=false;
   const renderer=new B.Engine(canvas,false,{alpha:false,preserveDrawingBuffer:true,stencil:false},false);
-  renderer.setHardwareScalingLevel(1);renderer.setSize(ref.width,ref.height);
+  renderer.setHardwareScalingLevel(1);renderer.setSize(renderWidth,renderHeight);
   const scene=new B.Scene(renderer);
   scene.useRightHandedSystem=true;
   scene.clearColor=B.Color4.FromHexString(ref.background+'ff');
@@ -95,31 +103,49 @@ if(interactive){
   setView(ref.view);
   for(let i=0;i<4;i++){await new Promise(requestAnimationFrame);draw();}
 }else draw();
-window.readyFrame={initialMs:performance.now()-start,ref,stats:stats()};
+const v=ref.view,rows=[0,1,2].map(i=>[v[i],v[i+4],v[i+8]]);
+const eye=[0,1,2].map(i=>-rows.reduce((sum,row,j)=>sum+row[i]*v[12+j],0));
+const pivot=eye.map((p,i)=>p-rows[2][i]*430);
+const dot=(a,b)=>a.reduce((n,x,i)=>n+x*b[i],0);
+function aim(yaw,pitch){
+  const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+  const [right,up,back]=rows.map(([x,y,z])=>[x*cy+z*sy,y,-x*sy+z*cy]);
+  const basis=[right,up.map((x,i)=>x*cp+back[i]*sp),back.map((x,i)=>x*cp-up[i]*sp)];
+  const pos=pivot.map((x,i)=>x+basis[2][i]*430),view=ref.view.slice();
+  for(let i=0;i<3;i++){for(let j=0;j<3;j++)view[j*4+i]=basis[i][j];view[12+i]=-dot(basis[i],pos);}
+  setView(view);
+}
+window.readyFrame={initialMs:performance.now()-start,ref,stats:stats(),renderWidth,renderHeight};
 if(interactive){
   notice.textContent=engine==='three'?'Three.js r170':'Babylon.js 7.54.3';
   reset.disabled=false;canvas.tabIndex=0;canvas.setAttribute('aria-label','魚市場の3Dビュー');
-  const v=ref.view,rows=[0,1,2].map(i=>[v[i],v[i+4],v[i+8]]);
-  const eye=[0,1,2].map(i=>-rows.reduce((sum,row,j)=>sum+row[i]*v[12+j],0));
-  const pivot=eye.map((p,i)=>p-rows[2][i]*430);
-  const dot=(a,b)=>a.reduce((n,x,i)=>n+x*b[i],0);
   let yaw=0,pitch=0,last=null;
   function rotate(deltaYaw,deltaPitch){
+    if(measuring)return;
     yaw=Math.max(-.48,Math.min(.48,yaw+deltaYaw));pitch=Math.max(-.22,Math.min(.22,pitch+deltaPitch));
-    const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
-    const [right,up,back]=rows.map(([x,y,z])=>[x*cy+z*sy,y,-x*sy+z*cy]);
-    const basis=[right,up.map((x,i)=>x*cp+back[i]*sp),back.map((x,i)=>x*cp-up[i]*sp)];
-    const pos=pivot.map((x,i)=>x+basis[2][i]*430),view=ref.view.slice();
-    for(let i=0;i<3;i++){for(let j=0;j<3;j++)view[j*4+i]=basis[i][j];view[12+i]=-dot(basis[i],pos);}
-    setView(view);draw();
+    aim(yaw,pitch);draw();
   }
   canvas.onpointerdown=e=>{if(last)return;last=[e.clientX,e.clientY,e.pointerId];canvas.setPointerCapture(e.pointerId);};
   canvas.onpointermove=e=>{if(!last || last[2]!==e.pointerId)return;rotate((last[0]-e.clientX)*.004,(last[1]-e.clientY)*.003);last=[e.clientX,e.clientY,e.pointerId];};
   canvas.onlostpointercapture=()=>{last=null;};
   canvas.onkeydown=e=>{const direction={ArrowLeft:[-.05,0],ArrowRight:[.05,0],ArrowUp:[0,.03],ArrowDown:[0,-.03]}[e.key];if(direction){e.preventDefault();rotate(...direction);}};
+  measure.disabled=false;
+  measure.onclick=async()=>{
+    if(measuring)return;
+    measure.disabled=reset.disabled=measuring=true;
+    const output=document.querySelector('#result');
+    output.textContent='計測中…';
+    try{
+      const result=await window.measureFrame(5,'orbit');
+      output.textContent=renderWidth+'×'+renderHeight+' px ・ '+result.fps.toFixed(1)+' fps ・ フレーム間隔 p95 '+result.p95FrameMs.toFixed(1)+' ms';
+    }finally{
+      yaw=pitch=0;setView(ref.view);draw();measure.disabled=reset.disabled=measuring=false;
+    }
+  };
   reset.onclick=()=>{yaw=pitch=0;setView(ref.view);draw();};
 }
-window.measureFrame=async function(seconds){
+window.measureFrame=async function(seconds,motion='still'){
+  setView(ref.view);
   // Warm caches and shaders before timing. RAF here measures whole presented
   // frames, not precision GPU time, and is capped by the display refresh rate.
   for(let i=0;i<8;i++){await new Promise(requestAnimationFrame);draw();}
@@ -127,12 +153,17 @@ window.measureFrame=async function(seconds){
   return await new Promise(resolve=>{
     function tick(t){
       timestamps.push(t);
-      const began=performance.now();draw();cpu.push(performance.now()-began);
       const elapsed=t-timestamps[0];
+      const phase=Math.min(elapsed/(seconds*1000),1)*Math.PI*2;
+      const began=performance.now();
+      if(motion==='orbit')aim(.32*Math.sin(phase),.10*Math.sin(phase*2));
+      draw();cpu.push(performance.now()-began);
       if(elapsed<seconds*1000){requestAnimationFrame(tick);return;}
       const dt=timestamps.slice(1).map((v,i)=>v-timestamps[i]).sort((a,b)=>a-b);
       cpu.sort((a,b)=>a-b);
-      resolve({stats:stats(),frames:dt.length,seconds:elapsed/1000,
+      const counts=stats();
+      setView(ref.view);draw();
+      resolve({stats:counts,motion,frames:dt.length,seconds:elapsed/1000,
         fps:dt.length*1000/elapsed,p95FrameMs:dt[Math.floor(.95*dt.length)],medianSubmitMs:cpu[Math.floor(.5*cpu.length)]});
     }
     requestAnimationFrame(tick);

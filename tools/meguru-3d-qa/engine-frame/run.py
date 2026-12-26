@@ -138,19 +138,29 @@ def main():
                 capture(page, base)
                 browser.close()
             if args.mode != "capture":
-                report = {"browser": args.browser, "scope": "material-neutral, static geometry", "engines": {}}
+                report = {"browser": args.browser, "scope": "fixed geometry, fixed or orbit camera", "engines": {}}
                 for engine in ["three", "babylon"]:
                     browser = open_browser()
                     page = browser.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=1, service_workers="block")
                     page.on("pageerror", lambda e: print("PAGE ERROR:", e, flush=True))
-                    page.goto(base + "/compare.html?bench=1&engine=" + engine, wait_until="domcontentloaded")
-                    page.wait_for_function("window.readyFrame", timeout=120000)
-                    ready = page.evaluate("window.readyFrame")
-                    timings = page.evaluate("s=>window.measureFrame(s)", args.seconds)
-                    page.locator("#frame").screenshot(path=args.out / (engine + ".png"), scale="css")
-                    if round(timings["stats"]["triangles"]) != ready["ref"]["triangles"]:
-                        raise AssertionError(f"{engine} triangle count differs: {timings}")
-                    report["engines"][engine] = {"initialMs": ready["initialMs"], "browserPssMiB": browser_pss_mib(), **timings}
+                    runs = {}
+                    for quality in ("full", "compact"):
+                        url = f"{base}/compare.html?bench=1&engine={engine}&quality={quality}"
+                        page.goto(url, wait_until="domcontentloaded")
+                        page.wait_for_function("window.readyFrame", timeout=120000)
+                        ready = page.evaluate("window.readyFrame")
+                        timings = {}
+                        for motion in ("still", "orbit"):
+                            sample = page.evaluate("([s,m])=>window.measureFrame(s,m)", [args.seconds, motion])
+                            if round(sample["stats"]["triangles"]) != ready["ref"]["triangles"]:
+                                raise AssertionError(f"{engine} triangle count differs in {quality}/{motion}")
+                            timings[motion] = sample
+                        runs[quality] = {"width": ready["renderWidth"], "height": ready["renderHeight"],
+                                         "initialMs": ready["initialMs"], "browserPssMiB": browser_pss_mib(),
+                                         "samples": timings}
+                        if quality == "full":
+                            page.locator("#frame").screenshot(path=args.out / (engine + ".png"), scale="css")
+                    report["engines"][engine] = runs
                     browser.close()
                     print(engine, report["engines"][engine], flush=True)
                 (args.out / "report.json").write_text(json.dumps(report, indent=2))
