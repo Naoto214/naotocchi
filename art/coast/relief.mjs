@@ -347,16 +347,36 @@ export function openRelief(host,data,onClose){
     const used=[];
     const regional={'sea-landing':'本土の港','jungle-landing':'ジャングル島の港','inland-highsummit':'雪嶺','inland-city-square':'庄内川の街','inland-dry-oasis':'砂漠のオアシス','inland-grove':'こなら林','inland-lift-platform':'山ろく駅','upper-platform':'星の上駅'};
     const priority=m=>m.here?5:m.id===selected||m.layer?4:(m.id?.endsWith('-landing')||m.id==='upper-platform')?3:regional[m.id]?2:0;
+    let walkingPin=null;
+    function labelAt(label,x,y){
+      ctx.textAlign='center';ctx.font='bold 12px system-ui';ctx.lineWidth=3;ctx.strokeStyle='#fbf6e9';
+      ctx.strokeText(label,x,y-8);ctx.fillText(label,x,y-8);
+    }
     for(const m of [...model.markers].sort((a,b)=>priority(b)-priority(a))){
       if(m.here && data.atSea)continue;
       const [x,y]=project(m.x,m.z,m.h??model.sample(m.x,m.z).h+.05);
-      ctx.beginPath();ctx.arc(x,y,m.here?5:2.7,0,Math.PI*2);ctx.fillStyle=m.here?'#b94422':m.layer==='sky'?'#685486':m.layer==='deep'?'#235b77':'#26494a';ctx.fill();
+      if(m.here){
+        walkingPin={x,y,label:m.label};
+      }else{
+        ctx.beginPath();ctx.arc(x,y,2.7,0,Math.PI*2);ctx.fillStyle=m.layer==='sky'?'#685486':m.layer==='deep'?'#235b77':'#26494a';ctx.fill();
+      }
       if(model===basin && zoom<1.45 && !m.here && !m.layer && !regional[m.id])continue;
       const label=model===basin && zoom<1.45 && regional[m.id] ? (m.id==='sea-landing'?m.label:regional[m.id]):m.label;
       ctx.font='bold 12px system-ui';
       const width=ctx.measureText(label).width+12;
-      if(!m.here&&used.some(p=>Math.abs(x-p.x)<(width+p.width)/2&&Math.abs(y-p.y)<18))continue;
-      used.push({x,y,width});ctx.textAlign='center';ctx.font='bold 12px system-ui';ctx.lineWidth=3;ctx.strokeStyle='#fbf6e9';ctx.strokeText(label,x,y-8);ctx.fillText(label,x,y-8);
+      if(!m.here){
+        if(used.some(p=>Math.abs(x-p.x)<(width+p.width)/2&&Math.abs(y-p.y)<18))continue;
+        // A label above a nearby landmark may extend into the location dot
+        // even when it clears the location label higher up.
+        if(walkingPin && Math.abs(x-walkingPin.x)<width/2+6 && y-22<walkingPin.y+6 && y-5>walkingPin.y-6)continue;
+      }
+      used.push({x,y,width});
+      if(!m.here)labelAt(label,x,y);
+    }
+    if(walkingPin){
+      const {x,y,label}=walkingPin;
+      ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.strokeStyle='#fff8e5';ctx.lineWidth=2.5;ctx.stroke();
+      ctx.fillStyle='#b94422';ctx.fill();labelAt(label,x,y);
     }
     if(model===basin){
       const ox=25,oy=30,dx=si,dy=-co*sp,length=Math.hypot(dx,dy);
