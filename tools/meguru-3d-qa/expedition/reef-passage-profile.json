@@ -1,0 +1,311 @@
+{
+  "final": {
+    "equipment": "Linux WebKit, iPhone 13 viewport, DPR1",
+    "lookGesture": true,
+    "reducedMotion": false,
+    "cave": {
+      "id": "sea",
+      "x": 403.76458685354703,
+      "z": 6191.724450531679,
+      "button": "魚屋さんに浜の話を聞く",
+      "three": true
+    },
+    "reef": {
+      "id": "deepsea",
+      "x": 0,
+      "z": 250,
+      "button": "うかぶ",
+      "three": true
+    },
+    "shelfWalkSteps": [
+      151,
+      150
+    ],
+    "return": {
+      "id": "sea",
+      "x": 400,
+      "z": 6200,
+      "button": "もぐる",
+      "three": true
+    },
+    "pageErrors": [],
+    "down": {
+      "submittedFrames": 36,
+      "largestProgressStep": 0.066,
+      "allSolid": true,
+      "oneCanvas": true,
+      "minimumActorCount": 1,
+      "minPitch": -0.055,
+      "samples": [
+        {
+          "progress": 0.066,
+          "depth": 20,
+          "heading": -0.444,
+          "pitch": -0.055,
+          "ambient": "sea",
+          "simulation": "sea"
+        },
+        {
+          "progress": 0.209,
+          "depth": 181,
+          "heading": -0.444,
+          "pitch": -0.055,
+          "ambient": "sea",
+          "simulation": "deepsea"
+        },
+        {
+          "progress": 0.344,
+          "depth": 437,
+          "heading": -0.444,
+          "pitch": -0.055,
+          "ambient": "sea",
+          "simulation": "deepsea"
+        },
+        {
+          "progress": 0.514,
+          "depth": 835,
+          "heading": -0.444,
+          "pitch": -0.055,
+          "ambient": "deepsea",
+          "simulation": "deepsea"
+        },
+        {
+          "progress": 0.674,
+          "depth": 1201,
+          "heading": -0.444,
+          "pitch": -0.055,
+          "ambient": "deepsea",
+          "simulation": "deepsea"
+        },
+        {
+          "progress": 0.895,
+          "depth": 1551,
+          "heading": -0.444,
+          "pitch": -0.055,
+          "ambient": "deepsea",
+          "simulation": "deepsea"
+        }
+      ]
+    },
+    "up": {
+      "submittedFrames": 38,
+      "largestProgressStep": 0.066,
+      "allSolid": true,
+      "oneCanvas": true,
+      "minimumActorCount": 1,
+      "minPitch": -1.1,
+      "samples": [
+        {
+          "progress": 0.023,
+          "depth": 1598,
+          "heading": 1.844,
+          "pitch": -0.055,
+          "ambient": "deepsea",
+          "simulation": "deepsea"
+        },
+        {
+          "progress": 0.181,
+          "depth": 1462,
+          "heading": 1.844,
+          "pitch": -0.055,
+          "ambient": "deepsea",
+          "simulation": "deepsea"
+        },
+        {
+          "progress": 0.339,
+          "depth": 1174,
+          "heading": 1.844,
+          "pitch": -0.055,
+          "ambient": "deepsea",
+          "simulation": "sea"
+        },
+        {
+          "progress": 0.519,
+          "depth": 755,
+          "heading": 1.988,
+          "pitch": -1.1,
+          "ambient": "deepsea",
+          "simulation": "sea"
+        },
+        {
+          "progress": 0.694,
+          "depth": 358,
+          "heading": 1.988,
+          "pitch": -1.1,
+          "ambient": "sea",
+          "simulation": "sea"
+        },
+        {
+          "progress": 0.887,
+          "depth": 57,
+          "heading": 1.988,
+          "pitch": -1.1,
+          "ambient": "sea",
+          "simulation": "sea"
+        }
+      ]
+    }
+  },
+  "reduced": {
+    "equipment": "Linux WebKit, iPhone 13 viewport, DPR1",
+    "lookGesture": false,
+    "reducedMotion": true,
+    "cave": {
+      "id": "sea",
+      "x": 404.3660728219427,
+      "z": 6192.002900810566,
+      "button": "干し網をしらべる",
+      "three": true
+    },
+    "reef": {
+      "id": "deepsea",
+      "x": 0,
+      "z": 250,
+      "button": "うかぶ",
+      "three": true
+    },
+    "shelfWalkSteps": [
+      150,
+      148
+    ],
+    "return": {
+      "id": "sea",
+      "x": 400,
+      "z": 6200,
+      "button": "もぐる",
+      "three": true
+    },
+    "pageErrors": [],
+    "down": {
+      "submittedFrames": 15,
+      "largestProgressStep": 0.066,
+      "allSolid": true,
+      "oneCanvas": true,
+      "minimumActorCount": 1,
+      "minPitch": -0.055,
+      "samples": [
+        {
+          "progress": 0.066,
+          "depth": 20,
+          "heading": -0.5,
+          "pitch": -0.055,
+          "ambient": "sea",
+          "simulation": "sea"
+        },
+        {
+          "progress": 0.198,
+          "depth": 163,
+          "heading": -0.5,
+          "pitch": -0.055,
+          "ambient": "sea",
+          "simulation": "deepsea"
+        },
+        {
+          "progress": 0.396,
+          "depth": 554,
+          "heading": -0.5,
+          "pitch": -0.055,
+          "ambient": "sea",
+          "simulation": "deepsea"
+        },
+        {
+          "progress": 0.528,
+          "depth": 867,
+          "heading": -0.5,
+          "pitch": -0.055,
+          "ambient": "deepsea",
+          "simulation": "deepsea"
+        },
+        {
+          "progress": 0.726,
+          "depth": 1305,
+          "heading": -0.5,
+          "pitch": -0.055,
+          "ambient": "deepsea",
+          "simulation": "deepsea"
+        },
+        {
+          "progress": 0.858,
+          "depth": 1512,
+          "heading": -0.5,
+          "pitch": -0.055,
+          "ambient": "deepsea",
+          "simulation": "deepsea"
+        }
+      ]
+    },
+    "up": {
+      "submittedFrames": 16,
+      "largestProgressStep": 0.066,
+      "allSolid": true,
+      "oneCanvas": true,
+      "minimumActorCount": 1,
+      "minPitch": -0.055,
+      "samples": [
+        {
+          "progress": 0.064,
+          "depth": 1581,
+          "heading": 2.176,
+          "pitch": -0.055,
+          "ambient": "deepsea",
+          "simulation": "deepsea"
+        },
+        {
+          "progress": 0.196,
+          "depth": 1440,
+          "heading": 2.176,
+          "pitch": -0.055,
+          "ambient": "deepsea",
+          "simulation": "sea"
+        },
+        {
+          "progress": 0.368,
+          "depth": 1110,
+          "heading": 2.176,
+          "pitch": -0.055,
+          "ambient": "deepsea",
+          "simulation": "sea"
+        },
+        {
+          "progress": 0.554,
+          "depth": 671,
+          "heading": 2.176,
+          "pitch": -0.055,
+          "ambient": "deepsea",
+          "simulation": "sea"
+        },
+        {
+          "progress": 0.686,
+          "depth": 374,
+          "heading": 2.176,
+          "pitch": -0.055,
+          "ambient": "sea",
+          "simulation": "sea"
+        },
+        {
+          "progress": 0.863,
+          "depth": 82,
+          "heading": 2.176,
+          "pitch": -0.055,
+          "ambient": "sea",
+          "simulation": "sea"
+        }
+      ]
+    }
+  },
+  "occlusion": {
+    "engine": "Linux WebKit WebGL2",
+    "viewport": [
+      96,
+      96
+    ],
+    "anglesPerDepth": 16,
+    "depths": [
+      200,
+      850,
+      1490
+    ],
+    "passed": 48,
+    "total": 48
+  }
+}
