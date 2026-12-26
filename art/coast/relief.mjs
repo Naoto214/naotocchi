@@ -1,3 +1,4 @@
+import {featureStrokes,regionalHeights} from './chart-terrain.mjs';
 // An orthographic relief map rendered on demand. It shares the walking
 // surface at local scale. World scale uses the approved geographical chart.
 const biome = {
@@ -22,6 +23,7 @@ function chartLocation(data,anchors){
     let weight=0,x=0,z=0;
     for(const [local,region] of anchors){
       const site=data.world.spots.find(s=>s.id===local),geo=data.geo.regions[region];
+      if(!site || !geo)continue;
       const dx=data.player.x-site.x,dz=data.player.z-site.z,d2=dx*dx+dz*dz;
       if(d2<1e-9){x=geo.mapX;z=geo.mapY;weight=1;break;}
       const w=1/(d2*d2);
@@ -30,21 +32,23 @@ function chartLocation(data,anchors){
     return {x:x/weight,z:z/weight,label:'現在地',here:true};
 }
 export function atlasWorld(data){
-  const regions=Object.entries(data.geo.regions).filter(([,g])=>g.layer==='ground');
-  const sample=(x,z)=>{
-    let best=-2,id='sea';
-    for(const [k,g] of regions){
-      const {rx,ry}=data.shape(k),angle=g.axis*Math.PI/180,dx=x-g.mapX,dz=z-g.mapY;
-      const u=dx*Math.cos(angle)-dz*Math.sin(angle),v=dx*Math.sin(angle)+dz*Math.cos(angle);
-      const d=Math.hypot(u/(rx+.86),v/(ry+.86));
-      const h=(1-d)*biome[k][0];
-      if(h>best){best=h;id=k;}
-    }
-    const h=Math.max(0,best*(.85+.15*Math.cos(x*3)*Math.sin(z*2.7)));
-    return {h,color:h>0?biome[id][1]:'#70abae'};
-  };
+  const record=data.discovery;
+  const known=record && new Set(record.regions.map(r=>r.id));
+  const regions=Object.entries(data.geo.regions).filter(([id,g])=>g.layer==='ground' && (!known||known.has(id)));
+  const features=record?.features??data.geo.features;
+  const sample=regionalHeights(regions,features,biome,data.shape);
   const m=mesh(49,53,[-9.2,5.4,-10.2,7],sample);
-  const markers=regions.map(([id,g])=>({x:g.mapX,z:g.mapY,label:data.label(id)}));
+  const markers=regions.map(([id,g])=>({id,x:g.mapX,z:g.mapY,label:data.label(id)}));
+  const layers=[];
+  for(const [key,anchor] of Object.entries(record?.axis??{})){
+    if(!anchor.on)continue;
+    const ground=sample(anchor.x,anchor.y).h;
+    const sky=key==='sky',height=sky?ground+2.6:-1.45;
+    const linked=record.links.some(l=>l.a===anchor.region || l.b===anchor.region);
+    const marker={id:anchor.region,x:anchor.x,z:anchor.y,h:height,label:anchor.short,layer:key};
+    layers.push({marker,ground,linked,sky});
+    if(data.world.regionId===anchor.region)markers.push({...marker,label:'現在地',here:true});
+  }
   const g=data.geo.regions[data.world.regionId];
   if(data.world.expeditionWetland){
     // Survey control points register this one physical watershed to the
@@ -54,15 +58,19 @@ export function atlasWorld(data){
     markers.push(chartLocation(data,anchors));
   }else if(data.world.hinterland){
     const control=[['inland-apron','sea'],['inland-grove','forest'],['inland-farmyard','countryside'],
-      ['inland-gaugebeach','river_lake'],['inland-moraineseat','mountain'],['inland-highsummit','snow']];
+      ['inland-gaugebeach','river_lake'],['inland-moraineseat','mountain'],['inland-highsummit','snow'],
+      ['inland-city-square','city'],['inland-dry-oasis','desert'],['inland-home-yard','home']];
     markers.push(chartLocation(data,control));
   }else if(g?.layer==='ground'){
     const {rx,ry}=data.shape(data.world.regionId),angle=g.axis*Math.PI/180;
     const u=data.player.x/data.world.halfW*rx,v=(data.player.z/data.world.len*2-1)*ry;
     markers.push({x:g.mapX+u*Math.cos(angle)+v*Math.sin(angle),z:g.mapY-u*Math.sin(angle)+v*Math.cos(angle),label:'現在地',here:true});
   }
-  const lines=data.geo.features.filter(f=>f.kind==='river').map(f=>f.points.map(p=>[p.x,p.y]));
-  return {...m,markers,sample,lines,span:18,cx:-2,cz:-1.6};
+  const lines=featureStrokes(features,'river');
+  const routes=(record?.links??[]).filter(l=>l.layer==='ground' || l.special==='sea')
+    .map(l=>({sea:l.special==='sea',points:[[l.ax,l.ay],[l.bx,l.by]]}));
+  markers.push(...layers.map(l=>l.marker));
+  return {...m,markers,sample,lines,layers,routes,span:18,cx:-2,cz:-1.6};
 }
 const SURVEY_SCALE=1/560;
 const shoreStops=['edgecamp','grove','reedbridge','springbank','reedbed','farmyard','lakeinlet','lakerise','gaugebeach','driftbay','westshore','treeline','springhead','moraineseat','snowtracks','ptarmigan','highsummit'];
@@ -211,15 +219,38 @@ function shaded(hex,k){
   const n=parseInt(hex.slice(1),16);
   return 'rgb('+[n>>16,(n>>8)&255,n&255].map(c=>Math.min(255,Math.round(c*k))).join(',')+')';
 }
+// Topology and face paint stay fixed while the player rotates the survey.
+function terrainPainter(model){
+  const {points,faces}=model,px=new Float64Array(points.length),py=new Float64Array(points.length);
+  const depth=new Float64Array(points.length),centre=new Float64Array(faces.length);
+  const order=Array.from({length:faces.length},(_,i)=>i);
+  const paint=faces.map(([a,,c])=>shaded(points[a].color,Math.max(.74,Math.min(1.15,.96+(points[a].h-points[c].h)*.32))));
+  return (ctx,w,h,k,co,si,cp,sp,cx,cz)=>{
+    for(let i=0;i<points.length;i++){
+      const p=points[i],x=p.x-cx,z=p.z-cz,d=-x*si+z*co;
+      px[i]=w*.5+k*(x*co+z*si);py[i]=h*.52-k*(d*sp+p.h*cp);depth[i]=d*cp-p.h*sp;
+    }
+    for(let i=0;i<faces.length;i++){
+      const [a,b,c]=faces[i];centre[i]=depth[a]+depth[b]+depth[c];
+    }
+    order.sort((a,b)=>centre[b]-centre[a]||a-b);
+    ctx.lineWidth=.55;
+    for(const i of order){
+      const [a,b,c]=faces[i];
+      ctx.fillStyle=ctx.strokeStyle=paint[i];
+      ctx.beginPath();ctx.moveTo(px[a],py[a]);ctx.lineTo(px[b],py[b]);ctx.lineTo(px[c],py[c]);ctx.closePath();ctx.fill();ctx.stroke();
+    }
+  };
+}
 export function openRelief(host,data,onClose){
   const panel=document.createElement('section');
   panel.setAttribute('aria-label','立体地図');
   panel.style.cssText='position:absolute;inset:0;display:flex;flex-flow:column;background:#edf0de;color:#203f40;z-index:12;padding:8px;gap:6px';
-  panel.innerHTML='<strong>世界の立体地図</strong><canvas aria-label="なぞって地形を回す" style="width:100%;height:0;flex:1;touch-action:none"></canvas><small></small><div style="display:flex;gap:4px"><button type="button">この地域</button><button type="button" aria-label="縮小">−</button><button type="button" aria-label="拡大">＋</button><button type="button">地図に戻る</button></div>';
+  panel.innerHTML='<strong>世界の立体地図</strong><canvas aria-label="一本指で回転、二本指で移動と拡大" style="width:100%;height:0;flex:1;touch-action:none"></canvas><small></small><div style="display:flex;gap:4px"><button type="button">この地域</button><button type="button" aria-label="縮小">−</button><button type="button" aria-label="拡大">＋</button><button type="button">現在地</button><button type="button">地図に戻る</button></div>';
   host.appendChild(panel);
-  const [switcher,minus,plus,close]=panel.querySelectorAll('button'),canvas=panel.querySelector('canvas'),ctx=canvas.getContext('2d');
+  const [switcher,minus,plus,locate,close]=panel.querySelectorAll('button'),canvas=panel.querySelector('canvas'),ctx=canvas.getContext('2d');
   const world=atlasWorld(data),isShore=!!(data.world.expeditionWetland||data.world.hinterland);
-  let local=isShore?atlasLocal(data):null,model=local||world,yaw=-.18,pitch=.86,zoom=1,last=null,route=null,selected='';
+  let local=isShore?atlasLocal(data):null,model=local||world,yaw=-.18,pitch=.86,zoom=1,focus=null,route=null,selected='';
   let picker,walk;
   if(isShore){
     picker=document.createElement('select');picker.setAttribute('aria-label','徒歩で向かう場所');
@@ -238,23 +269,22 @@ export function openRelief(host,data,onClose){
     picker.onchange=()=>{selected=picker.value;route=shoreWalkingRoute(data.world,data.player,selected);refresh();};
     walk.onclick=()=>{if(route)data.followShore?.(route.waypoints);};
   }
+  const painters=new WeakMap();
   function draw(){
     const rect=canvas.getBoundingClientRect(),w=rect.width,h=rect.height;
     if(!w||!h)return;
-    const dpr=Math.min(2,devicePixelRatio||1);canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
-    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#dbe8dd';ctx.fillRect(0,0,w,h);
+    const dpr=Math.min(2,devicePixelRatio||1),pixelsW=Math.round(w*dpr),pixelsH=Math.round(h*dpr);
+    if(canvas.width!==pixelsW)canvas.width=pixelsW;
+    if(canvas.height!==pixelsH)canvas.height=pixelsH;
+    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.lineCap='butt';ctx.lineJoin='miter';ctx.setLineDash([]);ctx.fillStyle='#dbe8dd';ctx.fillRect(0,0,w,h);
     const k=Math.min(w,h)*zoom/model.span,co=Math.cos(yaw),si=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+    const cx=focus?.x??model.cx,cz=focus?.z??model.cz;
     function project(x,z,e){
-      x-=model.cx;z-=model.cz;const depth=-x*si+z*co;
+      x-=cx;z-=cz;const depth=-x*si+z*co;
       return [w*.5+k*(x*co+z*si),h*.52-k*(depth*sp+e*cp),depth*cp-e*sp];
     }
-    const pts=model.points.map(p=>project(p.x,p.z,p.h));
-    const faces=model.faces.map(f=>[f,pts[f[0]][2]+pts[f[1]][2]+pts[f[2]][2]]).sort((a,b)=>b[1]-a[1]);
-    for(const [f] of faces){
-      const [a,b,c]=f.map(i=>pts[i]),p=model.points[f[0]],q=model.points[f[2]];
-      ctx.fillStyle=shaded(p.color,Math.max(.74,Math.min(1.15,.96+(p.h-q.h)*.32)));
-      ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(c[0],c[1]);ctx.closePath();ctx.fill();ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=.55;ctx.stroke();
-    }
+    if(!painters.has(model))painters.set(model,terrainPainter(model));
+    painters.get(model)(ctx,w,h,k,co,si,cp,sp,cx,cz);
     for(const banks of [model.lakeBanks,model.townBanks,model.valleyBanks]){
       if(!banks?.length)continue;
       ctx.beginPath();ctx.moveTo(...project(...banks[0][0]).slice(0,2));
@@ -274,12 +304,28 @@ export function openRelief(host,data,onClose){
       ctx.beginPath();line.forEach(([x,z],i)=>{const [a,b]=project(x,z,model.sample(x,z).h+.02);if(i)ctx.lineTo(a,b);else ctx.moveTo(a,b);});ctx.stroke();
     }
     for(const line of model.lines)drawLine(line,model===world?'#4e98a7':'#806f56',model===local&&isShore?1.5:2.4);
+    if(model===world){
+      for(const r of model.routes){
+        ctx.setLineDash(r.sea?[2,3]:[4,3]);
+        drawLine(r.points,r.sea?'#315e77':'#826547',1.5);
+      }
+      ctx.setLineDash([]);
+      for(const {marker,ground,linked,sky} of model.layers){
+        const [x,y]=project(marker.x,marker.z,marker.h),[bx,by]=project(marker.x,marker.z,ground);
+        ctx.strokeStyle=sky?'#695880':'#376779';ctx.lineWidth=1.2;
+        ctx.setLineDash(linked&&sky?[]:[2,3]);ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(x,y);ctx.stroke();ctx.setLineDash([]);
+        if(linked&&sky){
+          ctx.fillStyle='#866f50';
+          for(const t of [.3,.7])ctx.fillRect(x-2,y*t+by*(1-t),4,3);
+        }
+      }
+    }
     if(model===local && route)drawLine(mapPath([route.foot,...route.waypoints]),'#ac4b25',3.5);
     let used=[];
-    const priority=m=>m.here?2:m.id===selected?1:0;
+    const priority=m=>m.here?2:m.id===selected||m.layer?1:0;
     for(const m of [...model.markers].sort((a,b)=>priority(b)-priority(a))){
-      const [x,y]=project(m.x,m.z,model.sample(m.x,m.z).h+.05);
-      ctx.beginPath();ctx.arc(x,y,m.here?5:2.7,0,Math.PI*2);ctx.fillStyle=m.here?'#b94422':'#26494a';ctx.fill();
+      const [x,y]=project(m.x,m.z,m.h??model.sample(m.x,m.z).h+.05);
+      ctx.beginPath();ctx.arc(x,y,m.here?5:2.7,0,Math.PI*2);ctx.fillStyle=m.here?'#b94422':m.layer==='sky'?'#685486':m.layer==='deep'?'#235b77':'#26494a';ctx.fill();
       ctx.font='bold 12px system-ui';
       const width=ctx.measureText(m.label).width+12;
       if(!m.here&&used.some(p=>Math.abs(x-p.x)<(width+p.width)/2&&Math.abs(y-p.y)<18))continue;
@@ -291,17 +337,52 @@ export function openRelief(host,data,onClose){
     panel.querySelector('strong').textContent=shore?(data.world.hinterland?'港・水鏡湖・雪嶺の立体地図':'森・水鏡湖・雪嶺の立体地図'):model===world?'世界の立体地図':'足もとの立体地図';
     panel.querySelector('small').textContent=shore
       ? route?'道順　'+route.waypoints.map(q=>q.label).join(' → '):selected?'現在地は小道の外です。茶色の道に戻ると道順を案内できます。':'茶色は歩ける小道、青緑は水辺です。'
-      : model===world?'地域の位置と水系を示す鳥瞰図。なぞって回転。':'歩いている地形の高さと現在地。なぞって回転。';
+      : model===world?'見つけた地域の山並みと水系。破線は記録した経路です。なぞって回転。':'歩いている地形の高さと現在地。なぞって回転。';
     if(picker){picker.parentElement.style.display=shore?'flex':'none';walk.disabled=!route;}
+    locate.disabled=!model.markers.some(m=>m.here);
+    locate.textContent=focus?'全景':'現在地';
     switcher.textContent=model===world?'この地域':'世界全体';draw();
   }
-  switcher.onclick=()=>{if(!local)local=atlasLocal(data);model=model===world?local:world;zoom=1;refresh();};
+  switcher.onclick=()=>{if(!local)local=atlasLocal(data);model=model===world?local:world;zoom=1;focus=null;refresh();};
   minus.onclick=()=>{zoom=Math.max(.65,zoom/1.25);draw();};plus.onclick=()=>{zoom=Math.min(3.5,zoom*1.25);draw();};
   let pendingDraw=0;
   const invalidate=()=>{if(!pendingDraw)pendingDraw=requestAnimationFrame(()=>{pendingDraw=0;draw();});};
-  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);last=[e.clientX,e.clientY,e.pointerId];};
-  canvas.onpointermove=e=>{if(!last||last[2]!==e.pointerId)return;yaw+=(e.clientX-last[0])*.009;pitch=Math.min(1.4,Math.max(.22,pitch+(e.clientY-last[1])*.008));last=[e.clientX,e.clientY,e.pointerId];invalidate();};
-  canvas.onpointerup=canvas.onpointercancel=()=>{last=null;};
+  locate.onclick=()=>{
+    focus=focus?null:model.markers.find(m=>m.here);
+    zoom=focus?2.5:1;refresh();
+  };
+  const fingers=new Map();
+  function pinch(){
+    const [a,b]=fingers.values();
+    return {x:(a.x+b.x)*.5,y:(a.y+b.y)*.5,gap:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))};
+  }
+  canvas.onpointerdown=e=>{
+    if(fingers.size===2)return;
+    canvas.setPointerCapture(e.pointerId);fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  };
+  canvas.onpointermove=e=>{
+    const last=fingers.get(e.pointerId);
+    if(!last)return;
+    const before=fingers.size===2?pinch():null;
+    fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(before){
+      const after=pinch(),k=Math.min(canvas.clientWidth,canvas.clientHeight)*zoom/model.span;
+      const oldZoom=zoom;
+      zoom=Math.max(.65,Math.min(3.5,zoom*after.gap/before.gap));
+      const rect=canvas.getBoundingClientRect(),ratio=oldZoom/zoom;
+      const side=((before.x-rect.left-rect.width*.5)-(after.x-rect.left-rect.width*.5)*ratio)/k;
+      const forward=((after.y-rect.top-rect.height*.52)*ratio-(before.y-rect.top-rect.height*.52))/(k*Math.sin(pitch));
+      const x=(focus?.x??model.cx)+side*Math.cos(yaw)-forward*Math.sin(yaw);
+      const z=(focus?.z??model.cz)+side*Math.sin(yaw)+forward*Math.cos(yaw);
+      focus={x:Math.max(model.cx-model.span*.6,Math.min(model.cx+model.span*.6,x)),
+        z:Math.max(model.cz-model.span*.6,Math.min(model.cz+model.span*.6,z))};
+      locate.textContent='全景';
+    }else{
+      yaw+=(e.clientX-last.x)*.009;pitch=Math.min(1.4,Math.max(.22,pitch+(e.clientY-last.y)*.008));
+    }
+    invalidate();
+  };
+  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>fingers.delete(e.pointerId);
   const observer=new ResizeObserver(draw);observer.observe(canvas);
   function dispose(){observer.disconnect();if(pendingDraw)cancelAnimationFrame(pendingDraw);panel.remove();onClose();}
   close.onclick=dispose;refresh();close.focus();return dispose;

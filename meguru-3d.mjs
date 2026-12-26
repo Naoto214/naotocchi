@@ -673,25 +673,53 @@ function wetlandLife(scene,world,terr,keep,objects) {
   };
 }
 
-// Distance to the same finite trails used by movement. Cache the segment
-// geometry and reject distant bounds before projecting a point on the line.
+// Query trail centre-lines in spatial order. Subtracting the largest half-width
+// from a node's bounds also works inside wide roads, where distance is negative.
 function watershedTrailDistance(segments){
+  if(!segments.length)return ()=>Infinity;
   const paths=segments.map(({a,b,half})=>{
     const dx=b.x-a.x,dz=b.z-a.z;
     return {x:a.x,z:a.z,dx,dz,len2:dx*dx+dz*dz||1,half,
       minX:Math.min(a.x,b.x),maxX:Math.max(a.x,b.x),minZ:Math.min(a.z,b.z),maxZ:Math.max(a.z,b.z)};
   });
-  return (x,z)=>{
-    let best=Infinity;
-    for(const p of paths){
-      const reach=best+p.half;
-      if(x<p.minX-reach || x>p.maxX+reach || z<p.minZ-reach || z>p.maxZ+reach)continue;
-      const u=x-p.x,v=z-p.z;
-      const t=Math.max(0,Math.min(1,(u*p.dx+v*p.dz)/p.len2));
-      best=Math.min(best,Math.hypot(u-p.dx*t,v-p.dz*t)-p.half);
+  function build(list){
+    const node={minX:Infinity,minZ:Infinity,maxX:-Infinity,maxZ:-Infinity,half:0};
+    for(const p of list){
+      node.minX=Math.min(node.minX,p.minX);node.maxX=Math.max(node.maxX,p.maxX);
+      node.minZ=Math.min(node.minZ,p.minZ);node.maxZ=Math.max(node.maxZ,p.maxZ);
+      node.half=Math.max(node.half,p.half);
+    }
+    if(list.length<=6)node.paths=list;
+    else{
+      const alongX=node.maxX-node.minX>node.maxZ-node.minZ;
+      const middle=Math.floor(list.length/2);
+      list.sort((a,b)=>alongX?(a.minX+a.maxX)-(b.minX+b.maxX):(a.minZ+a.maxZ)-(b.minZ+b.maxZ));
+      node.left=build(list.slice(0,middle));node.right=build(list.slice(middle));
+    }
+    return node;
+  }
+  const root=build(paths);
+  const bound=(p,x,z)=>Math.max(0,p.minX-x,x-p.maxX,p.minZ-z,z-p.maxZ)-p.half;
+  function nearest(node,x,z,best){
+    if(node.paths){
+      for(const p of node.paths){
+        if(bound(p,x,z)>=best)continue;
+        const u=x-p.x,v=z-p.z,t=Math.max(0,Math.min(1,(u*p.dx+v*p.dz)/p.len2));
+        best=Math.min(best,Math.hypot(u-p.dx*t,v-p.dz*t)-p.half);
+      }
+      return best;
+    }
+    const a=node.left,b=node.right,da=bound(a,x,z),db=bound(b,x,z);
+    if(da<=db){
+      if(da<best)best=nearest(a,x,z,best);
+      if(db<best)best=nearest(b,x,z,best);
+    }else{
+      if(db<best)best=nearest(b,x,z,best);
+      if(da<best)best=nearest(a,x,z,best);
     }
     return best;
-  };
+  }
+  return (x,z)=>nearest(root,x,z,Infinity);
 }
 
 // Flatten the stream polylines once. Rejected segments cannot improve the
@@ -757,6 +785,23 @@ function* sampleTerrain(world,M,objects,sliceRows) {
     for(let j=Math.max(0,Math.ceil((a.z-boundZ-z0)/cell));j<=Math.min(nz,Math.floor((a.z+boundZ-z0)/cell));j++)
       areasInRow[j].push(ellipse);
   }
+  // The extended survey is much wider than any town lot or spot. Bucket
+  // authored footprints by grid row, keeping their original multiplication
+  // order where they overlap. Every retained shape uses the old exact test.
+  const rowCandidates=(entries,reach)=>{
+    if(!surveyTerrain)return Array(nz+1).fill(entries);
+    const rows=Array.from({length:nz+1},()=>[]);
+    for(const p of entries){
+      const r=reach(p);
+      const first=Math.max(0,Math.ceil((p.z-r-z0)/cell));
+      const last=Math.min(nz,Math.floor((p.z+r-z0)/cell));
+      for(let j=first;j<=last;j++)rows[j].push(p);
+    }
+    return rows;
+  };
+  const rowPlots=rowCandidates(flat,p=>p.r+220),rowCliffs=rowCandidates(cliffs,p=>p.r+260);
+  const rowSpots=rowCandidates(spots.filter(p=>p.kind!=='water'),p=>p.r+340);
+  const rowPonds=rowCandidates(ponds,p=>1.4*p.r);
   const shoreRows=(T?.kind==='coast' || world.harbour?.artStudy?.panorama) && M.shoreX
     ? Array.from({length:nz+1},(_,j)=>M.shoreX(world,z0+j*cell)) : null;
   for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
@@ -764,8 +809,7 @@ function* sampleTerrain(world,M,objects,sliceRows) {
     const x = x0 + i * cell, z = z0 + j * cell, k = j * (nx + 1) + i;
     const dp = segD(x, z);
     let ds = Infinity;
-    for(const q of spots){
-      if(q.kind==='water')continue;
+    for(const q of rowSpots[j]){
       const dx=q.x-x,dz=q.z-z;
       // Beyond 340 every walking-distance blend below has saturated.
       if(surveyTerrain && (Math.abs(dx)>340+q.r || Math.abs(dz)>340+q.r))continue;
@@ -773,17 +817,17 @@ function* sampleTerrain(world,M,objects,sliceRows) {
     }
     const walk = Math.min(dp, ds), edge = smoothT(-200, 300, Math.min(x - lo, hi - x, z, world.len - z));
     let plot = 1;   // 建物の 敷地は 平ら(丘 だけで なく 根の 起伏・土手・浜の もりあがり・がけの 足もと も。2026-10-02 監査: 浜の 家の はしが 18 浮いた)
-    for (const f of flat) { const d = Math.hypot(f.x - x, f.z - z); if (d < f.r + 220) plot *= smoothT(f.r + 30, f.r + 200, d); }
+    for (const f of rowPlots[j]) { if(surveyTerrain && Math.abs(f.x-x)>f.r+220)continue; const d = Math.hypot(f.x - x, f.z - z); if (d < f.r + 220) plot *= smoothT(f.r + 30, f.r + 200, d); }
     const open = smoothT(30, 340, walk) * edge * plot;
     let h = 0;
     if (R.hill) h += R.hill * (n1(x / (R.wave || 900), z / (R.wave || 900)) * 0.75 + n2(x / ((R.wave || 900) * 0.45), z / ((R.wave || 900) * 0.45)) * 0.25) * open;
     if (R.root) h += R.root * n2(x / 110, z / 110) * smoothT(20, 120, walk) * edge * plot;
     if (R.dune) { const r = Math.abs(Math.sin((x * 0.8 + z * 0.6) / 420 + n1(x / 900, z / 900) * 2)); h += R.dune * (r * r - 0.3) * open; }
     if (R.bank && dp > 0) h += R.bank * Math.exp(-((dp - 140) ** 2) / (2 * 50 * 50)) * edge * plot;   // 道ばたの 土手(道の へりから すこし はなれて)
-    for (const c of cliffs) { const d = Math.hypot(c.x - x, c.z - z) - c.r; if (d < 260) h += R.cliffFoot * Math.exp(-((d - 30) ** 2) / (2 * 70 * 70)) * smoothT(0, 60, walk) * plot; }
+    for (const c of rowCliffs[j]) { if(surveyTerrain && Math.abs(c.x-x)>c.r+260)continue; const d = Math.hypot(c.x - x, c.z - z) - c.r; if (d < 260) h += R.cliffFoot * Math.exp(-((d - 30) ** 2) / (2 * 70 * 70)) * smoothT(0, 60, walk) * plot; }
     if (T && T.kind === 'coast' && M.shoreX) { const sx = shoreRows[j]; if (sx != null) { const di = (T.side || -1) < 0 ? x - sx : sx - x; h = di < 0 ? -(world.harbour ? 82 : 30) * Math.min(1, -di / (world.harbour ? 165 : 250)) : h * smoothT(80, 600, di) + (R.beach ? 12 : 0) * smoothT(150, 900, di) * (0.7 + 0.3 * n1(x / 500, z / 500)) * edge * plot; } }
     let wv = 0;
-    for (const q of ponds) { const d = Math.hypot(q.x - x, q.z - z) / q.r; if (d < 1.4) { h = Math.min(h * smoothT(0.9, 1.4, d), -14 * (1 - smoothT(0.5, 1.15, d))); wv = Math.max(wv, 1 - smoothT(0.9, 1.5, d)); } }
+    for (const q of rowPonds[j]) { const d = Math.hypot(q.x - x, q.z - z) / q.r; if (d < 1.4) { h = Math.min(h * smoothT(0.9, 1.4, d), -14 * (1 - smoothT(0.5, 1.15, d))); wv = Math.max(wv, 1 - smoothT(0.9, 1.5, d)); } }
     const sd = sDist(x, z);
     if (sd.d < sd.w + 95) {
       const depth = sd.river ? 32 : sd.ditch ? 13 : 24, kk = (1 - smoothT(sd.w + 20, sd.w + 95, sd.d)) * (nearCross(x, z) ? 1 : smoothT(-10, 40, dp));
@@ -1460,7 +1504,7 @@ function create3DRenderer(M, o, onLost) {
   }
   // Rock colliders and camera ghosts retain their original per-instance IDs.
   // Send only the visible stones to WebGL, in the same order and material.
-  function visibleRockBatch(source,keep){
+  function visibleRockBatch(source,keep,windMargin=0){
     const count=source.count,mesh=keep(new THREE.InstancedMesh(source.geometry,source.material,count));
     mesh.instanceColor=source.instanceColor.clone();
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
@@ -1470,7 +1514,7 @@ function create3DRenderer(M, o, onLost) {
     for(let i=0;i<count;i++){
       source.getMatrixAt(i,matrix);
       const sphere=source.geometry.boundingSphere.clone().applyMatrix4(matrix);
-      sphere.radius+=.01;bounds.push(sphere);
+      sphere.radius+=.01+windMargin;bounds.push(sphere);
     }
     let lastCount=-1,lastMatrix=-1,lastColor=-1,lastVisible,lastCaster;
     const dirty=()=>lastMatrix!==source.instanceMatrix.version || lastColor!==source.instanceColor.version ||
@@ -1502,6 +1546,8 @@ function create3DRenderer(M, o, onLost) {
     ferryGround.delete(world);
     const objects=prepared?.objects || M.worldObjects3d(world).objects;
     const panorama=!o.home && !!world.harbour?.artStudy?.panorama;
+    const islandArt=!o.home && world.regionId==='jungle' && flags.get('coastArt')==='B' && flags.get('seaScenery')==='1' &&
+      flags.get('harborLife')==='1' && flags.get('coastHinterland')==='1' && flags.get('coastOuterPort')==='1';
     const coastalScale = !o.home && ['sea', 'jungle'].includes(world.regionId);
     const prof0 = (M.REGION3D && M.REGION3D[world.corridor ? world.chartFrom : world.regionId]) || null;
     const lo = world.minX != null ? world.minX : -world.halfW, hi = world.maxX != null ? world.maxX : world.halfW;
@@ -2114,6 +2160,19 @@ function create3DRenderer(M, o, onLost) {
       ferry=passengerFerry(sc,keep,M.ACTOR_SIZE,M.FERRY_BROW_ALONG);
       if(/[?&]harborLife=1(?:&|$)/.test(globalThis.location?.search||'')){
         const root=ferry.root;
+        if(islandArt){
+          import('./art/coast/island-fringe.mjs').then(({installIslandFringe})=>{
+            if(root.userData.retired)return;
+            ferry.islandFringe=installIslandFringe(THREE,sc,world,terr,objects,keep,roomRoofs,{
+              blades:meshes.wblade,marks:tuft,
+              pack(source){
+                source.name='wblade';
+                const batch=visibleRockBatch(source,keep,18);
+                sc.remove(source);sc.add(batch.mesh);rockBatches.push(batch);
+              }
+            });
+          }).catch(err=>console.warn('Island waterfront',err));
+        }
         const fitBoat=()=>{
           if(!root.parent || root.userData.retired)return;
           ferry.pennant=packetArt(THREE,root,keep);
@@ -2263,9 +2322,11 @@ function create3DRenderer(M, o, onLost) {
         m.userData.colors = { base, autumn: aut };
       }
       meshes[shape]=m;
-      if(packRocks && ['pebble','cliff','mound'].includes(shape)){
+      const islandCover=islandArt && ['palmLeaf','palmStem','crownSmall','treeStem','crownBig','cliff','mound'].includes(shape);
+      if(islandCover || (packRocks && ['pebble','cliff','mound'].includes(shape))){
         m.name=shape;
-        const group=visibleRockBatch(m,keep);sc.add(group.mesh);rockBatches.push(group);
+        const drift=islandCover && (shape==='palmLeaf' || CROWN_SHAPES.has(shape))?24:0;
+        const group=visibleRockBatch(m,keep,drift);sc.add(group.mesh);rockBatches.push(group);
       }else sc.add(m);
     }
     // 立て看板(草花・小物): 絵文字 ごとに 1 つの InstancedMesh。y 軸だけ カメラへ むける(まいフレーム むきだけ そろえる)
@@ -2600,6 +2661,7 @@ function create3DRenderer(M, o, onLost) {
       const air = built.atmosphere.update(env, now || 0, camera, built.sun, animLv, qa?.state);
       built.air = air;
       built.wetland?.(air,built.atmosphere.clock.value,env,view.player,camera);
+      built.ferry?.islandFringe?.(view.player,env,air,built.atmosphere.clock.value);
       const lakeSurface=built.water.lakeSurface?.userData;
       if(lakeSurface?.lakeClock){
         lakeSurface.lakeClock.value=built.atmosphere.clock.value;

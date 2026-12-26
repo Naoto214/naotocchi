@@ -99,7 +99,7 @@ function skyField(T,renderer,keep,uniforms,skyLookup,waterOnly=false) {
   const lastSun=new T.Vector3();
   return (seconds,env)=>{
     const cover=uniforms.cloud.value;
-    const sources=uniforms.noonSky.value.version+uniforms.lowSky.value.version+uniforms.cloudField.value.version;
+    const sources=uniforms.noonSky.value.version+uniforms.lowSky.value.version+uniforms.cloudField.value.version+(uniforms.summerSky?.value?.version||0)+(uniforms.starVisibility?.value||0);
     if(env.time===lastTime && Math.abs(lastCover-cover)<.04 && lastSources===sources &&
         seconds>=at && seconds-at<(waterOnly?4.5:2.2) && lastSun.distanceToSquared(uniforms.solar.value)<.0001)return;
     const previous=renderer.getRenderTarget();
@@ -302,7 +302,7 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
   const options=new URLSearchParams(globalThis.location?.search);
   const baked=harborLife && options.get('coastLight')==='baked';
   const skyLookup=harborLife ? baseSkyLookup
-    .replace('uniform sampler2D noonSky, lowSky;', 'uniform sampler2D noonSky, lowSky, cloudField; uniform float sunsetWarm;')
+    .replace('uniform sampler2D noonSky, lowSky;', 'uniform sampler2D noonSky, lowSky, cloudField, summerSky; uniform float sunsetWarm, starVisibility;')
     .replace('vec3 col=mix(noon,dusk,late);', `
     float high=smoothstep(.025,.44,ray.y);
     float sunward=smoothstep(-.75,.96,dot(normalize(ray.xz+.00001),normalize(solar.xz+.00001)));
@@ -330,7 +330,19 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
     float glow=pow(max(0.,dot(ray,solar)),16.)*exp(-max(0.,ray.y)*9.);
     twilight+=vec3(.58,.24,.04)*glow;
     dusk=mix(dusk,twilight,sunsetWarm*(1.-.65*cloud));
-    vec3 col=mix(noon,dusk,late);`) : baseSkyLookup;
+    vec3 col=mix(noon,dusk,late);`)
+    .replace('  return col;', `
+      if(dark>.01 && starVisibility>.001){
+        // Stars stay fixed as clouds drift. The moon and low atmospheric haze
+        // wash the band out towards the horizon, also in the water's sky field.
+        vec2 equatorial=vec2(.5+atan(ray.z,ray.x)/6.2831853,asin(clamp(ray.y,0.,1.))/1.5707963);
+        vec3 nightField=texture2D(summerSky,equatorial).rgb;
+        float clear=starVisibility*(1.-cloudBody*.92)*(1.-.90*cloud)*smoothstep(.015,.22,ray.y);
+        clear*=1.-.77*pow(max(0.,dot(ray,solar)),8.);
+        col+=clear*(nightField.r*vec3(.039,.044,.069)+nightField.g*vec3(.008,.014,.027)
+          +pow(nightField.b,1.2)*vec3(.51,.60,.72));
+      }
+      return col;`) : baseSkyLookup;
   const loader=new T.TextureLoader();
   function image(url,isColor,repeat=false){
     const texture=keep(loader.load(url.href));
@@ -349,6 +361,8 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
   };
   if(harborLife){
     uniforms.sunsetWarm={value:0};
+    uniforms.starVisibility={value:0};
+    uniforms.summerSky={value:null};
     uniforms.rainfall={value:0};
     uniforms.vessel={value:new T.Vector4(1e7,1e7,0,1)};
     uniforms.vesselUnit={value:M.ACTOR_SIZE};
@@ -613,6 +627,11 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
       uniforms.ridgeHaze.value=scene.fog.color;
       uniforms.ridgeSkyMix.value=world.hinterland.mask(player.x,player.z)*T.MathUtils.smoothstep(camera.position.y,290,730);
     }
+    if(harborLife && env.time==='night'){
+      if(!uniforms.summerSky.value)
+        uniforms.summerSky.value=image(new URL('./surfaces/summer-sky.webp',import.meta.url),false);
+      uniforms.starVisibility.value=uniforms.summerSky.value.version>0 ? (env.season==='summer'?1:.48) : 0;
+    }else if(harborLife)uniforms.starVisibility.value=0;
     sky.position.copy(camera.position);
     if(harborLife && ferry?.root){
       const boat=ferry.root;

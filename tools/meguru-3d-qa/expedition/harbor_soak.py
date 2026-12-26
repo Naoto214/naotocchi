@@ -61,8 +61,11 @@ def main():
     parser.add_argument("--revision", default=REVISION, help="Game commit served by the local room")
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--watershed", action="store_true", help="Include the continuous coast-to-summit survey")
+    parser.add_argument("--towns", action="store_true", help="Walk the extended survey, shipyard and island fringe")
     parser.add_argument("--chromium", default="/usr/bin/chromium")
     args = parser.parse_args()
+    if args.towns:
+        args.watershed = True
     if not 1 <= args.port <= 65535:
         parser.error("A valid loopback port is required")
     # Restrict the browser and its SwiftShader workers to two available CPUs.
@@ -78,7 +81,7 @@ def main():
         content = subprocess.check_output(["git", "show", revision + ":" + path], cwd=ROOT)
         reference[path] = hashlib.sha256(content).hexdigest()
 
-    result = {"revision": revision, "watershed": args.watershed, "cycles": [], "minutes": [], "pageErrors": 0}
+    result = {"revision": revision, "watershed": args.watershed, "towns": args.towns, "cycles": [], "minutes": [], "pageErrors": 0}
 
     def save():
         temp = args.out.with_name(args.out.name + ".tmp")
@@ -109,7 +112,10 @@ def main():
                 source = source.replace(needle, b"if(!o.home)window.soakGL=renderer; " + needle)
             route.fulfill(response=response, body=source)
         page.route(re.compile(r"/meguru(?:-3d\.mjs|\.js)(?:\?.*)?$"), intercept)
-        page.goto("http://127.0.0.1:" + str(args.port) + URL + ("&coastHinterland=1" if args.watershed else ""),wait_until="domcontentloaded")
+        query = "&coastHinterland=1" if args.watershed else ""
+        if args.towns:
+            query += "&coastCity=1&coastValley=1&coastRainshadow=1&coastOuterPort=1&coastShipyard=1&coastFishing=shoal"
+        page.goto("http://127.0.0.1:" + str(args.port) + URL + query,wait_until="domcontentloaded")
         page.wait_for_function(ACTORS_READY, timeout=120000)
         result["renderer"] = page.evaluate("""()=>{const gl=soakGL.getContext(),ext=gl.getExtension('WEBGL_debug_renderer_info');
           return {browser:navigator.userAgent,gpu:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)};}""")

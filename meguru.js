@@ -11934,6 +11934,7 @@
           emptyNotes:watershedNotes?'岸の水位標や雪に残った足跡を調べると、今回の旅の発見をここで読み返せます。':null,
           relief: (expeditionLand || /[?&]harborLife=1(?:&|$)/.test(q)) && renderer.reliefHeight ? ()=>({
             world:sim.world,player:sim.player,geo:WORLD_GEOGRAPHY,shape:worldMapShape,
+            discovery:worldMapData({...worldRecord(),here:sim.world.regionId,label:plainLabel}),
             label:plainLabel,ground:renderer.reliefHeight,shore:shoreX,
             followShore:waypoints=>{
               if((!expeditionLand && !sim.world.hinterland) || !waypoints.length)return;
