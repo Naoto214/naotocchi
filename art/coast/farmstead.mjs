@@ -3,7 +3,7 @@
 const REED=0,CEDAR=1,STONE=2,SLATE=3,LIME=4,CLAY=5,WEAVE=6,PLAIN=7;
 const pale='#fff7e7',ash='#a89073',wood='#996d4e',dark='#644a3f';
 
-function joinery(T){
+export function joinery(T){
   const points=[],colours=[],uv=[],glow=[],cloth=[],brush=new T.Color();
   function face(vertices,tex=PLAIN,tint='#fff',lamp=0,freeEdge){
     brush.set(tint);
