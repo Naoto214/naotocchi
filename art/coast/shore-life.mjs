@@ -1,12 +1,15 @@
 // Trial-only market tickets and catch belong to this walk. Moving between
 // the mainland and island keeps the basket, but never writes a pet save.
 import {makeFieldNotes,shoreCatch} from './field-notes.mjs';
+import {addStrandPlovers, ploverPatches} from './strand-plovers.mjs';
 import {addPierShoal} from './pier-shoal.mjs';
 
 export function addShoreLife(T,scene,world,M,terr,keep,trial){
   const study=world.harbour.artStudy, visit=trial.marketVisit;
   const counter=study.counterFront, pier=study.fishing;
   const updateShoal=addPierShoal(T,scene,keep,pier);
+  const patches=ploverPatches(z=>M.shoreX(world,z));
+  const plovers=addStrandPlovers(T,scene,keep,patches,(x,z)=>terr.surfaceY(x,z));
   const rod=new T.Group(), crab=new T.Group();
   const shell=keep(new T.SphereGeometry(1,10,6)), limb=keep(new T.CylinderGeometry(.75,1,1,6));
   const paint=color=>keep(new T.MeshStandardMaterial({color,roughness:.67}));
@@ -41,6 +44,7 @@ export function addShoreLife(T,scene,world,M,terr,keep,trial){
   let castAt=null,environment={},castSpecies='アジ';
   function update(seconds,player,env){
     environment=env||{};
+    plovers.update(seconds,player,environment);
     const x=crabX+Math.sin(seconds*.54)*27, z=crabZ+Math.cos(seconds*.29)*10;
     crab.position.set(x,terr.surfaceY(x,z)+.6,-z);crab.rotation.y=Math.sin(seconds*.29)*.42;
     crab.visible=Math.hypot(player.x-x,player.z-z)<410;
@@ -74,9 +78,17 @@ export function addShoreLife(T,scene,world,M,terr,keep,trial){
     }
     if(crab.visible && Math.hypot(p.x-crab.position.x,p.z+crab.position.z)<83)
       return {life:'crab',label:visit.crabSeen?'カニを観察する':'磯のカニを見つける',hint:'石のきわを小さな赤いカニが横歩きしている。'};
+    if(plovers.atTracks(p))return {life:'tracks',label:'砂の足あとをたどる',hint:'三つ指の小さな跡が水際へ続いている。'};
+    if(plovers.watchable(p))return {life:'plover',label:'浜の小鳥を観察する',hint:'波のあとを走る小鳥が足を止めた。少し離れると、くちばしで砂を探る様子が見える。'};
     return null;
   }
   function act(action){
+    if(action==='tracks')return environment.time==='night'?'三つ指の跡が二列。鳥は休みに行ったようだ。明るいうちに、波打ち際を見てみよう。':'三つ指の跡が波打ち際へ続く。少し離れて足を止めると、砂色の背中が動いた。';
+    if(action==='plover'){
+      if(!visit.ploverSeen)notes.record('シロチドリ');
+      visit.ploverSeen=true;
+      return 'シロチドリ。砂にまぎれる背中と、白い首の輪。波の引き跡で小さな餌を探している。磯の手帳に記録した。';
+    }
     if(action==='cave'){
       if(!visit.caveSeen)notes.record('海食洞の貝層');visit.caveSeen=true;
       return '波の上に昔の海底が残っている。貝の層を磯の手帳に記録した。';
