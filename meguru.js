@@ -10750,8 +10750,8 @@
         // canvas いがいの たかさ そのもの(usedPx)も 見る
         if (frame % 30 === 15 && (Math.abs(availHeight() - lastWant) > 6 || Math.abs(usedPx() - lastUsed) > 6)) layoutCanvas();
         const events = sim.step(dt, pad.vector(), renderer.is3D);
+        if(destination?.waypoints || frame%6===0)updateGuide();
         if (frame % 6 === 0) {
-          updateGuide();
           if (landscape) {
             const weight = meadowWeight(sim.player.x, sim.player.z);
             const brook=sim.world.expeditionWetland?.section(sim.player.z);
@@ -11111,10 +11111,23 @@
       function updateGuide() {
         if (!destination) return;
         if (destination.region !== sim.world.regionId) { guide.onclick(); return; }
-        const dx = destination.x - sim.player.x, dz = destination.z - sim.player.z;
+        const route=destination.waypoints;
+        if(route){
+          const end=sim.player,start=destination.previous||end,dx=end.x-start.x,dz=end.z-start.z;
+          const span=dx*dx+dz*dz;
+          while(route.length>1){
+            const q=route[0],t=span?clamp(((q.x-start.x)*dx+(q.z-start.z)*dz)/span,0,1):0;
+            if(Math.hypot(q.x-start.x-t*dx,q.z-start.z-t*dz)>=45)break;
+            route.shift();
+          }
+          destination.previous={x:end.x,z:end.z};
+        }
+        const target=route?.[0]||destination;
+        const dx = target.x - sim.player.x, dz = target.z - sim.player.z;
         const angle = Math.atan2(dx, dz) - sim.view().camera.yaw;
         const arrow = ['↑ 前','右前','→ 右','右後ろ','↓ 後ろ','左後ろ','← 左','左前'][(Math.round(angle / (Math.PI / 4)) % 8 + 8) % 8];
-        guide.textContent = Math.hypot(dx, dz) < 120 ? destination.label + 'に到着' : arrow + ' ' + destination.label;
+        const text=(!route || route.length===1) && Math.hypot(dx,dz)<(route?45:120) ? target.label+'に到着' : arrow+' '+target.label;
+        if(guide.textContent!==text)guide.textContent=text;
       }
       const seaChart=document.createElement('div');
       seaChart.hidden=true;
@@ -11152,9 +11165,14 @@
           title: () => expeditionLand ? '森・湿地・農村・湖のちず' : landscape ? '森と農村のちず' : `${plainLabel(sim.world.regionId)}の ちず`,
           world: worldRecord,
           notes: sim.world.harbour?.artStudy?.harborLife ? ()=>renderer.fieldNotes?.()||[] : null,
-          relief: /[?&]harborLife=1(?:&|$)/.test(q) && renderer.reliefHeight ? ()=>({
+          relief: (expeditionLand || /[?&]harborLife=1(?:&|$)/.test(q)) && renderer.reliefHeight ? ()=>({
             world:sim.world,player:sim.player,geo:WORLD_GEOGRAPHY,shape:worldMapShape,
-            label:plainLabel,ground:renderer.reliefHeight,shore:shoreX
+            label:plainLabel,ground:renderer.reliefHeight,shore:shoreX,
+            followShore:waypoints=>{
+              if(!expeditionLand || !waypoints.length)return;
+              destination={region:sim.world.regionId,waypoints:[...waypoints]};
+              guide.hidden=false;updateGuide();mapScreen?.close();
+            }
           }) : null,
           guide: target => { destination = { ...target, region: sim.world.regionId }; guide.hidden = false; updateGuide(); },
           onClose: () => { mapScreen = null; if (running) { last = null; layoutCanvas(); rafId = requestAnimationFrame(frameFn); } },

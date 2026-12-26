@@ -43,27 +43,112 @@ function atlasWorld(data){
   const lines=data.geo.features.filter(f=>f.kind==='river').map(f=>f.points.map(p=>[p.x,p.y]));
   return {...m,markers,sample,lines,span:18,cx:-2,cz:-1.6};
 }
-function atlasLocal(data){
-  const {world,player,ground,shore}=data,scale=1/560;
+const SURVEY_SCALE=1/560;
+const shoreStops=['edgecamp','grove','reedbridge','springbank','reedbed','farmyard','lakeinlet','lakerise','gaugebeach','driftbay'];
+const separation=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+
+// Start on the nearest surveyed stretch of path, split it at the player's
+// perpendicular projection, and follow only edges present in the walking world.
+export function shoreWalkingRoute(world,player,id){
+  if(!world.expeditionWetland || !shoreStops.includes(id))return null;
+  const adjacency=new Map(),cost=new Map(),previous=new Map();
+  let start=null;
+  for(const seg of world.segments){
+    for(const [a,b] of [[seg.a,seg.b],[seg.b,seg.a]]){
+      if(!adjacency.has(a.id))adjacency.set(a.id,[]);
+      adjacency.get(a.id).push(b);
+    }
+    const dx=seg.b.x-seg.a.x,dz=seg.b.z-seg.a.z,length2=dx*dx+dz*dz;
+    if(!length2)continue;
+    const t=Math.max(0,Math.min(1,((player.x-seg.a.x)*dx+(player.z-seg.a.z)*dz)/length2));
+    const foot={x:seg.a.x+t*dx,z:seg.a.z+t*dz},d=separation(player,foot);
+    if(d<=seg.half+26 && (!start || d<start.d))start={seg,foot,d};
+  }
+  if(!start)return null;
+  for(const q of [start.seg.a,start.seg.b])cost.set(q.id,separation(start.foot,q));
+  const pending=new Set(adjacency.keys());
+  while(pending.size){
+    let next=null,value=Infinity;
+    for(const key of pending)if((cost.get(key)??Infinity)<value){next=key;value=cost.get(key);}
+    if(next===null || next===id)break;
+    pending.delete(next);
+    const source=world.spots.find(s=>s.id===next);
+    for(const target of adjacency.get(next)){
+      const distance=value+separation(source,target);
+      if(distance<(cost.get(target.id)??Infinity)){
+        cost.set(target.id,distance);previous.set(target.id,next);
+      }
+    }
+  }
+  if(!cost.has(id))return null;
+  const waypoints=[];
+  for(let key=id;key;key=previous.get(key))waypoints.unshift(world.spots.find(s=>s.id===key));
+  while(waypoints.length>1 && separation(player,waypoints[0])<30)waypoints.shift();
+  return {foot:start.foot,waypoints};
+}
+
+function mapPath(points){
+  const result=[];
+  for(let i=0;i<points.length-1;i++){
+    const a=points[i],b=points[i+1],steps=Math.max(1,Math.ceil(separation(a,b)/70));
+    for(let j=0;j<steps;j++)result.push([(a.x+(b.x-a.x)*j/steps)*SURVEY_SCALE,(a.z+(b.z-a.z)*j/steps)*SURVEY_SCALE]);
+  }
+  const end=points.at(-1);result.push([end.x*SURVEY_SCALE,end.z*SURVEY_SCALE]);return result;
+}
+
+export function atlasLocal(data){
+  const {world,player,ground,shore}=data,scale=SURVEY_SCALE;
   const sample=(x,z)=>{
     const shelf=world.harbour?.artStudy?.reefWalk;
     const onShelf=shelf && Math.abs(z/scale-shelf.z)<shelf.half && x/scale>=shore(world,z/scale)-shelf.reach;
     const wet=!onShelf && world.terrain?.kind==='coast' && (x/scale-shore(world,z/scale))*world.terrain.side>0;
-    const brook=world.expeditionWetland?.section(z/scale);
-    const shallows=brook && Math.abs(x/scale-brook.x)<brook.w;
     const height=ground(x/scale,z/scale)*scale;
-    return {h:wet?0:height,color:(wet||shallows)?'#64acb3':height>.42?'#879579':height>.16?'#b7b98d':'#dfc596'};
+    const forest=world.landscapeWeight?.(x/scale,z/scale)??1;
+    const land=world.expeditionWetland && forest<.4?'#88a788':height>.42?'#879579':height>.16?'#b7b98d':'#dfc596';
+    return {h:wet?0:height,color:wet?'#64acb3':land};
   };
   const half=world.halfW*scale,len=world.len*scale;
   const m=mesh(42,75,[-half,half,0,len],sample);
-  const markers=(world.spots||[]).filter(s=>s.hub||['fishmarket','quay','breakwater','rockpool','farCape','islandPier','reedbed','reedbridge','springbank'].includes(s.id)).map(s=>({x:s.x*scale,z:s.z*scale,label:s.label||s.name||s.id}));
+  const contours=[];
+  if(world.expeditionWetland){
+    // Contours use the walking mesh. They expose the low rise and opposite
+    // ridge even on a phone where the surveyed vertical scale is subtle.
+    for(const face of m.faces){
+      const tri=face.map(i=>m.points[i]);
+      const min=Math.min(...tri.map(p=>p.h)),max=Math.max(...tri.map(p=>p.h)),step=45*scale;
+      for(let h=Math.max(step,Math.ceil(min/step)*step);h<max;h+=step){
+        const cut=[];
+        for(let i=0;i<3;i++){
+          const a=tri[i],b=tri[(i+1)%3];
+          if((a.h<h)!==(b.h<h)){
+            const t=(h-a.h)/(b.h-a.h);cut.push([a.x+t*(b.x-a.x),a.z+t*(b.z-a.z),h]);
+          }
+        }
+        if(cut.length===2)contours.push(cut);
+      }
+    }
+    // Reuse the surveyed strip width and tangent, including its narrowing
+    // mouth. Put water faces into the same depth sort as the land.
+    const wet=world.expeditionWetland;
+    const samples=[wet.section(0),...wet.pts.filter(q=>q.z>0 && q.z<world.len),wet.section(world.len)];
+    const first=m.points.length;
+    samples.forEach((q,i)=>{
+      const a=samples[Math.max(0,i-1)],b=samples[Math.min(samples.length-1,i+1)];
+      const dx=b.x-a.x,dz=b.z-a.z,f=q.w*.88/(Math.hypot(dx,dz)||1);
+      for(const side of [-1,0,1])m.points.push({x:(q.x+side*dz*f)*scale,z:(q.z-side*dx*f)*scale,h:-9*scale,color:side?'#7bb6b7':'#5b9da7'});
+      if(i)for(let j=0;j<2;j++){
+        const k=first+(i-1)*3+j;m.faces.push([k,k+1,k+3],[k+1,k+4,k+3]);
+      }
+    });
+  }
+  const markers=(world.spots||[]).filter(s=>(world.expeditionWetland && shoreStops.includes(s.id))||s.hub||['fishmarket','quay','breakwater','rockpool','farCape','islandPier','reedbed','reedbridge','springbank'].includes(s.id)).map(s=>({id:s.id,x:s.x*scale,z:s.z*scale,label:s.label||s.name||s.id}));
   markers.push({x:player.x*scale,z:player.z*scale,label:'現在地',here:true});
   const lines=[];
-  if(world.expeditionWetland)lines.push(world.expeditionWetland.pts.map(p=>[p.x*scale,p.z*scale]));
+  if(world.expeditionWetland)for(const {a,b} of world.segments)lines.push(mapPath([a,b]));
   const shelf=world.harbour?.artStudy?.reefWalk;
   if(shelf){const bank=shore(world,shelf.z);lines.push([[bank*scale,shelf.z*scale],[(bank-shelf.reach)*scale,shelf.z*scale]]);markers.push({x:(bank-320)*scale,z:shelf.z*scale,label:'海食洞'});}
   if(world.harbour){const p=world.harbour.dock;lines.push([[p.ramp*scale,p.z*scale],[p.end*scale,p.z*scale]]);}
-  return {...m,markers,sample,lines,span:Math.max(len,half*2)*1.18,cx:0,cz:len/2};
+  return {...m,markers,sample,lines,contours,span:Math.max(len,half*2)*1.18,cx:0,cz:len/2};
 }
 function shaded(hex,k){
   const n=parseInt(hex.slice(1),16);
@@ -76,7 +161,22 @@ export function openRelief(host,data,onClose){
   panel.innerHTML='<strong>世界の立体地図</strong><canvas aria-label="なぞって地形を回す" style="width:100%;height:0;flex:1;touch-action:none"></canvas><small></small><div style="display:flex;gap:4px"><button type="button">この地域</button><button type="button" aria-label="縮小">−</button><button type="button" aria-label="拡大">＋</button><button type="button">地図に戻る</button></div>';
   host.appendChild(panel);
   const [switcher,minus,plus,close]=panel.querySelectorAll('button'),canvas=panel.querySelector('canvas'),ctx=canvas.getContext('2d');
-  const world=atlasWorld(data);let local=null,model=world,yaw=-.18,pitch=.77,zoom=1,last=null;
+  const world=atlasWorld(data),isShore=!!data.world.expeditionWetland;
+  let local=isShore?atlasLocal(data):null,model=local||world,yaw=-.18,pitch=.86,zoom=1,last=null,route=null,selected='';
+  let picker,walk;
+  if(isShore){
+    picker=document.createElement('select');picker.setAttribute('aria-label','徒歩で向かう場所');
+    picker.add(new Option('行き先を選ぶ',''));
+    for(const stop of shoreStops){
+      const spot=data.world.spots.find(s=>s.id===stop);
+      if(spot)picker.add(new Option(spot.label,spot.id));
+    }
+    walk=document.createElement('button');walk.type='button';walk.textContent='道順を案内';
+    const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:6px';
+    row.append(picker,walk);panel.querySelector('small').after(row);
+    picker.onchange=()=>{selected=picker.value;route=shoreWalkingRoute(data.world,data.player,selected);refresh();};
+    walk.onclick=()=>{if(route)data.followShore?.(route.waypoints);};
+  }
   function draw(){
     const rect=canvas.getBoundingClientRect(),w=rect.width,h=rect.height;
     if(!w||!h)return;
@@ -94,24 +194,47 @@ export function openRelief(host,data,onClose){
       ctx.fillStyle=shaded(p.color,Math.max(.74,Math.min(1.15,.96+(p.h-q.h)*.32)));
       ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(c[0],c[1]);ctx.closePath();ctx.fill();ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=.55;ctx.stroke();
     }
-    ctx.strokeStyle=model===world?'#4e98a7':'#755a41';ctx.lineWidth=2.4;
-    for(const line of model.lines){ctx.beginPath();line.forEach(([x,z],i)=>{const [a,b]=project(x,z,model.sample(x,z).h+.02);if(i)ctx.lineTo(a,b);else ctx.moveTo(a,b);});ctx.stroke();}
+    if(model.contours?.length){
+      ctx.beginPath();
+      for(const [a,b] of model.contours){
+        const p=project(...a),q=project(...b);ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);
+      }
+      ctx.strokeStyle='rgba(49,76,58,.32)';ctx.lineWidth=.65;ctx.stroke();
+    }
+    function drawLine(line,color,width){
+      ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineJoin='round';ctx.lineCap='round';
+      ctx.beginPath();line.forEach(([x,z],i)=>{const [a,b]=project(x,z,model.sample(x,z).h+.02);if(i)ctx.lineTo(a,b);else ctx.moveTo(a,b);});ctx.stroke();
+    }
+    for(const line of model.lines)drawLine(line,model===world?'#4e98a7':'#806f56',model===local&&isShore?1.5:2.4);
+    if(model===local && route)drawLine(mapPath([route.foot,...route.waypoints]),'#ac4b25',3.5);
     let used=[];
-    for(const m of [...model.markers].sort((a,b)=>!!b.here-!!a.here)){
+    const priority=m=>m.here?2:m.id===selected?1:0;
+    for(const m of [...model.markers].sort((a,b)=>priority(b)-priority(a))){
       const [x,y]=project(m.x,m.z,model.sample(m.x,m.z).h+.05);
       ctx.beginPath();ctx.arc(x,y,m.here?5:2.7,0,Math.PI*2);ctx.fillStyle=m.here?'#b94422':'#26494a';ctx.fill();
+      ctx.font='bold 12px system-ui';
       const width=ctx.measureText(m.label).width+12;
       if(!m.here&&used.some(p=>Math.abs(x-p.x)<(width+p.width)/2&&Math.abs(y-p.y)<18))continue;
       used.push({x,y,width});ctx.textAlign='center';ctx.font='bold 12px system-ui';ctx.lineWidth=3;ctx.strokeStyle='#fbf6e9';ctx.strokeText(m.label,x,y-8);ctx.fillText(m.label,x,y-8);
     }
   }
-  function refresh(){panel.querySelector('strong').textContent=model===world?'世界の立体地図':'足もとの立体地図';panel.querySelector('small').textContent=model===world?'地域の位置と水系を示す鳥瞰図。なぞって回転。':'歩いている地形の高さと現在地。なぞって回転。';switcher.textContent=model===world?'この地域':'世界全体';draw();}
+  function refresh(){
+    const shore=isShore && model===local;
+    panel.querySelector('strong').textContent=shore?'森と水鏡湖の立体地図':model===world?'世界の立体地図':'足もとの立体地図';
+    panel.querySelector('small').textContent=shore
+      ? route?'道順　'+route.waypoints.map(q=>q.label).join(' → '):selected?'現在地は小道の外です。茶色の道に戻ると道順を案内できます。':'茶色は歩ける小道、青緑は水辺です。'
+      : model===world?'地域の位置と水系を示す鳥瞰図。なぞって回転。':'歩いている地形の高さと現在地。なぞって回転。';
+    if(picker){picker.parentElement.style.display=shore?'flex':'none';walk.disabled=!route;}
+    switcher.textContent=model===world?'この地域':'世界全体';draw();
+  }
   switcher.onclick=()=>{if(!local)local=atlasLocal(data);model=model===world?local:world;zoom=1;refresh();};
   minus.onclick=()=>{zoom=Math.max(.65,zoom/1.25);draw();};plus.onclick=()=>{zoom=Math.min(3.5,zoom*1.25);draw();};
+  let pendingDraw=0;
+  const invalidate=()=>{if(!pendingDraw)pendingDraw=requestAnimationFrame(()=>{pendingDraw=0;draw();});};
   canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);last=[e.clientX,e.clientY,e.pointerId];};
-  canvas.onpointermove=e=>{if(!last||last[2]!==e.pointerId)return;yaw+=(e.clientX-last[0])*.009;pitch=Math.min(1.4,Math.max(.22,pitch+(e.clientY-last[1])*.008));last=[e.clientX,e.clientY,e.pointerId];draw();};
+  canvas.onpointermove=e=>{if(!last||last[2]!==e.pointerId)return;yaw+=(e.clientX-last[0])*.009;pitch=Math.min(1.4,Math.max(.22,pitch+(e.clientY-last[1])*.008));last=[e.clientX,e.clientY,e.pointerId];invalidate();};
   canvas.onpointerup=canvas.onpointercancel=()=>{last=null;};
   const observer=new ResizeObserver(draw);observer.observe(canvas);
-  function dispose(){observer.disconnect();panel.remove();onClose();}
+  function dispose(){observer.disconnect();if(pendingDraw)cancelAnimationFrame(pendingDraw);panel.remove();onClose();}
   close.onclick=dispose;refresh();close.focus();return dispose;
 }

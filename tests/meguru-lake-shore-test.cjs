@@ -66,3 +66,31 @@ test('walking from the forest through the village to both lake observations reta
     assert.equal(sim.world,world);
   }
 });
+
+test('the relief map routes through authored trails and starts at the nearest path projection', async () => {
+  const M=harness({deterministic:true,fullDisplay:true}).api.meguruMod;
+  const world=M.buildWorld('forest',M.buildRegistry(),{landscape:true,expeditionLand:true,world3d:true});
+  const {atlasLocal,shoreWalkingRoute}=await import('../art/coast/relief.mjs');
+  const start=world.spots.find(s=>s.id==='edgecamp');
+  const lake=world.spots.find(s=>s.id==='gaugebeach');
+  const map=atlasLocal({world,player:start,ground:()=>5,shore:M.shoreX});
+  const destination=map.markers.find(s=>s.id===lake.id);
+  const here=map.markers.find(s=>s.here);
+  assert.equal(destination.x*560,lake.x);
+  assert.equal(here.z*560,start.z);
+  assert.equal(map.lines.length,world.segments.length);
+  const route=shoreWalkingRoute(world,start,'driftbay');
+  assert.equal(route.waypoints[0].id,'reedbridge');
+  assert.equal(route.waypoints.at(-1).id,'driftbay');
+  for(let i=1;i<route.waypoints.length;i++){
+    const a=route.waypoints[i-1],b=route.waypoints[i];
+    assert.ok(world.segments.some(s=>(s.a===a&&s.b===b)||(s.a===b&&s.b===a)));
+  }
+  const curve=world.spots.find(s=>s.id==='shorecurve');
+  const mid={x:(lake.x+curve.x)/2,z:(lake.z+curve.z)/2};
+  const near=shoreWalkingRoute(world,mid,'gaugebeach');
+  assert.ok(Math.hypot(near.foot.x-mid.x,near.foot.z-mid.z)<1e-6);
+  assert.equal(near.waypoints.length,1);
+  assert.equal(shoreWalkingRoute(world,{x:-1200,z:2920},'driftbay'),null);
+  assert.equal(shoreWalkingRoute(world,start,'islandPier'),null);
+});
