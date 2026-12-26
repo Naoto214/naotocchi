@@ -113,3 +113,5 @@ Linux版WebKit（iPhone 13相当の画面）で、森から橋、農家、湖畔
 通常散歩の全13地域は、専用の海岸・湖畔設定を付けずにLinux版WebKitで起動した。各地域で初期5フレーム以上を確認し、読み込めない資材、JavaScript例外、シェーダーエラーは0件。iPhone実機の快適さは別途測定が必要。
 
 [13地域の起動記録](../../tools/meguru-3d-qa/expedition/standard-entries.json) ・ [市場・釣り・下船の環境音付き動画](https://naotocchi-meguru-walk.kerzion214.chatgpt.site/evidence/expedition-waterfront.mp4)
+
+市場の基準位置から売り場へ歩いて焼き魚を買い、浜を曲がって桟橋の付け根へ向かい、釣り場と乗船口へ続けて到達した。6区間すべて同じ地形で、自動遷移は0件。釣った後に島行きに乗り、入港をスキップして桟橋へ下りた座標は島の設定地点 (−1200, 702) と一致した。夏の夕方を用意したローカル試遊室で [歩行検証](../../tools/meguru-3d-qa/expedition/walk_market_to_ship.py) の `--url` に市場のゲームURLを指定すると再現できる。53秒の動画は見やすさのために3場面に編集している。

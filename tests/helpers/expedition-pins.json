@@ -739,217 +739,237 @@
   },
   "meguru-3d.mjs": {
     "before": "4b9efa2899802a53ae727164d7f2203acaa743eb",
-    "after": "faff59feb5985a62e752fab44381aae7e1dc9db8",
-    "size": 215992,
+    "after": "b29d7def800017d02a1863606c74110811a0472c",
+    "size": 216759,
     "reverse": [
       [
-        211495,
-        211938,
+        215546,
+        215826,
         ""
       ],
       [
-        210220,
-        210310,
+        211982,
+        212425,
         ""
       ],
       [
-        209217,
-        209441,
+        210707,
+        210797,
+        ""
+      ],
+      [
+        209704,
+        209928,
         "      const region = islandShore ? 'sea' : air?.region || world.regionId;\n"
       ],
       [
-        208207,
-        208207,
+        208694,
+        208694,
         "    if (charPresenter) charPresenter.reset();\n"
       ],
       [
-        207972,
-        208069,
+        208459,
+        208556,
         ""
       ],
       [
-        203009,
-        203166,
+        203496,
+        203653,
         "    const floor=harborLife ? 1 : 1.5;\n    if (med > (harborLife ? 34 : 22) && dpr > floor + 1e-6) { const nd = Math.max(floor, dpr - 0.25); renderer.setPixelRatio(nd); renderer.setSize(W, H, false); diag.dprSteps.push(nd); }\n"
       ],
       [
-        202804,
-        202897,
+        203291,
+        203384,
         "    if (!diag.adaptive || gapsA.length < (harborLife ? 36 : 90)) return;\n"
       ],
       [
-        202572,
-        202737,
+        203059,
+        203224,
         "    if (lastNow3) { const g = now - lastNow3; if (g > 50 && g < 1000) diag.longFrames++; if (g < 250) gapsA.push(g); }\n"
       ],
       [
-        190292,
-        190816,
+        190425,
+        191303,
+        "    renderer.render(scene, camera);\n"
+      ],
+      [
+        185637,
+        187539,
         ""
       ],
       [
-        185468,
-        187370,
+        174139,
+        174612,
         ""
       ],
       [
-        173970,
-        174443,
-        ""
-      ],
-      [
-        173322,
-        173674,
+        173491,
+        173843,
         "      built.coast?.update?.(air,built.atmosphere.clock.value,view.player);\n"
       ],
       [
-        165898,
-        166294,
+        166067,
+        166463,
         ""
       ],
       [
-        160078,
-        160609,
+        160247,
+        160778,
         "    return { coast, roomRoofs, ferry, leaves: atmosphere ? createLeafFall(THREE, sc, keep) : null, atmosphere, climate, roofSnow, aquatic, livingClock, homeCars, homeWheels, homeWindowMaterial:MAT.homewindowwpanel, rid: world.regionId, motion: world.motion || null, sc, hemi, sun, amb, meshes, boards, actorGeo, shadows, actors: new Map(), disposables, objects: count, lastYaw: null, seasonKey: null, refreshGround, water, waterAnim,\n"
       ],
       [
-        159010,
-        159120,
+        159179,
+        159289,
         "            const mapSize=coast.harborLife && renderer.getPixelRatio()<=1.4 ? 512 : 768;\n"
       ],
       [
-        158124,
-        158931,
+        158293,
+        159100,
         ""
       ],
       [
-        157383,
-        157483,
+        157552,
+        157652,
         "          coast.scenery=composeCoast(THREE,sc,world,M,terr,keep,objects,ferry,atmosphere);\n"
       ],
       [
-        156795,
-        156885,
+        156964,
+        157054,
         "      const coastalDpr=world.harbour.artStudy.harborLife ? 1.16 : 1.4;\n"
       ],
       [
-        145233,
-        145573,
+        145402,
+        145742,
         ""
       ],
       [
-        138679,
-        138741,
+        138848,
+        138910,
         ""
       ],
       [
-        138101,
-        138260,
+        138270,
+        138429,
         "        water.meshes.push(stripMesh(streamStripData(st.pts, bed, terr.sample), bankMat, river ? 'water:bank' : 'water:creekbed'));\n"
       ],
       [
-        134692,
-        137031,
+        134861,
+        137200,
         "      const streamMat = keep(new THREE.MeshPhongMaterial({ vertexColors: true, map: streamTex, transparent: true, opacity: 0.86, shininess: 60, specular: '#cfe6ff', depthWrite: false, side: THREE.DoubleSide }));\n"
       ],
       [
-        132206,
-        132306,
+        132375,
+        132475,
         ""
       ],
       [
-        116659,
-        117834,
+        116828,
+        118003,
         ""
       ],
       [
-        114917,
-        115053,
+        115086,
+        115222,
         ""
       ],
       [
-        111754,
-        111814,
+        111923,
+        111983,
         ""
       ],
       [
-        102925,
-        103204,
+        103094,
+        103373,
         "      trunk2: up(new THREE.CylinderGeometry(0.5, 1, 1, 7, 1, true)), crownSmall: keep(new THREE.IcosahedronGeometry(1, 0)), kelpblade: up(kelpBladeGeometry()), frond: keep(frondGeometry()), palmLeaf: keep(palmLeafGeometry(coastalScale)),\n"
       ],
       [
-        102595,
-        102794,
+        102764,
+        102963,
         "      trunk: up(new THREE.CylinderGeometry(0.72, 1, 1, 7, 1, true)), cone: up(new THREE.ConeGeometry(1, 1, 8)), crown: keep(new THREE.IcosahedronGeometry(1, 1)),\n"
       ],
       [
-        99332,
-        99494,
+        99501,
+        99663,
         "    pads.count = land.length; pads.visible=!panorama; pads.userData.softwareSurface=-2;road.userData.softwareSurface=-2;sc.add(pads);\n"
       ],
       [
-        98255,
-        98353,
+        98424,
+        98522,
         "    road.count = pieces.length; road.visible=!panorama; sc.add(road);\n"
       ],
       [
-        93304,
-        93718,
+        93473,
+        93887,
         ""
       ],
       [
-        67541,
-        67765,
+        67710,
+        67934,
         "  renderer = o.home && !webgl2Available(doc) ? createSoftwareRenderer(gl) : new THREE.WebGLRenderer({ canvas: gl, antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: false });\n"
       ],
       [
-        66799,
-        66947,
+        67337,
+        67382,
         ""
       ],
       [
-        65601,
-        65623,
+        66923,
+        67071,
         ""
       ],
       [
-        65268,
-        65559,
+        66575,
+        66718,
+        "  let lost = false;\n  const onContextLost = (e) => { e.preventDefault(); lost = true; onLost(); };\n"
+      ],
+      [
+        65681,
+        65703,
         ""
       ],
       [
-        48904,
-        49496,
+        65348,
+        65639,
         ""
       ],
       [
-        48231,
-        48531,
+        48984,
+        49576,
+        ""
+      ],
+      [
+        48311,
+        48611,
         "  const surfaceY = (x, z) => { if(homePartition)return homePartitionHeight(homePartition,x,z); const g = sample(x, z), sd = sDist(x, z), b = sd.d < sd.w + 75 ? streamBedY(sd.d, sd.w, sd.river, sd.ditch) : null; return b == null ? g : Math.max(g, b); };\n"
       ],
       [
-        47625,
-        48154,
+        47705,
+        48234,
         "  const sample = (x, z) => { const fx = Math.max(0, Math.min(nx - 1e-6, (x - x0) / cell)), fz = Math.max(0, Math.min(nz - 1e-6, (z - z0) / cell)), i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j, k = j * (nx + 1) + i; if(world.homeHabitat || world.harbour?.artStudy?.panorama)return u+v<=1?H[k]*(1-u-v)+H[k+1]*u+H[k+nx+1]*v:H[k+1]*(1-v)+H[k+nx+2]*(u+v-1)+H[k+nx+1]*(1-u); return H[k] * (1 - u) * (1 - v) + H[k + 1] * u * (1 - v) + H[k + nx + 1] * (1 - u) * v + H[k + nx + 2] * u * v; };\n"
       ],
       [
-        46482,
-        47108,
+        46562,
+        47188,
         ""
       ],
       [
-        41574,
-        42128,
+        41654,
+        42208,
         "  const sDist = (x, z) => { let best = { d: Infinity, w: 0, river: false, ditch: false }; for (const st of streams) for (let i = 0; i < st.pts.length - 1; i++) { const a = st.pts[i], b = st.pts[i + 1], dx = b.x - a.x, dz = b.z - a.z, L2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / L2)), d = Math.hypot(x - a.x - dx * t, z - a.z - dz * t); if (d < best.d) best = { d, w: a.w + (b.w - a.w) * t, river: st.kind === 'river', ditch: st.kind === 'ditch' }; } return best; };\n"
       ],
       [
-        39241,
-        39417,
+        39321,
+        39497,
         "  const lo = world.minX != null ? world.minX : -world.halfW, hi = world.maxX != null ? world.maxX : world.halfW, pad = 400, cell = TERRAIN_CELL;\n"
       ],
       [
-        31918,
-        39104,
+        31998,
+        39184,
+        ""
+      ],
+      [
+        14535,
+        14615,
         ""
       ],
       [
@@ -961,7 +981,7 @@
   },
   "index.html": {
     "before": "72afe22f143ee5a40031fa7fab222b1d529a284d",
-    "after": "f2c0da0c6af850768555aa7a3233db71b8708ce4",
+    "after": "7c7abf0c2650a57354862929f83779cc67074c31",
     "size": 73934,
     "reverse": [
       [
@@ -978,7 +998,7 @@
   },
   "tools/pages/allowlist.json": {
     "before": "0d5eb1bf77514ea990a50802c6d778c8b33d190c",
-    "after": "1f2ea9033017e8147cacea70cc5f2fae83d262fd",
+    "after": "59a02a208370a71d70c0de3f4374a207ebe4b734",
     "size": 332742,
     "reverse": [
       [

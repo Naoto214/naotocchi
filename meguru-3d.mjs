@@ -2452,7 +2452,9 @@ function create3DRenderer(M, o, onLost) {
       const submit=performance.now();
       try{renderer.render(scene,camera);}
       finally{probe.after(prepared-t0,performance.now()-submit,renderer.info.render,renderer.getPixelRatio());}
-    }else renderer.render(scene, camera);
+    }else{
+      renderer.render(scene, camera);
+    }
     if(takePhoto){
       const complete=takePhoto;takePhoto=null;
       try{
