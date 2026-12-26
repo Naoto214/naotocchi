@@ -2744,7 +2744,19 @@
       return world.harbour?.facilities.some(f => Math.abs(x-f.x)<f.roofWidth/2+reach &&
         z>f.z-f.roofDepth/2-reach-90 && z<f.z+f.roofDepth/2+reach);
     }
+    function islandFringeOn(world) {
+      if (!world.harbour || world.regionId!=='jungle' || typeof URLSearchParams!=='function') return false;
+      const flags=new URLSearchParams(globalThis.location?.search||'');
+      return flags.get('coastArt')==='B' && ['seaScenery','harborLife','coastHinterland','coastOuterPort'].every(key=>flags.get(key)==='1');
+    }
     function appendHarbourObstacles(world, out) {
+      if (islandFringeOn(world)) {
+        world.harbour.trailPosts=[['islandBeach',-49,48],['clearing',-74,63]].map(([id,dx,dz])=>{
+          const spot=world.spots.find(s=>s.id===id);
+          return {id,x:spot.x+dx,z:spot.z+dz};
+        });
+        for(const p of world.harbour.trailPosts)out.push({kind:'post',role:'solid',shape:'box',ang:0,x:p.x,z:p.z,hw:6,hd:6,r:9});
+      }
       const stall=world.harbour?.artStudy?.marketStall;
       const yard=world.harbour?.artStudy?.shipyard;
       if(yard)out.push(...yard.solids);
@@ -3506,6 +3518,36 @@
         note:'窓口の日誌に「朝、杉の梢に雲。夕方、畑の煙が見える」とある。次の欄には上駅から届いた星形の消印。'});
     }
 
+    // A coastal karst spring above the approved reef descent. Its pool, relief,
+    // footing and diving light all refer to this one mouth relative to the gate.
+    const REEF_MOUTH={dx:-78,dz:158,r:124};
+    function tidalGrotto(spot){
+      const {dx,dz,r}=REEF_MOUTH,x=spot.x+dx,z=spot.z+dz;
+      const ease=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
+      const radius=a=>r*(1+.18*Math.cos(2*a+.10)+.075*Math.sin(3*a+2.1)+.035*Math.sin(5*a+.8));
+      function height(px,pz,ground){
+        const dx=px-x,dz=pz-z;
+        if(Math.abs(dx)>330 || Math.abs(dz)>330)return ground;
+        const a=Math.atan2(dz,dx),u=Math.hypot(dx,dz)/radius(a);
+        if(u>=2.22)return ground;
+        const rim=ease((u-.77)/.45);
+        const crest=.5+.5*Math.sin(a+.16),shelf=Math.exp(-((u-1.48)**2)/.070);
+        const bedded=.70+.27*Math.cos(4*a-.41)+.13*Math.sin(8*a-.2);
+        const h=-54+68*rim+shelf*(6+(88+10*Math.cos(3*a))*bedded*crest**2.5);
+        return h+(ground-h)*ease((u-1.66)/.56);
+      }
+      const water=(wx,wz,rr)=>({kind:'reef:spring-water',role:'water',shape:'circle',x:wx,z:wz,hw:rr,hd:rr,r:rr,ang:0});
+      const solids=[water(x,z,77)];
+      for(let i=0;i<14;i++){
+        const a=i*Math.PI/7,edge=radius(a)-41;
+        solids.push(water(x+edge*Math.cos(a),z+edge*Math.sin(a),41));
+      }
+      for(let i=0;i<6;i++){
+        const a=.25+i*.35,rr=radius(a)*1.36,hw=24+4*Math.sin(i);
+        solids.push({kind:'reef:undercut',role:'solid',shape:'circle',x:x+rr*Math.cos(a),z:z+rr*Math.sin(a),hw,hd:hw,r:hw,ang:0});
+      }
+      return {x,z,r,radius,height,waterY:1,solids};
+    }
     function attachHarbourWatershed(world,journal,registry){
       const dx=4100,dz=3350,forest=woodlandMeadow(true);
 
@@ -4217,8 +4259,35 @@
           return true;
         });
       }
+      if (islandFringeOn(world)) {
+        // The lane palm at this named fork used to cover the traveller while
+        // reading the beach signs. Move its root before constructing geometry,
+        // contact shade and the collision grid; keep its coastal stand intact.
+        const palm=world.props.find(p=>p.emoji==='🌴' && p.layer==='lane' &&
+          Math.abs(p.x+225.75547)<.01 && Math.abs(p.z-463.95611)<.01);
+        if (palm) {palm.x=-512;palm.z=260;palm.solid=true;}
+      }
       if(world.harbour?.artStudy?.harborLife && /[?&]coastHinterland=1(?:&|$)/.test(globalThis.location?.search||'')){
         attachHarbourWatershed(world,opts.watershedJournal,registry);
+        if(world.regionId==='sea' && world.harbour.artStudy.panorama && world.harbour.artStudy.variant==='B' &&
+          !/[?&]coastDive=0(?:&|$)/.test(globalThis.location?.search||'')){
+          const spring=world.tidalGrotto=tidalGrotto(world.spots.find(s=>s.id==='seacave'));
+          // Keep seeded indices. Shift only unmarked scenery rooted inside the
+          // hollow before its trunk, canopy and physical obstacle are built.
+          world.props=world.props.map(p=>{
+            const dx=p.x-spring.x,dz=p.z-spring.z,d=Math.hypot(dx,dz);
+            if(p.struct==='seacliff' && p.layer==='frame' && dz<155 && dz>-800 && d<810){
+              // The former side-stage escarpment stood across the camera boom
+              // on the south and west banks. Weather it down into exposed skerries.
+              return {...p,struct:'searock',size:Math.min(143,p.size*.29)};
+            }
+            if(p.mid==='hero:seacave')return {...p,size:p.size*.51};
+            if(p.struct==='searock' && p.layer==='side' && d<670)return {...p,size:p.size*.59};
+            if(d>spring.r*1.54 || p.mid || p.landmark)return p;
+            const a=d>1?Math.atan2(dz,dx):.8,r=spring.r*(1.91+.12*Math.cos(a*5));
+            return {...p,x:spring.x+r*Math.cos(a),z:spring.z+r*Math.sin(a)};
+          });
+        }
         if(world.harbour.artStudy.outerPort && /[?&]coastShipyard=1(?:&|$)/.test(globalThis.location?.search||''))attachBoatwright(world);
       }
       // あたりはんてい: 「絵の 四角」では なく 地面に ついて いる ところ(COLLIDER)。
@@ -4230,6 +4299,7 @@
       if(world.hinterland?.dry)world.obstacles.push(...world.hinterland.dry.solids);
       if(world.hinterland?.valley)world.obstacles.push(...world.hinterland.valley.solids);
       if(world.hinterland?.lift)world.obstacles.push(...world.hinterland.lift.solids);
+      if(world.tidalGrotto)world.obstacles.push(...world.tidalGrotto.solids);
       world.collision = buildCollisionGrid(world.obstacles);
       world.moodSpots = world.spots.filter((q) => q.mood);   // ばしょ ごとの きぶん(ふつうは 0〜3 こ)
       // あたりはんていは じゅうみんの あとに つくるので、うまれた ばしょが 木や
@@ -10532,7 +10602,9 @@
       });
       wrap.addEventListener('pointermove', e => {
         if (e.pointerId !== lookPointer) return;
-        lookControls.orbit(e.clientX - lookX, e.clientY - lookY);
+        const dx=e.clientX-lookX, dy=e.clientY-lookY;
+        if(trans?.lift && (dx || dy))trans.userOrbit=true;
+        lookControls.orbit(dx, dy);
         lookX = e.clientX; lookY = e.clientY;
       });
       const endLook = e => {
@@ -11047,11 +11119,13 @@
       }
       function leaveGondola() {
         closePassageMap?.();
-        const trip=trans;
+        const trip=trans, yaw=sim.camera.yaw, pitch=sim.camera.pitch;
         if(trip.down){
           const platform=sim.world.hinterland.lift.platform;
-          sim.setPlayer(platform.x,platform.z);sim.camera.yaw=.09;sim.camera.pitch=.09;
-        } else enterWorld('star_stop',{at:'stop',gondolaReturn:true,quiet:true});
+          sim.setPlayer(platform.x,platform.z);
+          if(!trip.userOrbit){sim.camera.yaw=.09;sim.camera.pitch=.09;}
+        } else enterWorld('star_stop',{at:'stop',heading:trip.userOrbit?yaw:0,gondolaReturn:true,quiet:true});
+        if(trip.userOrbit){sim.camera.yaw=yaw;sim.camera.pitch=pitch;}
         sim.placeParty();trans=null;setAct(null);lastHint=null;last=null;
         travelBtn.disabled=mapBtn.disabled=homeBtn.disabled=false;hud();
       }
@@ -11673,7 +11747,7 @@
             diveMeter.value=depth/d.span;
             const label=(d.down?'海食洞から潜水':'サンゴ礁から浮上')+'　水深 '+Math.round(depth/d.span*100)+'%';
             if(diveText.textContent!==label)diveText.textContent=label;
-            renderer.draw({...walking,diving:{progress:k,depth,span:d.span,dx:d.dx,dz:d.dz,reduced:trans.plan.reduced}},now);
+            renderer.draw({...walking,diving:{progress:k,depth,span:d.span,mouth:REEF_MOUTH,dx:d.dx,dz:d.dz,reduced:trans.plan.reduced}},now);
             if(waitingForDepthSwap && trans.swapped)d.since=document.hidden?null:perfNow();
           }else{
             renderer.draw(walking, now);

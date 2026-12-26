@@ -796,6 +796,7 @@ function* sampleTerrain(world,M,objects,sliceRows) {
   const lo = world.minX != null ? world.minX : -world.halfW, hi = world.maxX != null ? world.maxX : world.halfW, pad = 400, cell = world.expeditionWetland ? 36 : TERRAIN_CELL;
   const x0 = lo - pad, z0 = -pad, nx = Math.ceil((hi + pad - x0) / cell), nz = Math.ceil((world.len + 2 * pad) / cell);
   const H = new Float32Array((nx + 1) * (nz + 1)), S = new Float32Array((nx + 1) * (nz + 1)), wet = new Float32Array((nx + 1) * (nz + 1)), AR = new Float32Array((nx + 1) * (nz + 1));
+  const springGround=world.tidalGrotto?new Map():null;
   const watershed=world.expeditionWetland ? {
     rise:new Float32Array(H.length),trail:new Float32Array(H.length)
   } : null;
@@ -943,12 +944,28 @@ function* sampleTerrain(world,M,objects,sliceRows) {
       const outside=Math.max(Math.abs(x-stall.x)-162,Math.abs(z-stall.z)-193);
       h*=smoothT(cell,cell+100,outside);
     }
+    if(world.tidalGrotto){
+      const eye=world.tidalGrotto;
+      if(Math.abs(x-eye.x)<350 && Math.abs(z-eye.z)<350){
+        springGround.set(k,h);
+        const ratio=Math.hypot(x-eye.x,z-eye.z)/eye.r;
+        // Coarse triangles stay under the detailed shell. At the outermost
+        // ring both meshes meet the exact same native terrain samples.
+        const cut=1-smoothT(1.56,2.02,ratio);
+        h+=(-64-h)*cut;wv=Math.max(wv,cut);
+      }
+    }
     H[k] = h; wet[k] = wv; AR[k] = ar;
     S[k] = 1 + Math.max(-0.22, Math.min(0.12, h / 70)) + n2(x / 60, z / 60) * 0.04;
   }
   const sample = (x, z) => { const fx = Math.max(0, Math.min(nx - 1e-6, (x - x0) / cell)), fz = Math.max(0, Math.min(nz - 1e-6, (z - z0) / cell)), i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j, k = j * (nx + 1) + i; if(world.expeditionWetland || world.homeHabitat || world.harbour?.artStudy?.panorama)return u+v<=1?H[k]*(1-u-v)+H[k+1]*u+H[k+nx+1]*v:H[k+1]*(1-v)+H[k+nx+2]*(u+v-1)+H[k+nx+1]*(1-u); return H[k] * (1 - u) * (1 - v) + H[k + 1] * u * (1 - v) + H[k + nx + 1] * (1 - u) * v + H[k + nx + 2] * u * v; };
+  function originalSpringGround(x,z){
+    const fx=(x-x0)/cell,fz=(z-z0)/cell,i=Math.floor(fx),j=Math.floor(fz),u=fx-i,v=fz-j,k=j*(nx+1)+i;
+    const at=ix=>springGround.get(ix)??H[ix];
+    return u+v<=1 ? at(k)*(1-u-v)+at(k+1)*u+at(k+nx+1)*v : at(k+1)*(1-v)+at(k+nx+2)*(u+v-1)+at(k+nx+1)*(1-u);
+  }
   const homePartition=world.homeTrail?homeTrailPartition(world,sample):null;
-  const surfaceY = (x, z) => { if(homePartition)return homePartitionHeight(homePartition,x,z); if(world.expeditionWetland)return sample(x,z); const g = sample(x, z), sd = sDist(x, z), b = sd.d < sd.w + 75 ? streamBedY(sd.d, sd.w, sd.river, sd.ditch) : null; return b == null ? g : Math.max(g, b); };
+  const surfaceY = (x, z) => { if(world.tidalGrotto && Math.abs(x-world.tidalGrotto.x)<330 && Math.abs(z-world.tidalGrotto.z)<330)return world.tidalGrotto.height(x,z,originalSpringGround(x,z)); if(homePartition)return homePartitionHeight(homePartition,x,z); if(world.expeditionWetland)return sample(x,z); const g = sample(x, z), sd = sDist(x, z), b = sd.d < sd.w + 75 ? streamBedY(sd.d, sd.w, sd.river, sd.ditch) : null; return b == null ? g : Math.max(g, b); };
   // キャラの 足もと: 道 / spot の 上は 0(橋の 上は 床の 高さ)、そと は 地形(池 / 小川の 中では 水面 ちかく まで)
   const decks = crossings.filter((c) => c.kind === 'bridge').concat(gullies);
   const walkY = (x, z) => {
@@ -1740,7 +1757,7 @@ function create3DRenderer(M, o, onLost) {
     const refreshGround = () => { const k = world.ground[0] + world.ground[1] + world.path; if (k === groundKey) return; groundKey = k; paintGround(); gt.needsUpdate = true; if (gt2) gt2.needsUpdate = true; pathMat.color.set(coloredPaths ? '#ffffff' : world.path); };
     const segs = o.home && world.homeTrail ? [] : o.home && world.homeCityParcels || world.segments || [];
     // Geometry pass: 小川 / 川 / 谷を 横切る ところは 道の 面を きる(橋 / 飛び石が かわりに 渡す。道の 板が 水の 上に のらない)
-    const gaps = terr ? terr.crossings.concat(world._gullies3d || [], terr.wetSpots.concat(terr.ponds).map((q) => ({ x: q.x, z: q.z, w: q.r * 0.8, pathAng: 0, streamAng: Math.PI / 2 }))) : [];   // 池の くぼ地の 上にも 道の 板を のせない
+    const gaps = terr ? terr.crossings.concat(world.tidalGrotto?[{x:world.tidalGrotto.x,z:world.tidalGrotto.z,w:world.tidalGrotto.r,pathAng:0,streamAng:Math.PI/2}]:[],world._gullies3d || [], terr.wetSpots.concat(terr.ponds).map((q) => ({ x: q.x, z: q.z, w: q.r * 0.8, pathAng: 0, streamAng: Math.PI / 2 }))) : [];   // 池の くぼ地の 上にも 道の 板を のせない
     const pieces = [];
     for (const sg of segs) {
       const dx = sg.b.x - sg.a.x, dz = sg.b.z - sg.a.z, L = Math.hypot(dx, dz) || 1, cut = [];
@@ -2358,7 +2375,7 @@ function create3DRenderer(M, o, onLost) {
       }
       cur = null;
       const island=world.regionId==='jungle';
-      const signs=island ? ['clearing','islandBeach','islandPier'] : ['shore','baywalk','rocks','port','breakwater'];
+      const signs=island ? (islandArt ? ['islandPier'] : ['clearing','islandBeach','islandPier']) : ['shore','baywalk','rocks','port','breakwater'];
       for(const id of signs){
         const spot=world.spots.find(q=>q.id===id);
         if(!spot)continue;
@@ -2444,6 +2461,10 @@ function create3DRenderer(M, o, onLost) {
         renderer.setSize(W,H,false);
       }
       coast = { variant, harborLife:!!world.harbour.artStudy.harborLife, state:'loading', found:shoreFinds.size, picked:shoreFinds, marketVisit, controller };
+      if(world.tidalGrotto)import('./art/coast/tidal-grotto.mjs').then(({mountGrotto})=>{
+        if(!controller.signal.aborted)coast.grotto=mountGrotto(THREE,sc,world.tidalGrotto,terr,keep,atmosphere);
+      }).catch(error=>{if(!controller.signal.aborted)console.warn('Tidal spring',error);});
+
       if(panorama){
         import('./art/coast/panorama.mjs').then(({composeCoast})=>{
           if(controller.signal.aborted)return;
@@ -3327,6 +3348,15 @@ function create3DRenderer(M, o, onLost) {
           water = waterPresence(Math.abs(player.x - bank));
           waterPan = .72 * Math.sign(bank - player.x) * Math.cos(lastView.camera.yaw);
         }
+        const spring=world.tidalGrotto;
+        if(spring){
+          const dx=spring.x-player.x,dz=spring.z-player.z,d=Math.hypot(dx,dz);
+          const atSpring=waterPresence(Math.max(0,d-spring.r));
+          if(atSpring>water){
+            water=atSpring;
+            waterPan=.65*(dx*Math.cos(lastView.camera.yaw)-dz*Math.sin(lastView.camera.yaw))/Math.max(1,d);
+          }
+        }
       } else if (region === 'river_lake') {
         const stream = M.streamDist3d(world, player.x, player.z);
         const bank = M.shoreX(world, player.z);
@@ -3386,7 +3416,7 @@ function create3DRenderer(M, o, onLost) {
         ferryCache:keepOppositeShore?{suspended:oppositeShore?1:0,restored:shoreRestores}:null,
         panorama:!!built?.coast?.scenery,
         cameraDistance: built?.boomLength,
-        coastArt: built?.coast ? {variant:built.coast.variant,state:built.coast.state,found:built.coast.found} : null,
+        coastArt: built?.coast ? {variant:built.coast.variant,state:built.coast.state,found:built.coast.found,grotto:!!built.coast.grotto} : null,
         ghosts: built ? Object.assign({ hiddenObjects: built.hidden.size, owners: [...built.hidden].map((oc) => oc.ob.id) }, built.ghostStat) : null,
         water: built ? { kind: built.water.kind, meshes: built.water.meshes.map((m) => m.name), ponds: built.water.ponds || 0 } : null,
         player: o.home ? { mode:'dom', pixelVisibility:'DOM_QA_REQUIRED', applicable:false } : Object.assign({ missFrames: playerMiss }, playerVis),
