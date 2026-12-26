@@ -70,6 +70,74 @@ export function fishmongerShift(T,seller){
   };
 }
 
+// The fish hall across the lane is a separate, walkable shop. Dress the
+// inside faces of its existing walls and both registered counters, leaving
+// the actual doorway and the through-view of the rear hatches unobstructed.
+export function fitMarketHall(layer,f){
+  if(f.use!=='fish'||f.fixtures?.length<2)return;
+  const x=f.x,z=-f.z,w=f.width,d=f.depth,front=z+d/2,back=z-d/2,cap=f.eaveHeight;
+  const cedar='#ad8157',dark='#704d36',pale='#ceaa77';
+  for(const s of [-1,1]){
+    const side=x+s*(w/2-7);
+    for(let j=0;j<7;j++){
+      const y=6+j*8.4;
+      layer.quad([side,y,back+6],[side,y,front-6],[side-s*1.4,y+8,front-6],[side-s*1.4,y+8,back+6],
+        ['#a88462','#997451','#ad8968'][j%3]);
+    }
+    layer.box(side,70,z,5,5,d-12,cedar);
+    for(const k of [-.45,0,.45]){
+      const cz=z+k*d;
+      layer.box(side-s*3,cap/2,cz,8,cap-6,9,dark);
+      layer.rod([side-s*4,cap-37,cz],[side-s*4,cap-5,cz+(k>0?-1:1)*34],3,cedar,4);
+    }
+    // Slatted blinds are tied up above the opaque stock windows. Their
+    // wrapped ends cast a real silhouette rather than a flat painted stripe.
+    layer.rod([side-s*7,150,z-57],[side-s*7,150,z+57],4,'#b49c74',8);
+    for(const t of [-36,36])layer.rod([side-s*10,148,z+t],[side-s*10,155,z+t],1.2,'#745640',4);
+  }
+  // A dark rebate singles out the doorway in a bright, limewashed wall;
+  // its lintel is above the established 161-unit clear height.
+  for(const s of [-1,1])layer.box(f.doorX+s*(f.opening/2+4),85,front-6.5,7,163,6,cedar);
+  layer.box(f.doorX,169,front-7.5,f.opening+17,11,8,'#ad825b');
+  layer.box(x,cap-16,back+6,w-11,10,11,cedar);
+  for(const k of [-.39,.38]){
+    layer.box(x+w*k,cap-27,z,9,11,d-9,'#846048');
+    layer.box(x+w*k,cap-27,back+8,13,16,14,pale);
+  }
+  // Incoming boxed supplies are behind the sill, on the footprint of the
+  // original back shelf. Open cubbies have a true back and recessed shadow.
+  const rack=f.fixtures[1],rz=-rack.z,left=rack.x-rack.width/2,right=rack.x+rack.width/2;
+  for(const xx of [left+3,right-3])layer.box(xx,84,rz,5,59,rack.depth-7,dark);
+  layer.box(rack.x,84,rz-rack.depth*.38,rack.width-10,52,3,'#745c44');
+  layer.box(rack.x,115,rz,rack.width-1,4,rack.depth-3,'#c4a075');
+  const piece=rack.width/4;
+  for(let i=1;i<4;i++)layer.box(left+i*piece,88,rz,3,50,rack.depth-10,cedar);
+  for(let j=0;j<4;j++){
+    const middle=left+(j+.5)*piece;
+    layer.box(middle,66,rz+rack.depth*.34,piece-5,11,3,pale);
+    layer.box(middle,69,rz+rack.depth*.34+2,8,2.5,2,'#575e56');
+  }
+  // Each icy tray exposes the existing small fish instead of hiding them.
+  const counter=f.fixtures[0],cx=counter.x,cz=-counter.z;
+  for(let j=0;j<4;j++){
+    const middle=cz+(j-1.5)*counter.depth/4;
+    for(const s of [-1,1]){
+      layer.box(cx+s*26,65,middle,2.6,5,31,'#c8a377');
+      layer.box(cx,65,middle+s*14.7,54,5,2.6,cedar);
+    }
+    layer.box(cx-31.7,37,middle,3.2,20,counter.depth/4-5,'#a38364');
+    layer.box(cx-33.7,40,middle,2.5,3,13,'#6a5b48');
+  }
+  // Staggered lengths of oiled floorboards stop inside the original threshold.
+  const planks=18,colors=['#bf9b77','#b99470','#c4a180','#b69877','#c8a681'];
+  for(let i=0;i<planks;i++){
+    const l=x-w/2+7+i*(w-14)/planks,r=l+(w-14)/planks-1;
+    const joint=back+d*(.28+((i*7)%9)*.05);
+    for(const [lo,hi] of [[back+7,joint-.6],[joint+.6,front-7]])
+      layer.quad([l,2.3,lo],[l,2.3,hi],[r,2.3,hi],[r,2.3,lo],colors[(i*3+(lo<joint?0:1))%colors.length]);
+  }
+}
+
 // Fish auction shed. Coordinates are local to a post-and-beam bay; +Z is the
 // waterfront counter. Its walk-through aisle is open from front to back-right.
 export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
@@ -82,17 +150,26 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
   // A grain field shared by all the joinery. Local coordinates keep the fibres
   // fixed to the moving shed's frame, without texture atlases or repeating seams.
   const grainMap=coastGrain(T,scene,keep);
-  timber.customProgramCacheKey=()=>'cedar-auction-shed-v2';
+  const localSun={value:new T.Vector3(-.65,.32,.72)},warmExposure={value:0};
+  const daylight=scene.children.find(o=>o.isDirectionalLight);
+  timber.customProgramCacheKey=()=>'cedar-auction-shed-v3';
   timber.onBeforeCompile=shader=>{
-    shader.uniforms.cedarGrain={value:grainMap};
+    shader.uniforms.cedarGrain={value:grainMap};shader.uniforms.marketSun=localSun;shader.uniforms.marketGold=warmExposure;
     shader.vertexShader='varying vec3 woodPoint;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nwoodPoint=position;');
-    shader.fragmentShader='uniform sampler2D cedarGrain; varying vec3 woodPoint;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+    shader.fragmentShader='uniform sampler2D cedarGrain;uniform vec3 marketSun;uniform float marketGold; varying vec3 woodPoint;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
       vec3 p=woodPoint;
       float a=sin(p.y*.044+p.z*.12);
       float grain=sin((p.x*.86+p.z*.88)+a+.16*sin(p.y*.23))*.5+.5;
       float fine=sin(p.x*3.13+p.y*.26+p.z*2.15);
       float fibre=texture2D(cedarGrain,vec2((p.x+p.z)*.011,p.y*.0032)).r;
-      diffuseColor.rgb*=(.91+.09*grain+.019*fine)*(.57+.76*fibre);`);
+      diffuseColor.rgb*=(.93+.07*grain+.014*fine)*(.66+.71*fibre);
+      // Test the sunlight ray against the overhanging roof and loading doors.
+      // The resulting patch stays on its real floor and faces as the sun moves.
+      vec2 roofHit=p.xz+marketSun.xz*max(0.,184.-p.y)/max(.09,marketSun.y);
+      float through=1.-(1.-smoothstep(163.,180.,abs(roofHit.x)))*(1.-smoothstep(90.,109.,abs(roofHit.y)));
+      float openSide=smoothstep(-19.,49.,p.z+38.*marketSun.z);
+      float warm=through*openSide*marketGold;
+      diffuseColor.rgb*=vec3(1.+.44*warm,1.+.25*warm,1.+.07*warm);`);
   };
   const frame=batch('market-cedar',root,timber), detail=batch('market-fittings',root);
   const glow=batch('market-lanterns',root,light);
@@ -101,12 +178,12 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
   const linen=keep(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
   const stamp=globalThis.document?.createElement('canvas');
   if(stamp){
-    stamp.width=128;stamp.height=64;
-    const ink=stamp.getContext('2d');ink.scale(.5,.5);
+    stamp.width=256;stamp.height=128;
+    const ink=stamp.getContext('2d');ink.save();ink.translate(133,55);ink.scale(.30,.30);
     // One original woodblock. Negative marks within the ink describe a gill,
     // three mackerel stripes and an eye. The opaque albedo and standard UVs
     // can also be carried straight into a glTF material.
-    ink.fillStyle='#7399aa';
+    ink.fillStyle='#546c69';
     ink.beginPath();ink.moveTo(45,64);ink.bezierCurveTo(67,55,87,36,124,39);
     ink.quadraticCurveTo(143,25,165,30);ink.lineTo(155,40);
     ink.bezierCurveTo(177,43,198,53,209,63);ink.quadraticCurveTo(188,81,151,84);
@@ -119,8 +196,12 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
     for(const [x,y] of [[91,45],[110,41],[129,40]]){
       ink.beginPath();ink.moveTo(x,y);ink.quadraticCurveTo(x-2,y+9,x+9,y+16);ink.stroke();
     }
-    ink.globalCompositeOperation='destination-over';
-    ink.fillStyle='white';ink.fillRect(0,0,256,128);
+    ink.restore();ink.globalCompositeOperation='destination-over';
+    ink.fillStyle='#fcf2df';ink.fillRect(0,0,256,128);
+    ink.globalCompositeOperation='source-over';
+    for(let i=0;i<128;i+=2){ink.fillStyle='rgba(131,107,79,.075)';ink.fillRect(0,i,256,1);}
+    for(let i=0;i<256;i+=3){ink.fillStyle='rgba(141,107,81,.06)';ink.fillRect(i,0,1,128);}
+    ink.fillStyle='#667d79';ink.fillRect(0,115,256,4);ink.fillRect(0,122,256,1);
     const print=keep(new T.CanvasTexture(stamp));print.colorSpace=T.SRGBColorSpace;
     print.flipY=false;print.anisotropy=2;linen.map=print;
     linen.onBeforeCompile=shader=>{
@@ -141,7 +222,6 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
   const arm=batch('market-serving-hand',armPivot);
   const tau=Math.PI*2;
   const wood='#875c3e', warm='#aa8055', end='#c69765', dark='#533d30', ivory='#f1dec1', indigo='#425b68';
-  const slate=['#535e65','#627177','#787f7f','#646e71','#566b72','#768387'];
   function ellipse(layer,x,y,z,rx,ry,rz,paint,n=12,rows=6) {
     const pts=[];
     for(let i=0;i<=rows;i++){
@@ -233,51 +313,88 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
     frame.rod([x-width*.42,119,-94],[x-width*.42,151,-125],1.5,dark,5);
     frame.rod([x+width*.42,119,-94],[x+width*.42,151,-125],1.5,dark,5);
   }
+  // A glazed repair bench occupies the left rear window. The other
+  // two bays stay open to the quay and the right-hand aisle stays walkable.
+  for(const x of [-108,-83]){
+    detail.box(x,113,-90,23,51,2,'#697b79');
+    detail.quad([x-10,100,-91.3],[x+10,109,-91.3],[x+10,133,-91.3],[x-10,133,-91.3],'#99aaa1');
+  }
+  frame.box(-96,112,-86,4,66,7,warm);frame.box(-96,113,-87,67,4,8,end);
+  // A waist-height sorting shelf and three trays are fastened to the
+  // back sill. Their overhang is inside the existing supply-box footprint.
+  frame.box(-88,66,-66,102,5,31,'#ad8258');
+  for(const x of [-126,-54])frame.rod([x,42,-79],[x,63,-53],3,'#77573d',4);
+  for(const [i,x] of [-122,-91,-60].entries()){
+    frame.box(x,70,-69,27,3,18,'#806445');
+    frame.box(x,74,-77,26,7,2,'#c3a36e');
+    for(const side of [-1,1])frame.box(x+side*12,73,-69,2,6,17,'#b99b6c');
+    detail.box(x,72,-66,18,2,8,i===0?'#687d76':i===1?'#98765b':'#a49b71');
+  }
   frame.box(0,177,78,313,15,15,dark);
-  roof.box(0,187,-4,302,10,178,'#6e5141');
-  for(let j=-4;j<=4;j++)roof.box(j*34,174,-4,5,7,179,end);
-  // Gabled street end, wide soffit, pale faceted limewash and projecting rafters.
-  const eave=186,peak=273;
+  // The loading floor is the original clear opening. Above the heads of
+  // visitors, the two queen-post trusses carry an exposed ridge and purlins.
+  // Darker lower edges give the sawn timbers a shoulder in raking light.
+  const eave=188,peak=302,halfRoof=179;
+  const slope=t=>eave-3+(peak-eave+3)*t-7*Math.sin(t*Math.PI);
+  for(const z of [-84,-30,32,85]){
+    roof.box(0,eave,z,310,12,8,'#805436');
+    roof.box(0,eave-5,z,307,3.1,9,'#583e2c');
+    for(const side of [-1,1]){
+      const foot=[side*149,eave+2,z],joint=[side*64,peak-41,z],crest=[0,peak-3,z];
+      roof.rod(foot,joint,4.8,'#a5794f',4);roof.rod(joint,crest,4.5,'#a5794f',4);
+      roof.box(side*64,eave+36,z,6.3,68,6.3,'#b58c60');
+      roof.rod([side*53,eave+5,z],[side*125,eave+21,z],2.9,'#b38b63',4);
+
+    }
+    roof.box(0,peak-43,z,133,5,7,'#936d4d');
+  }
+  for(const side of [-1,1])for(const z of [-87,77])frame.box(side*145,167,z,15,5,16,'#be9261');
+  // Purlins are visible through the trading bay and at the open side.
+  for(const side of [-1,1])for(const t of [.25,.58,.86])roof.box(side*halfRoof*(1-t),slope(t)-6,-1,7,8,215,'#715039');
   for(const side of [-1,1]){
-    const gable=side*88;
-    roof.tri([-149,eave,gable],[0,peak,gable],[149,eave,gable],'#e4ca9f');
-    for(let j=-2;j<=2;j++){
-      const x=j*53,h=peak-eave-Math.abs(x)*.54;
-      roof.box(x,eave+h/2,gable+side*2,6,h,7,wood);
+    const endZ=side*88;
+    const front=side===1;
+    // Rows of real lap boards run under the roof pitches. A full-height
+    // vent, set well back inside its framing, crowns either gable.
+    roof.tri([-151,eave,endZ],[0,peak-2,endZ],[151,eave,endZ],front?'#af835d':'#9a7552');
+    const bays=14;
+    for(let j=0;j<bays;j++){
+      const l=-148+j*296/bays,r=l+296/bays-.8;
+      const high=x=>eave+Math.max(1,(peak-5-eave)*(1-Math.abs(x)/151));
+      roof.quad([l,eave,endZ+side],[r,eave,endZ+side],[r,high(r),endZ+side],[l,high(l),endZ+side],['#b48964','#c0946b','#c59a73','#ac815d'][j%4]);
     }
-    roof.box(0,194,gable+side*2,283,5,7,wood);
-    // Narrow boards run right up into the gable. Their shadow gaps, end
-    // braces and timber sill make the loft readable through the shade.
-    for(let j=-9;j<=9;j++){
-      const x=j*15, top=peak-6-Math.abs(x)*.58;
-      if(top<=201 || Math.abs(x%53)<5)continue;
-      roof.quad([x-1.1,201,gable+side*1.5],[x+1.1,201,gable+side*1.5],
-        [x+1.1,top,gable+side*1.5],[x-1.1,top,gable+side*1.5],'#bb9e79');
+    roof.box(0,eave+9,endZ+side*4,294,15,8,'#694b34');
+    const louvreZ=endZ+side*4;
+    roof.box(0,258,louvreZ,61,36,7,'#3d3732');
+    for(let h=0;h<5;h++){
+      const y=243+h*7;
+      roof.quad([-29,y,louvreZ+side*5],[29,y,louvreZ+side*5],[29,y+3,louvreZ+side*2],[-29,y+3,louvreZ+side*2],'#a17f5c');
     }
-    for(const sign of [-1,1])roof.rod([sign*128,eave+3,gable+side*3],
-      [sign*53,eave+46,gable+side*3],3.2,'#956f4d',4);
-    const louver=side===1?-37:32;
-    roof.box(louver,220,gable+side*5,36,27,5,'#4b4237');
-    for(let k=-2;k<=2;k++)roof.box(louver,220+k*5,gable+side*8,39,2,3,end);
+    for(const sign of [-1,1]){
+      roof.rod([sign*149,eave+3,endZ+side*5],[sign*20,peak-16,endZ+side*5],4.2,'#654731',4);
+      roof.box(sign*34,258,endZ+side*6,5,43,6,'#694c36');
+      roof.rod([sign*98,eave+12,endZ+side*6],[sign*48,peak-44,endZ+side*6],3.1,'#8d6c4d',4);
+    }
   }
   for(const side of [-1,1]){
-    const pt=(t,z,offset=0)=>[side*170*(1-t),182+92*t+offset,z];
-    const rows=8,cols=15;
+    const pt=(t,z,offset=0)=>[side*halfRoof*(1-t),slope(t)+offset,z];
+    // The undersides follow the pitch. The old flat ceiling hid the entire
+    // truss system and made the roof look like a lid from the selling floor.
+    const rows=9,cols=14,ink=['#4d5959','#56615e','#65706d','#586564','#5d6661'];
     for(let r=0;r<rows;r++){
       const t=r/rows,u=(r+1)/rows;
+      roof.quad(pt(t,105,-2),pt(t,-106,-2),pt(u,-106,-2),pt(u,105,-2),r%2?'#a17d57':'#96734f');
       for(let j=-1;j<cols;j++){
-        const a=Math.max(-106,-106+(j+(r%2)*.5)*212/cols);
-        const b=Math.min(106,-106+(j+1+(r%2)*.5)*212/cols);
+        const a=Math.max(-111,-111+(j+(r%2)*.5)*222/cols),b=Math.min(111,-111+(j+1+(r%2)*.5)*222/cols);
         if(b<=a)continue;
-        const n=(j+2)*31+r*61+(j*r)%13;
-        roof.quad(pt(t,a,1.9),pt(t,b,1.9),pt(u,b),pt(u,a),slate[n%slate.length]);
+        roof.quad(pt(t,a,1.8),pt(t,b,1.8),pt(u,b),pt(u,a),ink[(j+cols+r*7+(r*j)%3)%ink.length]);
       }
-      roof.quad(pt(t,106,1.9),pt(t,-106,1.9),pt(t,-106,-.5),pt(t,106,-.5),'#505359');
+      roof.quad(pt(t,111,1.8),pt(t,-111,1.8),pt(t,-111,-1),pt(t,111,-1),'#4c5553');
     }
-    for(const z of [-106,106])roof.rod(pt(0,z),pt(1,z),4.2,wood,5);
-    roof.box(side*170,182,0,7,7,218,dark);
+    for(const z of [-111,111])roof.rod(pt(0,z),pt(1,z),4.1,'#70543a',5);
+    roof.box(side*halfRoof,eave-2,0,7.5,9,226,'#795b41');
   }
-  roof.rod([0,276,-109],[0,276,109],4.4,'#6e7779',8);
+  roof.rod([0,peak+2,-114],[0,peak+2,114],4.7,'#68716c',8);
 
   // Two spans of sailcloth project from the selling floor. The ridge is tied
   // to the beam, the lower edge sags between brackets, and the parted centre
@@ -293,14 +410,14 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
     function cloth(u,v){
       const drape=Math.sin(u*Math.PI),edge=u<.5?-1:1;
       const folds=Math.cos(u*17+panel*.8)+.45*Math.cos(u*31+v*1.3);
-      const lifted=panel===0 ? 0 : 14*(1-u)*(1-u);
+      const lifted=panel===0 ? 6*u*u : 25*(1-u)*(1-u);
       return [left+width*u+v*v*(3*edge+1.1*folds),
         193-39*v-6*Math.sin(v*Math.PI)-3*drape*v+3.6*folds*v+lifted*v,
         95+54*v-4.5*drape*v+1.5*folds*v-lifted*.35*v];
     }
     for(let j=0;j<18;j++){
       const a=j/18,b=(j+1)/18;
-      const fabric=['#eacba1','#f5dbb4','#fff0ce','#f6dfc0','#e5caa7'][Math.round((Math.cos((a+b)*8.5)+1)*2)];
+      const fabric=['#e6c99c','#f5dfb6','#fff4d8','#ecd3ac','#dec298'][Math.round((Math.cos((a+b)*8.5)+1)*2)];
       for(let k=0;k<4;k++)awning.quad(cloth(a,k/4),cloth(b,k/4),cloth(b,(k+1)/4),cloth(a,(k+1)/4),fabric);
       const hem=(u,drop,ink=0)=>{const p=cloth(u,1);return [p[0],p[1]-drop*(10+5*Math.sin(u*Math.PI)),p[2]+drop*1.2+ink];};
       awning.quad(hem(a,0),hem(b,0),hem(b,1),hem(a,1),fabric);
@@ -331,7 +448,7 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
     }
     detail.box(x,y+3,z,15,1.5,15,wood);
   }
-  lantern(-126,81);lantern(124,69);
+  lantern(-118,102);lantern(124,69);
 
   // Sales counter sits on its existing collision footprint. Stock stays within
   // its frame; the opposite half of the entrance is full character width.
@@ -428,6 +545,13 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
     detail.rod(rim(j,-.3),rim(j,5.5),.62,'#b3925b',4);
     for(const y of [1.2,3.6,5.4])detail.rod(rim(j,y),rim(j+1,y),y===5.4?.89:.53,j%2?'#c2a36c':'#987744',4);
   }
+  // The outer tressels support the sloped trays. A recessed kickboard and
+  // the narrow black gaps between cedar faces read even from the beach.
+  for(const xx of [-136,-70,-7]){
+    frame.box(xx,32,78,5,53,6,'#67503b');
+    frame.rod([xx-12,11,77.5],[xx+14,47,77.5],2.3,'#a18158',4);
+  }
+  frame.box(-69,56,78,146,5,5,'#cca674');
   // Stacked supply boxes and rope reel, entirely behind the selling counter.
   crate(-112,6,-42,42,44,22);crate(-112,29,-42,40,41,20);
   crate(-66,6,-45,38,34,20);
@@ -485,19 +609,45 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
   let nameboard;
   const canvas=globalThis.document?.createElement('canvas');
   if(canvas){
-    canvas.width=512;canvas.height=128;
-    const ctx=canvas.getContext('2d');
-    ctx.fillStyle='#533c2e';ctx.fillRect(0,0,512,128);
-    for(let j=0;j<18;j++){ctx.fillStyle=j%3?'#614635':'#4e392d';ctx.fillRect(5,(j*29)%125,502,1+j%2);}
-    ctx.strokeStyle='#ba946e';ctx.lineWidth=3;ctx.strokeRect(9,9,494,110);
-    ctx.font='600 73px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#f2dfbc';
-    ctx.fillText('海 辺 の 魚 市',256,68,455);
-    const map=keep(new T.CanvasTexture(canvas));map.colorSpace=T.SRGBColorSpace;
-    const surface=keep(new T.MeshLambertMaterial({map}));
-    const geo=keep(new T.PlaneGeometry(100,25));
-    nameboard=new T.Mesh(geo,surface);
-    nameboard.position.set(15,200,94);root.add(nameboard);
-    roof.box(15,200,91,105,29,5,dark);
+    // The signwriter repeats one indigo shop seal at the street and receiving
+    // doors. Both painted faces share one atlas, one submission and real timber backs.
+    canvas.width=512;canvas.height=256;
+    const g=canvas.getContext('2d'),pos=[],uv=[],ix=[];
+    const labels=[
+      {text:'海辺の魚市',x:17,y:217,z:102,w:161,h:32,facing:1},
+      {text:'荷 受',x:52,y:162,z:-100,w:78,h:19,facing:-1}
+    ];
+    for(const [i,b] of labels.entries()){
+      const top=i*128;
+      g.fillStyle=i?'#284449':'#e7c995';g.fillRect(0,top,512,128);
+      for(let j=0;j<45;j++){
+        const xx=(j*157)%495,yy=top+(j*53)%128;
+        g.fillStyle=i?'rgba(221,219,173,.08)':'rgba(119,78,45,.16)';
+        g.fillRect(xx,yy,29+(j*31)%130,1);
+      }
+      g.strokeStyle=i?'#d6b685':'#815b3d';g.lineWidth=4;g.strokeRect(8,top+8,496,112);
+      if(!i){
+        g.fillStyle='#355956';g.beginPath();g.arc(62,top+64,37,0,tau);g.fill();
+        g.strokeStyle='#ebcda0';g.lineWidth=5;g.beginPath();g.moveTo(35,top+62);
+        g.bezierCurveTo(49,top+42,73,top+42,87,top+61);g.bezierCurveTo(69,top+76,52,top+76,35,top+62);g.stroke();
+        g.fillStyle='#ebcda0';g.beginPath();g.arc(75,top+59,3.4,0,tau);g.fill();
+      }
+      g.fillStyle=i?'#efd6a6':'#45372c';g.textAlign='center';g.textBaseline='middle';g.font='bold 79px serif';
+      g.fillText(b.text,i?256:297,top+66,i?345:361);
+      roof.box(b.x,b.y,b.z-b.facing*3.7,b.w+7,b.h+6,6,'#74543c');
+      for(const t of [-.38,.38])roof.rod([b.x+b.w*t,b.y+b.h*.48,b.z-b.facing*3],
+        [b.x+b.w*t,b.y+b.h*.48+8,b.z-b.facing*8],1.6,'#6e6559',5);
+      const k=pos.length/3;
+      for(const [x,y,u,v] of [[-1,-1,0,0],[1,-1,1,0],[1,1,1,1],[-1,1,0,1]]){
+        pos.push(b.x+b.facing*x*b.w/2,b.y+y*b.h/2,b.z);uv.push(u,1-(i+1-v)/2);
+      }
+      ix.push(k,k+1,k+2,k,k+2,k+3);
+    }
+    const map=keep(new T.CanvasTexture(canvas));map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
+    const geo=keep(new T.BufferGeometry());geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+    geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(ix);geo.computeVertexNormals();
+    nameboard=new T.Mesh(geo,keep(new T.MeshLambertMaterial({map})));
+    nameboard.name='coast:market-signwritten-boards';root.add(nameboard);
   }
   frame.finish();detail.finish();stock.finish();const roofMesh=roof.finish();
   const canopyMesh=awning.finish(), points=canopyMesh.geometry.attributes.position;
@@ -543,6 +693,9 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
   });
   const cos=Math.cos(site.yaw),sin=Math.sin(site.yaw);
   return (air,seconds,player,camera,env)=>{
+    const sunny=env?.weather==='sunny';
+    warmExposure.value=(!env || env.time==='night')?0:(sunny?1:.22)*(env.time==='evening'?1:.62);
+    if(daylight)localSun.value.copy(daylight.position).sub(daylight.target.position).applyAxisAngle(up,-site.yaw).normalize();
     if(player){
       const dx=player.x-site.x,dz=site.z-player.z;
       const localX=dx*cos-dz*sin,localZ=dx*sin+dz*cos;

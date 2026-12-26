@@ -1,5 +1,5 @@
 import { coastGrain } from './groves.mjs';
-import { addMarketPavilion, belowEaves } from './market-pavilion.mjs';
+import { addMarketPavilion, belowEaves, fitMarketHall } from './market-pavilion.mjs';
 
 // Original littoral architecture. The occupied ground floors and their doorways
 // belong to makeHarbour(); upper floors and fittings share those measured walls.
@@ -227,6 +227,7 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
   for(const [i,f] of world.harbour.facilities.entries()) {
     const x=f.x,z=-f.z,w=f.width,d=f.depth,front=z+d/2,base=f.eaveHeight+13;
     const roof=batch('roof-'+f.spot);
+    if(harborLife && f.use==='fish')fitMarketHall(street,f);
     const upper=f.use==='fish'?52:f.use==='home'?35:19;
     const wallTop=base+upper, W=f.roofWidth/2+14,D=f.roofDepth/2+17;
     const ridgeX=x+(i%2?.055:-.035)*w, ridgeY=wallTop+w*(f.use==='fish'?.32:.29);
