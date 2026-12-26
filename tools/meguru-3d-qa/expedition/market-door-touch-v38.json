@@ -1,0 +1,260 @@
+{
+  "walk": [
+    {
+      "name": "戸口の外側",
+      "x": 1228.7,
+      "z": 4785,
+      "yaw": 0,
+      "area": "魚棚の表通り",
+      "action": "💬 はなす",
+      "input": {
+        "walking": 0,
+        "looking": 0,
+        "untrusted": 0,
+        "kind": {}
+      }
+    },
+    {
+      "name": "戸口の内側",
+      "x": 1228.7,
+      "z": 4932.315999999998,
+      "yaw": 0,
+      "area": "魚市場",
+      "action": "💬 はなす",
+      "input": {
+        "walking": 1,
+        "looking": 0,
+        "untrusted": 0,
+        "kind": {
+          "touch": 1
+        }
+      }
+    },
+    {
+      "name": "魚棚の前",
+      "x": 1389.9421766524815,
+      "z": 5043.230583602734,
+      "yaw": 1.4406115722656248,
+      "area": "魚市場",
+      "action": "鮮魚をみる",
+      "input": {
+        "walking": 3,
+        "looking": 2,
+        "untrusted": 0,
+        "kind": {
+          "touch": 5
+        }
+      }
+    },
+    {
+      "name": "鮮魚をみる",
+      "x": 1389.9421766524815,
+      "z": 5043.230583602734,
+      "yaw": 1.4406115722656248,
+      "area": "魚市場",
+      "action": "鮮魚をみる",
+      "input": {
+        "walking": 3,
+        "looking": 2,
+        "untrusted": 0,
+        "kind": {
+          "touch": 6
+        }
+      }
+    },
+    {
+      "name": "同じ戸口から退出",
+      "x": 1230.8784869733386,
+      "z": 4784.03454564339,
+      "yaw": 2.9751245009051717,
+      "area": "さかないちば",
+      "action": "鮮魚をみる",
+      "input": {
+        "walking": 6,
+        "looking": 7,
+        "untrusted": 0,
+        "kind": {
+          "touch": 14
+        }
+      }
+    }
+  ],
+  "errors": [],
+  "prototype": "v38 414c8396, local equivalent of the owner-only gallery",
+  "platform": "Linux Chromium with SwiftShader and iPhone 13 viewport emulation. The door visibility isolation runs on Linux WPE WebKit with iPhone 13 viewport at the same prototype build.",
+  "method": "One initial placement at the market street, then trusted touch input on the movement pad, play canvas and visible fish action. All subsequent travel was ordinary player movement. The separate WebKit doorway and shelf probes use controlled placement to isolate each UI state; they are not the touch walk.",
+  "rawActionCaveat": "The action field in walk records preserves button text even when hidden; the public fish interaction uses a successful browser tap on the visible button. The independent door checks below record the actual rendered rect and class. No town gate was active or visible from the threshold or either shelf.",
+  "doorVisibilityProbe": [
+    {
+      "name": "outdoorGate",
+      "pose": [
+        1100,
+        4200
+      ],
+      "room": null,
+      "spot": "port",
+      "gate": "川沿いに街へ向かう",
+      "shelf": -1,
+      "expectedShelf": null,
+      "visible": true,
+      "storedText": "川沿いに街へ向かう",
+      "rect": [
+        118.015625,
+        30
+      ],
+      "spotLabel": "みなと"
+    },
+    {
+      "name": "outdoors",
+      "pose": [
+        1228.7,
+        4810
+      ],
+      "room": null,
+      "spot": "fishmarket",
+      "gate": null,
+      "shelf": -1,
+      "expectedShelf": null,
+      "visible": false,
+      "storedText": "川沿いに街へ向かう",
+      "rect": [
+        0,
+        0
+      ],
+      "spotLabel": "さかないちば"
+    },
+    {
+      "name": "interiorThreshold",
+      "pose": [
+        1228.7,
+        4868
+      ],
+      "room": "魚市場",
+      "spot": "fishmarket",
+      "gate": null,
+      "shelf": -1,
+      "expectedShelf": null,
+      "visible": false,
+      "storedText": "川沿いに街へ向かう",
+      "rect": [
+        0,
+        0
+      ],
+      "spotLabel": "魚市場"
+    },
+    {
+      "name": "actualReturn",
+      "pose": [
+        1228.2707318860132,
+        4912.41889841922
+      ],
+      "room": "魚市場",
+      "spot": "fishmarket",
+      "gate": null,
+      "shelf": -1,
+      "expectedShelf": null,
+      "visible": false,
+      "storedText": "川沿いに街へ向かう",
+      "rect": [
+        0,
+        0
+      ],
+      "spotLabel": "魚市場"
+    },
+    {
+      "name": "interiorSouth",
+      "pose": [
+        1228.7,
+        4937
+      ],
+      "room": "魚市場",
+      "spot": null,
+      "gate": null,
+      "shelf": -1,
+      "expectedShelf": null,
+      "visible": false,
+      "storedText": "川沿いに街へ向かう",
+      "rect": [
+        0,
+        0
+      ],
+      "spotLabel": "魚市場"
+    },
+    {
+      "name": "interiorCenter",
+      "pose": [
+        1319.5,
+        5035.5
+      ],
+      "room": "魚市場",
+      "spot": null,
+      "gate": null,
+      "shelf": -1,
+      "expectedShelf": null,
+      "visible": false,
+      "storedText": "川沿いに街へ向かう",
+      "rect": [
+        0,
+        0
+      ],
+      "spotLabel": "魚市場"
+    },
+    {
+      "name": "fishShelf",
+      "pose": [
+        1392,
+        5043.5
+      ],
+      "room": "魚市場",
+      "spot": null,
+      "gate": null,
+      "shelf": 0,
+      "expectedShelf": "鮮魚をみる",
+      "visible": true,
+      "storedText": "鮮魚をみる",
+      "rect": [
+        88,
+        30
+      ],
+      "spotLabel": "魚市場"
+    },
+    {
+      "name": "crateShelf",
+      "pose": [
+        1369.5,
+        5089.4
+      ],
+      "room": "魚市場",
+      "spot": null,
+      "gate": null,
+      "shelf": 1,
+      "expectedShelf": "木箱をみる",
+      "visible": true,
+      "storedText": "木箱をみる",
+      "rect": [
+        88,
+        30
+      ],
+      "spotLabel": "魚市場"
+    },
+    {
+      "name": "exit",
+      "pose": [
+        1228.7,
+        4810
+      ],
+      "room": null,
+      "spot": "fishmarket",
+      "gate": null,
+      "shelf": -1,
+      "expectedShelf": null,
+      "visible": false,
+      "storedText": "木箱をみる",
+      "rect": [
+        0,
+        0
+      ],
+      "spotLabel": "さかないちば"
+    }
+  ]
+}

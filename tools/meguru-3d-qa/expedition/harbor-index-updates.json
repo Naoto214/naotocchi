@@ -1,0 +1,109 @@
+{
+  "platform": "Linux WebKit, iPhone 13 layout, DPR 1, software WebGL",
+  "measurement": "Requested index bytes at a real game render. Initial GPU buffer creation and other vertex streams excluded.",
+  "baseline": "c4af19ad4f1346df887d2efbe7ba988317125451",
+  "poses": [
+    [
+      900,
+      5290,
+      -2.0818208303518917,
+      -0.067
+    ],
+    [
+      900,
+      5290,
+      -1.6678208303518915,
+      -0.05500000000000001
+    ],
+    [
+      900,
+      5290,
+      -1.2538208303518912,
+      -0.067
+    ],
+    [
+      900,
+      5290,
+      -0.8398208303518908,
+      -0.05500000000000001
+    ],
+    [
+      900,
+      5290,
+      -0.4258208303518911,
+      -0.067
+    ],
+    [
+      900,
+      5290,
+      -0.01182083035189141,
+      -0.05500000000000001
+    ],
+    [
+      900,
+      5290,
+      0.4021791696481083,
+      -0.067
+    ],
+    [
+      900,
+      5290,
+      0.816179169648108,
+      -0.05500000000000001
+    ],
+    [
+      900,
+      5290,
+      0.4021791696481083,
+      -0.067
+    ],
+    [
+      900,
+      5290,
+      -0.01182083035189141,
+      -0.05500000000000001
+    ],
+    [
+      900,
+      5290,
+      -0.4258208303518911,
+      -0.067
+    ],
+    [
+      900,
+      5290,
+      -0.8398208303518908,
+      -0.05500000000000001
+    ]
+  ],
+  "errors": [],
+  "surfaces": {
+    "foreshore:granite": {
+      "frames": 137,
+      "checked": 7,
+      "indices": 134595,
+      "oldBytes": 269190,
+      "newBytes": 262746,
+      "oldWrites": 7,
+      "newWrites": 7
+    },
+    "far-beach:arch-and-stacks": {
+      "frames": 137,
+      "checked": 10,
+      "indices": 210861,
+      "oldBytes": 421722,
+      "newBytes": 311982,
+      "oldWrites": 10,
+      "newWrites": 10
+    },
+    "terrain": {
+      "frames": 137,
+      "checked": 14,
+      "indices": 254064,
+      "oldBytes": 508128,
+      "newBytes": 499776,
+      "oldWrites": 14,
+      "newWrites": 14
+    }
+  }
+}

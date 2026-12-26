@@ -1,0 +1,331 @@
+{
+  "before": [
+    {
+      "pose": "old-stop14",
+      "player": [
+        -186.75,
+        601.62
+      ],
+      "yaw": 14.0,
+      "camera": [
+        -292.327,
+        194.689,
+        -178.175
+      ],
+      "trunkIntersections": []
+    },
+    {
+      "pose": "old-stop26",
+      "player": [
+        -186.75,
+        601.62
+      ],
+      "yaw": 26.0,
+      "camera": [
+        -378.059,
+        170.822,
+        -209.379
+      ],
+      "trunkIntersections": []
+    },
+    {
+      "pose": "old-stop38",
+      "player": [
+        -186.75,
+        601.62
+      ],
+      "yaw": 38.0,
+      "camera": [
+        -455.429,
+        163.171,
+        -257.726
+      ],
+      "trunkIntersections": []
+    },
+    {
+      "pose": "walk-two14",
+      "player": [
+        -195.27,
+        605
+      ],
+      "yaw": 14.0,
+      "camera": [
+        -300.847,
+        160.718,
+        -181.555
+      ],
+      "trunkIntersections": []
+    },
+    {
+      "pose": "walk-two26",
+      "player": [
+        -195.27,
+        605
+      ],
+      "yaw": 26.0,
+      "camera": [
+        -386.579,
+        160.271,
+        -212.759
+      ],
+      "trunkIntersections": []
+    },
+    {
+      "pose": "walk-two38",
+      "player": [
+        -195.27,
+        605
+      ],
+      "yaw": 38.0,
+      "camera": [
+        -463.949,
+        159.997,
+        -261.106
+      ],
+      "trunkIntersections": []
+    },
+    {
+      "pose": "fork26",
+      "player": [
+        -192,
+        613
+      ],
+      "yaw": 26.0,
+      "camera": [
+        -383.309,
+        159.829,
+        -220.759
+      ],
+      "trunkIntersections": []
+    },
+    {
+      "pose": "center14",
+      "player": [
+        -170,
+        610
+      ],
+      "yaw": 14.0,
+      "camera": [
+        -275.577,
+        159.725,
+        -186.555
+      ],
+      "trunkIntersections": [
+        [
+          0.27,
+          -0.18,
+          "strand:palmStem",
+          -226,
+          464
+        ],
+        [
+          0.6,
+          -0.18,
+          "strand:palmStem",
+          -226,
+          464
+        ],
+        [
+          0.87,
+          -0.18,
+          "strand:palmStem",
+          -226,
+          464
+        ]
+      ]
+    },
+    {
+      "pose": "center26",
+      "player": [
+        -170,
+        610
+      ],
+      "yaw": 26.0,
+      "camera": [
+        -361.309,
+        159.662,
+        -217.759
+      ],
+      "trunkIntersections": [
+        [
+          0.27,
+          0.18,
+          "strand:palmStem",
+          -226,
+          464
+        ],
+        [
+          0.6,
+          0.18,
+          "strand:palmStem",
+          -226,
+          464
+        ],
+        [
+          0.87,
+          0.18,
+          "strand:palmStem",
+          -226,
+          464
+        ]
+      ]
+    },
+    {
+      "pose": "center38",
+      "player": [
+        -170,
+        610
+      ],
+      "yaw": 38.0,
+      "camera": [
+        -438.679,
+        159.599,
+        -266.106
+      ],
+      "trunkIntersections": []
+    }
+  ],
+  "after": [
+    {
+      "pose": "old-stop14",
+      "player": [
+        -186.75,
+        601.62
+      ],
+      "yaw": 14.0,
+      "camera": [
+        -292.436,
+        208.838,
+        -177.738
+      ],
+      "trunkIntersections": []
+    },
+    {
+      "pose": "old-stop26",
+      "player": [
+        -186.75,
+        601.62
+      ],
+      "yaw": 26.0,
+      "camera": [
+        -378.059,
+        175.057,
+        -209.379
+      ],
+      "trunkIntersections": []
+    },
+    {
+      "pose": "old-stop38",
+      "player": [
+        -186.75,
+        601.62
+      ],
+      "yaw": 38.0,
+      "camera": [
+        -455.429,
+        164.528,
+        -257.726
+      ],
+      "trunkIntersections": []
+    },
+    {
+      "pose": "walk-two14",
+      "player": [
+        -195.27,
+        605
+      ],
+      "yaw": 14.0,
+      "camera": [
+        -300.847,
+        161.434,
+        -181.555
+      ],
+      "trunkIntersections": []
+    },
+    {
+      "pose": "walk-two26",
+      "player": [
+        -195.27,
+        605
+      ],
+      "yaw": 26.0,
+      "camera": [
+        -386.579,
+        160.711,
+        -212.759
+      ],
+      "trunkIntersections": []
+    },
+    {
+      "pose": "walk-two38",
+      "player": [
+        -195.27,
+        605
+      ],
+      "yaw": 38.0,
+      "camera": [
+        -463.949,
+        160.267,
+        -261.106
+      ],
+      "trunkIntersections": []
+    },
+    {
+      "pose": "fork26",
+      "player": [
+        -192,
+        613
+      ],
+      "yaw": 26.0,
+      "camera": [
+        -383.309,
+        160.071,
+        -220.759
+      ],
+      "trunkIntersections": []
+    },
+    {
+      "pose": "center14",
+      "player": [
+        -170,
+        610
+      ],
+      "yaw": 14.0,
+      "camera": [
+        -275.577,
+        159.874,
+        -186.555
+      ],
+      "trunkIntersections": []
+    },
+    {
+      "pose": "center26",
+      "player": [
+        -170,
+        610
+      ],
+      "yaw": 26.0,
+      "camera": [
+        -361.309,
+        159.753,
+        -217.759
+      ],
+      "trunkIntersections": []
+    },
+    {
+      "pose": "center38",
+      "player": [
+        -170,
+        610
+      ],
+      "yaw": 38.0,
+      "camera": [
+        -438.679,
+        159.633,
+        -266.106
+      ],
+      "trunkIntersections": []
+    }
+  ],
+  "method": "Separate fixed-position camera study. For each camera shoot to actor heights 0.27, 0.60 and 0.87 body heights and offsets -0.18, 0, +0.18 body heights. Three rays per height. End just before the actor; track trunk instances under normal in-game clipping. Controls and continuous route are measured separately."
+}

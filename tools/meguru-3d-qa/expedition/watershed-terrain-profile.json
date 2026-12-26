@@ -1,0 +1,37 @@
+{
+  "environment": "Linux Node single process CPU incl. system, deterministic coastal watershed, no GPU; shared host",
+  "method": "Alternate new and reference distance query, five samples of the same 60,000 points. Alternating full grid builds have four samples each.",
+  "trailLookupCPUms": {
+    "before": [
+      993.944,
+      1064.471,
+      965.55,
+      873.534,
+      840.818
+    ],
+    "after": [
+      361.369,
+      339.131,
+      345.704,
+      394.595,
+      363.166
+    ]
+  },
+  "fullGridCPUms": {
+    "before": [
+      1989.257,
+      1838.556,
+      768.103,
+      693.433
+    ],
+    "after": [
+      1710.229,
+      1191.179,
+      1472.919,
+      813.571
+    ]
+  },
+  "gridSampleCount": 12319,
+  "gridBytesEqual": true,
+  "lookupDistanceSum": 49129110.23380003
+}

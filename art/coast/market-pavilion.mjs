@@ -1,3 +1,213 @@
+import { coastGrain } from './groves.mjs';
+
+// Where does the boom's sightline enter the roof footprint? A camera on the
+// street may be higher than the eaves while still looking through the doorway.
+// Use the height at that edge, so the roof opens only for an overhead view.
+export function belowEaves(eyeX,eyeY,eyeZ,playerX,playerZ,halfW,halfD,eave){
+  const enter=(from,to,half)=>{
+    if(Math.abs(from)<=half)return 0;
+    return (from-Math.sign(from)*half)/(from-to);
+  };
+  const t=Math.max(enter(eyeX,playerX,halfW),enter(eyeZ,playerZ,halfD));
+  const subjectY=61; // Aim through the centre of the 110-unit actor.
+  return eyeY+(subjectY-eyeY)*Math.min(1,t)<eave;
+}
+
+// Both work surfaces are on the existing sales counter. Its public side stays
+// available for buying meals and for the fishmonger's stories throughout the day.
+export const quayCookPlace=Object.freeze({across:97,depth:-114});
+
+const breamPlaces={
+  basket:[4,85.6,39],  // the rim sits above the sloping ice bed
+  tray:[-13,73.3,62]
+};
+
+export function fishmongerShift(T,seller){
+  const fish=new T.Vector3().fromArray(breamPlaces.basket),hand=fish.clone(),target=new T.Vector3(),source=new T.Vector3(),reachFrom=new T.Vector3();
+  const state={fish,hand,action:'入荷かごを整える',lookX:fish.x,lookZ:fish.z,serving:false,lift:0};
+  let load='basket',job=null,started=0,previous=null,attending=false;
+  return (time,environment,nearX,nearZ)=>{
+    const hour=environment?.time||'day',inside=environment?.weather==='rain'||environment?.weather==='storm';
+    const closing=inside||hour==='night'||hour==='evening';
+    const desired=closing?'basket':'tray';
+    const atSeller=Math.hypot(nearX-seller.across,nearZ-seller.depth);
+    const atCounter=Math.hypot(nearX+63,nearZ-104);
+    const distance=Math.min(atSeller,atCounter);
+    attending=distance<(attending?92:82);
+    if(previous===null){started=time;previous=time;}
+    const dt=Math.max(0,Math.min(.4,time-previous));previous=time;
+    if(!job && !attending && load!==desired){
+      job=desired;started=time;
+      reachFrom.copy(hand);source.fromArray(breamPlaces[load]);target.fromArray(breamPlaces[job]);
+    }
+    state.serving=attending&&!job;
+    state.lift=0;
+    if(job){
+      const sec=Math.max(0,time-started);
+      // First the fingers meet the stock. Only then does the fish leave its support.
+      const t=T.MathUtils.clamp((sec-1.0)/2.4,0,1),mix=t*t*(3-2*t),arc=Math.sin(Math.PI*t);
+      fish.lerpVectors(source,target,mix);fish.y+=13*arc;
+      hand.copy(fish);hand.y+=3.65;
+      if(sec<1)hand.lerp(reachFrom,1-T.MathUtils.smoothstep(sec,0,1));
+      state.action=job==='tray'?'タイを氷台に並べる':'タイをかごに戻す';
+      state.lookX=fish.x;state.lookZ=fish.z;state.lift=arc;
+      if(sec>=3.5){load=job;job=null;started=time;}
+    }else{
+      fish.fromArray(breamPlaces[load]);
+      if(attending){
+        // Leave the fish resting on the stall and show the customer an empty hand.
+        const angle=Math.atan2(nearX-seller.across,nearZ-seller.depth);
+        const wave=.5+.5*Math.sin((time-started)*1.8);
+        target.set(seller.across+26*Math.sin(angle+.16),80+wave*6,
+          seller.depth+26*Math.cos(angle+.16));
+        state.action='お客に応じる';state.lookX=nearX;state.lookZ=nearZ;
+      }else{
+        const t=.5+.5*Math.sin((time-started)*(closing?.82:1.13));
+        target.set(fish.x+4+5*t,fish.y+5+3*Math.sin(t*Math.PI),fish.z-3+6*t);
+        state.action=closing?'入荷かごを整える':'氷台の魚を整える';state.lookX=target.x;state.lookZ=target.z;
+      }
+      hand.lerp(target,1-Math.exp(-dt*5.5));
+    }
+    return state;
+  };
+}
+
+// The fish hall across the lane is a separate, walkable shop. Dress the
+// inside faces of its existing walls and both registered counters, leaving
+// the actual doorway and the through-view of the rear hatches unobstructed.
+export function fitMarketHall(T,scene,batch,keep,f){
+  if(f.use!=='fish'||f.fixtures?.length<2)return null;
+  const grain=coastGrain(T,scene,keep),sun={value:new T.Vector3()},strength={value:0},inside={value:0};
+  const light=scene.children.find(o=>o.isDirectionalLight);
+  const surface=keep(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
+  const room=new T.Vector4(f.x,-f.z,f.width/2,f.depth/2);
+  // The stable indoor boom can stand across the frontage. The small part of
+  // the beach under that camera must remain ground, even outside the floor.
+  const beach=scene.getObjectByName('terrain')?.material;
+  if(beach){
+    const original=beach.onBeforeCompile,cache=beach.customProgramCacheKey();
+    beach.customProgramCacheKey=()=>cache+':occupied-fish-hall-floor';
+    beach.onBeforeCompile=(shader,renderer)=>{
+      original.call(beach,shader,renderer);
+      shader.uniforms.hallBeachUnderfoot=inside;
+      shader.uniforms.hallBeachCenter={value:new T.Vector2(f.x,-f.z)};
+      shader.vertexShader='uniform float hallBeachUnderfoot;uniform vec2 hallBeachCenter;\n'+shader.vertexShader
+        .replace('#include <project_vertex>',`#include <project_vertex>
+          vec2 localGround=position.xz-hallBeachCenter;
+          float indoorCut=projectionMatrix[3][2]/(projectionMatrix[2][2]-1.);
+          if(hallBeachUnderfoot>.5 && dot(localGround,localGround)<1500.*1500.
+              && indoorCut>23. && gl_Position.w>1.)
+            gl_Position.z=max(gl_Position.z,-gl_Position.w+.009);`);
+    };
+    beach.needsUpdate=true;
+  }
+  surface.customProgramCacheKey=()=>'market-hall-joinery-1';
+  surface.onBeforeCompile=shader=>{
+    Object.assign(shader.uniforms,{hallWood:{value:grain},hallSun:sun,hallWarmth:strength,
+      hallUnderfoot:inside,hallBounds:{value:room},hallDoor:{value:new T.Vector2(f.doorX-f.x,f.opening*.5)}});
+    shader.vertexShader='varying vec3 hallPoint;uniform float hallUnderfoot;\n'+shader.vertexShader
+      .replace('#include <begin_vertex>','#include <begin_vertex>\nhallPoint=position;')
+      .replace('#include <project_vertex>',`#include <project_vertex>
+        // The fixed player boom uses its near plane to clear the near wall.
+        // Keep the actual floor between the camera and the actor opaque.
+        float cut=projectionMatrix[3][2]/(projectionMatrix[2][2]-1.);
+        if(hallUnderfoot>.5 && hallPoint.y<3. && cut>23. && gl_Position.w>1.)
+          gl_Position.z=max(gl_Position.z,-gl_Position.w+.0001);`);
+    shader.fragmentShader='uniform sampler2D hallWood;uniform vec3 hallSun;uniform vec4 hallBounds;uniform vec2 hallDoor;uniform float hallWarmth;varying vec3 hallPoint;\n'+shader.fragmentShader
+      .replace('#include <color_fragment>',`#include <color_fragment>
+        vec3 p=hallPoint;p.xz-=hallBounds.xy;
+        bool floorFace=p.y<3.;
+        vec2 uv=floorFace?p.xz*vec2(.018,.0023):vec2((p.x+p.z)*.012,p.y*.0038);
+        float fibre=texture2D(hallWood,uv).r;
+        diffuseColor.rgb*=.69+.62*fibre;
+        // Only the clear width and height of the two rear shutters, or the
+        // real front doorway, can admit this patch of warm, direct sunlight.
+        vec2 rim=hallBounds.zw-abs(p.xz);
+        float contact=1.-smoothstep(2.,44.,min(rim.x,rim.y));
+        float h=hallSun.z>0.?hallBounds.w:-hallBounds.w;
+        float ray=(h-p.z)/(abs(hallSun.z)>.001?hallSun.z:.001);
+        vec2 opening=p.xy+ray*hallSun.xy;
+        float sideLight=smoothstep(.04,.26,abs(hallSun.z))*step(0.,ray);
+        float door=(1.-smoothstep(hallDoor.y-3.,hallDoor.y+3.,abs(opening.x-hallDoor.x)))*(1.-smoothstep(155.,166.,opening.y));
+        float sash=(1.-smoothstep(68.,76.,abs(abs(opening.x)-hallBounds.z*.46)))*smoothstep(65.,77.,opening.y)*(1.-smoothstep(150.,161.,opening.y));
+        float sunPatch=sideLight*(hallSun.z>0.?door:sash)*hallWarmth;
+        diffuseColor.rgb*=(1.-.24*contact)*(vec3(1.)+sunPatch*vec3(.92,.54,.20));`);
+  };
+  const layer=batch('market-hall-timber',scene,surface);
+  const x=f.x,z=-f.z,w=f.width,d=f.depth,front=z+d/2,back=z-d/2,cap=f.eaveHeight;
+  const cedar='#ad8157',dark='#704d36',pale='#ceaa77';
+  for(const s of [-1,1]){
+    const side=x+s*(w/2-7);
+    for(let j=0;j<7;j++){
+      const y=6+j*8.4;
+      layer.quad([side,y,back+6],[side,y,front-6],[side-s*1.4,y+8,front-6],[side-s*1.4,y+8,back+6],
+        ['#a88462','#997451','#ad8968'][j%3]);
+    }
+    layer.box(side,70,z,5,5,d-12,cedar);
+    for(const k of [-.45,0,.45]){
+      const cz=z+k*d;
+      layer.box(side-s*3,cap/2,cz,8,cap-6,9,dark);
+      layer.rod([side-s*4,cap-37,cz],[side-s*4,cap-5,cz+(k>0?-1:1)*34],3,cedar,4);
+    }
+    // Slatted blinds are tied up above the opaque stock windows. Their
+    // wrapped ends cast a real silhouette rather than a flat painted stripe.
+    layer.rod([side-s*7,150,z-57],[side-s*7,150,z+57],4,'#b49c74',8);
+    for(const t of [-36,36])layer.rod([side-s*10,148,z+t],[side-s*10,155,z+t],1.2,'#745640',4);
+  }
+  // A dark rebate singles out the doorway in a bright, limewashed wall;
+  // its lintel is above the established 161-unit clear height.
+  for(const s of [-1,1])layer.box(f.doorX+s*(f.opening/2+4),85,front-6.5,7,163,6,cedar);
+  layer.box(f.doorX,169,front-7.5,f.opening+17,11,8,'#ad825b');
+  layer.box(x,cap-16,back+6,w-11,10,11,cedar);
+  for(const k of [-.39,.38]){
+    layer.box(x+w*k,cap-27,z,9,11,d-9,'#846048');
+    layer.box(x+w*k,cap-27,back+8,13,16,14,pale);
+  }
+  // Incoming boxed supplies are behind the sill, on the footprint of the
+  // original back shelf. Open cubbies have a true back and recessed shadow.
+  const rack=f.fixtures[1],rz=-rack.z,left=rack.x-rack.width/2,right=rack.x+rack.width/2;
+  for(const xx of [left+3,right-3])layer.box(xx,84,rz,5,59,rack.depth-7,dark);
+  layer.box(rack.x,84,rz-rack.depth*.38,rack.width-10,52,3,'#745c44');
+  layer.box(rack.x,115,rz,rack.width-1,4,rack.depth-3,'#c4a075');
+  const piece=rack.width/4;
+  for(let i=1;i<4;i++)layer.box(left+i*piece,88,rz,3,50,rack.depth-10,cedar);
+  for(let j=0;j<4;j++){
+    const middle=left+(j+.5)*piece;
+    layer.box(middle,66,rz+rack.depth*.34,piece-5,11,3,pale);
+    layer.box(middle,69,rz+rack.depth*.34+2,8,2.5,2,'#575e56');
+  }
+  // Each icy tray exposes the existing small fish instead of hiding them.
+  const counter=f.fixtures[0],cx=counter.x,cz=-counter.z;
+  for(let j=0;j<4;j++){
+    const middle=cz+(j-1.5)*counter.depth/4;
+    for(const s of [-1,1]){
+      layer.box(cx+s*26,65,middle,2.6,5,31,'#c8a377');
+      layer.box(cx,65,middle+s*14.7,54,5,2.6,cedar);
+    }
+    layer.box(cx-31.7,37,middle,3.2,20,counter.depth/4-5,'#a38364');
+    layer.box(cx-33.7,40,middle,2.5,3,13,'#6a5b48');
+  }
+  // Staggered lengths of oiled floorboards stop inside the original threshold.
+  const planks=18,colors=['#bf9b77','#b99470','#c4a180','#b69877','#c8a681'];
+  layer.quad([x-w/2+4,1.9,back+4],[x-w/2+4,1.9,front-4],
+    [x+w/2-4,1.9,front-4],[x+w/2-4,1.9,back+4],'#886e54');
+  for(let i=0;i<planks;i++){
+    const l=x-w/2+7+i*(w-14)/planks,r=l+(w-14)/planks-1;
+    const joint=back+d*(.28+((i*7)%9)*.05);
+    for(const [lo,hi] of [[back+7,joint-.6],[joint+.6,front-7]])
+      layer.quad([l,2.3,lo],[l,2.3,hi],[r,2.3,hi],[r,2.3,lo],colors[(i*3+(lo<joint?0:1))%colors.length]);
+  }
+  const mesh=layer.finish();
+  return (env,player)=>{
+    if(!player)return;
+    const dx=Math.abs(player.x-f.x),dz=Math.abs(player.z-f.z);
+    mesh.visible=dx<2400 && dz<2400;
+    inside.value=dx<w/2 && dz<d/2 ? 1 : 0;
+    strength.value=env?.time==='night'?0:(env?.weather==='sunny'?1:.16)*(env?.time==='evening'?1:.67);
+    if(light && mesh.visible)sun.value.copy(light.position).sub(light.target.position).normalize();
+  };
+}
+
 // Fish auction shed. Coordinates are local to a post-and-beam bay; +Z is the
 // waterfront counter. Its walk-through aisle is open from front to back-right.
 export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
@@ -9,32 +219,103 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
   const timber=keep(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
   // A grain field shared by all the joinery. Local coordinates keep the fibres
   // fixed to the moving shed's frame, without texture atlases or repeating seams.
-  const grainMap=keep(new T.TextureLoader().load(new URL('./surfaces/cedar-grain.webp',import.meta.url).href));
-  grainMap.wrapS=grainMap.wrapT=T.RepeatWrapping;
-  timber.customProgramCacheKey=()=>'cedar-auction-shed-v2';
+  const grainMap=coastGrain(T,scene,keep);
+  const localSun={value:new T.Vector3(-.65,.32,.72)},warmExposure={value:0};
+  const daylight=scene.children.find(o=>o.isDirectionalLight),rainOnBoards={value:0};
+  const edgeA=new T.Vector3(),edgeB=new T.Vector3(),across=new T.Vector3(),along=new T.Vector3();
+  function mapSawnFace(points,uv){
+    const origin=points[0],a=points[1],b=points[points.length-1];
+    edgeA.set(a[0]-origin[0],a[1]-origin[1],a[2]-origin[2]);
+    edgeB.set(b[0]-origin[0],b[1]-origin[1],b[2]-origin[2]);
+    // Raking braces, long floorboards and upright posts each have their own
+    // grain. Choose the longest actual edge of the face before it is batched.
+    along.copy(edgeA.lengthSq()>edgeB.lengthSq()?edgeA:edgeB).normalize();
+    across.crossVectors(edgeA,edgeB).cross(along).normalize();
+    const cut=origin[0]*across.x+origin[1]*across.y+origin[2]*across.z;
+    const plankOffset=.17*Math.sin(cut*.7);
+    for(const [x,y,z] of points)uv.push((x*across.x+y*across.y+z*across.z)*.012+plankOffset,
+      (x*along.x+y*along.y+z*along.z)*.0048);
+  }
+  timber.customProgramCacheKey=()=>'cedar-auction-shed-sawn';
   timber.onBeforeCompile=shader=>{
-    shader.uniforms.cedarGrain={value:grainMap};
-    shader.vertexShader='varying vec3 woodPoint;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nwoodPoint=position;');
-    shader.fragmentShader='uniform sampler2D cedarGrain; varying vec3 woodPoint;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+    shader.uniforms.cedarGrain={value:grainMap};shader.uniforms.marketSun=localSun;shader.uniforms.marketGold=warmExposure;
+    shader.uniforms.marketRain=rainOnBoards;
+    shader.vertexShader='varying vec3 woodPoint;varying vec2 cutGrain;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nwoodPoint=position;cutGrain=uv;');
+    shader.fragmentShader='uniform sampler2D cedarGrain;uniform vec3 marketSun;uniform float marketGold;uniform float marketRain;varying vec3 woodPoint;varying vec2 cutGrain;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
       vec3 p=woodPoint;
-      float a=sin(p.y*.044+p.z*.12);
-      float grain=sin((p.x*.86+p.z*.88)+a+.16*sin(p.y*.23))*.5+.5;
-      float fine=sin(p.x*3.13+p.y*.26+p.z*2.15);
-      float fibre=texture2D(cedarGrain,vec2((p.x+p.z)*.011,p.y*.0032)).r;
-      diffuseColor.rgb*=(.91+.09*grain+.019*fine)*(.57+.76*fibre);`);
+      float fibre=texture2D(cedarGrain,cutGrain).r;
+      float exposed=smoothstep(68.,95.,max(abs(p.z),abs(p.x)-65.));
+      float wet=marketRain*exposed*(.05+.13*(1.-smoothstep(8.,49.,p.y)));
+      diffuseColor.rgb*=(.60+.78*fibre)*(1.-wet);
+      // Test the sunlight ray against the overhanging roof and loading doors.
+      // The resulting patch stays on its real floor and faces as the sun moves.
+      vec2 roofHit=p.xz+marketSun.xz*max(0.,184.-p.y)/max(.09,marketSun.y);
+      float through=1.-(1.-smoothstep(163.,180.,abs(roofHit.x)))*(1.-smoothstep(90.,109.,abs(roofHit.y)));
+      float openSide=smoothstep(-19.,49.,p.z+38.*marketSun.z);
+      float warm=through*openSide*marketGold;
+      diffuseColor.rgb*=vec3(1.+.44*warm,1.+.25*warm,1.+.07*warm);`);
   };
-  const frame=batch('market-cedar',root,timber), detail=batch('market-fittings',root);
+  const frame=batch('market-cedar',root,timber,mapSawnFace), detail=batch('market-fittings',root);
   const glow=batch('market-lanterns',root,light);
   const roof=batch('market-slate',root);
   const canopy=new T.Group();root.add(canopy);
-  const awning=batch('market-noren',canopy);
-  const vendor=new T.Group();vendor.position.set(-54,6,14);root.add(vendor);
+  const linen=keep(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
+  const sailWeather={value:new T.Vector2()};
+  const stamp=globalThis.document?.createElement('canvas');
+  if(stamp){
+    stamp.width=256;stamp.height=128;
+    const ink=stamp.getContext('2d');ink.save();ink.translate(77,34);ink.scale(.46,.46);
+    // One original woodblock. Negative marks within the ink describe a gill,
+    // three mackerel stripes and an eye. The opaque albedo and standard UVs
+    // can also be carried straight into a glTF material.
+    ink.fillStyle='#546c69';
+    ink.beginPath();ink.moveTo(45,64);ink.bezierCurveTo(67,55,87,36,124,39);
+    ink.quadraticCurveTo(143,25,165,30);ink.lineTo(155,40);
+    ink.bezierCurveTo(177,43,198,53,209,63);ink.quadraticCurveTo(188,81,151,84);
+    ink.quadraticCurveTo(133,85,123,80);ink.lineTo(105,91);ink.lineTo(108,79);
+    ink.quadraticCurveTo(76,80,46,69);ink.lineTo(25,84);ink.lineTo(31,65);
+    ink.lineTo(23,47);ink.closePath();ink.fill();
+    ink.globalCompositeOperation='destination-out';ink.lineCap='round';ink.strokeStyle='white';
+    ink.lineWidth=3;ink.beginPath();ink.moveTo(177,52);ink.quadraticCurveTo(163,64,175,75);ink.stroke();
+    ink.beginPath();ink.ellipse(190,59,3,2.4,0,0,2*Math.PI);ink.fill();
+    for(const [x,y] of [[91,45],[110,41],[129,40]]){
+      ink.beginPath();ink.moveTo(x,y);ink.quadraticCurveTo(x-2,y+9,x+9,y+16);ink.stroke();
+    }
+    ink.restore();ink.globalCompositeOperation='destination-over';
+    ink.fillStyle='#fcf2df';ink.fillRect(0,0,256,128);
+    ink.globalCompositeOperation='source-over';
+    for(let i=0;i<128;i+=2){ink.fillStyle='rgba(131,107,79,.075)';ink.fillRect(0,i,256,1);}
+    for(let i=0;i<256;i+=3){ink.fillStyle='rgba(141,107,81,.06)';ink.fillRect(i,0,1,128);}
+    ink.fillStyle='#667d79';ink.fillRect(0,115,256,4);ink.fillRect(0,122,256,1);
+    const print=keep(new T.CanvasTexture(stamp));print.colorSpace=T.SRGBColorSpace;
+    print.flipY=false;print.anisotropy=2;linen.map=print;
+  }
+  // The ridge is stitched to the timber; only the belly and free hem move.
+  // All four outer corners remain tied to their actual eyes on both sides.
+  linen.onBeforeCompile=shader=>{
+    shader.uniforms.sailWeather=sailWeather;
+    shader.vertexShader='uniform vec2 sailWeather;\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+      float across=position.x<0.?(position.x+151.)/137.:(position.x-9.)/134.;
+      float depth=clamp((position.z-95.)/54.,0.,1.);
+      float slack=sin(3.14159*clamp(across,0.,1.))*depth*depth;
+      float billow=(sin(across*9.-sailWeather.x)+.34*sin(across*16.+depth*4.-sailWeather.x*1.68))*slack*sailWeather.y;
+      transformed.z+=billow;
+      transformed.y+=billow*.64;`);
+    shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+      #if NUM_DIR_LIGHTS > 0
+        float transmission=.31*max(0.,-dot(geometryNormal,directionalLights[0].direction));
+        reflectedLight.indirectDiffuse+=diffuseColor.rgb*directionalLights[0].color*transmission;
+      #endif`);
+  };
+  linen.customProgramCacheKey=()=>'harbor-tied-sailcloth-v2';
+  const awning=batch('market-noren',canopy,linen);
+  const vendor=new T.Group();vendor.position.set(site.seller?.across??31,7,site.seller?.depth??51);vendor.rotation.y=-1.27;vendor.scale.setScalar(1.12);root.add(vendor);
+  vendor.name='market:seller';
   const clerk=batch('market-fishmonger',vendor);
   const armPivot=new T.Group();armPivot.position.set(5,71,6);vendor.add(armPivot);
   const arm=batch('market-serving-hand',armPivot);
   const tau=Math.PI*2;
   const wood='#875c3e', warm='#aa8055', end='#c69765', dark='#533d30', ivory='#f1dec1', indigo='#425b68';
-  const slate=['#535e65','#627177','#787f7f','#646e71','#566b72','#768387'];
   function ellipse(layer,x,y,z,rx,ry,rz,paint,n=12,rows=6) {
     const pts=[];
     for(let i=0;i<=rows;i++){
@@ -45,6 +326,42 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
       const k=(j+1)%n;
       if(i>0)layer.tri(pts[i][j],pts[i+1][j],pts[i][k],paint);
       if(i<rows-1)layer.tri(pts[i][k],pts[i+1][j],pts[i+1][k],paint);
+    }
+  }
+  // The market sits on worn local beach stone. A shallow apron follows the
+  // actual sand at each corner, so the stepping stones meet the shore and
+  // the floor even when approached from the side. All walking surfaces sit
+  // within two world units of the existing ground.
+  const yawCos=Math.cos(site.yaw),yawSin=Math.sin(site.yaw);
+  function grade(x,z){
+    const wx=site.x+yawCos*x+yawSin*z,wz=site.z+yawSin*x-yawCos*z;
+    return terr.surfaceY(wx,wz)-root.position.y;
+  }
+  const flags=['#b7ae93','#bbad95','#c6b8a0','#a59e87','#b2a990','#bcb397'];
+  let order=0;
+  for(let row=0;row<3;row++){
+    const start=-152+row*7,last=149-row*34;
+    for(let x=start;x<last-5;){
+      const run=Math.min(last-x,21+11*(.5+.5*Math.sin((order+1)*37.1)));
+      const a=x+.72,b=x+run-.72,near=85+row*13+(row?1.2*Math.sin(x*.52):0);
+      const end=near+12+1.2*Math.sin(b*.79),chip=2+1.5*Math.cos(b);
+      const corners=[[a+chip,near],[b-2,near-.4],[b,near+3],[b+.6,end-1.8],[b-3,end+.3],[a+2,end],[a-.4,end-3],[a,near+2.1]];
+      const center=[(a+b)/2,0,(near+end)/2];center[1]=grade(center[0],center[2])+2;
+      const contour=corners.map(([xx,zz])=>[xx,grade(xx,zz)+1.16,zz]);
+      for(let j=0;j<8;j++){
+        const c=contour[j],d=contour[(j+1)%8];
+        detail.tri(center,d,c,flags[order%flags.length]);
+      }
+      order++;x+=run;
+    }
+  }
+  // Footings under the two front posts: wide, split blocks and small packed
+  // stones spread the load. No column protrudes into the selling aisle.
+  for(const x of [-145,145]){
+    for(const side of [-1,1]){
+      const l=x+side*9;
+      detail.box(l,4.7,78,17,6.5,23,side===-1?'#a89c83':'#b2a18a');
+      detail.rod([l-6,6,66.4],[l+5,4,66.4],.6,'#766e5c',3);
     }
   }
   // Floor boards have a dark joint beneath rather than a luminous slit through to sand.
@@ -61,93 +378,199 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
     }
     frame.box(x,180,-4,13,14,185,dark);
   }
-  // Tall fixed shutters and an interior serving hatch in the rear wall.
-  frame.box(0,89,-88,304,175,9,'#946e51');
+  // A boat shed converted to a market keeps a solid storm sill but throws
+  // its rear hatches open for selling. Each view continues into the actual
+  // neighbourhood. The continuous sill occupies the original wall.
+  const sill=80,head=149,back=-88;
+  frame.box(0,sill/2,back,304,sill,9,'#835c41');
+  frame.box(0,(head+177)/2,back,304,177-head,9,'#996c4d');
   for(let j=-9;j<=9;j++){
-    const x=j*16;
-    frame.box(x,91,-82.3,15.1,164,3,j%4===0?'#bd966c':'#a27d58');
+    const x=j*16,col=j%4===0?'#bd966c':'#a27d58';
+    frame.box(x,sill/2+2,-82.3,15.1,sill-4,3,col);
+    frame.box(x,(head+174)/2,-82.3,15.1,174-head,3,col);
   }
-  for(const x of [-107,-28,50,116]){
-    detail.box(x,107,-79,52,69,3,'#384b4e');
-    for(const xx of [-26,0,26])frame.box(x+xx,108,-75.9,4,71,4,wood);
-    for(const yy of [-34,-11,12,34])frame.box(x,107+yy,-75.8,55,3,4,trimColor(yy));
+  for(const [x,width] of [[-140,23],[-42,25],[55,24],[141,23]]){
+    frame.box(x,(sill+head)/2,back,width,head-sill,9,wood);
+    frame.box(x,(sill+head)/2,-82,width+3,head-sill+3,4,warm);
   }
-  function trimColor(i){return i>0?warm:wood;}
-  frame.box(0,177,78,313,15,15,dark);
-  roof.box(0,187,-4,302,10,178,'#6e5141');
-  for(let j=-4;j<=4;j++)roof.box(j*34,174,-4,5,7,179,end);
-  // Gabled street end, wide soffit, pale faceted limewash and projecting rafters.
-  const eave=186,peak=273;
-  for(const side of [-1,1]){
-    const gable=side*88;
-    roof.tri([-149,eave,gable],[0,peak,gable],[149,eave,gable],'#e4ca9f');
-    for(let j=-2;j<=2;j++){
-      const x=j*53,h=peak-eave-Math.abs(x)*.54;
-      roof.box(x,eave+h/2,gable+side*2,6,h,7,wood);
+  frame.box(0,head+2,-86,305,7,15,dark);
+  frame.box(0,sill+1,-83,305,7,21,end);
+  // The outer shutters lift up like hoods, rather than covering the glazing
+  // with a painted square. Keep all supports above the solid storm sill.
+  for(const x of [-91,6,99]){
+    const width=70;
+    for(let j=0;j<5;j++){
+      const h=j/5,k=(j+1)/5;
+      frame.quad([x-width/2,144+h*9,-94-h*35],[x+width/2,144+h*9,-94-h*35],
+        [x+width/2,144+k*9,-94-k*35],[x-width/2,144+k*9,-94-k*35],j%2?warm:wood);
     }
-    roof.box(0,194,gable+side*2,283,5,7,wood);
-    const louver=side===1?-37:32;
-    roof.box(louver,220,gable+side*5,36,27,5,'#4b4237');
-    for(let k=-2;k<=2;k++)roof.box(louver,220+k*5,gable+side*8,39,2,3,end);
+    frame.rod([x-width*.42,119,-94],[x-width*.42,151,-125],1.5,dark,5);
+    frame.rod([x+width*.42,119,-94],[x+width*.42,151,-125],1.5,dark,5);
+  }
+  // A glazed repair bench occupies the left rear window. The other
+  // two bays stay open to the quay and the right-hand aisle stays walkable.
+  for(const x of [-108,-83]){
+    detail.box(x,113,-90,23,51,2,'#697b79');
+    detail.quad([x-10,100,-91.3],[x+10,109,-91.3],[x+10,133,-91.3],[x-10,133,-91.3],'#99aaa1');
+  }
+  frame.box(-96,112,-86,4,66,7,warm);frame.box(-96,113,-87,67,4,8,end);
+  // A waist-height sorting shelf and three trays are fastened to the
+  // back sill. Their overhang is inside the existing supply-box footprint.
+  frame.box(-88,66,-66,102,5,31,'#ad8258');
+  for(const x of [-126,-54])frame.rod([x,42,-79],[x,63,-53],3,'#77573d',4);
+  for(const [i,x] of [-122,-91,-60].entries()){
+    frame.box(x,70,-69,27,3,18,'#806445');
+    frame.box(x,74,-77,26,7,2,'#c3a36e');
+    for(const side of [-1,1])frame.box(x+side*12,73,-69,2,6,17,'#b99b6c');
+    detail.box(x,72,-66,18,2,8,i===0?'#687d76':i===1?'#98765b':'#a49b71');
+  }
+  frame.box(0,177,78,313,15,15,dark);
+  // The loading floor is the original clear opening. Above the heads of
+  // visitors, the two queen-post trusses carry an exposed ridge and purlins.
+  // Darker lower edges give the sawn timbers a shoulder in raking light.
+  const eave=188,peak=302,halfRoof=179;
+  const slope=t=>eave-3+(peak-eave+3)*t-7*Math.sin(t*Math.PI);
+  for(const z of [-84,-30,32,85]){
+    roof.box(0,eave,z,310,12,8,'#805436');
+    roof.box(0,eave-5,z,307,3.1,9,'#583e2c');
+    for(const side of [-1,1]){
+      const foot=[side*149,eave+2,z],joint=[side*64,peak-41,z],crest=[0,peak-3,z];
+      roof.rod(foot,joint,4.8,'#a5794f',4);roof.rod(joint,crest,4.5,'#a5794f',4);
+      roof.box(side*64,eave+36,z,6.3,68,6.3,'#b58c60');
+      roof.rod([side*53,eave+5,z],[side*125,eave+21,z],2.9,'#b38b63',4);
+
+    }
+    roof.box(0,peak-43,z,133,5,7,'#936d4d');
+  }
+  for(const side of [-1,1])for(const z of [-87,77])frame.box(side*145,167,z,15,5,16,'#be9261');
+  // Purlins are visible through the trading bay and at the open side.
+  for(const side of [-1,1])for(const t of [.25,.58,.86])roof.box(side*halfRoof*(1-t),slope(t)-6,-1,7,8,215,'#715039');
+  for(const side of [-1,1]){
+    const endZ=side*88;
+    const front=side===1;
+    // Rows of real lap boards run under the roof pitches. A full-height
+    // vent, set well back inside its framing, crowns either gable.
+    roof.tri([-151,eave,endZ],[0,peak-2,endZ],[151,eave,endZ],front?'#af835d':'#9a7552');
+    const bays=14;
+    for(let j=0;j<bays;j++){
+      const l=-148+j*296/bays,r=l+296/bays-.8;
+      const high=x=>eave+Math.max(1,(peak-5-eave)*(1-Math.abs(x)/151));
+      roof.quad([l,eave,endZ+side],[r,eave,endZ+side],[r,high(r),endZ+side],[l,high(l),endZ+side],['#b48964','#c0946b','#c59a73','#ac815d'][j%4]);
+    }
+    roof.box(0,eave+9,endZ+side*4,294,15,8,'#694b34');
+    const louvreZ=endZ+side*4;
+    roof.box(0,258,louvreZ,61,36,7,'#3d3732');
+    for(let h=0;h<5;h++){
+      const y=243+h*7;
+      roof.quad([-29,y,louvreZ+side*5],[29,y,louvreZ+side*5],[29,y+3,louvreZ+side*2],[-29,y+3,louvreZ+side*2],'#a17f5c');
+    }
+    for(const sign of [-1,1]){
+      roof.rod([sign*149,eave+3,endZ+side*5],[sign*20,peak-16,endZ+side*5],4.2,'#654731',4);
+      roof.box(sign*34,258,endZ+side*6,5,43,6,'#694c36');
+      roof.rod([sign*98,eave+12,endZ+side*6],[sign*48,peak-44,endZ+side*6],3.1,'#8d6c4d',4);
+    }
   }
   for(const side of [-1,1]){
-    const pt=(t,z,offset=0)=>[side*170*(1-t),182+92*t+offset,z];
-    const rows=10,cols=18;
+    const pt=(t,z,offset=0)=>[side*halfRoof*(1-t),slope(t)+offset,z];
+    // The undersides follow the pitch. The old flat ceiling hid the entire
+    // truss system and made the roof look like a lid from the selling floor.
+    const rows=9,cols=14,ink=['#4d5959','#56615e','#65706d','#586564','#5d6661'];
     for(let r=0;r<rows;r++){
       const t=r/rows,u=(r+1)/rows;
+      roof.quad(pt(t,105,-2),pt(t,-106,-2),pt(u,-106,-2),pt(u,105,-2),r%2?'#a17d57':'#96734f');
       for(let j=-1;j<cols;j++){
-        const a=Math.max(-106,-106+(j+(r%2)*.5)*212/cols);
-        const b=Math.min(106,-106+(j+1+(r%2)*.5)*212/cols);
+        const a=Math.max(-111,-111+(j+(r%2)*.5)*222/cols),b=Math.min(111,-111+(j+1+(r%2)*.5)*222/cols);
         if(b<=a)continue;
-        const n=(j+2)*31+r*61+(j*r)%13;
-        roof.quad(pt(t,a,1.9),pt(t,b,1.9),pt(u,b),pt(u,a),slate[n%slate.length]);
-        roof.quad(pt(t,b,1.9),pt(t,a,1.9),pt(t,a,-.5),pt(t,b,-.5),'#505359');
+        roof.quad(pt(t,a,1.8),pt(t,b,1.8),pt(u,b),pt(u,a),ink[(j+cols+r*7+(r*j)%3)%ink.length]);
       }
+      roof.quad(pt(t,111,1.8),pt(t,-111,1.8),pt(t,-111,-1),pt(t,111,-1),'#4c5553');
     }
-    for(const z of [-106,106])roof.rod(pt(0,z),pt(1,z),4.2,wood,5);
-    roof.box(side*170,182,0,7,7,218,dark);
+    for(const z of [-111,111])roof.rod(pt(0,z),pt(1,z),4.1,'#70543a',5);
+    roof.box(side*halfRoof,eave-2,0,7.5,9,226,'#795b41');
   }
-  roof.rod([0,276,-109],[0,276,109],4.4,'#6e7779',8);
+  roof.rod([0,peak+2,-114],[0,peak+2,114],4.7,'#68716c',8);
 
-  // Three separate folded sailcloth panels, hand-printed with an indigo whirl.
-  // The spaces between them are real gaps; cloth, figures and timber are opaque.
-  frame.rod([-139,172,99],[140,172,99],2.3,'#5d5640',8);
-  for(const x of [-132,0,132])frame.rod([x,180,78],[x,170,99],2.3,wood);
-  for(let panel=0;panel<3;panel++){
-    const cx=-82+panel*81,w=76,top=171,drop=34+panel%2*6;
-    const at=(u,v)=>[cx+(u-.5)*w+1.4*v*Math.sin(u*5+panel),top-v*drop+v*v*(2*Math.sin(u*5+panel)-.9*Math.sin(u*15)),
-      98+v*7+3*Math.sin(u*8+panel)*v+2*Math.sin(u*13+v)*v];
-    for(let j=0;j<10;j++)for(let i=0;i<5;i++){
-      const a=j/10,b=(j+1)/10,s=i/5,t=(i+1)/5;
-      awning.quad(at(a,s),at(b,s),at(b,t),at(a,t),j%5===0?'#e2d4b2':'#eee3c4');
+  // Two spans of sailcloth project from the selling floor. The ridge is tied
+  // to the beam, the lower edge sags between brackets, and the parted centre
+  // frames the vendor. All faces stay opaque even when seen from underneath.
+  frame.rod([-157,193,95],[157,193,95],2.4,wood,7);
+  const fairleads=[[-148,155,150],[-7,161,144],[5,176,140],[144,156,151]];
+  // Individual triangular brackets share the load at the open centre.
+  // There is no solid beam cutting across the silhouettes of the two hems.
+  for(const [x,y,z] of [fairleads[0],[0,168,141],fairleads[3]]){
+    frame.rod([x,154,79],[x,y,z],2.1,warm,6);
+    frame.rod([x,181,79],[x,y,z],1.45,dark,5);
+  }
+  for(let panel=0;panel<2;panel++){
+    const left=panel===0?-151:9, width=panel===0?137:134;
+    const anchorL=fairleads[2*panel],anchorR=fairleads[2*panel+1];
+    function cloth(u,v){
+      const bow=Math.sin(Math.PI*u);
+      const slope=Math.sin(Math.PI*v);
+      // Each sheet sags between the corner ropes and is taut at its ridge.
+      // Diagonal creases open from the higher tie of the leeward panel.
+      const folds=bow*(3.3*Math.cos(11*u+v*(panel?3.6:-2.7))+
+        1.5*Math.cos(23*u-v*1.9));
+      const foot=anchorL[1]*(1-u)+anchorR[1]*u-(panel?15:12)*bow;
+      const reach=anchorL[2]*(1-u)+anchorR[2]*u+2*bow;
+      return [left+width*u,193+(foot-193)*v-4.1*slope+folds*v,
+        95+(reach-95)*v+4.5*slope+folds*v*.35];
     }
-    for(let i=0;i<26;i++){
-      const stamp=k=>{
-        const t=k/26, angle=t*tau*1.28;
-        return at(.52+(.029+.125*t)*Math.cos(angle),.55+(.035+.21*t)*Math.sin(angle)).map((value,j)=>j===2?value+.9:value);
+    for(let j=0;j<18;j++){
+      const a=j/18,b=(j+1)/18;
+      // Light follows the actual folded normals, with only a small undyed
+      // warp variation. Keep the hand-printed indigo design in the albedo.
+      const fabric=j<6?'#f1e4c8':j<12?'#f6ead2':'#f3e5cb';
+      for(let k=0;k<4;k++)awning.quad(cloth(a,k/4),cloth(b,k/4),cloth(b,(k+1)/4),cloth(a,(k+1)/4),fabric);
+      const hem=(u,drop,offset=0)=>{
+        const p=cloth(u,1),bow=Math.sin(Math.PI*u);
+        return [p[0],p[1]-drop*(3.6+bow*(panel?9.1:7.8)),p[2]+drop*(1.2+bow*1.6)+offset];
       };
-      const a=stamp(i),b=stamp(i+1);
-      awning.quad(a,b,[b[0],b[1]+2.2,b[2]],[a[0],a[1]+2.2,a[2]],indigo);
+      awning.quad(hem(a,0),hem(b,0),hem(b,1),hem(a,1),fabric);
+      awning.quad(hem(a,.65,.30),hem(b,.65,.30),hem(b,.77,.30),hem(a,.77,.30),'#6e817b');
+    }
+    for(const [u,tie] of [[0,anchorL],[1,anchorR]]){
+      const corner=cloth(u,1),outer=[tie[0]+(panel?3:-3),tie[1]+.6,tie[2]+2];
+      frame.rod(corner,outer,.77,'#a18a66',4);
+      if(Math.abs(outer[0])<15)frame.rod(outer,[0,168,141],.74,'#8a7859',4);
     }
   }
 
   function lantern(x,z){
     const y=143;
     detail.rod([x,y+21,z],[x,167,z],1.5,dark);
-    glow.box(x,y,z,13,24,13,'#ffd783');
+    // Folded mulberry paper, squat brass collar and rain hood. Nested rings
+    // taper at both ends and the thin ribs cast real silhouettes against the glow.
+    const shell=[[-15,6.2],[-12,9.0],[0,10.4],[12,9.0],[15,6.3]];
+    for(let row=1;row<shell.length;row++)for(let j=0;j<10;j++){
+      const pt=(k,j)=>{
+        const [h,r]=shell[k],a=j*tau/10;
+        return [x+r*Math.cos(a),y+h,z+r*Math.sin(a)];
+      };
+      glow.quad(pt(row-1,j),pt(row,j),pt(row,j+1),pt(row-1,j+1),
+        row===1?'#dc9142':j%4===0?'#ffd185':'#ffe1a0');
+    }
+    detail.box(x,y+16.2,z,15,3.2,15,'#786143');
+    detail.box(x,y+18.8,z,20,2,20,'#665644');
+    detail.box(x,y-16,z,14,3,14,'#886a47');
     for(const sy of [-1,1]){
       detail.box(x,y+sy*13,z,18,4.5,18,dark);
       for(const sx of [-1,1])detail.box(x+sx*6.3,y,z+sy*6.3,1.5,25,1.5,'#735237');
     }
     detail.box(x,y+3,z,15,1.5,15,wood);
   }
-  lantern(-126,81);lantern(124,69);
+  lantern(-118,102);lantern(124,69);
 
   // Sales counter sits on its existing collision footprint. Stock stays within
   // its frame; the opposite half of the entrance is full character width.
   const counterX=-63, counterZ=51, counterW=156, depth=45;
   frame.box(counterX,32,counterZ,counterW,54,depth,'#8e6746');
   for(let j=0;j<12;j++)frame.box(counterX-counterW/2+(j+.5)*counterW/12,33,counterZ+depth/2,12,48,3,j%3===0?'#ae865e':'#ba946b');
+  // Mortised paired legs and small iron nailheads break up the long facade.
+  for(let j=0;j<6;j++){
+    const bx=counterX-counterW*.45+j*counterW*.18;
+    for(const y of [13,52])detail.box(bx,y,counterZ+depth/2+3.2,1.9,1.8,1,'#5a5548');
+  }
   for(const y of [12,51])frame.box(counterX,y,counterZ+depth/2+1,counterW+2,6,4,wood);
   for(const x of [-1,1])frame.box(counterX+x*(counterW/2-4),34,counterZ+depth/2+2,7,49,4,end);
   frame.box(counterX,60,counterZ,counterW+4,6,depth+3,'#b99a70');
@@ -160,35 +583,93 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
       }
     }
   }
-  function fish(x,y,z,size,angle,red){
+  const stock=batch('market-catch',root,keep(new T.MeshStandardMaterial({
+    vertexColors:true,roughness:.31,metalness:.025,side:T.DoubleSide
+  })));
+  const scales={
+    mackerel:['#496579','#82a1b0','#becbc4','#e4e3cb','#9bb8b8','#547a8c'],
+    grunt:['#7e8267','#a6aa8a','#d7d2b7','#eae2c7','#aaae99','#7c8a7a'],
+    bream:['#bf6a58','#d99c84','#f0c8a3','#f2d1ad','#c87b65','#b15f4c']
+  };
+  function fish(layer,x,y,z,size,angle,species,slope=0){
     const ca=Math.cos(angle),sa=Math.sin(angle);
-    const pt=(u,h,v)=>[x+size*(u*ca-v*sa),y+h*size,z+size*(u*sa+v*ca)];
+    const pt=(u,h,v)=>{
+      const dz=size*(u*sa+v*ca);
+      return [x+size*(u*ca-v*sa),y+h*size+slope*dz,z+dz];
+    };
     const rings=[[-12,.4],[-8,2],[-4,3.2],[2,3.8],[7,3.1],[10,2.4],[12,.55]];
-    const pattern=red?['#c2634e','#c58162','#e1af86','#e5b99a','#bb6e55','#a65642']:['#536b79','#76939b','#b7c9bf','#dce0c6','#9bb1aa','#607c85'];
+    const pattern=scales[species];
     const hoop=(i,j)=>{
       const [u,r]=rings[i],a=tau*j/6;
       return pt(u,r*(.68+.64*Math.sin(a)),r*1.23*Math.cos(a));
     };
-    for(let i=1;i<rings.length;i++)for(let j=0;j<6;j++)detail.quad(hoop(i-1,j),hoop(i,j),hoop(i,j+1),hoop(i-1,j+1),pattern[j]);
-    detail.tri(pt(-10,.5,0),pt(-16,2.2,-4.5),pt(-15,.9,0),pattern[0]);
-    detail.tri(pt(-10,.5,0),pt(-15,.9,0),pt(-16,1.7,4.5),pattern[0]);
-    detail.tri(pt(2,4.1,0),pt(-4,6.2,0),pt(-6,4.1,0),pattern[1]);
-    const eye=pt(8,3.1,1.7);ellipse(detail,...eye,1.0,.55,1,'#252e30',6,3);
+    for(let i=1;i<rings.length;i++)for(let j=0;j<6;j++)layer.quad(hoop(i-1,j),hoop(i,j),hoop(i,j+1),hoop(i-1,j+1),pattern[j]);
+    layer.tri(pt(-10,.5,0),pt(-16,2.2,-4.5),pt(-15,.9,0),pattern[0]);
+    layer.tri(pt(-10,.5,0),pt(-15,.9,0),pt(-16,1.7,4.5),pattern[0]);
+    layer.tri(pt(2,4.1,0),pt(-4,6.2,0),pt(-6,4.1,0),pattern[1]);
+    // Three slim dorsal markings hug the back. The gill plate separates the
+    // rounded snout from the body, and each fish catches one line of sky light.
+    for(const u of [-4,0,4]){
+      layer.tri(pt(u,4.1,-1.8),pt(u+.8,4.6,.2),pt(u+2.15,4.0,2.7),species==='bream'?'#aa6155':'#586f73');
+    }
+    layer.quad(pt(4,4.0,.9),pt(4.6,3.75,2.1),pt(6,2.8,3.25),pt(5.9,3.1,2.8),'#d0c8a9');
+    layer.tri(pt(-6.4,2.8,-.3),pt(.8,4.82,.15),pt(3.8,4.48,.45),'#e7dfc4');
+    const eye=pt(8,3.1,1.7);ellipse(layer,...eye,1.0,.55,1,'#252e30',6,3);
   }
+  // Tilt the fish into the daylight on crushed ice. The bins and their
+  // cleats stay within the existing counter footprint (including at the rear).
+  const iceAt=z=>67+(70-z)*.43;
+  const ice=['#bcc8c0','#d0d8cc','#d9dfd4','#becfc9','#e1e6d8'];
   for(let j=0;j<3;j++){
-    const x=-113+j*51;crate(x,63,51,46,39,8);
-    for(let k=0;k<5;k++){
-      const xx=x-14+(k%3)*13, zz=40+Math.floor(k/3)*15;
-      fish(xx,71,zz,.72+(k%2)*.09,1.05+(j+k)%3*.19,j===2);
+    const x=-113+j*51, left=x-22, right=x+22;
+    for(const edge of [left,right]){
+      frame.quad([edge,62,31],[edge,62,70],[edge,iceAt(70)+2.5,70],[edge,iceAt(31)+3,31],warm);
+      frame.rod([edge,iceAt(31)+3,31],[edge,iceAt(70)+2.5,70],1.4,end,4);
+    }
+    frame.box(x,66,70,46,7,2.4,end);
+    frame.box(x,73.5,31,46,22,2.6,wood);
+    for(let m=0;m<4;m++)for(let n=0;n<3;n++){
+      const xx=left+1.5+m*10.25,zz=32+n*12.1;
+      const v=(u,z)=>[u,iceAt(z),z];
+      const a=v(xx,zz),b=v(xx+10.3,zz),c=v(xx+10.3,zz+12.2),d=v(xx,zz+12.2);
+      const top=[xx+5,iceAt(zz+6)+2.4,zz+6];
+      const idx=m*3+n+j;
+      stock.tri(a,top,b,ice[idx%5]);stock.tri(b,top,c,ice[(idx+2)%5]);
+      stock.tri(c,top,d,ice[(idx+3)%5]);stock.tri(d,top,a,ice[(idx+1)%5]);
+    }
+    for(let k=0;k<3;k++){
+      if(j===2 && k===2)continue; // The seller transfers this bream between basket and tray.
+      const zz=39+11*k, xx=x+(j===2&&k===0?-9:k%2===0?-3:3);
+      const angle=.23+.1*((j+k)%3);
+      fish(stock,xx,iceAt(zz)+2,zz,(k%2===0?.94:1.12),angle,['mackerel','grunt','bream'][j],-.43);
     }
   }
+  // Splint basket on a small level cedar foot beside the tilted catch trays.
+  // Every slat shares the existing fittings batch, including the crossed rim ties.
+  const [bx,by,bz]=breamPlaces.basket;
+  frame.box(bx,by-1.6,bz,19,2,13,'#a28356');
+  const rim=(j,level)=>{
+    const a=tau*j/12,r=level/5.5;
+    return [bx+(8+2*r)*Math.cos(a),by+level,bz+(5+1.6*r)*Math.sin(a)];
+  };
+  for(let j=0;j<12;j++){
+    detail.rod(rim(j,-.3),rim(j,5.5),.62,'#b3925b',4);
+    for(const y of [1.2,3.6,5.4])detail.rod(rim(j,y),rim(j+1,y),y===5.4?.89:.53,j%2?'#c2a36c':'#987744',4);
+  }
+  // The outer tressels support the sloped trays. A recessed kickboard and
+  // the narrow black gaps between cedar faces read even from the beach.
+  for(const xx of [-136,-70,-7]){
+    frame.box(xx,32,78,5,53,6,'#67503b');
+    frame.rod([xx-12,11,77.5],[xx+14,47,77.5],2.3,'#a18158',4);
+  }
+  frame.box(-69,56,78,146,5,5,'#cca674');
   // Stacked supply boxes and rope reel, entirely behind the selling counter.
   crate(-112,6,-42,42,44,22);crate(-112,29,-42,40,41,20);
   crate(-66,6,-45,38,34,20);
-  for(let i=0;i<5;i++){
+  for(let i=0;i<3;i++){
     const points=[];
-    for(let j=0;j<=15;j++){
-      const a=j*tau/15,r=12+i*.25;
+    for(let j=0;j<=12;j++){
+      const a=j*tau/12,r=12+i*.25;
       points.push([-114+r*Math.cos(a),51+i*1.5,-43+r*.8*Math.sin(a)]);
     }
     for(let j=1;j<points.length;j++)detail.rod(points[j-1],points[j],.8,'#a58c5d',4);
@@ -196,54 +677,246 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
 
   // The seller leans toward the catch. Sleeves, scarf, apron and hand are
   // individually modelled so only the sorting arm moves during the idle loop.
-  const coat='#566b71',apron='#c3ac87',skin='#c58e68';
-  ellipse(clerk,0,56,0,14,25,10,coat);
-  clerk.box(0,38,9,22,33,2.4,apron);
+  const coat='#557287',apron='#d1b286',skin='#dfa178';
+  // Rolled sleeves and a tipped cap make the sorting posture visible in
+  // silhouette from the beach; the merchant reaches across the real crates.
+  const shirt=[[36,11,7,-1],[44,13,8,0],[58,15,10,3],[68,17,10,6],[74,14,8,8],[78,6,5,11]];
+  const shirtEdge=(index,j)=>{
+    const [y,rx,rz,reach]=shirt[index],a=j*tau/12;
+    return [rx*Math.cos(a),y,reach+rz*Math.sin(a)];
+  };
+  for(let i=1;i<shirt.length;i++)for(let j=0;j<12;j++)
+    clerk.quad(shirtEdge(i-1,j),shirtEdge(i,j),shirtEdge(i,j+1),shirtEdge(i-1,j+1),coat);
+  ellipse(clerk,-1,78,11,7,6,7,'#c58b67');
+  clerk.quad([-11,56,13],[11,56,13],[12,27,9],[-12,28,9],apron);
+  clerk.quad([-11,56,13],[-12,28,9],[-13,30,5],[-12,54,7],'#b29c7d');
   clerk.box(0,55,8,20,4,6,'#81694d');
+  clerk.quad([-8,79,5],[-4,80,7],[8,57,10],[5,55,10],'#798488');
+  clerk.quad([8,78,5],[10,76,5],[-5,58,10],[-7,59,10],'#394f58');
+  clerk.quad([-5,47,10.4],[4,47,10.4],[4,41,10.4],[-5,41,10.4],'#af916a');
   for(const side of [-1,1]){
     clerk.rod([side*6,39,0],[side*7,3,1],5.5,'#4c5656',8);
     ellipse(clerk,side*7,2,3,6,4,8,'#56483c',8,4);
   }
-  ellipse(clerk,-1,86,4,10.3,13.4,9.5,skin);
-  ellipse(clerk,0,86,12,2.7,3.3,3.6,skin,8,4);
-  for(const x of [-4,4])ellipse(clerk,x,88,12.1,1.15,.95,.7,'#493a30',6,4);
-  ellipse(clerk,-1,95,3,12,8,10.5,'#b9b7a5',12,5);
-  clerk.box(-1,94,11,21,2.7,10,'#d4cdb7');
+  ellipse(clerk,-1,86,12,10.3,12.4,10.3,skin);
+  ellipse(clerk,0,85,20.5,2.7,3.3,3.9,skin,8,4);
+  for(const x of [-4,4])ellipse(clerk,x,88,20.6,1.15,.95,.7,'#493a30',6,4);
+  ellipse(clerk,-1,95,11.5,12,7,11.8,'#d6caae',12,5);
+  clerk.box(-1,93,19.5,23,2.8,12,'#e9d7b5');
+  clerk.tri([-9,93,7],[-14,89,4],[-10,83,3],'#c0c7ba');
+  clerk.tri([-8,93,6],[-12,91,1],[-15,88,-2],'#aea996');
   clerk.rod([-10,70,1],[-18,55,7],5.8,coat,8);
   clerk.rod([-18,55,7],[-12,54,18],4,skin,8);
   arm.rod([2,0,0],[12,-9,7],6,coat,8);
-  arm.rod([12,-9,7],[10,-13,23],3.9,skin,8);
-  ellipse(arm,10,-13,23,4,3.5,5.1,skin,9,4);
+  arm.rod([12,-9,7],[4,-13,21],3.9,skin,8);
+  ellipse(arm,4,-13,21,4,3.5,5.1,skin,9,4);
+  // One physical fish follows the wrist between the basket and its own tray.
+  const working=batch('market-working-bream',root);
+  fish(working,0,0,0,.69,.22,'bream');
+  arm.rod([0,-13.4,19],[1.4,-16.6,23],1.75,skin,6);
+
+  // A cook from the quay waits outside the receiving hatch with her creel.
+  // Her feet stay on the single registered spot behind the storm sill;
+  // the public counter and the whole through-aisle are on the opposite side.
+  const buyerSpot=new T.Group();buyerSpot.name='market:quay-cook';root.add(buyerSpot);
+  const {across:cookX,depth:cookZ}=quayCookPlace;
+  buyerSpot.position.set(cookX,grade(cookX,cookZ),cookZ);
+  const cook=batch('market-quay-cook',buyerSpot);
+  for(const side of [-1,1]){
+    cook.rod([side*5.5,39,0],[side*6,5,1],4.5,'#424e4d',7);
+    ellipse(cook,side*6,3,2,5.1,3.2,8.2,'#5f5341',8,3);
+  }
+  const layers=[[27,13,9,0],[43,12,8,0],[64,14,8.8,1.2],[75,16,8.2,1.8],[81,7,4.8,2.3]];
+  const coatEdge=(i,j)=>{
+    const [y,rx,rz,dz]=layers[i],a=j*tau/10;
+    return [rx*Math.cos(a),y,dz+rz*Math.sin(a)];
+  };
+  for(let i=1;i<layers.length;i++)for(let j=0;j<10;j++)
+    cook.quad(coatEdge(i-1,j),coatEdge(i,j),coatEdge(i,j+1),coatEdge(i-1,j+1),i<3?'#965a43':'#b97750');
+  cook.quad([-8,72,9],[-2,75,10],[9,60,9],[5,57,10],'#e1c39a');
+  cook.quad([-9,54,8],[10,54,8],[13,27,7],[-11,27,7],'#728781');
+  cook.box(0,55,1,25,5,15,'#4e6662');
+  ellipse(cook,0,88,2,9.8,11.2,9.1,'#dcaa7f',11,6);
+  ellipse(cook,0,94,0,10.1,8.4,9.1,'#5b4b40',10,4);
+  ellipse(cook,0,93,-9,5.9,5.5,4.6,'#6a594b',8,4);
+  ellipse(cook,0,87,10.3,2.1,2.9,2.6,'#d09b73',7,4);
+  for(const side of [-1,1]){
+    ellipse(cook,side*3.8,89,9.8,.8,.6,.65,'#494438',6,3);
+    cook.rod([side*12.5,74,1],[side*17,62,6],4.9,'#b57652',8);
+    cook.rod([side*17,62,6],[side*13.4,65.5,15],3.4,'#d9a57e',7);
+    ellipse(cook,side*13,65.5,15.5,3,2.8,3.1,'#d8a47e',7,3);
+  }
+  // A tied indigo kerchief and flattened woven brim keep a distinct silhouette.
+  ellipse(cook,0,98,1,14.6,1.8,12.4,'#b7a47c',12,3);
+  ellipse(cook,0,100,1,9.3,4.2,8.7,'#af9a70',12,4);
+  cook.box(0,98,1,17.4,2.2,14.3,'#64766d');
+  const creel=(j,t)=>{
+    const a=tau*j/12;
+    return [(10+4*t)*Math.cos(a),39+18*t,13+(4.5+2.3*t)*Math.sin(a)];
+  };
+  for(let j=0;j<12;j++){
+    cook.quad(creel(j,0),creel(j+1,0),creel(j+1,1),creel(j,1),j%2?'#b39765':'#a58a58');
+    for(const level of [.24,.56,1])cook.rod(creel(j,level),creel(j+1,level),level===1?.9:.55,'#d3b782',4);
+  }
+  for(const side of [-1,1]){
+    cook.rod([side*13,56,13],[side*13,66,15],1.3,'#c0a171',5);
+    cook.rod([side*13,66,15],[side*6,67,15.5],1.1,'#c0a171',5);
+  }
+  const cookMesh=cook.finish();
+  const cookBase=cookMesh.geometry.attributes.position,cookPose=new Float32Array(cookBase.count*3);
+  for(let i=0;i<cookBase.count;i++){
+    const y=cookBase.getY(i),rise=Math.max(0,(y-51)/55);
+    // Bend the back, then lower the chin to look into the basket under the hatch.
+    cookPose[i*3]=cookBase.getX(i);
+    cookPose[i*3+1]=y-5.2*rise*rise;
+    cookPose[i*3+2]=cookBase.getZ(i)+7.4*rise*rise;
+  }
+  cookMesh.geometry.morphAttributes.position=[new T.Float32BufferAttribute(cookPose,3)];
+  cookMesh.updateMorphTargets();
 
   // Painted cedar board spans the two center bays. Artwork is original, stays
   // legible at phone resolution, and never introduces a transparent surface.
   let nameboard;
   const canvas=globalThis.document?.createElement('canvas');
   if(canvas){
-    canvas.width=512;canvas.height=128;
-    const ctx=canvas.getContext('2d');
-    ctx.fillStyle='#533c2e';ctx.fillRect(0,0,512,128);
-    for(let j=0;j<18;j++){ctx.fillStyle=j%3?'#614635':'#4e392d';ctx.fillRect(5,(j*29)%125,502,1+j%2);}
-    ctx.strokeStyle='#ba946e';ctx.lineWidth=3;ctx.strokeRect(9,9,494,110);
-    ctx.font='600 73px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#f2dfbc';
-    ctx.fillText('海 辺 の 魚 市',256,68,455);
-    const map=keep(new T.CanvasTexture(canvas));map.colorSpace=T.SRGBColorSpace;
-    const surface=keep(new T.MeshLambertMaterial({map}));
-    const geo=keep(new T.PlaneGeometry(100,25));
-    nameboard=new T.Mesh(geo,surface);
-    nameboard.position.set(15,200,94);root.add(nameboard);
-    roof.box(15,200,91,105,29,5,dark);
+    // The signwriter repeats one indigo shop seal at the street and receiving
+    // doors. Both painted faces share one atlas, one submission and real timber backs.
+    canvas.width=512;canvas.height=256;
+    const g=canvas.getContext('2d'),pos=[],uv=[],ix=[];
+    const labels=[
+      {text:'海辺の魚市',x:17,y:217,z:102,w:161,h:32,facing:1},
+      {text:'荷 受',x:52,y:162,z:-100,w:78,h:19,facing:-1}
+    ];
+    for(const [i,b] of labels.entries()){
+      const top=i*128;
+      g.fillStyle=i?'#284449':'#e7c995';g.fillRect(0,top,512,128);
+      for(let j=0;j<45;j++){
+        const xx=(j*157)%495,yy=top+(j*53)%128;
+        g.fillStyle=i?'rgba(221,219,173,.08)':'rgba(119,78,45,.16)';
+        g.fillRect(xx,yy,29+(j*31)%130,1);
+      }
+      g.strokeStyle=i?'#d6b685':'#815b3d';g.lineWidth=4;g.strokeRect(8,top+8,496,112);
+      if(!i){
+        g.fillStyle='#355956';g.beginPath();g.arc(62,top+64,37,0,tau);g.fill();
+        g.strokeStyle='#ebcda0';g.lineWidth=5;g.beginPath();g.moveTo(35,top+62);
+        g.bezierCurveTo(49,top+42,73,top+42,87,top+61);g.bezierCurveTo(69,top+76,52,top+76,35,top+62);g.stroke();
+        g.fillStyle='#ebcda0';g.beginPath();g.arc(75,top+59,3.4,0,tau);g.fill();
+      }
+      g.fillStyle=i?'#efd6a6':'#45372c';g.textAlign='center';g.textBaseline='middle';g.font='bold 79px serif';
+      g.fillText(b.text,i?256:297,top+66,i?345:361);
+      roof.box(b.x,b.y,b.z-b.facing*3.7,b.w+7,b.h+6,6,'#74543c');
+      for(const t of [-.38,.38])roof.rod([b.x+b.w*t,b.y+b.h*.48,b.z-b.facing*3],
+        [b.x+b.w*t,b.y+b.h*.48+8,b.z-b.facing*8],1.6,'#6e6559',5);
+      const k=pos.length/3;
+      for(const [x,y,u,v] of [[-1,-1,0,0],[1,-1,1,0],[1,1,1,1],[-1,1,0,1]]){
+        pos.push(b.x+b.facing*x*b.w/2,b.y+y*b.h/2,b.z);uv.push(u,1-(i+1-v)/2);
+      }
+      ix.push(k,k+1,k+2,k,k+2,k+3);
+    }
+    const map=keep(new T.CanvasTexture(canvas));map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
+    const geo=keep(new T.BufferGeometry());geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+    geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(ix);geo.computeVertexNormals();
+    nameboard=new T.Mesh(geo,keep(new T.MeshLambertMaterial({map})));
+    nameboard.name='coast:market-signwritten-boards';root.add(nameboard);
   }
-  frame.finish();detail.finish();const roofMesh=roof.finish();awning.finish();glow.finish();clerk.finish();arm.finish();
+  frame.finish();detail.finish();stock.finish();const roofMesh=roof.finish();
+  const canopyMesh=awning.finish(), points=canopyMesh.geometry.attributes.position;
+  const clothUV=new Float32Array(points.count*2);
+  for(let i=0;i<points.count;i++){
+    const x=points.getX(i);
+    clothUV[i*2]=x<0 ? (x+151)/137 : 1-(x-9)/134;
+    clothUV[i*2+1]=(points.getZ(i)-95)/54;
+  }
+  canopyMesh.geometry.setAttribute('uv',new T.BufferAttribute(clothUV,2));
+  const lightGlass=glow.finish();clerk.finish();arm.finish();
+  const bream=working.finish();bream.position.fromArray(breamPlaces.basket);
+  const seller=site.seller||{across:31,depth:51},shift=fishmongerShift(T,seller);
+  const shoulder=new T.Vector3(5,71,6),wrist=new T.Vector3(4,-13,21),wristLength=wrist.length();
+  const neutral=wrist.clone().normalize(),direction=new T.Vector3(),up=new T.Vector3(0,1,0);
+  let lastMove=null,stance=0,cookGreeting=0;
+  // Bake the common overhang's skylight, corner occlusion and lantern bounce
+  // into the existing vertex colours. This costs no draws or per-frame rays.
+  // Local coordinates also shade the seller and wares inside the same room.
+  root.updateMatrixWorld(true);
+  const fromWorld=root.matrixWorld.clone().invert(), p=new T.Vector3(), normal=new T.Vector3();
+  const matrix=new T.Matrix4(),normalMatrix=new T.Matrix3();
+  root.traverse(mesh=>{
+    if(!mesh.isMesh || mesh===lightGlass || !mesh.material.vertexColors)return;
+    const g=mesh.geometry,pos=g.attributes.position,col=g.attributes.color,norm=g.attributes.normal;
+    if(!col)return;
+    matrix.multiplyMatrices(fromWorld,mesh.matrixWorld);normalMatrix.getNormalMatrix(matrix);
+    for(let i=0;i<pos.count;i++){
+      p.fromBufferAttribute(pos,i).applyMatrix4(matrix);
+      normal.fromBufferAttribute(norm,i).applyMatrix3(normalMatrix).normalize();
+      const covered=p.y<185 && Math.abs(p.x)<155;
+      const depth=T.MathUtils.smoothstep(101-p.z,9,160);
+      const belowEave=T.MathUtils.smoothstep(p.y,122,182);
+      const overhang=covered?(1-T.MathUtils.smoothstep(p.z,55,126))*(.35+.65*belowEave):0;
+      const corner=covered?1-(.07+.25*depth+.20*depth*belowEave):1;
+      const up=.89+.11*Math.max(0,normal.y),sky=corner*up*(1-.19*overhang);
+      const glowDistance=Math.min(Math.hypot(p.x+118,p.y-143,p.z-102),Math.hypot(p.x-124,p.y-143,p.z-69));
+      const lanternBounce=covered?.40*Math.max(0,1-glowDistance/118):0;
+      // A real open frontage admits diffuse sky onto the bright ice and the
+      // fishmonger's head, while preserving the deep shade near the back.
+      const frontSky=covered && p.y>55 && p.y<123 ?.28*T.MathUtils.smoothstep(p.z,12,65):0;
+      const floorBounce=covered?.055*Math.max(0,1-p.y/98)*Math.max(0,1-depth):0;
+      const red=col.getX(i)*(sky+frontSky+lanternBounce+floorBounce);
+      const green=col.getY(i)*(sky+frontSky+.50*lanternBounce);
+      const blue=col.getZ(i)*(sky+frontSky*.91)*(1+.09*overhang);
+      // Normalized byte attributes wrap above 1. Preserve hue when the base
+      // colour and baked light together exceed the available white point.
+      const peak=Math.max(1,red,green,blue);
+      col.setXYZ(i,red/peak,green/peak,blue/peak);
+    }
+    col.needsUpdate=true;
+  });
   const cos=Math.cos(site.yaw),sin=Math.sin(site.yaw);
-  return (air,seconds,player)=>{
+  return (air,seconds,player,camera,env)=>{
+    const sunny=env?.weather==='sunny';
+    rainOnBoards.value=env?.weather==='rain'||env?.weather==='storm'?1:0;
+    warmExposure.value=(!env || env.time==='night')?0:(sunny?1:.22)*(env.time==='evening'?1:.62);
+    if(daylight)localSun.value.copy(daylight.position).sub(daylight.target.position).applyAxisAngle(up,-site.yaw).normalize();
     if(player){
       const dx=player.x-site.x,dz=site.z-player.z;
       const localX=dx*cos-dz*sin,localZ=dx*sin+dz*cos;
-      roofMesh.visible=Math.abs(localX)>149 || Math.abs(localZ)>84;
+      const eye=camera?.position;
+      const ex=eye?eye.x-site.x:0,ez=eye?eye.z+site.z:0;
+      roofMesh.visible=Math.abs(localX)>149 || Math.abs(localZ)>84 || (!!eye && belowEaves(
+        ex*cos-ez*sin,eye.y-root.position.y+camera.near,ex*sin+ez*cos,localX,localZ,170,106,eave-6));
       if(nameboard)nameboard.visible=roofMesh.visible;
+      if(Math.abs(localX)<900 && Math.abs(localZ)<900){
+        const work=shift(seconds,env,localX,localZ);
+        const dt=lastMove===null?.2:Math.min(.4,Math.max(0,seconds-lastMove));
+        lastMove=seconds;vendor.userData.activity=work.action;
+        const shelter=env?.weather==='storm'||env?.weather==='rain',late=env?.time==='night';
+        const checking=.5+.5*Math.sin(seconds*(late?.37:.64)+1.8);
+        const curious=localZ<-92 && Math.hypot(localX-cookX,localZ-cookZ)<106;
+        // Lower the basket and bow once when the traveller actually speaks.
+        if(buyerSpot.userData.greet){cookGreeting=1.6;buyerSpot.userData.greet=false;}
+        cookGreeting=Math.max(0,cookGreeting-dt);
+        const bow=cookGreeting>0 ? Math.sin(Math.PI*cookGreeting/1.6)**2 : 0;
+        cookMesh.morphTargetInfluences[0]=Math.max(bow,(curious?.14:checking)*(shelter?.84:.65));
+        // Her creel normally faces the loading sill. A walker arrives from the
+        // opposite side: turn to meet them instead of bowing into the wall.
+        const cookBearing=curious?Math.atan2(localX-cookX,localZ-cookZ):-.23+.14*Math.sin(seconds*.42);
+        const cookTurn=Math.atan2(Math.sin(cookBearing-buyerSpot.rotation.y),Math.cos(cookBearing-buyerSpot.rotation.y));
+        buyerSpot.rotation.y+=T.MathUtils.clamp(cookTurn,-2.65*dt,2.65*dt);
+        buyerSpot.userData.activity=cookGreeting>0?'浜の食卓の話をする':curious?'籠を抱いて会釈する':late?'荷受け口で明日の仕込みを待つ':'荷受け口で魚籠を確かめる';
+        bream.position.copy(work.fish);bream.rotation.z=.13*work.lift;
+        const bearing=Math.atan2(work.lookX-seller.across,work.lookZ-seller.depth);
+        const delta=Math.atan2(Math.sin(bearing-vendor.rotation.y),Math.cos(bearing-vendor.rotation.y));
+        vendor.rotation.y+=delta*(1-Math.exp(-dt*4));
+        // A half-step fits inside the original seller collider. Keep the shoulder
+        // and wrist attached while the same individual bream crosses the counter.
+        stance+=((work.serving?1.4:5.8)-stance)*(1-Math.exp(-dt*4));
+        vendor.position.x=seller.across+Math.sin(vendor.rotation.y)*stance;
+        vendor.position.z=seller.depth+Math.cos(vendor.rotation.y)*stance;
+        direction.copy(work.hand).sub(vendor.position).applyAxisAngle(up,-vendor.rotation.y)
+          .multiplyScalar(1/vendor.scale.x).sub(shoulder);
+        armPivot.scale.setScalar(T.MathUtils.clamp(direction.length()/wristLength,.66,1.23));
+        armPivot.quaternion.setFromUnitVectors(neutral,direction.normalize());
+      }
     }
-    canopy.position.y=(Math.sin(seconds*1.32)+Math.sin(seconds*.73)*.4)*Math.min(1.3,(air?.wind??1)*.23);
-    armPivot.rotation.x=-.16+.12*Math.sin(seconds*1.05)*Math.sin(seconds*.19+.8);
+    sailWeather.value.set(seconds*(1.1+.08*(air?.wind??0)),Math.min(2.8,(air?.wind??0)*.58));
   };
 }

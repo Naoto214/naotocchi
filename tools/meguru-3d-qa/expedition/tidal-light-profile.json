@@ -1,0 +1,1007 @@
+{
+  "isolatedWaterOrbit": {
+    "baseline": "d2e4e3b6be3a482e7cc8653076de69b3ba83a190",
+    "platform": "Linux WebKit software WebGL, iPhone 13 viewport, DPR 1",
+    "measure": "stationary complete game frame, CPU render start through a synchronous one-pixel readback, ms",
+    "clock": "simulation held within a synchronous sample; generated sky, sunlight and character identical in every mode",
+    "samples": {
+      "beach": {
+        "frames": {
+          "previous": [
+            42,
+            78,
+            37,
+            42,
+            45,
+            34,
+            37,
+            36
+          ],
+          "layered": [
+            54,
+            44,
+            56,
+            50,
+            90,
+            49,
+            38,
+            49
+          ],
+          "direct": [
+            47,
+            47,
+            41,
+            53,
+            72,
+            54,
+            38,
+            34
+          ],
+          "offshore": [
+            42,
+            59,
+            44,
+            52,
+            39,
+            33,
+            44,
+            37
+          ]
+        },
+        "skyPixels": {
+          "layered": 41536,
+          "offshore": 30865
+        },
+        "triangles": 53140,
+        "size": [
+          338,
+          323
+        ],
+        "timers": false,
+        "depthPassDiff": {
+          "rgbMean": 0.0,
+          "pixelsOverTwo": 0,
+          "pixels": 109174
+        },
+        "reflectionFieldDiff": {
+          "rgbMean": 0.12494,
+          "pixelsOverTwo": 1500,
+          "pixels": 109174
+        },
+        "medianMs": {
+          "previous": 39.5,
+          "layered": 49.5,
+          "direct": 47.0,
+          "offshore": 43.0
+        },
+        "moving": [
+          {
+            "mode": "direct",
+            "seconds": 6.006,
+            "frames": 77,
+            "p95": 117
+          },
+          {
+            "mode": "offshore",
+            "seconds": 6.023,
+            "frames": 63,
+            "p95": 167
+          },
+          {
+            "mode": "offshore",
+            "seconds": 6.107,
+            "frames": 56,
+            "p95": 159
+          },
+          {
+            "mode": "direct",
+            "seconds": 6.043,
+            "frames": 45,
+            "p95": 218
+          }
+        ]
+      },
+      "quay": {
+        "frames": {
+          "previous": [
+            93,
+            87,
+            114,
+            120,
+            78,
+            98,
+            120,
+            69
+          ],
+          "layered": [
+            107,
+            95,
+            89,
+            122,
+            111,
+            97,
+            133,
+            102
+          ],
+          "direct": [
+            114,
+            102,
+            96,
+            106,
+            112,
+            106,
+            63,
+            76
+          ],
+          "offshore": [
+            107,
+            92,
+            100,
+            95,
+            93,
+            91,
+            105,
+            66
+          ]
+        },
+        "skyPixels": {
+          "layered": 25103,
+          "offshore": 22153
+        },
+        "triangles": 73558,
+        "size": [
+          338,
+          323
+        ],
+        "timers": false,
+        "depthPassDiff": {
+          "rgbMean": 0.00027,
+          "pixelsOverTwo": 1,
+          "pixels": 109174
+        },
+        "reflectionFieldDiff": {
+          "rgbMean": 0.04429,
+          "pixelsOverTwo": 82,
+          "pixels": 109174
+        },
+        "medianMs": {
+          "previous": 95.5,
+          "layered": 104.5,
+          "direct": 104.0,
+          "offshore": 94.0
+        },
+        "moving": [
+          {
+            "mode": "direct",
+            "seconds": 6.084,
+            "frames": 40,
+            "p95": 212
+          },
+          {
+            "mode": "offshore",
+            "seconds": 6.037,
+            "frames": 39,
+            "p95": 227
+          },
+          {
+            "mode": "offshore",
+            "seconds": 6.01,
+            "frames": 39,
+            "p95": 204
+          },
+          {
+            "mode": "direct",
+            "seconds": 6.174,
+            "frames": 30,
+            "p95": 294
+          }
+        ]
+      },
+      "market": {
+        "frames": {
+          "previous": [
+            343,
+            223,
+            219,
+            281,
+            284,
+            242,
+            341,
+            273
+          ],
+          "layered": [
+            253,
+            223,
+            194,
+            209,
+            270,
+            236,
+            236,
+            231
+          ],
+          "direct": [
+            286,
+            265,
+            216,
+            178,
+            263,
+            306,
+            249,
+            272
+          ],
+          "offshore": [
+            232,
+            278,
+            257,
+            238,
+            283,
+            310,
+            178,
+            271
+          ]
+        },
+        "skyPixels": {
+          "layered": 16848,
+          "offshore": 16581
+        },
+        "triangles": 133325,
+        "size": [
+          338,
+          337
+        ],
+        "timers": false,
+        "depthPassDiff": {
+          "rgbMean": 0.0,
+          "pixelsOverTwo": 0,
+          "pixels": 113906
+        },
+        "reflectionFieldDiff": {
+          "rgbMean": 0.03454,
+          "pixelsOverTwo": 482,
+          "pixels": 113906
+        },
+        "medianMs": {
+          "previous": 277.0,
+          "layered": 233.5,
+          "direct": 264.0,
+          "offshore": 264.0
+        },
+        "moving": [
+          {
+            "mode": "direct",
+            "seconds": 6.049,
+            "frames": 17,
+            "p95": 498
+          },
+          {
+            "mode": "offshore",
+            "seconds": 6.088,
+            "frames": 18,
+            "p95": 458
+          },
+          {
+            "mode": "offshore",
+            "seconds": 6.027,
+            "frames": 18,
+            "p95": 463
+          },
+          {
+            "mode": "direct",
+            "seconds": 6.276,
+            "frames": 19,
+            "p95": 399
+          }
+        ]
+      },
+      "cave": {
+        "frames": {
+          "previous": [
+            162,
+            103,
+            139,
+            145,
+            97,
+            118,
+            156,
+            96
+          ],
+          "layered": [
+            195,
+            166,
+            160,
+            159,
+            118,
+            137,
+            115,
+            135
+          ],
+          "direct": [
+            143,
+            109,
+            110,
+            116,
+            120,
+            125,
+            136,
+            101
+          ],
+          "offshore": [
+            165,
+            117,
+            161,
+            274,
+            168,
+            127,
+            153,
+            164
+          ]
+        },
+        "skyPixels": {
+          "layered": 3319,
+          "offshore": 1292
+        },
+        "triangles": 49439,
+        "size": [
+          338,
+          323
+        ],
+        "timers": false,
+        "depthPassDiff": {
+          "rgbMean": 1e-05,
+          "pixelsOverTwo": 0,
+          "pixels": 109174
+        },
+        "reflectionFieldDiff": {
+          "rgbMean": 0.02956,
+          "pixelsOverTwo": 53,
+          "pixels": 109174
+        },
+        "medianMs": {
+          "previous": 128.5,
+          "layered": 148.0,
+          "direct": 118.0,
+          "offshore": 162.5
+        },
+        "moving": [
+          {
+            "mode": "direct",
+            "seconds": 6.105,
+            "frames": 27,
+            "p95": 320
+          },
+          {
+            "mode": "offshore",
+            "seconds": 6.129,
+            "frames": 35,
+            "p95": 300
+          },
+          {
+            "mode": "offshore",
+            "seconds": 6.157,
+            "frames": 38,
+            "p95": 276
+          },
+          {
+            "mode": "direct",
+            "seconds": 6.207,
+            "frames": 29,
+            "p95": 404
+          }
+        ]
+      }
+    }
+  },
+  "integratedOrbit": {
+    "baseline": "d2e4e3b6be3a482e7cc8653076de69b3ba83a190",
+    "platform": "Linux WebKit software WebGL, iPhone 13 viewport, DPR 1",
+    "measure": "stationary complete game frame, CPU render start through a synchronous one-pixel readback, ms",
+    "clock": "simulation held within a synchronous sample; generated sky, sunlight and character identical in every mode",
+    "samples": {
+      "beach": {
+        "frames": {
+          "previous": [
+            48,
+            65,
+            44,
+            40,
+            37,
+            39,
+            37,
+            48
+          ],
+          "layered": [
+            46,
+            48,
+            50,
+            46,
+            49,
+            55,
+            45,
+            43
+          ],
+          "direct": [
+            57,
+            63,
+            44,
+            47,
+            49,
+            41,
+            43,
+            40
+          ],
+          "offshore": [
+            53,
+            176,
+            40,
+            37,
+            46,
+            36,
+            37,
+            35
+          ]
+        },
+        "skyPixels": {
+          "layered": 45826,
+          "offshore": 33896
+        },
+        "triangles": 55634,
+        "size": [
+          338,
+          352
+        ],
+        "timers": false,
+        "depthPassDiff": {
+          "rgbMean": 2e-05,
+          "pixelsOverTwo": 1,
+          "pixels": 118976
+        },
+        "reflectionFieldDiff": {
+          "rgbMean": 0.11777,
+          "pixelsOverTwo": 1407,
+          "pixels": 118976
+        },
+        "medianMs": {
+          "previous": 42.0,
+          "layered": 47.0,
+          "direct": 45.5,
+          "offshore": 38.5
+        },
+        "moving": [
+          {
+            "mode": "direct",
+            "seconds": 6.005,
+            "frames": 70,
+            "p95": 189
+          },
+          {
+            "mode": "offshore",
+            "seconds": 6,
+            "frames": 65,
+            "p95": 191
+          },
+          {
+            "mode": "offshore",
+            "seconds": 6.369,
+            "frames": 47,
+            "p95": 225
+          },
+          {
+            "mode": "direct",
+            "seconds": 6.092,
+            "frames": 41,
+            "p95": 239
+          }
+        ]
+      },
+      "quay": {
+        "frames": {
+          "previous": [
+            117,
+            82,
+            90,
+            99,
+            85,
+            105,
+            90,
+            126
+          ],
+          "layered": [
+            120,
+            129,
+            120,
+            93,
+            82,
+            85,
+            112,
+            128
+          ],
+          "direct": [
+            93,
+            112,
+            83,
+            94,
+            71,
+            100,
+            69,
+            98
+          ],
+          "offshore": [
+            82,
+            77,
+            122,
+            125,
+            88,
+            102,
+            84,
+            91
+          ]
+        },
+        "skyPixels": {
+          "layered": 24034,
+          "offshore": 21053
+        },
+        "triangles": 78755,
+        "size": [
+          338,
+          323
+        ],
+        "timers": false,
+        "depthPassDiff": {
+          "rgbMean": 1e-05,
+          "pixelsOverTwo": 1,
+          "pixels": 109174
+        },
+        "reflectionFieldDiff": {
+          "rgbMean": 0.04496,
+          "pixelsOverTwo": 102,
+          "pixels": 109174
+        },
+        "medianMs": {
+          "previous": 94.5,
+          "layered": 116.0,
+          "direct": 93.5,
+          "offshore": 89.5
+        },
+        "moving": [
+          {
+            "mode": "direct",
+            "seconds": 6.012,
+            "frames": 37,
+            "p95": 270
+          },
+          {
+            "mode": "offshore",
+            "seconds": 6.075,
+            "frames": 51,
+            "p95": 235
+          },
+          {
+            "mode": "offshore",
+            "seconds": 6.005,
+            "frames": 61,
+            "p95": 191
+          },
+          {
+            "mode": "direct",
+            "seconds": 6.053,
+            "frames": 57,
+            "p95": 163
+          }
+        ]
+      },
+      "cave": {
+        "frames": {
+          "previous": [
+            51,
+            49,
+            43,
+            44,
+            38,
+            37,
+            46,
+            141
+          ],
+          "layered": [
+            55,
+            55,
+            46,
+            42,
+            43,
+            40,
+            41,
+            46
+          ],
+          "direct": [
+            47,
+            57,
+            51,
+            50,
+            128,
+            51,
+            63,
+            41
+          ],
+          "offshore": [
+            41,
+            60,
+            44,
+            46,
+            46,
+            43,
+            44,
+            50
+          ]
+        },
+        "skyPixels": {
+          "layered": 3408,
+          "offshore": 1911
+        },
+        "triangles": 51933,
+        "size": [
+          338,
+          337
+        ],
+        "timers": false,
+        "depthPassDiff": {
+          "rgbMean": 0.00013,
+          "pixelsOverTwo": 2,
+          "pixels": 113906
+        },
+        "reflectionFieldDiff": {
+          "rgbMean": 0.02551,
+          "pixelsOverTwo": 25,
+          "pixels": 113906
+        },
+        "medianMs": {
+          "previous": 45.0,
+          "layered": 44.5,
+          "direct": 51.0,
+          "offshore": 45.0
+        },
+        "moving": [
+          {
+            "mode": "direct",
+            "seconds": 6.012,
+            "frames": 79,
+            "p95": 162
+          },
+          {
+            "mode": "offshore",
+            "seconds": 6.033,
+            "frames": 84,
+            "p95": 100
+          },
+          {
+            "mode": "offshore",
+            "seconds": 6.031,
+            "frames": 73,
+            "p95": 115
+          },
+          {
+            "mode": "direct",
+            "seconds": 6.017,
+            "frames": 71,
+            "p95": 120
+          }
+        ]
+      },
+      "market": {
+        "frames": {
+          "previous": [
+            123,
+            139,
+            140,
+            144,
+            122,
+            148,
+            135,
+            126
+          ],
+          "layered": [
+            123,
+            181,
+            167,
+            128,
+            157,
+            144,
+            145,
+            136
+          ],
+          "direct": [
+            265,
+            147,
+            125,
+            123,
+            143,
+            263,
+            121,
+            147
+          ],
+          "offshore": [
+            162,
+            157,
+            145,
+            191,
+            165,
+            146,
+            133,
+            145
+          ]
+        },
+        "skyPixels": {
+          "layered": 16643,
+          "offshore": 16520
+        },
+        "triangles": 138772,
+        "size": [
+          338,
+          323
+        ],
+        "timers": false,
+        "depthPassDiff": {
+          "rgbMean": 2e-05,
+          "pixelsOverTwo": 0,
+          "pixels": 109174
+        },
+        "reflectionFieldDiff": {
+          "rgbMean": 0.02781,
+          "pixelsOverTwo": 286,
+          "pixels": 109174
+        },
+        "medianMs": {
+          "previous": 137.0,
+          "layered": 144.5,
+          "direct": 145.0,
+          "offshore": 151.5
+        },
+        "moving": [
+          {
+            "mode": "direct",
+            "seconds": 6.275,
+            "frames": 46,
+            "p95": 223
+          },
+          {
+            "mode": "offshore",
+            "seconds": 6.177,
+            "frames": 42,
+            "p95": 240
+          },
+          {
+            "mode": "offshore",
+            "seconds": 6.039,
+            "frames": 41,
+            "p95": 220
+          },
+          {
+            "mode": "direct",
+            "seconds": 6.121,
+            "frames": 39,
+            "p95": 241
+          }
+        ]
+      }
+    },
+    "weather": [
+      {
+        "light": "day",
+        "weather": "rain",
+        "density": 0.55,
+        "soundDensity": 0.55,
+        "rainPixels": 850,
+        "pixels": 109174,
+        "reflectionFieldMean": 0.3556585511812947
+      },
+      {
+        "light": "night",
+        "weather": "rain",
+        "density": 0.55,
+        "soundDensity": 0.55,
+        "rainPixels": 415,
+        "pixels": 109174,
+        "reflectionFieldMean": 0.0777321828762648
+      },
+      {
+        "light": "evening",
+        "weather": "snow",
+        "density": 0,
+        "soundDensity": 0,
+        "rainPixels": 0,
+        "pixels": 109174,
+        "reflectionFieldMean": 0.08879098197983647
+      },
+      {
+        "light": "morning",
+        "weather": "sunny",
+        "density": 0,
+        "soundDensity": 0,
+        "rainPixels": 0,
+        "pixels": 109174,
+        "reflectionFieldMean": 0.10987658844291376
+      }
+    ]
+  },
+  "finalHazeWeather": {
+    "baseline": "d2e4e3b6be3a482e7cc8653076de69b3ba83a190",
+    "platform": "Linux WebKit software WebGL, iPhone 13 viewport, DPR 1",
+    "measure": "stationary complete game frame, CPU render start through a synchronous one-pixel readback, ms",
+    "clock": "simulation held within a synchronous sample; generated sky, sunlight and character identical in every mode",
+    "samples": {
+      "beach": {
+        "frames": {
+          "previous": [
+            78,
+            40,
+            46,
+            46
+          ],
+          "layered": [
+            57,
+            47,
+            52,
+            40
+          ],
+          "direct": [
+            47,
+            51,
+            77,
+            58
+          ],
+          "offshore": [
+            64,
+            98,
+            93,
+            84
+          ]
+        },
+        "skyPixels": {
+          "layered": 41970,
+          "offshore": 30444
+        },
+        "triangles": 55558,
+        "size": [
+          338,
+          323
+        ],
+        "timers": false,
+        "depthPassDiff": {
+          "rgbMean": 6e-05,
+          "pixelsOverTwo": 1,
+          "pixels": 109174
+        },
+        "reflectionFieldDiff": {
+          "rgbMean": 0.12044,
+          "pixelsOverTwo": 1289,
+          "pixels": 109174
+        },
+        "medianMs": {
+          "previous": 46.0,
+          "layered": 49.5,
+          "direct": 54.5,
+          "offshore": 88.5
+        }
+      },
+      "quay": {
+        "frames": {
+          "previous": [
+            89,
+            80,
+            166,
+            73
+          ],
+          "layered": [
+            84,
+            82,
+            100,
+            71
+          ],
+          "direct": [
+            88,
+            82,
+            80,
+            72
+          ],
+          "offshore": [
+            64,
+            84,
+            121,
+            84
+          ]
+        },
+        "skyPixels": {
+          "layered": 24278,
+          "offshore": 21235
+        },
+        "triangles": 78679,
+        "size": [
+          338,
+          323
+        ],
+        "timers": false,
+        "depthPassDiff": {
+          "rgbMean": 0.0,
+          "pixelsOverTwo": 0,
+          "pixels": 109174
+        },
+        "reflectionFieldDiff": {
+          "rgbMean": 0.06371,
+          "pixelsOverTwo": 539,
+          "pixels": 109174
+        },
+        "medianMs": {
+          "previous": 84.5,
+          "layered": 83.0,
+          "direct": 81.0,
+          "offshore": 84.0
+        }
+      }
+    },
+    "weather": [
+      {
+        "light": "day",
+        "weather": "rain",
+        "density": 1,
+        "soundDensity": 1,
+        "rainPixels": 1329,
+        "pixels": 109174,
+        "reflectionFieldMean": 0.35410140387515954
+      },
+      {
+        "light": "night",
+        "weather": "rain",
+        "density": 1,
+        "soundDensity": 1,
+        "rainPixels": 634,
+        "pixels": 109174,
+        "reflectionFieldMean": 0.07850465006930832
+      },
+      {
+        "light": "evening",
+        "weather": "snow",
+        "density": 0,
+        "soundDensity": 0,
+        "rainPixels": 0,
+        "pixels": 109174,
+        "reflectionFieldMean": 0.12426646148960986
+      },
+      {
+        "light": "morning",
+        "weather": "sunny",
+        "density": 0,
+        "soundDensity": 0,
+        "rainPixels": 0,
+        "pixels": 109174,
+        "reflectionFieldMean": 0.11877675392798041
+      }
+    ]
+  },
+  "ferry": {
+    "platform": "Linux WebKit, software WebGL",
+    "resources": [
+      "island crest texture",
+      "reflection field texture",
+      "seabed texture",
+      "reflection field framebuffer"
+    ],
+    "trips": [
+      {
+        "trip": 1,
+        "liveAtHarbor": 4,
+        "liveAfterSailing": 0,
+        "atReturn": 4
+      },
+      {
+        "trip": 2,
+        "liveAtHarbor": 4,
+        "liveAfterSailing": 0,
+        "atReturn": 4
+      },
+      {
+        "trip": 3,
+        "liveAtHarbor": 4,
+        "liveAfterSailing": 0,
+        "atReturn": 4
+      }
+    ]
+  }
+}

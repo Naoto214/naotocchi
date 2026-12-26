@@ -1977,7 +1977,55 @@
         return crossings;
     }
     // 点(x, z)から いちばん ちかい ながれ(小川 / 川)までの きょり と その 点の はば
+    // The surveyed brook is sampled in strictly increasing z at 40-unit
+    // intervals. Index its segments once; the terrain and audio query the same
+    // nearest point, even beside an outer bend. Other rivers retain their scan.
+    function indexWetlandChannel(stream) {
+      const pts=stream.pts;
+      function partition(start,end) {
+        if(end-start===1){
+          const a=pts[start],b=pts[end],dx=b.x-a.x,dz=b.z-a.z;
+          return {lo:Math.min(a.x,b.x),hi:Math.max(a.x,b.x),z0:a.z,z1:b.z,
+            start,a,dx,dz,length2:dx*dx+dz*dz,widthDelta:b.w-a.w};
+        }
+        const mid=(start+end)>>1,left=partition(start,mid),right=partition(mid,end);
+        return {lo:Math.min(left.lo,right.lo),hi:Math.max(left.hi,right.hi),
+          z0:left.z0,z1:right.z1,left,right};
+      }
+      const root=partition(0,pts.length-1);
+      return (x,z)=>{
+        let best=null,dist2=Infinity,amount=0;
+        function bound(node) {
+          const dx=Math.max(node.lo-x,0,x-node.hi),dz=Math.max(node.z0-z,0,z-node.z1);
+          return dx*dx+dz*dz;
+        }
+        function visit(node) {
+          if(node.left){
+            const a=bound(node.left),b=bound(node.right);
+            if(a<=b){
+              if(a<=dist2)visit(node.left);
+              if(b<=dist2)visit(node.right);
+            }else{
+              if(b<=dist2)visit(node.right);
+              if(a<=dist2)visit(node.left);
+            }
+            return;
+          }
+          const dx=x-node.a.x,dz=z-node.a.z;
+          const t=clamp((dx*node.dx+dz*node.dz)/node.length2,0,1);
+          const dd=(dx-t*node.dx)**2+(dz-t*node.dz)**2;
+          if(dd<dist2 || (dd===dist2 && node.start<best.start)){
+            dist2=dd;best=node;amount=t;
+          }
+        }
+        visit(root);
+        return {d:Math.sqrt(dist2),w:best.a.w+amount*best.widthDelta,s:stream,
+          ang:Math.atan2(best.dx,best.dz),river:false,ditch:false};
+      };
+    }
     function streamDist3d(world, x, z) {
+      if(world.expeditionWetland?.distance)return world.expeditionWetland.distance(x,z);
+      if(world.hinterland && world._streams3d.length===1)return world.hinterland.distance(x,z);
       let best = { d: Infinity, w: 0, s: null };
       for (const s of streams3d(world)) for (let i = 0; i < s.pts.length - 1; i++) {
         const a = s.pts[i], b = s.pts[i + 1], dx = b.x - a.x, dz = b.z - a.z, L2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / L2)), d = Math.hypot(x - a.x - dx * t, z - a.z - dz * t);
@@ -2426,7 +2474,10 @@
       if (world.world3d && !world.corridor) for (const d of sceneDressing3d(world)) if (!onHarbourPlot(world,d.x,d.z,d.halfW||30)) out.push(d);   // Art Direction v1: 群生の 植生(3D だけ・あたり なし)
       if (world.world3d && !world.corridor && REGION3D[world.regionId] && REGION3D[world.regionId].gardens) for (const g of gardenDressing3d(world, out.filter((o) => o.type === 'house' && o.collision))) out.push(g);
       if (world.world3d && !world.corridor) clearHousePlanting3d(world, out);
-      return { objects: out, skipped, unresolved };
+      const objects=world.hinterland ? out.filter(ob=>!(ob.dressing && world.hinterland.mask(ob.x,ob.z)>.55 &&
+        /^(cover:|trail:)/.test(ob.kind))) : world.expeditionWetland ? out.filter(ob=>!(ob.dressing &&
+        /^(cover:|trail:)/.test(ob.kind) && world.expeditionWetland.region(ob.x,ob.z))) : out;
+      return { objects, skipped, unresolved };
     }
     // ます目(spatial grid)。まわりの ます目 1つ だけ 見れば よい ように、
     // 入れる ときに からだの 大きさ ぶん ひろげて おく。
@@ -2552,13 +2603,18 @@
     }
     // All dimensions are in the same local coordinates as the coastal spots and shoreline.
     const FERRY_BROW_ALONG = 1.48; // aft of the waterline origin, in actor heights
-    function makeHarbour(world) {
-      const spot = id => world.spots.find(q => q.id === id);
-      const island = world.regionId === 'jungle', boardingSpot = island ? 'islandPier' : 'breakwater';
-      const quay = spot(boardingSpot), apron = spot('quay'), z = quay.z;
+    function passengerBerth(quay, apron) {
+      const z = quay.z;
       const dock = { z, end: quay.x - 72, ramp: apron.x - 200, land: apron.x, halfWidth: 62, height: 55 };
       const berth = { x: quay.x - FERRY_BROW_ALONG * ACTOR_SIZE, z: z + dock.halfWidth + ACTOR_SIZE*2.7/2 + 14 };
       const landing = { x: quay.x, z: z + dock.halfWidth - 20, heading: Math.PI/2 };
+      return { dock, berth, landing };
+    }
+    function makeHarbour(world) {
+      const spot = id => world.spots.find(q => q.id === id);
+      const island = world.regionId === 'jungle', boardingSpot = island ? 'islandPier' : 'breakwater';
+      const quay = spot(boardingSpot), apron = spot('quay');
+      const { dock, berth, landing } = passengerBerth(quay, apron);
       // The facade, collision and furniture use the same measured floor plan.
       function room(id, label, left, front, widths, depths, roof, use) {
         const width = widths * ACTOR_SIZE, depth = depths * ACTOR_SIZE;
@@ -2580,7 +2636,7 @@
       const facilities = island ? [
         room('islandBeach','島の港',spot('islandBeach').x+235,spot('islandBeach').z+65,3.2,2.7,'#69875b','hut')
       ] : [
-        room('hut','海の家',spot('hut').x+45,spot('hut').z+65,3.4,2.8,'#427f89','hut'),
+        room('hut','海の家',spot('boats').x+90,spot('hut').z+65,3.4,2.8,'#427f89','hut'),
         room('fishmarket','魚市場',spot('fishmarket').x,spot('fishmarket').z+65,3.9,3.1,'#b95b48','fish'),
         room('netHome','網元の家',spot('nets').x+190,spot('nets').z-150,3.2,2.65,'#717d68','home'),
         room('capeHome','岬の家',spot('cape').x+370,spot('cape').z+90,3.3,2.75,'#966f5c','home'),
@@ -2597,16 +2653,87 @@
         const panorama=query.get('seaScenery')==='1';
         artStudy={variant,panorama,harborLife:panorama && variant==='B' && query.get('harborLife')==='1',
           x:670,z:4450,rack:{x:market.x-market.width/2-75,z:market.z-market.depth/2+90,width:54,depth:150}};
+        if (artStudy.harborLife && query.get('coastHinterland') === '1' && query.get('coastOuterPort') === '1') artStudy.outerPort = true;
       }
       if(artStudy?.harborLife){
-        const yaw=-124*Math.PI/180;
-        const stall=artStudy.marketStall={x:1045,z:5060,yaw};
+        // Face the selling aisle towards the shore approach. Collision posts,
+        // the shop action and the visible counter use this same transform.
+        const yaw=-143*Math.PI/180;
+        const stall=artStudy.marketStall={x:994,z:5060,yaw,seller:{across:31,depth:51}};
         artStudy.counterFront={x:stall.x-63*Math.cos(yaw)+104*Math.sin(yaw),
           z:stall.z-63*Math.sin(yaw)-104*Math.cos(yaw)};
+        // This reef crosses the actual vault at z=7605 on the far cape.
+        // Both its shelf mesh and traversable boundary use these dimensions.
+        artStudy.reefWalk={z:7605,half:71,reach:570,inland:98};
         artStudy.fishing={x:dock.end+205,z:dock.z-28};
-        artStudy.shadeTrees=[{x:1270,z:5395,h:412},{x:1165,z:5510,h:439},{x:1250,z:4780,h:363}];
+        // The third laurel shades the eastern verge outside the market doorway.
+        artStudy.shadeTrees=[{x:1270,z:5395,h:412},{x:1165,z:5510,h:439},{x:1475,z:4715,h:363}];
       }
-      return { dock, berth, landing, boardingSpot, facilities, canvasProps, artStudy };
+      return { dock, piers:[dock], berth, landing, boardingSpot, facilities, canvasProps, artStudy };
+    }
+    // The market keeps its working fishing jetty. Relocate only the passenger
+    // stop after the original shoreline has been surveyed, so the cape and bay
+    // remain the same across the two private walking trials.
+    function attachOuterPort(world) {
+      const harbour = world.harbour;
+      const gate = world.spots.find(s => s.id === harbour.boardingSpot);
+      const access = world.spots.find(s => s.id === 'quay');
+      gate.x -= 1450;
+      gate.z -= 1150;
+      access.z = gate.z;
+      access.x = shoreX(world, gate.z) + 72;
+      const fishingPier = harbour.dock;
+      Object.assign(harbour, passengerBerth(gate, access), { fishingPier });
+      harbour.piers = [harbour.dock, fishingPier];
+      harbour.mapMinX = Math.min(world.minX, harbour.dock.end - 40);
+      Object.assign(harbour.canvasProps[0], harbour.berth);
+      // Follow the dry side of the fisherman's house and then its sheltered
+      // shore. The two old diagonals to this relocated pier cross a real wall.
+      const bends = [
+        sp('net-yard-corner', '網庭の曲がり角', 1020, 3880, 45, 'path', 0, { zone: 'port' }),
+        sp('outer-shore-road', '外港の浜道', 160, 3660, 55, 'path', 0, { zone: 'port' })
+      ];
+      const approach = [['port', bends[0].id, 'narrow'], [bends[0].id, bends[1].id, 'narrow'],
+        [bends[1].id, access.id, 'narrow']];
+      function kept(a, b) {
+        const other = a === access.id ? b : b === access.id ? a : null;
+        return other !== 'fishmarket' && other !== 'port';
+      }
+      world.spots = world.spots.concat(bends);
+      world.paths = world.paths.filter(([a, b]) => kept(a, b)).concat(approach);
+      world.segments = world.segments.filter(s => kept(s.a.id, s.b.id));
+      for (const s of world.segments) {
+        if (s.a === access || s.b === access || s.a === gate || s.b === gate) {
+          s.len = Math.hypot(s.b.x - s.a.x, s.b.z - s.a.z);
+        }
+      }
+      const road = pathSegments({ spots: world.spots, paths: approach });
+      world.segments.push(...road);
+      const marketLane = world.segments.find(s => s.a.id === 'port' && s.b.id === 'fishmarket');
+      harbour.artStudy.quayRoad = [marketLane, ...road];
+    }
+    // Only the outer-port trial owns this beach. Street and ferry coordinates
+    // stay independent of the hauling cradle's transverse axis.
+    function attachBoatwright(world) {
+      const z=3822,x=shoreX(world,z)+129,length=368;
+      const halfBeam=t=>4+61*Math.sin(Math.PI*t*.765)**.72;
+      const bench={x:x+152,z:z+136},solids=[];
+      const box=(cx,cz,w,d,kind,top)=>solids.push({kind:'slipway:'+kind,role:'solid',shape:'box',
+        ang:0,x:cx,z:cz,hd:w/2,hw:d/2,r:Math.hypot(w,d)/2,top});
+      for(let j=0;j<8;j++){
+        const t=(j+.5)/8,u=(t-.5)*length;
+        box(x+u,z,length/8,2*halfBeam(t)-3,'hull',38+.053*u+79+21*(1-t)**2+7*t**3);
+      }
+      for(const a of [-104,77])for(const s of [-1,1])box(x+a,z+s*90,12,13,'frame',52);
+      box(bench.x,bench.z,99,39,'bench',62);
+      box(x+221,z+7,38,47,'winch',44);
+      world.harbour.artStudy.shipyard={x,z,length,halfBeam,bench,solids};
+      world.hinterland.observations.push({spot:'repair-workbench',x:bench.x,z:bench.z-44,label:'舟板の型をみる',
+        note:'浜へ引き上げた舟の曲がりに合わせ、薄い板に墨で肋骨の形が写してある。脇には外した板と巻き取った綱。'});
+    }
+    function pierAtZ(harbour, z) {
+      const pier = harbour?.fishingPier;
+      return pier && Math.abs(z-pier.z) <= pier.halfWidth ? pier : harbour?.dock;
     }
     function onHarbourPlot(world,x,z,reach) {
       const study=world.harbour?.artStudy;
@@ -2617,15 +2744,30 @@
       return world.harbour?.facilities.some(f => Math.abs(x-f.x)<f.roofWidth/2+reach &&
         z>f.z-f.roofDepth/2-reach-90 && z<f.z+f.roofDepth/2+reach);
     }
+    function islandFringeOn(world) {
+      if (!world.harbour || world.regionId!=='jungle' || typeof URLSearchParams!=='function') return false;
+      const flags=new URLSearchParams(globalThis.location?.search||'');
+      return flags.get('coastArt')==='B' && ['seaScenery','harborLife','coastHinterland','coastOuterPort'].every(key=>flags.get(key)==='1');
+    }
     function appendHarbourObstacles(world, out) {
+      if (islandFringeOn(world)) {
+        world.harbour.trailPosts=[['islandBeach',-30,135],['clearing',-96,142]].map(([id,dx,dz])=>{
+          const spot=world.spots.find(s=>s.id===id);
+          return {id,x:spot.x+dx,z:spot.z+dz};
+        });
+        for(const p of world.harbour.trailPosts)out.push({kind:'post',role:'solid',shape:'box',ang:0,x:p.x,z:p.z,hw:6,hd:6,r:9});
+      }
       const stall=world.harbour?.artStudy?.marketStall;
+      const yard=world.harbour?.artStudy?.shipyard;
+      if(yard)out.push(...yard.solids);
       for(const tree of world.harbour?.artStudy?.shadeTrees||[]){
         const hw=tree.h*.052;
         out.push({kind:'tree',role:'solid',shape:'box',ang:0,x:tree.x,z:tree.z,hw,hd:hw,r:hw*1.42});
       }
       if(stall){
         // Apply the same shed rotation as the visible timbers.
-        const solids=[[0,-87,304,9],[-63,51,156,45]];
+        const solids=[[0,-87,304,9],[-63,51,156,45],[97,-114,28,18]]; // rear loading seat and basket
+        if(stall.seller)solids.push([stall.seller.across,stall.seller.depth,22,18]);
         for(const u of [-145,145])for(const v of [-87,77])solids.push([u,v,14,14]);
         for(const [u,v,width,depth] of solids){
           const hw=width/2+8, hd=depth/2+8;
@@ -2654,11 +2796,14 @@
       jungle: [{ spot: 'entry', kind: 'ferry', label: '港・海岸行きのりば', icon: '⚓' }]
     };
     function publicDestinations(world) {
-      return (destinations[world.regionId] || []).flatMap(d => {
+      const targets = (destinations[world.regionId] || []).flatMap(d => {
         const id = d.kind === 'ferry' && world.harbour ? world.harbour.boardingSpot : d.spot;
         const spot = world.spots.find(s => s.id === id);
         return spot ? [{ ...d, spot: id, x: spot.x, z: spot.z }] : [];
       });
+      if (world.harbour?.fishingPier) targets.push({ ...world.harbour.artStudy.fishing,
+        spot:'fishingJetty', label:'魚市場の釣り桟橋', icon:'🎣' });
+      return targets;
     }
     function computeMapData(world, rec) {
       const L = worldLayers(world);
@@ -2721,7 +2866,8 @@
       const denom = openSpots.length + foundSecrets;
       return {
         regionId: world.regionId, len: world.len, halfW: world.halfW,
-        ground: world.ground, terrain: world.terrain || null, streaming: L.streaming,
+        ...(world.hinterland?{minX:world.harbour?.mapMinX ?? world.minX,maxX:world.maxX}:{}),
+        ground: world.ground, terrain: world.expeditionWetland ? {kind:'creek',half:56,pts:world.expeditionWetland.pts.map(p=>[p.x,p.z,p.w])} : world.terrain || null, streaming: L.streaming,
         zones, spots, spotsHidden, paths, landmarks, destinations: publicDestinations(world),
         here: rec.here || null,
         progress: {
@@ -2730,6 +2876,13 @@
         },
       };
     };
+
+    // 組んだ ときと 同じ 条件か(住民の 台帳・まち・じかん・てんき・きせつ・ひづけ)。ちがえば つかわず、いつもどおり 組む
+    function worldBuildKey(regionId, registry, opts) {
+      const e = env(), day = typeof S.dailyKey === 'function' ? S.dailyKey() : '';
+      const loc = opts && opts.locality ? opts.locality.profileId || opts.locality.name || '' : '';
+      return JSON.stringify([regionId, loc, e.time, e.weather, e.season, day, registry ? registry.residents : null, registry ? registry.naoto : null, world3dOn(regionId, opts)]);
+    }
 
     function buildWorld(regionId, registry, opts = {}) {
       { const pre = takeCorridorWorld(regionId, registry, opts); if (pre) return pre; } // Phase 4E-2
@@ -2745,8 +2898,46 @@
       const u = clamp((x-edge+300)/600,0,1);
       return u*u*(3-2*u);
     }
-    function woodlandMeadow() {
-      return { ...WORLDS.forest, halfW: 1400, len: 2200, terrain: null,
+    // A cirque overlooks the west shore. The far end of the watershed is
+    // land: the stream tapers to a spring, allowing crossings on open ground.
+    const SPRING_Z=3990;
+    function uplandRise(x,z) {
+      const gate=clamp((z-1950)/1920,0,1);
+      const flank=clamp((-x+360)/1350,0,1);
+      const base=gate*gate*(3-2*gate)*(66+180*flank);
+      const north=clamp((z-3580)/1650,0,1);
+      const shoulder=(cx,cz,rx,rz,h)=>h*Math.exp(-(((x-cx)/rx)**2+((z-cz)/rz)**2));
+      // Two glacier-cut arêtes frame the upper bowl. A narrow crest and
+      // spreading scree apron make distinct silhouettes at walking height.
+      function arete(axis,crest,span){
+        const d=Math.abs(x-axis)/span;
+        return crest*(.71*Math.exp(-1.8*d)+.29*Math.exp(-.42*d*d));
+      }
+      const teeth=1-.32*Math.abs(Math.sin(z*.0064))-.17*Math.abs(Math.sin(z*.0131+.42));
+      const walls=north*(arete(-1035+.20*(z-4850)+88*Math.sin(z*.005),570*teeth,155)+
+        arete(660-.16*(z-4880)+94*Math.sin(z*.0036),610*(.76+.24*Math.cos(z*.008)),133));
+      return base+walls+north*north*(3-2*north)*152+
+        shoulder(-975,4610,630,740,274)+shoulder(-390,5550,420,480,449)+
+        shoulder(720,5230,480,690,303)+shoulder(-980,5620,480,680,182);
+    }
+    function uplandRegion(x,z){
+      const h=uplandRise(x,z);
+      return z>4370 && h>437?'snow':z>2300 && h>148?'mountain':null;
+    }
+    function brookSection(z) {
+      const u=(z-1070)/270;
+      const creekX=-145*Math.sin(u)-46*Math.sin(u*1.9);
+      const creekW=38+68*Math.exp(-((z-1610)**2)/145000)+9*(1-Math.cos(u));
+      if(z<=2020)return {x:creekX,z,w:creekW};
+      // The brook opens into a glacial basin. A straight thalweg through its
+      // wide part keeps the terrain, water mesh and walkable banks coincident.
+      const t=clamp((z-2020)/350,0,1),blend=t*t*(3-2*t);
+      const lake=Math.max(0,1-((z-2910)/810)**2);
+      const head=clamp((SPRING_Z-z)/275,0,1);
+      return {x:creekX*(1-blend)-70*blend,z,w:(creekW*(1-blend)+(40+520*lake*lake)*blend)*head};
+    }
+    function woodlandMeadow(expedition) {
+      const plain={ ...WORLDS.forest, halfW: 1400, len: 2200, terrain: null,
         ground: ['#aabe78','#869a60'], path: '#c4b18a', frame:null, fore:null,
         zones: [
           Z('woods','こならの森',{ light:.92, anim:'leaves', tint:'#86a984' }),
@@ -2761,26 +2952,733 @@
           sp('hill','牧草地の見晴らし',500,580,100,'edge',1,{zone:'meadow'})
         ], paths:[['grove','edgecamp','narrow'],['edgecamp','fieldpath','narrow'],['fieldpath','farmyard','narrow']]
       };
+      if(expedition){
+        plain.len=5910;
+        const bay=brookSection(3370);
+        plain.zones=plain.zones.concat(
+          Z('fen','ヨシの低湿地',{anim:'grass',open:1.07,tint:'#88a486'}),
+          Z('lakeshore','水鏡湖の岸',{anim:'water',open:1.1,tint:'#bad9d5'}),
+          Z('ridge','氷河の尾根',{anim:'grass',open:1.18,tint:'#b7bdad'}),
+          Z('snowfield','風紋の雪原',{anim:'wind',open:1.2,tint:'#c4dae1'}));
+        plain.spots=plain.spots.concat(
+          sp('reedbridge','ハンノキ橋',0,1070,75,'path',2,{zone:'fen'}),
+          sp('springbank','湧き水の岸',brookSection(365).x-92,365,90,'rest',1,{zone:'woods'}),
+          sp('reedbed','トンボの入江',brookSection(1630).x+122,1630,105,'grove',2,{zone:'fen'}),
+          sp('lakeinlet','小川の河口',270,2170,85,'path',1,{zone:'lakeshore'}),
+          sp('lakerise','湖を望む草の丘',770,2480,85,'edge',1,{zone:'lakeshore'}),
+          sp('gaugebeach','水位標の砂利浜',535,2910,65,'rest',1,{zone:'lakeshore'}),
+          sp('shorecurve','白礫の岸道',448,3160,55,'path',1,{zone:'lakeshore'}),
+          sp('driftbay','流木の入り江',bay.x+bay.w+36,3370,55,'rest',1,{zone:'lakeshore'}),
+          sp('westshore','白樺の西岸',-885,2350,90,'path',1,{zone:'lakeshore'}),
+          sp('treeline','ダケカンバの林縁',-1030,3190,95,'grove',1,{zone:'ridge'}),
+          sp('springhead','伏流水の泉',-40,4100,60,'rest',1,{zone:'ridge'}),
+          sp('moraineseat','氷堆石の見晴台',-835,4290,80,'edge',1,{zone:'ridge'}),
+          sp('snowtracks','雪の鞍部',-590,4840,60,'rest',1,{zone:'snowfield'}),
+          sp('ptarmigan','岩陰の吹きだまり',-210,5220,65,'rest',1,{zone:'snowfield'}),
+          sp('highsummit','湖を見渡す雪嶺',-395,5505,70,'edge',1,{zone:'snowfield'}));
+        plain.paths=plain.paths.filter(([a,b])=>a!=='edgecamp'||b!=='fieldpath')
+          .concat([['edgecamp','reedbridge','narrow'],['reedbridge','fieldpath','narrow'],
+            ['fieldpath','reedbed','narrow'],['grove','springbank','narrow'],
+            ['reedbed','lakeinlet','narrow'],['farmyard','lakeinlet','narrow'],
+            ['lakeinlet','lakerise','narrow'],['lakerise','gaugebeach','narrow'],
+            ['gaugebeach','shorecurve','narrow'],['shorecurve','driftbay','narrow'],
+            ['grove','westshore','narrow'],['westshore','treeline','narrow'],
+            ['treeline','moraineseat','narrow'],['driftbay','springhead','narrow'],
+            ['springhead','moraineseat','narrow'],['moraineseat','snowtracks','narrow'],
+            ['snowtracks','ptarmigan','narrow'],['ptarmigan','highsummit','narrow']]);
+      }
+      return plain;
     }
     function populateWoodlandMeadow(world) {
       // All coordinates (including collision and the map) use the same terrain origin.
       const props=world.props=[];
       world.areas=[]; world.marks=[];
-      for(let i=0;i<690;i++){
-        const x=(hrand('wood-x'+i)*2-1)*world.halfW,z=85+hrand('wood-z'+i)*(world.len-170);
+      const propCount=world.expeditionWetland?1120:690;
+      for(let i=0;i<propCount;i++){
+        const x=(hrand('wood-x'+i)*2-1)*world.halfW;
+        const z=i<690?85+hrand('wood-z'+i)*2030:2200+hrand('wood-z'+i)*(3860-2285);
         if(Math.hypot(x-world.entry.x,z-world.entry.z)<85)continue;
+        if(world.expeditionWetland){
+          const brook=brookSection(z);
+          if(Math.abs(x-brook.x)<brook.w+55 || world.segments.some(seg=>segDist3d(seg,x,z).d<seg.half+25))continue;
+        }
         const field=meadowWeight(x,z), sample=hrand('wood-species'+i);
         const tree=sample < .64*(1-field)+.025*field;
         const emoji=tree?(i%4?'🌳':'🌲'):(i%13===0?'🪨':i%5===0?'🌼':'🌿');
         props.push({x,z,emoji,layer:tree?'wall':'field',size:(tree?115:28)*(1+hrand('wood-size'+i)*.8),solid:tree});
       }
-      for(const [struct,x,z,size] of [['farmhouse',770,1600,220],['barn',1050,1500,185],['farmhouse',900,1830,200],['hayroll',650,1680,100],['woodfence',690,1520,105]]) {
+      if(world.expeditionWetland){
+        for(let i=0;i<420;i++){
+          const x=(hrand('fell-x'+i)*2-1)*1320;
+          const z=3680+hrand('fell-z'+i)*2100;
+          const h=uplandRise(x,z);
+          if(Math.abs(x-brookSection(z).x)<brookSection(z).w+55 && z<SPRING_Z ||
+             world.segments.some(seg=>segDist3d(seg,x,z).d<seg.half+48))continue;
+          const fir=h<400 && hrand('fell-fir'+i)<.48*(1-clamp((h-190)/210,0,1));
+          if(!fir && h>420 && i%5!==0)continue;
+          const emoji=fir?'🌲':h>370||i%3===0?'🪨':'🌿';
+          props.push({x,z,emoji,layer:fir?'wall':'field',size:fir?130-h*.14:emoji==='🪨'?33+21*hrand('fell-r'+i):17,solid:fir});
+        }
+      }
+      // Keep the trial's loading yard behind the barn and the walked route
+      // to the lake clear of the larger, character-scaled buildings.
+      const farmBuildings=world.expeditionWetland ?
+        [['farmhouse',1035,1780,372],['barn',1175,1355,333],['farmhouse',1150,2140,330]] :
+        [['farmhouse',770,1600,220],['barn',1050,1500,185],['farmhouse',900,1830,200]];
+      for(const [struct,x,z,size] of farmBuildings.concat([['hayroll',650,1680,100],['woodfence',690,1520,105]])) {
         props.push({struct,x,z,size,ang:.12,region:'countryside',layer:'landmark',solid:true});
       }
       world.landscapeWeight=meadowWeight;
     }
+    function attachSurveyChannel(world,journal=new Map()){
+        const count=(SPRING_Z+130)/40+1;
+        const pts=Array.from({length:count},(_,i)=>brookSection(-130+i*40));
+        // Survey objects are located from the same shoreline used for navigation.
+        const gauge=brookSection(2910),bay=brookSection(3370);
+        const observations=[
+          {spot:'gaugebeach',x:gauge.x+gauge.w*.95,z:gauge.z,label:'水位標を読む',
+            note:'白い目盛りの上に、去年の増水で残った細い泥の線がある。'},
+          {spot:'driftbay',x:bay.x+bay.w,z:bay.z,label:'流木を調べる',
+            note:'岸で丸く磨かれた枝の間に、細いヨシと小石が挟まっている。'}
+        ];
+        observations.push(
+          {spot:'springhead',x:-42,z:4080,label:'湧き口を調べる',note:'細かい砂がふるえている。尾根の雪どけ水が地中をくぐり、ここから湖へと流れ出す。'},
+          {spot:'snowtracks',x:-572,z:4845,label:'雪の足跡をたどる',note:'三本指の小さな跡が二列。風を避けるように、北東の岩陰へ向かっている。'},
+          {spot:'ptarmigan',x:-197,z:5232,label:'岩陰をそっとのぞく'},
+          {spot:'highsummit',x:-398,z:5496,label:'山頂から見渡す',note:'東の谷に細長い湖、南に低い森。ここまで歩いた二つの岸が一枚の景色につながる。'});
+        world.expeditionWetland={pts,section:brookSection,rise:uplandRise,region:uplandRegion,observations,entries:()=>Array.from(journal.values()),
+          inspect(spot,environment){
+            const observation=observations.find(o=>o.spot===spot);
+            if(!observation)return null;
+            let note=observation.note;
+            if(spot==='ptarmigan'){
+              const bird=environment.season==='winter'?'白い冬羽':environment.season==='summer'?'石に似た褐色の夏羽':'白と褐色のまだら羽';
+              note=journal.has('snowtracks')?'鞍部の足跡の主はライチョウだった。':'丸い小鳥が岩の風下で身を寄せている。';
+              note+=environment.time==='night'?'尾羽を丸めて眠っている。':bird+'が、岩陰で小さく動いた。';
+            }
+            journal.set(spot,{name:world.spots.find(q=>q.id===spot)?.label||spot,detail:note});
+            return note;
+          }};
+
+        world._streams3d=[{id:'alder-brook',kind:'creek',half:56,pts,nodes:[],
+          crossings:streamCrossings3d(world,pts,[],[])}];
+        world.expeditionWetland.distance=indexWetlandChannel(world._streams3d[0]);
+      }
+
+    // The south end of the inland survey lies beyond the working port. The
+    // grove, farm, stream and bridge keep their original distances/bearings.
+    // The Shonai lowland is on the far side of the oak divide. The native
+    // city's street bearings, junctions, districts and landmarks stay together.
+    // The rain shadow sits northwest of the lowland. The mountain pass and
+    // caravan track approach opposite sides of one continuous catchment.
+    function attachRainShadow(world,trial,fade){
+      const native=WORLDS.desert,id=s=>'inland-dry-'+s;
+      const included=['gate','well','dune1','dunecrest','dune2','dunehollow','canyon','canyonnarrow','canyonshade',
+        'oasis','oasiscamp','oasisback','caravan','tentwell','camel','cliff','mesa1','mesashade','ruins','ruinsteps','pillars','ruinyard'];
+      const nativeSpots=native.spots.filter(s=>included.includes(s.id));
+      // Rotated survey keeps the old bearings; the caravan faces town and the
+      // entrance faces the alpine notch. The wadi runs north to the spring.
+      const spots=nativeSpots.map(s=>({...s,id:id(s.id),zone:id(s.zone),r:s.r*.60,surveyWater:s.kind==='water',
+        x:5400+.185*s.x+.57*s.z,z:9350-.57*s.x+.185*s.z}));
+      const byKey=new Map(nativeSpots.map((s,i)=>[s.id,spots[i]])),point=k=>byKey.get(k);
+      const notch=sp(id('windnotch'),'雨陰の峠',4905,8710,86,'rest',1,{zone:id('edge')});
+      const shoulder=sp(id('bench'),'風の石だな',4630,8090,66,'path',1,{zone:id('edge')});
+      const kiln=sp(id('loadyard'),'栗畑の積替え場',6870,7840,59,'path',0,{zone:'inland-city-uptown'});
+      const orchard=sp(id('freightroad'),'荷馬車のつづら折り',7040,8490,66,'path',1,{zone:id('camp')});
+      const paths=native.paths.filter(([a,b])=>byKey.has(a)&&byKey.has(b)).map(([a,b,k])=>[id(a),id(b),k]);
+      paths.push(['inland-springhead',shoulder.id,'narrow'],[shoulder.id,notch.id,'narrow'],[notch.id,id('gate'),'narrow'],
+        ['inland-city-citygarden',kiln.id,'narrow'],[kiln.id,orchard.id,'narrow'],[orchard.id,id('caravan'),'narrow']);
+      world.spots.push(...spots,notch,shoulder,kiln,orchard);world.paths.push(...paths);
+      const segments=pathSegments({spots:world.spots,paths});world.segments.push(...segments);
+      for(const zone of native.zones){
+        const sites=spots.filter(p=>p.zone===id(zone.id));if(!sites.length)continue;
+        world.zones.push({...zone,id:id(zone.id),x:sites.reduce((a,s)=>a+s.x,0)/sites.length,
+          z:sites.reduce((a,s)=>a+s.z,0)/sites.length,spots:sites.map(s=>s.id)});
+      }
+      const oasis=point('oasis'),pool={x:oasis.x+210,z:oasis.z+85,rx:196,rz:118};
+      const poolRadius=(x,z)=>Math.hypot((x-pool.x)/pool.rx,(z-pool.z)/pool.rz);
+      const weight=(x,z)=>fade(4280,5320,x)*fade(7820+440*fade(5250,6830,x),8850+140*fade(5250,6830,x),z);
+      const wadi=[...['well','dune1','canyon','canyonnarrow','canyonshade','oasis'].map(point),pool];
+      const riverbed=(x,z)=>{
+        let best=Infinity;
+        for(let i=1;i<wadi.length;i++){
+          const a=wadi[i-1],b=wadi[i],dx=b.x-a.x,dz=b.z-a.z;
+          const t=Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz)));
+          best=Math.min(best,Math.hypot(x-a.x-t*dx,z-a.z-t*dz));
+        }
+        return best;
+      };
+      const mesas=[
+        [5770,10120,240,120,99,.82],[6140,10540,226,145,154,-.43],[6350,11030,166,350,194,.45],
+        [6890,11445,305,146,215,-.76],[7310,11265,175,110,126,.43],[7870,11438,225,155,174,-.42],
+        [8300,10620,270,198,245,.32],[7760,9820,205,120,137,.35],[6020,8950,162,88,96,-.42]
+      ];
+      function rock(x,z){
+        let relief=0;
+        for(const [cx,cz,rx,rz,h,angle] of mesas){
+          if(Math.abs(cx-x)>Math.max(rx,rz)*1.52||Math.abs(cz-z)>Math.max(rx,rz)*1.52)continue;
+          const dx=x-cx,dz=z-cz,a=Math.cos(angle),b=Math.sin(angle);
+          const u=(dx*a-dz*b)/rx,v=(dx*b+dz*a)/rz;
+          const r=Math.pow(Math.abs(u)**3+Math.abs(v)**3,1/3)+.056*Math.sin(x/65+z/82)+.028*Math.sin(z/38-x/89);
+          relief=Math.max(relief,h*((1-fade(.67,1.26,r))*.76+(1-fade(.88,1.49,r))*.24));
+        }
+        return relief;
+      }
+      function elevation(x,z){
+        const bed=riverbed(x,z),incision=fade(54,236,bed);
+        const drift=12+17*(.5+.5*Math.cos(x/145+z/91+.7*Math.sin(x/233)))**2;
+        const divide=151*Math.exp(-(((x-4940-(z-8770)*.30)/380)**2));
+        const floor=23+15*Math.sin(z/650)+incision*(31+drift)+divide+rock(x,z)*(.4+.6*incision);
+        const t=poolRadius(x,z);
+        return -17+(floor+17)*fade(.81,2.08,t);
+      }
+      // Thin volunteer saplings only along the old wagon rut in this variant.
+      const intrudes=p=>segments.some(s=>segDist3d(s,p.x,p.z).d<36);
+      trial.city.trees=trial.city.trees.filter(p=>!intrudes(p));
+      trial.city.walls=trial.city.walls.filter(p=>p.kind!=='city:tree'||!intrudes(p));
+      const oldLimit=trial.northLimit,oldExtent=trial.extent;
+      trial.northLimit=x=>oldLimit(x)+2590*fade(4130,5590,x);
+      trial.extent=z=>z<=7690?oldExtent(z):Math.max(oldExtent(z),6170+3120*fade(7690,8540,z));
+      world.len+=2590;
+      const solids=[],palms=[],tents=[],talus=[];
+      const noise=(a,b)=>{const n=Math.sin(81.17*a+.739*b)*31645.31;return n-Math.floor(n);};
+      const roadClear=(x,z,r)=>!segments.some(s=>segDist3d(s,x,z).d<r+42);
+      const circle=(x,z,r,kind)=>solids.push({x,z,r,hw:r,hd:r,ang:0,shape:'circle',role:'solid',kind});
+      for(let i=0;i<24;i++){
+        const a=i*2.39996+.23,r=1.24+noise(i,3)*.73;
+        const x=pool.x+Math.cos(a)*pool.rx*r,z=pool.z+Math.sin(a)*pool.rz*r;
+        if(Math.cos(a)<-.63 && Math.abs(Math.sin(a))<.76)continue;
+        if(!roadClear(x,z,10))continue;
+        palms.push({x,z,h:150+noise(i,5)*93,seed:i});circle(x,z,9,'dry:palm');
+      }
+      for(const [key,dx,dz,scale,direction,tint] of [
+        ['caravan',-120,-142,1,1,'#a46b54'],['caravan',125,-45,.85,-1,'#8f8670'],
+        ['tentwell',-100,92,.77,1,'#937766'],['oasiscamp',146,51,.76,-1,'#8d8272']
+      ]){
+        const near=point(key),x=near.x+dx,z=near.z+dz;
+        if(!roadClear(x,z,60*scale))continue;
+        tents.push({x,z,s:scale,f:direction,tint});
+        solids.push({x,z:z-direction*62*scale,r:87*scale,hw:4,hd:86*scale,ang:0,shape:'box',role:'solid',kind:'dry:tentwall'});
+        for(const flag of [-1,1])circle(x+flag*89*scale,z+direction*63*scale,3.5,'dry:tentpole');
+      }
+      for(const [i,[cx,cz,rx,rz,high,ang]] of mesas.entries())for(let j=0;j<16;j++){
+        const a=(j+noise(i,j)*.55)*6.28/16,r=.87+.28*noise(i+4,j+2);
+        const u=Math.cos(a)*rx*r,v=Math.sin(a)*rz*r,x=cx+u*Math.cos(ang)+v*Math.sin(ang),z=cz+u*Math.sin(ang)-v*Math.cos(ang);
+        const w=19+noise(i,j+3)*57,d=16+noise(j,i)*31;
+        if(riverbed(x,z)<74||!roadClear(x,z,Math.max(w,d)))continue;
+        talus.push({x,z,w,d,h:17+noise(i+5,j)*high*.22,ang:ang+.37*j,red:j%3!==0,seed:i*19+j});
+        circle(x,z,Math.min(w,d)*.85,'dry:talus');
+      }
+      circle(point('well').x+59,point('well').z+18,30,'dry:well');
+      trial.dry={spots,point,weight,riverbed,rock,mesas,pool,poolRadius,elevation,palms,tents,talus,solids};
+      trial.dry.insectHours=env=>env && ['spring','summer'].includes(env.season) &&
+        ['morning','day'].includes(env.time) && !['rain','snow','storm'].includes(env.weather);
+      trial.dry.perch={x:oasis.x-17,z:oasis.z+133};
+      trial.observations.push({spot:id('oasis'),...trial.dry.perch,label:'水ぎわのトンボを見守る',
+        note:'藍色のトンボが葦の先を離れ、同じ水面をひと回りして戻ってきた。',
+        available:env=>trial.dry.insectHours(env)});
+      for(const [key,label,note] of [
+        ['well','井戸の縄をたぐる','擦り減った縁まで湿っている。山に降った雨が砂岩の地層に入り、井戸にしみ出している。'],
+        ['caravan','荷袋の織り目をみる','袋の小麦には庄内川の駅印。峠から届いた荷を、ここで日陰の天幕に移す。'],
+        ['oasis','湧水の石を見てみる','赤い崖の根元で地下水が砂を押し上げ、小さな泡となって水面に浮かぶ。']
+      ]){const p=point(key);trial.observations.push({spot:p.id,x:p.x,z:p.z,label,note});}
+    }
+
+    function attachShonaiTown(world,trial,fade,registry) {
+      const native=WORLDS.city,scale=.67,ox=7650,oz=3630,id=q=>'inland-city-'+q;
+      const spots=native.spots.map(s=>({...s,id:id(s.id),zone:id(s.zone),r:s.r*scale,
+        x:ox+s.x*scale,z:oz+s.z*scale}));
+      const byId=new Map(spots.map(s=>[s.id,s]));
+      const point=key=>byId.get(id(key));
+      const paths=native.paths.map(([a,b,kind])=>[id(a),id(b),kind]);
+      const cityWeight=(x,z)=>fade(5940,6540,x)*fade(2900,3520,z)*(1-fade(8070,8820,z));
+      const riverX=z=>9250+68*Math.sin((z-4250)/417)+28*Math.sin(z/210);
+      const riverWidth=z=>83+10*Math.cos(z/275);
+      const bridgeZ=point('citybridge').z;
+      const gate=sp('inland-city-saddle','峠の果樹畑',5790,4740,55,'path',0,{zone:'inland-farms'});
+      const upper=sp('inland-city-pass','分水嶺の栗林',5770,6170,62,'path',0,{zone:'inland-farms'});
+      const orchard=sp('inland-city-orchard','街道の梅林',6075,4920,55,'path',0,{zone:'inland-farms'});
+      const levee=sp('inland-city-levee','庄内川の堤防',riverX(bridgeZ)-156,bridgeZ,75,'path',0,{zone:id('river')});
+      const island=sp('inland-city-eastbank','対岸の柳原',riverX(bridgeZ)+205,bridgeZ,85,'rest',1,{zone:id('river')});
+      paths.push(['inland-farmyard',gate.id,'narrow'],[gate.id,orchard.id,'narrow'],[orchard.id,id('flower'),'narrow'],
+        ['inland-lakerise',upper.id,'narrow'],[upper.id,id('cityshrine'),'narrow'],[id('citybridge'),levee.id],[levee.id,island.id]);
+      world.spots.push(...spots,gate,upper,orchard,levee,island);
+      world.paths.push(...paths);
+      const segments=pathSegments({spots:world.spots,paths});
+      for(const seg of segments)if(seg.a.id.startsWith(id('')) && seg.b.id.startsWith(id('')))seg.half*=.56;
+      world.segments.push(...segments);
+      for(const zone of native.zones){
+        const members=spots.filter(s=>s.zone===id(zone.id));
+        world.zones.push({...zone,id:id(zone.id),x:members.reduce((a,s)=>a+s.x,0)/members.length,
+          z:members.reduce((a,s)=>a+s.z,0)/members.length,spots:members.map(s=>s.id)});
+      }
+      function elevation(x,z){
+        const distance=Math.abs(x-riverX(z)),w=riverWidth(z);
+        const upper=fade(6400,7720,z);
+        const ridge=fade(9410,9830,x)*(61+41*Math.cos(z/370))+
+          fade(7700,8430,z)*(48+63*Math.cos(x/355+z/620)**2);
+        const developed=14+ridge+upper*(103+32*Math.sin(x/500))+3*Math.sin(x/290+z/380);
+        const foothill=34*Math.exp(-(((x-6150)/340)**2))*(.55+.45*Math.cos(z/420));
+        const waterbed=-19+23*fade(.45,1.14,distance/w);
+        return waterbed+(developed+foothill-waterbed)*fade(w*.99,w+128,distance);
+      }
+      const parcels=[],walls=[],sizeOf={station:[430,150],bakery:[176,146],clock:[130,115],
+        arcade:[250,136],home:[142,113],office:[180,155],stall:[104,85],cafe:[170,134],shrine:[148,140]};
+      function parcel(kind,x,z,front=1){
+        const [width,depth]=sizeOf[kind],seed=parcels.length;
+        const w=kind==='home'?width+[-14,9,-4,14][seed%4]:width;
+        const d=kind==='home'?depth+[8,-8,4,-5][seed%4]:depth;
+        const house={kind,x,z,w,d,front,seed};
+        parcels.push(house);
+        const wall=(px,pz,sx,sz)=>walls.push({x:px,z:pz,hw:sz/2,hd:sx/2,ang:0,r:Math.hypot(sx,sz)/2,shape:'box',role:'solid',kind:'city:'+kind});
+        if(['station','bakery','arcade','cafe','stall'].includes(kind)){
+          // Open frontage, thick side walls and a counter. The same extents
+          // are used by the renderer. No transition or substitute interior.
+          wall(x,z-front*d*.5,w,8);
+          for(const side of [-1,1])wall(x+side*(w-8)*.5,z,8,d);
+          if(kind!=='station'){
+            wall(x-w*.14,z-front*d*.24,w*.53,18);
+            wall(x+w*.31,z+front*(d/2-14),45,21);
+          }
+        }else wall(x,z,w,d);
+      }
+      function roadHits(x,z,w,d){
+        return segments.some(({a,b})=>{
+          // Clip a path centreline against the footprint with room for paws.
+          let head=0,tail=1;
+          for(const [start,end,lo,hi] of [[a.x,b.x,x-w/2-35,x+w/2+35],[a.z,b.z,z-d/2-35,z+d/2+35]]){
+            if(start===end){if(start<lo||start>hi)return false;continue;}
+            const t=(lo-start)/(end-start),u=(hi-start)/(end-start);
+            head=Math.max(head,Math.min(t,u));tail=Math.min(tail,Math.max(t,u));
+          }
+          return head<=tail;
+        });
+      }
+      for(const [key,kind,dx,dz,front] of [
+        ['station','station',0,-137,1],['bakery','bakery',-30,-112,1],['arcade','arcade',120,-140,1],
+        ['cafe','cafe',135,-132,1],['stalls','stall',-112,-76,1],['fish','stall',86,92,-1],
+        ['flower','stall',125,-73,1],['tower','clock',0,148,-1],['cityshrine','shrine',-86,123,-1]
+      ]){
+        const s=point(key),[w,d]=sizeOf[kind],candidates=[];
+        for(const f of [front,-front])for(const edge of [38,67,103,142,190,235])for(const offset of [0,45,-45,95,-95,150,-150,220,-220]){
+          const x=s.x+offset,z=s.z-f*(d/2+edge);
+          if(roadHits(x,z,w,d)||parcels.some(p=>Math.abs(x-p.x)<(w+p.w)/2+26 && Math.abs(z-p.z)<(d+p.d)/2+26))continue;
+          candidates.push({x,z,f,cost:Math.hypot(x-s.x-dx,z-s.z-dz)+(f===front?0:40)+edge*.3});
+        }
+        candidates.sort((a,b)=>a.cost-b.cost);
+        const best=candidates[0];if(best)parcel(kind,best.x,best.z,best.f);
+      }
+      // Address rows follow the original street, keeping public footways and
+      // alleys clear. Parcels face both sides instead of forming one facade.
+      const inner=spots.filter(s=>!['river','park','clock'].includes(s.zone.slice(id('').length)));
+      for(const s of inner){
+        const kind=s.zone===id('office')?'office':'home';
+        for(const [ox,oz] of [[185,157],[-171,-147],[152,-158],[-213,123]]){
+          const x=s.x+ox,z=s.z+oz;
+          if(x<6280||Math.abs(x-riverX(z))<205)continue;
+          if(parcels.some(p=>Math.abs(p.x-x)<p.w*.5+91 && Math.abs(p.z-z)<p.d*.5+75))continue;
+          if(segments.some(seg=>segDist3d(seg,x,z).d<seg.half+102))continue;
+          parcel(kind,x,z,oz>0?-1:1);
+          if(parcels.length>76)break;
+        }
+        if(parcels.length>76)break;
+      }
+      // The opposite bank is an inhabited terrace, reached over the same
+      // bridge. The clock hill overlooks roofs in both directions.
+      for(const [x,z] of [[9490,5410],[9665,5540],[9530,5725],[9655,5840],[9645,6120],[9520,6280],
+        [9700,6455],[9520,6680],[9480,6930],[9650,7080],[7420,8130],[7820,8180],[8030,8100],
+        [7220,7930],[7900,8330],[7170,8220],[8090,8350],[7450,8480],[7830,8520],
+        [7290,3510],[7920,3540],[8110,3370],[7060,3610],[7860,3300],[7010,3390]]){
+        if(!roadHits(x,z,142,113)&&!parcels.some(p=>Math.abs(p.x-x)<p.w/2+84&&Math.abs(p.z-z)<p.d/2+68))
+          parcel('home',x,z,z%3?-1:1);
+      }
+      const trees=[];
+      const scatter=(x,z)=>{const t=Math.sin(x*1.37+z*.453)*24828.5;return t-Math.floor(t);};
+      function plant(x,z,size,style){
+        if(parcels.some(p=>Math.abs(p.x-x)<p.w/2+30 && Math.abs(p.z-z)<p.d/2+31) || roadHits(x,z,5,5))return;
+        trees.push({x,z,size,style});
+        walls.push({x,z,shape:'circle',role:'solid',kind:'city:tree',hw:size*.055,hd:size*.055,r:size*.055,ang:0});
+      }
+      for(let j=0;j<152;j++){
+        const x=6210+scatter(j+4,8)*2810,z=3720+scatter(j+15,3)*4400;
+        plant(x,z,83+scatter(z,x)*75,x<6600?'plum':'street');
+      }
+      for(let z=3320;z<8570;z+=180){
+        const x=riverX(z)+riverWidth(z)+98,zz=z+scatter(x-riverWidth(z)-98,z)*60;
+        plant(x,zz,104+32*scatter(zz,x),'willow');
+      }
+      const tower=parcels.find(p=>p.kind==='clock');
+      if(tower)for(let i=0;i<18;i++){
+        const a=i*2.4,rad=215+150*scatter(i,tower.z),x=tower.x+Math.cos(a)*rad,z=tower.z+Math.sin(a)*rad;
+        plant(x,z,108+46*scatter(z,i),'street');
+      }
+      const residentSpots=['bakery','station','stalls','park','cityshrine','riverpark'];
+      const residents=registry.byRegion('city').filter(r=>!r.withPlayer && !world.residents.some(a=>a.key===r.key));
+      for(const [i,r] of residents.slice(0,residentSpots.length).entries()){
+        const spot=point(residentSpots[i]),born=makeActor(r,{x:spot.x+26,z:spot.z+12,spot,heading:i*Math.PI/3});
+        born.until=1+born.traits.phase*8;born.nextAt=born.traits.phase*20;
+        world.residents.push(born);
+      }
+      const label={station:'庄内川駅の待合室',bakery:'こむぎのパン屋',cafe:'川辺の喫茶店',arcade:'商店街の軒下',stall:'市の日の売店'};
+      const roomAt=(x,z)=>parcels.find(p=>label[p.kind] && Math.abs(p.x-x)<p.w*.5 && Math.abs(p.z-z)<p.d*.5);
+      trial.city={spots,segments,parcels,walls,trees,riverX,riverWidth,bridgeZ,weight:cityWeight,elevation,point,roomAt,label};
+      for(const [key,label,note] of [
+        ['station','駅の掲示板を読む','朝の便で港の魚籠が着き、夕方には花とパンを積んだ荷車が峠を越える。'],
+        ['bakery','パン窯をのぞく','奥の石窯から焼けた小麦の香り。籠には、丘の畑の梅を練り込んだ丸パンが並ぶ。'],
+        ['cafe','川辺のお品書きを読む','窓辺の黒板には、朝の港から届いた魚のスープと焼きたてのパン。']
+      ]){
+        const p=parcels.find(p=>p.kind===key);
+        trial.observations.push({spot:id(key),x:p.x,z:p.z+p.front*p.d*.13,label,note});
+      }
+      const oldExtent=trial.extent;
+      trial.extent=z=>oldExtent(z)+(9850-6170)*fade(2790,3460,z)*(1-fade(8080,8870,z));
+      world.maxX=9850;
+    }
+
+    function attachHomeValley(world,trial,fade){
+      const home=WORLDS.home,id=k=>'inland-home-'+k,angle=190*Math.PI/180,co=Math.cos(angle),si=Math.sin(angle);
+      const sites=home.spots.map(s=>({...s,id:id(s.id),zone:id(s.zone),
+        x:5480+co*s.x+si*s.z,z:8090-si*s.x+co*s.z}));
+      const point=k=>sites.find(s=>s.id===id(k));
+      const paths=home.paths.map(([a,b,kind])=>[id(a),id(b),kind]);
+      const foot=sp(id('millpath'),'水車小径の栗の辻',4920,5365,80,'path',0,{zone:id('far')});
+      const shore=sp(id('willows'),'柳の土手道',4650,6515,65,'path',0,{zone:id('back')});
+      paths.push(['inland-farmyard',foot.id,'narrow'],[foot.id,id('bigtree'),'narrow'],
+        ['inland-lakerise',id('bigtree'),'narrow'],['inland-shorecurve',shore.id,'narrow'],[shore.id,id('bench'),'narrow']);
+      world.spots.push(...sites,foot,shore);world.paths.push(...paths);
+      const segments=pathSegments({spots:world.spots,paths});world.segments.push(...segments);
+      for(const zn of home.zones){
+        const members=sites.filter(s=>s.zone===id(zn.id));
+        world.zones.push({...zn,id:id(zn.id),x:members.reduce((v,s)=>v+s.x,0)/members.length,
+          z:members.reduce((v,s)=>v+s.z,0)/members.length,spots:members.map(s=>s.id)});
+      }
+      const pool=point('pond'),mouthZ=6124,mouth=trial.section(mouthZ);
+      const channel=[[pool.x,pool.z,26,10],[5311,5740,30,9],[5204,5823,34,7],[5120,5948,37,6],
+        [4940,6020,38,4.8],[4775,6094,42,3.6],[mouth.x+mouth.w-38,mouthZ,52,2.2]];
+      const sampleChannel=(x,z)=>{
+        let nearest=Infinity,width=0,level=0;
+        for(let i=1;i<channel.length;i++){
+          const [ax,az,aw,ah]=channel[i-1],[bx,bz,bw,bh]=channel[i],dx=bx-ax,dz=bz-az;
+          const t=clamp(((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz),0,1),d=Math.hypot(x-ax-dx*t,z-az-dz*t);
+          if(d<nearest){nearest=d;width=aw+(bw-aw)*t;level=ah+(bh-ah)*t;}
+        }
+        return {distance:nearest,width,level};
+      };
+      const weight=(x,z)=>{
+        if(x<4300||x>6550||z<5110||z>8160)return 0;
+        const section=trial.section(z);
+        return fade(section.x+section.w+38,section.x+section.w+265,x)*(1-fade(6150,6470,x))*
+          fade(5110,5570,z)*(1-fade(7730,8160,z));
+      };
+      const plots=[],solids=[];
+      function height(x,z,base){
+        if(z<5080 || z>8180 || x<4190 || x>6550)return base;
+        const damp=weight(x,z),u=(x-5200)/950,v=(z-6370)/1120;
+        const terrace=27+16*u+20*v+9*Math.cos(z/230+x/490)+14*u*u+12*v*v;
+        let result=base+(terrace-base)*damp;
+        const pond=Math.hypot((x-pool.x)/112,(z-pool.z)/87);
+        if(pond<1.9)result=0.3+(result-.3)*fade(.76,1.8,pond);
+        if(z>5610 && z<6250 && x<=pool.x+110){
+          const c=sampleChannel(x,z);
+          result=c.level-12+(result-c.level+12)*fade(c.width*.50,c.width+74,c.distance);
+        }
+        for(const b of plots){
+          const outside=Math.max(Math.abs(x-b.x)-b.w*.5,Math.abs(z-b.z)-b.d*.5);
+          if(outside<135)result=b.floor+(result-b.floor)*fade(36,135,outside);
+        }
+        return result;
+      }
+      const clearSite=(x,z,w,d)=>weight(x,z)>.60 && world.segments.every(s=>segDist3d(s,x,z).d>Math.hypot(w,d)*.5+42)
+        && plots.every(b=>{
+          const yard=b.kind==='engawa'?170:43;
+          return Math.abs(x-b.x)>(w+b.w)/2+58 || z-d/2>b.z+b.d/2+48 || z+d/2<b.z-b.d/2-yard;
+        })
+        && (!trial.city || trial.city.parcels.every(p=>Math.abs(x-p.x)>(w+p.w)/2+20 || Math.abs(z-p.z)>(d+p.d)/2+20));
+      function allocate(key,kind,w,d,candidates){
+        const spot=point(key);
+        const offsets=candidates.concat(Array.from({length:100},(_,i)=>{const radius=252+Math.floor(i/20)*66;return [Math.round(radius*Math.cos(i*2.4)),Math.round(radius*Math.sin(i*2.4))];}));
+        const found=offsets.find(([dx,dz])=>clearSite(spot.x+dx,spot.z+dz,w,d));
+        if(!found)return;
+        const x=spot.x+found[0],z=spot.z+found[1],floor=height(x,z,44);
+        const b={kind,x,z,w,d,floor};plots.push(b);
+        const wall=(wx,wz,width,depth)=>solids.push({x:wx,z:wz,hw:depth/2,hd:width/2,r:Math.hypot(width,depth)/2,ang:0,shape:'box',role:'solid',kind:'valley:'+kind});
+        if(kind==='engawa'){
+          wall(x,z+d*.5,w,10);for(const side of [-1,1])wall(x+side*w*.5,z,10,d);
+          wall(x+w*.31,z-d*.12,w*.36,9);wall(x-w*.30,z+d*.24,w*.25,22);
+        }else wall(x,z,w,d);
+      }
+      allocate('house','engawa',354,236,[[275,115],[-220,225],[276,-155],[-296,-130]]);
+      allocate('shed','shed',224,154,[[190,120],[160,-180],[-185,102]]);
+      allocate('gate','cottage',268,191,[[212,-155],[-250,120],[170,200]]);
+      allocate('garden','cottage',247,161,[[-242,102],[248,75],[-94,-235],[238,-650]]);
+      const treeAt=point('bigtree'),tree={x:treeAt.x+126,z:treeAt.z-110};
+      solids.push({x:tree.x,z:tree.z,r:28,hw:28,hd:28,shape:'circle',role:'solid',kind:'valley:elm'});
+      const old=trial.extent;
+      trial.extent=z=>{
+        const extra=325*fade(5300,5700,z)*(1-fade(7240,7820,z));
+        return extra>0?Math.max(old(z),6170+extra):old(z);
+      };
+      world.maxX=Math.max(world.maxX,6495);
+      const porch=(x,z)=>plots.find(b=>b.kind==='engawa' && Math.abs(x-b.x)<b.w*.5 && z>b.z-b.d*.5-22 && z<b.z+b.d*.5);
+      const frogs={x:pool.x+83,z:pool.z+37,awake:env=>!!env && ['spring','summer'].includes(env.season) &&
+        (env.weather==='rain' || env.time==='evening' || env.time==='night')};
+      const valley={porch,sites,segments,point,weight,height,channel,pool,tree,frogs,sampleChannel,plots,solids};
+      trial.valley=valley;
+      const occupier=p=>plots.some(b=>Math.abs(p.x-b.x)<b.w/2+94 && Math.abs(p.z-b.z)<b.d/2+115 ||
+        b.kind==='engawa' && Math.abs(p.x-b.x)<140 && p.z>b.z-b.d/2-170 && p.z<=b.z-b.d/2);
+      const encroaches=p=>occupier(p) ||
+        segments.some(s=>segDist3d(s,p.x,p.z).d<65) || Math.hypot(p.x-tree.x,p.z-tree.z)<155 ||
+        Math.hypot((p.x-pool.x)/163,(p.z-pool.z)/132)<1 ||
+        (p.z>5640 && p.z<6200 && p.x<=pool.x+80 && sampleChannel(p.x,p.z).distance<70);
+      world.props=world.props.filter(p=>!p.hinterlandProp || !encroaches(p));
+      if(trial.city)trial.city.trees=trial.city.trees.filter(p=>!occupier(p));
+      trial.observations.push({spot:id('pond'),x:frogs.x,z:frogs.z,label:'池の縁をそっとのぞく',available:frogs.awake,
+        note:'水芭蕉の葉陰からアマガエルが跳ねた。小さな波紋の向こうに、もう一匹が座っている。'});
+      const house=plots.find(p=>p.kind==='engawa');
+      if(house)trial.observations.push({spot:id('house'),x:house.x-38,z:house.z+16,label:'縁側の帳面をひらく',
+        note:'今朝の欄に「庭先の梨を二籠、水車小径を通って浜へ」。欄外に、湖から飛んできた灰色のサギの絵がある。'});
+    }
+
+    // A branch of the existing farm at the foot of the hills. The progression of
+    // the rural sky route (sacred grove, torii, cedar pass, open boarding floor)
+    // is carried into the continuous mainland, not added to its approved gates.
+    function gondolaStationSolids(x,z) {
+      const solids=[];
+      function box(dx,dz,w,d){
+        solids.push({kind:'gondola:station',role:'solid',shape:'box',ang:0,
+          x:x+dx,z:z+dz,hd:w/2,hw:d/2,r:Math.hypot(w,d)/2});
+      }
+      for(const dx of [85,222])for(const dz of [-82,82])box(dx,dz,22,22);
+      box(211,-21,57,90);box(128,8,26,135);
+      return solids;
+    }
+    function attachGondolaValley(world, trial, fade) {
+      const point = (id,label,x,z,r=58) => sp('inland-lift-'+id,label,x,z,r,'path',0,{zone:'inland-woods'});
+      const grove = point('grove','鎮守の杉林',4910,4390);
+      const gate = point('torii','谷の古い鳥居',5030,4130);
+      const pass = point('pass','山腹の折り返し',5340,4010);
+      const platform = point('platform','そらのゴンドラ・山ろくのりば',5480,3700,47);
+      const points=[grove,gate,pass,platform];
+      const paths=[['inland-farmyard',grove.id], [grove.id,gate.id], ['inland-hill',gate.id],
+        [gate.id,pass.id],[pass.id,platform.id]].map(([a,b])=>[a,b,'narrow']);
+      world.spots=world.spots.concat(points);world.paths=world.paths.concat(paths);
+      const trail=pathSegments({spots:world.spots,paths});
+      world.segments.push(...trail);
+      const floor=146, summit={x:4060,z:8140,height:4800};
+      const cable=[{x:platform.x-98,z:platform.z,height:floor},{x:5395,z:3965,height:285},
+        {x:5260,z:4390,height:535},{x:4980,z:5260,height:1220},{...summit,x:summit.x-98}];
+      const distances=[0];
+      for(let i=1;i<cable.length;i++){
+        const a=cable[i-1],b=cable[i];
+        distances.push(distances[i-1]+Math.hypot(b.x-a.x,b.z-a.z,b.height-a.height));
+      }
+      function carAt(progress){
+        const distance=clamp(progress,0,1)*distances.at(-1);
+        let i=1;while(i<cable.length-1 && distance>distances[i])i++;
+        const a=cable[i-1],b=cable[i],t=(distance-distances[i-1])/(distances[i]-distances[i-1]);
+        const sag=Math.min(55,(distances[i]-distances[i-1])*.026);
+        return {x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t,
+          height:a.height+(b.height-a.height)*t-4*sag*t*(1-t)};
+      }
+      function height(x,z,base){
+        if(x<4540||x>6060||z<3220||z>4700)return base;
+        const wear=fade(4540,4770,x)*(1-fade(5760,6060,x))*fade(3220,3470,z)*(1-fade(4380,4700,z));
+        const u=(x-5050)/510,v=(z-3930)/585,fold=.35*Math.sin(2.1*v)-.18;
+        const terrace=61-27*v+18*u+92*(1-Math.exp(-((u-fold)**2)/.29))+14*Math.sin(v*2.6+u*.6);
+        let ground=base+(terrace-base)*wear;
+        const rim=Math.max(Math.abs(x-platform.x)-147,Math.abs(z-platform.z)-131);
+        if(rim<145)ground=floor+(ground-floor)*fade(2,145,rim);
+        return ground;
+      }
+      const solids=gondolaStationSolids(platform.x,platform.z);
+      const post=(x,z,r)=>solids.push({kind:'gondola:post',role:'solid',shape:'ellipse',x,z,r,hw:r,hd:r,ang:0});
+      post(gate.x-91,gate.z,15);post(gate.x+91,gate.z,15);
+      for(const q of cable.slice(1,-1)){
+        const base=Math.min(90,25+q.height*.077);
+        for(const side of [-1,1])for(const end of [-1,1])post(q.x+164+side*base,q.z+end*base*.58,12);
+      }
+      const clear=(x,z)=>Math.abs(x-platform.x)<292 && Math.abs(z-platform.z)<164 ||
+        trail.some(seg=>segDist3d(seg,x,z).d<74);
+      world.props=world.props.filter(p=>!(p.hinterlandProp && xInValley(p)&&clear(p.x,p.z)));
+      function xInValley(p){return p.x>=4550&&p.x<=5830&&p.z>=3450&&p.z<=4850;}
+      const cedars=[];
+      const random=i=>{const v=Math.sin(i*17.31+.82)*7139.23;return v-Math.floor(v);};
+      for(let i=0;i<92;i++){
+        const t=random(i+11),seg=trail[i%trail.length],side=i%2?1:-1;
+        const dx=(seg.b.x-seg.a.x)/seg.len,dz=(seg.b.z-seg.a.z)/seg.len;
+        const offset=side*(147+210*random(i+38));
+        const x=seg.a.x+dx*t*seg.len+dz*offset,z=seg.a.z+dz*t*seg.len-dx*offset;
+        if(trail.some(piece=>segDist3d(piece,x,z).d<144) || Math.hypot(x-platform.x,z-platform.z)<370 ||
+          Math.hypot(x-trial.farm?.x,z-trial.farm?.z)<150 || cedars.some(q=>Math.hypot(q.x-x,q.z-z)<79))continue;
+        const size=168+random(i+233)*153;
+        cedars.push({x,z,size,yaw:random(i+300)*Math.PI*2});post(x,z,size*.042);
+      }
+      trial.lift={grove,gate,pass,platform,summit,cable,carAt,height,solids,cedars,floor,progress:0};
+      trial.observations.push({spot:'inland-lift-log',x:platform.x+171,z:platform.z-27,label:'山の運行日誌をひらく',
+        note:'窓口の日誌に「朝、杉の梢に雲。夕方、畑の煙が見える」とある。次の欄には上駅から届いた星形の消印。'});
+    }
+
+    // A coastal karst spring above the approved reef descent. Its pool, relief,
+    // footing and diving light all refer to this one mouth relative to the gate.
+    const REEF_MOUTH={dx:-78,dz:158,r:124};
+    function tidalGrotto(spot){
+      const {dx,dz,r}=REEF_MOUTH,x=spot.x+dx,z=spot.z+dz;
+      const ease=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
+      const radius=a=>r*(1+.18*Math.cos(2*a+.10)+.075*Math.sin(3*a+2.1)+.035*Math.sin(5*a+.8));
+      function height(px,pz,ground){
+        const dx=px-x,dz=pz-z;
+        if(Math.abs(dx)>330 || Math.abs(dz)>330)return ground;
+        const a=Math.atan2(dz,dx),u=Math.hypot(dx,dz)/radius(a);
+        if(u>=2.22)return ground;
+        const rim=ease((u-.77)/.45);
+        const crest=.5+.5*Math.sin(a+.16),shelf=Math.exp(-((u-1.48)**2)/.070);
+        const bedded=.70+.27*Math.cos(4*a-.41)+.13*Math.sin(8*a-.2);
+        const h=-54+68*rim+shelf*(6+(88+10*Math.cos(3*a))*bedded*crest**2.5);
+        return h+(ground-h)*ease((u-1.66)/.56);
+      }
+      const water=(wx,wz,rr)=>({kind:'reef:spring-water',role:'water',shape:'circle',x:wx,z:wz,hw:rr,hd:rr,r:rr,ang:0});
+      const solids=[water(x,z,77)];
+      for(let i=0;i<14;i++){
+        const a=i*Math.PI/7,edge=radius(a)-41;
+        solids.push(water(x+edge*Math.cos(a),z+edge*Math.sin(a),41));
+      }
+      for(let i=0;i<6;i++){
+        const a=.25+i*.35,rr=radius(a)*1.36,hw=24+4*Math.sin(i);
+        solids.push({kind:'reef:undercut',role:'solid',shape:'circle',x:x+rr*Math.cos(a),z:z+rr*Math.sin(a),hw,hd:hw,r:hw,ang:0});
+      }
+      return {x,z,r,radius,height,waterY:1,solids};
+    }
+    function attachHarbourWatershed(world,journal,registry){
+      const dx=4100,dz=3350,forest=woodlandMeadow(true);
+
+      const id=s=>'inland-'+s;
+      const localSpots=forest.spots,localPaths=forest.paths;
+      const local={...forest,spots:localSpots,paths:localPaths,entry:localSpots[0],regionId:'forest',minX:-forest.halfW,maxX:forest.halfW};
+      local.segments=pathSegments(local);
+      attachSurveyChannel(local,journal);
+      populateWoodlandMeadow(local);
+      const spots=localSpots.map(q=>({...q,x:q.x+dx,z:q.z+dz,id:id(q.id),zone:id(q.zone)}));
+      const newSpots=spots.concat(
+        sp('inland-dune','防風林の砂道',2280,5180,85,'path',1,{zone:'inland-woods'}),
+        sp('inland-hedge','山裾の生け垣',2670,5010,85,'path',1,{zone:'inland-woods'}),
+        sp('inland-south','潮風の林縁',2620,3770,85,'path',1,{zone:'inland-woods'}),
+        sp('inland-apron','魚棚の表通り',900,5290,45,'path',1,{zone:'port'}),
+        sp('inland-marketbend','市場の裏まわり',1580,5334,55,'path',1,{zone:'port'}),
+        sp('inland-yardturn','市場の荷さばき場',1610,4790,40,'path',0,{zone:'port'}),
+        sp('inland-netroad','網干しの辻',2050,3975,55,'path',1,{zone:'port'}),
+        sp('inland-sealane','浜の路地',1420,4030,55,'path',1,{zone:'port'}));
+      const addedPaths=localPaths.map(([a,b,k])=>[id(a),id(b),k]).concat([
+        ['dunes','inland-dune','narrow'],['inland-dune','inland-hedge','narrow'],
+        ['inland-hedge','inland-grove','narrow'],['port','inland-sealane','narrow'],
+        ['inland-sealane','inland-netroad','narrow'],['inland-netroad','inland-south','narrow'],
+        ['fishmarket','inland-yardturn','narrow'],['inland-yardturn','inland-marketbend','narrow'],
+        ['inland-apron','inland-marketbend','narrow'],['inland-marketbend','inland-dune','narrow'],
+        ['inland-south','inland-edgecamp','narrow'],['inland-hill','inland-fieldpath','narrow']]);
+      world.spots=world.spots.concat(newSpots);
+      world.paths=world.paths.concat(addedPaths);
+      world.segments.push(...pathSegments({spots:world.spots,paths:addedPaths}));
+      for(const zn of forest.zones){
+        const here=newSpots.filter(q=>q.zone===id(zn.id));
+        if(here.length)world.zones.push({...zn,id:id(zn.id),
+          x:here.reduce((a,s)=>a+s.x,0)/here.length,z:here.reduce((a,s)=>a+s.z,0)/here.length,spots:here.map(s=>s.id)});
+      }
+      const fade=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t);};
+      const reach=z=>fade(2810,3400,z);
+      const extent=z=>2500+3670*reach(z);
+      const mask=(x,z)=>fade(1990+150*Math.sin(z/360),2810+95*Math.sin(z/420),x)*reach(z);
+      const nativeLen=world.len;
+      const northLimit=x=>nativeLen+(dz+local.len-nativeLen)*fade(2240,2700,x);
+      const section=z=>{
+        const localZ=z-dz,p=brookSection(localZ);
+        const taper=fade(-180,120,localZ);
+        return {x:p.x+dx,z,w:p.w*taper};
+      };
+      const brookPts=local.expeditionWetland.pts.map(p=>section(dz+p.z));
+      const brook={id:'port-alder-brook',kind:'creek',half:56,pts:brookPts,nodes:[],crossings:streamCrossings3d(world,brookPts,[],[])};
+      world._streams3d=streams3d(world).concat(brook);
+      const distance=indexWetlandChannel(brook);
+      // Wind has cut a saddle through the former back edge of the beach.
+      // Both shoulders, the hollow between them and the lee slope are walkable.
+      function duneSaddle(x,z){
+        if(z<=5740 || z>=7100 || x<=1540 || x>=3030)return 0;
+        const along=z-6460,crest=2185+74*Math.sin(along/255);
+        const across=(x-crest)/(x<crest?255:365);
+        const shoulders=49+82*(1-Math.exp(-((along/240)**2)));
+        const edge=fade(5740,5960,z)*(1-fade(6800,7100,z))*
+          fade(1540,1720,x)*(1-fade(2770,3030,x));
+        return shoulders*Math.exp(-across*across)*edge;
+      }
+      // These old side/backdrop meshes were designed to seal a stage.
+      // Replace only the outcrops seated in this saddle with embedded shingle;
+      // keep the two large end rocks and all prop indices used by seeded art.
+      world.props=world.props.map(p=>{
+        // Keep the beach umbrellas by the water, clear the drying dune inland.
+        if(p.z>5740 && p.z<7100 && p.x-shoreX(world,p.z)>680 && objectType3d(p)==='parasol')
+          return {x:p.x,z:p.z,ang:p.ang,emoji:'🌿',layer:'ground',size:41,solid:false};
+        if(!['duneridge','seacliff'].includes(p.struct) ||
+            !['side','frame'].includes(p.layer) || p.x<1850 || p.x>2510 ||
+            p.z<6000 || p.z>6850)return p;
+        return {x:p.x,z:p.z,ang:p.ang,emoji:'🪨',layer:'ground',size:30+p.size*.022,solid:false};
+      });
+      const trial={dx,dz,mask,extent,northLimit,section,brook,distance,duneSaddle,survey:local,observations:[
+        {spot:'inland-grove',x:dx-788,z:dz+1420,label:'樹皮のくぼみを調べる',note:'樹液がしみ出す木肌に、小さな虫の食べ跡。遠くでカモメが鳴いている。'},
+        {spot:'inland-farmyard',x:dx+850,z:dz+1460,label:'収穫かごをのぞく',note:'籠には朝どれの青菜。畑の道から今日も港の魚市場へ運ばれる。'}
+      ]};
+      trial.observations.push(...local.expeditionWetland.observations.map(p=>({...p,x:p.x+dx,z:p.z+dz,source:p.spot,spot:id(p.spot)})));
+      world.hinterland=trial;
+      const shelf=world.harbour.artStudy?.reefWalk;
+      if(shelf){
+        // Both margins of the wave-cut platform are offset in real walking
+        // coordinates. The fossil bed keeps its original accessible shoulder.
+        shelf.spanAt=erodedShelfSpan;
+      }
+      world.maxX=6170;world.len=dz+local.len;
+      const imported=[];
+      for(const prop of local.props){
+        if(prop.z<80)continue;
+        const q={...prop,x:prop.x+dx,z:prop.z+dz};
+        // Leave an open sightline from the coastal woodland to the alder bridge.
+        // A single mature oak occupies the broader west shoulder of this stand.
+        if(q.emoji==='🌳' && Math.hypot(prop.x+369,prop.z-582)<12){
+          q.x-=142;q.z+=30;
+        }
+        // The crown-height opening on the west shoulder keeps the bend
+        // readable in both directions. Move the roots before furnishing,
+        // trunk collisions, ground litter and contact shade are derived.
+        if(q.emoji==='🌳' && q.x>2990 && q.x<3115 && q.z>5015 && q.z<5140){
+          q.x-=146;q.z-=47;
+        }
+        if(q.x>extent(q.z)-35)continue;
+        const tree=q.emoji==='🌲'||q.emoji==='🌳';
+        if(tree && world.segments.some(seg=>segDist3d(seg,q.x,q.z).d<seg.half+50))continue;
+        q.hinterlandTree=tree;q.hinterlandProp=true;
+        imported.push(q);
+      }
+      // A walkable oak ridge encloses the agricultural valley to the east.
+      // These outer groves are individually rooted and use ordinary solid trunks.
+      for(let i=0;i<115;i++){
+        const z=3600+hrand('ridge-z'+i)*4450;
+        const x=5430+hrand('ridge-x'+i)*665;
+        if(x>extent(z)-70 || Math.cos(x/180+z/255)<-.44)continue;
+        imported.push({x,z,size:105+hrand('ridge-size'+i)*61,emoji:i%5?'🌳':'🌲',layer:'wall',
+          solid:true,hinterlandTree:true,hinterlandProp:true});
+      }
+      // Two moisture-loving alders lean over the brook outside the bridge approach.
+      // Register their bases with the same collider builder as the older river trees.
+      const crossing=brook.crossings.find(c=>c.spot==='inland-reedbridge');
+      if(crossing)for(const [offset,side,size] of [[182,1,196],[-204,-1,161]]){
+        const z=crossing.z+offset,p=section(z),x=p.x+side*(p.w+52);
+        imported.push({x,z,size,emoji:'🌳',layer:'wall',solid:true,hinterlandTree:true,hinterlandProp:true,alderBankTree:true});
+      }
+      world.props.push(...imported);
+      if(/[?&]coastCity=1(?:&|$)/.test(globalThis.location?.search||''))attachShonaiTown(world,trial,fade,registry);
+      if(trial.city && /[?&]coastRainshadow=1(?:&|$)/.test(globalThis.location?.search||''))attachRainShadow(world,trial,fade);
+      if(/[?&]coastValley=1(?:&|$)/.test(globalThis.location?.search||''))attachHomeValley(world,trial,fade);
+      trial.farm=spots.find(p=>p.id==='inland-farmyard');
+      if(/[?&]coastGondola=1(?:&|$)/.test(globalThis.location?.search||''))attachGondolaValley(world,trial,fade);
+    }
     function* buildWorldSteps(regionId, registry, opts = {}) {
-      let base = opts.landscape ? woodlandMeadow() : WORLDS[regionId] || WORLDS.home;
+      let base = opts.landscape ? woodlandMeadow(opts.expeditionLand) : WORLDS[regionId] || WORLDS.home;
       if (regionId === 'sea' && world3dOn(regionId, opts)) {
         const berth = base.spots.find(q => q.id === 'breakwater');
         const apron = sp('quay', '桟橋の入口', berth.x + 335, berth.z, 72, 'path', 0, { zone: 'port' });
@@ -2810,6 +3708,7 @@
         backdrop: (local && local.backdrop) || base.backdrop || 'hills', lane: base.lane || [], wall: (local && local.wall) || base.wall || ['🌳'], hint: base.hint || ['✨'], edge: base.edge || '#8a7a5a', sky: base.sky || null, floor: base.floor || null, glowPath: !!base.glowPath,
         markStyle: base.marks || { color: '#88aa66', kind: 'tuft' }, ambience: base.ambience || null, entry: base.spots[0], hub: base.spots.find((s) => s.hub) || base.spots[1] || base.spots[0] };
       world.segments = pathSegments(base);
+      if(opts.landscape && opts.expeditionLand)attachSurveyChannel(world,opts.watershedJournal);
       const deckPath = world.segments.find(path => (path.a.id === 'quay' && path.b.id === 'breakwater') ||
         (path.a.id === 'islandPier' && path.b.id === 'quay'));
       if (deckPath) deckPath.half = 40;
@@ -2865,6 +3764,7 @@
           world.terrain = { kind: 'coast', side, pts };
           const xs = pts.map((q) => q[0]);
           if (side < 0) world.minX = Math.min(...xs); else world.maxX = Math.max(...xs);
+          if (world.harbour?.artStudy?.outerPort) attachOuterPort(world);
         } else if (t.kind === 'river' || t.kind === 'chasm') {
           // せかいを たてに よこぎる みずの すじ(はしの ある ところで みちが わたる)
           world.terrain = { kind: t.kind, pts: t.pts.map((q) => q.slice()), half: t.half || (t.kind === 'river' ? 165 : 210) };
@@ -3338,7 +4238,7 @@
         yield;
       }
       if (world.harbour) {
-        const { dock } = world.harbour;
+        const { piers } = world.harbour;
         world.marks = (world.marks || []).filter(p => !onHarbourPlot(world,p.x,p.z,p.size||15));
         world.props = world.props.filter(p => {
           if(world.harbour.artStudy?.harborLife && p.z>3180 && p.z<4470 &&
@@ -3347,19 +4247,60 @@
           if (regionId==='sea' && objectType3d(p)==='house' && !p.landmark) return false;
           if (onHarbourPlot(world,p.x,p.z,Math.max(30,(p.size||60)*.8))) return false;
           if (p.landmark || p.mid) return true;
-          if (regionId === 'jungle' || Math.abs(p.z-dock.z) < 620) {
+          if (regionId === 'jungle' || piers.some(dock => Math.abs(p.z-dock.z) < 620)) {
             const margin = Math.max(26, propVisualHalf(p));
             if (p.x - margin < Math.max(shoreX(world,p.z),shoreX(world,p.z-margin),shoreX(world,p.z+margin))) return false;
           }
-          if (p.x > dock.end-110 && p.x < dock.land+40 && Math.abs(p.z-dock.z) < 130) return false;
+          if (piers.some(dock => p.x > dock.end-110 && p.x < dock.land+40 && Math.abs(p.z-dock.z) < 130)) return false;
           return true;
         });
+      }
+      if (islandFringeOn(world)) {
+        // The lane palm at this named fork used to cover the traveller while
+        // reading the beach signs. Move its root before constructing geometry,
+        // contact shade and the collision grid; keep its coastal stand intact.
+        const palm=world.props.find(p=>p.emoji==='🌴' && p.layer==='lane' &&
+          Math.abs(p.x+225.75547)<.01 && Math.abs(p.z-463.95611)<.01);
+        if (palm) {palm.x=-512;palm.z=260;palm.solid=true;}
+      }
+      if(world.harbour?.artStudy?.harborLife && /[?&]coastHinterland=1(?:&|$)/.test(globalThis.location?.search||'')){
+        attachHarbourWatershed(world,opts.watershedJournal,registry);
+        if(world.regionId==='sea' && world.harbour.artStudy.panorama && world.harbour.artStudy.variant==='B' &&
+          !/[?&]coastDive=0(?:&|$)/.test(globalThis.location?.search||'')){
+          const spring=world.tidalGrotto=tidalGrotto(world.spots.find(s=>s.id==='seacave'));
+          // Keep seeded indices. Shift only unmarked scenery rooted inside the
+          // hollow before its trunk, canopy and physical obstacle are built.
+          world.props=world.props.map(p=>{
+            const dx=p.x-spring.x,dz=p.z-spring.z,d=Math.hypot(dx,dz);
+            if(p.struct==='seacliff' && p.layer==='frame' && dz<155 && dz>-800 && d<810){
+              // The former side-stage escarpment stood across the camera boom
+              // on the south and west banks. Weather it down into exposed skerries.
+              return {...p,struct:'searock',size:Math.min(143,p.size*.29)};
+            }
+            if(p.mid==='hero:seacave')return {...p,size:p.size*.51};
+            if(dx>236 && dx<490 && Math.abs(dz)<90 && objectType3d(p)==='palm'){
+              // Leave a view across the east bank. A trunk in the viewing
+              // corridor previously forced the near plane into the sandy floor.
+              return {...p,z:spring.z+144+34*Math.sin(dx*.018)};
+            }
+            if(p.struct==='searock' && p.layer==='side' && d<670)return {...p,size:p.size*.59};
+            if(d>spring.r*1.54 || p.mid || p.landmark)return p;
+            const a=d>1?Math.atan2(dz,dx):.8,r=spring.r*(1.91+.12*Math.cos(a*5));
+            return {...p,x:spring.x+r*Math.cos(a),z:spring.z+r*Math.sin(a)};
+          });
+        }
+        if(world.harbour.artStudy.outerPort && /[?&]coastShipyard=1(?:&|$)/.test(globalThis.location?.search||''))attachBoatwright(world);
       }
       // あたりはんてい: 「絵の 四角」では なく 地面に ついて いる ところ(COLLIDER)。
       // みちの 通行帯に 食いこむ ものは 自動で 縮める/外す ので、道は ぜったいに ふさがらない
       { const obs = []; for (let i = 0; i < world.props.length; i++) { const o = obstacleOf(world.props[i], world, i); if (o) obs.push(o); if (i % 120 === 119) yield; } world.obstacles = obs; }
       yield;
       appendHarbourObstacles(world, world.obstacles);
+      if(world.hinterland?.city)world.obstacles.push(...world.hinterland.city.walls);
+      if(world.hinterland?.dry)world.obstacles.push(...world.hinterland.dry.solids);
+      if(world.hinterland?.valley)world.obstacles.push(...world.hinterland.valley.solids);
+      if(world.hinterland?.lift)world.obstacles.push(...world.hinterland.lift.solids);
+      if(world.tidalGrotto)world.obstacles.push(...world.tidalGrotto.solids);
       world.collision = buildCollisionGrid(world.obstacles);
       world.moodSpots = world.spots.filter((q) => q.mood);   // ばしょ ごとの きぶん(ふつうは 0〜3 こ)
       // あたりはんていは じゅうみんの あとに つくるので、うまれた ばしょが 木や
@@ -4123,15 +5064,69 @@
       for (let i = 0; i < pts.length - 1; i++) { const [ax, az] = pts[i], [bx, bz] = pts[i + 1]; if (z >= az && z <= bz) return ax + (bx - ax) * ((z - az) / (bz - az || 1)); }
       return pts[pts.length - 1][0];
     }
+    function erodedShelfSpan(d){
+      const fan=30*(1-clamp((d+40)/145,0,1));
+      const left=14*Math.sin((d+21)*.026)+13*Math.cos(d*.014-.7);
+      const right=22*Math.sin(d*.0235+.7)+16*Math.cos(d*.040-.8);
+      return [this.z-this.half-fan-left,this.z+this.half+fan+right];
+    }
+    function reefShelfY(world,x,z){
+      const shelf=world.harbour?.artStudy?.reefWalk;
+      if(!shelf || Math.abs(z-shelf.z)>shelf.half+80)return null;
+      const d=shoreX(world,z)-x;
+      const span=shelf.spanAt?.(d);
+      if(span ? z<span[0]-.01 || z>span[1]+.01 : Math.abs(z-shelf.z)>shelf.half)return null;
+      if(d< -shelf.inland || d>shelf.reach)return null;
+      const bank=Math.max(0,1-Math.max(0,d)/145);
+      // Keep the central walkable rock above the highest driven wave.
+      // Its inland edge eases into the sand over the last eighty units.
+      const join=Math.min(1,Math.max(0,(d+shelf.inland)/80));
+      const terrace=span ? 4*Math.sin(d*.024+(z-shelf.z)*.017)+3.2*Math.tanh(3*Math.sin(.039*d-.028*(z-shelf.z))) : 0;
+      return (17+terrace+3*Math.sin((d+27)/67)+1.7*Math.cos((z-shelf.z)/29+d/110)+bank*2)*join;
+    }
     // みずの ある 地域は あるける よこはばが せまい(うみの なかへは はいらない)
     function clampToWorld(pt, world) {
       const hw = world.halfW || RULES.xBound;
       let lo = world.minX != null ? world.minX : -hw, hi = world.maxX != null ? world.maxX : hw;
       const sx = shoreX(world, pt.z);
-      if (sx != null) { if (world.terrain.side < 0) lo = sx + 30; else hi = sx - 30; }
-      const dock = world.harbour?.dock;
+      if(world.hinterland){
+        const h=world.hinterland;
+        hi=Math.min(hi,h.extent(pt.z));
+        if(h.dry){
+          const dry=h.dry,dist=dry.poolRadius(pt.x,pt.z);
+          if(dist<.84){
+            const a=Math.atan2((pt.z-dry.pool.z)/dry.pool.rz,(pt.x-dry.pool.x)/dry.pool.rx);
+            pt.x=dry.pool.x+dry.pool.rx*.84*Math.cos(a);pt.z=dry.pool.z+dry.pool.rz*.84*Math.sin(a);
+          }
+        }
+        const town=h.city;
+        if(town && town.weight(pt.x,pt.z)>.8 && Math.abs(pt.z-town.bridgeZ)>47){
+          const cx=town.riverX(pt.z),w=town.riverWidth(pt.z)*.92;
+          if(pt.x<cx)hi=Math.min(hi,cx-w);else lo=Math.max(lo,cx+w);
+        }
+        const z=pt.z-h.dz;
+        if(z>2020 && z<SPRING_Z){
+          const lake=h.section(pt.z);
+          const t=clamp((z-2020)/230,0,1),w=lake.w*.94*t*t*(3-2*t);
+          if(pt.x<lake.x)hi=Math.min(hi,lake.x-w);else lo=Math.max(lo,lake.x+w);
+        }
+      }
+      if (sx != null) { if (world.terrain.side < 0) lo = world.hinterland?Math.max(lo,sx+30):sx+30; else hi = sx - 30; }
+      if(world.expeditionWetland && pt.z>2020 && pt.z<SPRING_Z){
+        const lake=world.expeditionWetland.section(pt.z);
+        // Wading ends in the shallows. Both shores can be explored on foot.
+        const t=clamp((pt.z-2020)/230,0,1),wadeEdge=lake.w*.94*t*t*(3-2*t);
+        if(pt.x<lake.x)hi=Math.min(hi,lake.x-wadeEdge);
+        else lo=Math.max(lo,lake.x+wadeEdge);
+      }
+      const shelf=world.harbour?.artStudy?.reefWalk;
+      if(shelf && Math.abs(pt.z-shelf.z)<shelf.half+80){
+        const span=shelf.spanAt?.(sx-pt.x)??[shelf.z-shelf.half,shelf.z+shelf.half];
+        if(pt.z>=span[0]+13 && pt.z<=span[1]-13)lo=sx-shelf.reach+16;
+      }
+      const dock = pierAtZ(world.harbour, pt.z);
       if (dock && Math.abs(pt.z - dock.z) <= dock.halfWidth - 8) lo = Math.min(lo, dock.end + 8);
-      pt.x = clamp(pt.x, lo, hi); pt.z = clamp(pt.z, RULES.zMargin, world.len - RULES.zMargin); return pt;
+      pt.x = clamp(pt.x, lo, hi); pt.z = clamp(pt.z, RULES.zMargin, (world.hinterland?.northLimit(pt.x)??world.len) - RULES.zMargin); return pt;
     }
     // 地区の きぶん(mood)を いちで まぜる: ちかい 地区ほど つよく(きょりの 2じょうの ぎゃくすう)。three.js でも おなじ 値で きり・あかるさを きめられる
     const MOOD_DEFAULT = { light: 1, fog: 0, tint: null, walls: 1, anim: null, open: 1 };
@@ -4222,7 +5217,12 @@
       const before = penetrationAt(world, ox, oz, rad, skipWater);
       pt.x = nx; pt.z = nz;
       if (!noClamp) {
-        const dock = world.harbour?.dock;
+        const shelf=world.harbour?.artStudy?.reefWalk;
+        if(shelf && reefShelfY(world,ox,oz)!==null && nx<shoreX(world,nz)+30){
+          const span=shelf.spanAt?.(shoreX(world,nz)-nx)??[shelf.z-shelf.half,shelf.z+shelf.half];
+          pt.z=clamp(nz,span[0]+13,span[1]-13);
+        }
+        const dock = pierAtZ(world.harbour, oz);
         if (dock && harbourDeckY(dock, ox, oz) !== null && nx < shoreX(world, nz) + 30)
           pt.z = clamp(nz, dock.z - dock.halfWidth + 8, dock.z + dock.halfWidth - 8);
         clampToWorld(pt, world);
@@ -4561,6 +5561,7 @@
     }
     function createSimulation(init = {}) {
       let registry = init.registry || buildRegistry();
+      const watershedJournal=init.expeditionLand || /[?&]coastHinterland=1(?:&|$)/.test(globalThis.location?.search||'')?new Map():undefined;
       let world = null, party = [], player = null, nearest = null, frame = 0, curSpot = null, mood = Object.assign({}, MOOD_DEFAULT);
       const social = init.socialSession || root.NaotocchiRelationshipLife?.createSession({random:rand});
       let invitation = null, socialScan = 0;
@@ -4638,10 +5639,29 @@
       let gates = [], gateLock = null;
       // せいかつAI の かくにん用。ふだんの あそびでは 出さない(§50)
       let lifeDebug = false;
+      function arrivalOptions(locality) {
+        return {locality:locality ?? init.locality,world3d:init.world3d,landscape:init.landscape,
+          expeditionLand:init.expeditionLand,watershedJournal};
+      }
+      function prepareFerryArrival(regionId, registry, locality) {
+        const opts=arrivalOptions(locality);
+        return {regionId,key:worldBuildKey(regionId,registry,opts),
+          steps:buildWorldSteps(regionId,registry,opts),world:null};
+      }
       function enterRegion(regionId, opts = {}) {
+        const fromTrialLift = regionId==='star_stop' && opts.gondolaReturn && !!world?.hinterland?.lift;
         if(world)endAccompany('region_change');
         if (opts.registry) registry = opts.registry;
-        world = buildWorld(regionId, registry, { locality: opts.locality != null ? opts.locality : init.locality, world3d: init.world3d, landscape: init.landscape });   // world3d: テストだけ(ふだんは フラグ)
+        const options=arrivalOptions(opts.locality),survey=opts.ferrySurvey;
+        if(survey && survey.regionId===regionId && survey.key===worldBuildKey(regionId,registry,options)){
+          // A skip may catch the iterator halfway. Finish that same survey.
+          while(!survey.world){const step=survey.steps.next();if(step.done)survey.world=step.value;}
+          world=survey.world;
+        }else world=buildWorld(regionId,registry,options);   // world3d: テストだけ(ふだんは フラグ)
+        // Only the 3D of the survey ferry's two ports can be reused. The
+        // simulation, visitors and save discovery still start on the usual path.
+        if(watershedJournal && world.harbour)
+          world.ferrySceneryKey=worldBuildKey(regionId,registry,options);
         world.expr = exprCfg;   // 新しい せかいの 住民は expr なし から はじまる(まえの 地域の 表情は もちこまない)
         party = companionsOf(registry);
         // となりから 入って きた ときは、その connection の 入口 spot から はじめる。
@@ -4666,6 +5686,20 @@
         }
         curZoneId = null;
         gates = world.landscapeWeight ? [] : regionGates(regionId, world);
+        if (world.hinterland?.lift) {
+          const station=world.hinterland.lift.platform;
+          const original=regionGates('countryside',{spots:[{...station,id:'skyland'}]})
+            .find(g=>g.id==='countryside|star_stop');
+          gates.push({...original,spot:station,trialLift:true,manual:true,action:'星の上駅行きに のる'});
+        } else if (fromTrialLift) {
+          world.gondolaUpper=true;
+          world.gondolaOrigin=opts.gondolaOrigin || 'sea';
+          const platform=world.spots.find(s=>s.id==='stop');
+          world.obstacles.push(...gondolaStationSolids(platform.x,platform.z));
+          world.collision=buildCollisionGrid(world.obstacles);
+          gates=gates.map(g=>g.id==='countryside|star_stop' ?
+            {...g,to:'sea',at:'inland-lift-platform',trialLift:true,manual:true,action:'谷の下駅行きに のる'} : g);
+        }
         // 入って きた ばしょが そのまま 出口の ときは、その spot を いちど はなれる まで
         // 出口を ふうじる(入った しゅんかんに もどされて しまわない)。
         // **どの spot で ふうじたかを おぼえる**ので、そこから べつの 出口へ あるいて
@@ -4941,7 +5975,7 @@
         partner: a.partner ? a.partner.key : null, meet: a.meet ? a.meet.kind : null, tier: a.tier, energy: Math.round(a.energy * 100) / 100 } : null);
       const view = () => ({ regionId: world.regionId, world, residents: world.residents, party, player, camera: camFor(camFxOn), rig: camera, camFx, nearest, spot: curSpot, zone: mood.zone || null, mood, env: envNow, frame, lifeDebug, lifeOf });
       return {
-        RULES, enterRegion, step, talk, view, hitTest, dist, mapData, controls,
+        RULES, enterRegion, prepareFerryArrival, step, talk, view, hitTest, dist, mapData, controls,
         startAccompany, endAccompany, get invitation(){return invitation;},
         // いま 立って いる ところが 特殊な たてじくの のりば なら、それを かえす(UI が「のる」を 出す)
         gateHere: () => {
@@ -4953,8 +5987,10 @@
               return gatesAt(harbour.boardingSpot).find(g=>g.way==='sail') || null;
             }
           }
+          const liftGate=gates.find(g=>g.trialLift);
+          if(liftGate && Math.hypot(player.x-liftGate.spot.x,player.z-liftGate.spot.z)<=46)return liftGate;
           if (!curSpot) return null;
-          const nearby = gatesAt(curSpot.id).filter(g=>!harbour || g.way!=='sail');
+          const nearby = gatesAt(curSpot.id).filter(g=>!g.trialLift && (!harbour || g.way!=='sail'));
           return nearby.find(g => g.manual) || resolveGate(nearby, { x: player.x, z: player.z, kind: ['vertical', 'sea'] });
         },
         get gates() { return gates; },
@@ -6567,8 +7603,7 @@
         drawDistant(world, e, light, tl, now); // Phase 4D-2
         if (mood.fog > 0.02) { const fc = (SKY_OVERRIDE[world.regionId] || tl.sky)[1]; ctx.fillStyle = shade(fc, wl, '#ffffff', 0); ctx.globalAlpha = Math.min(0.85, mood.fog * 1.3); ctx.fillRect(0, HOR - H * 0.17, W, H * 0.17 + 4); ctx.globalAlpha = 1; }
         drawGround(world, e, tl, wl, light, now);
-        if (world.harbour) {
-          const d = world.harbour.dock;
+        for (const d of world.harbour?.piers || []) {
           ctx.fillStyle = sh('#aa8257');
           fillWorldPoly([[d.end,d.z-d.halfWidth],[d.land,d.z-d.halfWidth],[d.land,d.z+d.halfWidth],[d.end,d.z+d.halfWidth]]);
         }
@@ -8114,20 +9149,14 @@
     // prepare で 組んだ world を commit の buildWorld に 1 かい だけ わたす(同じ 到着で 2 かい 組まない)。メモリの なか だけ
     var corridorHandoff = null;
     const CORRIDOR_HANDOFF_STATS = { offers: 0, hits: 0, misses: 0, drops: 0 };
-    // 組んだ ときと 同じ 条件か(住民の 台帳・まち・じかん・てんき・きせつ・ひづけ)。ちがえば つかわず、いつもどおり 組む
-    function corridorWorldKey(regionId, registry, opts) {
-      const e = env(), day = typeof S.dailyKey === 'function' ? S.dailyKey() : '';
-      const loc = opts && opts.locality ? opts.locality.profileId || opts.locality.name || '' : '';
-      return JSON.stringify([regionId, loc, e.time, e.weather, e.season, day, registry ? registry.residents : null, registry ? registry.naoto : null, world3dOn(regionId, opts)]);
-    }
-    function offerCorridorWorld(regionId, registry, opts, world, key) { corridorHandoff = { regionId, key: key || corridorWorldKey(regionId, registry, opts), world }; CORRIDOR_HANDOFF_STATS.offers++; }
+    function offerCorridorWorld(regionId, registry, opts, world, key) { corridorHandoff = { regionId, key: key || worldBuildKey(regionId, registry, opts), world }; CORRIDOR_HANDOFF_STATS.offers++; }
     function dropCorridorWorld() { if (corridorHandoff) CORRIDOR_HANDOFF_STATS.drops++; corridorHandoff = null; }
     // buildWorld の いりぐちで よぶ。1 かい きり(あっても なくても ここで からに する)
     function takeCorridorWorld(regionId, registry, opts) {
       const h = corridorHandoff;
       if (!h) return null;
       corridorHandoff = null;
-      if (h.regionId === regionId && h.key === corridorWorldKey(regionId, registry, opts)) { CORRIDOR_HANDOFF_STATS.hits++; return h.world; }
+      if (h.regionId === regionId && h.key === worldBuildKey(regionId, registry, opts)) { CORRIDOR_HANDOFF_STATS.hits++; return h.world; }
       CORRIDOR_HANDOFF_STATS.misses++;
       return null;
     }
@@ -8658,10 +9687,11 @@
     // ちずの もと(mapData)から え の じゅんびを する。え は まだ かかない
     function mapLayout(md, W, H, zoom, panX, panY) {
       const P = MAP_TUNING.pad;
-      const wW = md.halfW * 2, wH = md.len;
+      const left=md.minX??-md.halfW,right=md.maxX??md.halfW;
+      const wW = right-left, wH = md.len;
       const base = Math.min((W - P * 2) / wW, (H - P * 2) / wH);
       const s = base * zoom;
-      const cx = W / 2 + panX, cy = H / 2 + panY;
+      const cx = W / 2 + panX - (right+left)*s/2, cy = H / 2 + panY;
       // よこ: せかいの x そのまま。たて: おくへ いくほど うえ(あるいて きた ほうが した)
       const toX = (x) => cx + x * s;
       const toY = (z) => cy + (wH / 2 - z) * s;
@@ -8721,6 +9751,18 @@
           mc.beginPath(); mc.moveTo(edge, toY(t.pts[0][1]));
           for (const [x, z] of t.pts) mc.lineTo(toX(x), toY(z));
           mc.lineTo(edge, toY(t.pts[t.pts.length - 1][1])); mc.closePath(); mc.fill();
+        } else if(t.kind==='creek') {
+          // Trace the two banks of the rendered strip. A round brush centred
+          // on a wide lake sample would cover its narrowing inlet and footpath.
+          const banks=t.pts.map(([x,z,w],i,pts)=>{
+            const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)];
+            const dx=b[0]-a[0],dz=b[1]-a[1],offset=.88*w/(Math.hypot(dx,dz)||1);
+            return [[toX(x+dz*offset),toY(z-dx*offset)],[toX(x-dz*offset),toY(z+dx*offset)]];
+          });
+          mc.beginPath();mc.moveTo(...banks[0][0]);
+          for(const bank of banks)mc.lineTo(...bank[0]);
+          for(let i=banks.length-1;i>=0;i--)mc.lineTo(...banks[i][1]);
+          mc.closePath();mc.fill();
         } else {
           mc.lineWidth = Math.max(2.5, (t.half || 200) * 2 * s); mc.lineJoin = 'round'; mc.lineCap = 'round';
           mc.beginPath(); t.pts.forEach(([x, z], i) => (i ? mc.lineTo(toX(x), toY(z)) : mc.moveTo(toX(x), toY(z)))); mc.stroke();
@@ -9271,6 +10313,47 @@
       const stack = [];
       const worldBtn = box.querySelector('.mgr-map-world');
       const closeBtn = box.querySelector('.mgr-map-close');
+      let closeRelief=null, mapClosed=false;
+      if(hooks.relief){
+        const reliefBtn=document.createElement('button');
+        reliefBtn.type='button';reliefBtn.className='mg-tap-btn';reliefBtn.textContent='立体';
+        closeBtn.before(reliefBtn);
+        reliefBtn.onclick=async()=>{
+          reliefBtn.disabled=true;
+          try{
+            const {openRelief}=await import('./art/coast/relief.mjs');
+            const data=hooks.relief();
+            if(data.survey){
+              const {basinSurvey}=await import('./art/coast/basin-survey.mjs');
+              if(mapClosed)return;
+              data.basin=basinSurvey(data.world,data.player,data.outerPort,data.discovery.layers,data.walkingPierHeight);
+            }
+            if(!mapClosed)closeRelief=openRelief(box,data,()=>{closeRelief=null;reliefBtn.focus();});
+          }catch{tip.textContent='立体地図を読み込めませんでした。もう一度お試しください。';tip.classList.remove('hidden');}
+          finally{reliefBtn.disabled=false;}
+        };
+      }
+      if(hooks.notes){
+        const notesTitle=hooks.notesTitle||'磯の手帳';
+        const notesBtn=document.createElement('button');
+        notesBtn.type='button';notesBtn.className='mg-tap-btn';notesBtn.textContent=notesTitle;
+        // Keep the bottom row of map controls reachable at phone width.
+        box.querySelector('.mgr-map-top').appendChild(notesBtn);
+        notesBtn.onclick=()=>{
+          const panel=document.createElement('section');
+          panel.setAttribute('aria-label',notesTitle);
+          panel.style.cssText='position:absolute;inset:4%;overflow:auto;z-index:12;padding:18px;background:#fff7e5;color:#384640;border:1px solid #9d977d;border-radius:12px';
+          const title=document.createElement('h3');title.textContent=notesTitle;panel.appendChild(title);
+          const entries=hooks.notes();
+          if(!entries.length){const p=document.createElement('p');p.textContent=hooks.emptyNotes||'桟橋の竿で魚を釣ったり、磯で貝やカニを見つけたりすると、ここに記録されます。';panel.appendChild(p);}
+          for(const entry of entries){
+            const name=document.createElement('strong'),detail=document.createElement('p');
+            name.textContent=entry.count==null?entry.name:entry.name+'　×'+entry.count;detail.textContent=entry.detail;panel.append(name,detail);
+          }
+          const backBtn=document.createElement('button');backBtn.type='button';backBtn.textContent='手帳を閉じる';
+          backBtn.onclick=()=>{panel.remove();notesBtn.focus();};panel.appendChild(backBtn);box.appendChild(panel);backBtn.focus();
+        };
+      }
       // ほかの 地域の ちずは、セーブの きろみから 組む(そこへ ワープは しない #32)
       const foreignCache = new Map();
       let registry = null;
@@ -9414,7 +10497,7 @@
         } else { panX *= z1 / z0; panY *= z1 / z0; } // がめんの まんなかは そのまま
         zoom = z1; draw();
       });
-      const close = () => { if (!box.parentNode) return; box.parentNode.removeChild(box); if (typeof window !== 'undefined') window.removeEventListener('resize', onResize); if (hooks.onClose) hooks.onClose(); };
+      const close = () => { if (!box.parentNode) return; mapClosed=true; closeRelief?.(); box.parentNode.removeChild(box); if (typeof window !== 'undefined') window.removeEventListener('resize', onResize); if (hooks.onClose) hooks.onClose(); };
       closeBtn.addEventListener('click', () => { if (!back()) close(); });
       worldBtn.addEventListener('click', goWorld);
       const onResize = () => { measure(); draw(); };
@@ -9447,8 +10530,9 @@
       const landscape = /[?&]meguruLand=1(?:&|$)/.test(q);
       const regionId0 = landscape || exprQaOn ? 'forest' : regionOf(state.regionId, 'meguru:start');
       // 表情 QA の あいだは セーブに なにも 書かない(であった・はなした・spot / ちずの きろく。QA の 住民や forest の 発見を のこさない)
-      const persistOk = !exprQaOn && !landscape;
-      const sim = createSimulation({ landscape, socialSession, regionId: regionId0, locality, discovered: typeof S.discoveredSpots === 'function' ? S.discoveredSpots(regionId0) : [],
+      const persistOk = !exprQaOn && !landscape && !/[?&]coastHinterland=1(?:&|$)/.test(q);
+      const expeditionLand=landscape && /[?&]expeditionLand=1(?:&|$)/.test(q);
+      const sim = createSimulation({ landscape, expeditionLand, socialSession, regionId: regionId0, locality, discovered: typeof S.discoveredSpots === 'function' ? S.discoveredSpots(regionId0) : [],
         residentExpression: !/[?&]mgexpr=0(?:&|$)/.test(q), forceEmotion: forceM ? forceM[1] : null,
         registry: exprQaOn ? expressionQaRegistry() : undefined });
       let running = true, rafId = null, last = null, frame = 0, banner = null, bannerUntil = 0, lastHint = null;
@@ -9525,7 +10609,9 @@
       });
       wrap.addEventListener('pointermove', e => {
         if (e.pointerId !== lookPointer) return;
-        lookControls.orbit(e.clientX - lookX, e.clientY - lookY);
+        const dx=e.clientX-lookX, dy=e.clientY-lookY;
+        if(trans?.lift && (dx || dy))trans.userOrbit=true;
+        lookControls.orbit(dx, dy);
         lookX = e.clientX; lookY = e.clientY;
       });
       const endLook = e => {
@@ -9933,7 +11019,7 @@
         closeSocialChoices();
         sim.enterRegion(regionId, { registry: exprQa ? expressionQaRegistry() : buildRegistry(), locality: typeof S.selectedLocality === 'function' ? S.selectedLocality() : null,
           discovered: typeof S.discoveredSpots === 'function' ? S.discoveredSpots(regionId) : [], at: opts.at || null, heading: opts.heading,
-          carry: opts.carry || null });
+          ferrySurvey: opts.ferrySurvey, gondolaReturn: opts.gondolaReturn, gondolaOrigin: opts.gondolaReturn ? regionOf(getState().regionId,'meguru:lift-origin') : null, carry: opts.carry || null });
         loadMapRecords(regionId);
         preload();
         sim.setEnv(env());
@@ -9966,6 +11052,7 @@
         if (trans) return;                                   // 二重に はじめない(§33)
         closeSocialChoices();
         sim.endAccompany('region_change');
+        if (g.trialLift) return boardGondola(g);
         if (tryCorridor(g)) return;                          // home|forest は あるいて こえる(ほかは この まま) // Phase 4E-2
         if (sim.busy) sim.endTalk();                         // はなしを おえて から こえる(§31)
         const key = `${g.id}:${g.to}`;
@@ -9978,8 +11065,23 @@
         crossedBefore.add(key);
         trans = { g, plan, voyage, t: 0, phase: plan.phases[0], swapped: false, released: false, first: false, keep: pad.vector() };
         setAct(null);
+        const descent=g.from==='sea' && g.to==='deepsea' && g.at==='reef';
+        const ascent=g.from==='deepsea' && g.to==='sea' && g.at==='seacave';
+        if(renderer.reefPassageDepth > 0 && (descent || ascent)){
+          const mouth=sim.world.spots.find(s=>s.id===(descent?'seacave':'reef'));
+          trans.dive={down:descent,span:renderer.reefPassageDepth,seconds:reducedMotion?1.6:plan.repeat?6.5:9,
+            since:perfNow(),dx:sim.player.x-mouth.x,dz:sim.player.z-mouth.z};
+          diveGauge.hidden=false;
+        }
         if (voyage) {
+          if(Number.isFinite(destination?.photoYaw))guide.onclick();
           trans.duration=reducedMotion ? 8 : 24;
+          if (/[?&]harborLife=1(?:&|$)/.test(q) && /[?&]seaScenery=1(?:&|$)/.test(q) && /[?&]coastArt=B(?:&|$)/.test(q)){
+            trans.passageWind=renderer.soundscape?.()?.air?.wind ?? .5;
+            if(surveyedCoast)trans.travelClockAt=perfNow();
+            if(!/[?&]coastStreaming=blocking(?:&|$)/.test(q))
+              trans.survey=sim.prepareFerryArrival(g.to,exprQa?expressionQaRegistry():buildRegistry(),S.selectedLocality?.());
+          }
           trans.deck={across:-.65,along:1.65,player:{...sim.player},party:sim.party.slice(0,2).map(a=>({...a}))};
           sim.camera.yaw=-Math.PI*.78;
           setAct({kind:"skipVoyage",label:"入港まで スキップ"});
@@ -9989,21 +11091,83 @@
         transCue(plan.phases[0]);
         hintEl.textContent = (HINT_BY_WAY[plan.way] || HINT_BY_WAY.walk)(g);
       }
+      function boardGondola(g) {
+        const down=g.way==='down';
+        // The sky station keeps its native spot and walking world. Both directions
+        // fly the same physical cable in the mainland coordinate system.
+        if(down)enterWorld('sea',{at:g.at,quiet:true});
+        const line=sim.world.hinterland.lift;
+        line.progress=down?1:0;
+        trans={lift:true,g,down,elapsed:0,duration:reducedMotion?4:18,docked:false,travelClockAt:perfNow()};
+        // The open side faces across the valley. Riders can orbit from here.
+        sim.camera.yaw=Math.PI*.44;sim.camera.pitch=.20;
+        showSpot({label:down?'ゴンドラ・下り':'ゴンドラ・上り'});
+        travelBtn.disabled=homeBtn.disabled=true;mapBtn.disabled=false;
+        setAct({kind:'skipGondola',label:'駅まで スキップ'});
+        hintEl.textContent=down?'杉林と畑を見ながら、谷の駅へ降りていく。':'山腹の支柱を越え、雲の上の停留所へ。';
+      }
+      // A delayed animation frame can predate boarding. Move the vehicle by
+      // visible elapsed time while walking and deck input keep their short steps.
+      function passageSeconds(trip,fallback) {
+        if(trip.travelClockAt===undefined)return fallback;
+        const tick=perfNow(),previous=trip.travelClockAt;
+        trip.travelClockAt=document.hidden?null:tick;
+        return document.hidden || previous===null ? 0 : Math.max(0,tick-previous)/1000;
+      }
+      function rideGondola(now) {
+        const trip=trans,line=sim.world.hinterland.lift;
+        trip.elapsed=Math.min(trip.duration,trip.elapsed+passageSeconds(trip,0));
+        const t=trip.elapsed/trip.duration,eased=t*t*(3-2*t);
+        line.progress=trip.down?1-eased:eased;
+        const car=line.carAt(line.progress),yaw=sim.camera.yaw;
+        sim.player.x=sim.camera.x=car.x;sim.player.z=sim.camera.z=car.z;
+        const player={...sim.player,deckHeight:car.height,moving:false};
+        const party=sim.party.map((a,i)=>({...a,x:car.x+(i?34:-34),z:car.z+18,deckHeight:car.height,moving:false}));
+        if(frame%30===0)sim.setEnv(env());
+        const view=sim.view();
+        renderer.draw({...view,frame,player,party,gondolaProgress:line.progress,camera:{...view.camera,x:car.x,z:car.z,yaw}},now);
+        if(t===1 && !trip.docked){
+          trip.docked=true;showSpot({label:trip.down?'谷の下駅':'星の上駅'});setAct({kind:'leaveGondola',label:trip.down?'谷の下駅で おりる':'星の上駅で おりる'});
+          hintEl.textContent='扉が開いた。足元のホームへ降りられる。';
+        }
+      }
+      function leaveGondola() {
+        closePassageMap?.();
+        const trip=trans, yaw=sim.camera.yaw, pitch=sim.camera.pitch;
+        if(trip.down){
+          const platform=sim.world.hinterland.lift.platform;
+          sim.setPlayer(platform.x,platform.z);
+          if(!trip.userOrbit){sim.camera.yaw=.09;sim.camera.pitch=.09;}
+        } else enterWorld('star_stop',{at:'stop',heading:trip.userOrbit?yaw:0,gondolaReturn:true,quiet:true});
+        if(trip.userOrbit){sim.camera.yaw=yaw;sim.camera.pitch=pitch;}
+        sim.placeParty();trans=null;setAct(null);lastHint=null;last=null;
+        travelBtn.disabled=mapBtn.disabled=homeBtn.disabled=false;hud();
+      }
       function sail(dt, now) {
         const trip=trans, deck=trip.deck;
-        trip.t=Math.min(trip.duration,trip.t+dt);
+        trip.t=Math.min(trip.duration,trip.t+passageSeconds(trip,dt));
         const progress=trip.t/trip.duration;
+        const fromIsland=trip.g.from==='jungle';
+        if(trip.passageWind!=null && !trip.navigation){
+          trip.navigation=renderer.ferryChart?.();
+          if(trip.navigation){
+            seaChart.style.lineHeight='1.35';
+            seaChart.querySelector('[data-geography]').innerHTML=trip.navigation.chart;
+          }
+        }
+        const chart=trip.navigation?.position(fromIsland,progress);
         if (!seaChart.hidden) {
-          const k = trip.g.from==='sea' ? progress : 1-progress;
-          shipDot.setAttribute('cx', String(246-194*k));
-          shipDot.setAttribute('cy', String(38+90*k));
+          const k=fromIsland ? 1-progress : progress;
+          const dot=chart?trip.navigation.paper(chart):{x:246-194*k,y:38+90*k};
+          shipDot.setAttribute('cx', String(dot.x));
+          shipDot.setAttribute('cy', String(dot.y));
           seaChart.querySelector('output').textContent = (progress===1?'接岸':progress<.2?'出港':progress>.8?'入港':'外洋')+'　'+Math.round(progress*100)+'%';
         }
         // Switch coastal terrain only in open water, with the vessel and deck camera
         // expressed in the incoming coast's frame of reference.
         if(progress>=.5 && !trip.swapped) {
           const yaw=sim.camera.yaw, pitch=sim.camera.pitch;
-          enterWorld(trip.g.to,{quiet:true}); trip.swapped=true;
+          enterWorld(trip.g.to,{quiet:true,ferrySurvey:trip.survey}); trip.swapped=true;trip.survey=null;
           sim.camera.yaw=wrapAngle(yaw+Math.PI); sim.camera.pitch=pitch; trip.lastYaw=-Math.PI/2;
           setAct({kind:'skipVoyage',label:'入港まで スキップ'});
           hintEl.textContent=(trip.g.to==='jungle'?'島の港':'本土の港')+'が見えてきた。';
@@ -10017,7 +11181,9 @@
           sim.camera.yaw=wrapAngle(sim.camera.yaw+wrapAngle(trip.lastYaw-yaw));
         }
         trip.lastYaw=yaw;
-        const motion={x:berth.x-6500*ease,z:berth.z+520*slip,yaw,speed:Math.min(1,offshore*5)};
+        const local=chart ? trip.navigation.local(sim.world.regionId,chart) : {x:berth.x-6500*ease,z:berth.z+520*slip};
+        const motion={...local,yaw,speed:Math.min(1,offshore*5)};
+        if(trip.passageWind!=null)motion.passage={fromIsland,progress,wind:trip.passageWind,chart};
         const look=sim.camera.yaw, input=seaChart.hidden ? pad.vector() : {x:0,y:0};
         const dx=Math.cos(look)*input.x-Math.sin(look)*input.y;
         const dz=-Math.sin(look)*input.x-Math.cos(look)*input.y;
@@ -10051,6 +11217,18 @@
         const view=sim.view();
         renderer.draw({...view,frame,player:deck.player,party:deck.party,sailing:motion,
           camera:{...view.camera,x:deck.player.x,z:deck.player.z,yaw:look,dist:ACTOR_SIZE*4.2}},now);
+        if(trip.survey){
+          // CPU only; no second WebGL scene, actors, observers or save writes.
+          // Process one generation slice after displaying each sailing frame.
+          const survey=trip.survey;
+          try{
+            const budget=clamp((dt*1000-12)*.22,4,38);
+            if(!survey.world){
+              const until=perfNow()+budget;
+              do{const step=survey.steps.next();if(step.done)survey.world=step.value;}while(!survey.world && perfNow()<until);
+            }else renderer.prepareFerryGround?.(survey.world,budget,survey.key);
+          }catch(error){trip.survey=null;console.warn('Ferry ground preparation',error);}
+        }
         if(progress===1 && !trip.docked) {
           trip.docked=true;
           hintEl.textContent='接岸しました。甲板で景色を楽しんだら、桟橋へ降りよう。';
@@ -10062,7 +11240,7 @@
         S.enterRegionByMove?.(trans.g.to,{by:'boat'});
         sim.setPlayer(landing.x,landing.z);
         sim.player.heading=sim.camera.yaw=landing.heading;
-        sim.placeParty(); seaChart.hidden=true; trans=null; setAct(null); lastHint=null; last=null;
+        sim.placeParty(); closePassageMap?.(); seaChart.hidden=true; trans=null; setAct(null); lastHint=null; last=null;
         travelBtn.disabled=mapBtn.disabled=homeBtn.disabled=false; hud();
       }
       function stepTransition(dt) {
@@ -10080,7 +11258,11 @@
           const r = typeof S.enterRegionByMove === 'function' ? S.enterRegionByMove(g.to, { by }) : { ok: false };
           trans.first = !!(r && r.first);
           // むきと からだの いきおいを ひきつぐ(こえた しゅんかんに ふりむかない・とまらない)
+          const diveLook=trans.dive?{yaw:sim.camera.yaw,pitch:sim.camera.pitch}:null;
+          if(diveLook)carry.yaw=null; // The rig already keeps the exact look direction.
           enterWorld(g.to, { at: g.at, heading: g.enterFacing != null ? g.enterFacing : 0, carry, quiet: true });
+          if(diveLook){sim.camera.yaw=diveLook.yaw;sim.camera.pitch=diveLook.pitch;}
+
         }
         // settle の あたまで 操作を もどす。え の うえでは まだ おちついて いく(§8)
         if (!trans.released && trans.t >= plan.releaseAt) {
@@ -10089,6 +11271,7 @@
         }
         if (trans.t >= plan.total) {
           const g = trans.g, first = trans.first;
+          if(trans.dive)diveGauge.hidden=true;
           trans = null;
           travelBtn.disabled = false; mapBtn.disabled = false; homeBtn.disabled = false;
           last = null;
@@ -10286,7 +11469,7 @@
           if (corrFault && corrFault.registry) throw new Error('test registry failure');
           const registry = buildRegistry(), popts = { locality: typeof S.selectedLocality === 'function' ? S.selectedLocality() : null };
           pre.registry = registry; pre.opts = popts;
-          pre.key = corridorWorldKey(c.g.to, registry, popts);    // 組みはじめ の じかん・てんき で きめる(かわったら 着いた ときに つかわない)
+          pre.key = worldBuildKey(c.g.to, registry, popts);    // 組みはじめ の じかん・てんき で きめる(かわったら 着いた ときに つかわない)
           pre.it = buildWorldSteps(c.g.to, registry, popts);
         } catch (err) { preloadFail(c, err); }
       }
@@ -10344,7 +11527,7 @@
         const pre = c.pre, h = corridorHandoff;
         if (corrFault && corrFault.commit) return false;
         return pre.state === 'ready' && corr === c && !!h && h.regionId === c.g.to && pre.conn === c.g.id && pre.to === c.g.to
-          && c.walk.state.s >= c.walk.spec.walkLength && h.key === corridorWorldKey(c.g.to, buildRegistry(), { locality: typeof S.selectedLocality === 'function' ? S.selectedLocality() : null });
+          && c.walk.state.s >= c.walk.spec.walkLength && h.key === worldBuildKey(c.g.to, buildRegistry(), { locality: typeof S.selectedLocality === 'function' ? S.selectedLocality() : null });
       }
       // 着いた ときの きまり: 組みかけ なら のこりを いま 組む。つかえなければ すてて、4E-2 の 着き方(ここで 組む)に まかせる
       function preloadFinish(c) {
@@ -10522,10 +11705,16 @@
         const st = getState();
         // 「たび」などの オーバーレイが かぶさって いる あいだは、せかいを すすめない。
         // とじたら そのまま つづきから(ロックを のこさない)
-        if (typeof S.menuOpen === 'function' && S.menuOpen()) { last = null; rafId = requestAnimationFrame(frameFn); return; }
+        if (typeof S.menuOpen === 'function' && S.menuOpen()) {
+          if(trans?.dive)trans.dive.since=null;
+          if(trans?.travelClockAt!==undefined)trans.travelClockAt=null;
+          last = null; rafId = requestAnimationFrame(frameFn); return;
+        }
         if (corr) { stepCorridor(dt, now); rafId = requestAnimationFrame(frameFn); return; } // Phase 4E-2
+        if(trans?.lift){rideGondola(now);rafId=requestAnimationFrame(frameFn);return;}
         if(trans?.voyage) {
-          sail(Math.min(.25,(now-last0)/1000),now);
+          const elapsed=Math.max(0,(now-last0)/1000);
+          sail(Math.min(.25,elapsed),now);
           rafId=requestAnimationFrame(frameFn);return;
         }
         if (trans) {
@@ -10548,14 +11737,36 @@
             else if (ev.type === 'mark' && ev.first) newMarks.push(ev.mark.mid);
           }
           flushMarks();
-          stepTransition(dt);
-          renderer.draw(sim.view(), now);
-          if (trans && !trans.voyage) drawTransition(ctx2d, trans);
+          let transitionStep=dt;
+          const waitingForDepthSwap=trans.dive && !trans.swapped;
+          if(trans.dive){
+            const d=trans.dive,tick=perfNow();
+            const elapsed=d.since===null || document.hidden?0:Math.max(0,tick-d.since)*.001;
+            transitionStep=Math.min(elapsed/d.seconds,.066)*trans.plan.total;
+            d.since=document.hidden?null:tick;
+          }
+          stepTransition(transitionStep);
+          const walking=sim.view();
+          if(trans?.dive){
+            const k=clamp(trans.t/trans.plan.total,0,1),e=k*k*(3-2*k);
+            const d=trans.dive,depth=d.span*(d.down?e:1-e);
+            diveMeter.value=depth/d.span;
+            const label=(d.down?'海食洞から潜水':'サンゴ礁から浮上')+'　水深 '+Math.round(depth/d.span*100)+'%';
+            if(diveText.textContent!==label)diveText.textContent=label;
+            renderer.draw({...walking,diving:{progress:k,depth,span:d.span,mouth:REEF_MOUTH,dx:d.dx,dz:d.dz,reduced:trans.plan.reduced}},now);
+            if(waitingForDepthSwap && trans.swapped)d.since=document.hidden?null:perfNow();
+          }else{
+            renderer.draw(walking, now);
+            if(trans && !trans.voyage)drawTransition(ctx2d,trans);
+          }
           rafId = requestAnimationFrame(frameFn);
           return;
         }
         // 表情 QA は forest に とどまる(セーブの regionId には したがわず、書きもしない)
-        if (!exprQa && !landscape) { const rid = regionOf(st.regionId, 'meguru:frame'); if (rid !== sim.world.regionId) enterWorld(rid); }
+        if (!exprQa && !landscape) {
+          const rid = regionOf(st.regionId, 'meguru:frame');
+          if (rid !== sim.world.regionId && rid !== sim.world.gondolaOrigin) enterWorld(rid);
+        }
         if (frame % 30 === 0) { const nx = env(); const changed = nx.time !== sim.env.time || nx.weather !== sim.env.weather; sim.setEnv(nx); if (changed) hud(); }
         if (frame % 30 === 0) syncDistant(); // Phase 4D-2
         // Phase 4E-4A: あるける 出口に ちかづいたら corridor の 絵を さきに デコードし、おわったら 入口の したく(1 frame 1 くぎり)。
@@ -10572,11 +11783,30 @@
         // canvas いがいの たかさ そのもの(usedPx)も 見る
         if (frame % 30 === 15 && (Math.abs(availHeight() - lastWant) > 6 || Math.abs(usedPx() - lastUsed) > 6)) layoutCanvas();
         const events = sim.step(dt, pad.vector(), renderer.is3D);
+        if(destination?.waypoints || frame%6===0)updateGuide();
         if (frame % 6 === 0) {
-          updateGuide();
+          const inland=sim.world.hinterland;
+          if(inland && inland.mask(sim.player.x,sim.player.z)>.32){
+            const x=sim.player.x-inland.dx,z=sim.player.z-inland.dz;
+            const zone=inland.survey.expeditionWetland.region(x,z),section=inland.section(sim.player.z);
+            const waterside=section.w>0 && Math.abs(section.x-sim.player.x)<section.w+120;
+            const room=inland.city?.roomAt(sim.player.x,sim.player.z);
+            const name=room?inland.city.label[room.kind]:sim.spot?.id.startsWith('inland-')?sim.spot.label:
+              inland.valley?.weight(sim.player.x,sim.player.z)>.52?'湖東の家並み':
+              inland.dry?.weight(sim.player.x,sim.player.z)>.52?'雨陰の砂岩台地':
+              inland.city?.weight(sim.player.x,sim.player.z)>.55?'庄内川のまち':
+              zone==='snow'?'風紋の雪原':zone==='mountain'?'氷河の尾根':waterside?(z>2020?'水鏡湖の岸':'ハンノキの小川'):
+              x>210?'丘の農村':'こならの森';
+            spotEl.textContent=name;spotEl.classList.remove('hidden');
+          }
           if (landscape) {
             const weight = meadowWeight(sim.player.x, sim.player.z);
-            spotEl.textContent = weight < .32 ? 'こならの森' : weight > .68 ? '丘の農村' : '森と牧草地のあいだ';
+            const wet=sim.world.expeditionWetland;
+            const region=wet?.region(sim.player.x,sim.player.z);
+            const brook=sim.player.z<SPRING_Z && wet?.section(sim.player.z);
+            spotEl.textContent = region ? sim.spot?.label||(region==='snow'?'風紋の雪原':'氷河の尾根') : brook && sim.player.z>2130 && Math.abs(brook.x-sim.player.x)<brook.w+650 ? (sim.spot?.zone==='lakeshore'?sim.spot.label:'水鏡湖の岸') : brook && Math.hypot(sim.player.x,sim.player.z-1070)<80 ? 'ハンノキ橋' :
+              brook && Math.abs(brook.x-sim.player.x)<brook.w+110 ?
+                (sim.player.z<590?'湧き水の岸':sim.player.z>1360?'ヨシの低湿地':'ハンノキの小川') : weight < .32 ? 'こならの森' : weight > .68 ? '丘の農村' : '森と牧草地のあいだ';
             spotEl.classList.remove('hidden');
           }
         }
@@ -10608,8 +11838,13 @@
         lastInterior=room;
         const exhibits=room?.exhibits;
         const shell=renderer.coastFind?.(sim.player);
+        const inlandFind=sim.world.hinterland?.observations.find(p=>Math.hypot(p.x-sim.player.x,p.z-sim.player.z)<85 && (!p.available || p.available(renderer.soundscape?.()?.env)));
+        const shoreFind=sim.world.expeditionWetland?.observations.find(p=>Math.hypot(p.x-sim.player.x,p.z-sim.player.z)<95);
         setAct(ride ? { kind: 'ride', label: ride.way==='sail' && sim.world.harbour ? (ride.to==='jungle'?'島行き':'本土行き')+'のふねに のる' : ride.action || 'のる' }
           : shell ? {kind:'collectCoast',label:shell.label || shell.name+'をひろう'}
+          : inlandFind?.source ? {kind:'survey',label:inlandFind.label,observation:{spot:inlandFind.source}}
+          : inlandFind ? {kind:'inspect',label:inlandFind.label,note:inlandFind.note}
+          : shoreFind ? {kind:'survey',label:shoreFind.label,observation:shoreFind}
           : shelf>=0 ? {kind:'inspect',label:exhibits[shelf][0],note:exhibits[shelf][1]}
           : sim.nearest ? { kind: 'talk', label: '💬 はなす' } : null);
         const nearest = sim.nearest;
@@ -10620,6 +11855,8 @@
         // のりばに 立って いる あいだは、gate の verb を そのまま した に 出す
         const hint = ride ? `【${(sim.spot && sim.spot.label) || ride.action}】${ride.verb || ride.action}`
           : shell ? (shell.hint || '波打ち際に貝が落ちている。')
+          : inlandFind ? '【'+(inlandFind.spot.startsWith('inland-city-')?sim.world.hinterland.city.label[sim.world.hinterland.city.roomAt(sim.player.x,sim.player.z)?.kind]||'庄内川のまち':sim.spot?.label||(inlandFind.spot==='repair-workbench'?'舟大工の浜':inlandFind.spot.startsWith('inland-dry-')?'雨陰の台地':'港の里山'))+'】'+inlandFind.label+'。'
+          : shoreFind ? '【'+(sim.spot?.label||'水源の道')+'】'+shoreFind.label+'。'
           : room ? '【'+room.label+'】'+(shelf>=0?'近くの品を調べられる。':'棚に近づいてみよう。')
           : nearest ? `${nearest.label}が ${VERBS[nearest.behavior] || 'いる'}` : sim.spot ? `【${sim.spot.label}】${sim.spot.secret ? 'ひみつの ばしょ。' : ''}${HINT_DEFAULT}` : sim.zone ? `【${sim.zone.label}】${HINT_DEFAULT}` : HINT_DEFAULT;
         if (hint !== lastHint) { lastHint = hint; hintEl.textContent = hint; }
@@ -10904,6 +12141,8 @@
         if (persistOk && typeof S.recordTalk === 'function') S.recordTalk(r.actor.key);
       }
       actBtn.addEventListener('click', () => {
+        if(trans?.lift && act?.kind==='skipGondola'){trans.elapsed=trans.duration;return;}
+        if(trans?.lift && trans.docked && act?.kind==='leaveGondola')return leaveGondola();
         if (trans?.voyage && act?.kind === 'skipVoyage') { trans.t=trans.duration; return; }
         if(trans?.docked && act?.kind==='disembark') return disembark();
         if (!act || trans) return;
@@ -10912,6 +12151,7 @@
           if(note){sfx('pop');showBanner(note,3600);}
           return;
         }
+        if (act.kind === 'survey') return showBanner((sim.world.expeditionWetland||sim.world.hinterland.survey.expeditionWetland).inspect(act.observation.spot,renderer.soundscape?.()?.env||sim.env),5000);
         if (act.kind === 'inspect') return showBanner(act.note,3600);
         if (act.kind === 'talk') return talk();
         const g = sim.gateHere ? sim.gateHere() : null;
@@ -10923,24 +12163,128 @@
       const guide = document.createElement('button');
       guide.type = 'button'; guide.className = 'mg-tap-btn'; guide.hidden = true;
       guide.setAttribute('aria-label', '目的地の案内を終了'); mapBtn.after(guide);
+      if(expeditionLand || sim.world.hinterland){
+        // The bottom corners are occupied by camera reset and map controls.
+        guide.style.cssText='position:absolute;left:50%;bottom:58px;transform:translateX(-50%);z-index:4;max-width:88%;border:1px solid #cdc9b6;border-radius:20px;padding:4px 12px;background:#29372de8;color:#fff6df;font-size:12px;line-height:1.4';
+      }
       guide.onclick = () => { destination = null; guide.hidden = true; };
       function updateGuide() {
         if (!destination) return;
         if (destination.region !== sim.world.regionId) { guide.onclick(); return; }
-        const dx = destination.x - sim.player.x, dz = destination.z - sim.player.z;
+        const route=destination.waypoints;
+        if(route){
+          const end=sim.player,start=destination.previous||end,dx=end.x-start.x,dz=end.z-start.z;
+          const span=dx*dx+dz*dz;
+          while(route.length>1){
+            const q=route[0],t=span?clamp(((q.x-start.x)*dx+(q.z-start.z)*dz)/span,0,1):0;
+            if(Math.hypot(q.x-start.x-t*dx,q.z-start.z-t*dz)>=45)break;
+            route.shift();
+          }
+          destination.previous={x:end.x,z:end.z};
+        }
+        const target=route?.[0]||destination;
+        const dx = target.x - sim.player.x, dz = target.z - sim.player.z;
         const angle = Math.atan2(dx, dz) - sim.view().camera.yaw;
         const arrow = ['↑ 前','右前','→ 右','右後ろ','↓ 後ろ','左後ろ','← 左','左前'][(Math.round(angle / (Math.PI / 4)) % 8 + 8) % 8];
-        guide.textContent = Math.hypot(dx, dz) < 120 ? destination.label + 'に到着' : arrow + ' ' + destination.label;
+        let text=(!route || route.length===1) && Math.hypot(dx,dz)<(route?45:120) ? target.label+'に到着' : arrow+' '+target.label;
+        if(Number.isFinite(destination.photoYaw)){
+          const distance=Math.hypot(dx,dz);
+          if(distance<=24){
+            const camera=sim.view().camera;
+            const diff=destination.photoYaw-camera.yaw,turn=Math.atan2(Math.sin(diff),Math.cos(diff));
+            const tilt=destination.photoPitch-camera.pitch;
+            if(Math.abs(turn)>=.10)text='撮影地点・'+(turn>0?'右':'左')+'を向く';
+            else if(Number.isFinite(tilt) && Math.abs(tilt)>=.06)text=tilt>0?'撮影地点・少し下を見る':'撮影地点・少し上を見る';
+            else text='撮影地点・同じ向きです';
+          }else text=arrow+' 撮影地点';
+        }
+        if(guide.textContent!==text)guide.textContent=text;
       }
       const seaChart=document.createElement('div');
       seaChart.hidden=true;
       seaChart.setAttribute('role','region');seaChart.setAttribute('aria-label','航海図');
       seaChart.style.cssText='position:absolute;inset:12% 4% auto;padding:12px;background:#f4f0de;color:#24474a;border:2px solid #82725a;border-radius:12px;z-index:8;text-align:center;box-shadow:0 3px 12px #0004';
-      seaChart.innerHTML='<strong></strong><svg style="display:block;position:static;width:100%;height:auto;max-height:24vh" viewBox="0 0 300 156" aria-label="船の現在位置"><rect width="300" height="156" rx="8" fill="#b9dbda"/><path fill="#8fae7c" d="M175 0H300V76L269 68 250 45 229 41 219 24Z M15 143Q1 109 40 105Q60 103 75 135L62 149Z"/><path d="M246 38L52 128" stroke="#567e82" stroke-dasharray="5 3" fill="none"/><g font-size="13" fill="#193e41"><text x="218" y="22">本土の港</text><text x="65" y="148">ジャングル島</text></g><circle r="6" stroke="#fff" stroke-width="2" fill="#ae492c"/></svg><output></output> <button type="button" class="mg-tap-btn">甲板へ戻る</button>';
+      seaChart.innerHTML='<strong></strong><svg style="display:block;position:static;width:100%;height:auto;max-height:24vh" viewBox="0 0 300 156" aria-label="船の現在位置"><rect width="300" height="156" rx="8" fill="#b9dbda"/><g data-geography><path fill="#8fae7c" d="M175 0H300V76L269 68 250 45 229 41 219 24Z M15 143Q1 109 40 105Q60 103 75 135L62 149Z"/><path d="M246 38L52 128" stroke="#567e82" stroke-dasharray="5 3" fill="none"/><g font-size="13" fill="#193e41"><text x="218" y="22">本土の港</text><text x="65" y="148">ジャングル島</text></g></g><circle r="6" stroke="#fff" stroke-width="2" fill="#ae492c"/></svg><output></output> <button type="button" class="mg-tap-btn">甲板へ戻る</button>';
       const shipDot=seaChart.querySelector('circle');
+      const surveyedCoast=/[?&]coastHinterland=1(?:&|$)/.test(q);
+      let diveGauge,diveText,diveMeter;
+      if(surveyedCoast){
+        diveGauge=document.createElement('div');diveText=document.createElement('span');diveMeter=document.createElement('meter');
+        diveGauge.hidden=true;diveGauge.style.cssText='position:absolute;top:48px;left:9px;background:#123d48e6;color:#fff4d7;padding:6px 10px;border-radius:7px;font-size:12px;line-height:1.3;pointer-events:none;z-index:3';
+        diveMeter.max=1;diveMeter.style.cssText='display:block;width:100%;height:7px;margin-top:2px';diveMeter.setAttribute('aria-label','海面からサンゴ礁の水深');
+        diveGauge.append(diveText,diveMeter);wrap.appendChild(diveGauge);
+      }
+      const outerBerth=/[?&]coastOuterPort=1(?:&|$)/.test(q);
+      let closePassageMap=null;
+      if(surveyedCoast){
+        const surveyButton=document.createElement('button');
+        surveyButton.type='button';surveyButton.className='mg-tap-btn';surveyButton.textContent='本土と島の立体地図';
+        seaChart.appendChild(surveyButton);
+        surveyButton.onclick=()=>openVehicleSurvey(surveyButton);
+      }
+      async function openVehicleSurvey(trigger){
+        const trip=trans;
+        if(!(trip?.lift || trip?.navigation) || closePassageMap || trigger.disabled)return;
+        trigger.disabled=true;
+        try{
+          const [{openRelief},{basinSurvey,basinPoint,surveyedPoint}]=await Promise.all([import('./art/coast/relief.mjs'),import('./art/coast/basin-survey.mjs')]);
+          if(!running || trans!==trip || (!trip.lift && seaChart.hidden))return;
+          const liveLayers=worldMapData({...worldRecord(),here:sim.world.regionId,label:plainLabel}).layers;
+          const basin=basinSurvey(sim.world,sim.player,outerBerth,{...liveLayers,sky:!!(liveLayers.sky||trip.lift)});
+          const shipPosition=()=>{
+            if(trans!==trip)return null;
+            if(trip.lift){
+              const line=sim.world.hinterland.lift,car=line.carAt(line.progress);
+              return surveyedPoint('sea',car.x,car.z,car.height);
+            }
+            return basinPoint(trip.navigation.position(trip.g.from==='jungle',trip.t/trip.duration));
+          };
+          closePassageMap=openRelief(wrap,{world:sim.world,basin,atSea:true,shipPosition,vehicleLabel:trip.lift?'運行中のゴンドラ':null},()=>{
+            closePassageMap=null;trigger.focus();
+          });
+        }catch{
+          if(trip.lift)hintEl.textContent='立体地図を読み込めませんでした。';
+          else seaChart.querySelector('output').textContent='立体地図を読み込めませんでした。';
+        }finally{trigger.disabled=false;}
+      }
+      function lookAtSeaMark(event){
+        const mark=event.target.closest('[data-seamark]');
+        if(!mark || !trans?.navigation || (event.type==='keydown' && !['Enter',' '].includes(event.key)))return;
+        const chart=trans.navigation.position(trans.g.from==='jungle',trans.t/trans.duration);
+        const yaw=trans.navigation.bearing(sim.world.regionId,chart,Number(mark.dataset.seamark));
+        if(yaw==null)return;
+        event.preventDefault();
+        sim.camera.yaw=yaw;
+        seaChart.hidden=true;mapBtn.focus();
+      }
+      seaChart.addEventListener('click',lookAtSeaMark);
+      seaChart.addEventListener('keydown',lookAtSeaMark);
       seaChart.querySelector('button').onclick=()=>{seaChart.hidden=true;mapBtn.focus();};
       wrap.appendChild(seaChart);
+      if(/[?&]harborLife=1(?:&|$)/.test(q) && !/[?&]scene=device(?:&|$)/.test(q)){
+        const cameraBtn=document.createElement('button');
+        cameraBtn.type='button';cameraBtn.textContent='写真';cameraBtn.setAttribute('aria-label','浜の写真帳');
+        cameraBtn.style.cssText='position:absolute;right:10px;top:10px;z-index:4;border:0;border-radius:16px;padding:6px 13px;background:#28312edb;color:#fffaf0';
+        cameraBtn.onclick=async()=>{
+          cameraBtn.disabled=true;
+          try{
+            const {openCameraRoll}=await import('./art/coast/camera-roll.mjs');
+            const place=()=>trans?.voyage?'航海中':(!spotEl.classList.contains('hidden') && spotEl.textContent) || plainLabel(sim.world.regionId);
+            const chart=()=>trans?.voyage?null:sim.world.regionId+(sim.world.hinterland?'-watershed':'');
+            const shutter=()=>renderer.capturePhoto().then(frame=>frame && {...frame,place:place()});
+            if(running)openCameraRoll(wrap,shutter,place,()=>{cameraBtn.disabled=false;cameraBtn.focus();},{
+              chart,
+              guide(item){
+                destination={x:item.x,z:item.z,label:'撮影地点',region:sim.world.regionId,photoYaw:item.yaw,photoPitch:item.pitch};
+                guide.hidden=false;updateGuide();
+              }
+            });
+          }catch{cameraBtn.disabled=false;}
+        };
+        wrap.appendChild(cameraBtn);
+      }
       function openMap() {
+        if(trans?.lift){openVehicleSurvey(mapBtn);return;}
         if(trans?.voyage) {
           seaChart.querySelector('strong').textContent=trans.g.from==='sea'?'本土の港 → ジャングル島':'ジャングル島 → 本土の港';
           seaChart.hidden=false;seaChart.querySelector('button').focus();return;
@@ -10951,9 +12295,27 @@
         if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
         last = null;
         sfx('open');
+        const watershedNotes=sim.world.expeditionWetland||sim.world.hinterland?.survey.expeditionWetland;
         mapScreen = openMapScreen(container, sim, {
-          title: () => landscape ? '森と農村のちず' : `${plainLabel(sim.world.regionId)}の ちず`,
+          title: () => expeditionLand ? '森・湖・雪嶺のちず' : landscape ? '森と農村のちず' : `${plainLabel(sim.world.regionId)}の ちず`,
           world: worldRecord,
+          notes: sim.world.harbour?.artStudy?.harborLife || watershedNotes ? ()=>[
+            ...(renderer.fieldNotes?.()||[]),...(watershedNotes?.entries()||[])
+          ] : null,
+          notesTitle:watershedNotes?'旅の手帳':null,
+          emptyNotes:watershedNotes?'岸の水位標や雪に残った足跡を調べると、今回の旅の発見をここで読み返せます。':null,
+          relief: (expeditionLand || /[?&]harborLife=1(?:&|$)/.test(q)) && renderer.reliefHeight ? ()=>({
+            world:sim.world,player:sim.player,geo:WORLD_GEOGRAPHY,shape:worldMapShape,
+            walkingPierHeight:surveyedCoast?harbourDeckY(pierAtZ(sim.world.harbour,sim.player.z),sim.player.x,sim.player.z):null,
+            survey:surveyedCoast && (['sea','jungle','deepsea'].includes(sim.world.regionId)||sim.world.gondolaUpper),outerPort:outerBerth,
+            discovery:worldMapData({...worldRecord(),here:sim.world.regionId,label:plainLabel}),
+            label:plainLabel,ground:renderer.reliefHeight,shore:shoreX,
+            followShore:waypoints=>{
+              if((!expeditionLand && !sim.world.hinterland) || !waypoints.length)return;
+              destination={region:sim.world.regionId,waypoints:[...waypoints]};
+              guide.hidden=false;updateGuide();mapScreen?.close();
+            }
+          }) : null,
           guide: target => { destination = { ...target, region: sim.world.regionId }; guide.hidden = false; updateGuide(); },
           onClose: () => { mapScreen = null; if (running) { last = null; layoutCanvas(); rafId = requestAnimationFrame(frameFn); } },
         });
@@ -10961,8 +12323,19 @@
       mapBtn.addEventListener('click', openMap);
       travelBtn.addEventListener('click', () => { if (trans) return; if (typeof S.openTravel === 'function') S.openTravel(); });
       homeBtn.addEventListener('click', () => stop());
+      // iOS suspends requestAnimationFrame when the tab is hidden. The first
+      // visible frame must not move a vehicle across that hidden interval.
+      const resetPassageClock=()=>{
+        if(trans?.dive)trans.dive.since=document.hidden?null:perfNow();
+        if(trans?.travelClockAt!==undefined){
+          trans.travelClockAt=document.hidden?null:perfNow();
+          last=null;
+        }
+      };
+      if(surveyedCoast)document.addEventListener('visibilitychange',resetPassageClock);
       function stop() {
-        if (!running) return; sim.endAccompany('exit'); running = false; if (rafId) cancelAnimationFrame(rafId);
+        if(surveyedCoast)document.removeEventListener('visibilitychange',resetPassageClock);
+        if (!running) return; closePassageMap?.(); sim.endAccompany('exit'); running = false; if (rafId) cancelAnimationFrame(rafId);
         if (corr) preloadAbort(corr, 'stop'); // Phase 4E-2
         dropCorridorWorld(); // Phase 4E-2
         if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') window.removeEventListener('resize', onResize);
@@ -10985,7 +12358,7 @@
       return { stop, layoutInfo, foundInfo, quietMark: quietMarkInfo, spotLevel, openMap, closeMap: () => { if (mapScreen) mapScreen.close(); }, get mapOpen() { return !!mapScreen; }, get mapScreen() { return mapScreen; }, get running() { return running; }, sim, renderer, exprQa, get world() { return sim.world; }, get party() { return sim.party; }, get player() { return sim.player; }, talk, enterWorld, get nearest() { return sim.nearest; }, setPlayer(x, z) { sim.setPlayer(x, z); }, get canvasSize() { return { W, H }; }, get corridor() { return corridorInfo(); }, get corridorStats() { return corrStats; } };
     }
 
-    return { socialSession, computeMapData, prepareExpressions, suspendExpressions: () => expressionView?.suspend(), expressionEvents: expressionView?.session, resetExpressions: () => expressionView?.reset(), mapSpotShown, WORLD_GEOGRAPHY, REGION_FRAME, REGION_LAYER_Y, FRAMED_REGIONS, hasFrame, regionFrame, toGlobal, toLocal, dirToGlobal, dirToLocal, yawToGlobal, yawToLocal, CORRIDOR_STAGE_LEN, CORRIDOR_WAY_FACTOR, worldCorridors, orientCorridor, corridorsFrom, corridorDirection, corridorGraph, findRegionRoute, compassLabel, DISTANT_KIND_OF, DISTANT_RULES, distantFeatures, distantRegistry, distantInView, visibleDistant, CORRIDOR_STAGE_WALK, CORRIDOR_TURN_SPREAD, corridorTurnSpread, CORRIDOR_WIDTH, CORRIDOR_TERRAIN_WIDTH, CORRIDOR_STATE_KEYS, walkCorridorSpecs, walkCorridorSpec, orientWalkCorridor, corridorHeadingAt, corridorStageAt, corridorMode, makeCorridorState, corridorEnterState, corridorExitPose, CONTINUOUS_WALK_ALLOWLIST, continuousWalkMode, corridorDistantBlend, CORRIDOR_COVER_SKIP, corridorCoverSkip, CORRIDOR_PRELOAD, CORRIDOR_PRELOAD_LEAD, CORRIDOR_PRELOAD_STATES, corridorPreloadAction, CORRIDOR_REGION_LOOK, CORRIDOR_REGION_TERRAIN, CORRIDOR_END_MIX, corridorStageLook, corridorSceneryEmojis, createCorridorWalk, worldMapPalette, worldMapLayout, drawWorldMap, WMAP_BOUNDS, worldMapSide, worldMapShape, worldTier1, worldCountable, worldMapData, seedWorldRegions, worldLinksFrom, WORLD_PROGRESS_WEIGHT, spotDiscoveryLevel, WORLDS, WORLD_STYLE, HABITAT, NORMAL_REGIONS, RULES, PATH_HALF, CAM_PROFILES, sampleGroundDetails, shoreX, harbourDeckY, SCENERY_FAUNA, isFaunaEmoji, sceneryPools, auditSceneryFauna, auditSceneryCharacters, characterEmojiMap, SCENERY_CHARACTER_ALLOW, SPOT_STATUE_ALLOW, SCENERY_LINES, moodAt, buildRegistry, auditRegistry, auditScenery, sceneryEmojis, EMOJI_MIST, emojiMistFactor, EMOJI_VARY, emojiVary, RIVERMIST_STOPS, NIGHT_LIFT, LEAF_NIGHT, HORIZON_HAZE, LANDMARK_NEAR, landmarkNearAlpha, buildWorld, buildWorldSteps, worldLayers, STRUCT_ROLE, AREA_ROLE, SPOT_PROP_STRUCT, RENDER_TUNING, OCCLUDER_BOX, OCCLUDER_SHIFT, OCCLUDER_LAYERS, SWAY_AMOUNT, companionsOf, partyFormationSlots, PARTY_LOD, partyLod, talkLine, updateActor, wantActivity, spotLife, routeTo, goalFor, stepDistant, lifeTraits, RESIDENT_EMOTIONS, applyReaction, syncExpression, residentExpression, EXPRESSION_QA_RESIDENTS, expressionQaRegistry, LIFE, REGION_LIFE, SPOT_LIFE, TIME_LIFE, WEATHER_LIFE, createSimulation, createCanvasRenderer, start, pathKey, segKey, MARK_SIGHT, seedMapRecords, mapPalette, mapLayout, drawMap, openMapScreen, reachableSpots, pathSegments, nearestPath, onPath, facingOf, spriteFor, wrapAngle, COLLIDER, COLLIDER_ROLE, colliderOf, buildObstacles, buildCollisionGrid, collidersAt, resolveObstacles, collidesAt, penetrationAt, colliderPenetration, moveWithCollision, clampToWorld, standClear, STAND_CLEAR, setRandom, reenterDetail, TRANSITION, transitionPlan, transitionPhaseAt, transitionCover, wayBetween, regionGates, resolveGate, GATE_PICK, WORLD_THEME, WORLD_MOTION, WORLD_SPACE, REGION_LINE, SKY_OVERRIDE, GEO_AREA, GEO_ASPECT,
+    return { socialSession, computeMapData, prepareExpressions, suspendExpressions: () => expressionView?.suspend(), expressionEvents: expressionView?.session, resetExpressions: () => expressionView?.reset(), mapSpotShown, WORLD_GEOGRAPHY, REGION_FRAME, REGION_LAYER_Y, FRAMED_REGIONS, hasFrame, regionFrame, toGlobal, toLocal, dirToGlobal, dirToLocal, yawToGlobal, yawToLocal, CORRIDOR_STAGE_LEN, CORRIDOR_WAY_FACTOR, worldCorridors, orientCorridor, corridorsFrom, corridorDirection, corridorGraph, findRegionRoute, compassLabel, DISTANT_KIND_OF, DISTANT_RULES, distantFeatures, distantRegistry, distantInView, visibleDistant, CORRIDOR_STAGE_WALK, CORRIDOR_TURN_SPREAD, corridorTurnSpread, CORRIDOR_WIDTH, CORRIDOR_TERRAIN_WIDTH, CORRIDOR_STATE_KEYS, walkCorridorSpecs, walkCorridorSpec, orientWalkCorridor, corridorHeadingAt, corridorStageAt, corridorMode, makeCorridorState, corridorEnterState, corridorExitPose, CONTINUOUS_WALK_ALLOWLIST, continuousWalkMode, corridorDistantBlend, CORRIDOR_COVER_SKIP, corridorCoverSkip, CORRIDOR_PRELOAD, CORRIDOR_PRELOAD_LEAD, CORRIDOR_PRELOAD_STATES, corridorPreloadAction, CORRIDOR_REGION_LOOK, CORRIDOR_REGION_TERRAIN, CORRIDOR_END_MIX, corridorStageLook, corridorSceneryEmojis, createCorridorWalk, worldMapPalette, worldMapLayout, drawWorldMap, WMAP_BOUNDS, worldMapSide, worldMapShape, worldTier1, worldCountable, worldMapData, seedWorldRegions, worldLinksFrom, WORLD_PROGRESS_WEIGHT, spotDiscoveryLevel, WORLDS, WORLD_STYLE, HABITAT, NORMAL_REGIONS, RULES, PATH_HALF, CAM_PROFILES, sampleGroundDetails, shoreX, pierAtZ, harbourDeckY, reefShelfY, SCENERY_FAUNA, isFaunaEmoji, sceneryPools, auditSceneryFauna, auditSceneryCharacters, characterEmojiMap, SCENERY_CHARACTER_ALLOW, SPOT_STATUE_ALLOW, SCENERY_LINES, moodAt, buildRegistry, auditRegistry, auditScenery, sceneryEmojis, EMOJI_MIST, emojiMistFactor, EMOJI_VARY, emojiVary, RIVERMIST_STOPS, NIGHT_LIFT, LEAF_NIGHT, HORIZON_HAZE, LANDMARK_NEAR, landmarkNearAlpha, buildWorld, buildWorldSteps, worldLayers, STRUCT_ROLE, AREA_ROLE, SPOT_PROP_STRUCT, RENDER_TUNING, OCCLUDER_BOX, OCCLUDER_SHIFT, OCCLUDER_LAYERS, SWAY_AMOUNT, companionsOf, partyFormationSlots, PARTY_LOD, partyLod, talkLine, updateActor, wantActivity, spotLife, routeTo, goalFor, stepDistant, lifeTraits, RESIDENT_EMOTIONS, applyReaction, syncExpression, residentExpression, EXPRESSION_QA_RESIDENTS, expressionQaRegistry, LIFE, REGION_LIFE, SPOT_LIFE, TIME_LIFE, WEATHER_LIFE, createSimulation, createCanvasRenderer, start, pathKey, segKey, MARK_SIGHT, seedMapRecords, mapPalette, mapLayout, drawMap, openMapScreen, reachableSpots, pathSegments, nearestPath, onPath, facingOf, spriteFor, wrapAngle, COLLIDER, COLLIDER_ROLE, colliderOf, buildObstacles, buildCollisionGrid, collidersAt, resolveObstacles, collidesAt, penetrationAt, colliderPenetration, moveWithCollision, clampToWorld, standClear, STAND_CLEAR, setRandom, reenterDetail, TRANSITION, transitionPlan, transitionPhaseAt, transitionCover, wayBetween, regionGates, resolveGate, GATE_PICK, WORLD_THEME, WORLD_MOTION, WORLD_SPACE, REGION_LINE, SKY_OVERRIDE, GEO_AREA, GEO_ASPECT,
       // 3D prototype(meguru-3d.mjs が つかう。2D では つかわない)
       WORLD3D_REGIONS, REGION3D, SEM3D, HIDDEN3D, LANDMARK3D_TYPE, discoveryNotice, world3dOn, relocateRoadSolids3d, worldObjects3d, objectType3d, sceneDressing3d, nearestPath, streams3d, streamDist3d, OBJ3D_HEAD, ACTOR_SIZE, FERRY_BROW_ALONG, glyphSprite, imageFor, TIME_LIGHT, WEATHER_LIGHT, VERBS };
   };

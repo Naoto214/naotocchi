@@ -1,0 +1,149 @@
+{
+  "browser": "Playwright Linux WebKit, iPhone 13 viewport, DPR 1, software WebGL",
+  "navigation": "ordinary simulation input from a seeded forest start",
+  "summerEveningFrogs": true,
+  "winterObservationHidden": true,
+  "verandaAccountRead": true,
+  "walks": [
+    {
+      "target": "inland-home-bigtree",
+      "path": [
+        [
+          "inland-edgecamp",
+          161
+        ],
+        [
+          "inland-reedbridge",
+          48
+        ],
+        [
+          "inland-fieldpath",
+          49
+        ],
+        [
+          "inland-farmyard",
+          137
+        ],
+        [
+          "inland-home-millpath",
+          106
+        ],
+        [
+          "inland-home-bigtree",
+          37
+        ]
+      ]
+    },
+    {
+      "target": "inland-home-pond",
+      "path": [
+        [
+          "inland-home-park",
+          125
+        ],
+        [
+          "inland-home-garden",
+          150
+        ],
+        [
+          "inland-home-pond",
+          151
+        ]
+      ],
+      "offRoadToWater": 22,
+      "wetBank": 34
+    },
+    {
+      "target": "inland-home-house",
+      "path": [
+        [
+          "inland-home-garden",
+          151
+        ],
+        [
+          "inland-home-house",
+          106
+        ]
+      ],
+      "crossCourtyard": 59,
+      "door": 71,
+      "veranda": 51,
+      "desk": 15
+    },
+    {
+      "target": "inland-home-yard",
+      "path": [
+        [
+          "inland-home-yard",
+          130
+        ]
+      ]
+    },
+    {
+      "target": "inland-home-bench",
+      "path": [
+        [
+          "inland-home-shed",
+          129
+        ],
+        [
+          "inland-home-bench",
+          97
+        ]
+      ]
+    },
+    {
+      "target": "inland-shorecurve",
+      "path": [
+        [
+          "inland-home-willows",
+          40
+        ],
+        [
+          "inland-shorecurve",
+          17
+        ]
+      ]
+    },
+    {
+      "target": "inland-grove",
+      "path": [
+        [
+          "inland-gaugebeach",
+          49
+        ],
+        [
+          "inland-lakerise",
+          94
+        ],
+        [
+          "inland-lakeinlet",
+          112
+        ],
+        [
+          "inland-reedbed",
+          113
+        ],
+        [
+          "inland-fieldpath",
+          73
+        ],
+        [
+          "inland-reedbridge",
+          49
+        ],
+        [
+          "inland-edgecamp",
+          49
+        ],
+        [
+          "inland-grove",
+          161
+        ]
+      ]
+    }
+  ],
+  "gates": 0,
+  "sceneReplacements": 0,
+  "errors": []
+}

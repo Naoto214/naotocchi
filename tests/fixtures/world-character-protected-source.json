@@ -1,8 +1,8 @@
 {
-  "base": "0a8bef6f",
-  "note": "Verified exploration input, regional presentation and navigation changes.",
+  "base": "d2e4e3b6be3a482e7cc8653076de69b3ba83a190",
+  "note": "Verified the private coastal route, travel journal and landmark interactions against the preceding expedition.",
   "meguru.js": {
     "count": 1,
-    "sha1": "58952d707ce112269ed38fd190efae837c91d3d5"
+    "sha1": "73ed14aff94144a0ee54397ae768bb87c3a8e8a7"
   }
 }

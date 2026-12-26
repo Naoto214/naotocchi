@@ -1,0 +1,362 @@
+{
+  "method": "One Three.js renderer.info.render pass after eight settled frames at each shared pose. Linux WPE WebKit, iPhone 13 viewport, DPR 2, software rendering. Not device FPS.",
+  "views": {
+    "front": {
+      "time": "evening",
+      "weather": "sunny",
+      "player": [
+        900,
+        5290
+      ],
+      "near": [
+        20,
+        20
+      ],
+      "calls": [
+        107,
+        109
+      ],
+      "triangles": [
+        142434,
+        145146
+      ],
+      "geometries": [
+        135,
+        137
+      ],
+      "textures": [
+        36,
+        37
+      ],
+      "seller": "入荷かごを整える",
+      "cook": "荷受け口で魚籠を確かめる"
+    },
+    "aisle": {
+      "time": "evening",
+      "weather": "sunny",
+      "player": [
+        933.2923476739394,
+        5019.2620453500895
+      ],
+      "near": [
+        20,
+        20
+      ],
+      "calls": [
+        96,
+        98
+      ],
+      "triangles": [
+        136133,
+        138845
+      ],
+      "geometries": [
+        144,
+        146
+      ],
+      "textures": [
+        39,
+        40
+      ],
+      "seller": "お客に応じる",
+      "cook": "荷受け口で魚籠を確かめる"
+    },
+    "loading": {
+      "time": "evening",
+      "weather": "sunny",
+      "player": [
+        1041.6985267785722,
+        4840.50774377406
+      ],
+      "near": [
+        20,
+        20
+      ],
+      "calls": [
+        92,
+        94
+      ],
+      "triangles": [
+        130887,
+        133599
+      ],
+      "geometries": [
+        141,
+        150
+      ],
+      "textures": [
+        37,
+        40
+      ],
+      "seller": "入荷かごを整える",
+      "cook": "籠を抱いて会釈する"
+    },
+    "rear": {
+      "time": "evening",
+      "weather": "sunny",
+      "player": [
+        1229.5141143892818,
+        4921.934428899048
+      ],
+      "near": [
+        353.0,
+        353.0
+      ],
+      "calls": [
+        85,
+        87
+      ],
+      "triangles": [
+        124159,
+        126871
+      ],
+      "geometries": [
+        148,
+        150
+      ],
+      "textures": [
+        39,
+        40
+      ],
+      "seller": "入荷かごを整える",
+      "cook": "荷受け口で魚籠を確かめる"
+    },
+    "hall": {
+      "time": "evening",
+      "weather": "sunny",
+      "player": [
+        1276.5,
+        5012.5
+      ],
+      "near": [
+        20,
+        20.0
+      ],
+      "calls": [
+        88,
+        90
+      ],
+      "triangles": [
+        135848,
+        137466
+      ],
+      "geometries": [
+        142,
+        150
+      ],
+      "textures": [
+        37,
+        40
+      ],
+      "seller": "入荷かごを整える",
+      "cook": "荷受け口で魚籠を確かめる"
+    },
+    "night": {
+      "time": "night",
+      "weather": "sunny",
+      "player": [
+        900,
+        5290
+      ],
+      "near": [
+        20.0,
+        20.0
+      ],
+      "calls": [
+        107,
+        109
+      ],
+      "triangles": [
+        142180,
+        144892
+      ],
+      "geometries": [
+        151,
+        153
+      ],
+      "textures": [
+        40,
+        41
+      ],
+      "seller": "入荷かごを整える",
+      "cook": "荷受け口で明日の仕込みを待つ"
+    },
+    "rain": {
+      "time": "day",
+      "weather": "rain",
+      "player": [
+        1041.6985267785722,
+        4840.50774377406
+      ],
+      "near": [
+        95.54,
+        95.21
+      ],
+      "calls": [
+        90,
+        92
+      ],
+      "triangles": [
+        124007,
+        126719
+      ],
+      "geometries": [
+        144,
+        154
+      ],
+      "textures": [
+        37,
+        41
+      ],
+      "seller": "入荷かごを整える",
+      "cook": "籠を抱いて会釈する"
+    }
+  },
+  "rehearsal": {
+    "legs": 17,
+    "simulationSteps": 487,
+    "actions": [
+      {
+        "sellerConversation": true
+      },
+      {
+        "service": "焼き魚を買う（浜券1枚）"
+      },
+      {
+        "indoorItem": true
+      },
+      {
+        "exitedDoor": true,
+        "errors": []
+      }
+    ]
+  },
+  "receiverCheck": {
+    "pose": "rear",
+    "sample": "JPEG game viewport, x 27%-72%, y 88%-97%; omit buttons and rounded corners",
+    "peachRGB": "r>222, 106<g<215, b<157, r-g>52, g-b>16",
+    "before": 18176,
+    "after": 0,
+    "pixels": 18240
+  },
+  "memoryNote": "Renderer memory is cumulative and reference loading/hall/rain began in a fresh context. Only the shared entry pose has matching cache history.",
+  "isolatedConstruction": {
+    "reference": "83ab63d0",
+    "method": "Node process.cpuUsage, seven interleaved village assemblies per version, one warmup, no GPU or font rasterization",
+    "versions": {
+      "prior": {
+        "geometryBytes": 1642607,
+        "indices": 79995,
+        "meshes": 18,
+        "medianCPUMs": 161.174,
+        "cpuMs": [
+          128.727,
+          136.037,
+          147.4,
+          161.174,
+          174.065,
+          177.739,
+          249.501
+        ]
+      },
+      "current": {
+        "geometryBytes": 1853023,
+        "indices": 88131,
+        "meshes": 20,
+        "medianCPUMs": 189.925,
+        "cpuMs": [
+          157.612,
+          162.443,
+          169.962,
+          189.925,
+          206.658,
+          237.087,
+          282.082
+        ]
+      }
+    }
+  },
+  "chromiumTouchDoor": {
+    "walk": [
+      {
+        "name": "戸口の外側",
+        "x": 1228.7,
+        "z": 4785,
+        "yaw": 0,
+        "area": "魚棚の表通り",
+        "action": "💬 はなす",
+        "input": {
+          "walking": 0,
+          "looking": 0,
+          "untrusted": 0,
+          "kind": {}
+        }
+      },
+      {
+        "name": "戸口の内側",
+        "x": 1228.7,
+        "z": 4936.658000000005,
+        "yaw": 0,
+        "area": "魚市場",
+        "action": "💬 はなす",
+        "input": {
+          "walking": 1,
+          "looking": 0,
+          "untrusted": 0,
+          "kind": {
+            "touch": 1
+          }
+        }
+      },
+      {
+        "name": "魚棚の前",
+        "x": 1388.2832917568921,
+        "z": 5042.946948885804,
+        "yaw": 1.4230796813964846,
+        "area": "魚市場",
+        "action": "鮮魚をみる",
+        "input": {
+          "walking": 3,
+          "looking": 2,
+          "untrusted": 0,
+          "kind": {
+            "touch": 5
+          }
+        }
+      },
+      {
+        "name": "鮮魚をみる",
+        "x": 1388.2832917568921,
+        "z": 5042.946948885804,
+        "yaw": 1.4230796813964846,
+        "area": "魚市場",
+        "action": "鮮魚をみる",
+        "input": {
+          "walking": 3,
+          "looking": 2,
+          "untrusted": 0,
+          "kind": {
+            "touch": 6
+          }
+        }
+      },
+      {
+        "name": "同じ戸口から退出",
+        "x": 1230.3935774261247,
+        "z": 4787.367649232591,
+        "yaw": 2.967550068532125,
+        "area": "さかないちば",
+        "action": "鮮魚をみる",
+        "input": {
+          "walking": 6,
+          "looking": 7,
+          "untrusted": 0,
+          "kind": {
+            "touch": 14
+          }
+        }
+      }
+    ],
+    "errors": []
+  }
+}

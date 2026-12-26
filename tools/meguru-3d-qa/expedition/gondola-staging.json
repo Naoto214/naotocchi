@@ -1,0 +1,107 @@
+{
+  "previous": "8d2f3b5b",
+  "artMatched": "Current carriage recipe in both constructors",
+  "runs": [
+    {
+      "immediate": {
+        "wallMax": 398.40073699999994,
+        "wallTotal": 398.7024099999908,
+        "mainProcessCpuMax": 217.163
+      },
+      "split": {
+        "wallMax": 106.23057499999777,
+        "wallTotal": 474.2773840000009,
+        "mainProcessCpuMax": 71.657
+      }
+    },
+    {
+      "split": {
+        "wallMax": 56.172011999999086,
+        "wallTotal": 186.59348700001283,
+        "mainProcessCpuMax": 20.694
+      },
+      "immediate": {
+        "wallMax": 508.3586850000029,
+        "wallTotal": 511.64265000000523,
+        "mainProcessCpuMax": 234.35
+      }
+    },
+    {
+      "immediate": {
+        "wallMax": 189.44788100000005,
+        "wallTotal": 189.578975000004,
+        "mainProcessCpuMax": 87.342
+      },
+      "split": {
+        "wallMax": 28.208967999999004,
+        "wallTotal": 110.78480899999704,
+        "mainProcessCpuMax": 9.536
+      }
+    },
+    {
+      "split": {
+        "wallMax": 28.739199999999983,
+        "wallTotal": 103.82085399999778,
+        "mainProcessCpuMax": 8.876
+      },
+      "immediate": {
+        "wallMax": 93.83054500000071,
+        "wallTotal": 95.7017579999956,
+        "mainProcessCpuMax": 49.739
+      }
+    },
+    {
+      "immediate": {
+        "wallMax": 141.43572499999937,
+        "wallTotal": 141.51952900000833,
+        "mainProcessCpuMax": 33.108
+      },
+      "split": {
+        "wallMax": 68.57608800000162,
+        "wallTotal": 195.49587199999223,
+        "mainProcessCpuMax": 10.744
+      }
+    },
+    {
+      "split": {
+        "wallMax": 38.75546899999972,
+        "wallTotal": 172.84545500001695,
+        "mainProcessCpuMax": 5.38
+      },
+      "immediate": {
+        "wallMax": 191.5586629999998,
+        "wallTotal": 191.81996900000013,
+        "mainProcessCpuMax": 46.061
+      }
+    },
+    {
+      "immediate": {
+        "wallMax": 154.7627629999988,
+        "wallTotal": 154.8384709999882,
+        "mainProcessCpuMax": 81.393
+      },
+      "split": {
+        "wallMax": 43.29425600000104,
+        "wallTotal": 183.25090699999419,
+        "mainProcessCpuMax": 8.415
+      }
+    }
+  ],
+  "sha256ByMesh": {
+    "lift:lower-ticket-hall": "2006db6b955f65ed1b61df3c428b810e9a6baf1a86df87b294c3b82b44eea103",
+    "lift:old-torii": "76c21e23084d1be280960ac8c020be6846117de982c3c7c236ae97457a0ecb32",
+    "lift:cedar-ridge": "44ce180badec8af2d36babf4f303c47e8d38ae8c92733e71e2c3ab3dc0e4c704",
+    "lift:cedar-near": "366efe14a398493ec30afd13be45747588b8790b35de4f5c3fe3745f8aac5c80",
+    "lift:running-cabin": "06fb3cfc9761a48c1b6cac10a401acf2c5b3ccb93202111d93f6dbe46050f2a0",
+    "lift:upper-cloud-shelf": "7fee730830c37ebba50aacbd4cffa558c1cf9fbef871808b6fdce5d77d800374",
+    "lift:star-platform": "f8aa7f445dd333238c5dc28ac9c96f3cf9e572fbcf00c8664f5a0e1eb8688275",
+    "lift:cable-and-trestles": "e7d2708d3b89fde516981ae64ecde2923b088a57cd1e9306cfdcef91984dca38",
+    "lift:cloud-sea": "636cc1cde07e86bd69d506a8b26e4c64a0482756370f426e615439d8dc9615fe"
+  },
+  "initialUpperMeshes": [
+    "lift:temporary-wire",
+    "lift:running-cabin",
+    "lift:upper-cloud-shelf",
+    "lift:star-platform"
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "runtimeCommit": "abb43cbe",
+  "measurements": "Private outer port on Linux WebKit, iPhone 13 viewport, DPR 1",
+  "packedGeometryBytes": 12578,
+  "nearTriangles": 6282,
+  "distantTriangles": 904,
+  "distantVertexBufferBytes": 48816,
+  "packedVsProceduralMaxCoordinateDifference": 0.076,
+  "separateWebKitCreation": {
+    "first": 12,
+    "warmMedian": 1,
+    "samples": [
+      12,
+      28,
+      24,
+      0,
+      1,
+      0,
+      1,
+      9,
+      2,
+      10,
+      1,
+      1,
+      0
+    ],
+    "bytes": 48816,
+    "radius": 346.56,
+    "normal": "Int8 normalized",
+    "device": "Linux WebKit, iPhone 13 viewport DPR1, module CPU only"
+  },
+  "referenceAzimuthsDegreesAndMaskIoU": [
+    [
+      0,
+      0.935
+    ],
+    [
+      30,
+      0.931
+    ],
+    [
+      60,
+      0.934
+    ],
+    [
+      90,
+      0.929
+    ],
+    [
+      120,
+      0.956
+    ],
+    [
+      150,
+      0.938
+    ],
+    [
+      180,
+      0.929
+    ],
+    [
+      210,
+      0.945
+    ],
+    [
+      240,
+      0.95
+    ],
+    [
+      270,
+      0.955
+    ],
+    [
+      300,
+      0.961
+    ],
+    [
+      330,
+      0.946
+    ]
+  ],
+  "geometryDevelopment": {
+    "firstProxyTriangles": 396,
+    "firstProxyMaskIoUAtTheBeach": 0.7074721780604134,
+    "fullVsFinalProcedural": {
+      "width": 338,
+      "height": 323,
+      "high": 1222,
+      "low": 1163,
+      "union": 1241,
+      "intersection": 1144,
+      "iou": 0.9218372280419017
+    }
+  },
+  "actualBakedWalkAndMask": {
+    "time": "day",
+    "weather": "auto",
+    "runtime": "Linux WebKit iPhone 13 viewport DPR1",
+    "walk": {
+      "changes": [
+        {
+          "state": "far",
+          "x": 900,
+          "z": 5290,
+          "distance": 2071.835692029572
+        },
+        {
+          "state": "near",
+          "x": 906.9922547322795,
+          "z": 4821.311623716063,
+          "distance": 1776.681532678891
+        },
+        {
+          "state": "far",
+          "x": 899.0050099155749,
+          "z": 5281.871672208318,
+          "distance": 2065.380364284236
+        }
+      ],
+      "observedFrames": 16,
+      "both": 0,
+      "neither": 0,
+      "steps": 311,
+      "segments": [
+        46,
+        21,
+        31,
+        59,
+        54,
+        31,
+        21,
+        48
+      ],
+      "proxyBuildMs": 39
+    },
+    "pair": {
+      "position": [
+        -273.1572474546109,
+        1864.290463019159
+      ],
+      "distance": 1978.9046739207508,
+      "mask": {
+        "width": 338,
+        "height": 323,
+        "high": 1223,
+        "low": 1163,
+        "union": 1240,
+        "intersection": 1146,
+        "iou": 0.9241935483870968
+      }
+    },
+    "errors": []
+  }
+}

@@ -1,0 +1,316 @@
+{
+  "summer": {
+    "alder:wood": {
+      "visible": true,
+      "draw": 11424,
+      "instances": null
+    },
+    "alder:shoots": {
+      "visible": true,
+      "draw": 7272,
+      "instances": null
+    },
+    "alder:ferns": {
+      "visible": true,
+      "draw": "all",
+      "instances": 41
+    }
+  },
+  "winter": {
+    "alder:wood": {
+      "visible": true,
+      "draw": 11424,
+      "instances": null
+    },
+    "alder:shoots": {
+      "visible": false,
+      "draw": 7272,
+      "instances": null
+    },
+    "alder:ferns": {
+      "visible": false,
+      "draw": "all",
+      "instances": 41
+    }
+  },
+  "first": [
+    {
+      "key": "alder:wood.position",
+      "id": 473,
+      "bytes": 210240,
+      "deleted": false
+    },
+    {
+      "key": "alder:wood.color",
+      "id": 474,
+      "bytes": 52560,
+      "deleted": false
+    },
+    {
+      "key": "alder:wood.normal",
+      "id": 475,
+      "bytes": 105120,
+      "deleted": false
+    },
+    {
+      "key": "alder:wood.index",
+      "id": 535,
+      "bytes": 35040,
+      "deleted": false
+    },
+    {
+      "key": "alder:shoots.position",
+      "id": 476,
+      "bytes": 123552,
+      "deleted": false
+    },
+    {
+      "key": "alder:shoots.color",
+      "id": 477,
+      "bytes": 30888,
+      "deleted": false
+    },
+    {
+      "key": "alder:shoots.normal",
+      "id": 478,
+      "bytes": 61776,
+      "deleted": false
+    },
+    {
+      "key": "alder:shoots.index",
+      "id": 536,
+      "bytes": 20592,
+      "deleted": false
+    },
+    {
+      "key": "alder:ferns.position",
+      "id": 479,
+      "bytes": 864,
+      "deleted": false
+    },
+    {
+      "key": "alder:ferns.uv",
+      "id": 480,
+      "bytes": 576,
+      "deleted": false
+    },
+    {
+      "key": "alder:ferns.normal",
+      "id": 481,
+      "bytes": 864,
+      "deleted": false
+    },
+    {
+      "key": "alder:ferns.index",
+      "id": 538,
+      "bytes": 432,
+      "deleted": false
+    },
+    {
+      "key": "alder:ferns.matrix",
+      "id": 482,
+      "bytes": 5376,
+      "deleted": false
+    },
+    {
+      "key": "alder:ferns.instanceColor",
+      "id": 483,
+      "bytes": 1008,
+      "deleted": false
+    },
+    {
+      "key": "alder:ferns.colorMap",
+      "id": 537,
+      "bytes": 163840,
+      "deleted": false
+    }
+  ],
+  "island": [
+    {
+      "key": "alder:wood.position",
+      "id": 473,
+      "bytes": 210240,
+      "deleted": true
+    },
+    {
+      "key": "alder:wood.color",
+      "id": 474,
+      "bytes": 52560,
+      "deleted": true
+    },
+    {
+      "key": "alder:wood.normal",
+      "id": 475,
+      "bytes": 105120,
+      "deleted": true
+    },
+    {
+      "key": "alder:wood.index",
+      "id": 535,
+      "bytes": 35040,
+      "deleted": true
+    },
+    {
+      "key": "alder:shoots.position",
+      "id": 476,
+      "bytes": 123552,
+      "deleted": true
+    },
+    {
+      "key": "alder:shoots.color",
+      "id": 477,
+      "bytes": 30888,
+      "deleted": true
+    },
+    {
+      "key": "alder:shoots.normal",
+      "id": 478,
+      "bytes": 61776,
+      "deleted": true
+    },
+    {
+      "key": "alder:shoots.index",
+      "id": 536,
+      "bytes": 20592,
+      "deleted": true
+    },
+    {
+      "key": "alder:ferns.position",
+      "id": 479,
+      "bytes": 864,
+      "deleted": true
+    },
+    {
+      "key": "alder:ferns.uv",
+      "id": 480,
+      "bytes": 576,
+      "deleted": true
+    },
+    {
+      "key": "alder:ferns.normal",
+      "id": 481,
+      "bytes": 864,
+      "deleted": true
+    },
+    {
+      "key": "alder:ferns.index",
+      "id": 538,
+      "bytes": 432,
+      "deleted": true
+    },
+    {
+      "key": "alder:ferns.matrix",
+      "id": 482,
+      "bytes": 5376,
+      "deleted": true
+    },
+    {
+      "key": "alder:ferns.instanceColor",
+      "id": 483,
+      "bytes": 1008,
+      "deleted": true
+    },
+    {
+      "key": "alder:ferns.colorMap",
+      "id": 537,
+      "bytes": 163840,
+      "deleted": true
+    }
+  ],
+  "second": [
+    {
+      "key": "alder:wood.position",
+      "id": 1547,
+      "bytes": 210240,
+      "deleted": false
+    },
+    {
+      "key": "alder:wood.color",
+      "id": 1548,
+      "bytes": 52560,
+      "deleted": false
+    },
+    {
+      "key": "alder:wood.normal",
+      "id": 1549,
+      "bytes": 105120,
+      "deleted": false
+    },
+    {
+      "key": "alder:wood.index",
+      "id": 1574,
+      "bytes": 35040,
+      "deleted": false
+    },
+    {
+      "key": "alder:shoots.position",
+      "id": 1550,
+      "bytes": 123552,
+      "deleted": false
+    },
+    {
+      "key": "alder:shoots.color",
+      "id": 1551,
+      "bytes": 30888,
+      "deleted": false
+    },
+    {
+      "key": "alder:shoots.normal",
+      "id": 1552,
+      "bytes": 61776,
+      "deleted": false
+    },
+    {
+      "key": "alder:shoots.index",
+      "id": 1575,
+      "bytes": 20592,
+      "deleted": false
+    },
+    {
+      "key": "alder:ferns.position",
+      "id": 1553,
+      "bytes": 864,
+      "deleted": false
+    },
+    {
+      "key": "alder:ferns.uv",
+      "id": 1554,
+      "bytes": 576,
+      "deleted": false
+    },
+    {
+      "key": "alder:ferns.normal",
+      "id": 1555,
+      "bytes": 864,
+      "deleted": false
+    },
+    {
+      "key": "alder:ferns.index",
+      "id": 1577,
+      "bytes": 432,
+      "deleted": false
+    },
+    {
+      "key": "alder:ferns.matrix",
+      "id": 1556,
+      "bytes": 5376,
+      "deleted": false
+    },
+    {
+      "key": "alder:ferns.instanceColor",
+      "id": 1557,
+      "bytes": 1008,
+      "deleted": false
+    },
+    {
+      "key": "alder:ferns.colorMap",
+      "id": 1576,
+      "bytes": 163840,
+      "deleted": false
+    }
+  ],
+  "errors": [],
+  "backend": "Linux ANGLE SwiftShader",
+  "browser": "156.0.8078.79",
+  "uploadedBytes": 812728
+}

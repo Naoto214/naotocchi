@@ -1,0 +1,57 @@
+// Phase, pocket orientation and sign are shared by the breaking wash and the
+// moisture it leaves on exposed quartz. Coordinates are Three world X/Z.
+export const swashShape=`
+  vec2 swashFront(float along,float elapsed,float surf,vec2 pocket,float exposure){
+    float inlet=sin(along*.018+8.*pocket.x)+.44*sin(along*.043+5.*pocket.y);
+    float uprush=sin(elapsed*.73+along*.0047+4.*pocket.x);
+    return vec2(7.-(7.+10.*exposure)*surf-(8.+8.*pocket.y)*uprush-12.*inlet,uprush);
+  }`;
+
+// Only the narrow upper swash zone pays for the two reads of the existing
+// bay-floor atlas. Dry ground and the far inland relief keep their material.
+export function tidalSand(shader,uniforms,baked){
+  Object.assign(shader.uniforms,{strandBed:uniforms.bayFloor,strandClock:uniforms.elapsed,
+    strandSurf:uniforms.surf,strandSolar:uniforms.solar,strandNight:uniforms.dark,strandRain:uniforms.rainfall});
+  shader.vertexShader='varying vec3 strandPoint;\n'+shader.vertexShader.replace(
+    '#include <begin_vertex>','#include <begin_vertex>\nstrandPoint=position;');
+  shader.fragmentShader=`varying vec3 strandPoint; uniform vec3 strandSolar;
+    uniform float strandClock,strandSurf,strandNight,strandRain;
+    uniform sampler2D strandBed; ${swashShape}\n`+shader.fragmentShader;
+  shader.fragmentShader=shader.fragmentShader.replace('diffuseColor.rgb=sand*shell;',`
+    float strandFilm=0., lastWash=0.;
+    if(sandInland<155.){
+      vec2 p=strandPoint.xz;
+      float drift=strandClock*.0029;
+      vec2 pocket=texture2D(strandBed,vec2(p.y*.00111+drift+.26,p.y*.00031-drift*.4+.41)).br;
+      vec2 floorUV=vec2(.0015*p.x+.00032*p.y,.00122*p.y-.0004*p.x);
+      float relief=texture2D(strandBed,floorUV).b;
+      vec2 front=swashFront(p.y,strandClock,strandSurf,pocket,smoothstep(.24,.75,relief));
+      float runup=front.x-sandInland;
+      // Pores stay damp well beyond the bright moving edge. High grains
+      // emerge before the shallow channels running diagonally up the beach.
+      float channel=8.*(pocket.y-.5)+5.*(sandRipple-.5);
+      float damp=1.-smoothstep(19.,106.+27.*relief+strandRain*9.,sandInland+channel);
+      strandFilm=damp*clamp(.34+.56*smoothstep(-41.,-5.,runup+channel)
+                 +.15*(1.-front.y)*.5+.12*strandRain,0.,1.)*(.68+.32*relief);
+      sand=mix(sand,vec3(.35,.249,.153),damp*(.40+.42*strandFilm));
+      // The upper sand stays porous. Only the last few wet footsteps below
+      // the retreating front can reflect a directional sliver of sky.
+      lastWash=smoothstep(-27.,4.,runup+channel+10.*front.y)*(.70+.30*sandRipple);
+    }
+    diffuseColor.rgb=sand*shell;`);
+  if(!baked)shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>',
+    '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.24,strandFilm);');
+  shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_end>',`
+    #include <lights_fragment_end>
+    if(strandFilm>.001){
+      vec3 eye=normalize(cameraPosition-strandPoint);
+      float fresnel=.026+.65*pow(1.-clamp(eye.y,0.,1.),4.);
+      float sunward=clamp(dot(normalize(eye.xz+vec2(.0001)),-normalize(strandSolar.xz+vec2(.0001))),0.,1.);
+      vec3 horizon=mix(vec3(.38,.56,.65),vec3(.92,.49,.27),sandDusk*pow(sunward,3.)*(1.-sandCloud));
+      horizon=mix(horizon,vec3(.041,.060,.081),strandNight);
+      reflectedLight.indirectDiffuse+=horizon*strandFilm*fresnel*.78;
+      float filmGlint=lastWash*pow(sunward,38.)*(1.-.94*sandCloud)*(1.-strandNight);
+      reflectedLight.indirectDiffuse+=mix(vec3(.20,.23,.22),vec3(.51,.27,.095),sandDusk)
+        *filmGlint*(.14+.86*fresnel);
+    }`);
+}

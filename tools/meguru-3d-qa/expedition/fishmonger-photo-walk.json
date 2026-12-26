@@ -1,0 +1,182 @@
+{
+  "platform": "Linux WebKit, simulated iPhone 13 using the local six-region coastal trial. Ordinary game interaction and collision; field-route steering uses short simulated movement-stick samples. Camera guide testing places the player at measured control points.",
+  "trip": {
+    "steps": [
+      26,
+      11,
+      7,
+      38,
+      15,
+      13,
+      37,
+      10
+    ],
+    "autoGates": 0,
+    "dayBird": true,
+    "nightTracks": true,
+    "sellerClearance": 41.4,
+    "shopkeeperBefore": "tracks",
+    "shopkeeperAfter": "cave",
+    "pageErrors": 0
+  },
+  "postcard": {
+    "photo": {
+      "chart": "sea-watershed",
+      "x": 900,
+      "z": 5290,
+      "yaw": -2.4958208303518914,
+      "pitch": -0.39,
+      "label": "魚棚の表通り・夏・昼・晴れ",
+      "bytes": 42483
+    },
+    "yawAfterGuidance": 0,
+    "teleports": 0,
+    "onArrival": [
+      "turn",
+      "up",
+      "down",
+      "aligned"
+    ],
+    "bearingOnlyPhoto": "aligned",
+    "ferryBoundary": {
+      "departingGuideCleared": true,
+      "foreignGuideButtons": 0,
+      "staleClickBlockedAtSea": true,
+      "staleClickBlockedOnIsland": true,
+      "labelAtSea": {
+        "height": 46.375,
+        "lineHeight": "23.200001px",
+        "textHeight": 45.1875
+      },
+      "labelOnIsland": {
+        "height": 46.375,
+        "lineHeight": "23.200001px",
+        "textHeight": 45.1875
+      },
+      "restoredAtHomePort": 2,
+      "revisitAfterReturnMovedPlayer": false
+    },
+    "errors": []
+  },
+  "marketToCaveAndBack": {
+    "walkSteps": 1558,
+    "autoTransitions": 0,
+    "waypoints": [
+      [
+        895,
+        5145,
+        27
+      ],
+      [
+        875,
+        5095,
+        10
+      ],
+      [
+        895,
+        5145,
+        8
+      ],
+      [
+        878,
+        5341,
+        38
+      ],
+      [
+        818,
+        5398,
+        15
+      ],
+      [
+        895,
+        5145,
+        48
+      ],
+      [
+        875,
+        5095,
+        10
+      ],
+      [
+        895,
+        5145,
+        8
+      ],
+      [
+        878,
+        5341,
+        37
+      ],
+      [
+        815,
+        6549,
+        326
+      ],
+      [
+        239,
+        7573,
+        281
+      ],
+      [
+        -32,
+        7605,
+        77
+      ],
+      [
+        226,
+        7573,
+        74
+      ],
+      [
+        258,
+        7541,
+        9
+      ],
+      [
+        290,
+        7189,
+        98
+      ],
+      [
+        450,
+        6997,
+        78
+      ],
+      [
+        514,
+        6549,
+        119
+      ],
+      [
+        514,
+        6133,
+        80
+      ],
+      [
+        878,
+        5341,
+        168
+      ],
+      [
+        878,
+        5341,
+        0
+      ],
+      [
+        895,
+        5145,
+        37
+      ],
+      [
+        875,
+        5095,
+        10
+      ]
+    ],
+    "notes": [
+      "シロチドリ",
+      "海食洞の貝層"
+    ],
+    "errors": []
+  }
+}

@@ -1,0 +1,105 @@
+--- a/art/coast/hinterland.mjs
++++ b/art/coast/hinterland.mjs
+@@ -56,10 +56,10 @@
+   }
+   return {tri,quad,limb,box,finish};
+ }
+-function crown(b,cx,cy,cz,r,h,seed,kind,near){
+-  const sides=near?9:7;
++function crown(b,cx,cy,cz,r,h,seed,kind,near,distant=false){
++  const sides=near?9:distant?5:7;
+   const colours=kind===2?['#4a6241','#536d49','#69835d']:kind===1?['#647346','#78834d','#8e985e']:['#435d36','#607742','#7a8b50'];
+-  const rings=near?[[-.82,.24],[-.42,.83],[.03,1],[.52,.75],[.86,.22]]:[[-.74,.29],[.08,1],[.79,.32]];
++  const rings=near?[[-.82,.24],[-.42,.83],[.03,1],[.52,.75],[.86,.22]]:distant?[[-.43,.77],[.25,.93]]:[[-.74,.29],[.08,1],[.79,.32]];
+   const point=(i,k)=>{
+     const a=i/sides*2*Math.PI+seed*.8+k*.11;
+     const ripple=1+.14*Math.sin(3*a+seed*12.12)+.08*Math.cos(5*a-seed+k*.42);
+@@ -71,6 +71,9 @@
+     b.quad(point(i,k),point(i,k+1),point(j,k+1),point(j,k),col,.89+.12*Math.cos(i*1.7+seed));
+   }
+   for(let i=0;i<sides;i++)b.tri(point(i,rings.length-1),[cx,cy+h,cz],point((i+1)%sides,rings.length-1),colours[2]);
++  if(distant){
++    for(let i=0;i<sides;i++)b.tri(point((i+1)%sides,0),[cx,cy-h*.79,cz],point(i,0),colours[0]);
++  }
+   if(near){
+     // Folded outer sprays interrupt each lobe. Slightly brighter tips carry
+     // the afternoon bounce while darker undersides stay opaque on approach.
+@@ -83,10 +86,10 @@
+     }
+   }
+ }
+-function canopy(T,kind,near){
++function canopy(T,kind,near,distant=false){
+   const b=builder(T),bark=kind===1?'#837b5e':'#66563f';
+-  b.limb([0,-.022,0],[.023,.42,.012],.048,.034,bark);
+-  b.limb([.023,.42,.012],[-.025,.76,0],.034,.015,bark);
++  b.limb([0,-.022,0],[.023,.42,.012],.048,.034,bark,distant?4:6);
++  b.limb([.023,.42,.012],[-.025,.76,0],.034,.015,bark,distant?4:6);
+   const n=kind===2?5:6;
+   const levels=near?Array.from({length:n},(_,i)=>i):[0,2,n-1];
+   for(const i of levels){
+@@ -94,9 +97,9 @@
+     const x=Math.cos(a)*r,z=Math.sin(a)*r;
+     const y=kind===2?.39+i*.113:.62+.12*Math.sin(i*2.7)+i*.031;
+     if(near)b.limb([.02,.36+i*.039,0],[x,y,z],.017,.006,bark,5);
+-    crown(b,x,y,z,kind===2?.17-i*.022:.147,kind===2?.145:.155,i*1.34+kind,kind,near);
++    crown(b,x,y,z,kind===2?.17-i*.022:.147,kind===2?.145:.155,i*1.34+kind,kind,near,distant);
+   }
+-  if(kind!==2)crown(b,-.018,.88,.01,.17,.139,3.3+kind,kind,near);
++  if(kind!==2)crown(b,-.018,.88,.01,.17,.139,3.3+kind,kind,near,distant);
+   return b.finish(true);
+ }
+ function farmhouse(T,barn){
+@@ -219,10 +222,11 @@
+   distantWatershed(T,scene,world,terrain,keep);
+   const timber=keep(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
+   const leaves=keep(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
+-  const near=[],far=[];
++  const near=[],far=[],distant=[];
+   for(let species=0;species<3;species++){
+     near.push(keep(prototypeGeometry(T,'near-'+species,()=>canopy(T,species,true))));
+     far.push(keep(prototypeGeometry(T,'far-'+species,()=>canopy(T,species,false))));
++    distant.push(keep(prototypeGeometry(T,'distant-'+species,()=>canopy(T,species,false,true))));
+   }
+   const treeGroups=new Map(),lod=[],matrix=new T.Object3D(),speciesCounts=[0,0,0];
+   const all=objects.filter(ob=>ob.pi!=null && world.props[ob.pi]?.hinterlandProp);
+@@ -233,7 +237,7 @@
+     if(!treeGroups.has(key))treeGroups.set(key,{species,trees:[]});
+     treeGroups.get(key).trees.push(ob);speciesCounts[species]++;
+   }
+-  const batches=[near,far].map(geometries=>geometries.map((g,i)=>{
++  const batches=[near,far,distant].map(geometries=>geometries.map((g,i)=>{
+     g.computeBoundingSphere();
+     const group=keep(new T.InstancedMesh(g,leaves,speciesCounts[i]));
+     group.name='watershed:canopy';group.frustumCulled=false;group.count=0;
+@@ -250,7 +254,7 @@
+       matrix.position.set(ob.x,ground,-ob.z);matrix.rotation.set(0,ob.pi*1.73,0);
+       matrix.scale.set(height*(species===2?.8:1.03),height*(species===2?1.24:1.46),height*(species===2?.78:1.01));matrix.updateMatrix();
+       const bounds=near[species].boundingSphere.clone().union(far[species].boundingSphere).applyMatrix4(matrix.matrix);
+-      samples.push({bounds,matrix:Float32Array.from(matrix.matrix.elements)});
++      samples.push({bounds,distant:false,matrix:Float32Array.from(matrix.matrix.elements)});
+       x+=ob.x;z+=ob.z;
+     }
+     lod.push({samples,species,x:x/trees.length,z:z/trees.length,level:0});
+@@ -261,8 +265,19 @@
+     previousSceneRender.call(this,renderer,root,camera,...rest);
+     frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+     for(const chunk of lod){
+-      const next=batches[chunk.level][chunk.species].next;
+-      for(const tree of chunk.samples)if(frustum.intersectsSphere(tree.bounds))next.push(tree);
++      for(const tree of chunk.samples){
++        if(!frustum.intersectsSphere(tree.bounds))continue;
++        let level=chunk.level;
++        if(level===1){
++          // The extreme distance model is still opaque 3D. Keep the same
++          // lobe centres and trunk axis. Hysteresis hides small hand motion.
++          const dist2=camera.position.distanceToSquared(tree.bounds.center);
++          const cutoff=tree.bounds.radius*(tree.distant?15:18);
++          tree.distant=dist2>cutoff*cutoff;
++          if(tree.distant)level=2;
++        }
++        batches[level][chunk.species].next.push(tree);
++      }
+     }
+     for(const level of batches)for(const batch of level){
+       const {group,active,next}=batch;

@@ -1,0 +1,108 @@
+{
+  "records": [
+    {
+      "destination": "breakwater",
+      "point": "port",
+      "steps": 114,
+      "fromXZ": [
+        1100,
+        4800
+      ]
+    },
+    {
+      "destination": "breakwater",
+      "point": "net-yard-corner",
+      "steps": 63,
+      "fromXZ": [
+        1100,
+        4207
+      ]
+    },
+    {
+      "destination": "breakwater",
+      "point": "outer-shore-road",
+      "steps": 170,
+      "fromXZ": [
+        1022,
+        3889
+      ]
+    },
+    {
+      "destination": "breakwater",
+      "point": "quay",
+      "steps": 150,
+      "fromXZ": [
+        168,
+        3662
+      ]
+    },
+    {
+      "destination": "breakwater",
+      "point": "breakwater",
+      "steps": 139,
+      "fromXZ": [
+        -604,
+        3551
+      ]
+    },
+    {
+      "destination": "fishmarket",
+      "point": "quay",
+      "steps": 136,
+      "fromXZ": [
+        -1327,
+        3550
+      ]
+    },
+    {
+      "destination": "fishmarket",
+      "point": "outer-shore-road",
+      "steps": 150,
+      "fromXZ": [
+        -620,
+        3550
+      ]
+    },
+    {
+      "destination": "fishmarket",
+      "point": "net-yard-corner",
+      "steps": 171,
+      "fromXZ": [
+        153,
+        3659
+      ]
+    },
+    {
+      "destination": "fishmarket",
+      "point": "port",
+      "steps": 63,
+      "fromXZ": [
+        1014,
+        3879
+      ]
+    },
+    {
+      "destination": "fishmarket",
+      "point": "fishmarket",
+      "steps": 115,
+      "fromXZ": [
+        1099,
+        4195
+      ]
+    }
+  ],
+  "errors": [],
+  "matchedGameSource": {
+    "meguru.js": true,
+    "art/coast/panorama.mjs": true
+  },
+  "commit": "a612ecd4",
+  "surface": "Linux WebKit iPhone 13 viewport, software WebGL",
+  "outboundSteps": 636,
+  "returnSteps": 635,
+  "seed": [
+    1100,
+    4800
+  ],
+  "additionalPositionAssignments": 0
+}

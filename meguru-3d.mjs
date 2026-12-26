@@ -15,6 +15,65 @@ import { createSoftwareRenderer } from './world-software.mjs';
 import { createWorldAtmosphere, windMaterial, shoreMaterial, waterPresence, environmentControls, roofSnowMaterial, roofSnowDepth } from './world-atmosphere.mjs';
 import { installWind, drawProjectedLife, createAquaticLife } from './world-ambient.mjs';
 
+// The coast stone material samples UVs even on the smallest visible rocks. Keep
+// each surviving corner's original spherical seam coordinates when culling.
+export function exposedMoundGeometry(source, withRockMap) {
+  const pos = source.attributes.position;
+  const positions = [], uvs = [], sourceUV = source.attributes.uv;
+  for (let f = 0; f < pos.count; f += 3) {
+    if (pos.getY(f) < -0.15 && pos.getY(f + 1) < -0.15 && pos.getY(f + 2) < -0.15) continue;
+    for (let i = f; i < f + 3; i++) {
+      positions.push(pos.getX(i), pos.getY(i), pos.getZ(i));
+      if (withRockMap) uvs.push(sourceUV.getX(i), sourceUV.getY(i));
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  if (withRockMap) g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  g.computeVertexNormals();
+  return g;
+}
+
+// Two distinct, indexed headlands share their rock material and the original
+// cliff footprints. Surface colour and bedding continue over the summit.
+export function raisedBeachGeometry(T,variant){
+  const pos=[],rgb=[],uv=[],indices=[],sides=19,colour=new T.Color(),moss=new T.Color('#929967');
+  const strata=[[-.035,1],[.055,.99],[.15,.95],[.25,.98],[.36,.87],[.44,.89],
+    [.56,.76],[.68,.79],[.77,.69],[.86,.61],[.91,.43],[.92,.20]];
+  for(const [j,[level,radius]] of strata.entries()){
+    for(let i=0;i<sides;i++){
+      const angle=i*Math.PI*2/sides,dx=Math.cos(angle),dz=Math.sin(angle);
+      const k=variant?1.6:.34;
+      const lobes=.92+.087*Math.sin(3*angle+k)+.043*Math.cos(7*angle+.45);
+      const buttress=Math.max(0,Math.cos(angle*3+k))**4;
+      const rib=.065*buttress*Math.sin(Math.PI*Math.max(0,level))+.033*Math.cos(5*angle-2*level+k)*level;
+      const r=radius*lobes+rib;
+      const gullies=.85+.105*Math.cos(angle+k)+.089*Math.sin(3*angle-2*k);
+      const step=level*(1-level)*(.050*Math.cos(3*angle+k)+.026*Math.sin(8*angle+k));
+      const y=level*gullies+step;
+      const x=r*dx+level*(variant?.18:-.11),z=r*dz+level*(variant?-.14:.10);
+      pos.push(x,y,z);
+      const seam=.5+.5*Math.sin(15*y-1.4*x+2*z+k);
+      colour.set(variant?'#cab8a1':'#cec5ae').lerp(moss,Math.max(0,(j-7)/4)*(.65+.25*Math.sin(5*angle+k)));
+      colour.multiplyScalar(.91+.10*seam-.08*(1-buttress)*(1-Math.abs(.43-y)));
+      rgb.push(colour.r,colour.g,colour.b);uv.push((2*x+1.7*z)*.71,1.63*y+.34*x);
+      if(j){
+        const a=(j-1)*sides+i,b=(j-1)*sides+(i+1)%sides;
+        indices.push(a,a+sides,b,b,a+sides,b+sides);
+      }
+    }
+  }
+  pos.push(variant?.18:-.11,.868,variant?-.14:.10);rgb.push(moss.r,moss.g,moss.b);uv.push(0,.95);
+  const last=(strata.length-1)*sides,tip=pos.length/3-1;
+  for(let k=0;k<sides;k++)indices.push(last+k,tip,last+(k+1)%sides);
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+  geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
+  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+  geo.setIndex(indices);geo.computeVertexNormals();geo.computeBoundingSphere();
+  return geo;
+}
+
 export const THREE_REVISION = THREE.REVISION;
 // Home's DOM cast owns its screen position. Align the clear ground beneath it,
 // without changing the exploration camera or inventing terrain collision.
@@ -209,9 +268,17 @@ function createHybridRenderer(M, o, opts) {
     get spriteStats() { return r2d.spriteStats; },
     get is3D() { return active; },
     soundscape() { return active ? r3d?.soundscape() : null; },
+    ferryChart() { return active ? r3d?.ferryChart() : null; },
+    get reefPassageReady() {return active && !!r3d?.reefPassageReady;},
+    get reefPassageDepth() {return active ? r3d?.reefPassageDepth ?? 0 : 0;},
+    prepareFerryGround(world,budget,key) { if(active)r3d?.prepareFerryGround(world,budget,key); },
     get failed() { return failed; },
+    capturePhoto() { return active ? r3d.capturePhoto() : Promise.resolve(null); },
+    fieldNotes() { return active ? r3d?.fieldNotes()||[] : []; },
+    reliefHeight(x,z) { return active ? r3d?.reliefHeight(x,z)??0 : 0; },
     coastFind(player) { return active && r3d?.coastFind(player); },
     collectCoast(player) { return active && r3d?.collectCoast(player); },
+    measureFrames(probe) { return active ? r3d?.measureFrames(probe) : null; },
     stats3d() { return r3d ? r3d.stats() : null; },
     probeNow() { return r3d && active ? r3d.probeNow() : null; },   // QA(Geometry pass HQ-2)
     frames3d() { return r3d ? r3d.frames() : 0; },
@@ -445,11 +512,295 @@ function createLeafFall(THREE, scene, keep) {
   };
 }
 
-export function terrainGrid(world, M, objects) {
+function alderCrown(small=false) {
+  const xyz=[], tint=[], color=new THREE.Color();
+  for(let b=0;b<(small?3:7);b++){
+    const az=b*2.4,ring=b<5?.48:.19;
+    const cx=Math.cos(az)*ring,cz=Math.sin(az)*ring,cy=b<5?-.11+.14*Math.sin(az):.36;
+    const width=small?.71:b<5?.51:.60;
+    const at=(a,r,y)=>[cx+Math.cos(a)*r*width,cy+y,cz+Math.sin(a)*r*width];
+    for(let i=0;i<8;i++){
+      const a=i*Math.PI/4+az,n=a+Math.PI/4,r=.91+.13*Math.sin(3*a);
+      const foot=at(a,.62,-.37),next=at(n,.65,-.35),edge=at(a,r,.04),other=at(n,.93,.07);
+      const top=at(a+.18,.56,.31+.06*Math.cos(a*2)),lid=at(n+.18,.59,.34);
+      for(const [aa,bb,cc,hue] of [[foot,edge,next,0],[edge,other,next,1],[edge,top,other,2],
+        [top,lid,other,2],[top,at(0,.08,.48),lid,3]]){
+        color.setScalar([.62,.72,.86,1.03][hue]*(.98+.06*Math.cos(a+b)));
+        for(const v of [aa,bb,cc]){xyz.push(...v);tint.push(color.r,color.g,color.b);}
+      }
+    }
+  }
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(xyz,3));
+  g.setAttribute('color',new THREE.Float32BufferAttribute(tint,3));g.computeVertexNormals();return g;
+}
+function wetlandLife(scene,world,terr,keep,objects) {
+  const wet=world.expeditionWetland, temp=new THREE.Object3D(), color=new THREE.Color();
+  const reedGeo=keep(new THREE.CylinderGeometry(.55,1,1,5).translate(0,.5,0));
+  const seedGeo=keep(new THREE.SphereGeometry(1,7,5));
+  const positions=[],pads=[];
+  for(let i=0;145+i*23<wet.pts.at(-1).z-40;i++){
+    const z=145+i*23,q=wet.section(z),side=i%3?-1:1;
+    if(Math.abs(z-1070)<140 || Math.sin(z*.018)<-.45)continue;
+    for(let j=0;j<7;j++){
+      const x=q.x+side*(q.w+8+Math.sin(i+j*1.7)*19);
+      const zz=z+Math.sin(j*5.73)*19;
+      positions.push([x,terr.surfaceY(x,zz)-1,zz,24+17*hash01(i+':reed:'+j),Math.cos(i+j)*.12]);
+    }
+    if((z>1320 && z<1920) || (z>3160 && z<3500))pads.push([q.x+side*q.w*.46,STREAM_WATER_Y.creek+1.2,z]);
+  }
+  function instances(name,g,number){
+    const m=keep(new THREE.InstancedMesh(g,keep(new THREE.MeshLambertMaterial()),number));
+    scene.add(m);m.name='wetland:'+name;return m;
+  }
+  function place(mesh,i,x,y,z,sx,sy,sz,tilt,heading,tint){
+    temp.position.set(x,y,-z);temp.rotation.set(0,heading,tilt);temp.scale.set(sx,sy,sz);temp.updateMatrix();
+    mesh.setMatrixAt(i,temp.matrix);if(tint)mesh.setColorAt(i,color.set(tint));
+  }
+  // Thin folded blades interleave with the taller flowering rushes. Each
+  // clump uses the prop's real ground point, including vegetation off-trail.
+  const bladePos=[],bladeColor=[];
+  for(let i=0;i<14;i++){
+    const a=i*2.4,c=Math.cos(a),s=Math.sin(a),root=[c*.29,0,s*.29];
+    const edge=[c*.51-s*.034,.53,s*.51+c*.034],ridge=[c*.49,.64,s*.49],tip=[c*.73,.68+.21*Math.sin(i),s*.73];
+    const right=[c*.51+s*.034,.53,s*.51-c*.034];
+    for(const [aa,bb,cc,col] of [[root,edge,ridge,'#7f914f'],[root,ridge,right,'#697e49'],[edge,tip,ridge,'#92a261'],[ridge,tip,right,'#859652']]){
+      color.set(col);for(const v of [aa,bb,cc]){bladePos.push(...v);bladeColor.push(color.r,color.g,color.b);}
+    }
+  }
+  const g=keep(new THREE.BufferGeometry());
+  g.setAttribute('position',new THREE.Float32BufferAttribute(bladePos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(bladeColor,3));g.computeVertexNormals();
+  const groundPlants=objects.filter(ob=>ob.type==='grass'||ob.type==='flower'||ob.kind==='cover:grass'||ob.kind==='cover:flowers');
+  const grass=instances('sedge',g,groundPlants.length);grass.material.vertexColors=true;grass.material.side=THREE.DoubleSide;
+  groundPlants.forEach((ob,i)=>{const scale=16+14*hash01(ob.id);
+    place(grass,i,ob.x,terr.surfaceY(ob.x,ob.z),ob.z,scale,scale,scale,0,i,null);});
+  const stems=instances('bulrush',reedGeo,positions.length), heads=instances('seed-head',seedGeo,positions.length);
+  positions.forEach(([x,y,z,h,tilt],i)=>{
+    place(stems,i,x,y,z,1.35,h,1.35,tilt,0,i%2?'#84904f':'#698345');
+    place(heads,i,x-Math.sin(tilt)*h*.91,y+Math.cos(tilt)*h*.91,z,1.9,h*.14,1.9,tilt,0,'#806347');
+  });
+  const disks=instances('water-lilies',keep(new THREE.CircleGeometry(1,12,0,5.91).rotateX(-Math.PI/2)),pads.length);
+  pads.forEach(([x,y,z],i)=>place(disks,i,x,y,z,9+i%4,1,7+i%3,0,i,'#799153'));
+  // Survey post on the gravel foreshore, with alternating enamel marks on
+  // all four sides. Bleached snags and storm-tossed pebbles mark the next bay.
+  const [gauge,bay]=wet.observations;
+  const gaugeY=terr.surfaceY(gauge.x,gauge.z);
+  const marks=instances('lake-gauge',keep(new THREE.BoxGeometry(1,1,1)),12);
+  place(marks,0,gauge.x,gaugeY+23,gauge.z,6,58,6,0,0,'#5a4638');
+  for(let i=1;i<12;i++)place(marks,i,gauge.x,gaugeY+i*4,gauge.z,6.3,2.5,6.3,0,0,i%2?'#f4e8c6':'#ad6550');
+  const debris=[];
+  for(let i=0;i<17;i++){
+    const z=bay.z+Math.sin(i*8.1)*53, shore=wet.section(z),x=shore.x+shore.w*(.97+.08*hash01('strand-x'+i));
+    const y=terr.surfaceY(x,z)+2;
+    const length=i<4?56+8*i:12+4*(i%5);
+    debris.push({x,y,z,length,heading:.42+.35*Math.sin(i*1.92),radius:i<4?3.1:1.4});
+  }
+  const snags=instances('stranded-willow',reedGeo,debris.length);
+  debris.forEach(({x,y,z,length,heading,radius},i)=>{
+    temp.position.set(x,y,-z);
+    const direction=new THREE.Vector3(Math.sin(heading),.07,Math.cos(heading)).normalize();
+    temp.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),direction);
+    temp.scale.set(radius,length,radius);temp.updateMatrix();snags.setMatrixAt(i,temp.matrix);
+    snags.setColorAt(i,color.set(i%3?'#b1a48a':'#857d70'));
+  });
+  const shingle=instances('lake-shingle',seedGeo,125);
+  for(let i=0;i<125;i++){
+    const z=2660+hash01('pebble-z'+i)*830,q=wet.section(z);
+    const x=q.x+q.w*(.9+.19*hash01('pebble-x'+i));
+    const r=2+6*hash01('pebble-size'+i);
+    place(shingle,i,x,terr.surfaceY(x,z)+r*.18,z,r*1.35,r*.55,r,.09,i,i%3?'#92988a':'#b2a488');
+  }
+  // Outcrops shape a sheltered hollow; snow prints form a short trail to
+  // the birds. Keep each family in one batch and conform every piece to soil.
+  const hollow=wet.observations.find(q=>q.spot==='ptarmigan');
+  const tracks=wet.observations.find(q=>q.spot==='snowtracks');
+  const talusGeo=keep(new THREE.IcosahedronGeometry(1,1));
+  const stonePos=talusGeo.attributes.position;
+  for(let i=0;i<stonePos.count;i++){
+    const x=stonePos.getX(i),y=stonePos.getY(i),z=stonePos.getZ(i);
+    const grain=1+.13*Math.cos(x*4+z*6)+.06*Math.sin(y*8-z*3);
+    stonePos.setXYZ(i,x*grain,.85*y+.09*x,grain*z);
+  }
+  talusGeo.computeVertexNormals();
+  const erratics=instances('moraine-granite',talusGeo,118);
+  let rockIndex=0;
+  function erratic(x,z,r,height,angle){
+    place(erratics,rockIndex++,x,terr.surfaceY(x,z)-2,z,r,height,r*.78,.09,angle,
+      ['#79796f','#626966','#89908a','#959184'][rockIndex%4]);
+  }
+  for(let i=0;i<97;i++){
+    const z=3690+hash01('talus-z'+i)*2030;
+    const x=(710*Math.sin(z*.0037)+260*Math.sin(z*.012)+600*(hash01('talus-x'+i)-.5));
+    const radius=8+14*hash01('talus-size'+i);
+    erratic(x,z,radius,radius*(.50+.34*hash01('talus-h'+i)),i);
+  }
+  for(let i=0;i<15;i++){
+    const z=hollow.z+22+i*3.2,x=hollow.x-41+i*7;
+    erratic(x,z,11+8*Math.sin(i*.5)**2,15+11*Math.sin(i*.27),i*.67);
+  }
+  const cairn=world.spots.find(q=>q.id==='highsummit');
+  for(let i=0;i<6;i++){
+    const rad=14-i*1.55;
+    place(erratics,rockIndex++,cairn.x+17+Math.sin(i)*1.6,terr.surfaceY(cairn.x+17,cairn.z)+i*3.5,
+      cairn.z,rad,5.8,rad*.86,.04,i,'#787c76');
+  }
+  const prints=instances('three-toed-tracks',seedGeo,27*3);
+  for(let i=0;i<27;i++){
+    const t=i/26,swell=Math.sin(t*Math.PI*2)*19;
+    const x=tracks.x+(hollow.x-tracks.x)*t+swell+(i%2?2:-2);
+    const z=tracks.z+(hollow.z-tracks.z)*t-swell;
+    for(let toe=-1;toe<=1;toe++){
+      const angle=.78+toe*.52,xx=x+Math.sin(angle)*1.9,zz=z+Math.cos(angle)*1.9;
+      place(prints,i*3+toe+1,xx,terr.surfaceY(xx,zz)+.65,zz,.84,.30,3.3,0,-angle,'#71818b');
+    }
+  }
+  const covey=instances('rock-ptarmigan',seedGeo,16);
+  const plumage={
+    summer:['#76624d','#9a866c','#dcd5bf'],
+    winter:['#f2efe5','#e0e3df','#fbfaf2'],
+    other:['#c9c1a9','#b4a589','#eae5d4']
+  };
+  covey.frustumCulled=false;covey.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  const insects=6,body=instances('dragonflies',seedGeo,insects),wing=instances('dragonfly-wings',seedGeo,insects*2);
+  body.frustumCulled=wing.frustumCulled=false;
+  body.instanceMatrix.setUsage(THREE.DynamicDrawUsage);wing.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  let lastSeason,cullTerrain;
+  const terrainMesh=scene.getObjectByName('terrain');
+  if(terrainMesh && !terrainMesh.castShadow && new URLSearchParams(location.search).get('watershedSurface')!=='whole'){
+    import('./art/coast/visible-surface.mjs').then(({createSurfaceCuller})=>{
+      cullTerrain=createSurfaceCuller(THREE,terrainMesh,500);
+    }).catch(()=>{ /* The full terrain remains playable if the optional culler fails to load. */ });
+  }
+  return (air,t,env,player,camera)=>{
+    cullTerrain?.(camera);
+    // Update this small bird family only while the player can actually see it.
+    const inRange=Math.abs(player.x-hollow.x)<930 && Math.abs(player.z-hollow.z)<930;
+    covey.visible=inRange;
+    if(inRange){
+      const colors=plumage[env.season]||plumage.other;
+      for(let i=0;i<2;i++){
+        const rest=env.time==='night',h=i?-.9:.5;
+        const x=hollow.x+(i?16:-8),z=hollow.z+(i?7:-3);
+        const y=terr.surfaceY(x,z)+3;
+        const peck=rest?-2.5:1.2*Math.sin(t*.7+i)-2*Math.max(0,Math.sin(t*1.13+i))**7;
+        const part=(j,u,dy,v,sx,sy,sz,tint)=>{
+          place(covey,i*8+j,x+u*Math.cos(h)+v*Math.sin(h),y+dy,z-u*Math.sin(h)+v*Math.cos(h),sx,sy,sz,0,-h,tint);
+        };
+        part(0,0,5,0,4.8,4.5,7.7,colors[0]);part(1,0,4,-6.7,2.8,1.4,4.4,'#443f3a');
+        part(2,0,10+peck,4.5,3.35,3.5,3.6,colors[2]);part(3,0,9.7+peck,8.1,1.1,.84,1.4,'#423e37');
+        for(const side of [-1,1]){
+          part(side<0?4:5,side*3.7,5.4,0,1.8,2.6,5.1,colors[1]);
+          part(side<0?6:7,side*2.9,10.5+peck,5.4,.51,.51,.51,'#302e2a');
+        }
+      }
+      covey.instanceMatrix.needsUpdate=true;covey.instanceColor.needsUpdate=true;
+    }
+    if(lastSeason!==env.season){
+      const dormant=env.season==='winter'||env.season==='autumn';
+      grass.material.color.set(dormant?'#d1ad76':'#ffffff');stems.material.color.set(dormant?'#ba9c6b':'#ffffff');disks.visible=!dormant;lastSeason=env.season;
+    }
+    body.visible=wing.visible=env.season!=='winter' && env.time!=='night' && air.rain<.4;
+    if(!body.visible)return;
+    for(let i=0;i<insects;i++){
+      const z=(i<2?830:1330)+i*70+Math.sin(t*.61+i)*32, q=wet.section(z);
+      const x=q.x+Math.sin(t*.45+i*1.7)*q.w*.80, y=14+Math.sin(t*1.7+i)*4;
+      const heading=Math.atan2(Math.cos(t*.45+i*1.7),-Math.cos(t*.61+i));
+      place(body,i,x,y,z,1.24,1.2,7.5,0,heading,'#4d9091');
+      for(const side of [-1,1]){
+        const d=side*4.7;
+        place(wing,i*2+(side+1)/2,x+Math.cos(heading)*d,y+1,z+Math.sin(heading)*d,
+          6.2,.46,1.55,side*(.20+.43*Math.sin(t*33+i)),heading,'#bbd4c5');
+      }
+    }
+    body.instanceMatrix.needsUpdate=wing.instanceMatrix.needsUpdate=true;
+  };
+}
+
+// Query trail centre-lines in spatial order. Subtracting the largest half-width
+// from a node's bounds also works inside wide roads, where distance is negative.
+function watershedTrailDistance(segments){
+  if(!segments.length)return ()=>Infinity;
+  const paths=segments.map(({a,b,half})=>{
+    const dx=b.x-a.x,dz=b.z-a.z;
+    return {x:a.x,z:a.z,dx,dz,len2:dx*dx+dz*dz||1,half,
+      minX:Math.min(a.x,b.x),maxX:Math.max(a.x,b.x),minZ:Math.min(a.z,b.z),maxZ:Math.max(a.z,b.z)};
+  });
+  function build(list){
+    const node={minX:Infinity,minZ:Infinity,maxX:-Infinity,maxZ:-Infinity,half:0};
+    for(const p of list){
+      node.minX=Math.min(node.minX,p.minX);node.maxX=Math.max(node.maxX,p.maxX);
+      node.minZ=Math.min(node.minZ,p.minZ);node.maxZ=Math.max(node.maxZ,p.maxZ);
+      node.half=Math.max(node.half,p.half);
+    }
+    if(list.length<=6)node.paths=list;
+    else{
+      const alongX=node.maxX-node.minX>node.maxZ-node.minZ;
+      const middle=Math.floor(list.length/2);
+      list.sort((a,b)=>alongX?(a.minX+a.maxX)-(b.minX+b.maxX):(a.minZ+a.maxZ)-(b.minZ+b.maxZ));
+      node.left=build(list.slice(0,middle));node.right=build(list.slice(middle));
+    }
+    return node;
+  }
+  const root=build(paths);
+  const bound=(p,x,z)=>Math.max(0,p.minX-x,x-p.maxX,p.minZ-z,z-p.maxZ)-p.half;
+  function nearest(node,x,z,best){
+    if(node.paths){
+      for(const p of node.paths){
+        if(bound(p,x,z)>=best)continue;
+        const u=x-p.x,v=z-p.z,t=Math.max(0,Math.min(1,(u*p.dx+v*p.dz)/p.len2));
+        best=Math.min(best,Math.hypot(u-p.dx*t,v-p.dz*t)-p.half);
+      }
+      return best;
+    }
+    const a=node.left,b=node.right,da=bound(a,x,z),db=bound(b,x,z);
+    if(da<=db){
+      if(da<best)best=nearest(a,x,z,best);
+      if(db<best)best=nearest(b,x,z,best);
+    }else{
+      if(db<best)best=nearest(b,x,z,best);
+      if(da<best)best=nearest(a,x,z,best);
+    }
+    return best;
+  }
+  return (x,z)=>nearest(root,x,z,Infinity);
+}
+
+// Flatten the stream polylines once. Rejected segments cannot improve the
+// current distance; ties retain their original segment and interpolated width.
+function streamDistanceField(streams) {
+  const segments=[];
+  for(const stream of streams)for(let i=1;i<stream.pts.length;i++){
+    const a=stream.pts[i-1],b=stream.pts[i],dx=b.x-a.x,dz=b.z-a.z;
+    segments.push({a,dx,dz,square:dx*dx+dz*dz||1,dw:b.w-a.w,
+      minX:Math.min(a.x,b.x),maxX:Math.max(a.x,b.x),minZ:Math.min(a.z,b.z),maxZ:Math.max(a.z,b.z),
+      river:stream.kind==='river',ditch:stream.kind==='ditch'});
+  }
+  return (x,z)=>{
+    let d=Infinity,w=0,river=false,ditch=false;
+    for(const s of segments){
+      if(x+d<s.minX || x-d>s.maxX || z+d<s.minZ || z-d>s.maxZ)continue;
+      const px=x-s.a.x,pz=z-s.a.z,t=Math.max(0,Math.min(1,(px*s.dx+pz*s.dz)/s.square));
+      const distance=Math.hypot(px-s.dx*t,pz-s.dz*t);
+      if(distance<d){d=distance;w=s.a.w+s.dw*t;river=s.river;ditch=s.ditch;}
+    }
+    return {d,w,river,ditch};
+  };
+}
+
+export function terrainGrid(world,M,objects) {
+  return sampleTerrain(world,M,objects,0).next().value;
+}
+function* sampleTerrain(world,M,objects,sliceRows) {
+  // Sample the very same authored watershed on the coastal grid. Both the
+  // walk camera and the merged coastline mesh use the resulting samples.
+  const inlandTerrain=world.hinterland && (yield* sampleTerrain(world.hinterland.survey,M,[],sliceRows));
   const prof = (M.REGION3D && M.REGION3D[world.regionId]) || {}, R = prof.relief || {};
-  const lo = world.minX != null ? world.minX : -world.halfW, hi = world.maxX != null ? world.maxX : world.halfW, pad = 400, cell = TERRAIN_CELL;
+  const lo = world.minX != null ? world.minX : -world.halfW, hi = world.maxX != null ? world.maxX : world.halfW, pad = 400, cell = world.expeditionWetland ? 36 : TERRAIN_CELL;
   const x0 = lo - pad, z0 = -pad, nx = Math.ceil((hi + pad - x0) / cell), nz = Math.ceil((world.len + 2 * pad) / cell);
   const H = new Float32Array((nx + 1) * (nz + 1)), S = new Float32Array((nx + 1) * (nz + 1)), wet = new Float32Array((nx + 1) * (nz + 1)), AR = new Float32Array((nx + 1) * (nz + 1));
+  const springGround=world.tidalGrotto?new Map():null;
+  const watershed=world.expeditionWetland ? {
+    rise:new Float32Array(H.length),trail:new Float32Array(H.length)
+  } : null;
   const areas = world.areas || [];   // 地面の まだら(したくさ・砂利 など)= 頂点の いろ(平らな 円盤を 地形の 上に うかべない)
   let seed = 0; for (const ch of String(world.regionId)) seed = (seed * 31 + ch.charCodeAt(0)) | 0;
   const n1 = vnoise(seed), n2 = vnoise(seed + 7);
@@ -458,30 +809,68 @@ export function terrainGrid(world, M, objects) {
   const crossings = []; for (const st of streams) for (const c of st.crossings) crossings.push(c);
   const anchorIds = new Set(); for (const st of streams) for (const nd of st.nodes || []) if (nd.spot) anchorIds.add(nd.spot.id);
   const ownPool = new Set((objects || []).filter((ob) => ob.spot && ob.parts && ob.parts.some((pt) => pt.shape === 'pool')).map((ob) => ob.spot));   // たきつぼ を もつ spot は たきの 物が 水を もつ
-  const ponds = spots.filter((q) => q.kind === 'water' && !anchorIds.has(q.id) && !ownPool.has(q.id) && !pondCovered(world, q, (w, z) => (M.shoreX ? M.shoreX(w, z) : null)));
+  const ponds = spots.filter((q) => q.kind === 'water' && !q.surveyWater && !anchorIds.has(q.id) && !ownPool.has(q.id) && !pondCovered(world, q, (w, z) => (M.shoreX ? M.shoreX(w, z) : null)));
   const flat = (objects || []).filter((o) => /^(house|tower|temple|wall|dome|tent|lm_)/.test(o.type)).map((o) => ({ x: o.x, z: o.z, r: o.collision ? Math.max(o.collision.hw, o.collision.hd) : o.halfW * 0.5 }));
   const cliffs = R.cliffFoot ? (objects || []).filter((o) => o.type === 'rockwall' || o.type === 'ledge').map((o) => ({ x: o.x, z: o.z, r: o.collision ? Math.max(o.collision.hw, o.collision.hd) : 60 })) : [];
-  const segD = (x, z) => { let best = Infinity; for (const s of segs) { const dx = s.b.x - s.a.x, dz = s.b.z - s.a.z, L2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - s.a.x) * dx + (z - s.a.z) * dz) / L2)), d = Math.hypot(x - s.a.x - dx * t, z - s.a.z - dz * t) - s.half; if (d < best) best = d; } return best; };
-  const sDist = (x, z) => { let best = { d: Infinity, w: 0, river: false, ditch: false }; for (const st of streams) for (let i = 0; i < st.pts.length - 1; i++) { const a = st.pts[i], b = st.pts[i + 1], dx = b.x - a.x, dz = b.z - a.z, L2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / L2)), d = Math.hypot(x - a.x - dx * t, z - a.z - dz * t); if (d < best.d) best = { d, w: a.w + (b.w - a.w) * t, river: st.kind === 'river', ditch: st.kind === 'ditch' }; } return best; };
+  const surveyTerrain=!!(world.expeditionWetland || world.hinterland);
+  const segD = surveyTerrain?watershedTrailDistance(segs):(x, z) => { let best = Infinity; for (const s of segs) { const dx = s.b.x - s.a.x, dz = s.b.z - s.a.z, L2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - s.a.x) * dx + (z - s.a.z) * dz) / L2)), d = Math.hypot(x - s.a.x - dx * t, z - s.a.z - dz * t) - s.half; if (d < best) best = d; } return best; };
+  const sDist = world.expeditionWetland?.distance ||
+    (world.hinterland && streams.length===1 ? world.hinterland.distance : null) || streamDistanceField(streams);
   // 水の spot(小川 / 川の 上の よどみ・浅瀬)と 交わりの まわりは 道の 上でも 掘る(道は 水へ 入る / 橋・飛び石が わたす)
   const wetSpots = spots.filter((q) => q.kind === 'water' && sDist(q.x, q.z).d < q.r);
   const nearCross = (x, z) => crossings.some((c) => Math.hypot(c.x - x, c.z - z) < c.w * 2 + 120) || wetSpots.some((q) => Math.hypot(q.x - x, q.z - z) < q.r + 40);
+  const areasInRow=Array.from({length:nz+1},()=>[]);
+  for(const a of areas){
+    const ca=Math.cos(a.ang||0),sa=Math.sin(a.ang||0),rx=a.w/2,rz=a.h/2;
+    const boundZ=Math.sqrt(1.3)*Math.hypot(rx*sa,rz*ca)+1e-6;
+    const boundX=Math.sqrt(1.3)*Math.hypot(rx*ca,rz*sa)+1e-6;
+    const ellipse={a,ca,sa,rx,rz,boundX};
+    for(let j=Math.max(0,Math.ceil((a.z-boundZ-z0)/cell));j<=Math.min(nz,Math.floor((a.z+boundZ-z0)/cell));j++)
+      areasInRow[j].push(ellipse);
+  }
+  // The extended survey is much wider than any town lot or spot. Bucket
+  // authored footprints by grid row, keeping their original multiplication
+  // order where they overlap. Every retained shape uses the old exact test.
+  const rowCandidates=(entries,reach)=>{
+    if(!surveyTerrain)return Array(nz+1).fill(entries);
+    const rows=Array.from({length:nz+1},()=>[]);
+    for(const p of entries){
+      const r=reach(p);
+      const first=Math.max(0,Math.ceil((p.z-r-z0)/cell));
+      const last=Math.min(nz,Math.floor((p.z+r-z0)/cell));
+      for(let j=first;j<=last;j++)rows[j].push(p);
+    }
+    return rows;
+  };
+  const rowPlots=rowCandidates(flat,p=>p.r+220),rowCliffs=rowCandidates(cliffs,p=>p.r+260);
+  const rowSpots=rowCandidates(spots.filter(p=>p.kind!=='water'),p=>p.r+340);
+  const rowPonds=rowCandidates(ponds,p=>1.4*p.r);
+  const shoreRows=(T?.kind==='coast' || world.harbour?.artStudy?.panorama) && M.shoreX
+    ? Array.from({length:nz+1},(_,j)=>M.shoreX(world,z0+j*cell)) : null;
   for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
+    if(!i && sliceRows && j && j%sliceRows===0)yield;
     const x = x0 + i * cell, z = z0 + j * cell, k = j * (nx + 1) + i;
-    const dp = segD(x, z); let ds = Infinity; for (const q of spots) if (q.kind !== 'water') ds = Math.min(ds, Math.hypot(q.x - x, q.z - z) - q.r);
+    const dp = segD(x, z);
+    let ds = Infinity;
+    for(const q of rowSpots[j]){
+      const dx=q.x-x,dz=q.z-z;
+      // Beyond 340 every walking-distance blend below has saturated.
+      if(surveyTerrain && (Math.abs(dx)>340+q.r || Math.abs(dz)>340+q.r))continue;
+      ds=Math.min(ds,Math.hypot(dx,dz)-q.r);
+    }
     const walk = Math.min(dp, ds), edge = smoothT(-200, 300, Math.min(x - lo, hi - x, z, world.len - z));
     let plot = 1;   // 建物の 敷地は 平ら(丘 だけで なく 根の 起伏・土手・浜の もりあがり・がけの 足もと も。2026-10-02 監査: 浜の 家の はしが 18 浮いた)
-    for (const f of flat) { const d = Math.hypot(f.x - x, f.z - z); if (d < f.r + 220) plot *= smoothT(f.r + 30, f.r + 200, d); }
+    for (const f of rowPlots[j]) { if(surveyTerrain && Math.abs(f.x-x)>f.r+220)continue; const d = Math.hypot(f.x - x, f.z - z); if (d < f.r + 220) plot *= smoothT(f.r + 30, f.r + 200, d); }
     const open = smoothT(30, 340, walk) * edge * plot;
     let h = 0;
     if (R.hill) h += R.hill * (n1(x / (R.wave || 900), z / (R.wave || 900)) * 0.75 + n2(x / ((R.wave || 900) * 0.45), z / ((R.wave || 900) * 0.45)) * 0.25) * open;
     if (R.root) h += R.root * n2(x / 110, z / 110) * smoothT(20, 120, walk) * edge * plot;
     if (R.dune) { const r = Math.abs(Math.sin((x * 0.8 + z * 0.6) / 420 + n1(x / 900, z / 900) * 2)); h += R.dune * (r * r - 0.3) * open; }
     if (R.bank && dp > 0) h += R.bank * Math.exp(-((dp - 140) ** 2) / (2 * 50 * 50)) * edge * plot;   // 道ばたの 土手(道の へりから すこし はなれて)
-    for (const c of cliffs) { const d = Math.hypot(c.x - x, c.z - z) - c.r; if (d < 260) h += R.cliffFoot * Math.exp(-((d - 30) ** 2) / (2 * 70 * 70)) * smoothT(0, 60, walk) * plot; }
-    if (T && T.kind === 'coast' && M.shoreX) { const sx = M.shoreX(world, z); if (sx != null) { const di = (T.side || -1) < 0 ? x - sx : sx - x; h = di < 0 ? -(world.harbour ? 82 : 30) * Math.min(1, -di / (world.harbour ? 165 : 250)) : h * smoothT(80, 600, di) + (R.beach ? 12 : 0) * smoothT(150, 900, di) * (0.7 + 0.3 * n1(x / 500, z / 500)) * edge * plot; } }
+    for (const c of rowCliffs[j]) { if(surveyTerrain && Math.abs(c.x-x)>c.r+260)continue; const d = Math.hypot(c.x - x, c.z - z) - c.r; if (d < 260) h += R.cliffFoot * Math.exp(-((d - 30) ** 2) / (2 * 70 * 70)) * smoothT(0, 60, walk) * plot; }
+    if (T && T.kind === 'coast' && M.shoreX) { const sx = shoreRows[j]; if (sx != null) { const di = (T.side || -1) < 0 ? x - sx : sx - x; h = di < 0 ? -(world.harbour ? 82 : 30) * Math.min(1, -di / (world.harbour ? 165 : 250)) : h * smoothT(80, 600, di) + (R.beach ? 12 : 0) * smoothT(150, 900, di) * (0.7 + 0.3 * n1(x / 500, z / 500)) * edge * plot; } }
     let wv = 0;
-    for (const q of ponds) { const d = Math.hypot(q.x - x, q.z - z) / q.r; if (d < 1.4) { h = Math.min(h * smoothT(0.9, 1.4, d), -14 * (1 - smoothT(0.5, 1.15, d))); wv = Math.max(wv, 1 - smoothT(0.9, 1.5, d)); } }
+    for (const q of rowPonds[j]) { const d = Math.hypot(q.x - x, q.z - z) / q.r; if (d < 1.4) { h = Math.min(h * smoothT(0.9, 1.4, d), -14 * (1 - smoothT(0.5, 1.15, d))); wv = Math.max(wv, 1 - smoothT(0.9, 1.5, d)); } }
     const sd = sDist(x, z);
     if (sd.d < sd.w + 95) {
       const depth = sd.river ? 32 : sd.ditch ? 13 : 24, kk = (1 - smoothT(sd.w + 20, sd.w + 95, sd.d)) * (nearCross(x, z) ? 1 : smoothT(-10, 40, dp));
@@ -491,9 +880,15 @@ export function terrainGrid(world, M, objects) {
     for (const g of gullies) { const ux = Math.sin(g.streamAng), uz = Math.cos(g.streamAng), t = Math.max(-210, Math.min(210, (x - g.x) * ux + (z - g.z) * uz)), d = Math.hypot(x - g.x - ux * t, z - g.z - uz * t); if (d < 130) h = Math.min(h, -16 * (1 - smoothT(30, 130, d)) * (1 - smoothT(150, 210, Math.abs(t)))); }
     if (T && T.kind === 'chasm' && T.pts) { const d = distToPolyline(T.pts, x, z), half = T.half || 230; if (d < half + 60) h = Math.min(h, -40 * (1 - smoothT(half - 40, half + 60, d))); }
     if (h > 0 && walk < 130) h *= smoothT(40, 130, walk);   // 格子(80)の 三角形が 道の へりを こえない はば   // 道 / spot の ふちでは 地面を 道の 面より 上げない(道の へりが ぎざぎざに うまらない)
-    let ar = 0; for (const a of areas) { const ca = Math.cos(a.ang || 0), sa = Math.sin(a.ang || 0), lx = (x - a.x) * ca - (z - a.z) * sa, lz = (x - a.x) * sa + (z - a.z) * ca, e = (lx / (a.w / 2)) ** 2 + (lz / (a.h / 2)) ** 2; if (e < 1.3) ar = Math.max(ar, 1 - smoothT(0.6, 1.3, e)); }
+    let ar=0;
+    for(const {a,ca,sa,rx,rz,boundX} of areasInRow[j]){
+      const dx=x-a.x;if(Math.abs(dx)>boundX)continue;
+      const dz=z-a.z,lx=dx*ca-dz*sa,lz=dx*sa+dz*ca;
+      const e=(lx/rx)**2+(lz/rz)**2;
+      if(e<1.3)ar=Math.max(ar,1-smoothT(.6,1.3,e));
+    }
     if(world.harbour?.artStudy?.panorama){
-      const inland=x-M.shoreX(world,z);
+      const inland=x-shoreRows[j];
       const dune=Math.sin(z*.0026+x*.0033+.85*Math.sin(z*.006));
       const lee=Math.max(0,dune)*Math.max(0,dune);
       h+=(26+113*lee+46*n1(x/570,z/780))*smoothT(60,680,inland)*edge*plot;
@@ -501,6 +896,45 @@ export function terrainGrid(world, M, objects) {
     if (world.landscapeWeight) {
       h += (115*Math.exp(-((x-500)**2+(z-580)**2)/200000)
         + 42*Math.sin(x/495)*Math.cos(z/410))*open;
+      if(watershed){
+        watershed.rise[k]=world.expeditionWetland.rise(x,z);
+        watershed.trail[k]=dp;
+        h+=watershed.rise[k];
+      }
+      if(world.expeditionWetland && z>2040){
+        const basin=smoothT(2040,2530,z)*(1-smoothT(3530,3970,z));
+        const ridge=Math.exp(-((x+915)**2)/175000);
+        h+=basin*(ridge*(205+46*Math.sin(z/195))+85*Math.exp(-((x-775)**2+(z-2470)**2)/65000));
+      }
+      if(world.expeditionWetland && sd.d<sd.w+200){
+        const inner=sd.d/Math.max(1,sd.w);
+        const depth=18+24*smoothT(180,480,sd.w);
+        const channel=inner<.88 ? -depth+(depth-9)*smoothT(.24,.88,inner) : -9+14*smoothT(.88,1.40,inner);
+        const floodplain=smoothT(sd.w+74,sd.w+200,sd.d);
+        h=channel+(h-channel)*floodplain;
+      }
+    }
+    if(world.hinterland){
+      const inlet=world.hinterland, blend=inlet.mask(x,z);
+      if(blend>0){
+        const u=x-inlet.dx,v=z-inlet.dz;
+        let land=inlandTerrain.sample(u,v);
+        const rim=1740+107*Math.sin(v/630)+63*Math.sin(v/290);
+        const ridgeH=(140+106*Math.cos(v/540)**2)*Math.exp(-(((u-rim)/315)**2));
+        land+=ridgeH*smoothT(980,1480,u)*smoothT(0,670,v)*(1-smoothT(3800,5700,v));
+        if(v<120){
+          const s=inlet.distance(x,z),bank=smoothT(s.w+19,s.w+165,s.d);
+          land=bank*land+(1-bank)*(-20+14*smoothT(0,Math.max(3,s.w),s.d));
+        }
+        h+=(land-h)*blend;
+      }
+      h+=inlet.duneSaddle?.(x,z)??0;
+      const town=inlet.city,urban=town?.weight(x,z);
+      if(urban)h+=(town.elevation(x,z)-h)*urban;
+      const dry=inlet.dry,lee=dry?.weight(x,z);
+      if(lee)h+=(dry.elevation(x,z)-h)*lee;
+      if(inlet.valley)h=inlet.valley.height(x,z,h);
+      if(inlet.lift)h=inlet.lift.height(x,z,h);
     }
     for (const f of world.harbour?.facilities || []) {
       const outside = Math.max(Math.abs(x-f.x)-f.width/2,Math.abs(z-f.z)-f.depth/2);
@@ -511,17 +945,53 @@ export function terrainGrid(world, M, objects) {
       const outside=Math.max(Math.abs(x-stall.x)-162,Math.abs(z-stall.z)-193);
       h*=smoothT(cell,cell+100,outside);
     }
+    if(world.tidalGrotto){
+      const eye=world.tidalGrotto;
+      if(Math.abs(x-eye.x)<350 && Math.abs(z-eye.z)<350){
+        springGround.set(k,h);
+        const ratio=Math.hypot(x-eye.x,z-eye.z)/eye.r;
+        // Coarse triangles stay under the detailed shell. At the outermost
+        // ring both meshes meet the exact same native terrain samples.
+        const cut=1-smoothT(1.56,2.02,ratio);
+        h+=(-64-h)*cut;wv=Math.max(wv,cut);
+      }
+    }
     H[k] = h; wet[k] = wv; AR[k] = ar;
     S[k] = 1 + Math.max(-0.22, Math.min(0.12, h / 70)) + n2(x / 60, z / 60) * 0.04;
   }
-  const sample = (x, z) => { const fx = Math.max(0, Math.min(nx - 1e-6, (x - x0) / cell)), fz = Math.max(0, Math.min(nz - 1e-6, (z - z0) / cell)), i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j, k = j * (nx + 1) + i; if(world.homeHabitat || world.harbour?.artStudy?.panorama)return u+v<=1?H[k]*(1-u-v)+H[k+1]*u+H[k+nx+1]*v:H[k+1]*(1-v)+H[k+nx+2]*(u+v-1)+H[k+nx+1]*(1-u); return H[k] * (1 - u) * (1 - v) + H[k + 1] * u * (1 - v) + H[k + nx + 1] * (1 - u) * v + H[k + nx + 2] * u * v; };
+  const sample = (x, z) => { const fx = Math.max(0, Math.min(nx - 1e-6, (x - x0) / cell)), fz = Math.max(0, Math.min(nz - 1e-6, (z - z0) / cell)), i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j, k = j * (nx + 1) + i; if(world.expeditionWetland || world.homeHabitat || world.harbour?.artStudy?.panorama)return u+v<=1?H[k]*(1-u-v)+H[k+1]*u+H[k+nx+1]*v:H[k+1]*(1-v)+H[k+nx+2]*(u+v-1)+H[k+nx+1]*(1-u); return H[k] * (1 - u) * (1 - v) + H[k + 1] * u * (1 - v) + H[k + nx + 1] * (1 - u) * v + H[k + nx + 2] * u * v; };
+  function originalSpringGround(x,z){
+    const fx=(x-x0)/cell,fz=(z-z0)/cell,i=Math.floor(fx),j=Math.floor(fz),u=fx-i,v=fz-j,k=j*(nx+1)+i;
+    const at=ix=>springGround.get(ix)??H[ix];
+    return u+v<=1 ? at(k)*(1-u-v)+at(k+1)*u+at(k+nx+1)*v : at(k+1)*(1-v)+at(k+nx+2)*(u+v-1)+at(k+nx+1)*(1-u);
+  }
   const homePartition=world.homeTrail?homeTrailPartition(world,sample):null;
-  const surfaceY = (x, z) => { if(homePartition)return homePartitionHeight(homePartition,x,z); const g = sample(x, z), sd = sDist(x, z), b = sd.d < sd.w + 75 ? streamBedY(sd.d, sd.w, sd.river, sd.ditch) : null; return b == null ? g : Math.max(g, b); };
+  const surfaceY = (x, z) => { if(world.tidalGrotto && Math.abs(x-world.tidalGrotto.x)<330 && Math.abs(z-world.tidalGrotto.z)<330)return world.tidalGrotto.height(x,z,originalSpringGround(x,z)); if(homePartition)return homePartitionHeight(homePartition,x,z); if(world.expeditionWetland)return sample(x,z); const g = sample(x, z), sd = sDist(x, z), b = sd.d < sd.w + 75 ? streamBedY(sd.d, sd.w, sd.river, sd.ditch) : null; return b == null ? g : Math.max(g, b); };
   // キャラの 足もと: 道 / spot の 上は 0(橋の 上は 床の 高さ)、そと は 地形(池 / 小川の 中では 水面 ちかく まで)
   const decks = crossings.filter((c) => c.kind === 'bridge').concat(gullies);
   const walkY = (x, z) => {
-    const dockY = world.harbour && M.harbourDeckY(world.harbour.dock, x, z);
+    const dockY = world.harbour && M.harbourDeckY(M.pierAtZ(world.harbour,z), x, z);
     if (dockY != null) return dockY;
+    const porch=world.hinterland?.valley?.porch(x,z);
+    if(porch)return porch.floor+15;
+    const town=world.hinterland?.city;
+    if(town && Math.abs(z-town.bridgeZ)<50){
+      const across=Math.abs(x-town.riverX(town.bridgeZ));
+      if(across<155)return Math.max(sample(x,z),18*(1-smoothT(120,155,across)));
+    }
+    const shelfY=M.reefShelfY?.(world,x,z);
+    if(shelfY!=null)return Math.max(surfaceY(x,z),shelfY);
+    if(town && town.weight(x,z)>.85 && segD(x,z)<0)return surfaceY(x,z)+2.5;
+    if(world.expeditionWetland || (world.hinterland && world.hinterland.mask(x,z)>.03)){
+      for(const c of decks){
+        const dx=x-c.x,dz=z-c.z,ux=Math.sin(c.pathAng),uz=Math.cos(c.pathAng);
+        const along=Math.abs(dx*ux+dz*uz),across=Math.abs(dx*uz-dz*ux);
+        const half=(c.w+30)/Math.max(.45,Math.abs(Math.sin(c.pathAng-c.streamAng)))+20;
+        if(across<=Math.max(76,Math.min(130,c.seg.half*1.2))/2 && along<=half+14)
+          return BRIDGE_DECK_Y*(1-smoothT(half,half+14,along));
+      }
+      return surfaceY(x,z);
+    }
     if(homePartition || world.harbour?.artStudy?.panorama)return surfaceY(x,z);
     if (segD(x, z) < 6 || spots.some((q) => q.kind !== 'water' && Math.hypot(q.x - x, q.z - z) < q.r)) {
       for (const c of decks) if (Math.hypot(c.x - x, c.z - z) < (c.w + 30) / Math.max(0.45, Math.abs(Math.sin(c.pathAng - c.streamAng))) + 20) return BRIDGE_DECK_Y;
@@ -531,7 +1001,7 @@ export function terrainGrid(world, M, objects) {
     }
     return world.homeHabitat?surfaceY(x,z):Math.max(surfaceY(x, z), -5);
   };
-  return { x0, z0, cell, nx, nz, H, S, wet, AR, homePartition, sample, surfaceY, walkY, segD, sDist, crossings, ponds, anchorIds, streams, wetSpots };
+  return { x0, z0, cell, nx, nz, H, S, wet, AR, watershed, homePartition, sample, surfaceY, walkY, segD, sDist, crossings, ponds, anchorIds, streams, wetSpots };
 }
 // 接地(2026-10-02・Geometry 監査): 物の 中心の 高さ だけで すわらせると、斜面で 岩 / 盛り土 / 大木の 根 / 岸の 花の はしが 浮く(山 95・砂漠 35)。
 //   構造物(家・遺跡・柵 …)= 足もとの いちばん ひくい 所まで 物ごと しずめる(30 まで。屋根と からだが ずれない)。
@@ -653,6 +1123,7 @@ export function distToPolyline(pts, x, z) {
 }
 // この 池(water の spot)は 大きな 水(川の 帯 / 海・湖の 面)に かくれるか。かくれる 池は おかない(池の ならび 禁止)
 export function pondCovered(world, q, shoreXAt) {
+  if(world.hinterland?.valley && q.id==='inland-home-pond')return true;
   const t = world.terrain; if (!t) return false;
   if (q.r >= 280) return false;   // 湖(大きな 水)は 川が そそいで いても じぶんの 面を もつ(川の 帯の 上に のる)
   if ((t.kind === 'river' || t.kind === 'chasm') && t.pts) return distToPolyline(t.pts, q.x, q.z) < (t.half || 200) + q.r * 0.6;
@@ -757,7 +1228,15 @@ function passengerFerry(scene, keep, unit, browAlong) {
   return {root,wake,foam,brow};
 }
 
+export function walkPixelRatio(current,medianMs,harborLife=false,mobileBudget=false){
+  const floor=mobileBudget ? .72:harborLife?1:1.5;
+  const limit=mobileBudget?36:harborLife?34:22;
+  return medianMs>limit && current>floor ? Math.max(floor,current-(mobileBudget ? .14:.25)) : current;
+}
+
 function create3DRenderer(M, o, onLost) {
+  let takePhoto=null;
+  let packetArt=null,passageArt=null,ferryModules=null,passageChart=null;
   const shoreFinds = new Set();
   const marketVisit = {tickets:2, meals:0, caught:0, crabSeen:false};
   const canvas2d = o.canvas;
@@ -772,17 +1251,26 @@ function create3DRenderer(M, o, onLost) {
     if (parent.style && getComputedStyle(parent).position === 'static') parent.style.position = 'relative';
     canvas2d.style.position = 'relative'; canvas2d.style.zIndex = '1';
   };
-  let lost = false;
-  const onContextLost = (e) => { e.preventDefault(); lost = true; onLost(); };
+  let lost = false, frameProbe = null;
+  const onContextLost = (e) => { e.preventDefault(); lost = true; frameProbe?.interrupt(); onLost(); };
   gl.addEventListener('webglcontextlost', onContextLost, false);
   const oldStyle = { position: canvas2d.style.position, zIndex: canvas2d.style.zIndex };
   const query = doc.defaultView?.location?.search;
+  const flags=new URLSearchParams(query||'');
+  let reefModule=null,reefPassage=null;
+  if(!o.home && flags.get('coastHinterland')==='1' && flags.get('harborLife')==='1' &&
+     flags.get('coastArt')==='B' && flags.get('seaScenery')==='1' && flags.get('coastDive')!=='0'){
+    import('./art/coast/reef-passage.mjs').then(mod=>{reefModule=mod;})
+      .catch(()=>{/* The authored dive remains available if the experiment cannot load. */});
+  }
+  const mobileBudget=!o.home && flags.get('harborLife')==='1' && flags.get('coastBudget')==='mobile';
   const qa = !o.home && query && new URLSearchParams(query).get('meguruEnvQA') === '1'
     ? environmentControls(doc, canvas2d.parentNode) : null;
   let renderer = null, released = false;
   function releaseRenderer() {
     if (released) return;
     released = true;
+    frameProbe?.interrupt();frameProbe=null;
     qa?.panel.remove();
     gl.removeEventListener('webglcontextlost', onContextLost, false);
     try { if (renderer) { try { renderer.dispose(); } finally { renderer.forceContextLoss(); } } }
@@ -792,7 +1280,7 @@ function create3DRenderer(M, o, onLost) {
     }
   }
   try {
-  renderer = o.home && !webgl2Available(doc) ? createSoftwareRenderer(gl) : new THREE.WebGLRenderer({ canvas: gl, antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: false });
+  renderer = o.home && !webgl2Available(doc) ? createSoftwareRenderer(gl) : new THREE.WebGLRenderer({ canvas: gl, antialias: !mobileBudget, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: false });
   // 残像(まえの frame が のこる)を ふせぐ きまり: canvas は 不透明(alpha: false)・drawing buffer は のこさない・まい frame いろ と depth を けす。
   // すかしの ghost は frame ごとに visible を 入れなおし、hidden の 物は 線分から はずれた frame で もとに もどす(fadeOccluders)
   renderer.debug.onShaderError = () => { throw new Error('WebGL shader program failed'); };
@@ -825,6 +1313,7 @@ function create3DRenderer(M, o, onLost) {
   camera.rotation.order = 'YXZ';
   const texCache = new Map();
   let sceneOf = null, scene = null, built = null;
+  let shoreHeadlands=null;
   const wheelRotation=new THREE.Quaternion(),wheelAxis=new THREE.Vector3(0,0,-1);
   const tmp = new THREE.Object3D(), col = new THREE.Color(), FOGC = new THREE.Color(), TMPC = new THREE.Color();   // まい frame の いろは つかいまわす(GC で カクつかない)
 
@@ -1001,14 +1490,13 @@ function create3DRenderer(M, o, onLost) {
     return canvasTexture(c);
   }
   // 岩の かたまり(mound): 半分 うまった だ円。頂点を 内がわへ すこし ずらして ごつごつ(あたりの まる の そとへ 出ない)
-  function ruggedMound() {
+  function ruggedMound(withRockMap = false) {
     const g0 = new THREE.IcosahedronGeometry(1, 1), pos = g0.attributes.position;
     for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), k = 1 - 0.12 * hash01(Math.round(x * 1000) + ',' + Math.round(y * 1000) + ',' + Math.round(z * 1000)); pos.setXYZ(i, x * k, o.home?Math.max(0,y*k):y*k, z * k); }
     // Geometry pass(予算): 地面の 下に うまる 三角形(3 頂点とも y < −0.15)は つくらない(80 → 約 45)
-    const keepTri = []; for (let f = 0; f < pos.count; f += 3) if (!(pos.getY(f) < -0.15 && pos.getY(f + 1) < -0.15 && pos.getY(f + 2) < -0.15)) for (let k = 0; k < 3; k++) keepTri.push(pos.getX(f + k), pos.getY(f + k), pos.getZ(f + k));
+    const exposed = exposedMoundGeometry(g0, withRockMap);
     g0.dispose();
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(keepTri, 3)); g.computeVertexNormals();
-    return g;
+    return exposed;
   }
   // ぬれた 地面: まんなか くらく、ふちへ すける(たきつぼ の まわり・ながれ の まわり)
   function wetTexture(ground) {
@@ -1067,10 +1555,73 @@ function create3DRenderer(M, o, onLost) {
     return g;
   }
   // ---------------- せかい(1 world に 1 かい だけ 組む)
+  // Keep one opposite shoreline's CPU scenery in the private expedition.
+  // A new visit still owns a fresh simulation. Differing build keys (also
+  // weather, visitors, day and locality), other journeys or shutdown evict it.
+  const keepOppositeShore=!o.home && flags.get('coastArt')==='B' && flags.get('seaScenery')==='1' &&
+    flags.get('harborLife')==='1' && flags.get('coastHinterland')==='1' && flags.get('coastRevisit')!=='0';
+  let oppositeShore=null, shoreRestores=0;
+  const ferryGround=new WeakMap();
+  function prepareFerryGround(world,budget,key){
+    if(key && oppositeShore?.key===key)return;
+    const prepared=ferryGround.get(world);
+    if(!prepared){
+      const {objects}=M.worldObjects3d(world);
+      ferryGround.set(world,{objects,steps:sampleTerrain(world,M,objects,2),terrain:null});
+    }else if(!prepared.terrain){
+      const until=performance.now()+budget;
+      do{
+        const row=prepared.steps.next();
+        if(row.done){prepared.terrain=row.value;prepared.steps=null;}
+      }while(!prepared.terrain && performance.now()<until);
+    }
+  }
+  // Rock colliders and camera ghosts retain their original per-instance IDs.
+  // Send only the visible stones to WebGL, in the same order and material.
+  function visibleRockBatch(source,keep,windMargin=0){
+    const count=source.count,mesh=keep(new THREE.InstancedMesh(source.geometry,source.material,count));
+    mesh.instanceColor=source.instanceColor.clone();
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
+    mesh.frustumCulled=false;mesh.name='strand:'+source.name;
+    const bounds=[],matrix=new THREE.Matrix4(),ids=new Int32Array(count);
+    source.geometry.computeBoundingSphere();
+    for(let i=0;i<count;i++){
+      source.getMatrixAt(i,matrix);
+      const sphere=source.geometry.boundingSphere.clone().applyMatrix4(matrix);
+      sphere.radius+=.01+windMargin;bounds.push(sphere);
+    }
+    let lastCount=-1,lastMatrix=-1,lastColor=-1,lastVisible,lastCaster;
+    const dirty=()=>lastMatrix!==source.instanceMatrix.version || lastColor!==source.instanceColor.version ||
+      lastVisible!==source.visible || lastCaster!==mesh.castShadow;
+    function update(frustum){
+      let used=0,changed=false;
+      for(let i=0;i<count;i++){
+        // A caster outside the eye frustum may still shadow the deck or beach.
+        if(!mesh.castShadow && !frustum.intersectsSphere(bounds[i]))continue;
+        if(ids[used]!==i)changed=true;
+        ids[used++]=i;
+      }
+      mesh.visible=source.visible && used>0;
+      if(!changed && used===lastCount && !dirty())return;
+      lastVisible=source.visible;lastCaster=mesh.castShadow;
+      lastCount=mesh.count=used;lastMatrix=source.instanceMatrix.version;lastColor=source.instanceColor.version;
+      for(const [from,to] of [[source.instanceMatrix,mesh.instanceMatrix],[source.instanceColor,mesh.instanceColor]]){
+        const width=from.itemSize,original=from.array,packed=to.array;
+        for(let i=0;i<used;i++)for(let j=0;j<width;j++)packed[i*width+j]=original[ids[i]*width+j];
+        from.clearUpdateRanges();to.clearUpdateRanges();
+        if(used){to.addUpdateRange(0,used*width);to.needsUpdate=true;}
+      }
+    }
+    return {mesh,update,dirty};
+  }
   function buildWorldScene(world) {
     const sc = new THREE.Scene();
-    const { objects } = M.worldObjects3d(world);
+    const prepared=ferryGround.get(world);
+    ferryGround.delete(world);
+    const objects=prepared?.objects || M.worldObjects3d(world).objects;
     const panorama=!o.home && !!world.harbour?.artStudy?.panorama;
+    const islandArt=!o.home && world.regionId==='jungle' && flags.get('coastArt')==='B' && flags.get('seaScenery')==='1' &&
+      flags.get('harborLife')==='1' && flags.get('coastHinterland')==='1' && flags.get('coastOuterPort')==='1';
     const coastalScale = !o.home && ['sea', 'jungle'].includes(world.regionId);
     const prof0 = (M.REGION3D && M.REGION3D[world.corridor ? world.chartFrom : world.regionId]) || null;
     const lo = world.minX != null ? world.minX : -world.halfW, hi = world.maxX != null ? world.maxX : world.halfW;
@@ -1121,7 +1672,11 @@ function create3DRenderer(M, o, onLost) {
     paintGround();
     const gt = keep(canvasTexture(gc)); gt.wrapS = gt.wrapT = THREE.RepeatWrapping; gt.repeat.set((hi - lo + 4000) / 420, (world.len + 4000) / 420);
     // Terrain v1(Geometry pass): 地域の なかは 起伏の ある 格子(頂点の いろ = 明暗・水辺の 土)。そとの ひろい 面は ひくく(−3)おいて 地平まで
-    const terr = world.corridor ? null : terrainGrid(world, M, objects);
+    if(prepared && !prepared.terrain){
+      let row;do{row=prepared.steps.next();}while(!row.done);
+      prepared.terrain=row.value;
+    }
+    const terr = prepared?.terrain || (world.corridor ? null : terrainGrid(world, M, objects));
     const groundMat = keep(groundedMaterial(new THREE.MeshLambertMaterial({ map: gt })));
     groundMat.userData.softwareSurface=-3;
     if (!terr) {
@@ -1138,7 +1693,19 @@ function create3DRenderer(M, o, onLost) {
     }
     let gt2 = null;
     if (terr && !(o.home && world.homeTrail)) {
-      gt2 = keep(canvasTexture(gc)); gt2.wrapS = gt2.wrapT = THREE.RepeatWrapping;
+      let groundDetail=gc;
+      const fellBase=new THREE.Color('#acbd83'),lichen=new THREE.Color('#938e79'),shale=new THREE.Color('#787b74'),snow=new THREE.Color('#e3ebe8');
+      if(world.expeditionWetland){
+        groundDetail=doc.createElement('canvas');groundDetail.width=groundDetail.height=128;
+        const ctx=groundDetail.getContext('2d'),pixels=ctx.createImageData(128,128);
+        for(let j=0;j<128;j++)for(let i=0;i<128;i++){
+          const grain=225+13*Math.cos(i*TAU/128+Math.sin(j*TAU/128)*1.7)+17*(hash01(i+':grain:'+j)-.5);
+          const k=(i+j*128)*4;
+          pixels.data[k]=pixels.data[k+1]=pixels.data[k+2]=grain;pixels.data[k+3]=255;
+        }
+        ctx.putImageData(pixels,0,0);
+      }
+      gt2 = keep(canvasTexture(groundDetail)); gt2.wrapS = gt2.wrapT = THREE.RepeatWrapping;
       const { x0, z0, cell, nx, nz, H, S, wet, AR } = terr, patchC = new THREE.Color(world.ground[1]).multiplyScalar(1.15), pos = new Float32Array((nx + 1) * (nz + 1) * 3), colA = new Float32Array((nx + 1) * (nz + 1) * 3), uvA = new Float32Array((nx + 1) * (nz + 1) * 2), idx = [];
       const soil = prof0 && prof0.water && prof0.water.bank ? new THREE.Color(prof0.water.bank) : new THREE.Color(world.ground[1]).multiplyScalar(0.8).lerp(new THREE.Color('#b59a72'), 0.55), base = new THREE.Color(1, 1, 1);
       for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
@@ -1147,6 +1714,26 @@ function create3DRenderer(M, o, onLost) {
         col.copy(base).lerp(patchC, AR[k] * 0.4).lerp(soil, wet[k] * 0.55).multiplyScalar(S[k]); if (world.landscapeWeight) {
           const meadow = world.landscapeWeight(x,z);
           col.r *= .76 + meadow*.31; col.b *= .84 - meadow*.1;
+          if(world.expeditionWetland){
+            const height=terr.watershed.rise[k],strata=Math.sin(.018*x+.009*z+.8*Math.sin(.021*z));
+            const left=H[j*(nx+1)+Math.max(0,i-1)],right=H[j*(nx+1)+Math.min(nx,i+1)];
+            const back=H[Math.max(0,j-1)*(nx+1)+i],front=H[Math.min(nz,j+1)*(nx+1)+i];
+            const slope=Math.hypot(right-left,front-back)/(2*cell);
+            col.multiply(fellBase).lerp(lichen,smoothT(118,310,height)*.9);
+            col.lerp(shale,smoothT(245,395,height)*(.65+.19*strata));
+            const drift=36*Math.sin(z*.006+x*.009)+14*strata;
+            const cover=smoothT(365,520,height+drift)*(1-smoothT(.55,1.2,slope));
+            col.lerp(snow,cover);
+            const light=.83+.17*(1-cover)*strata+.016*Math.sin(x*.12+z*.23);
+            col.multiplyScalar(1+(light-1)*smoothT(250,520,height));
+
+            // A worn trail is ground colour. The footpath ends in sedges where
+            // the bank gets wet, so no separate polygon can cover the creek.
+            const sd=terr.sDist(x,z), dry=smoothT(sd.w+8,sd.w+68,sd.d);
+            const trail=(1-smoothT(-9,29,terr.watershed.trail[k]))*dry;
+            const worn=trail*(1-smoothT(322,460,height));
+            col.r*=1+.24*worn;col.g*=1-.11*worn;col.b*=1-.18*worn;
+          }
         }
         colA[k * 3] = col.r; colA[k * 3 + 1] = col.g; colA[k * 3 + 2] = col.b;
       }
@@ -1171,7 +1758,7 @@ function create3DRenderer(M, o, onLost) {
     const refreshGround = () => { const k = world.ground[0] + world.ground[1] + world.path; if (k === groundKey) return; groundKey = k; paintGround(); gt.needsUpdate = true; if (gt2) gt2.needsUpdate = true; pathMat.color.set(coloredPaths ? '#ffffff' : world.path); };
     const segs = o.home && world.homeTrail ? [] : o.home && world.homeCityParcels || world.segments || [];
     // Geometry pass: 小川 / 川 / 谷を 横切る ところは 道の 面を きる(橋 / 飛び石が かわりに 渡す。道の 板が 水の 上に のらない)
-    const gaps = terr ? terr.crossings.concat(world._gullies3d || [], terr.wetSpots.concat(terr.ponds).map((q) => ({ x: q.x, z: q.z, w: q.r * 0.8, pathAng: 0, streamAng: Math.PI / 2 }))) : [];   // 池の くぼ地の 上にも 道の 板を のせない
+    const gaps = terr ? terr.crossings.concat(world.tidalGrotto?[{x:world.tidalGrotto.x,z:world.tidalGrotto.z,w:world.tidalGrotto.r,pathAng:0,streamAng:Math.PI/2}]:[],world._gullies3d || [], terr.wetSpots.concat(terr.ponds).map((q) => ({ x: q.x, z: q.z, w: q.r * 0.8, pathAng: 0, streamAng: Math.PI / 2 }))) : [];   // 池の くぼ地の 上にも 道の 板を のせない
     const pieces = [];
     for (const sg of segs) {
       const dx = sg.b.x - sg.a.x, dz = sg.b.z - sg.a.z, L = Math.hypot(dx, dz) || 1, cut = [];
@@ -1182,6 +1769,8 @@ function create3DRenderer(M, o, onLost) {
       let t0 = 0; for (const [a, b] of cut) { if (a > t0) pieces.push([sg, t0, Math.min(a, L)]); t0 = Math.max(t0, b); } if (t0 < L) pieces.push([sg, t0, L]);
     }
     const parcelFloor = o.home && world.homeCityParcels;
+    // Instance transforms belong to each InstancedMesh, independently of its
+    // geometry. Register these scene-local batches for teardown as well.
     const road = new THREE.InstancedMesh(keep(parcelFloor ? new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2) : new THREE.BoxGeometry(1, 1, 1)), pathMat, Math.max(1, pieces.length));
     pieces.forEach(([sg, ta, tb], i) => {
       const dx = sg.b.x - sg.a.x, dz = sg.b.z - sg.a.z, L = Math.hypot(dx, dz) || 1, tm = (ta + tb) / 2;
@@ -1190,19 +1779,19 @@ function create3DRenderer(M, o, onLost) {
       tmp.scale.set(sg.half * 2, sg.height || 1.2, Math.max(1, tb - ta)); tmp.updateMatrix(); road.setMatrixAt(i, tmp.matrix);
       if (coloredPaths) road.setColorAt(i, new THREE.Color(sg.color || world.path));
     });
-    road.count = pieces.length; road.visible=!panorama; sc.add(road);
+    road.count = pieces.length; road.visible=!panorama && !world.expeditionWetland; sc.add(keep(road));
     // スポット: 2D の worldLayers と おなじ わけかた(water の spot は 池、ほかは 道の 面)
     const disc = keep(new THREE.CylinderGeometry(1, 1, 1, 28));
     // たき(ランドマーク)が たきつぼ を もつ spot は、spot の 池の かわりに その たきつぼ を つかう
     const ownPool = new Set(objects.filter((ob) => ob.spot && ob.parts.some((pt) => pt.shape === 'pool')).map((ob) => ob.spot));
-    const land = (world.spots || []).filter((q) => q.kind !== 'water' && !gaps.some((c) => Math.hypot(c.x - q.x, c.z - q.z) < q.r + c.w)), ponds = (world.spots || []).filter((q) => q.kind === 'water' && !ownPool.has(q.id) && !(terr && terr.anchorIds.has(q.id)));
+    const land = (world.spots || []).filter((q) => q.kind !== 'water' && !gaps.some((c) => Math.hypot(c.x - q.x, c.z - q.z) < q.r + c.w)), ponds = (world.spots || []).filter((q) => q.kind === 'water' && !q.surveyWater && !ownPool.has(q.id) && !(terr && terr.anchorIds.has(q.id)));
     const pads = new THREE.InstancedMesh(disc, pathMat, Math.max(1, land.length));
     land.forEach((q, i) => { tmp.position.set(q.x, 0.7, -q.z); tmp.rotation.set(0, 0, 0); tmp.scale.set(q.r * 0.85, 1.4, q.r * 0.85); tmp.updateMatrix(); pads.setMatrixAt(i, tmp.matrix); });
-    pads.count = land.length; pads.visible=!panorama; pads.userData.softwareSurface=-2;road.userData.softwareSurface=-2;sc.add(pads);
+    pads.count = land.length; pads.visible=!panorama && !world.expeditionWetland; pads.userData.softwareSurface=-2;road.userData.softwareSurface=-2;sc.add(keep(pads));
     // 地面の まだら(areas: したくさ など)と 草の たば(marks)。2D と おなじ データ
     const areas = world.areas || [];
     const patch = terr ? null : new THREE.InstancedMesh(keep(new THREE.CircleGeometry(1, 20).rotateX(-Math.PI / 2)), keep(new THREE.MeshLambertMaterial({ color: world.ground[1], transparent: true, opacity: 0.55, depthWrite: false })), Math.max(1, areas.length));
-    if (patch) { areas.forEach((a, i) => { tmp.position.set(a.x, 0.3, -a.z); tmp.rotation.set(0, a.ang || 0, 0); tmp.scale.set(a.w / 2, 1, a.h / 2); tmp.updateMatrix(); patch.setMatrixAt(i, tmp.matrix); }); patch.count = areas.length; sc.add(patch); }
+    if (patch) { areas.forEach((a, i) => { tmp.position.set(a.x, 0.3, -a.z); tmp.rotation.set(0, a.ang || 0, 0); tmp.scale.set(a.w / 2, 1, a.h / 2); tmp.updateMatrix(); patch.setMatrixAt(i, tmp.matrix); }); patch.count = areas.length; sc.add(keep(patch)); }
     // Region Profile v2(F7): 地面の 起伏。areas(砂丘・雪原・海底・砂利 など)の まんなかに ひくい 盛りあがり(mound)を おく。
     // あたりは かえない(areas に あたりは ない)。道を またいでも 高さ 6〜22 なので あるける 見た目の まま
     const BUMP = { dunefield: 22, snowfield: 14, seabed: 12, gravelbar: 8, mudflat: 6, rootmat: 8, snowwood: 10, wetstone: 8, reefflat: 10, wetgrass: 6, undergrowth: 5, fissure: 4 };
@@ -1210,12 +1799,12 @@ function create3DRenderer(M, o, onLost) {
     if (bumps.length) {
       const bm = new THREE.InstancedMesh(keep(ruggedMound()), keep(new THREE.MeshLambertMaterial({ color: world.ground[1] })), bumps.length);
       bumps.forEach((a, i) => { tmp.position.set(a.x, 0, -a.z); tmp.rotation.set(0, a.ang || 0, 0); tmp.scale.set(a.w * 0.48, BUMP[a.kind], a.h * 0.48); tmp.updateMatrix(); bm.setMatrixAt(i, tmp.matrix); });
-      bm.count = bumps.length; sc.add(bm);
+      bm.count = bumps.length; sc.add(keep(bm));
     }
     const marks = world.marks || [];
     const tuft = new THREE.InstancedMesh(keep(new THREE.ConeGeometry(1, 1, 3).translate(0, 0.5, 0)), keep(new THREE.MeshLambertMaterial({ color: (world.markStyle && world.markStyle.color) || world.ground[1], flatShading: true })), Math.max(1, marks.length));
     marks.forEach((mk, i) => { const r = mk.size * 0.45; tmp.position.set(mk.x, terr ? terr.surfaceY(mk.x, mk.z) : 0, -mk.z); tmp.rotation.set(0, hash01('m' + i) * TAU, 0); tmp.scale.set(r, mk.size * 1.4, r); tmp.updateMatrix(); tuft.setMatrixAt(i, tmp.matrix); });
-    tuft.count = marks.length;tuft.visible=!panorama; sc.add(tuft);
+    tuft.count = marks.length;tuft.visible=!panorama; sc.add(keep(tuft));
 
     // かたい 物・草花: かたち ごとに InstancedMesh(draw call を ふやさない)
     const up = (g) => { g.translate(0, 0.5, 0); return keep(g); };
@@ -1224,9 +1813,9 @@ function create3DRenderer(M, o, onLost) {
     const GEO = {
       // Geometry pass(予算): 幹は ふたなし(上は かんむり、下は 地面 → 見えない面を つくらない。28 → 14 三角形)
       palmStem: keep(treeStemGeometry(2.4)), treeStem: keep(treeStemGeometry(0)),
-      trunk: up(new THREE.CylinderGeometry(0.72, 1, 1, 7, 1, true)), cone: up(new THREE.ConeGeometry(1, 1, 8)), crown: keep(new THREE.IcosahedronGeometry(1, 1)),
+      trunk: up(new THREE.CylinderGeometry(0.72, 1, 1, 7, 1, true)), cone: up(new THREE.ConeGeometry(1, 1, 8)), crown: keep(world.expeditionWetland?alderCrown():new THREE.IcosahedronGeometry(1, 1)),
       // Kit v2: ほそる 幹(taper 0.5)・えだはりの 小さな かたまり(20 三角形)・曲がった 昆布の は(帯)
-      trunk2: up(new THREE.CylinderGeometry(0.5, 1, 1, 7, 1, true)), crownSmall: keep(new THREE.IcosahedronGeometry(1, 0)), kelpblade: up(kelpBladeGeometry()), frond: keep(frondGeometry()), palmLeaf: keep(palmLeafGeometry(coastalScale)),
+      trunk2: up(new THREE.CylinderGeometry(0.5, 1, 1, 7, 1, true)), crownSmall: keep(world.expeditionWetland?alderCrown(true):new THREE.IcosahedronGeometry(1, 0)), kelpblade: up(kelpBladeGeometry()), frond: keep(frondGeometry()), palmLeaf: keep(palmLeafGeometry(coastalScale)),
       cap: keep(new THREE.SphereGeometry(1, 6, 3, 0, TAU, 0, Math.PI / 2)), rock: (() => { const g = new THREE.DodecahedronGeometry(1, panorama ? 1 : 0); if (coastalScale) {
         const pos = g.attributes.position;
         for (let i = 0; i < pos.count; i++) {
@@ -1243,7 +1832,7 @@ function create3DRenderer(M, o, onLost) {
       // 小物は 三角形を けちる(そこ なし・かど すくなめ): くき 12・草 4・かさ 36・はしら 10
       stem: up(new THREE.CylinderGeometry(0.8, 1, 1, 6, 1, true)), blade: up(new THREE.ConeGeometry(1, 1, 4, 1, true)), petal: keep(new THREE.CircleGeometry(1, 6).rotateX(-Math.PI / 2)),
       statueHead: keep(statueHeadGeometry()), nut: keep(new THREE.IcosahedronGeometry(1, 0)), pebble: keep(new THREE.IcosahedronGeometry(1, 0).translate(0, 0.25, 0)), post: up(new THREE.CylinderGeometry(0.9, 1, 1, 5, 1, true)),
-      board: up(new THREE.BoxGeometry(1, 1, 0.12)), mound: keep(ruggedMound()), box: up(noBottom(new THREE.BoxGeometry(2, 1, 2))), roof4: up(new THREE.ConeGeometry(1, 1, 4)), roof6: up(new THREE.ConeGeometry(1, 1, 6)), roof8: up(new THREE.ConeGeometry(1, 1, 8)),
+      board: up(new THREE.BoxGeometry(1, 1, 0.12)), mound: keep(ruggedMound(panorama)), box: up(noBottom(new THREE.BoxGeometry(2, 1, 2))), roof4: up(new THREE.ConeGeometry(1, 1, 4)), roof6: up(new THREE.ConeGeometry(1, 1, 6)), roof8: up(new THREE.ConeGeometry(1, 1, 8)),
       wcone4: up(new THREE.ConeGeometry(1, 1, 4, 1, true)), wcone6: up(new THREE.ConeGeometry(1, 1, 6, 1, true)), ring: keep(new THREE.TorusGeometry(1, 0.08, 4, 12)),
       // Geometry pass(予算): かべの 前の うすい 板(まど・わく・入口・看板の 面)は 正面 1 まい(2 三角形)。箱(12)の 見えない 5 面を つくらない。
       // 原型の parts は 箱(rx / h / rz)の まま。rz が うすい(≤ 2.6)ものだけ ここで 板に する。正面 = ローカル +z(箱の 前の 面と おなじ いち)
@@ -1265,6 +1854,14 @@ function create3DRenderer(M, o, onLost) {
       leaf: keep(new THREE.MeshLambertMaterial({ color: '#b8743c', side: THREE.DoubleSide })), nut: flat('#7a4f2a'), spark: keep(new THREE.MeshBasicMaterial({ color: '#fff3a6', transparent: true, opacity: 0.9 })),
       post: flat('#7a5a3a'), board: flat('#c9a46a'), wbox: flat('#ffffff'), wroof: flat('#ffffff'), wdome: flat('#ffffff'), wblade: flat('#ffffff'), wcone: flat('#ffffff'), wpost: flat('#ffffff'), wslab: flat('#ffffff'), wstem: flat('#ffffff'), wring: flat('#ffffff'),
       glowcone: keep(new THREE.MeshLambertMaterial({ color: '#ffffff', emissive: '#ffffff', emissiveIntensity: 0.45 })), glowboard: keep(new THREE.MeshLambertMaterial({ color: '#ffffff', emissive: '#ffffff', emissiveIntensity: 0.6 })), decal: keep(new THREE.MeshLambertMaterial({ color: '#ffffff', transparent: true, opacity: 0.8, depthWrite: false })), kelp: keep(new THREE.MeshLambertMaterial({ color: '#ffffff', side: THREE.DoubleSide })), slab: flat('#9c9c94'), rail: flat('#8a6a44'), pebble: flat('#8d8a80'), mound: keep(new THREE.MeshLambertMaterial({ map: keep(cliffTexture()), color: '#c4c1b8' })), mist: keep(new THREE.MeshBasicMaterial({ color: '#f2f8fb', transparent: true, opacity: 0.24, depthWrite: false })) };
+    if(world.hinterland){
+      const grain=keep(new THREE.TextureLoader().load(new URL('./art/coast/surfaces/limestone-grain.webp',import.meta.url).href));
+      grain.wrapS=grain.wrapT=THREE.RepeatWrapping;
+      const mineral=keep(new THREE.MeshLambertMaterial({map:grain,vertexColors:true}));
+      for(let i=0;i<2;i++){
+        const name='shoreCrag'+i;GEO[name]=keep(raisedBeachGeometry(THREE,i));MAT[name]=mineral;
+      }
+    }
     const GEO_ALIAS = { flowerCenter: 'nut8', flowerStem: 'blade', wtrunk: 'trunk', wnut: 'nut', crownBig: 'crown', kelp: 'kelpblade', frond: 'frond', glowcap: 'cap', slab: 'plank', rail: 'log', leaf: 'litter', spark: 'nut', wbox: 'box', wdome: 'cap', wblade: 'blade', wcone: 'blade', wpost: 'post', wslab: 'plank', wstem: 'stem', wring: 'ring', glowcone: 'blade', glowboard: 'board', wroof: 'roof4', wcone4: 'wcone4', wcone6: 'wcone6', roof6: 'roof6', roof8: 'roof8' };
     // 季節(2026-10-02・2D の 正本に あわせる): 針葉樹の 段ごとの 雪の ぼうし(snowcone)と 山の 頂の 雪(snowcap)。ふだんは かくす
     GEO_ALIAS.snowcone = 'wcone6'; GEO_ALIAS.snowcap = 'cap'; MAT.snowcone = flat('#f2f6fa');
@@ -1284,6 +1881,7 @@ function create3DRenderer(M, o, onLost) {
       }
     }
     MAT_ALIAS.palmLeaf = atmosphere ? 'frond' : 'kelp';
+    if(world.expeditionWetland)MAT.crown.vertexColors=true;
     const livingClock = {value:0};
     if(o.home) for(const shape of ['crown','cone','blade','kelp','petal']) if(MAT[shape]) installWind(MAT[shape],livingClock,shape==='crown'?4:2);
     const homeCars=[],homeWheels=[];
@@ -1324,6 +1922,11 @@ function create3DRenderer(M, o, onLost) {
     }
     let count = 0;
     for (const ob of objects) {
+      if(world.expeditionWetland && (['grass','flower'].includes(ob.type)||['cover:grass','cover:flowers'].includes(ob.kind)))continue;
+      if(world.hinterland && ob.pi!=null && world.props[ob.pi]?.hinterlandProp &&
+          (world.props[ob.pi].hinterlandTree || ob.type==='house'))continue;
+      // The private strand plants local dune flowers in these dry coral slots.
+      if(world.harbour?.artStudy?.harborLife && ob.type==='coral' && ob.x-M.shoreX(world,ob.z)>40)continue;
       if(panorama && (['grass','flower'].includes(ob.type) || ['cover:grass','cover:flowers','cover:bushes'].includes(ob.kind))) continue;
       count++;
       // Geometry pass(HQ-2): かたい 物 + あたりの ない 高い 物(ヤシ・電柱・サボテン・鳥居 …・群生は のぞく)も すかしの 候補。
@@ -1341,6 +1944,26 @@ function create3DRenderer(M, o, onLost) {
         .map(p => (p.y || 0) + p.h)) : 0;
       const palm=ob.type==='palm', broadleaf=ob.type==='broadleaf';
       const crown=(palm || broadleaf) && ob.parts.find(part=>part.shape==='crown');
+      if(world.expeditionWetland && broadleaf && ob.z>2140 && crown){
+        // The flooded valley carries split-stem willows. Vary their lean,
+        // irregular crown lobes and hanging foliage along the lake contour.
+        const h=crown.y*(.95+.22*t),spread=h*(.29+.1*t);
+        const limb=(x,y,z,vx,vy,vz,r)=>{
+          push('treeStem',{x,y,z,sx:r,sz:r,sy:Math.hypot(vx,vy,vz),
+            ry:Math.atan2(vz,-vx),rz:Math.atan2(Math.hypot(vx,vz),vy),tint:t,color:'#736453'});
+        };
+        const forkX=Math.cos(t*9)*h*.065,forkZ=Math.sin(t*9)*h*.065,forkY=h*.32;
+        limb(ob.x,0,-ob.z,forkX,forkY,forkZ,h*.066);
+        for(let j=0;j<5;j++){
+          const phase=t*8+j*2.4,ex=spread*Math.cos(phase),ez=spread*Math.sin(phase);
+          const ey=h*(.68+.17*Math.sin(j*9+t)),r=spread*(.88-.07*(j%3));
+          limb(ob.x+forkX,forkY,-ob.z+forkZ,ex-forkX,ey-forkY,ez-forkZ,h*.036);
+          push('crown',{x:ob.x+ex,y:ey,z:-ob.z+ez,sx:r,sz:r,sy:r*1.39,ry:phase,
+            tint:t,color:shadeOf(FOL.crown,j%3),leafy:true,seasonalRadius:r,seasonalHeight:r*1.39});
+        }
+        if(cur?.soft && cur.refs.length)occluders.push(cur);
+        continue;
+      }
       if(crown) {
         const dx=crown.dx||0, dz=crown.dz||0, reach=Math.hypot(dx,dz);
         const radius=palm ? reach/2.4 : ob.parts[1].r;
@@ -1414,8 +2037,14 @@ function create3DRenderer(M, o, onLost) {
           case 'plank': push('plank', { x: px, y: pt.y || 0, z: pz, sx: pt.len, sy: 8, sz: pt.w, ry: pt.ang != null ? Math.PI / 2 - pt.ang : ry, tint: t }); break;
           // 面の むき f(せかい)→ three の y 回転 θ = atan2(fx, −fz)
           case 'fall': push('fall', { x: px, y: 0, z: pz, sx: pt.w, sy: pt.h, sz: 1, ry: pt.fx != null ? Math.atan2(pt.fx, -pt.fz) : 0, tint: 0.5 }); break;
-          case 'cliff': push('cliff', { x: px, y: pt.y || 0, z: pz, sx: pt.rx, sy: pt.h, sz: pt.rz, ry: pt.ang != null ? Math.PI / 2 - pt.ang : 0, tint: t, color: pt.color }); break;
-          case 'moss': push('moss', { x: px, y: pt.y, z: pz, sx: pt.rx, sy: pt.h, sz: pt.rz, ry: Math.PI / 2 - pt.ang, tint: t, color: pt.color }); break;   // こけの もりあがり(半分 うまる)
+          case 'cliff': {
+            const mineral=!!world.hinterland && ob.kind==='seacliff';
+            const variant=Math.abs(Math.floor(ob.x/87)+Math.floor(ob.z/71))%2;
+            push(mineral?'shoreCrag'+variant:'cliff',{x:px,y:pt.y||0,z:pz,sx:pt.rx,sy:pt.h,sz:pt.rz,
+              ry:pt.ang!=null?Math.PI/2-pt.ang:0,tint:t,color:mineral?null:pt.color});
+            break;
+          }
+          case 'moss': if(world.hinterland && ob.kind==='seacliff')break; push('moss', { x: px, y: pt.y, z: pz, sx: pt.rx, sy: pt.h, sz: pt.rz, ry: Math.PI / 2 - pt.ang, tint: t, color: pt.color }); break;   // こけの もりあがり(半分 うまる)
           case 'foam': push('foam', { x: px, y: 0, z: pz, sx: pt.rx, sy: 1, sz: pt.rz, ry: Math.PI / 2 - pt.ang, tint: 0.5 }); break;
           case 'mist': push('mist', { x: px, y: pt.y, z: pz, sx: pt.r, sy: pt.r * pt.sy, sz: pt.r * 0.6, ry: Math.atan2(pt.fx, -pt.fz), tint: 0.5 }); break;
           case 'stone': push('rock', { x: px, y: pt.y || 0, z: pz, sx: pt.rx, sy: pt.h, sz: pt.rz, ry: t * TAU, tint: t }); break;
@@ -1466,6 +2095,7 @@ function create3DRenderer(M, o, onLost) {
     // ---- Water v2(F10): 川 = 1 本の 帯(岸つき)、海 / 湖 = 岸 → ぬれた 砂 → 浅瀬 → 沖 → 水平線 まで 1 まいの 面、しんかいの 谷 = くらい 帯、
     //      池 / 湖(water の spot)= でこぼこの 閉じた かたち(中心 ふかく・ふち あさく)を まとめて 1 まい。川や 海に かくれる 池は おかない
     const WC = Object.assign({}, WATER_DEFAULT, prof.water || {});
+    if(world.expeditionWetland)Object.assign(WC,{deep:'#3a716b',shallow:'#a0b8a4',bank:'#8a825d'});
     const deepC = rgbOf(WC.deep), shallowC = rgbOf(WC.shallow), bankC = WC.bank ? rgbOf(WC.bank) : rgbOf(new THREE.Color(world.ground[1]).multiplyScalar(0.62));
     const waterAnim = [];
     const stripMesh = (data, mat, name) => {
@@ -1488,7 +2118,38 @@ function create3DRenderer(M, o, onLost) {
       const grassC = rgbOf(new THREE.Color(world.ground[0]).multiplyScalar(0.96)), soilCol = new THREE.Color(WC.bank || '#8a7458');
       const lipC = rgbOf(new THREE.Color(world.ground[0]).lerp(soilCol, 0.45)), soilC = rgbOf(soilCol.clone().multiplyScalar(0.92)), gravelC = rgbOf('#b4a78c'), bedC = rgbOf('#6a5d4c');
       const streamTex = keep(waveTexture()); streamTex.repeat.set(1.5, 1);
-      const streamMat = keep(new THREE.MeshPhongMaterial({ vertexColors: true, map: streamTex, transparent: true, opacity: 0.86, shininess: 60, specular: '#cfe6ff', depthWrite: false, side: THREE.DoubleSide }));
+      const streamMat = keep(new THREE.MeshPhongMaterial({ vertexColors: true, map: streamTex, transparent: true, opacity: world.expeditionWetland || world.hinterland ? .65 : .86, shininess: 60, specular: '#cfe6ff', depthWrite: false, side: THREE.DoubleSide }));
+      if(world.expeditionWetland || world.hinterland){
+        // Steep lines of sight reveal the bed. At grazing angles the lake
+        // reflects the current atmospheric colour, broken up by capillary waves.
+        streamMat.onBeforeCompile=shader=>{
+          shader.uniforms.lakeClock={value:0};shader.uniforms.lakeWind={value:.5};shader.uniforms.lakeOriginZ={value:world.hinterland?.dz||0};
+          streamMat.userData.lakeClock=shader.uniforms.lakeClock;
+          streamMat.userData.lakeWind=shader.uniforms.lakeWind;
+          shader.vertexShader='varying vec3 lakePoint;\n'+shader.vertexShader.replace('#include <worldpos_vertex>',
+            '#include <worldpos_vertex>\n lakePoint=(modelMatrix*vec4(transformed,1.)).xyz;');
+          shader.fragmentShader='varying vec3 lakePoint; uniform float lakeClock; uniform float lakeWind; uniform float lakeOriginZ;\n'+shader.fragmentShader
+            .replace('#include <map_fragment>',`
+              #ifdef USE_MAP
+                float lakeUV=smoothstep(2120.,2490.,-lakePoint.z-lakeOriginZ)*(1.-smoothstep(3530.,3820.,-lakePoint.z-lakeOriginZ));
+                vec2 uv=lakePoint.xz*vec2(.004,.0058)+lakeClock*vec2(.004,.008);
+                diffuseColor.rgb*=mix(texture2D(map,vMapUv).rgb,texture2D(map,uv).rgb,lakeUV);
+              #endif`).replace('#include <opaque_fragment>',`
+            float lakeBlend=smoothstep(2120.,2490.,-lakePoint.z-lakeOriginZ)*(1.-smoothstep(3530.,3820.,-lakePoint.z-lakeOriginZ));
+            vec3 eye=normalize(cameraPosition-lakePoint);
+            float waveA=sin(dot(lakePoint.xz,vec2(.059,.081))+lakeClock*1.85);
+            float waveB=sin(dot(lakePoint.xz,vec2(-.047,.065))-lakeClock*1.16);
+            vec3 n=normalize(vec3(waveA*(.016+.018*lakeWind),1.,waveB*(.012+.015*lakeWind)));
+            float reflected=pow(1.-clamp(dot(n,eye),0.,1.),3.);
+            #ifdef USE_FOG
+              vec3 lakeSky=mix(fogColor,vec3(.30,.53,.62),.12);
+              outgoingLight=mix(outgoingLight,lakeSky,lakeBlend*(.12+.42*reflected));
+            #endif
+            outgoingLight+=lakeBlend*vec3(.085,.094,.095)*pow(max(0.,waveA*waveB),9.)*reflected;
+            diffuseColor.a+=lakeBlend*.18;
+            #include <opaque_fragment>`);
+        };
+      }
       for (const st of terr.streams) {
         const river = st.kind === 'river', k = river ? 1.35 : st.kind === 'ditch' ? 0.55 : 1, wy = STREAM_WATER_Y[river ? 'river' : st.kind === 'ditch' ? 'ditch' : 'creek'];
         const L = (sgn, a, b, y, c) => ({ s: sgn, a, b, y, c });
@@ -1500,12 +2161,14 @@ function create3DRenderer(M, o, onLost) {
           // Keep the outer edge grass-led and the waterline/cross-section intact.
           ln.patch = ln.c.map((v, i) => v + ((ln.b >= 75 ? soilC[i] : gravelC[i]) - v) * (ln.b >= 75 ? 0.28 : 0.5));
         }
-        water.meshes.push(stripMesh(streamStripData(st.pts, bed, terr.sample), bankMat, river ? 'water:bank' : 'water:creekbed'));
-        const wl = [L(-1, 0.88, 0, wy, shallowC), L(-1, 0.4, 0, wy, deepC), L(1, 0.4, 0, wy, deepC), L(1, 0.88, 0, wy, shallowC)];
+        if(!world.expeditionWetland && !world.hinterland)water.meshes.push(stripMesh(streamStripData(st.pts, bed, terr.sample), bankMat, river ? 'water:bank' : 'water:creekbed'));
+        const brookShallow=world.hinterland?rgbOf('#a0b8a4'):shallowC,brookDeep=world.hinterland?rgbOf('#3a716b'):deepC;
+        const wl = [L(-1, 0.88, 0, wy, brookShallow), L(-1, 0.4, 0, wy, brookDeep), L(1, 0.4, 0, wy, brookDeep), L(1, 0.88, 0, wy, brookShallow)];
         water.meshes.push(stripMesh(streamStripData(st.pts, wl), river ? waterMat : streamMat, river ? 'water:river' : 'water:creek'));
         if (river) water.kind = 'river'; else if (!water.kind) water.kind = 'creek';
       }
       waterAnim.push({ map: streamTex, dx: 0, dy: 0.16 });
+      if(world.expeditionWetland || world.hinterland)water.lakeSurface=streamMat;
       if (water.kind === 'river') waterAnim.push({ map: waveTex, dx: 0, dy: 0.12 });
     }
     if (T && (T.kind === 'chasm' || (T.kind === 'river' && !terr)) && T.pts && T.pts.length >= 2) {
@@ -1567,20 +2230,53 @@ function create3DRenderer(M, o, onLost) {
       const beam = (x, y, z, width, height, depth, color, tilt = 0) =>
         push('wbox', { x, y, z: -z, sx: width/2, sy: height, sz: depth/2, ry: 0, rz: tilt, color, tint: .5 });
       // Deck, ramp and boarding use the same surface, including the water-side edge.
-      const span = dock.ramp - dock.end, count = Math.ceil(span/18);
-      for (let i=0; i<count; i++) {
-        const x = dock.end + (i+.5)*span/count;
-        beam(x,dock.height-5,dock.z,span/count-.5,5,2*dock.halfWidth,i%3 ? '#ae865c' : '#b89369');
-      }
-      const run = dock.land-dock.ramp, slope = -Math.atan2(dock.height,run);
-      beam(dock.ramp+run/2, dock.height/2-4,dock.z,Math.hypot(run,dock.height),4,2*dock.halfWidth,'#ae865c',slope);
-      const spans=Math.ceil(span/118);
-      for(let i=0;i<=spans;i++) {
-        const x=dock.end+8+i*(span-16)/spans;
-        beam(x,dock.height-11,dock.z,12,6,2*dock.halfWidth,'#79583d');
-        for(const side of [-1,1]) beam(x,-84,dock.z+side*(dock.halfWidth-5),9,dock.height+79,9,'#564836');
+      for (const dock of world.harbour.piers ?? [world.harbour.dock]) {
+        const span = dock.ramp - dock.end, count = Math.ceil(span/18);
+        for (let i=0; i<count; i++) {
+          const x = dock.end + (i+.5)*span/count;
+          beam(x,dock.height-5,dock.z,span/count-.5,5,2*dock.halfWidth,i%3 ? '#ae865c' : '#b89369');
+        }
+        const run = dock.land-dock.ramp, slope = -Math.atan2(dock.height,run);
+        beam(dock.ramp+run/2, dock.height/2-4,dock.z,Math.hypot(run,dock.height),4,2*dock.halfWidth,'#ae865c',slope);
+        const spans=Math.ceil(span/118);
+        for(let i=0;i<=spans;i++) {
+          const x=dock.end+8+i*(span-16)/spans;
+          beam(x,dock.height-11,dock.z,12,6,2*dock.halfWidth,'#79583d');
+          for(const side of [-1,1]) beam(x,-84,dock.z+side*(dock.halfWidth-5),9,dock.height+79,9,'#564836');
+        }
       }
       ferry=passengerFerry(sc,keep,M.ACTOR_SIZE,M.FERRY_BROW_ALONG);
+      if(/[?&]harborLife=1(?:&|$)/.test(globalThis.location?.search||'')){
+        const root=ferry.root;
+        if(islandArt){
+          import('./art/coast/island-fringe.mjs').then(({installIslandFringe})=>{
+            if(root.userData.retired)return;
+            ferry.islandFringe=installIslandFringe(THREE,sc,world,terr,objects,keep,roomRoofs,{
+              blades:meshes.wblade,marks:tuft,
+              pack(source){
+                source.name='wblade';
+                const batch=visibleRockBatch(source,keep,18);
+                sc.remove(source);sc.add(batch.mesh);rockBatches.push(batch);
+              }
+            });
+          }).catch(err=>console.warn('Island waterfront',err));
+        }
+        const fitBoat=()=>{
+          if(!root.parent || root.userData.retired)return;
+          ferry.pennant=packetArt(THREE,root,keep);
+          if(renderer.isWebGLRenderer && flags.get('coastArt')==='B' && flags.get('seaScenery')==='1')
+            ferry.updatePassage=passageArt(THREE,sc,keep);
+        };
+        if(packetArt && passageArt)fitBoat();
+        else {
+          ferryModules??=Promise.all([import('./art/coast/packet-boat.mjs'),import('./art/coast/offshore-passage.mjs')]);
+          ferryModules.then(([packet,passage])=>{
+            packetArt=packet.outfitPacketBoat;passageArt=passage.openSeaPassage;
+            passageChart=passage.voyageNavigation(flags.get('coastHinterland')==='1' && flags.get('coastOuterPort')==='1');
+            fitBoat();
+          }).catch(err=>{ferryModules=null;console.warn('Packet boat fittings',err);});
+        }
+      }
       ferry.root.position.set(berth.x,2.2,-berth.z);
       ferry.root.rotation.y=Math.PI/2; ferry.wake.visible=false;
       const signCache = new Map();
@@ -1680,7 +2376,7 @@ function create3DRenderer(M, o, onLost) {
       }
       cur = null;
       const island=world.regionId==='jungle';
-      const signs=island ? ['clearing','islandBeach','islandPier'] : ['shore','baywalk','rocks','port','breakwater'];
+      const signs=island ? (islandArt ? ['islandPier'] : ['clearing','islandBeach','islandPier']) : ['shore','baywalk','rocks','port','breakwater'];
       for(const id of signs){
         const spot=world.spots.find(q=>q.id===id);
         if(!spot)continue;
@@ -1690,7 +2386,9 @@ function create3DRenderer(M, o, onLost) {
         putSign(end?(island?'本土行きのりば':'島行きのりば'):(island?'⚓ 島の港':'⚓ 島行き港'),x,y+h,z,end?100:83);
       }
     }
-    const meshes = {};
+    const meshes = {},rockBatches=[];
+    const packRocks=renderer.isWebGLRenderer && world.harbour?.artStudy?.harborLife &&
+      flags.get('coastRockCull')!=='all';
     MAT.crownBig = flat('#ffffff');
     if (atmosphere) windMaterial(MAT.crownBig, atmosphere, 'crown');
     for (const shape of Object.keys(inst)) {
@@ -1711,7 +2409,13 @@ function create3DRenderer(M, o, onLost) {
         list.forEach((it, i) => { if (!it.leafy) return; c.fromArray(base, i * 3); const L = Math.max(0, Math.min(1, (c.r * 0.3 + c.g * 0.59 + c.b * 0.11 - 0.2) / 0.5)); c.copy(L < 0.5 ? AUT_DARK : AUT_MID).lerp(L < 0.5 ? AUT_MID : AUT_LITE, L < 0.5 ? L * 2 : L * 2 - 1); c.toArray(aut, i * 3); });
         m.userData.colors = { base, autumn: aut };
       }
-      sc.add(m); meshes[shape] = m;
+      meshes[shape]=m;
+      const islandCover=islandArt && ['palmLeaf','palmStem','crownSmall','treeStem','crownBig','cliff','mound'].includes(shape);
+      if(islandCover || (packRocks && ['pebble','cliff','mound','shoreCrag0','shoreCrag1'].includes(shape))){
+        m.name=shape;
+        const drift=islandCover && (shape==='palmLeaf' || CROWN_SHAPES.has(shape))?24:0;
+        const group=visibleRockBatch(m,keep,drift);sc.add(group.mesh);rockBatches.push(group);
+      }else sc.add(m);
     }
     // 立て看板(草花・小物): 絵文字 ごとに 1 つの InstancedMesh。y 軸だけ カメラへ むける(まいフレーム むきだけ そろえる)
     const boards = [];
@@ -1752,16 +2456,21 @@ function create3DRenderer(M, o, onLost) {
       const {variant}=world.harbour.artStudy;
       const controller = new AbortController();
       // Limit fill rate on dense coastal scenes on high-density touch displays.
-      const coastalDpr=world.harbour.artStudy.harborLife ? 1.16 : 1.4;
+      const coastalDpr=mobileBudget ? 1 : world.harbour.artStudy.harborLife ? 1.16 : 1.4;
       if(panorama && globalThis.matchMedia?.('(pointer: coarse)').matches && renderer.getPixelRatio()>coastalDpr){
         renderer.setPixelRatio(coastalDpr);
         renderer.setSize(W,H,false);
       }
       coast = { variant, harborLife:!!world.harbour.artStudy.harborLife, state:'loading', found:shoreFinds.size, picked:shoreFinds, marketVisit, controller };
+      if(world.tidalGrotto)import('./art/coast/tidal-grotto.mjs').then(({mountGrotto})=>{
+        if(!controller.signal.aborted)coast.grotto=mountGrotto(THREE,sc,world.tidalGrotto,terr,keep,atmosphere);
+      }).catch(error=>{if(!controller.signal.aborted)console.warn('Tidal spring',error);});
+
       if(panorama){
         import('./art/coast/panorama.mjs').then(({composeCoast})=>{
           if(controller.signal.aborted)return;
-          coast.scenery=composeCoast(THREE,sc,world,M,terr,keep,objects,ferry,atmosphere);
+          if(coast.harborLife && flags.get('coastHeadland')==='retained' && !shoreHeadlands)shoreHeadlands={key:null};
+          coast.scenery=composeCoast(THREE,sc,world,M,terr,keep,objects,ferry,atmosphere,renderer,shoreHeadlands);
           if(coast.harborLife){
             const pavilion=sc.getObjectByName('coast:fish-auction-shed');
             if(pavilion){
@@ -1774,9 +2483,22 @@ function create3DRenderer(M, o, onLost) {
               for(const x of [-145,145])for(const z of [-87,77])coast.pavilionSolids.push(box(x,95,z,14,182,14));
             }
           }
+          if(coast.harborLife){
+            // Soft contact directly under feet, with the long shadow supplied
+            // by the directional sun. Existing actor positions drive both.
+            const contact=shadows.material;
+            contact.customProgramCacheKey=()=>'shore-foot-contact';
+            contact.onBeforeCompile=shader=>{
+              shader.vertexShader='varying vec2 footUv;\n'+shader.vertexShader.replace(
+                '#include <uv_vertex>','#include <uv_vertex>\nfootUv=uv*2.-1.;');
+              shader.fragmentShader='varying vec2 footUv;\n'+shader.fragmentShader.replace(
+                '#include <alphamap_fragment>','#include <alphamap_fragment>\ndiffuseColor.a*=1.-smoothstep(.13,1.,length(footUv));');
+            };
+            contact.needsUpdate=true;
+          }
           if(renderer.shadowMap){
             renderer.shadowMap.enabled=true;
-            const mapSize=coast.harborLife && renderer.getPixelRatio()<=1.4 ? 512 : 768;
+            const mapSize=mobileBudget ? 256 : coast.harborLife && renderer.getPixelRatio()<=1.4 ? 512 : 768;
             sun.castShadow=true;sun.shadow.mapSize.set(mapSize,mapSize);
             Object.assign(sun.shadow.camera,{left:-860,right:860,top:860,bottom:-860,near:20,far:4500});
             sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.0007;sun.shadow.normalBias=2;
@@ -1793,7 +2515,30 @@ function create3DRenderer(M, o, onLost) {
           mountCoast(THREE,sc,world,M,terr,keep,variant,coast,controller.signal)
         ).catch(error => { if (!controller.signal.aborted) { coast.state='error'; console.warn('Coast trial',error); } });
     }
-    return { coast, roomRoofs, ferry, leaves: atmosphere ? createLeafFall(THREE, sc, keep) : null, atmosphere, climate, roofSnow, aquatic, livingClock, homeCars, homeWheels, homeWindowMaterial:MAT.homewindowwpanel, rid: world.regionId, motion: world.motion || null, sc, hemi, sun, amb, meshes, boards, actorGeo, shadows, actors: new Map(), disposables, objects: count, lastYaw: null, seasonKey: null, refreshGround, water, waterAnim,
+    let wetland=world.expeditionWetland?wetlandLife(sc,world,terr,keep,objects):null;
+    if(world.hinterland){
+      const h=world.hinterland, survey=h.survey, interior=new THREE.Group();
+      interior.position.set(h.dx,0,-h.dz);sc.add(interior);
+      const localSoil={surfaceY:(x,z)=>terr.surfaceY(x+h.dx,z+h.dz)};
+      const groundPlants=objects.filter(o=>o.pi!=null && world.props[o.pi]?.hinterlandProp && o.type==='grass' && o.pi%3===0)
+        .map(o=>({...o,x:o.x-h.dx,z:o.z-h.dz}));
+      const update=wetlandLife(interior,survey,localSoil,keep,groundPlants);
+      if(coast)coast.wetlandFlight={bodies:interior.getObjectByName('wetland:dragonflies'),camera};
+      const localPosition={x:0,z:0};
+      wetland=(air,t,env,player,camera)=>{
+        localPosition.x=player.x-h.dx;localPosition.z=player.z-h.dz;
+        interior.visible=localPosition.x> -1950 && localPosition.z> -700;
+        if(interior.visible)update(air,t,env,localPosition,camera);
+      };
+    }
+    if(world.gondolaUpper){
+      let retired=false;keep({dispose(){retired=true;}});
+      const stop=world.spots.find(point=>point.id==='stop');
+      import('./art/coast/gondola-valley.mjs').then(({addUpperGondola})=>{
+        if(!retired)addUpperGondola(THREE,sc,stop,terr,keep);
+      }).catch(error=>{ if(!retired)console.warn('Gondola station',error); });
+    }
+    return { coast, roomRoofs, rockBatches, ferry, wetland, leaves: atmosphere ? createLeafFall(THREE, sc, keep) : null, atmosphere, climate, roofSnow, aquatic, livingClock, homeCars, homeWheels, homeWindowMaterial:MAT.homewindowwpanel, rid: world.regionId, motion: world.motion || null, sc, hemi, sun, amb, meshes, boards, actorGeo, shadows, actors: new Map(), disposables, objects: count, lastYaw: null, seasonKey: null, refreshGround, water, waterAnim,
       setGroundColors: (cols) => { const k = cols ? cols.join(',') : ''; if ((groundOverride ? groundOverride.join(',') : '') === k) return; groundOverride = cols; paintGround(); gt.needsUpdate = true; if (gt2) gt2.needsUpdate = true; },
       occluders, hidden: new Set(), ghostPool: [], ghostTint: new Map(), rayGrid: buildRayGrid(inst, NO_FADE), inst, terr, camY: null, ghostStat: { visible: 0, attached: 0, total: 0 }, ghostMat, ghostGeo, inst, anim: { fall: MAT.fall.map, foam: MAT.foam, mist: MAT.mist, spark: MAT.spark }, prof };
   }
@@ -1866,6 +2611,13 @@ function create3DRenderer(M, o, onLost) {
       }
       rc.ray.origin.copy(boomAnchor);
     }
+    // Reuse the ordinary opaque-foreground camera policy inside the rock
+    // vault. The station bounds come from the same front/back arch sections.
+    if(b.sc.userData.caveSections && Math.abs(player.z-7605)<length+200){
+      for(const slab of b.sc.userData.caveSections){
+        if(rc.ray.intersectBox(slab,cabinHit))rc.far=Math.min(rc.far,boomAnchor.distanceTo(cabinHit));
+      }
+    }
     const shed=b.coast?.pavilion;
     if(shed && Math.hypot(shed.position.x-player.x,shed.position.z+player.z)<length+230){
       localShip.copy(shed.matrixWorld).invert();
@@ -1895,6 +2647,13 @@ function create3DRenderer(M, o, onLost) {
         if(rc.ray.intersectBox(box,cabinHit)) safeLength=Math.min(safeLength,Math.max(0,boomAnchor.distanceTo(cabinHit)-camera.near));
       }
     }
+    for(const parcel of b.sc.userData.cityCamera||[]){
+      if(Math.abs(player.x-parcel.x)>length+parcel.r||Math.abs(player.z-parcel.z)>length+parcel.r)continue;
+      for(const box of parcel.solids){
+        if(box.containsPoint(boomAnchor)){safeLength=0;break;}
+        if(rc.ray.intersectBox(box,cabinHit))safeLength=Math.min(safeLength,Math.max(0,boomAnchor.distanceTo(cabinHit)-camera.near));
+      }
+    }
     const elapsed = Math.max(0, Math.min(.1, (now - (b.boomTime ?? now)) / 1000));
     // Clip foreground coverage without moving the camera toward the player.
     // Convert the hit distance along the ray to depth along the optical axis.
@@ -1910,19 +2669,66 @@ function create3DRenderer(M, o, onLost) {
     b.boomTime=now;
   }
 
+  const rockFrustum=new THREE.Frustum(),rockProjection=new THREE.Matrix4(),previousRockProjection=new THREE.Matrix4();
   function draw(view, now) {
 
     if (lost) throw new Error('webgl context lost');
+    if(built?.passageCover===1)camera.layers.set(0);
     if (qa) view = { ...view, env: { ...view.env, ...qa.state } };
     lastView = view;
     const world = view.world;
-    if (sceneOf !== world) { if (built) disposeScene(built); renderer.renderLists.dispose(); built = buildWorldScene(world); scene = built.sc; sceneOf = world; renderer.compile(scene, camera); gapsA.length = 0; lastNow3 = 0; }   // shader は 入る ときに ぜんぶ 組む(あるいて いる とちゅうで つまずかない)。古い scene の ghost・キャラも ここで すてる(v2 F2)
+    if (sceneOf !== world) {
+      // Both shores use many identical shader variants. Let Three acquire the
+      // incoming materials' programs before retiring their last old references.
+      // Geometry, instance buffers and textures still retire with the old shore.
+      const crossing = !o.home && flags.get('harborLife') === '1' && sceneOf?.harbour && world.harbour;
+      const retiringMaterials = crossing && flags.get('coastPrograms') !== 'releaseFirst' ? new Set() : null;
+      const passageClock=crossing && view.sailing?.passage ? built?.atmosphere?.clock.value : null;
+      const shuttle=keepOppositeShore && crossing && !!view.sailing?.passage &&
+        !!sceneOf.ferrySceneryKey && !!world.ferrySceneryKey;
+      const returning=shuttle && oppositeShore?.key===world.ferrySceneryKey ? oppositeShore.built : null;
+      if(oppositeShore && !returning)disposeScene(oppositeShore.built,retiringMaterials,true);
+      oppositeShore=null;
+      try {
+        // An unfinished panorama/asset may still be attaching asynchronous
+        // resources, so abort it normally rather than holding a partial port.
+        if(shuttle && (!built.coast || built.coast.state==='ready' && built.coast.scenery)){
+          suspendShore(built);
+          oppositeShore={key:sceneOf.ferrySceneryKey,built};
+        }else if (built) disposeScene(built, retiringMaterials);
+        built = null;
+        renderer.renderLists.dispose();
+        if(returning){
+          built=returning;
+          shoreRestores++;
+          if(renderer.shadowMap)renderer.shadowMap.enabled=built.sun.castShadow;
+          built.sun.shadow.needsUpdate=true;
+          built.camY=null;built.boomTime=null;built.foregroundNear=null;
+          built.shadowPose=null;
+          previousRockProjection.identity(); // reselect the visible rocks and plants for this shore
+        }else built = buildWorldScene(world);
+        if(passageClock!=null && built.atmosphere)built.atmosphere.clock.value=passageClock;
+        scene = built.sc;
+        if(!returning)renderer.compile(scene, camera);
+        sceneOf = world;
+      } finally {
+        if (retiringMaterials) for (const material of retiringMaterials) material.dispose();
+      }
+      gapsA.length = 0;
+      lastNow3 = 0;
+    }
     const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
     if ((view.frame || 0) % 30 === 0) refreshGlyphs();
     if (charPresenter && charPresenter.scene !== built.sc) charPresenter.setScene(built.sc);
     if(built.ferry) {
       const {root,wake,foam,brow}=built.ferry, berth=world.harbour.berth;
       const motion=view.sailing, t=(now||0)*.001, speed=motion?.speed||0;
+      if(built.ferry.pennant){
+        const pennant=built.ferry.pennant;
+        pennant.rotation.y=animLv ? .18*Math.sin(t*(1.6+.23*(built.air?.wind??1))):0;
+        if(pennant.userData.cabinLight)pennant.userData.cabinLight.value=
+          view.env?.time==='night'?1:view.env?.time==='evening'?.22:0;
+      }
       const swell=animLv ? .45+Math.min(1.6,built.air?.wind ?? .5) : 0;
       root.position.set(motion?.x??berth.x,2.2+swell*Math.sin(t*1.14)*1.6,-(motion?.z??berth.z));
       root.rotation.set(swell*.004*Math.sin(t*.9),motion?.yaw??Math.PI/2,swell*.007*Math.sin(t*.72),'YXZ');
@@ -1937,15 +2743,16 @@ function create3DRenderer(M, o, onLost) {
     const distance=o.home ? c.dist : M.CAM_PROFILES.default.dist;
     const height=o.home ? c.height : M.CAM_PROFILES.default.height;
     const coastalView = !o.home && (world.regionId === 'sea' || world.regionId === 'jungle');
-    const F = Math.min(W, H * 1.5) * (coastalView ? 1.03 : .95), HOR = Math.round(H * (HOR_BASE + 0.07 * ((height || 1) - 1)));
-    const camH = ((coastalView ? .76 : FEET_FRAC) - HOR / H) * H * distance / F;
+    const waterProfile=view.diving ? 1-view.diving.depth/view.diving.span : coastalView?1:0;
+    const F = Math.min(W, H * 1.5) * (.95+.08*waterProfile), HOR = Math.round(H * (HOR_BASE + 0.07 * ((height || 1) - 1)));
+    const camH = (FEET_FRAC + (.76-FEET_FRAC)*waterProfile - HOR / H) * H * distance / F;
     const Hv = 2 * Math.max(HOR, H - HOR);
     camera.fov = (2 * Math.atan((Hv / 2) / F)) * 180 / Math.PI; camera.aspect = W / Hv;
     camera.setViewOffset(W, Hv, 0, Hv / 2 - HOR, W, H);
     const sinY = Math.sin(c.yaw), cosY = Math.cos(c.yaw);
     // Terrain v1: カメラは player の 足もとの 高さに ついていく(ゆっくり。段で カメラが はねない)
     const pyT = view.player.deckHeight ?? (built.terr ? built.terr.walkY(view.player.x, view.player.z) : 0);
-    built.camY = built.camY == null ? pyT : built.camY + (pyT - built.camY) * 0.15;
+    built.camY = built.camY == null || view.gondolaProgress!=null ? pyT : built.camY + (pyT - built.camY) * 0.15;
     camera.position.set(c.x - sinY * distance, camH + built.camY, -(c.z - cosY * distance)); camera.rotation.set(0, -c.yaw, 0);
     if(o.home)configureHomeCamera(camera,W,H,world.homeCamera);
     else {
@@ -1953,13 +2760,14 @@ function create3DRenderer(M, o, onLost) {
       const boom = distance * (1 + Math.max(0,pitch-.6)*1.5);
       const radius = Math.max(camera.near, boom * Math.cos(pitch) - vertical * Math.sin(pitch));
       camera.position.set(c.x - sinY * radius, built.camY + M.ACTOR_SIZE * .5 + vertical * Math.cos(pitch) + boom * Math.sin(pitch), -(c.z - cosY * radius));
-      if (built.terr) camera.position.y = Math.max(camera.position.y, built.terr.walkY(camera.position.x, -camera.position.z) + camera.near);
+      const inShaft=view.diving && view.diving.progress>=.16 && view.diving.progress<=.81;
+      if (built.terr && !inShaft) camera.position.y = Math.max(camera.position.y, built.terr.walkY(camera.position.x, -camera.position.z) + camera.near);
       camera.rotation.set(-pitch, -c.yaw, 0, 'YXZ');
       for(const {f,roof} of built.roomRoofs){
         const inside=Math.abs(view.player.x-f.x)<=f.width/2 && Math.abs(view.player.z-f.z)<=f.depth/2;
         roof.visible=!inside || camera.position.y+camera.near<roof.position.y-6;
       }
-      clipForeground(built,view.player,pyT,now ?? t0);
+      if(!inShaft)clipForeground(built,view.player,pyT,now ?? t0);
     }
     camera.updateProjectionMatrix();camera.updateMatrixWorld();
     if(o.home)alignHomeGround(camera,W,H,view.homeGroundY);
@@ -1972,12 +2780,30 @@ function create3DRenderer(M, o, onLost) {
       if (world.landscapeWeight) world.biomeMix = world.landscapeWeight(view.player.x,view.player.z);
       const air = built.atmosphere.update(env, now || 0, camera, built.sun, animLv, qa?.state);
       built.air = air;
-      built.coast?.update?.(air,built.atmosphere.clock.value,view.player);
+      built.wetland?.(air,built.atmosphere.clock.value,env,view.player,camera);
+      built.ferry?.islandFringe?.(view.player,env,air,built.atmosphere.clock.value);
+      const lakeSurface=built.water.lakeSurface?.userData;
+      if(lakeSurface?.lakeClock){
+        lakeSurface.lakeClock.value=built.atmosphere.clock.value;
+        lakeSurface.lakeWind.value=air.wind;
+      }
+      built.coast?.update?.(air,built.atmosphere.clock.value,view.player,env);
       if(built.coast?.scenery){
-        built.coast.scenery(air,built.atmosphere.clock.value,env,view.player,camera);
+        const coastSun=built.coast.scenery(air,built.atmosphere.clock.value,env,view.player,camera);
         built.hemi.color.set(env.time==='night'?'#839cc5':'#cfe5f3');
         built.hemi.groundColor.set('#bda88a');
         built.hemi.intensity*=.88;built.sun.intensity*=1.28;
+        if(built.coast.harborLife && env.time==='evening'){
+          // A warm, low key and cool overhead fill reach the shop, trees and pet together.
+          const clear=1-Math.min(1,air.cover);
+          built.hemi.color.lerp(TMPC.set('#b6c8e0'),clear);
+          built.hemi.groundColor.lerp(TMPC.set('#f2bd91'),clear);
+          built.hemi.intensity*=1-.05*clear;
+          built.amb.intensity*=1-.14*clear;
+          built.sun.color.lerp(TMPC.set('#ffda9f'),clear);
+          built.sun.position.copy(coastSun);
+          built.sun.intensity*=1+.40*clear;
+        }
         if(built.sun.castShadow){
           const subject=built.sun.target.position;
           const snapX=Math.round(view.player.x/96)*96,snapZ=-Math.round(view.player.z/96)*96;
@@ -1985,8 +2811,6 @@ function create3DRenderer(M, o, onLost) {
             built.sun.shadow.needsUpdate=true;built.shadowTime=env.time;
           }
           subject.set(snapX,pyT,snapZ);
-          if(world.harbour?.artStudy?.harborLife && env.time==='evening')
-            built.sun.position.set(-.70,.105,.70).normalize();
           built.sun.position.multiplyScalar(2100).add(subject);
         }
       }
@@ -2014,6 +2838,11 @@ function create3DRenderer(M, o, onLost) {
     }
     if (pf.fogColor) fogC.lerp(TMPC.set(pf.fogColor), pf.underwater ? 0.85 : 0.5);
     if (built.atmosphere) fogC.lerp(TMPC.set(TL.sky[1]), 0.94);
+    if(world.hinterland){
+      const upland=world.hinterland.mask(view.player.x,view.player.z)*smoothT(290,730,camera.position.y);
+      const horizon=env.time==='night'?'#222b3d':env.time==='evening'?'#dfa283':env.time==='morning'?'#cdafa0':'#b1b8c5';
+      fogC.lerp(TMPC.set(horizon),upland*.88);
+    }
     built.sc.fog.color.copy(fogC);
     // v2(F1): きりの 遠端は かならず player までの きょり + 900 より 遠く(雨 × 地区の mood.fog で 遠端が player の 手前に 来て、
     // player の まわりが きりの いろ 1 色に なって いた)。近端も player より 手前には しない
@@ -2094,6 +2923,7 @@ function create3DRenderer(M, o, onLost) {
       // Water v2: 川は ながれ(v を ずらす)、海は 岸へ よせる 波(u を ずらす)+ 岸の あわの 明滅。頂点の simulation は しない(かるい material の アニメ だけ)
       for (const a of built.waterAnim) { if (a.map) { a.map.offset.x = (s * a.dx) % 1; a.map.offset.y = (s * a.dy) % 1; } if (a.foam) a.foam.opacity = 0.42 + 0.2 * (built.atmosphere?.pulse.value ?? Math.sin(s * 1.9)); }
     }
+    if(built.ferry?.updatePassage && built.air)built.ferry.updatePassage(view,camera,built.air,built);
     // キャラ
     for (const m of built.actors.values()) m.visible = false;
     built.shadows.count = 0;
@@ -2105,20 +2935,91 @@ function create3DRenderer(M, o, onLost) {
     const cp = ensurePresenter(scene);
     const dt = cp ? cp.beginFrame(now || 0) : 0;
     const near3d = 1500;
-    const ci = (a, isP) => { if (!cp) return null; try { return charInfo(a, isP, dt); } catch (_) { return null; } };
+    const ci = (a, isP) => {
+      if(!cp)return null;
+      try{
+        const info=charInfo(a,isP,dt);
+        if(info && view.diving && !view.diving.reduced && (isP || (view.party||[]).includes(a))){
+          info.moving=true;info.dt*=.55; // The existing four-leg rig uses a slow paddling stroke.
+        }
+        return info;
+      }catch(_){return null;}
+    };
     for (const a of view.party || []) placeActor(built, actorMesh(built, a), a, 0, c.yaw, charLight, null, cp, ci(a, false));
     for (const a of view.residents || []) { const d = Math.hypot(a.x - player.x, a.z - player.z); if (d < farCull) placeActor(built, actorMesh(built, a), a, 0, c.yaw, charLight, null, cp, d < near3d ? ci(a, false) : null); }
     const pg = typeof o.playerGlyph === 'function' ? o.playerGlyph() : '🐣';
     const pm = actorMesh(built, player);
     placeActor(built, pm, player, 0, c.yaw, charLight, glyphTexture(pg, o.wrapCtx || null, 'p'), cp, ci(player, true));
+    if(cp && (built.coast?.harborLife && built.sun.castShadow || built.ferry?.updatePassage && view.sailing?.passage)){
+      const holder=cp.instanceOf(player)?.holder;
+      if(holder && !holder.userData.coastCasts){
+        // The coast's raking light should graze the coat and ears. Preserve
+        // the rig, vertex palette, face atlas and every home material.
+        if(!built.coatMaterial){
+          const coat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.83,side:THREE.DoubleSide});
+          const coatSun={value:new THREE.Vector3()}, coatWarmth={value:0};
+          built.coatSun=coatSun;built.coatWarmth=coatWarmth;
+          coat.onBeforeCompile=shader=>{
+            shader.uniforms.coatSun=coatSun;shader.uniforms.coatWarmth=coatWarmth;
+            shader.fragmentShader='uniform vec3 coatSun; uniform float coatWarmth;\n'+shader.fragmentShader;
+            shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',
+              `#include <emissivemap_fragment>
+              #ifdef USE_COLOR
+                float furEdge=pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),3.);
+                vec3 sunInView=normalize(mat3(viewMatrix)*coatSun);
+                float wrapped=.5+.5*dot(normalize(vNormal),sunInView);
+                // Backlight passes through the fringe; sandy ground bounces a little light into the shaded coat.
+                totalEmissiveRadiance+=vColor.rgb*(.075+.12*furEdge+coatWarmth*vec3(.23,.16,.08)*(.32+wrapped));
+                totalEmissiveRadiance+=vec3(.38,.16,.034)*coatWarmth*furEdge*wrapped;
+              #endif`);
+          };
+          coat.customProgramCacheKey=()=>'coastal-coat-2';built.coatMaterial=coat;built.disposables.push(coat);
+        }
+        holder.traverse(node=>{
+          if(!node.isMesh || node.material.transparent)return;
+          node.castShadow=true;
+          if(node.material.customProgramCacheKey?.()==='c3d-selflit' && !node.name.startsWith('face:') &&
+              !node.material.map && node.material.emissive?.getHex()===0)node.material=built.coatMaterial;
+        });
+        holder.userData.coastCasts=true;built.sun.shadow.needsUpdate=true;
+      }
+      // The dog, lantern posts and stall share one light direction. Reuse the
+      // shadow map at rest and bound its refresh rate while walking.
+      if(built.coatSun){
+        built.coatSun.value.subVectors(built.sun.position,built.sun.target.position).normalize();
+        built.coatWarmth.value=env.time==='evening'?1-Math.min(1,built.air.cover):0;
+      }
+      const last=built.shadowPose;
+      if(holder && (!last || (t0-last.t>135 && (Math.hypot(player.x-last.x,player.z-last.z)>8 ||
+          Math.cos((player.heading||0)-last.h)<.965)))){
+        built.sun.shadow.needsUpdate=true;
+        built.shadowPose={x:player.x,z:player.z,h:player.heading||0,t:t0};
+      }
+    }
     if(o.home){pm.visible=false;pm.userData.seen=actorFrame;built.shadows.count=0;}
     if (cp) cp.endFrame();
+    if(built.passageCover===1 && flags.get('coastStreaming')!=='blocking'){
+      // Land is beyond the opaque open-water horizon. Rendering the entire
+      // newly loaded shore here wastes shader/instance uploads on that frame.
+      camera.layers.set(1);
+      for(const actor of [player,...(view.party||[])]){
+        const sprite=built.actors.get(actor),holder=cp?.instanceOf(actor)?.holder;
+        sprite?.layers.enable(1);
+        if(holder && !holder.layers.isEnabled(1))holder.traverse(part=>part.layers.enable(1));
+      }
+    }
     // Independent cleanup for 2D fallback billboards and 3D presenter instances.
     for (const [a, m] of built.actors) if (m.userData.seen !== actorFrame) { built.sc.remove(m); m.material.dispose(); built.actors.delete(a); }
     built.shadows.instanceMatrix.needsUpdate = true;
     if (fade || built.hidden.size) fadeOccluders(built, camera.position.x, -camera.position.z, fade && !o.home ? player : null, camera.position.y - pyT, view.frame || 0);
     // player の 絵が この frame で 見えるか(F1)。座標に いる のに 描かれない なら perf 表示 と stats に 出る(frame ごとに 判定)
     playerVis = activeActorVisible(cp, player, pm, built.sc.fog.far, playerDist, camera);
+    if(built.rockBatches.length){
+      rockProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+      const moved=!rockProjection.equals(previousRockProjection);
+      if(moved){rockFrustum.setFromProjectionMatrix(rockProjection);previousRockProjection.copy(rockProjection);}
+      for(const group of built.rockBatches)if(moved || group.dirty())group.update(rockFrustum);
+    }
     if (diagOn) collectDiag(view);
     if (!playerVis.ok) playerMiss++;
     if (diag.on && (view.frame || 0) % 4 === 0) { diag.ray = rayProbe(built, player); diag.rayChecks++; if (!diag.ray.seen) diag.occlFrames++; }
@@ -2147,7 +3048,35 @@ function create3DRenderer(M, o, onLost) {
         m.setMatrixAt(rf.i,tmp.matrix);m.instanceMatrix.needsUpdate=true;m.frustumCulled=false;
       }
     }
-    renderer.render(scene, camera);
+    if(view.diving && reefModule){
+      reefPassage??=reefModule.createReefPassage(THREE);
+      const d=view.diving;
+      const swimmers=[player,...(view.party||[])].map(a=>cp?.instanceOf(a)?.holder||built.actors.get(a)).filter(a=>a?.visible);
+      const anchor={x:player.x-d.dx*(1-d.progress),z:player.z-d.dz*(1-d.progress),y:pyT};
+      reefPassage.draw(renderer,camera,scene,swimmers,d,anchor,env,now||0);
+    }else if(frameProbe){
+      const probe=frameProbe,prepared=performance.now();
+      probe.before(prepared);
+      const submit=performance.now();
+      try{renderer.render(scene,camera);}
+      finally{probe.after(prepared-t0,performance.now()-submit,renderer.info.render,renderer.getPixelRatio());}
+    }else{
+      renderer.render(scene, camera);
+    }
+    if(takePhoto){
+      const complete=takePhoto;takePhoto=null;
+      try{
+        const paper=doc.createElement('canvas'),ratio=Math.min(1,640/Math.max(gl.width,gl.height));
+        paper.width=Math.max(1,Math.round(gl.width*ratio));paper.height=Math.max(1,Math.round(gl.height*ratio));
+        paper.getContext('2d').drawImage(gl,0,0,paper.width,paper.height);
+        complete({
+          picture:paper.toDataURL('image/jpeg',.82), env,
+          x:view.sailing?.x??player.x, z:view.sailing?.z??player.z,
+          chart:view.sailing?null:world.regionId+(world.hinterland?'-watershed':''),
+          yaw:c.yaw, pitch:c.pitch
+        });
+      }catch{complete(null);}
+    }
     drawOverlay(view, now);
     if (t0) { frameMs.push(performance.now() - t0); if (frameMs.length > 240) frameMs.shift(); }
   }
@@ -2281,13 +3210,13 @@ function create3DRenderer(M, o, onLost) {
   // 透明 fade は つかわない。headless の しゃしんは setAdaptiveDpr(false) で 固定
   const gapsA = []; let lastNow3 = 0;
   function adaptDpr(now) {
-    if (lastNow3) { const g = now - lastNow3; if (g > 50 && g < 1000) diag.longFrames++; if (g < 250) gapsA.push(g); }
+    if (lastNow3) { const g = now - lastNow3; if (g > 50 && g < 1000) diag.longFrames++; if (diag.adaptive && g > 0 && g < (mobileBudget?1000:250)) gapsA.push(g); }
     lastNow3 = now;
     const harborLife=built?.coast?.harborLife;
-    if (!diag.adaptive || gapsA.length < (harborLife ? 36 : 90)) return;
+    if (!diag.adaptive || gapsA.length < (mobileBudget ? 24 : harborLife ? 36 : 90)) return;
     const xs = gapsA.splice(0).sort((a, b) => a - b), med = xs[xs.length >> 1], dpr = renderer.getPixelRatio();
-    const floor=harborLife ? 1 : 1.5;
-    if (med > (harborLife ? 34 : 22) && dpr > floor + 1e-6) { const nd = Math.max(floor, dpr - 0.25); renderer.setPixelRatio(nd); renderer.setSize(W, H, false); diag.dprSteps.push(nd); }
+    const nd=walkPixelRatio(dpr,med,harborLife,mobileBudget);
+    if(nd<dpr){renderer.setPixelRatio(nd);renderer.setSize(W,H,false);diag.dprSteps.push(nd);}
   }
   // うえの 2D canvas: 名まえ と ふきだし だけ(3D の いちを 画面に うつして えがく)
   const v3 = new THREE.Vector3();
@@ -2344,36 +3273,91 @@ function create3DRenderer(M, o, onLost) {
     }
   }
 
-  function disposeScene(b) {
+  function suspendShore(b) {
+    // These Three resources retain their CPU arrays and decoded images after
+    // dispose(). Only visible meshes upload them again on a return visit.
+    charPresenter?.reset();
+    for(const m of b.actors.values()){b.sc.remove(m);m.material.dispose();}
+    b.actors.clear();
+    const geometry=new Set(), textures=new Set();
+    b.sc.traverse(mesh=>{
+      if(mesh.isInstancedMesh)mesh.dispose();
+      if(mesh.geometry)geometry.add(mesh.geometry);
+    });
+    for(const x of b.disposables){
+      if(x?.isBufferGeometry)geometry.add(x);
+      if(x?.isTexture)textures.add(x);
+    }
+    if(b.skyTex)textures.add(b.skyTex);
+    for(const g of geometry)g.dispose();
+    for(const t of textures)t.dispose();
+    if(b.sun.castShadow){
+      b.sun.shadow.dispose();b.sun.shadow.map=null;b.sun.shadow.mapPass=null;
+    }
+    if(renderer.shadowMap)renderer.shadowMap.enabled=false;
+  }
+
+  function disposeScene(b, retiringMaterials, suspended=false) {
+    if (!suspended && charPresenter) charPresenter.reset();
+    function dispose(resource) {
+      if (retiringMaterials && resource.isMaterial) retiringMaterials.add(resource);
+      else resource.dispose();
+    }
+    if(b.ferry)b.ferry.root.userData.retired=true;
     b.coast?.controller.abort();
-    if(b.sun.castShadow && renderer.shadowMap){renderer.shadowMap.enabled=false;b.sun.shadow.dispose();}
-    if (charPresenter) charPresenter.reset();
-    for (const m of b.actors.values()) { b.sc.remove(m); m.material.dispose(); }
+    if(b.sun.castShadow && renderer.shadowMap){if(!suspended)renderer.shadowMap.enabled=false;b.sun.shadow.dispose();}
+    for (const m of b.actors.values()) { b.sc.remove(m); dispose(m.material); }
     for (const g of b.ghostPool) if (g.mesh) b.sc.remove(g.mesh);
     b.ghostPool.length = 0; b.hidden.clear();
-    for (const m of b.ghostTint.values()) m.dispose(); b.ghostTint.clear();
+    for (const m of b.ghostTint.values()) dispose(m); b.ghostTint.clear();
     for (const m of Object.values(b.meshes)) m.dispose();
     for (const m of b.boards) m.dispose();
     for (const m of b.water.meshes) b.sc.remove(m);
     b.shadows.dispose();
     if (b.skyTex) b.skyTex.dispose();
-    for (const x of b.disposables) if (x && x.dispose) x.dispose();
+    for (const x of b.disposables) if (x && x.dispose) dispose(x);
   }
   return {
-    draw,
+    get reefPassageReady(){return !!reefModule;},
+    get reefPassageDepth(){return reefModule?.REEF_DROP ?? 0;},
+    draw,prepareFerryGround, ferryChart:()=>passageChart,
     soundscape() {
-      if(lastView?.sailing && built?.air) return {env:{...lastView.env,...qa?.state,region:"sea"},air:{...built.air,water:1,engine:lastView.sailing.speed,shore:null}};
+      if(lastView?.sailing && built?.air) {
+        const air=built.air,passage=lastView.sailing.passage;
+        const wind=passage ? air.wind + (passage.wind-air.wind)*(built.passageCover||0) : air.wind;
+        return {env:{...lastView.env,...qa?.state,region:"sea"},air:{...air,wind,water:1,engine:lastView.sailing.speed,shore:null}};
+      }
       if (o.home || !built || !lastView) return null;
       const { env, world, player } = lastView;
       const air = built.air;
       const islandShore = world.regionId === 'jungle' && world.harbour && player.x < M.shoreX(world,player.z)+260;
-      const region = islandShore ? 'sea' : air?.region || world.regionId;
+      const fen=world.expeditionWetland?.section(player.z);
+      const riparian=fen && Math.abs(fen.x-player.x)<fen.w+290;
+      const upland=world.expeditionWetland?.region(player.x,player.z);
+      const inlet=world.hinterland, inland=inlet && inlet.mask(player.x,player.z)>.55;
+      const brook=inland && inlet.distance(player.x,player.z);
+      const inlandRegion=inland && (inlet.survey.expeditionWetland.region(player.x-inlet.dx,player.z-inlet.dz)||
+        (brook.d<brook.w+140?'river_lake':player.x>inlet.dx+190?'countryside':'forest'));
+      const onPlateau=inlet?.dry?.weight(player.x,player.z)>.53;
+      const town=inlet?.city,cityRegion=town && town.weight(player.x,player.z)>.55 &&
+        (Math.abs(player.x-town.riverX(player.z))<town.riverWidth(player.z)+130?'river_lake':'city');
+      const village=inlet?.valley?.weight(player.x,player.z)>.52;
+      const region = (village?'home':null) || (onPlateau?'desert':null) || cityRegion || inlandRegion || upland || (riparian ? 'river_lake' : islandShore ? 'sea' : air?.region || world.regionId);
       let water = 1, waterPan;
       if (region === 'sea') {
         const bank = M.shoreX(world, player.z);
         if (bank != null) {
           water = waterPresence(Math.abs(player.x - bank));
           waterPan = .72 * Math.sign(bank - player.x) * Math.cos(lastView.camera.yaw);
+        }
+        const spring=world.tidalGrotto;
+        if(spring){
+          const dx=spring.x-player.x,dz=spring.z-player.z,d=Math.hypot(dx,dz);
+          const atSpring=waterPresence(Math.max(0,d-spring.r));
+          if(atSpring>water){
+            water=atSpring;
+            waterPan=.65*(dx*Math.cos(lastView.camera.yaw)-dz*Math.sin(lastView.camera.yaw))/Math.max(1,d);
+          }
         }
       } else if (region === 'river_lake') {
         const stream = M.streamDist3d(world, player.x, player.z);
@@ -2382,7 +3366,21 @@ function create3DRenderer(M, o, onLost) {
         for (const spot of world.spots) {
           if (spot.kind === 'water') distance = Math.min(distance, Math.hypot(player.x - spot.x, player.z - spot.z) - spot.r);
         }
+        if(cityRegion==='river_lake')distance=Math.min(distance,Math.abs(player.x-town.riverX(player.z))-town.riverWidth(player.z));
         water = waterPresence(distance);
+        if(cityRegion==='river_lake')waterPan=.68*Math.sign(town.riverX(player.z)-player.x)*Math.cos(lastView.camera.yaw);
+        else if(riparian || inland)waterPan=.68*Math.sign((riparian?fen:inlet.section(player.z)).x-player.x)*Math.cos(lastView.camera.yaw);
+      }
+      if(lastView.diving){
+        const d=lastView.diving,depth=Math.min(1,d.depth/d.span),surface=(1-depth)*(1-depth);
+        return {env:{...env,region:depth<.36?'sea':'deepsea'},
+          air:{...air,wind:(air?.wind||0)*surface,rain:(air?.rain||0)*surface,water:1-.76*depth,
+            waterPan:0,shore:surface,engine:0}};
+      }
+      if(lastView.gondolaProgress!=null){
+        const climb=lastView.gondolaProgress;
+        return {env:{...env,region:climb>.72?'star_stop':region},
+          air:{at:0,...air,wind:Math.min(1,(air?.wind||0)+.24*climb),water:water*(1-climb),waterPan,shore:null}};
       }
       return { env: { ...env, region }, air: { at: 0, wind: 0, rain: 0, ...air,
         water, waterPan, shore: region === 'sea' && built.atmosphere ? .5 + .5 * built.atmosphere.pulse.value : null } };
@@ -2400,6 +3398,16 @@ function create3DRenderer(M, o, onLost) {
     // 隠す まえに 1 かい 全面を けす(隠れた canvas に まえの frame を のこさない。v2 F2)
     show(on) { if (!on && !lost) { try { renderer.clear(true, true, true); } catch (_) { /* context が ない */ } } gl.style.display = on ? '' : 'none'; if (on) place(); },
     resize(n) { ctx = n.ctx || ctx; W = n.W || W; H = n.H || H; renderer.setSize(W, H, false); place(); },
+    capturePhoto() {
+      if(takePhoto)return Promise.resolve(null);
+      return new Promise(resolve=>{
+        const done=frame=>{clearTimeout(timeout);resolve(frame);};
+        const timeout=setTimeout(()=>{if(takePhoto===done){takePhoto=null;resolve(null);}},4000);
+        takePhoto=done;
+      });
+    },
+    fieldNotes() { return built?.coast?.notes?.entries() || []; },
+    reliefHeight(x,z) { return built?.terr?.walkY(x,z) ?? 0; },
     coastFind(player) { return built?.coast?.near?.(player); },
     collectCoast(player) { return built?.coast?.collect?.(player); },
     stats() {
@@ -2407,9 +3415,10 @@ function create3DRenderer(M, o, onLost) {
       return { mode:renderer.software?'canvas-3d':'webgl', calls: info.render.calls, triangles: info.render.triangles, textures: info.memory.textures, geometries: info.memory.geometries,
         objects: built ? built.objects : 0, actors: built ? built.actors.size : 0, drawMsAvg: xs.length ? xs.reduce((s, v) => s + v, 0) / xs.length : 0, drawMsP95: pick(0.95), pixelRatio: renderer.getPixelRatio(),
         char3d: charPresenter && C3.on ? charPresenter.stats() : null,
+        ferryCache:keepOppositeShore?{suspended:oppositeShore?1:0,restored:shoreRestores}:null,
         panorama:!!built?.coast?.scenery,
         cameraDistance: built?.boomLength,
-        coastArt: built?.coast ? {variant:built.coast.variant,state:built.coast.state,found:built.coast.found} : null,
+        coastArt: built?.coast ? {variant:built.coast.variant,state:built.coast.state,found:built.coast.found,grotto:!!built.coast.grotto} : null,
         ghosts: built ? Object.assign({ hiddenObjects: built.hidden.size, owners: [...built.hidden].map((oc) => oc.ob.id) }, built.ghostStat) : null,
         water: built ? { kind: built.water.kind, meshes: built.water.meshes.map((m) => m.name), ponds: built.water.ponds || 0 } : null,
         player: o.home ? { mode:'dom', pixelVisibility:'DOM_QA_REQUIRED', applicable:false } : Object.assign({ missFrames: playerMiss }, playerVis),
@@ -2428,13 +3437,21 @@ function create3DRenderer(M, o, onLost) {
     get charPresenter() { return charPresenter; },
     // QA: いまの カメラ と player で すぐ ray を しらべる(headless の walk audit 用)。frames = 描いた frame の 数
     probeNow() { return built && diag.lastPlayer ? Object.assign({ frames: diag.frames, ghosts: built.ghostStat.visible, hidden: built.hidden.size }, rayProbe(built, diag.lastPlayer)) : null; },
+    measureFrames(probe) {
+      if(flags.get('scene')!=='device' || flags.get('harborLife')!=='1' || !qa || frameProbe || lost || released)return null;
+      probe.connect(renderer.getContext());frameProbe=probe;
+      return ()=>{if(frameProbe===probe)frameProbe=null;};
+    },
     frames() { return diag.frames; },
     triBreakdown() { if (!built) return null; const out = {}; for (const [k, m] of Object.entries(built.meshes)) { const g = m.geometry, n = (g.index ? g.index.count : g.attributes.position.count) / 3; out[k] = { inst: m.count, tri: n, total: n * m.count }; } return out; },
     setAdaptiveDpr(on) { diag.adaptive = !!on; },
     destroy() {
       try {
 
+      reefPassage?.dispose();reefPassage=null;
+      shoreHeadlands=null;
       boomMaterial.dispose();
+      if(oppositeShore){disposeScene(oppositeShore.built,null,true);oppositeShore=null;}
       if (built) disposeScene(built);
       charPresenter = null;
       for (const t of texCache.values()) if (t && t.tex) t.tex.dispose();

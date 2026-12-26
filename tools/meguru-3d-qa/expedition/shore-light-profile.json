@@ -1,0 +1,805 @@
+{
+  "runtime": "9fdc4b87",
+  "previous": "83ab63d0",
+  "environment": "Linux WebKit / software WebGL, iPhone 13 viewport at DPR 1; no hardware iPhone benchmark",
+  "readbackSamplesPerViewPerVariant": 3,
+  "clockWhenFrozen": 16.8,
+  "laterClock": 19.3,
+  "countsOrder": [
+    "drawCalls",
+    "triangles",
+    "textures",
+    "waterCalls"
+  ],
+  "rows": {
+    "market": {
+      "inside": null,
+      "size": [
+        338,
+        323
+      ],
+      "pose": [
+        1162.6367931768582,
+        161.14385480901785,
+        -5638.53079635234
+      ],
+      "spot": "魚棚の表通り",
+      "environment": [
+        1,
+        0,
+        0.14366687788633065,
+        0
+      ],
+      "draws": {
+        "v35": [
+          108,
+          143258,
+          36,
+          2
+        ],
+        "candidate": [
+          108,
+          143258,
+          36,
+          2
+        ],
+        "later": [
+          108,
+          143258,
+          36,
+          2
+        ]
+      },
+      "pixelChanges": 13594,
+      "maxDifference": 145,
+      "medianMs": {
+        "v35": 493,
+        "candidate": 564
+      },
+      "gamePose": [
+        900,
+        5290,
+        -143,
+        -0.055
+      ],
+      "weather": "sunny",
+      "time": "evening"
+    },
+    "strand": {
+      "inside": null,
+      "size": [
+        338,
+        323
+      ],
+      "pose": [
+        1041.6381467821743,
+        229.06432200244816,
+        -5832.941840284546
+      ],
+      "spot": "みさき",
+      "environment": [
+        1,
+        0,
+        0.14366687788633065,
+        0
+      ],
+      "draws": {
+        "v35": [
+          110,
+          132607,
+          36,
+          2
+        ],
+        "candidate": [
+          110,
+          132607,
+          36,
+          2
+        ],
+        "later": [
+          110,
+          132607,
+          36,
+          2
+        ]
+      },
+      "pixelChanges": 10242,
+      "maxDifference": 147,
+      "medianMs": {
+        "v35": 525,
+        "candidate": 547
+      },
+      "gamePose": [
+        846,
+        5465,
+        -152,
+        0.09
+      ],
+      "weather": "sunny",
+      "time": "evening"
+    },
+    "bay": {
+      "inside": null,
+      "size": [
+        338,
+        323
+      ],
+      "pose": [
+        -91.54948133026681,
+        232.95535380525743,
+        -6561.4916639891835
+      ],
+      "spot": "かいしょくどうくつ",
+      "environment": [
+        0,
+        0,
+        0.14366687788633065,
+        0
+      ],
+      "draws": {
+        "v35": [
+          48,
+          82475,
+          37,
+          2
+        ],
+        "candidate": [
+          48,
+          82475,
+          37,
+          2
+        ],
+        "later": [
+          48,
+          82475,
+          37,
+          2
+        ]
+      },
+      "pixelChanges": 5951,
+      "maxDifference": 129,
+      "medianMs": {
+        "v35": 240,
+        "candidate": 218
+      },
+      "gamePose": [
+        -472,
+        6400,
+        -113,
+        0.11
+      ],
+      "weather": "sunny",
+      "time": "day"
+    },
+    "cave": {
+      "inside": null,
+      "size": [
+        338,
+        323
+      ],
+      "pose": [
+        698.1683754689343,
+        241.1762449882004,
+        -7494.289894336675
+      ],
+      "spot": "さいはてのいわ",
+      "environment": [
+        1,
+        0,
+        0.8558848196208193,
+        0.55
+      ],
+      "draws": {
+        "v35": [
+          45,
+          63796,
+          37,
+          2
+        ],
+        "candidate": [
+          45,
+          63796,
+          37,
+          2
+        ],
+        "later": [
+          45,
+          63796,
+          37,
+          2
+        ]
+      },
+      "pixelChanges": 2097,
+      "maxDifference": 140,
+      "medianMs": {
+        "v35": 293,
+        "candidate": 316
+      },
+      "gamePose": [
+        290,
+        7530,
+        -85,
+        0.13
+      ],
+      "weather": "rain",
+      "time": "evening"
+    },
+    "reverse": {
+      "inside": null,
+      "size": [
+        338,
+        323
+      ],
+      "pose": [
+        646.0260969952793,
+        204.45005037686974,
+        -5088.903788240421
+      ],
+      "spot": "みさき",
+      "environment": [
+        1,
+        0,
+        0.14366687788633065,
+        0
+      ],
+      "draws": {
+        "v35": [
+          72,
+          113797,
+          38,
+          2
+        ],
+        "candidate": [
+          72,
+          113797,
+          38,
+          2
+        ],
+        "later": [
+          72,
+          113797,
+          38,
+          2
+        ]
+      },
+      "pixelChanges": 1135,
+      "maxDifference": 23,
+      "medianMs": {
+        "v35": 356,
+        "candidate": 374
+      },
+      "gamePose": [
+        846,
+        5465,
+        28,
+        0.03
+      ],
+      "weather": "sunny",
+      "time": "evening"
+    },
+    "night": {
+      "inside": null,
+      "size": [
+        338,
+        323
+      ],
+      "pose": [
+        1041.6381467821743,
+        231.31686012547306,
+        -5832.941840284546
+      ],
+      "spot": "みさき",
+      "environment": [
+        0,
+        1,
+        0.14366687788633065,
+        0
+      ],
+      "draws": {
+        "v35": [
+          110,
+          132353,
+          39,
+          2
+        ],
+        "candidate": [
+          110,
+          132353,
+          39,
+          2
+        ],
+        "later": [
+          110,
+          132353,
+          39,
+          2
+        ]
+      },
+      "pixelChanges": 3337,
+      "maxDifference": 55,
+      "medianMs": {
+        "v35": 472,
+        "candidate": 431
+      },
+      "gamePose": [
+        846,
+        5465,
+        -152,
+        0.09
+      ],
+      "weather": "sunny",
+      "time": "night"
+    },
+    "interior": {
+      "inside": "魚市場",
+      "size": [
+        338,
+        323
+      ],
+      "pose": [
+        1019.5178723178558,
+        217.852715843035,
+        -5397.814073180834
+      ],
+      "spot": "魚市場",
+      "environment": [
+        1,
+        0,
+        0.14366687788633065,
+        0
+      ],
+      "draws": {
+        "v35": [
+          95,
+          101731,
+          37,
+          2
+        ],
+        "candidate": [
+          95,
+          101731,
+          37,
+          2
+        ],
+        "later": [
+          95,
+          101731,
+          37,
+          2
+        ]
+      },
+      "pixelChanges": 0,
+      "maxDifference": 0,
+      "medianMs": {
+        "v35": 338,
+        "candidate": 358
+      },
+      "gamePose": [
+        1228.7,
+        5035.5,
+        150,
+        0.08
+      ],
+      "weather": "sunny",
+      "time": "evening"
+    }
+  },
+  "liveMarket": [
+    {
+      "clock": 5.5,
+      "sun": [
+        -0.8349252775313418,
+        0.07699310942504589,
+        0.5449512290474028
+      ],
+      "wind": [
+        0.2046969661528547,
+        0.16183136401259035
+      ],
+      "weather": 0.14366687788633065,
+      "berth": [
+        -1497.8,
+        -3774.5
+      ],
+      "boatUnit": 110,
+      "waterline": [
+        283,
+        134
+      ],
+      "sunPixel": [
+        294,
+        88
+      ],
+      "contributionPixels": {
+        "ship": {
+          "waterline": 578,
+          "middle": 728,
+          "foreground": 7
+        },
+        "sun": {
+          "waterline": 673,
+          "middle": 1842,
+          "foreground": 1855
+        }
+      }
+    },
+    {
+      "clock": 7.25,
+      "sun": [
+        -0.8349252775313418,
+        0.07699310942504589,
+        0.5449512290474028
+      ],
+      "wind": [
+        0.5938739456341366,
+        0.5267426093462668
+      ],
+      "weather": 0.14366687788633065,
+      "berth": [
+        -1497.8,
+        -3774.5
+      ],
+      "boatUnit": 110,
+      "waterline": [
+        282,
+        134
+      ],
+      "sunPixel": [
+        294,
+        88
+      ],
+      "contributionPixels": {
+        "ship": {
+          "waterline": 572,
+          "middle": 633,
+          "foreground": 2
+        },
+        "sun": {
+          "waterline": 666,
+          "middle": 1839,
+          "foreground": 1858
+        }
+      }
+    },
+    {
+      "clock": 9,
+      "sun": [
+        -0.8349252775313418,
+        0.07699310942504589,
+        0.5449512290474028
+      ],
+      "wind": [
+        0.5573987048933311,
+        0.5306242341495744
+      ],
+      "weather": 0.14366687788633065,
+      "berth": [
+        -1497.8,
+        -3774.5
+      ],
+      "boatUnit": 110,
+      "waterline": [
+        282,
+        134
+      ],
+      "sunPixel": [
+        294,
+        88
+      ],
+      "contributionPixels": {
+        "ship": {
+          "waterline": 581,
+          "middle": 560,
+          "foreground": 0
+        },
+        "sun": {
+          "waterline": 680,
+          "middle": 1837,
+          "foreground": 1858
+        }
+      }
+    }
+  ],
+  "repeatedSingleSession": {
+    "market": {
+      "medianMs": {
+        "v35": 541,
+        "candidate": 534
+      },
+      "counts": [
+        108,
+        143258,
+        36,
+        2
+      ],
+      "changedPixelsOverTwo": 13623
+    },
+    "strand": {
+      "medianMs": {
+        "v35": 463,
+        "candidate": 504
+      },
+      "counts": [
+        111,
+        132861,
+        36,
+        2
+      ],
+      "changedPixelsOverTwo": 10241
+    },
+    "bay": {
+      "medianMs": {
+        "v35": 396,
+        "candidate": 650
+      },
+      "counts": [
+        48,
+        82475,
+        37,
+        2
+      ],
+      "changedPixelsOverTwo": 5961
+    },
+    "cave": {
+      "medianMs": {
+        "v35": 396,
+        "candidate": 449
+      },
+      "counts": [
+        45,
+        63796,
+        37,
+        2
+      ],
+      "changedPixelsOverTwo": 2076
+    },
+    "reverse": {
+      "medianMs": {
+        "v35": 498,
+        "candidate": 492
+      },
+      "counts": [
+        72,
+        113797,
+        38,
+        2
+      ],
+      "changedPixelsOverTwo": 1145
+    },
+    "night": {
+      "medianMs": {
+        "v35": 770,
+        "candidate": 938
+      },
+      "counts": [
+        110,
+        132353,
+        39,
+        2
+      ],
+      "changedPixelsOverTwo": 3395
+    },
+    "interior": {
+      "medianMs": {
+        "v35": 708,
+        "candidate": 395
+      },
+      "counts": [
+        95,
+        101731,
+        39,
+        2
+      ],
+      "changedPixelsOverTwo": 0
+    },
+    "liveMarket": [
+      {
+        "clock": 6.75,
+        "sun": [
+          -0.8349252775313418,
+          0.07699310942504589,
+          0.5449512290474028
+        ],
+        "wind": [
+          0.5442515708285358,
+          0.5438884848004184
+        ],
+        "weather": 0.14366687788633065,
+        "berth": [
+          -1497.8,
+          -3774.5
+        ],
+        "boatUnit": 110,
+        "waterline": [
+          282,
+          134
+        ],
+        "sunPixel": [
+          294,
+          88
+        ],
+        "contributionPixels": {
+          "ship": {
+            "waterline": 570,
+            "middle": 652,
+            "foreground": 2
+          },
+          "sun": {
+            "waterline": 658,
+            "middle": 1839,
+            "foreground": 1858
+          }
+        }
+      },
+      {
+        "clock": 8.5,
+        "sun": [
+          -0.8349252775313418,
+          0.07699310942504589,
+          0.5449512290474028
+        ],
+        "wind": [
+          0.5494887952022018,
+          0.5744965679365408
+        ],
+        "weather": 0.14366687788633065,
+        "berth": [
+          -1497.8,
+          -3774.5
+        ],
+        "boatUnit": 110,
+        "waterline": [
+          282,
+          134
+        ],
+        "sunPixel": [
+          294,
+          88
+        ],
+        "contributionPixels": {
+          "ship": {
+            "waterline": 578,
+            "middle": 570,
+            "foreground": 2
+          },
+          "sun": {
+            "waterline": 677,
+            "middle": 1838,
+            "foreground": 1858
+          }
+        }
+      },
+      {
+        "clock": 10.25,
+        "sun": [
+          -0.8349252775313418,
+          0.07699310942504589,
+          0.5449512290474028
+        ],
+        "wind": [
+          0.4716815163412511,
+          0.5162735022802034
+        ],
+        "weather": 0.14366687788633065,
+        "berth": [
+          -1497.8,
+          -3774.5
+        ],
+        "boatUnit": 110,
+        "waterline": [
+          282,
+          134
+        ],
+        "sunPixel": [
+          294,
+          88
+        ],
+        "contributionPixels": {
+          "ship": {
+            "waterline": 580,
+            "middle": 622,
+            "foreground": 9
+          },
+          "sun": {
+            "waterline": 678,
+            "middle": 1838,
+            "foreground": 1856
+          }
+        }
+      }
+    ]
+  },
+  "saturationSample": {
+    "view": "market",
+    "rectXYWH": [
+      278,
+      144,
+      40,
+      52
+    ],
+    "RGBLowerBounds": [
+      238,
+      222,
+      170
+    ],
+    "brightPixels": {
+      "v35": 438,
+      "candidate": 0
+    }
+  },
+  "waterResubmission": {
+    "held": "Opaque depth buffer from the complete view. Camera keeps its matrices. Two water draws only; readPixels fences completion. Milliseconds on shared Linux software WebGL.",
+    "market": {
+      "medianMs": {
+        "v35": 53.5,
+        "candidate": 60.5
+      },
+      "samples": {
+        "v35": [
+          45,
+          52,
+          30,
+          108,
+          108,
+          54,
+          30,
+          29,
+          57,
+          59,
+          53,
+          64
+        ],
+        "candidate": [
+          61,
+          55,
+          23,
+          70,
+          60,
+          27,
+          65,
+          34,
+          44,
+          76,
+          76,
+          68
+        ]
+      }
+    },
+    "bay": {
+      "medianMs": {
+        "v35": 55.5,
+        "candidate": 35.5
+      },
+      "samples": {
+        "v35": [
+          32,
+          32,
+          64,
+          73,
+          81,
+          44,
+          28,
+          44,
+          56,
+          261,
+          365,
+          55
+        ],
+        "candidate": [
+          27,
+          48,
+          28,
+          28,
+          26,
+          24,
+          34,
+          54,
+          84,
+          136,
+          44,
+          37
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "browser": "webkit",
+  "scope": "fixed geometry, fixed or orbit camera",
+  "engines": {
+    "three": {
+      "full": {
+        "width": 338,
+        "height": 352,
+        "initialMs": 1619,
+        "browserPssMiB": 240.7,
+        "samples": {
+          "still": {
+            "stats": {
+              "draws": 95,
+              "triangles": 94851,
+              "api": "WebGL 2.0"
+            },
+            "motion": "still",
+            "frames": 47,
+            "seconds": 5.011,
+            "fps": 9.379365396128517,
+            "p95FrameMs": 155,
+            "medianSubmitMs": 59
+          },
+          "orbit": {
+            "stats": {
+              "draws": 95,
+              "triangles": 94851,
+              "api": "WebGL 2.0"
+            },
+            "motion": "orbit",
+            "frames": 52,
+            "seconds": 5.001,
+            "fps": 10.397920415916817,
+            "p95FrameMs": 137,
+            "medianSubmitMs": 49
+          }
+        }
+      },
+      "compact": {
+        "width": 237,
+        "height": 246,
+        "initialMs": 1399,
+        "browserPssMiB": 290.5,
+        "samples": {
+          "still": {
+            "stats": {
+              "draws": 95,
+              "triangles": 94851,
+              "api": "WebGL 2.0"
+            },
+            "motion": "still",
+            "frames": 50,
+            "seconds": 5.061,
+            "fps": 9.879470460383324,
+            "p95FrameMs": 162,
+            "medianSubmitMs": 50
+          },
+          "orbit": {
+            "stats": {
+              "draws": 95,
+              "triangles": 94851,
+              "api": "WebGL 2.0"
+            },
+            "motion": "orbit",
+            "frames": 45,
+            "seconds": 5.091,
+            "fps": 8.839127872716558,
+            "p95FrameMs": 176,
+            "medianSubmitMs": 59
+          }
+        }
+      }
+    },
+    "babylon": {
+      "full": {
+        "width": 338,
+        "height": 352,
+        "initialMs": 3180,
+        "browserPssMiB": 323.1,
+        "samples": {
+          "still": {
+            "stats": {
+              "draws": 95,
+              "triangles": 94851,
+              "api": 2
+            },
+            "motion": "still",
+            "frames": 52,
+            "seconds": 5.051,
+            "fps": 10.294991090873095,
+            "p95FrameMs": 154,
+            "medianSubmitMs": 54
+          },
+          "orbit": {
+            "stats": {
+              "draws": 95,
+              "triangles": 94851,
+              "api": 2
+            },
+            "motion": "orbit",
+            "frames": 57,
+            "seconds": 5.048,
+            "fps": 11.291600633914422,
+            "p95FrameMs": 151,
+            "medianSubmitMs": 42
+          }
+        }
+      },
+      "compact": {
+        "width": 237,
+        "height": 246,
+        "initialMs": 1629,
+        "browserPssMiB": 464.7,
+        "samples": {
+          "still": {
+            "stats": {
+              "draws": 95,
+              "triangles": 94851,
+              "api": 2
+            },
+            "motion": "still",
+            "frames": 68,
+            "seconds": 5.014,
+            "fps": 13.562026326286398,
+            "p95FrameMs": 130,
+            "medianSubmitMs": 30
+          },
+          "orbit": {
+            "stats": {
+              "draws": 95,
+              "triangles": 94851,
+              "api": 2
+            },
+            "motion": "orbit",
+            "frames": 87,
+            "seconds": 5.037,
+            "fps": 17.27218582489577,
+            "p95FrameMs": 101,
+            "medianSubmitMs": 23
+          }
+        }
+      }
+    }
+  },
+  "sourceFrame": {
+    "gameRevision": "55c43e2e",
+    "weather": "summer, sunny evening",
+    "camera": [
+      900,
+      5290,
+      -143,
+      -0.055
+    ],
+    "triangles": 94851,
+    "draws": 95,
+    "sha256": "e22ef37cad486037bb1d8f19804959caeee06be8f1d914cc0d0447e0ee4de343"
+  },
+  "execution": "Linux software WebKit; concurrent local game validation; five seconds per condition, one sample each. Not a hardware benchmark."
+}

@@ -1,0 +1,56 @@
+[
+  {
+    "time": "day",
+    "pose": "market",
+    "light": 0,
+    "changedPixels": 0,
+    "maxChannel": 0,
+    "drawsOff": 106,
+    "drawsOn": 106
+  },
+  {
+    "time": "day",
+    "pose": "boat",
+    "light": 0,
+    "changedPixels": 0,
+    "maxChannel": 0,
+    "drawsOff": 70,
+    "drawsOn": 70
+  },
+  {
+    "time": "evening",
+    "pose": "market",
+    "light": 0.22,
+    "changedPixels": 351,
+    "maxChannel": 22,
+    "drawsOff": 106,
+    "drawsOn": 106
+  },
+  {
+    "time": "evening",
+    "pose": "boat",
+    "light": 0.22,
+    "changedPixels": 3364,
+    "maxChannel": 51,
+    "drawsOff": 70,
+    "drawsOn": 70
+  },
+  {
+    "time": "night",
+    "pose": "market",
+    "light": 1,
+    "changedPixels": 340,
+    "maxChannel": 72,
+    "drawsOff": 107,
+    "drawsOn": 107
+  },
+  {
+    "time": "night",
+    "pose": "boat",
+    "light": 1,
+    "changedPixels": 3315,
+    "maxChannel": 187,
+    "drawsOff": 70,
+    "drawsOn": 70
+  }
+]
