@@ -3098,6 +3098,11 @@
       for(const prop of local.props){
         if(prop.z<80)continue;
         const q={...prop,x:prop.x+dx,z:prop.z+dz};
+        // Leave an open sightline from the coastal woodland to the alder bridge.
+        // A single mature oak occupies the broader west shoulder of this stand.
+        if(q.emoji==='🌳' && Math.hypot(prop.x+369,prop.z-582)<12){
+          q.x-=142;q.z+=30;
+        }
         if(q.x>extent(q.z)-35)continue;
         const tree=q.emoji==='🌲'||q.emoji==='🌳';
         if(tree && world.segments.some(seg=>segDist3d(seg,q.x,q.z).d<seg.half+50))continue;
@@ -3112,6 +3117,13 @@
         if(x>extent(z)-70 || Math.cos(x/180+z/255)<-.44)continue;
         imported.push({x,z,size:105+hrand('ridge-size'+i)*61,emoji:i%5?'🌳':'🌲',layer:'wall',
           solid:true,hinterlandTree:true,hinterlandProp:true});
+      }
+      // Two moisture-loving alders lean over the brook outside the bridge approach.
+      // Register their bases with the same collider builder as the older river trees.
+      const crossing=brook.crossings.find(c=>c.spot==='inland-reedbridge');
+      if(crossing)for(const [offset,side,size] of [[182,1,196],[-204,-1,161]]){
+        const z=crossing.z+offset,p=section(z),x=p.x+side*(p.w+52);
+        imported.push({x,z,size,emoji:'🌳',layer:'wall',solid:true,hinterlandTree:true,hinterlandProp:true,alderBankTree:true});
       }
       world.props.push(...imported);
       trial.farm=spots.find(p=>p.id==='inland-farmyard');
