@@ -21,6 +21,7 @@
     "groundFlat": "Diagnostic only. Same geometry, face sides and depth state; unlit solid colour in place of ground material."
   },
   "scope": "Actual Linux WebKit iPhone 13 emulation / Chromium ANGLE SwiftShader. No physical iPhone or device GPU measurement. Renderer strings may be privacy-masked. One local context per browser. Sun, camera, geometry, character and atmosphere uniforms frozen while replaying. Warm every condition and drain before timed renders. Six rounds rotate which condition runs first and reverse ordering on alternate rounds. Full draw time includes a synchronous 1 × 1 readback. The timer (when exposed) measures the software graphics backend and is distinct from elapsed wall time. Normal game sampled separately without a synchronous readback.",
+  "rendererNote": "The WebKit mobile profile reports Apple GPU through its public WebGL renderer string even though this host runs Linux software rendering. Chromium explicitly reports ANGLE SwiftShader; its elapsed query values are software backend times.",
   "liveColumns": [
     "JS inside 3D preparation, ms",
     "wall time in renderer.render, ms",
@@ -153,6 +154,14 @@
           "time": "evening",
           "weather": "sunny"
         },
+        "pairedDeltaPercentOfStandard": {
+          "standard": 0.0,
+          "areaHalf": -30.48,
+          "sidesHalf": -18.8,
+          "redoShadow": -6.96,
+          "waterFlat": -22.94,
+          "groundFlat": -25.93
+        },
         "medianMs": {
           "standard": 180.0,
           "areaHalf": 122.5,
@@ -277,6 +286,14 @@
           "time": "evening",
           "weather": "sunny"
         },
+        "pairedDeltaPercentOfStandard": {
+          "standard": 0.0,
+          "areaHalf": 7.97,
+          "sidesHalf": -20.23,
+          "redoShadow": 40.23,
+          "waterFlat": 13.38,
+          "groundFlat": 3.3
+        },
         "medianMs": {
           "standard": 189.5,
           "areaHalf": 192.5,
@@ -286,6 +303,304 @@
           "groundFlat": 194.0
         },
         "normalGameMediansMs": [2, 67, 304]
+      }
+    },
+    "chromium": {
+      "market": {
+        "live": [
+          [9.100000001490116, 21.299999997019768, null, false],
+          [7.600000001490116, 45.29999999701977, 5246.5, false],
+          [1.7999999970197678, 56.30000000074506, 2572.10000000149, false],
+          [6.399999998509884, 120.19999999925494, 3064.199999999255, false],
+          [8.800000000745058, 27.699999999254942, 1832.5, false],
+          [1.800000000745058, 59.30000000074506, 2028.0999999977648, false],
+          [1.300000000745058, 4.5, 2197, false],
+          [0.8999999985098839, 24.900000002235174, 16.100000001490116, false],
+          [39.80000000074506, 5004.5, 1487.300000000745, false],
+          [3.800000000745058, 10.699999999254942, 5072, false],
+          [2, 31.600000001490116, 35.69999999925494, false],
+          [2.699999999254942, 12.199999999254942, 1286.6000000014901, false],
+          [3.699999999254942, 9.400000002235174, 3800.89999999851, false],
+          [2.199999999254942, 18.900000002235174, 2255, false]
+        ],
+        "frames": {
+          "standard": [
+            [5, 1686, 1691],
+            [20.600000001490116, 3634.300000000745, 3654.900000002235],
+            [7.800000000745058, 2454.800000000745, 2462.60000000149],
+            [16, 3278.5, 3294.5],
+            [3.800000000745058, 1773.8999999985099, 1777.699999999255],
+            [35.29999999701977, 1105.4000000022352, 1140.699999999255]
+          ],
+          "areaHalf": [
+            [76.80000000074506, 1957.8999999985099, 2034.699999999255],
+            [39.899999998509884, 3013.60000000149, 3053.5],
+            [22.600000001490116, 2873.89999999851, 2896.5],
+            [2.7000000029802322, 1234.7999999970198, 1237.5],
+            [3.699999999254942, 1637.4000000022352, 1641.1000000014901],
+            [5.400000002235174, 823.0999999977648, 828.5]
+          ],
+          "onePixel": [
+            [46.100000001490116, 713.5, 759.6000000014901],
+            [7.699999999254942, 899.6999999992549, 907.3999999985099],
+            [3, 837.1999999992549, 840.1999999992549],
+            [7, 435.19999999925494, 442.19999999925494],
+            [3.100000001490116, 284.30000000074506, 287.4000000022352],
+            [18.699999999254942, 298.5, 317.19999999925494]
+          ],
+          "redoShadow": [
+            [125.80000000074506, 3952.199999999255, 4078],
+            [7.300000000745058, 5789.800000000745, 5797.10000000149],
+            [62.69999999925494, 2866.199999999255, 2928.89999999851],
+            [9.699999999254942, 2064.400000002235, 2074.10000000149],
+            [13.299999997019768, 779.8000000007451, 793.0999999977648],
+            [3.699999999254942, 1736.5999999977648, 1740.2999999970198]
+          ],
+          "waterFlat": [
+            [61.5, 4228.699999999255, 4290.199999999255],
+            [5.199999999254942, 1844.300000000745, 1849.5],
+            [17.699999999254942, 4840.10000000149, 4857.800000000745],
+            [6.899999998509884, 1192.300000000745, 1199.199999999255],
+            [6.799999997019768, 1520, 1526.7999999970198],
+            [15.400000002235174, 1402.7999999970198, 1418.199999999255]
+          ],
+          "groundFlat": [
+            [21.5, 2801.699999999255, 2823.199999999255],
+            [8.100000001490116, 1771.300000000745, 1779.4000000022352],
+            [12.900000002235174, 3425.39999999851, 3438.300000000745],
+            [12.5, 995.3999999985099, 1007.8999999985099],
+            [12.100000001490116, 993.8999999985099, 1006],
+            [3.899999998509884, 1023.3999999985099, 1027.2999999970198]
+          ]
+        },
+        "counts": {
+          "standard": {
+            "eye": [107, 130370],
+            "shadow": [0, 0],
+            "width": 338,
+            "height": 323
+          },
+          "areaHalf": {
+            "eye": [107, 130370],
+            "shadow": [0, 0],
+            "width": 239,
+            "height": 228
+          },
+          "onePixel": {
+            "eye": [107, 130370],
+            "shadow": [0, 0],
+            "width": 338,
+            "height": 323
+          },
+          "redoShadow": {
+            "eye": [107, 130370],
+            "shadow": [30, 48883],
+            "width": 338,
+            "height": 323
+          },
+          "waterFlat": {
+            "eye": [107, 130370],
+            "shadow": [0, 0],
+            "width": 338,
+            "height": 323
+          },
+          "groundFlat": {
+            "eye": [107, 130370],
+            "shadow": [0, 0],
+            "width": 338,
+            "height": 323
+          }
+        },
+        "hardware": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "timer": true,
+        "stableCamera": true,
+        "shadowAtlas": [512, 512],
+        "env": {
+          "season": "summer",
+          "time": "evening",
+          "weather": "sunny"
+        },
+        "elapsedQueryMs": {
+          "standard": [1672.830419, 3620.693871, 2444.476445, 3268.842765, 1771.4188629999999, 1093.905013],
+          "areaHalf": [1924.645495, 3007.830087, 2869.0168869999998, 1209.402824, 1627.627471, 820.687865],
+          "onePixel": [707.463652, 897.199295, 828.0332139999999, 420.692435, 250.636124, 293.321809],
+          "redoShadow": [3906.6846259999998, 5770.188322, 2854.5466779999997, 2007.796056, 775.029132, 1702.685776],
+          "waterFlat": [4005.409981, 1840.230525, 4833.901237, 1190.194594, 1516.708387, 1393.9402089999999],
+          "groundFlat": [2789.243271, 1731.404708, 3409.953256, 989.74483, 990.746584, 1021.791448]
+        },
+        "medianElapsedQueryMs": {
+          "standard": 2107.95,
+          "areaHalf": 1776.14,
+          "onePixel": 564.08,
+          "redoShadow": 2431.17,
+          "waterFlat": 1678.47,
+          "groundFlat": 1376.6
+        },
+        "pairedDeltaPercentOfStandard": {
+          "standard": 0.0,
+          "areaHalf": -12.07,
+          "onePixel": -73.68,
+          "redoShadow": 35.75,
+          "waterFlat": 5.11,
+          "groundFlat": -26.68
+        },
+        "medianMs": {
+          "standard": 2120.15,
+          "areaHalf": 1837.9,
+          "onePixel": 600.9,
+          "redoShadow": 2501.5,
+          "waterFlat": 1688.15,
+          "groundFlat": 1403.35
+        },
+        "normalGameMediansMs": [2.7, 27.7, 2197]
+      },
+      "quay": {
+        "live": [
+          [4, 61.69999999925494, null, false],
+          [1.6000000014901161, 104.59999999776483, 136.80000000074506, false],
+          [2.5, 30.5, 5463.10000000149, false],
+          [0.8999999985098839, 22.300000000745058, 160.69999999925494, false],
+          [1, 10.800000000745058, 435.19999999925494, false],
+          [1, 13.5, 2464.800000000745, false],
+          [40.399999998509884, 7.300000000745058, 3699.699999999255, false],
+          [17.899999998509884, 34.100000001490116, 2916.5, false],
+          [2.099999997764826, 13.300000000745058, 3397.60000000149, false],
+          [5.599999997764826, 13.699999999254942, 2071, false],
+          [9.699999999254942, 13.800000000745058, 1882.8999999985099, false],
+          [1.1000000014901161, 14.399999998509884, 2317.699999999255, false],
+          [1.300000000745058, 14.099999997764826, 1417.800000000745, false],
+          [1.5, 8.300000000745058, 1729.300000000745, false]
+        ],
+        "frames": {
+          "standard": [
+            [2.100000001490116, 928.3999999985099, 930.5],
+            [5.300000000745058, 441.80000000074506, 447.1000000014901],
+            [32.80000000074506, 958, 990.8000000007451],
+            [4.100000001490116, 575.1999999992549, 579.3000000007451],
+            [4.200000002980232, 639.6999999992549, 643.9000000022352],
+            [3.5, 508.79999999701977, 512.2999999970198]
+          ],
+          "areaHalf": [
+            [6.799999997019768, 349.5, 356.29999999701977],
+            [4.200000002980232, 358.79999999701977, 363],
+            [2.099999997764826, 307.80000000074506, 309.8999999985099],
+            [16.300000000745058, 404.30000000074506, 420.6000000014901],
+            [2.300000000745058, 448.30000000074506, 450.6000000014901],
+            [1.8999999985098839, 746.1999999992549, 748.0999999977648]
+          ],
+          "onePixel": [
+            [8.100000001490116, 93.59999999776483, 101.69999999925494],
+            [3.199999999254942, 86.39999999850988, 89.59999999776483],
+            [3.300000000745058, 261.19999999925494, 264.5],
+            [3.300000000745058, 87.19999999925494, 90.5],
+            [2.100000001490116, 109.69999999925494, 111.80000000074506],
+            [2.399999998509884, 106.80000000074506, 109.19999999925494]
+          ],
+          "redoShadow": [
+            [4.5, 1361.5, 1366],
+            [4.5, 925.6999999992549, 930.1999999992549],
+            [3, 569, 572],
+            [2.599999997764826, 459.30000000074506, 461.8999999985099],
+            [8.400000002235174, 935.3999999985099, 943.8000000007451],
+            [2.399999998509884, 557.6999999992549, 560.0999999977648]
+          ],
+          "waterFlat": [
+            [3.899999998509884, 530.8999999985099, 534.7999999970198],
+            [5.600000001490116, 466.80000000074506, 472.4000000022352],
+            [8.100000001490116, 558.7999999970198, 566.8999999985099],
+            [5.800000000745058, 551.5, 557.3000000007451],
+            [3.5, 757.8000000007451, 761.3000000007451],
+            [1.9000000022351742, 839.6999999992549, 841.6000000014901]
+          ],
+          "groundFlat": [
+            [2.2999999970197678, 919.9000000022352, 922.1999999992549],
+            [20.5, 777.5999999977648, 798.0999999977648],
+            [7, 460.30000000074506, 467.30000000074506],
+            [4.800000000745058, 1104.7999999970198, 1109.5999999977648],
+            [21.800000000745058, 455.3999999985099, 477.19999999925494],
+            [2.400000002235174, 492.3999999985099, 494.80000000074506]
+          ]
+        },
+        "counts": {
+          "standard": {
+            "eye": [121, 159054],
+            "shadow": [0, 0],
+            "width": 338,
+            "height": 323
+          },
+          "areaHalf": {
+            "eye": [121, 159054],
+            "shadow": [0, 0],
+            "width": 239,
+            "height": 228
+          },
+          "onePixel": {
+            "eye": [121, 159054],
+            "shadow": [0, 0],
+            "width": 338,
+            "height": 323
+          },
+          "redoShadow": {
+            "eye": [121, 159054],
+            "shadow": [30, 35447],
+            "width": 338,
+            "height": 323
+          },
+          "waterFlat": {
+            "eye": [121, 159054],
+            "shadow": [0, 0],
+            "width": 338,
+            "height": 323
+          },
+          "groundFlat": {
+            "eye": [121, 159054],
+            "shadow": [0, 0],
+            "width": 338,
+            "height": 323
+          }
+        },
+        "hardware": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "timer": true,
+        "stableCamera": true,
+        "shadowAtlas": [512, 512],
+        "env": {
+          "season": "summer",
+          "time": "evening",
+          "weather": "sunny"
+        },
+        "elapsedQueryMs": {
+          "standard": [921.3757579999999, 439.16378699999996, 945.275942, 566.343273, 632.879876, 506.571172],
+          "areaHalf": [346.57395399999996, 355.28542, 305.246902, 391.04716199999996, 446.001744, 742.433934],
+          "onePixel": [88.311432, 82.942312, 246.545346, 84.491179, 103.924551, 103.212176],
+          "redoShadow": [1352.457373, 922.899598, 565.073253, 454.49268, 931.117256, 554.8473379999999],
+          "waterFlat": [524.980726, 462.809736, 555.9989449999999, 545.719389, 750.9646799999999, 835.376085],
+          "groundFlat": [912.1865439999999, 774.081591, 458.03256, 1100.5045049999999, 452.561696, 490.030713]
+        },
+        "medianElapsedQueryMs": {
+          "standard": 599.61,
+          "areaHalf": 373.17,
+          "onePixel": 95.76,
+          "redoShadow": 743.99,
+          "waterFlat": 550.86,
+          "groundFlat": 632.06
+        },
+        "pairedDeltaPercentOfStandard": {
+          "standard": 0.0,
+          "areaHalf": -28.71,
+          "onePixel": -81.3,
+          "redoShadow": 27.95,
+          "waterFlat": 0.93,
+          "groundFlat": -2.15
+        },
+        "medianMs": {
+          "standard": 611.6,
+          "areaHalf": 391.8,
+          "onePixel": 105.45,
+          "redoShadow": 751.1,
+          "waterFlat": 562.1,
+          "groundFlat": 646.45
+        },
+        "normalGameMediansMs": [1.6, 13.8, 2071]
       }
     }
   },
@@ -373,6 +688,241 @@
       "mediansMs": {
         "nativeShadow": 370.0,
         "standard": 390.5
+      }
+    }
+  },
+  "zeroInlandBranch": {
+    "change": "Insert if(vWatershed.x > 0.) around the existing inland fleck, woodland/upland colour mix and final blend with sand. The source colour, roughness, normal map, cast/receive shadows, sky, wetness and wave clock are unchanged. Applied only to a test-only replacement material in the local process.",
+    "scope": "Frozen original vs shader in both engines. Second WebKit run compares two newly created materials so their position in the opaque-material sort order is shared. It separately renders the live material to test the no-op clone. Matched frame sequences alternate original-first and branch-first. Framebuffer difference counts actual RGB; max and sum are in 8-bit channel levels. Time fields are synchronous elapsed milliseconds, not device GPU timings.",
+    "webkit": {
+      "market": {
+        "draws": 106,
+        "triangles": 130116,
+        "materialsSwapped": 1,
+        "variants": 1,
+        "size": [338, 323],
+        "different": 0,
+        "max": 0,
+        "sum": 0,
+        "frames": {
+          "original": [133, 171, 122, 197, 243, 183, 152, 116, 128, 177, 136, 121],
+          "guard": [114, 211, 172, 171, 174, 211, 120, 143, 156, 104, 143, 247]
+        },
+        "pose": [900, 5290, -143, -0.055],
+        "pairedSummary": {
+          "mediansMs": [144.0, 163.5],
+          "medianPairedDeltaMs": 17.0,
+          "fasterPairs": 5,
+          "pairs": 12
+        }
+      },
+      "quay": {
+        "draws": 119,
+        "triangles": 159050,
+        "materialsSwapped": 1,
+        "variants": 1,
+        "size": [338, 323],
+        "different": 2,
+        "max": 1,
+        "sum": 2,
+        "frames": {
+          "original": [144, 182, 187, 136, 189, 221, 147, 178, 213, 240, 196, 136],
+          "guard": [142, 143, 151, 145, 178, 217, 207, 157, 220, 228, 159, 144]
+        },
+        "pose": [310, 4700, 71, 0.04],
+        "pairedSummary": {
+          "mediansMs": [184.5, 158.0],
+          "medianPairedDeltaMs": -7.5,
+          "fasterPairs": 8,
+          "pairs": 12
+        }
+      },
+      "extra-north-pose": {
+        "draws": 41,
+        "triangles": 51758,
+        "materialsSwapped": 1,
+        "variants": 1,
+        "size": [338, 323],
+        "different": 0,
+        "max": 0,
+        "sum": 0,
+        "frames": {
+          "original": [87, 104, 134, 120, 100, 89, 101, 84, 77, 100, 120, 118],
+          "guard": [88, 84, 173, 171, 106, 93, 108, 89, 136, 118, 78, 80]
+        },
+        "pose": [-140, 9210, 8, 0.05],
+        "pairedSummary": {
+          "mediansMs": [100.5, 99.5],
+          "medianPairedDeltaMs": 5.5,
+          "fasterPairs": 3,
+          "pairs": 12
+        }
+      }
+    },
+    "chromium": {
+      "market": {
+        "draws": 106,
+        "triangles": 130116,
+        "materialsSwapped": 1,
+        "variants": 1,
+        "size": [338, 323],
+        "different": 0,
+        "max": 0,
+        "sum": 0,
+        "frames": {
+          "original": [443.30000000074506, 562.0999999977648, 894.6000000014901, 635.5999999977648, 719.3000000007451, 1173.300000000745],
+          "guard": [1120.3999999985099, 865.9000000022352, 634, 685.4000000022352, 742.6999999992549, 755.6999999992549]
+        },
+        "pose": [900, 5290, -143, -0.055],
+        "localInlandWeight": 0,
+        "pairedSummary": {
+          "mediansMs": [677.45, 749.2],
+          "medianPairedDeltaMs": 36.6,
+          "fasterPairs": 2,
+          "pairs": 6
+        }
+      },
+      "quay": {
+        "draws": 106,
+        "triangles": 130116,
+        "materialsSwapped": 1,
+        "variants": 1,
+        "size": [338, 323],
+        "different": 0,
+        "max": 0,
+        "sum": 0,
+        "frames": {
+          "original": [1026.0999999977648, 1175.3999999985099, 814.1000000014901, 1166.7000000029802, 1744.699999999255, 956.5999999977648],
+          "guard": [1483.3999999985099, 1204.3999999985099, 799.3999999985099, 1539.6000000014901, 1046.800000000745, 1032]
+        },
+        "pose": [310, 4700, 71, 0.04],
+        "localInlandWeight": 0,
+        "pairedSummary": {
+          "mediansMs": [1096.4, 1125.6],
+          "medianPairedDeltaMs": 52.2,
+          "fasterPairs": 2,
+          "pairs": 6
+        }
+      },
+      "grove": {
+        "draws": 71,
+        "triangles": 214217,
+        "materialsSwapped": 1,
+        "variants": 1,
+        "size": [338, 337],
+        "different": 0,
+        "max": 0,
+        "sum": 0,
+        "frames": {
+          "original": [661.2999999970198, 753.1000000014901, 961.3999999985099, 1017, 699.3999999985099, 1647],
+          "guard": [847, 690.2999999970198, 934.3000000007451, 809.8000000007451, 1101.6000000014901, 1066.5999999977648]
+        },
+        "pose": [3300, 4770, -25, -0.03],
+        "localInlandWeight": 1,
+        "pairedSummary": {
+          "mediansMs": [857.25, 890.65],
+          "medianPairedDeltaMs": -44.95,
+          "fasterPairs": 4,
+          "pairs": 6
+        }
+      }
+    },
+    "controlled-webkit": {
+      "market": {
+        "draws": 106,
+        "triangles": 130116,
+        "materialsSwapped": 1,
+        "variants": 1,
+        "size": [338, 323],
+        "different": 0,
+        "max": 0,
+        "sum": 0,
+        "cloneOnly": {
+          "different": 0,
+          "max": 0,
+          "sum": 0
+        },
+        "candidateAgainstLive": {
+          "different": 0,
+          "max": 0,
+          "sum": 0
+        },
+        "frames": {
+          "original": [312, 215, 235, 311, 478, 318, 179, 212, 218, 186, 191, 193],
+          "guard": [247, 195, 281, 196, 395, 218, 179, 288, 170, 322, 172, 168]
+        },
+        "pose": [900, 5290, -143, -0.055],
+        "localInlandWeight": 0,
+        "pairedSummary": {
+          "mediansMs": [216.5, 207.0],
+          "medianPairedDeltaMs": -22.5,
+          "fasterPairs": 8,
+          "pairs": 12
+        }
+      },
+      "quay": {
+        "draws": 119,
+        "triangles": 159050,
+        "materialsSwapped": 1,
+        "variants": 1,
+        "size": [338, 323],
+        "different": 1,
+        "max": 1,
+        "sum": 1,
+        "cloneOnly": {
+          "different": 0,
+          "max": 0,
+          "sum": 0
+        },
+        "candidateAgainstLive": {
+          "different": 1,
+          "max": 1,
+          "sum": 1
+        },
+        "frames": {
+          "original": [434, 287, 318, 282, 378, 257, 314, 328, 212, 363, 333, 326],
+          "guard": [568, 331, 264, 246, 328, 239, 374, 281, 248, 295, 235, 391]
+        },
+        "pose": [310, 4700, 71, 0.04],
+        "localInlandWeight": 0,
+        "pairedSummary": {
+          "mediansMs": [322.0, 288.0],
+          "medianPairedDeltaMs": -27.0,
+          "fasterPairs": 7,
+          "pairs": 12
+        }
+      },
+      "grove": {
+        "draws": 71,
+        "triangles": 216492,
+        "materialsSwapped": 1,
+        "variants": 1,
+        "size": [338, 323],
+        "different": 0,
+        "max": 0,
+        "sum": 0,
+        "cloneOnly": {
+          "different": 0,
+          "max": 0,
+          "sum": 0
+        },
+        "candidateAgainstLive": {
+          "different": 0,
+          "max": 0,
+          "sum": 0
+        },
+        "frames": {
+          "original": [188, 238, 179, 232, 156, 168, 208, 161, 155, 273, 200, 294],
+          "guard": [215, 276, 248, 354, 164, 160, 163, 165, 382, 197, 144, 193]
+        },
+        "pose": [3300, 4770, -25, -0.03],
+        "localInlandWeight": 1,
+        "pairedSummary": {
+          "mediansMs": [194.0, 195.0],
+          "medianPairedDeltaMs": 6.0,
+          "fasterPairs": 5,
+          "pairs": 12
+        }
       }
     }
   }
