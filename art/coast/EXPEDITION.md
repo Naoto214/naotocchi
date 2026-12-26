@@ -101,3 +101,11 @@ Linux版WebKit（iPhone 13相当の画面）で、森から橋、農家、湖畔
 [実際の魚市場と原画](https://naotocchi-meguru-walk.kerzion214.chatgpt.site/evidence/expedition-waterfront.jpg) ・ [地形と徒歩案内](https://naotocchi-meguru-walk.kerzion214.chatgpt.site/evidence/expedition-lakeshore.jpg) ・ [描画負荷の対照実験](../../tools/meguru-3d-qa/expedition/SURFACE-PROFILE.md) ・ [最新版のエンジン比較](../../tools/meguru-3d-qa/engine-frame/README.md)
 
 本人限定試遊室は従来のURLと閲覧者指定を継続する。資格情報は管理側で更新した。匿名と旧認証はHTTP 401、更新後の認証は試遊室のページでHTTP 200。検証用の資格情報や応答本文を出力しない確認方法は[試遊室のQA手順](../../tools/meguru-3d-qa/expedition/PRIVATE-QA.md)にまとめた。
+
+### 更新後の公開確認
+
+本人限定の配信先の市場で撮影・保存し、林の草地に入れることをChromiumで確認した。旧認証と匿名アクセスは401、更新後の認証は200。市場・湖の新モジュール、前回版の樹木、両エンジン共通のGLB、比較写真、歩行動画など8点を配信先から読み、保存済みのバイト列と照合した。試遊室の公開履歴とGitHubで確認した範囲、および基準コミットのテキスト14,699点で、認証値の追加露出は検出されなかった。
+
+通常散歩の全13地域は、専用の海岸・湖畔設定を付けずにLinux版WebKitで起動した。各地域で初期5フレーム以上を確認し、読み込めない資材、JavaScript例外、シェーダーエラーは0件。iPhone実機の快適さは別途測定が必要。
+
+[13地域の起動記録](../../tools/meguru-3d-qa/expedition/standard-entries.json) ・ [市場・釣り・下船の環境音付き動画](https://naotocchi-meguru-walk.kerzion214.chatgpt.site/evidence/expedition-waterfront.mp4)
