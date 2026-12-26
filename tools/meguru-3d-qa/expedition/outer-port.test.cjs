@@ -56,3 +56,37 @@ test('海岸線・磯・市場の釣り桟橋を残して旅客船と徒歩境�
   for(const s of w.segments.filter(s=>[s.a.id,s.b.id].includes('quay')))assert.equal(s.len,extent(s));
   assert.deepEqual([load(coast).world.harbour.landing.x,load(coast).world.harbour.landing.z],[115,4742]);
 });
+
+test('外港の立体地図と浜道を往復しても浜辺の家や造船所に突き当たらない', async () => {
+  const { shoreWalkingRoute } = await import('../../../art/coast/relief.mjs');
+  const {load} = context();
+  const sim = load(coast+'&'+outer+'&coastCity=1&coastValley=1&coastRainshadow=1&coastShipyard=1');
+  const w = sim.world, market = w.spots.find(s=>s.id==='fishmarket');
+  const ids = ['fishmarket','port','net-yard-corner','outer-shore-road','quay','breakwater'];
+  sim.setPlayer(market.x,market.z);
+  sim.setCameraMotion(false);
+  function follow(destination,expected) {
+    const route = shoreWalkingRoute(w,sim.player,destination);
+    assert.deepEqual(Array.from(route.waypoints,p=>p.id),expected);
+    for (const point of route.waypoints) {
+      for (let turn=0;Math.hypot(sim.player.x-point.x,sim.player.z-point.z)>8;turn++) {
+        assert.ok(turn<450,'blocked on '+point.id+' at '+[sim.player.x,sim.player.z]);
+        if (turn%14===0) sim.step(.02,{x:0,y:0},true);
+        sim.camera.yaw=Math.atan2(point.x-sim.player.x,point.z-sim.player.z);
+        assert.ok(!sim.step(.02,{x:0,y:-1},true).some(e=>e.type==='gate'));
+        assert.equal(sim.world,w);
+      }
+    }
+  }
+  follow('breakwater',ids.slice(1));
+  follow('fishmarket',ids.slice(0,-1).reverse());
+  const previous = load(coast).world;
+  assert.ok(!previous.spots.some(s=>s.id==='outer-shore-road'));
+  const edges = world => new Set(world.segments.filter(s=>!s.a.id.startsWith('inland-') && !s.b.id.startsWith('inland-'))
+    .map(s=>[s.a.id,s.b.id].sort().join('|')));
+  const original = edges(previous), next = edges(w);
+  assert.deepEqual([...original].filter(key=>!next.has(key)).sort(),['fishmarket|quay','port|quay']);
+  assert.deepEqual([...next].filter(key=>!original.has(key)).sort(),['net-yard-corner|outer-shore-road','net-yard-corner|port','outer-shore-road|quay']);
+  assert.deepEqual(Array.from(w.harbour.artStudy.quayRoad,s=>[s.a.id,s.b.id].sort().join('|')),
+    ['fishmarket|port','net-yard-corner|port','net-yard-corner|outer-shore-road','outer-shore-road|quay']);
+});
