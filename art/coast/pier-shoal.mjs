@@ -39,7 +39,7 @@ export function addPierShoal(T, scene, keep, pier) {
   school.position.set(pier.x, 0, -pier.z + 122);
   // All swimming and leaping happens inside this school-local culling volume.
   school.boundingSphere = new T.Sphere(new T.Vector3(), 165);
-  scene.add(school);
+  scene.add(keep(school));
   const body = new T.Object3D();
   let gathering = 0, previousTime = null;
   return function update(seconds, nearby, cast, environment) {

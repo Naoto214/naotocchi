@@ -1368,6 +1368,8 @@ function create3DRenderer(M, o, onLost) {
       let t0 = 0; for (const [a, b] of cut) { if (a > t0) pieces.push([sg, t0, Math.min(a, L)]); t0 = Math.max(t0, b); } if (t0 < L) pieces.push([sg, t0, L]);
     }
     const parcelFloor = o.home && world.homeCityParcels;
+    // Instance transforms belong to each InstancedMesh, independently of its
+    // geometry. Register these scene-local batches for teardown as well.
     const road = new THREE.InstancedMesh(keep(parcelFloor ? new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2) : new THREE.BoxGeometry(1, 1, 1)), pathMat, Math.max(1, pieces.length));
     pieces.forEach(([sg, ta, tb], i) => {
       const dx = sg.b.x - sg.a.x, dz = sg.b.z - sg.a.z, L = Math.hypot(dx, dz) || 1, tm = (ta + tb) / 2;
@@ -1376,7 +1378,7 @@ function create3DRenderer(M, o, onLost) {
       tmp.scale.set(sg.half * 2, sg.height || 1.2, Math.max(1, tb - ta)); tmp.updateMatrix(); road.setMatrixAt(i, tmp.matrix);
       if (coloredPaths) road.setColorAt(i, new THREE.Color(sg.color || world.path));
     });
-    road.count = pieces.length; road.visible=!panorama && !world.expeditionWetland; sc.add(road);
+    road.count = pieces.length; road.visible=!panorama && !world.expeditionWetland; sc.add(keep(road));
     // スポット: 2D の worldLayers と おなじ わけかた(water の spot は 池、ほかは 道の 面)
     const disc = keep(new THREE.CylinderGeometry(1, 1, 1, 28));
     // たき(ランドマーク)が たきつぼ を もつ spot は、spot の 池の かわりに その たきつぼ を つかう
@@ -1384,11 +1386,11 @@ function create3DRenderer(M, o, onLost) {
     const land = (world.spots || []).filter((q) => q.kind !== 'water' && !gaps.some((c) => Math.hypot(c.x - q.x, c.z - q.z) < q.r + c.w)), ponds = (world.spots || []).filter((q) => q.kind === 'water' && !ownPool.has(q.id) && !(terr && terr.anchorIds.has(q.id)));
     const pads = new THREE.InstancedMesh(disc, pathMat, Math.max(1, land.length));
     land.forEach((q, i) => { tmp.position.set(q.x, 0.7, -q.z); tmp.rotation.set(0, 0, 0); tmp.scale.set(q.r * 0.85, 1.4, q.r * 0.85); tmp.updateMatrix(); pads.setMatrixAt(i, tmp.matrix); });
-    pads.count = land.length; pads.visible=!panorama && !world.expeditionWetland; pads.userData.softwareSurface=-2;road.userData.softwareSurface=-2;sc.add(pads);
+    pads.count = land.length; pads.visible=!panorama && !world.expeditionWetland; pads.userData.softwareSurface=-2;road.userData.softwareSurface=-2;sc.add(keep(pads));
     // 地面の まだら(areas: したくさ など)と 草の たば(marks)。2D と おなじ データ
     const areas = world.areas || [];
     const patch = terr ? null : new THREE.InstancedMesh(keep(new THREE.CircleGeometry(1, 20).rotateX(-Math.PI / 2)), keep(new THREE.MeshLambertMaterial({ color: world.ground[1], transparent: true, opacity: 0.55, depthWrite: false })), Math.max(1, areas.length));
-    if (patch) { areas.forEach((a, i) => { tmp.position.set(a.x, 0.3, -a.z); tmp.rotation.set(0, a.ang || 0, 0); tmp.scale.set(a.w / 2, 1, a.h / 2); tmp.updateMatrix(); patch.setMatrixAt(i, tmp.matrix); }); patch.count = areas.length; sc.add(patch); }
+    if (patch) { areas.forEach((a, i) => { tmp.position.set(a.x, 0.3, -a.z); tmp.rotation.set(0, a.ang || 0, 0); tmp.scale.set(a.w / 2, 1, a.h / 2); tmp.updateMatrix(); patch.setMatrixAt(i, tmp.matrix); }); patch.count = areas.length; sc.add(keep(patch)); }
     // Region Profile v2(F7): 地面の 起伏。areas(砂丘・雪原・海底・砂利 など)の まんなかに ひくい 盛りあがり(mound)を おく。
     // あたりは かえない(areas に あたりは ない)。道を またいでも 高さ 6〜22 なので あるける 見た目の まま
     const BUMP = { dunefield: 22, snowfield: 14, seabed: 12, gravelbar: 8, mudflat: 6, rootmat: 8, snowwood: 10, wetstone: 8, reefflat: 10, wetgrass: 6, undergrowth: 5, fissure: 4 };
@@ -1396,12 +1398,12 @@ function create3DRenderer(M, o, onLost) {
     if (bumps.length) {
       const bm = new THREE.InstancedMesh(keep(ruggedMound()), keep(new THREE.MeshLambertMaterial({ color: world.ground[1] })), bumps.length);
       bumps.forEach((a, i) => { tmp.position.set(a.x, 0, -a.z); tmp.rotation.set(0, a.ang || 0, 0); tmp.scale.set(a.w * 0.48, BUMP[a.kind], a.h * 0.48); tmp.updateMatrix(); bm.setMatrixAt(i, tmp.matrix); });
-      bm.count = bumps.length; sc.add(bm);
+      bm.count = bumps.length; sc.add(keep(bm));
     }
     const marks = world.marks || [];
     const tuft = new THREE.InstancedMesh(keep(new THREE.ConeGeometry(1, 1, 3).translate(0, 0.5, 0)), keep(new THREE.MeshLambertMaterial({ color: (world.markStyle && world.markStyle.color) || world.ground[1], flatShading: true })), Math.max(1, marks.length));
     marks.forEach((mk, i) => { const r = mk.size * 0.45; tmp.position.set(mk.x, terr ? terr.surfaceY(mk.x, mk.z) : 0, -mk.z); tmp.rotation.set(0, hash01('m' + i) * TAU, 0); tmp.scale.set(r, mk.size * 1.4, r); tmp.updateMatrix(); tuft.setMatrixAt(i, tmp.matrix); });
-    tuft.count = marks.length;tuft.visible=!panorama; sc.add(tuft);
+    tuft.count = marks.length;tuft.visible=!panorama; sc.add(keep(tuft));
 
     // かたい 物・草花: かたち ごとに InstancedMesh(draw call を ふやさない)
     const up = (g) => { g.translate(0, 0.5, 0); return keep(g); };
