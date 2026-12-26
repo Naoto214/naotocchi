@@ -96,9 +96,10 @@ with sync_playwright() as pw:
  try:
   stop('pier-shore',88,True)
   walk(places['quay']);stop('quay-to-sea',-107)
-  walk(places['islandBeach']);stop('beach-fringe',26,True)
+  walk(places['islandBeach']);stop('beach-fringe',26,True);stop('beach-fork',-38)
   walk(places['entry']);stop('entry-to-harbor',-82)
   walk(places['clearing']);stop('clearing',11,True)
+  walk([35,920]);stop('ruins-branch',-83)
   walk(places['islandBeach']);stop('return-beach',-91)
   walk(places['quay']);stop('return-quay',-95)
   walk([row['landing']['x'],row['landing']['z']]);store('returned',data())

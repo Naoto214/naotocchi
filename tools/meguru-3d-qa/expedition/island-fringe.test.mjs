@@ -3,7 +3,7 @@ import test from 'node:test';
 import * as THREE from '../../../vendor/three-0.170.0/three.module.min.js';
 import harness from '../../../tests/helpers/runtime-harness.cjs';
 import {terrainGrid} from '../../../meguru-3d.mjs';
-import {installIslandFringe} from '../../../art/coast/island-fringe.mjs';
+import {installIslandFringe,islandDirections} from '../../../art/coast/island-fringe.mjs';
 
 test('the tidal habitat shares the existing island berth and roofs, retires with the shore and leaves all movement fixtures intact',()=>{
   const T={...THREE,TextureLoader:class {load(){return new THREE.Texture();}}};
@@ -31,6 +31,25 @@ test('the tidal habitat shares the existing island berth and roofs, retires with
         covered.add(Math.floor((x-ramp.ramp)/run*Math.ceil(run/18)));
     }
     assert.equal(covered.size,Math.ceil(run/18),'every board reaches both sides of the collision ramp');
+  }
+  const palm=objects.find(o=>o.type==='palm' && o.x===-512 && o.z===260);
+  assert.ok(palm?.collision && palm.collision.hw>0 && palm.collision.hw<20);
+  const root=world.obstacles.find(o=>o.pi===palm.pi);
+  assert.equal(root.x,palm.x);assert.equal(root.z,palm.z);
+  assert.equal(world.props.some(p=>p.emoji==='🌴' && Math.abs(p.x+225.75547)<.01 && Math.abs(p.z-463.95611)<.01),false);
+  const posts=islandDirections(world);
+  assert.deepEqual(posts.map(p=>p.id),['islandBeach','clearing']);
+  assert.deepEqual(posts.flatMap(p=>p.signs.map(s=>s.target)),['quay','clearing','ruins','vines1']);
+  assert.equal(new Set(posts.flatMap(p=>p.signs.map(s=>s.label))).size,4);
+  for(const p of posts){
+    const fork=world.spots.find(s=>s.id===p.id);
+    assert.ok(world.obstacles.some(o=>o.kind==='post'&&o.x===p.x&&o.z===p.z&&o.hw===6));
+    assert.ok(Math.hypot(fork.x-p.x,fork.z-p.z)>64,'the pole sits clear of the junction centre');
+    for(const direction of p.signs){
+      const dest=world.spots.find(s=>s.id===direction.target);
+      const dx=dest.x-fork.x,dz=dest.z-fork.z;
+      assert.ok((dx*direction.ux+dz*direction.uz)/Math.hypot(dx,dz)>.999,'timber finger points down the real trail');
+    }
   }
   const crabs=scene.getObjectByName('island-fringe:fiddler-crabs');
   const z=855,home={x:M.shoreX(world,z)+52+2*9,z},safe={x:home.x+175,z};

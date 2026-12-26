@@ -220,6 +220,81 @@ function weatheredScreens(b,f){
   }
 }
 
+// Each physical finger follows an actual branch of this authored path graph.
+// The dock has its own boarding marker; these are the decisions farther inland.
+export function islandDirections(world){
+  const branches={islandBeach:[['quay','桟橋'],['clearing','森の広場']],clearing:[['ruins','遺跡'],['vines1','つるの道']]};
+  const posts=[];
+  for(const {id,x,z} of world.harbour?.trailPosts||[]){
+    const fork=world.spots.find(s=>s.id===id),choices=branches[id];
+    if(!fork || !choices)continue;
+    const point={id,x,z,signs:[]};
+    for(const [target,label] of choices){
+      const exit=world.segments.find(s=>s.a.id===id&&s.b.id===target || s.b.id===id&&s.a.id===target);
+      if(!exit)continue;
+      const there=exit.a.id===target?exit.a:exit.b;
+      const x=there.x-fork.x,z=there.z-fork.z,length=Math.hypot(x,z);
+      if(length>0)point.signs.push({target,label,ux:x/length,uz:z/length});
+    }
+    if(point.signs.length)posts.push(point);
+  }
+  return posts;
+}
+
+function trailSigns(T,scene,world,terrain,wood,keep){
+  const posts=islandDirections(world),pos=[],uv=[],indices=[],labels=[];
+  for(const p of posts){
+    const floor=terrain.walkY(p.x,p.z);
+    wood.stem([[p.x,floor-.7,p.z,5.3],[p.x,floor+96,p.z,4.1]],BARK,'#d9bd83',7);
+    for(const [i,s] of p.signs.entries()){
+      const y=floor+81-i*29,h=13;
+      const at=(run,up,across)=>[p.x+s.ux*run-s.uz*across,y+up,p.z+s.uz*run+s.ux*across];
+      const tip=91;
+      const outline=[[-8,-h],[tip-15,-h],[tip,0],[tip-15,h],[-8,h]];
+      const bands=[-3.4,3.4].map(off=>outline.map(([r,up])=>at(r,up,off)));
+      for(const q of bands){
+        wood.quad([q[0],q[1],q[3],q[4]],PLANK,'#dec9a4');
+        wood.quad([q[1],q[2],q[2],q[3]],PLANK,'#dec9a4');
+      }
+      for(let j=0;j<5;j++){
+        const k=(j+1)%5;wood.quad([bands[0][j],bands[0][k],bands[1][k],bands[1][j]],PLANK,'#b19b72');
+      }
+      // A single opaque atlas carries the lettering on both sides. Reverse
+      // the local U direction on the back so each inscription reads normally.
+      const row=labels.length;labels.push(s.label);
+      for(const side of [-1,1]){
+        const points=[[3,-h+3],[tip-18,-h+3],[tip-18,h-3],[3,h-3]];
+        const n=pos.length/3;
+        for(const [j,[r,up]] of points.entries()){
+          const [x,yy,z]=at(r,up,side*3.67);pos.push(x,yy,-z);
+          const u=(j===1||j===2)?1:0;
+          uv.push(side===-1?u:1-u,row+(j<2?1:0));
+        }
+        const face=[0,1,2,0,2,3];
+        indices.push(...(side===-1?face:face.slice().reverse()).map(v=>n+v));
+      }
+    }
+  }
+  const canvas=globalThis.document?.createElement('canvas');
+  if(!canvas || !labels.length)return;
+  canvas.width=256;canvas.height=64*labels.length;
+  const brush=canvas.getContext('2d');
+  labels.forEach((text,i)=>{
+    const off=i*64;
+    brush.fillStyle=i<2?'#38645d':'#5e5137';brush.fillRect(0,off,256,64);
+    brush.fillStyle='#f3dfb3';brush.fillRect(12,off+9,3,46);brush.fillRect(241,off+9,3,46);
+    brush.font='bold 43px sans-serif';brush.textAlign='center';brush.textBaseline='middle';brush.fillText(text,128,off+32,207);
+  });
+  for(let i=1;i<uv.length;i+=2)uv[i]=1-uv[i]/labels.length;
+  const map=keep(new T.CanvasTexture(canvas));map.colorSpace=T.SRGBColorSpace;
+  const g=keep(new T.BufferGeometry());
+  g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(indices);g.computeVertexNormals();g.computeBoundingSphere();
+  const faces=new T.Mesh(g,keep(new T.MeshLambertMaterial({map})));
+  faces.name='island-fringe:trail-directions';scene.add(faces);
+  return faces;
+}
+
 // The existing ramp is the movement surface. Lay weathered crossboards on its
 // surveyed slope and bed its landward end in sand. All dressing is part of
 // the nearby tidal-bank mesh, so the approach costs no additional submission.
@@ -519,6 +594,8 @@ export function installIslandFringe(T,scene,world,terrain,objects,keep,roomRoofs
   }
   const mudbank=craft(T);
   landingTimber(mudbank,world.harbour.dock,terrain);
+  const signPanels=trailSigns(T,scene,world,terrain,mudbank,keep);
+  if(signPanels)groups.push(signPanels);
   for(const [i,z] of [336,383,439,483,865,907,956,1014,1088,1142].entries()){
     tidalShelf(mudbank,coastAt(pts,z)-32-(i%3)*18,z,21+15*noise(i+3),i*1.22);
   }
