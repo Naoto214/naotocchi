@@ -115,3 +115,11 @@ Linux版WebKit（iPhone 13相当の画面）で、森から橋、農家、湖畔
 [13地域の起動記録](../../tools/meguru-3d-qa/expedition/standard-entries.json) ・ [市場・釣り・下船の環境音付き動画](https://naotocchi-meguru-walk.kerzion214.chatgpt.site/evidence/expedition-waterfront.mp4)
 
 市場の基準位置から売り場へ歩いて焼き魚を買い、浜を曲がって桟橋の付け根へ向かい、釣り場と乗船口へ続けて到達した。6区間すべて同じ地形で、自動遷移は0件。釣った後に島行きに乗り、入港をスキップして桟橋へ下りた座標は島の設定地点 (−1200, 702) と一致した。夏の夕方を用意したローカル試遊室で [歩行検証](../../tools/meguru-3d-qa/expedition/walk_market_to_ship.py) の `--url` に市場のゲームURLを指定すると再現できる。53秒の動画は見やすさのために3場面に編集している。
+
+### 港の材質と日差しを同じ構図で比較する
+
+市場に立つなおとっち、漁具、船、浜を三角形93,651枚の同じ形状として切り出した。魚市場の試遊画面から「材質と光」を開き、西日と東日で軒下・船腹・砂の陰影を見比べられる。描画方式を切り替えても日差しとカメラを引き継ぐ。元のゲームの空・波・風によるアニメーションは歩ける試遊側で確認する。
+
+比較中、Babylon.jsで市場前の砂が黒く欠ける事象を検出した。視線に使う世界座標が実際のカメラ位置と異なっていたため、エンジンのカメラに位置と向きを設定した。共有Linux版WebKitの同一画角・原寸で4秒間見回した参考値はThree.js 17.2 fps、Babylon.js 8.0 fps。実機やゲーム一式での速度はこの数値から推定できない。試遊室の「30秒測る」はGPU時間の取得に対応する端末ではGPU値も記録する。非対応端末でも描画呼び出し数、三角形数、フレーム間隔を記録できる。
+
+[材質と日差しの比較](https://naotocchi-meguru-walk.kerzion214.chatgpt.site/engine-frame/?shading=lit) ・ [比較用の画像と測定手順](../../tools/meguru-3d-qa/engine-frame/README.md)
