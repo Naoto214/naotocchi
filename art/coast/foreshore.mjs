@@ -1,3 +1,5 @@
+import { addStrandSedge } from './strand-sedge.mjs';
+import { marketTransect, reefBeds, addReefStone } from './intertidal.mjs';
 import { shorelinePulse } from '../../world-atmosphere.mjs';
 
 // Map coordinates (x, z) are rendered as (x, height, -z).
@@ -147,17 +149,52 @@ export function addForeshore(THREE, scene, world, M, terr, keep) {
       for (let i=0;i<sides;i++) tri(rings[3][(i+1)%sides],rings[3][i],[x+r*.12,originY+height,-z],new THREE.Color('#9f9986'));
     }
   }
-  function coloredMesh(pos, colors, name) {
+  function coloredMesh(pos, colors, name, compact=false) {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
-    g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+    g.setAttribute('color',compact
+      ? new THREE.Uint8BufferAttribute(Uint8Array.from(colors,c=>Math.round(255*Math.min(1,c))),3,true)
+      : new THREE.Float32BufferAttribute(colors,3));
     g.computeVertexNormals();
-    return mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),name);
+    if(compact){
+      const normals=Int16Array.from(g.attributes.normal.array,n=>Math.round(n*32767));
+      g.setAttribute('normal',new THREE.Int16BufferAttribute(normals,3,true));
+    }
+    const material=compact && name==='granite'
+      ? new THREE.MeshStandardMaterial({vertexColors:true,roughness:.79,side:THREE.DoubleSide})
+      : new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
+    return mesh(g,material,name);
   }
-  coloredMesh(stonePos,stoneCol,'granite');
+  const marketTide=world.hinterland && tidalStone;
+  if(marketTide)addReefStone(reefBeds(bank(marketTransect),side),(a,b,c,tint,light)=>{
+    tri(a,b,c,salt.set(tint).multiplyScalar(light));
+  });
+  const granite=coloredMesh(stonePos,stoneCol,'granite',marketTide);
+  if(marketTide){
+    // Keep the original single opaque submission. Wet toes and sunlit,
+    // scoured tops share a continuous material across the joined beds.
+    const material=granite.material;
+    material.customProgramCacheKey=()=>'salt-strand-granite-1';
+    material.onBeforeCompile=shader=>{
+      shader.vertexShader='varying vec3 shoreStone;\n'+shader.vertexShader
+        .replace('#include <begin_vertex>','#include <begin_vertex>\nshoreStone=position;');
+      shader.fragmentShader='varying vec3 shoreStone;\n'+shader.fragmentShader
+        .replace('#include <color_fragment>',`#include <color_fragment>
+          vec3 p=shoreStone;
+          float bed=p.y*.20+p.z*.052-p.x*.028+.52*sin(p.z*.055+p.x*.031);
+          float antialias=1.-smoothstep(.10,.88,fwidth(bed));
+          float cleavage=(1.-smoothstep(.035,.22,abs(sin(bed))))*antialias;
+          float quartz=smoothstep(.952,.998,cos(bed*.56+.7*sin(p.x*.033)+.5*sin(p.z*.108)))*antialias;
+          float stain=1.-smoothstep(4.,13.+3.*sin(p.z*.079+p.x*.044),p.y);
+          diffuseColor.rgb*=mix(vec3(.98,.98,1.),vec3(.60,.71,.69),stain)*(1.-.17*cleavage);
+          diffuseColor.rgb+=vec3(.19,.17,.14)*quartz*(1.-.6*stain);`)
+        .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.28,stain);');
+    };
+  }
   // Salt grass stays low and gathers in clumps above the wrack line.
   const blades=[],colors=[];
-  for (let i=0;i<52;i++) {
+  const updateSedge=marketTide ? addStrandSedge(THREE,scene,world,M,terr,keep) : null;
+  for (let i=0;!marketTide && i<52;i++) {
     const z=3600+rand()*2080, inland=72+rand()*62, x=bank(z)-side*inland;
     if (Math.abs(z-(world.harbour?.dock?.z ?? 4700))<190) continue;
     if (world.harbour?.facilities?.some(f=>Math.abs(x-f.x)<f.width/2+40 && Math.abs(z-f.z)<f.depth/2+40)) continue;
@@ -191,7 +228,8 @@ export function addForeshore(THREE, scene, world, M, terr, keep) {
     }
   }
   const buoys=coloredMesh(markerPos,markerCol,'buoys');
-  return (air,seconds) => {
+  return (air,seconds,env,player) => {
+    updateSedge?.(air,seconds,env,player);
     t.value=seconds;
     wind.value=air?.wind ?? 1;
     pulse.value=shorelinePulse(seconds);

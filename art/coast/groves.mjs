@@ -39,8 +39,19 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
     `);
     if(harborLife){
       Object.assign(shader.uniforms,{groveLeafSun:leafSun,groveLeafLight:leafLight,groveBark:{value:barkMap}});
-      shader.vertexShader='attribute vec2 leafCoordinates; varying vec2 leafVeins;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nleafVeins=leafCoordinates;');
-      shader.fragmentShader='varying vec2 leafVeins; uniform vec3 groveLeafSun; uniform float groveLeafLight; uniform sampler2D groveBark;\n'+shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      shader.vertexShader='attribute vec2 leafCoordinates; varying vec2 leafVeins; varying vec2 crownLight; uniform vec3 groveLeafSun;\n'+shader.vertexShader
+        .replace('#include <begin_vertex>',`#include <begin_vertex>
+          leafVeins=leafCoordinates;
+          crownLight=vec2(.75,0.);
+          float treeHeight=instanceMatrix[1][1];
+          if(leafCoordinates.x>=0. && treeHeight>115.){
+            // Work at the crown's scale: outer shoots see open sky and the
+            // side exposed to the actual sun catches light ahead of the core.
+            vec3 arm=mat3(instanceMatrix)*vec3(position.x,(position.y-.70)*.88,position.z)/treeHeight;
+            crownLight.x=clamp(.12+1.36*length(arm.xz)+.61*arm.y,0.,1.);
+            crownLight.y=smoothstep(-.16,.33,dot(arm,groveLeafSun));
+          }`);
+      shader.fragmentShader='varying vec2 leafVeins; varying vec2 crownLight; uniform vec3 groveLeafSun; uniform float groveLeafLight; uniform sampler2D groveBark;\n'+shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
         if(leafVeins.x>=0.){
           float axis=abs(leafVeins.y), u=leafVeins.x;
           float midrib=1.-smoothstep(.008,.048,axis);
@@ -48,14 +59,27 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
           float veins=(1.-smoothstep(.015,.09,sideVein))*(1.-axis)*smoothstep(.01,.15,axis);
           float margin=smoothstep(.51,.96,axis), tip=smoothstep(.58,1.,u);
           diffuseColor.rgb*=.76+.19*margin+.14*tip+.05*sin(u*12.+axis*4.);
-          diffuseColor.rgb+=vec3(.073,.067,.018)*(midrib+.44*veins);
+          diffuseColor.rgb+=vec3(.062,.061,.015)*(midrib+.44*veins);
+          diffuseColor.rgb*=mix(.73,1.09,crownLight.x);
         } else if(leafVeins.x<=-2.){
-          float fibre=texture2D(groveBark,vec2(-leafVeins.x-2.,leafVeins.y)).r;
+          bool palmStem=leafVeins.x<=-16.;
+          float around=-leafVeins.x-(palmStem?16.:2.);
+          float fibre=texture2D(groveBark,vec2(around,leafVeins.y)).r;
           diffuseColor.rgb*=.56+.82*fibre;
+          if(palmStem){
+            // Leaf bases leave fine, irregular scars. Filter their width out
+            // towards the horizon instead of layering dark polygons on a trunk.
+            float node=leafVeins.y*4.3+.045*sin(around*6.2832+leafVeins.y);
+            float width=max(.018,.70*fwidth(node));
+            float scar=1.-smoothstep(.014,.014+width,abs(fract(node+.5)-.5));
+            diffuseColor.rgb*=1.-.20*scar*(1.-smoothstep(.12,.49,width));
+          }
         }`).replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         if(leafVeins.x>=0.){
           float through=max(0.,-dot(normal,mat3(viewMatrix)*groveLeafSun));
-          reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.58,.49,.10)*through*groveLeafLight;
+          float rim=crownLight.y*(.25+.75*crownLight.x);
+          reflectedLight.indirectDiffuse+=diffuseColor.rgb*groveLeafLight*
+            (through*vec3(.55,.48,.13)+rim*vec3(.52,.31,.075));
         }`);
     }
   };
@@ -81,7 +105,16 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
         g.setAttribute('bladeFlex',new T.Float32BufferAttribute(flex,1));
         g.setAttribute('isBlossom',new T.Float32BufferAttribute(blossom,1));
       }
-      g.computeVertexNormals();g.computeBoundingSphere();return keep(g);
+      g.computeVertexNormals();
+      if(harborLife){
+        // Instanced foliage uses normalized normals. Preserve signed direction
+        // and the zeros on degenerate tips without storing a float per axis.
+        const original=g.getAttribute('normal').array;
+        const normal=new Int16Array(original.length);
+        for(let i=0;i<normal.length;i++)normal[i]=Math.round(32767*original[i]);
+        g.setAttribute('normal',new T.BufferAttribute(normal,3,true));
+      }
+      g.computeBoundingSphere();return keep(g);
     }
     return {face,finish};
   }
@@ -92,14 +125,16 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
     let last;
     for(let k=0;k<stations.length;k++){
       const t=stations[k], ring=[];
-      for(let j=0;j<count;j++){
+      for(let j=0;j<(harborLife?count+1:count);j++){
         const a=tau*j/count, radius=(.037-.019*t+.019*(1-t)**11)*(.97+.04*Math.cos(a*3+seed));
-        ring.push([bend*t*t+Math.cos(a)*radius,t,Math.sin(a)*radius,0,-2-j/count*3,t*2.2]);
+        // A duplicated edge allows the wrapped bark coordinate to run
+        // forwards for a full turn instead of stretching backwards at the seam.
+        ring.push([bend*t*t+Math.cos(a)*radius,t,Math.sin(a)*radius,0,-16-j/count*3,t*2.2]);
       }
       if(last)for(let j=0;j<count;j++){
-        const q=(j+1)%count, bark=['#7c6b52','#8d7859','#9d8969','#947f60'][(j+seed)%4];
+        const q=harborLife?j+1:(j+1)%count, bark=['#7c6b52','#8d7859','#9d8969','#947f60'][(j+seed)%4];
         face(last[j],ring[j],ring[q],bark);face(last[j],ring[q],last[q],bark);
-        if(!far && k>1 && k<stations.length-1){
+        if(!harborLife && !far && k>1 && k<stations.length-1){
           const line=(i)=>[ring[i][0]+.001*Math.cos(i*tau/count),ring[i][1]-.003,ring[i][2]+.001*Math.sin(i*tau/count)];
           face(line(j),ring[j],ring[q],'#6d604c');
           face(line(j),ring[q],line(q),'#6d604c');
@@ -117,19 +152,31 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
         return [bend+ca*axis-sa*(width+sideways),1+height*Math.sin(t*Math.PI)-droop*t*t-low,
           sa*axis+ca*(width+sideways),t*t*.012];
       }
-      const light=['#739d56','#578c4e','#90ad59','#5b9353'][(f+seed)%4];
-      const dark=['#477b46','#356f49','#72934c','#3f7543'][(f+seed)%4];
+      const lastSeason=harborLife && f===(4+seed*3)%fans;
+      const light=lastSeason?'#96985d':['#739d56','#578c4e','#90ad59','#5b9353'][(f+seed)%4];
+      const dark=lastSeason?'#7c8150':['#477b46','#356f49','#72934c','#3f7543'][(f+seed)%4];
       for(let i=0;i<steps;i++){
         const t=i/steps, end=(i+1)/steps, w=.0045*(1-.8*t);
         face(point(t,-w),point(t,w),point(end,w*.6),'#91a166');
         face(point(t,-w),point(end,w*.6),point(end,-w*.6),'#829564');
         for(const s of [-1,1]){
-          const span=(far?.066:.074)*Math.sin((t*.85+.09)*Math.PI)*(1+.08*Math.sin(f+i)),
-            start=point(t,s*w), back=point(end+.016,s*w), ridge=point(t+.073,s*span*.54,.013),
-            tip=point(end+.084,s*span,.045+.024*t);
+          const span=(far?.066:.074)*Math.sin((t*.85+.09)*Math.PI)*(1+.08*Math.sin(f+i));
+          const start=point(t,s*w);
+          if(harborLife && !far){
+            // Each pinna has a curved leading rib and a trailing edge folded
+            // underneath. Its base meets the rachis as the crown moves.
+            const step=1/steps;
+            const heel=point(t+step*.43,s*w);
+            const keel=point(t+step*.36,s*span*.54,.006+.009*t);
+            const rim=point(t+step*.92,s*span*.43,.016+.010*t);
+            const end=point(t+step*1.29,s*span,.031+.051*t);
+            for(const [p,u,v] of [[start,0,0],[heel,.06,1],[keel,.51,0],[rim,.49,1],[end,1,0]]){p[4]=u;p[5]=v;}
+            face(start,keel,heel,dark);face(keel,rim,heel,light);face(keel,end,rim,light);
+            continue;
+          }
+          const back=point(end+.016,s*w),ridge=point(t+.073,s*span*.54,.013);
+          const tip=point(end+.084,s*span,.045+.024*t);
           if(harborLife){
-            // The old pair of triangles missed the leaf root. Fill the fold and
-            // let the leaflets overlap along the spine, like a real pinnate fan.
             for(const [p,u,v] of [[start,0,0],[back,.18,1],[ridge,.52,0],[tip,1,0]]){p[4]=u;p[5]=v;}
             face(start,ridge,back,dark);face(ridge,tip,back,light);
           }else{
@@ -163,7 +210,7 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
     }
     function leaves(cx,cy,cz,phase) {
       const tones=marketBough?['#69944c','#a3b855','#769646','#487b4b','#8ba14b']:['#768d46','#698949','#8b9e4b','#587744','#80943e'];
-      const n=far?6:marketBough?12:15;
+      const n=far?6:marketBough?18:15;
       // Three woody shoots carry the alternating leaves. The leaf bases and
       // tapered shoots share the same coordinates at both viewing distances.
       const shoots=Array.from({length:3},(_,i)=>{
@@ -176,30 +223,37 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
         const shoot=shoots[k%3], rank=Math.floor(k/3), fraction=(rank+.75)/(n/3);
         const x=cx+(shoot.end[0]-cx)*fraction, y=cy+(shoot.end[1]-cy)*fraction;
         const z=cz+(shoot.end[2]-cz)*fraction;
-        const d=shoot.yaw+(rank%2?1:-1)*(.77+.19*Math.sin(k+phase));
+        const d=shoot.yaw+(rank%2?1:-1)*(.93+.31*Math.sin(k+phase));
         const co=Math.cos(d),si=Math.sin(d);
-        const len=(far?.109:marketBough?.091:.068)*(1+.17*Math.sin(k+phase)),w=len*(marketBough?.33:.29),flex=.003;
+        const len=(far?.112:marketBough?.077:.070)*(1+.21*Math.sin(k+phase)),w=len*(marketBough?.28:.29),flex=.003;
         const a=[x,y,z,flex], l=[x+len*co*.48-w*si,y+.009,z+len*si*.48+w*co,flex],
           h=[x+len*co*.48,y+.024,z+len*si*.48,flex],right=[x+len*co*.48+w*si,y+.006,z+len*si*.48-w*co,flex],
           tip=[x+len*co,y-.014,z+len*si,flex*2];
         if(marketBough && !far){
-          // Oval bay leaves with pointed tips. Three cross-sections turn the
-          // underside toward the street and carry a sunlit line down the midrib.
-          const tipLift=.031*Math.sin(phase+k*.52);
-          const twist=.62*Math.sin(k*2.4+phase);
-          function edge(t,width,lift){
-            return [x+len*co*t-si*width,y+.014*Math.sin(t*Math.PI)+t*tipLift+lift+width*twist*t,
-              z+len*si*t+co*width,flex*t,t,width/w,.61+.37*t+.105*width/w];
+          // A leaf on a low branch hangs under its own weight. Outer buds
+          // unfold towards the light. Each whorl has a different plane;
+          // the overlap remains legible from the side and from underneath.
+          const loose=.5+.5*Math.sin(k*2.21+phase*.94);
+          const reach=rank/(n/3-1),young=rank===n/3-1 && loose>.38;
+          const lift=(young?.62:.15)-.96*loose;
+          const roll=.34+.64*Math.cos(phase*.93+k*1.62);
+          const stemShade=.69+.12*reach;
+          const paint=young?(loose>.70?'#b2aa60':'#ada76b'):tones[(k+Math.floor(phase*8+36))%5];
+          function edge(t,width){
+            const arc=len*(.24*Math.sin(t*Math.PI)+lift*t);
+            const camber=Math.abs(width)*(.29+.21*t);
+            return [x+len*co*t-si*width,y+arc+width*roll*t-camber,
+              z+len*si*t+co*width,flex*t,t,width/w,stemShade+.27*t+.075*width/w];
           }
-          const steps=[0,.22,.49,.77,1];
+          const steps=[0,.34,.69,1];
           const section=steps.map(t=>{
-            const wide=w*Math.sin(t*Math.PI)**.80;
-            return [edge(t,-wide,-.22*wide),edge(t,0,wide*.18),edge(t,wide,-.4*wide)];
+            const wide=w*Math.sin(t*Math.PI)**.78;
+            return [edge(t,-wide),edge(t,0),edge(t,wide)];
           });
           for(let j=1;j<section.length;j++){
             const b=section[j-1],e=section[j];
-            if(j>1){face(b[0],b[1],e[0],tones[k%5]);face(b[1],b[2],e[2],tones[k%5]);}
-            if(j<section.length-1){face(b[1],e[1],e[0],tones[k%5]);face(b[1],e[2],e[1],tones[k%5]);}
+            if(j>1){face(b[0],b[1],e[0],paint);face(b[1],b[2],e[2],paint);}
+            if(j<section.length-1){face(b[1],e[1],e[0],paint);face(b[1],e[2],e[1],paint);}
           }
           continue;
         }

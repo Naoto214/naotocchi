@@ -1,3 +1,4 @@
+import { marketTransect, reefGrid } from './intertidal.mjs';
 import {swashShape,tidalSand} from './strand-material.mjs';
 import {addGondolaValley} from './gondola-valley.mjs';
 import {addSlipway} from './slipway.mjs';
@@ -123,6 +124,11 @@ function harborSea(skyLookup,baked,facets) {
     uniform float rainfall;
     uniform vec4 ridgeBounds;
     uniform float ridgeHeight;
+    #ifdef FACET_SUN
+    uniform sampler2D reefContact;
+    uniform vec4 reefBounds;
+    uniform vec2 reefRange;
+    #endif
     float reflectedIslands(vec3 origin,vec3 ray) {
       if(abs(ray.x)<.18 || ray.y<0. || ray.y>.48)return 0.;
       float range=(ridgeBounds.x+.50*ridgeBounds.y-origin.x)/ray.x;
@@ -359,6 +365,36 @@ function harborSea(skyLookup,baked,facets) {
       coverage=recede+film*mix(.38,1.,smoothstep(-5.,130.,depthM));
       coverage=mix(coverage,.96,clamp(froth*1.2,0.,1.));
       #endif
+      #ifdef FACET_SUN
+      // The wash wraps the real, irregular waterline. A pulse breaks white on
+      // its exposed face, then falls back through the sheltered channels.
+      vec2 reefUV=(point.xz-reefBounds.xy)/reefBounds.zw;
+      if(all(greaterThan(reefUV,vec2(0.))) && all(lessThan(reefUV,vec2(1.)))){
+        vec2 edge=texture2D(reefContact,reefUV).rg;
+        // Three local samples through the baked height field catch the dark
+        // reflection on the camera side, including when the player turns.
+        float rayLength=min(125.,30./max(.21,reflected.y)),hit=0.;
+        for(int stepIndex=0;stepIndex<3;stepIndex++){
+          float travel=rayLength*(float(stepIndex)+.44)/3.;
+          vec2 rayUV=reefUV+reflected.xz*travel/reefBounds.zw;
+          float stone=48.*texture2D(reefContact,rayUV).b;
+          hit=max(hit,smoothstep(.8,5.6,stone-travel*max(.04,reflected.y)));
+        }
+        vec3 seaStone=mix(vec3(.064,.092,.092),vec3(.11,.092,.085),late)*(1.-.88*dark);
+        col=mix(col,seaStone,hit*(.39+.21*wave.r)*(1.-.42*clamp(eye.y,0.,1.)));
+        float shore=edge.r*reefRange.y-reefRange.x;
+        float run=clamp(.51+.37*surf+.18*sin(elapsed*.78+point.z*.021),0.,1.);
+        float slip=1.4+9.*run+2.1*swell.x+1.6*slope.x;
+        float white=exp(-abs(shore-slip)*.17);
+        float drain=(1.-smoothstep(3.,28.,shore))*smoothstep(-2.,8.,shore);
+        float lace=smoothstep(.17,.77,wave.b+.7*abs(slope.x)+.15*swell.x);
+        float scatter=(white*(.56+.64*run)+.45*drain*lace)*(.49+.62*edge.g)*(.43+.61*lace);
+        vec3 light=mix(mix(vec3(.88,.98,.90),vec3(1.04,.84,.66),late*.57),vec3(.065,.105,.14),dark);
+        col*=1.-.21*step(.001,edge.r)*(1.-smoothstep(0.,42.,shore))*(.65+.35*edge.g);
+        col=mix(col,light*(1.-.21*cloud),min(.91,scatter));
+        coverage=mix(coverage,1.,scatter);
+      }
+      #endif
       float haze=smoothstep(2100.,9700.,dist);
       col=mix(col,horizon,haze*.83);
       gl_FragColor=vec4(col,coverage);
@@ -438,6 +474,19 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
     uniforms.bayFloor={value:image(new URL('./surfaces/bay-floor.webp',import.meta.url),false,true)};
     uniforms.rippleAtlas={value:image(new URL('./surfaces/tidal-ripples.webp',import.meta.url),false,true)};
     uniforms.cloudField={value:image(new URL('./surfaces/cirrus-field.webp',import.meta.url),false,true)};
+  }
+  if(harborLife && world.hinterland){
+    const texture=image(new URL('./surfaces/reef-contact.webp',import.meta.url),false);
+    texture.wrapS=T.ClampToEdgeWrapping;
+    texture.flipY=false;
+    texture.generateMipmaps=false;
+    texture.minFilter=texture.magFilter=T.LinearFilter;
+    texture.anisotropy=1;
+    const side=world.terrain.side,x=M.shoreX(world,marketTransect);
+    const [left,back,width,depth]=reefGrid;
+    uniforms.reefContact={value:texture};
+    uniforms.reefBounds={value:new T.Vector4(x-side*left,back,-side*width,depth)};
+    uniforms.reefRange={value:new T.Vector2(14,64)};
   }
   const cacheSky=harborLife && renderer?.isWebGLRenderer && options.get('coastSky')==='atlas';
   const refreshSky=cacheSky ? skyField(T,renderer,keep,uniforms,skyLookup) : null;

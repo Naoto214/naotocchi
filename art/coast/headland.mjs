@@ -30,7 +30,7 @@ export function addHeadland(T, scene, world, M, terr, keep, cache) {
   // Only immutable vertex streams and camera bounds, never live geometries,
   // materials, textures, culling indices, or the sim, survive a crossing.
   const h=world.harbour,study=h?.artStudy;
-  const key=cache && JSON.stringify([side,world.terrain.pts,!!study?.harborLife,study?.reefWalk,
+  const key=cache && JSON.stringify([side,world.terrain.pts,!!study?.harborLife,!!world.hinterland,study?.reefWalk,
     (h?.fishingPier??h?.dock)?.z]);
   if(cache && cache.key===key){
     if(cache.caves)scene.userData.caveSections=cache.caves.map(b=>b.clone());
@@ -49,7 +49,7 @@ export function addHeadland(T, scene, world, M, terr, keep, cache) {
     cache.bytes = 0;
   }
   const saved=[];
-  const positions = [], colors = [], pineRoots = [], paint = new T.Color();
+  const positions = [], colors = [], pineRoots = [], scrubBeds = [], paint = new T.Color();
   let randomState = 72991;
   const random = () => ((randomState = (Math.imul(randomState,1664525) + 1013904223) >>> 0) / 4294967296);
   function tri(a,b,c,tint,light = 1) {
@@ -68,6 +68,13 @@ export function addHeadland(T, scene, world, M, terr, keep, cache) {
     geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
     geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
     geo.computeVertexNormals(); geo.computeBoundingSphere();
+    if(world.hinterland && name==='far-beach:wind-pines'){
+      // These distant opaque crowns use no normal-mapped material. Keep the
+      // continuous world positions while reducing stable per-vertex channels.
+      const normal=geo.attributes.normal.array;
+      geo.setAttribute('normal',new T.BufferAttribute(Int16Array.from(normal,n=>Math.round(n*32767)),3,true));
+      geo.setAttribute('color',new T.BufferAttribute(Uint16Array.from(colors,c=>Math.round(Math.min(1,c)*65535)),3,true));
+    }
     if(world.harbour.artStudy?.harborLife && name==='far-beach:arch-and-stacks'){
       const uv=[],n=geo.attributes.normal;
       for(let i=0;i<n.count;i++){
@@ -226,16 +233,16 @@ export function addHeadland(T, scene, world, M, terr, keep, cache) {
     // Shared by the front, the roof scrub and the foot boulders. The open
     // throat is wide enough to see sky through both faces from the market;
     // the landward shoulder carries the heavier part of the tilted roof.
-    const throat=along=>(along-416)/188;
+    const throat=along=>(along-416)/(world.hinterland?207:188);
     function section(u){
       const along=alongAt(u),q=throat(along);
-      const foot=Math.abs(q)<1 ? 286*Math.pow(1-q*q,.62)*(1-.11*q+.045*Math.sin(5*q)) : -23;
+      const foot=Math.abs(q)<1 ? 286*Math.pow(1-q*q,world.hinterland ? .48 : .62)*(1-.11*q+.045*Math.sin(5*q)) : -23;
       const shoulders=Math.max(0,Math.sin(Math.PI*u))**.66;
       const crown=11+shoulders*(306+68*Math.sin(6*u+.52)+29*Math.sin(17*u)+9*wave(u,1));
       return {along,foot,shoulders,crown:Math.max(foot+34,crown)};
     }
     const span=70, levels=15;
-    let previousRow;
+    let previousRow, previousVault;
     for(let i=0;i<=span;i++) {
       const u=i/span,{along,foot:base,shoulders,crown:high}=section(u),cave=throat(along);
       const face=[],back=[];
@@ -253,8 +260,13 @@ export function addHeadland(T, scene, world, M, terr, keep, cache) {
         const z=frontAt(u)+foot+9*bed+ribs*(.45+.65*Math.sin(Math.PI*h))+
           12*Math.sin(h*5+u*11)+pockets-10*h*h;
         face.push(xyz(alongRow+124,y,z));
-        back.push([face[j][0]-24*shoulders,y+8*h,-(frontAt(u)-44-104*shoulders+9*wave(u,h))]);
+        // The sea has cut obliquely through this spur. Retain the pier and
+        // both feet while letting daylight run along the curved inner vault.
+        const sweep=world.hinterland?side*(30+53*Math.max(0,1-cave*cave*.44)):-24;
+        back.push([face[j][0]+sweep*shoulders,y+8*h,-(frontAt(u)-44-104*shoulders+9*wave(u,h))]);
       }
+      const vault=face[0].map((v,k)=>(v+back[0][k])*.5);
+      vault[1]+=world.hinterland?Math.max(0,1-cave*cave)*(11+4*wave(u,.5)):0;
       if(previousRow){
         const [old,behind]=previousRow;
         for(let j=0;j<levels;j++){
@@ -266,10 +278,28 @@ export function addHeadland(T, scene, world, M, terr, keep, cache) {
           quad(old[j],old[j+1],face[j+1],face[j],salt,dapple);
           quad(behind[j],back[j],back[j+1],behind[j+1],salt,dapple*.93);
         }
-        quad(old[0],face[0],back[0],behind[0],'#81918d');
+        if(world.hinterland){
+          quad(old[0],face[0],vault,previousVault,'#a99988');
+          quad(previousVault,vault,back[0],behind[0],'#7d8780');
+        }else quad(old[0],face[0],back[0],behind[0],'#81918d');
         quad(old.at(-1),behind.at(-1),back.at(-1),face.at(-1),'#7c8563');
       }
       if(i===0 || i===span)quad(face[0],back[0],back.at(-1),face.at(-1),'#c1b397');
+      if(world.hinterland && i%2===0){
+        // Plant in sheltered pockets of the actual roof. Exposed gaps keep
+        // the opening legible from the fish market and from the returning boat.
+        const shelter=Math.max(0,1-Math.abs(u-.22)/.15,1-Math.abs(u-.48)/.12,
+          1-Math.abs(u-.80)/.14);
+        if(shelter>.18){
+          const lip=face.at(-1),lee=back.at(-1);
+          for(let layer=0;layer<(shelter>.54?2:1);layer++){
+            const t=(layer?.65:.28)+.1*Math.sin(i*2.97);
+            const root=lip.map((value,k)=>value+(lee[k]-value)*t);
+            scrubBeds.push({root,seed:i+layer*89,size:(.72+.37*Math.sin(i*2.13+layer))*(.6+.55*shelter)});
+          }
+        }
+      }
+      previousVault=vault;
       previousRow=[face,back];
     }
     // Interlocking limestone knuckles with their own tilted bedding. Each
@@ -392,6 +422,29 @@ export function addHeadland(T, scene, world, M, terr, keep, cache) {
       const j=(i+1)%8;
       tri(bottom,rim[j],rim[i],'#354c41');quad(rim[i],rim[j],mid[j],mid[i],'#4d644f',.91+.033*(i%4));
       tri(mid[i],mid[j],cap,'#778264',.88+.045*Math.cos(i));
+    }
+  }
+  // Salt-pruned evergreen thickets. Each crown opens toward land with a
+  // deep shaded skirt, a broken silhouette and a paler outer flush.
+  for(const {root:[x,y,z],seed,size} of scrubBeds){
+    for(let lobe=0;lobe<2;lobe++){
+      const phase=seed*.81+lobe*2.4;
+      const radius=size*(21+7*Math.sin(phase)),height=size*(23+11*Math.cos(phase*.6));
+      const cx=x+size*15*Math.cos(phase), cz=z+size*14*Math.sin(phase);
+      const base=[cx,y-4,cz],skirt=[],shoulder=[];
+      for(let i=0;i<8;i++){
+        const a=phase+2*Math.PI*i/8,r=radius*(.88+.13*Math.cos(3*a+phase));
+        const dx=r*Math.cos(a),dz=r*.73*Math.sin(a);
+        skirt.push([cx+dx,y+height*(.25+.11*Math.sin(2*a+seed)),cz+dz]);
+        shoulder.push([cx+.72*dx+radius*.16,y+height*(.73+.14*Math.cos(3*a)),cz+.78*dz]);
+      }
+      const top=[cx+radius*.33,y+height,cz-radius*.09];
+      for(let i=0;i<skirt.length;i++){
+        const j=(i+1)%skirt.length;
+        tri(base,skirt[i],skirt[j],'#485d47');
+        quad(skirt[j],skirt[i],shoulder[i],shoulder[j],lobe===1?'#60704b':'#556f52',.92+.07*Math.sin(i+phase));
+        tri(shoulder[j],shoulder[i],top,lobe===1?'#959455':'#83935d',.94+.12*Math.cos(i+seed));
+      }
     }
   }
   for(const {x,y,z,seed} of pineRoots){

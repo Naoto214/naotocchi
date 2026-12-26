@@ -300,11 +300,12 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
     vertexColors:true,roughness:.48,emissive:'#ffb453',emissiveIntensity:0
   }));
   const normalBatches=[];
-  function batch(name, owner=scene, paint=mat) {
-    const p=[], c=[], indices=[];
+  function batch(name, owner=scene, paint=mat, mapFaceUV=null) {
+    const p=[], c=[], indices=[], uv=mapFaceUV?[]:null;
     function vertices(points,color) {
       if(!colors.has(color)) colors.set(color,new T.Color(color));
       const rgb=colors.get(color),first=p.length/3;
+      if(mapFaceUV)mapFaceUV(points,uv);
       for(const pt of points){p.push(...pt);c.push(rgb.r,rgb.g,rgb.b);}
       return first;
     }
@@ -337,6 +338,7 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
       if(!p.length)return null;
       const geometry=keep(new T.BufferGeometry());
       geometry.setAttribute('position',new T.Float32BufferAttribute(p,3));
+      if(uv)geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
       if(harborLife){
         geometry.setIndex(indices);
         geometry.setAttribute('color',new T.Uint8BufferAttribute(c.map(v=>Math.round(255*v)),3,true));

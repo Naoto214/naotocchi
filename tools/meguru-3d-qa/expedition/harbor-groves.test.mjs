@@ -32,6 +32,7 @@ test('港の幹・建具で粒子テクスチャを共有し、小葉の揺れ�
   const attrs = canopy.geometry.attributes;
   assert.equal(attrs.leafCoordinates.count, attrs.position.count);
   assert.ok(attrs.bladeFlex.normalized && attrs.color.normalized);
+  assert.ok(attrs.normal.normalized && attrs.normal.array instanceof Int16Array);
   assert.ok(attrs.color.array instanceof Uint8Array);
   assert.ok(attrs.bladeFlex.array instanceof Uint16Array);
   assert.ok(attrs.isBlossom.array instanceof Uint8Array);
@@ -40,7 +41,8 @@ test('港の幹・建具で粒子テクスチャを共有し、小葉の揺れ�
     const u = attrs.leafCoordinates.getX(i);
     if (u <= -2) hasBark = true;
     if (u >= 0) hasLeaf = true;
-    assert.ok(Number.isFinite(attrs.normal.getY(i)));
+    const length=Math.hypot(attrs.normal.getX(i),attrs.normal.getY(i),attrs.normal.getZ(i));
+    assert.ok(length===0 || Math.abs(length-1)<.00004);
   }
   assert.ok(hasBark && hasLeaf);
 

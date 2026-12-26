@@ -9,7 +9,7 @@ const species={
   'アオリイカ':'夜の明かりに集まる小魚を追ってやってくる。',
   'スズキ':'雨の混じる浅瀬で、流れてくる餌を待つ。',
   'メバル':'冷たい海では岩棚に寄り添って過ごす。',
-  'イソガニ':'波をかぶる石のきわで、はさみを構えて横歩きする。',
+  'イソガニ':'魚市場から釣り桟橋へ向かう浜。平たい石の下から出て二枚貝をつまむ。砂浜に少し退いて潮を待つと、近づいた時とは違う姿を見せる。',
   'サクラガイ':'薄桃色の繊細な二枚貝。','タカラガイ':'波に磨かれた背はつややか。','ホタテガイ':'殻のひだが扇のように広がる。'
 };
 function loadNotes(storage){
@@ -42,4 +42,12 @@ export function fishmongerStory(entries, env){
   if(cave)return '「あの貝、じいちゃんも子どもの頃に見たんだって。帰りの浜では足もとを見てみな。三つ指の跡は見つけたかい？」';
   if(env.time==='night' || env.weather==='snow')return '「小鳥は今ごろ休んでるよ。砂に残った三つ指の跡を覚えておいて、明るい日にそっと見においで」';
   return '「今朝は小さな足あとが二列あったよ。市場から岬へ、砂浜を歩いてごらん。波が引いたら、少し立ち止まってね」';
+}
+
+// At the back hatch the quay cook has a different tide-line memory from the
+// fishmonger at the front. Hearing her hint never awards an observation.
+export function quayCookStory(entries, roughWater){
+  if(entries.some(entry=>entry.name==='イソガニ'))return '「はさみを口へ運ぶところ、見えた？　あの石は昔から食卓なの。私も籠を洗うとき、そっと脇を通るのよ」';
+  if(roughWater)return '「今日は籠をここで洗うわ。波が穏やかになったら、釣り桟橋の手前で平たい石を見てごらん」';
+  return '「釣り桟橋の手前の磯に、二枚貝のついた平たい石があるの。砂の上で少し待つと、石の下から小さなはさみが出てくるよ」';
 }

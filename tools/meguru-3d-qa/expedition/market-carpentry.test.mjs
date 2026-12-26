@@ -42,3 +42,44 @@ test('the occupied fish hall retains an opaque floor and the receiving counter l
   for(let v=144;v>=10;v-=2){const p=at(79,v);M.moveWithCollision(actor,p.x,p.z,world);}
   assert.ok(Math.hypot(actor.x-end.x,actor.z-end.z)<2);
 });
+
+
+test('light baked into normalized market colors fits the byte range, including lit canvas and ice',()=>{
+  let colorsWritten=0, brightest=0;
+  class CheckedColor extends T.Uint8BufferAttribute {
+    setXYZ(i,r,g,b){
+      assert.ok(r>=0 && g>=0 && b>=0 && r<=1 && g<=1 && b<=1,
+        'an out-of-range baked channel wraps around in normalized byte storage');
+      brightest=Math.max(brightest,r,g,b);
+      colorsWritten++;
+      return super.setXYZ(i,r,g,b);
+    }
+  }
+  const h=harnessModule.harness({deterministic:true,fullDisplay:true});
+  h.sandbox.URLSearchParams=URLSearchParams;
+  h.sandbox.location.search='?coastArt=B&seaScenery=1&harborLife=1&coastHinterland=1&coastOuterPort=1';
+  const M=h.api.meguruMod,world=M.createSimulation({world3d:true,regionId:'sea',registry:M.buildRegistry()}).world;
+  const api={...T,Uint8BufferAttribute:CheckedColor,TextureLoader:class{load(){return new T.Texture();}}};
+  const scene=new T.Scene();
+  const update=addVillage(api,scene,world,M,{surfaceY:()=>0},res=>res);
+  assert.ok(colorsWritten>1000 && brightest>.99);
+  const boards=scene.getObjectByName('coast:market-cedar');
+  const grain=boards.geometry.getAttribute('uv'),pos=boards.geometry.getAttribute('position');
+  assert.equal(grain.count,pos.count);
+  const timberShader={uniforms:{},vertexShader:'#include <begin_vertex>',fragmentShader:'#include <color_fragment>'};
+  boards.material.onBeforeCompile(timberShader);
+  update({wind:0},2,{time:'day',weather:'rain'},world.harbour.artStudy.marketStall);
+  assert.equal(timberShader.uniforms.marketRain.value,1);
+  const canvas=scene.getObjectByName('coast:market-noren'),geometry=canvas.geometry;
+  assert.equal(canvas.material.transparent,false);
+  const shader={uniforms:{},vertexShader:'#include <begin_vertex>',fragmentShader:'#include <lights_fragment_end>'};
+  canvas.material.onBeforeCompile(shader);
+  const weather=shader.uniforms.sailWeather.value;
+  update({wind:0},3,{time:'day'},world.harbour.artStudy.marketStall);
+  assert.equal(weather.y,0);
+  assert.equal(timberShader.uniforms.marketRain.value,0);
+  update({wind:5},4,{time:'day'},world.harbour.artStudy.marketStall);
+  assert.ok(weather.y>0 && Number.isFinite(weather.x));
+  geometry.computeBoundingBox();
+  assert.ok(geometry.boundingBox.min.y>M.ACTOR_SIZE+10,'the loose hems clear the walking aisle');
+});

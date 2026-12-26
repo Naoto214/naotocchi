@@ -69,3 +69,23 @@ test('returning through the same strait reuses only immutable vertices and lets 
   shifted.release();
   shiftedControl.release();
 });
+
+test('the vegetated market arch fits the same return cache with its harbour terrain active', () => {
+  const h = runtime.harness({deterministic:true, fullDisplay:true});
+  h.sandbox.URLSearchParams=URLSearchParams;
+  h.sandbox.location.search='?coastArt=B&seaScenery=1&harborLife=1&coastHinterland=1&coastOuterPort=1';
+  const M=h.api.meguruMod;
+  const {world}=M.createSimulation({world3d:true,regionId:'sea',registry:M.buildRegistry()});
+  assert.ok(world.hinterland);
+  const cache={}, first=new T.Scene(), returnVisit=new T.Scene(), resources=[];
+  const keep=value=>{resources.push(value);return value;};
+  for(const scene of [first,returnVisit])addHeadland(T,scene,world,M,{},keep,cache);
+  const crown=first.getObjectByName('far-beach:wind-pines').geometry;
+  assert.ok(crown.getAttribute('normal').array instanceof Int16Array);
+  assert.ok(crown.getAttribute('color').array instanceof Uint16Array);
+  assert.equal(crown.getAttribute('normal').normalized,true);
+  assert.equal(crown.getAttribute('color').normalized,true);
+  assert.deepEqual(vertexSignature(first),vertexSignature(returnVisit));
+  assert.ok(cache.key && cache.bytes<4*1024*1024);
+  for(const resource of resources)resource.dispose();
+});

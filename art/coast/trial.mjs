@@ -113,7 +113,7 @@ export async function mountCoast(T,scene,world,M,terr,keep,variant,trial,signal)
     trial.found++;
     return p.name+'　'+p.note+'（磯の貝 '+trial.found+'/3）';
   };
-  trial.update=(air,seconds,player,env)=>{update(air,seconds);activities?.update(seconds,player,env,air);};
+  trial.update=(air,seconds,player,env)=>{update(air,seconds,env,player);activities?.update(seconds,player,env,air);};
   const rack=new T.Group();
   rack.position.set(site.rack.x,height(site.rack.x,site.rack.z),-site.rack.z);
   rack.rotation.y=Math.PI/2;scene.add(rack);

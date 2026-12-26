@@ -46,3 +46,31 @@ for (const indexed of [false, true]) {
     if (!indexed) grid.dispose();
   });
 }
+
+test('pending coast index writes survive skipped uploads while orbiting and returning', () => {
+  const grid = new T.PlaneGeometry(900, 1400, 36, 30).rotateX(-Math.PI / 2);
+  const mesh = new T.Mesh(grid);
+  const update = createSurfaceCuller(T, mesh, 90);
+  const index = grid.getIndex();
+  const uploaded = index.array.slice();
+  const camera = new T.PerspectiveCamera(52, 1, 1, 2200);
+  let bytes = 0, wholeBytes = 0;
+  for (let i = 0; i < 150; i++) {
+    const angle = Math.sin(i / 40) * 1.8;
+    camera.position.set(40, 100, 0);
+    camera.lookAt(550 * Math.sin(angle), 0, -600 * Math.cos(angle));
+    camera.updateMatrixWorld();
+    update(camera);
+    if (i % 4 !== 0 && i !== 149) continue;
+    const visible = grid.drawRange.count;
+    if (index.updateRanges.length) wholeBytes += visible * index.array.BYTES_PER_ELEMENT;
+    for (const {start, count} of index.updateRanges) {
+      uploaded.set(index.array.subarray(start, start + count), start);
+      bytes += count * index.array.BYTES_PER_ELEMENT;
+    }
+    index.clearUpdateRanges();
+    assert.deepEqual(uploaded.subarray(0, visible), index.array.subarray(0, visible));
+  }
+  assert.ok(bytes > 0 && bytes < wholeBytes, 'the walk should transfer fewer bytes');
+  grid.dispose();
+});

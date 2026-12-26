@@ -16,7 +16,7 @@ export function createSurfaceCuller(T, mesh, cellSize = 480) {
     const key = Math.floor(x / cellSize) + ',' + Math.floor(z / cellSize);
     let cell = buckets.get(key);
     if (!cell) {
-      cell = {bounds: new T.Box3(), indices: [], visible: null};
+      cell = {bounds: new T.Box3(), indices: [], visible: null, offset: -1};
       buckets.set(key, cell);
     }
     cell.indices.push(a, b, c);
@@ -49,16 +49,30 @@ export function createSurfaceCuller(T, mesh, cellSize = 480) {
       cell.visible = visible;
     }
     if (!changed) return;
-    let used = 0;
+    let used = 0, firstWrite = Infinity, endWrite = 0;
     for (const cell of cells) {
-      if (!cell.visible) continue;
-      index.array.set(cell.indices, used);
+      if (!cell.visible) {
+        cell.offset = -1;
+        continue;
+      }
+      if (cell.offset !== used) {
+        index.array.set(cell.indices, used);
+        cell.offset = used;
+        firstWrite = Math.min(firstWrite, used);
+        endWrite = used + cell.indices.length;
+      }
       used += cell.indices.length;
     }
     geometry.setDrawRange(0, used);
-    if (used) {
+    if (endWrite > firstWrite) {
+      // A culled mesh can change twice before the renderer uploads it. Keep
+      // pending writes as well as the interval that moved for this camera.
+      for (const range of index.updateRanges) {
+        firstWrite = Math.min(firstWrite, range.start);
+        endWrite = Math.max(endWrite, range.start + range.count);
+      }
       index.clearUpdateRanges();
-      index.addUpdateRange(0, used);
+      index.addUpdateRange(firstWrite, endWrite - firstWrite);
       index.needsUpdate = true;
     }
   };
