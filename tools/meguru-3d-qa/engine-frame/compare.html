@@ -113,12 +113,23 @@ if(engine==='three'){
   scene.clearColor=B.Color4.FromHexString(ref.background+'ff');
   scene.imageProcessingConfiguration.toneMappingEnabled=false;
   const camera=new B.FreeCamera('captured pose',new B.Vector3(),scene);
-  let frozenView=B.Matrix.FromArray(ref.view);camera._getViewMatrix=()=>frozenView;
+  // Babylon also uses globalPosition for the PBR view vector. Updating a
+  // view matrix alone leaves highlights anchored to the world origin.
+  const target=new B.Vector3();
   setView=view=>{
-    frozenView=B.Matrix.FromArray(view);
-    camera.position.copyFrom(frozenView.clone().invert().getTranslation());
+    const eye=B.Matrix.FromArray(view).invert().getTranslation();
+    camera.position.copyFrom(eye);
+    target.set(eye.x-430*view[2],eye.y-430*view[6],eye.z-430*view[10]);
+    camera.setTarget(target);
+    camera.upVector.set(view[1],view[5],view[9]);
     camera.getViewMatrix(true);
   };setView(ref.view);
+  if(!interactive){
+    const projected=camera.getViewMatrix().asArray();
+    const eye=B.Matrix.FromArray(ref.view).invert().getTranslation();
+    if(projected.some((v,i)=>Math.abs(v-ref.view[i])>.01) || B.Vector3.Distance(camera.globalPosition,eye)>.01)
+      throw Error('Imported view and PBR eye position do not match the capture');
+  }
   camera.freezeProjectionMatrix(B.Matrix.FromArray(ref.projection));
   await B.SceneLoader.AppendAsync(root.href,modelFile,scene);
   lights.push(...scene.lights);
