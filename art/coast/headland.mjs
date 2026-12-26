@@ -23,10 +23,32 @@ export function seaRangePoint(range,u,v){
   const z=z0+length*u,d=off+width*(.15*Math.sin(11*u+phase)+.067*Math.sin(27*u));
   return [d+v*width*envelope,-22+heights,z];
 }
-export function addHeadland(T, scene, world, M, terr, keep) {
+export function addHeadland(T, scene, world, M, terr, keep, cache) {
   if (world.regionId !== 'sea' || world.terrain?.kind !== 'coast') return;
   const side = world.terrain.side, bank = z => M.shoreX(world, z);
   const xyz = (off, y, z) => [bank(z) + side * off, y, -z];
+  // Only immutable vertex streams and camera bounds, never live geometries,
+  // materials, textures, culling indices, or the sim, survive a crossing.
+  const h=world.harbour,study=h?.artStudy;
+  const key=cache && JSON.stringify([side,world.terrain.pts,!!study?.harborLife,study?.reefWalk,
+    (h?.fishingPier??h?.dock)?.z]);
+  if(cache && cache.key===key){
+    if(cache.caves)scene.userData.caveSections=cache.caves.map(b=>b.clone());
+    for(const old of cache.meshes){
+      const geo=keep(new T.BufferGeometry());
+      for(const [name,array,itemSize,normalized] of old.attrs)
+        geo.setAttribute(name,new T.BufferAttribute(array,itemSize,normalized));
+      geo.boundingSphere=old.sphere.clone();mount(old.name,geo);
+    }
+    return;
+  }
+  if (cache) {
+    cache.key = null;
+    cache.meshes = null;
+    cache.caves = null;
+    cache.bytes = 0;
+  }
+  const saved=[];
   const positions = [], colors = [], pineRoots = [], paint = new T.Color();
   let randomState = 72991;
   const random = () => ((randomState = (Math.imul(randomState,1664525) + 1013904223) >>> 0) / 4294967296);
@@ -46,7 +68,6 @@ export function addHeadland(T, scene, world, M, terr, keep) {
     geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
     geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
     geo.computeVertexNormals(); geo.computeBoundingSphere();
-    const mat = keep(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
     if(world.harbour.artStudy?.harborLife && name==='far-beach:arch-and-stacks'){
       const uv=[],n=geo.attributes.normal;
       for(let i=0;i<n.count;i++){
@@ -55,6 +76,14 @@ export function addHeadland(T, scene, world, M, terr, keep) {
         uv.push((ax>az && ax>ay ? z : x)/244,(ay>ax && ay>az ? z : y)/244);
       }
       geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+    }
+    if(cache)saved.push({name,attrs:Object.entries(geo.attributes).map(([key,attr])=>[key,attr.array,attr.itemSize,attr.normalized]),
+      sphere:geo.boundingSphere.clone()});
+    mount(name,geo);positions.length=colors.length=0;
+  }
+  function mount(name,geo){
+    const mat = keep(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
+    if(world.harbour.artStudy?.harborLife && name==='far-beach:arch-and-stacks'){
       const surface=keep(new T.TextureLoader().load(new URL('./surfaces/limestone-grain.webp',import.meta.url).href));
       surface.wrapS=surface.wrapT=T.RepeatWrapping;
       mat.map=surface;
@@ -71,7 +100,6 @@ export function addHeadland(T, scene, world, M, terr, keep) {
       };
     }
     const mesh = new T.Mesh(geo,mat); mesh.name = name; scene.add(mesh);
-    positions.length=colors.length=0;
   }
 
   // One continuous rock volume. The lower profile climbs through the middle
@@ -394,4 +422,14 @@ export function addHeadland(T, scene, world, M, terr, keep) {
     else ridge(z,d,l,w,h,p,'#829f9c','#719197');
   }
   flush('far-beach:offshore-ridges');
+  if(cache){
+    const bytes=saved.reduce((sum,m)=>sum+m.attrs.reduce((n,[,a])=>n+a.byteLength,0),0);
+    // A future enlarged coastline still works normally and cannot grow the retained budget.
+    if (bytes <= 4 * 1024 * 1024) {
+      cache.key = key;
+      cache.meshes = saved;
+      cache.caves = caveSections?.map(box => box.clone());
+      cache.bytes = bytes;
+    }
+  }
 }

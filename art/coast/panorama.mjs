@@ -297,7 +297,7 @@ function harborSea(skyLookup,baked) {
     }`;
 }
 
-export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,renderer) {
+export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,renderer,headlandCache) {
   const harborLife=!!world.harbour?.artStudy?.harborLife;
   const options=new URLSearchParams(globalThis.location?.search);
   const baked=harborLife && options.get('coastLight')==='baked';
@@ -581,7 +581,7 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
     }
     const foam=scene.getObjectByName('water:foam');if(foam)foam.visible=false;
   }
-  addHeadland(T,scene,world,M,terr,keep);
+  addHeadland(T,scene,world,M,terr,keep,headlandCache);
   if(harborLife && water){
     const ridge=scene.getObjectByName('far-beach:offshore-ridges');
     if(ridge){

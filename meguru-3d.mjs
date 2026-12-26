@@ -1247,6 +1247,7 @@ function create3DRenderer(M, o, onLost) {
   camera.rotation.order = 'YXZ';
   const texCache = new Map();
   let sceneOf = null, scene = null, built = null;
+  let shoreHeadlands=null;
   const wheelRotation=new THREE.Quaternion(),wheelAxis=new THREE.Vector3(0,0,-1);
   const tmp = new THREE.Object3D(), col = new THREE.Color(), FOGC = new THREE.Color(), TMPC = new THREE.Color();   // まい frame の いろは つかいまわす(GC で カクつかない)
 
@@ -2377,7 +2378,8 @@ function create3DRenderer(M, o, onLost) {
       if(panorama){
         import('./art/coast/panorama.mjs').then(({composeCoast})=>{
           if(controller.signal.aborted)return;
-          coast.scenery=composeCoast(THREE,sc,world,M,terr,keep,objects,ferry,atmosphere,renderer);
+          if(coast.harborLife && flags.get('coastHeadland')==='retained' && !shoreHeadlands)shoreHeadlands={key:null};
+          coast.scenery=composeCoast(THREE,sc,world,M,terr,keep,objects,ferry,atmosphere,renderer,shoreHeadlands);
           if(coast.harborLife){
             const pavilion=sc.getObjectByName('coast:fish-auction-shed');
             if(pavilion){
@@ -3266,6 +3268,7 @@ function create3DRenderer(M, o, onLost) {
     destroy() {
       try {
 
+      shoreHeadlands=null;
       boomMaterial.dispose();
       if (built) disposeScene(built);
       charPresenter = null;
