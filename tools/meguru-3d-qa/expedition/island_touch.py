@@ -57,7 +57,7 @@ with sync_playwright() as pw:
  click('島行きのふねに のる');click('入港まで スキップ');click('桟橋へ おりる')
  p.wait_for_function("__meguruRun.world.regionId==='jungle' && __meguruRun.renderer.stats3d()?.mode==='webgl'",timeout=120000)
  store('landing',data())
- places=p.evaluate("()=>Object.fromEntries(__meguruRun.world.spots.filter(s=>['quay','islandBeach','entry','clearing','islandPier'].includes(s.id)).map(s=>[s.id,[s.x,s.z]]))")
+ places=p.evaluate("()=>Object.fromEntries(__meguruRun.world.spots.filter(s=>['quay','islandBeach','entry','clearing','islandPier','ruins'].includes(s.id)).map(s=>[s.id,[s.x,s.z]]))")
  pic=p.locator('.mgr-wrap');pad=p.locator('.mg-pad-vector')
  def rect(el):
   el.scroll_into_view_if_needed(timeout=45000);box=el.bounding_box(timeout=30000);return box['x']+box['width']*.50,box['y']+box['height']*.50,box['width']
@@ -93,13 +93,19 @@ with sync_playwright() as pw:
   state=data()
   if audio:state['audioCapture']=hear(tag)
   store(tag,state)
+ def read_sign(tag,fork):
+  pos=p.evaluate("id=>__meguruRun.world.harbour.trailPosts.find(s=>s.id===id)",fork)
+  st=data();angle=math.degrees(math.atan2(pos['x']-st['x'],pos['z']-st['z']))
+  stop(tag,angle)
  try:
   stop('pier-shore',88,True)
   walk(places['quay']);stop('quay-to-sea',-107)
-  walk(places['islandBeach']);stop('beach-fringe',26,True);stop('beach-fork',-38)
+  walk(places['islandBeach']);stop('beach-fringe',26,True);read_sign('beach-fork','islandBeach')
   walk(places['entry']);stop('entry-to-harbor',-82)
   walk(places['clearing']);stop('clearing',11,True)
-  walk([35,920]);stop('ruins-branch',-83)
+  walk([35,920]);read_sign('ruins-branch','clearing')
+  walk([0,1330]);walk(places['ruins'],80);stop('ruins',18)
+  walk([0,1260]);walk(places['clearing'])
   walk(places['islandBeach']);stop('return-beach',-91)
   walk(places['quay']);stop('return-quay',-95)
   walk([row['landing']['x'],row['landing']['z']]);store('returned',data())

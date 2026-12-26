@@ -10,7 +10,7 @@ test('the tidal habitat shares the existing island berth and roofs, retires with
   const h=harness.harness({deterministic:true,fullDisplay:true});
   h.sandbox.URLSearchParams=URLSearchParams;
   h.sandbox.location.search='?coastArt=B&seaScenery=1&harborLife=1&coastHinterland=1&coastOuterPort=1';
-  const M=h.api.meguruMod,world=M.createSimulation({world3d:true,registry:M.buildRegistry(),regionId:'jungle'}).world;
+  const M=h.api.meguruMod,sim=M.createSimulation({world3d:true,registry:M.buildRegistry(),regionId:'jungle'}),world=sim.world;
   const {objects}=M.worldObjects3d(world),terrain=terrainGrid(world,M,objects);
   const room=world.harbour.facilities[0];
   const scene=new T.Scene(),roof=new T.Group(),cameraBoxes=[],owned=[];
@@ -44,12 +44,23 @@ test('the tidal habitat shares the existing island berth and roofs, retires with
   for(const p of posts){
     const fork=world.spots.find(s=>s.id===p.id);
     assert.ok(world.obstacles.some(o=>o.kind==='post'&&o.x===p.x&&o.z===p.z&&o.hw===6));
-    assert.ok(Math.hypot(fork.x-p.x,fork.z-p.z)>64,'the pole sits clear of the junction centre');
+    for(const {a,b} of world.segments){
+      const dx=b.x-a.x,dz=b.z-a.z;
+      const along=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.z-a.z)*dz)/(dx*dx+dz*dz||1)));
+      assert.ok(Math.hypot(p.x-a.x-dx*along,p.z-a.z-dz*along)>80,'the pole stays out of all walking lines');
+    }
     for(const direction of p.signs){
       const dest=world.spots.find(s=>s.id===direction.target);
       const dx=dest.x-fork.x,dz=dest.z-fork.z;
       assert.ok((dx*direction.ux+dz*direction.uz)/Math.hypot(dx,dz)>.999,'timber finger points down the real trail');
     }
+  }
+  for(const fixture of [root,...posts]){
+    sim.setPlayer(fixture.x,fixture.z-72);sim.setCameraMotion(false);sim.camera.yaw=0;
+    for(let i=0;i<75;i++)sim.step(.02,{x:0,y:-1},true);
+    const separation=fixture.z-sim.player.z;
+    assert.ok(separation>=28 && separation<39,'walking straight into the visible base stops on its approach side');
+    assert.equal(sim.player.x,fixture.x);
   }
   const crabs=scene.getObjectByName('island-fringe:fiddler-crabs');
   const z=855,home={x:M.shoreX(world,z)+52+2*9,z},safe={x:home.x+175,z};
