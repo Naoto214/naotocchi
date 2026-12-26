@@ -109,7 +109,7 @@ export function atlasLocal(data){
   };
   const half=world.halfW*scale,len=world.len*scale;
   const m=mesh(42,75,[-half,half,0,len],sample);
-  const contours=[];
+  const contours=[],lakeBanks=[];
   if(world.expeditionWetland){
     // Contours use the walking mesh. They expose the low rise and opposite
     // ridge even on a phone where the surveyed vertical scale is subtle.
@@ -127,18 +127,14 @@ export function atlasLocal(data){
         if(cut.length===2)contours.push(cut);
       }
     }
-    // Reuse the surveyed strip width and tangent, including its narrowing
-    // mouth. Put water faces into the same depth sort as the land.
+    // The shoreline is a cartographic overlay. Mixing long water triangles
+    // into a painter sort of short land triangles would stripe the basin.
     const wet=world.expeditionWetland;
     const samples=[wet.section(0),...wet.pts.filter(q=>q.z>0 && q.z<world.len),wet.section(world.len)];
-    const first=m.points.length;
     samples.forEach((q,i)=>{
       const a=samples[Math.max(0,i-1)],b=samples[Math.min(samples.length-1,i+1)];
       const dx=b.x-a.x,dz=b.z-a.z,f=q.w*.88/(Math.hypot(dx,dz)||1);
-      for(const side of [-1,0,1])m.points.push({x:(q.x+side*dz*f)*scale,z:(q.z-side*dx*f)*scale,h:-9*scale,color:side?'#7bb6b7':'#5b9da7'});
-      if(i)for(let j=0;j<2;j++){
-        const k=first+(i-1)*3+j;m.faces.push([k,k+1,k+3],[k+1,k+4,k+3]);
-      }
+      lakeBanks.push([-1,1].map(side=>[(q.x+side*dz*f)*scale,(q.z-side*dx*f)*scale,-9*scale]));
     });
   }
   const markers=(world.spots||[]).filter(s=>(world.expeditionWetland && shoreStops.includes(s.id))||s.hub||['fishmarket','quay','breakwater','rockpool','farCape','islandPier','reedbed','reedbridge','springbank'].includes(s.id)).map(s=>({id:s.id,x:s.x*scale,z:s.z*scale,label:s.label||s.name||s.id}));
@@ -148,7 +144,7 @@ export function atlasLocal(data){
   const shelf=world.harbour?.artStudy?.reefWalk;
   if(shelf){const bank=shore(world,shelf.z);lines.push([[bank*scale,shelf.z*scale],[(bank-shelf.reach)*scale,shelf.z*scale]]);markers.push({x:(bank-320)*scale,z:shelf.z*scale,label:'海食洞'});}
   if(world.harbour){const p=world.harbour.dock;lines.push([[p.ramp*scale,p.z*scale],[p.end*scale,p.z*scale]]);}
-  return {...m,markers,sample,lines,contours,span:Math.max(len,half*2)*1.18,cx:0,cz:len/2};
+  return {...m,markers,sample,lines,contours,lakeBanks,span:Math.max(len,half*2)*1.18,cx:0,cz:len/2};
 }
 function shaded(hex,k){
   const n=parseInt(hex.slice(1),16);
@@ -193,6 +189,13 @@ export function openRelief(host,data,onClose){
       const [a,b,c]=f.map(i=>pts[i]),p=model.points[f[0]],q=model.points[f[2]];
       ctx.fillStyle=shaded(p.color,Math.max(.74,Math.min(1.15,.96+(p.h-q.h)*.32)));
       ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(c[0],c[1]);ctx.closePath();ctx.fill();ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=.55;ctx.stroke();
+    }
+    if(model.lakeBanks?.length){
+      const banks=model.lakeBanks;
+      ctx.beginPath();ctx.moveTo(...project(...banks[0][0]).slice(0,2));
+      for(const q of banks)ctx.lineTo(...project(...q[0]).slice(0,2));
+      for(let i=banks.length-1;i>=0;i--)ctx.lineTo(...project(...banks[i][1]).slice(0,2));
+      ctx.closePath();ctx.fillStyle='#72abb1';ctx.fill();
     }
     if(model.contours?.length){
       ctx.beginPath();
