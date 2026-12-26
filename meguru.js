@@ -2751,7 +2751,7 @@
     }
     function appendHarbourObstacles(world, out) {
       if (islandFringeOn(world)) {
-        world.harbour.trailPosts=[['islandBeach',-49,48],['clearing',-74,63]].map(([id,dx,dz])=>{
+        world.harbour.trailPosts=[['islandBeach',-30,135],['clearing',-96,142]].map(([id,dx,dz])=>{
           const spot=world.spots.find(s=>s.id===id);
           return {id,x:spot.x+dx,z:spot.z+dz};
         });
@@ -3630,11 +3630,7 @@
       if(shelf){
         // Both margins of the wave-cut platform are offset in real walking
         // coordinates. The fossil bed keeps its original accessible shoulder.
-        shelf.spanAt=d=>{
-          const fan=30*(1-clamp((d+40)/145,0,1)),groove=Math.sin((d+21)*.026),tongue=Math.cos(d*.014-.7);
-          return [shelf.z-(shelf.half+fan+14*groove+13*tongue),
-            shelf.z+shelf.half+fan+22*Math.sin(d*.0235+.7)+16*Math.cos(d*.040-.8)];
-        };
+        shelf.spanAt=erodedShelfSpan;
       }
       world.maxX=6170;world.len=dz+local.len;
       const imported=[];
@@ -4282,6 +4278,11 @@
               return {...p,struct:'searock',size:Math.min(143,p.size*.29)};
             }
             if(p.mid==='hero:seacave')return {...p,size:p.size*.51};
+            if(dx>236 && dx<490 && Math.abs(dz)<90 && objectType3d(p)==='palm'){
+              // Leave a view across the east bank. A trunk in the viewing
+              // corridor previously forced the near plane into the sandy floor.
+              return {...p,z:spring.z+144+34*Math.sin(dx*.018)};
+            }
             if(p.struct==='searock' && p.layer==='side' && d<670)return {...p,size:p.size*.59};
             if(d>spring.r*1.54 || p.mid || p.landmark)return p;
             const a=d>1?Math.atan2(dz,dx):.8,r=spring.r*(1.91+.12*Math.cos(a*5));
@@ -5062,6 +5063,12 @@
       const pts = t.pts; if (z <= pts[0][1]) return pts[0][0]; if (z >= pts[pts.length - 1][1]) return pts[pts.length - 1][0];
       for (let i = 0; i < pts.length - 1; i++) { const [ax, az] = pts[i], [bx, bz] = pts[i + 1]; if (z >= az && z <= bz) return ax + (bx - ax) * ((z - az) / (bz - az || 1)); }
       return pts[pts.length - 1][0];
+    }
+    function erodedShelfSpan(d){
+      const fan=30*(1-clamp((d+40)/145,0,1));
+      const left=14*Math.sin((d+21)*.026)+13*Math.cos(d*.014-.7);
+      const right=22*Math.sin(d*.0235+.7)+16*Math.cos(d*.040-.8);
+      return [this.z-this.half-fan-left,this.z+this.half+fan+right];
     }
     function reefShelfY(world,x,z){
       const shelf=world.harbour?.artStudy?.reefWalk;
