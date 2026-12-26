@@ -26,3 +26,60 @@ test('the shared mid-ocean position and the velocity agree at the shore handoff'
   assert.equal(after.z,before.z);
   assert.equal(after.cover,before.cover);
 });
+
+import {toSeaChart,fromSeaChart,voyageNavigation} from '../../../art/coast/offshore-passage.mjs';
+import {relief} from '../../../art/coast/voyage-relief.mjs';
+
+test('surveyed bearings, optional outer port, boat position and navigation paper share coordinates',()=>{
+  for(const outer of [true,false]){
+    const nav=voyageNavigation(outer);
+    for(const id of ['sea','jungle']){
+      const berth=outer && id==='sea'?relief.sea.outerBerth:relief[id].berth;
+      const origin=nav.position(id==='jungle',0);
+      assert.ok(Math.hypot(nav.local(id,origin).x-berth.x,nav.local(id,origin).z-berth.z)<1e-8);
+      assert.ok(nav.chart.includes(id==='jungle'?'島の港':outer?'本土の外港':'本土の港'));
+      for(const p of [.05,.18,.47,.5,.53,.82,.95]){
+        const point=nav.position(id==='jungle',p),back=nav.position(id!=='jungle',1-p);
+        assert.ok(Math.hypot(point.x-back.x,point.z-back.z)<1e-8);
+        const local=fromSeaChart(id,point),recovered=toSeaChart(id,local.x,local.z);
+        assert.ok(Math.hypot(point.x-recovered.x,point.z-recovered.z)<1e-8);
+        assert.deepEqual(nav.paper(point),{x:241+point.x*.015,y:73+point.z*.015});
+      }
+    }
+  }
+});
+
+import {harness} from '../../../tests/helpers/runtime-harness.cjs';
+import {openSeaPassage} from '../../../art/coast/offshore-passage.mjs';
+import * as T from '../../../vendor/three-0.170.0/three.module.min.js';
+
+test('the far coast follows the actual walkable shore at every baked cross section',()=>{
+  const h=harness({fullDisplay:true,deterministic:true});
+  h.sandbox.URLSearchParams=URLSearchParams;
+  h.sandbox.location.search='?coastArt=B&seaScenery=1&harborLife=1&coastHinterland=1';
+  const M=h.api.meguruMod,registry=M.buildRegistry();
+  for(const id of ['sea','jungle']){
+    const world=M.createSimulation({world3d:true,regionId:id,registry}).world;
+    const lod=relief[id];
+    assert.deepEqual({...world.harbour.berth},lod.berth);
+    for(const [z,x] of lod.rows)assert.ok(Math.abs(x-M.shoreX(world,z))<=.501);
+    assert.ok(lod.crowns.length>85);
+  }
+});
+
+test('a view away from the sea submits no nautical mesh while land keeps true three-dimensional bearings',()=>{
+  for(const id of ['sea','jungle']){
+    const scene=new T.Scene(),camera=new T.PerspectiveCamera(48,1,10,7800);
+    const update=openSeaPassage(T,scene,obj=>obj),land=scene.getObjectByName('voyage:surveyed-shores');
+    const local=relief[id].berth,view={world:{regionId:id},env:{time:'evening',weather:'sunny'}};
+    camera.position.set(local.x,150,-local.z);
+    camera.lookAt(local.x-3000,220,-local.z);
+    camera.updateMatrixWorld();
+    update(view,camera,{body:[0,1,0]},{});
+    assert.ok(land.visible && land.geometry.drawRange.count<land.geometry.index.count);
+    camera.lookAt(local.x+3000,220,-local.z);
+    camera.updateMatrixWorld();
+    update(view,camera,{body:[0,1,0]},{});
+    assert.equal(land.visible,false);
+  }
+});

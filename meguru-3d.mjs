@@ -228,6 +228,7 @@ function createHybridRenderer(M, o, opts) {
     get spriteStats() { return r2d.spriteStats; },
     get is3D() { return active; },
     soundscape() { return active ? r3d?.soundscape() : null; },
+    ferryChart() { return active ? r3d?.ferryChart() : null; },
     prepareFerryGround(world,budget) { if(active)r3d?.prepareFerryGround(world,budget); },
     get failed() { return failed; },
     capturePhoto() { return active ? r3d.capturePhoto() : Promise.resolve(null); },
@@ -1117,7 +1118,7 @@ export function walkPixelRatio(current,medianMs,harborLife=false,mobileBudget=fa
 
 function create3DRenderer(M, o, onLost) {
   let takePhoto=null;
-  let packetArt=null,passageArt=null,ferryModules=null;
+  let packetArt=null,passageArt=null,ferryModules=null,passageChart=null;
   const shoreFinds = new Set();
   const marketVisit = {tickets:2, meals:0, caught:0, crabSeen:false};
   const canvas2d = o.canvas;
@@ -2109,7 +2110,9 @@ function create3DRenderer(M, o, onLost) {
         else {
           ferryModules??=Promise.all([import('./art/coast/packet-boat.mjs'),import('./art/coast/offshore-passage.mjs')]);
           ferryModules.then(([packet,passage])=>{
-            packetArt=packet.outfitPacketBoat;passageArt=passage.openSeaPassage;fitBoat();
+            packetArt=packet.outfitPacketBoat;passageArt=passage.openSeaPassage;
+            passageChart=passage.voyageNavigation(flags.get('coastHinterland')==='1' && flags.get('coastOuterPort')==='1');
+            fitBoat();
           }).catch(err=>{ferryModules=null;console.warn('Packet boat fittings',err);});
         }
       }
@@ -3073,7 +3076,7 @@ function create3DRenderer(M, o, onLost) {
     for (const x of b.disposables) if (x && x.dispose) dispose(x);
   }
   return {
-    draw,prepareFerryGround,
+    draw,prepareFerryGround, ferryChart:()=>passageChart,
     soundscape() {
       if(lastView?.sailing && built?.air) {
         const air=built.air,passage=lastView.sailing.passage;

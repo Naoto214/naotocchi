@@ -15,7 +15,7 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[3]
 SAIL_PROBE = """
   window.qaSail={progress,swapped:trip.swapped,deck:[deck.across,deck.along],
-    yaw:sim.camera.yaw,chartOpen:!seaChart.hidden,chart:[Number(shipDot.getAttribute('cx')),Number(shipDot.getAttribute('cy'))]};
+    yaw:sim.camera.yaw,local:[motion.x,motion.z],region:sim.world.regionId,seaPoint:chart&&[chart.x,chart.z],chartOpen:!seaChart.hidden,chart:[Number(shipDot.getAttribute('cx')),Number(shipDot.getAttribute('cy'))]};
 """
 FRAME_PROBE = """
   if(view.sailing && window.qaSail){
@@ -34,6 +34,42 @@ FRAME_PROBE = """
       camera.layers.set(0);renderer.render(scene,camera);
       window.qaDeckShots.unfiltered=renderer.domElement.toDataURL('image/png').split(',')[1];
       camera.layers.mask=layerMask;renderer.render(scene,camera);
+    }
+    if(!window.qaMeasureTime && row.progress>.38 && row.progress<.72){
+      const land=built.sc.getObjectByName('voyage:surveyed-shores');
+      if(land?.visible && !window.qaDeckShots.horizon){
+        const capture=()=>renderer.domElement.toDataURL('image/png').split(',')[1];
+        window.qaDeckShots.horizon=capture();
+        row.shoreDraws=renderer.info.render.calls;
+        land.visible=false;renderer.render(scene,camera);
+        window.qaDeckShots.openWater=capture();row.waterDraws=renderer.info.render.calls;
+        land.visible=true;renderer.render(scene,camera);
+      }
+    }
+    if(window.qaInspectMark && !row.chartOpen){
+      const mark=window.qaInspectMark;window.qaInspectMark=null;
+      const land=built.sc.getObjectByName('voyage:surveyed-shores');
+      const capture=()=>renderer.domElement.toDataURL('image/png').split(',')[1];
+      const current=capture();land.visible=false;renderer.render(scene,camera);const previous=capture();
+      land.visible=true;renderer.render(scene,camera);
+      let paired;
+      if(window.qaProfileLand){
+        // Interleave both orders on the same animation frame, flushing WebGL
+        // before ending each sample. No graph rebuild, PNG or DOM in timing.
+        const gl=renderer.getContext(),measure=visible=>{
+          land.visible=visible;const start=performance.now();
+          renderer.render(scene,camera);gl.finish();
+          return performance.now()-start;
+        };
+        const off=[],on=[];
+        for(let i=0;i<16;i++){
+          if(i%2){on.push(measure(true));off.push(measure(false));}
+          else {off.push(measure(false));on.push(measure(true));}
+        }
+        land.visible=true;renderer.render(scene,camera);
+        paired={off,on,triangles:land.geometry.drawRange.count/3,total:renderer.info.render.triangles};
+      }
+      window.qaMarkFrame={current,previous,mark,row,paired};
     }
     frames.push(row);
   }
@@ -138,8 +174,16 @@ def route(page, dest, skip, folder):
             if not row['chartOpen']:
                 hidden_with_previous_dot += int(x != 0 or y != 0)
                 continue
-            travel = row['progress'] if dest == 'jungle' else 1-row['progress']
-            assert abs(x-(246-194*travel)) < 1e-6 and abs(y-(38+90*travel)) < 1e-6, row
+            # Project the actual local hull from its surveyed berth, independently
+            # of the game's navigation and rendering helpers.
+            lx,lz = row['local']
+            sx,sz = (-13000-lx-1362.8, -1040+lz-884.5) if row['region']=='jungle' else (lx+47.8,4924.5-lz)
+            assert math.dist([sx,sz],row['seaPoint'])<1e-6, row
+            assert abs(x-(241+sx*.015))<1e-6 and abs(y-(73+sz*.015))<1e-6, row
+        for row in frames:
+            if 'shoreDraws' in row:
+                result['shoreDraws']=row['shoreDraws']-row['waterDraws']
+                assert result['shoreDraws']==1, result
         result['chartFrames'] = sum(row['chartOpen'] for row in frames)
         result['hiddenFramesWithPreviousDot'] = hidden_with_previous_dot
         assert abs(math.remainder(after['yaw'] + after['hull'] - before['yaw'] - before['hull'], 2*math.pi)) < 1e-6
@@ -150,10 +194,42 @@ def route(page, dest, skip, folder):
     return result
 
 
+
+def sightseeing(page, folder, approach):
+    page.evaluate('''()=>{const r=__meguruRun,l=r.world.harbour.landing;r.setPlayer(l.x,l.z);}''')
+    act(page,'島行きのふねに のる')
+    results=[]
+    observations=[('島の港',p,[-13000,-1040]) for p in (.27,.51,.77)] if approach else [
+        ('三つ岩',.30,[-4290,-2760]),('白波瀬',.59,[-8230,1500])]
+    for i,(name,step,target) in enumerate(observations):
+        page.locator('#mgrMap').dispatch_event('click')
+        page.wait_for_function('p=>window.qaSail?.progress>=p && qaSail.chartOpen',arg=step,timeout=120000)
+        page.locator('[aria-label="航海図"]').screenshot(path=str(folder/f'mark-{i}-chart.png'))
+        page.evaluate('name=>{window.qaMarkFrame=null;window.qaInspectMark=name}',name)
+        page.get_by_role('button',name=name+'を甲板から見る').dispatch_event('click')
+        page.wait_for_function('!!window.qaMarkFrame')
+        data=page.evaluate('qaMarkFrame')
+        row=data['row']
+        eye=row['seaPoint']; sign=1 if row['region']=='sea' else -1
+        expected=math.atan2(sign*(target[0]-eye[0]),-sign*(target[1]-eye[1]))
+        assert abs(math.remainder(row['yaw']-expected,2*math.pi))<.22, row
+        assert not row['chartOpen']
+        for key in ['current','previous']:
+            (folder/f'mark-{i}-{key}.png').write_bytes(base64.b64decode(data[key]))
+        result={'mark':name,'routePosition':row['seaPoint'],'progress':row['progress'],'yaw':row['yaw']}
+        if data.get('paired'):
+            result['pairedMs']=data['paired']
+        results.append(result)
+    act(page,'桟橋へ おりる')
+    return results
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('url', help='local, QA-enabled expedition entry URL')
     parser.add_argument('out', type=Path)
+    parser.add_argument('--approach',action='store_true',help='In a marks-only run, watch the island port from three ranges')
+    parser.add_argument('--profile-relief',action='store_true',help='Interleave GPU-flushed relief on/off draws when using --marks-only')
+    parser.add_argument('--marks-only',action='store_true',help='Capture the two chart beacons from the moving deck')
     parser.add_argument('--webkit', help='optional WebKit pw_run.sh from the installed matching build')
     parser.add_argument('--measure-time',action='store_true',help='Time normal crossings without synchronous screenshot readbacks')
     parser.add_argument('--reduced-motion',action='store_true',help='Exercise the shorter, supported motion setting')
@@ -174,7 +250,9 @@ def main():
             qaStage.parts[name]=performance.now()-started;return result;
           };
         """)
-        page.on('pageerror',lambda error: print('Game page error:',str(error).splitlines()[0][:180],flush=True))
+        errors=[]
+        page.on('pageerror',lambda error: errors.append(str(error).splitlines()[0][:180]))
+        page.on('console',lambda msg: errors.append(msg.text[:180]) if 'Shader Error' in msg.text else None)
         page.route('**/meguru.js*', add_probe)
         page.route('**/meguru-3d.mjs*', add_probe)
         page.goto(args.url, wait_until='domcontentloaded')
@@ -183,7 +261,10 @@ def main():
         for label, value in [('時刻','evening'), ('季節','summer'), ('天候','sunny')]:
             page.eval_on_selector(f'select[aria-label="{label}"]','(e,v)=>{e.value=v;e.dispatchEvent(new Event("change"))}',value)
         result = {}
-        for skip in ((False,) if args.measure_time else (False, True)):
+        if args.marks_only:
+            page.evaluate('v=>{window.qaProfileLand=v;window.qaCrossingFrames=[];window.qaDeckShots={};window.qaPrep=[];}',args.profile_relief)
+            result['sightseeing']=sightseeing(page,args.out,args.approach)
+        for skip in (() if args.marks_only else (False,) if args.measure_time else (False, True)):
             caption = 'skip' if skip else 'ordinary'
             for destination in ('jungle','sea'):
                 key = f'{destination}-{caption}'
@@ -191,6 +272,7 @@ def main():
                 if skip:
                     assert result[key]['landing'] == result[f'{destination}-ordinary']['landing']
                 print(json.dumps({key:result[key]},ensure_ascii=False),flush=True)
+        assert not errors,errors
         (args.out / 'voyage.json').write_text(json.dumps(result, indent=2))
         browser.close()
 

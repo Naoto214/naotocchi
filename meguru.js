@@ -10443,10 +10443,20 @@
         const trip=trans, deck=trip.deck;
         trip.t=Math.min(trip.duration,trip.t+dt);
         const progress=trip.t/trip.duration;
+        const fromIsland=trip.g.from==='jungle';
+        if(trip.passageWind!=null && !trip.navigation){
+          trip.navigation=renderer.ferryChart?.();
+          if(trip.navigation){
+            seaChart.style.lineHeight='1.35';
+            seaChart.querySelector('[data-geography]').innerHTML=trip.navigation.chart;
+          }
+        }
+        const chart=trip.navigation?.position(fromIsland,progress);
         if (!seaChart.hidden) {
-          const k = trip.g.from==='sea' ? progress : 1-progress;
-          shipDot.setAttribute('cx', String(246-194*k));
-          shipDot.setAttribute('cy', String(38+90*k));
+          const k=fromIsland ? 1-progress : progress;
+          const dot=chart?trip.navigation.paper(chart):{x:246-194*k,y:38+90*k};
+          shipDot.setAttribute('cx', String(dot.x));
+          shipDot.setAttribute('cy', String(dot.y));
           seaChart.querySelector('output').textContent = (progress===1?'接岸':progress<.2?'出港':progress>.8?'入港':'外洋')+'　'+Math.round(progress*100)+'%';
         }
         // Switch coastal terrain only in open water, with the vessel and deck camera
@@ -10467,8 +10477,9 @@
           sim.camera.yaw=wrapAngle(sim.camera.yaw+wrapAngle(trip.lastYaw-yaw));
         }
         trip.lastYaw=yaw;
-        const motion={x:berth.x-6500*ease,z:berth.z+520*slip,yaw,speed:Math.min(1,offshore*5)};
-        if(trip.passageWind!=null)motion.passage={fromIsland:trip.g.from==='jungle',progress,wind:trip.passageWind};
+        const local=chart ? trip.navigation.local(sim.world.regionId,chart) : {x:berth.x-6500*ease,z:berth.z+520*slip};
+        const motion={...local,yaw,speed:Math.min(1,offshore*5)};
+        if(trip.passageWind!=null)motion.passage={fromIsland,progress,wind:trip.passageWind,chart};
         const look=sim.camera.yaw, input=seaChart.hidden ? pad.vector() : {x:0,y:0};
         const dx=Math.cos(look)*input.x-Math.sin(look)*input.y;
         const dz=-Math.sin(look)*input.x-Math.cos(look)*input.y;
@@ -11450,8 +11461,20 @@
       seaChart.hidden=true;
       seaChart.setAttribute('role','region');seaChart.setAttribute('aria-label','航海図');
       seaChart.style.cssText='position:absolute;inset:12% 4% auto;padding:12px;background:#f4f0de;color:#24474a;border:2px solid #82725a;border-radius:12px;z-index:8;text-align:center;box-shadow:0 3px 12px #0004';
-      seaChart.innerHTML='<strong></strong><svg style="display:block;position:static;width:100%;height:auto;max-height:24vh" viewBox="0 0 300 156" aria-label="船の現在位置"><rect width="300" height="156" rx="8" fill="#b9dbda"/><path fill="#8fae7c" d="M175 0H300V76L269 68 250 45 229 41 219 24Z M15 143Q1 109 40 105Q60 103 75 135L62 149Z"/><path d="M246 38L52 128" stroke="#567e82" stroke-dasharray="5 3" fill="none"/><g font-size="13" fill="#193e41"><text x="218" y="22">本土の港</text><text x="65" y="148">ジャングル島</text></g><circle r="6" stroke="#fff" stroke-width="2" fill="#ae492c"/></svg><output></output> <button type="button" class="mg-tap-btn">甲板へ戻る</button>';
+      seaChart.innerHTML='<strong></strong><svg style="display:block;position:static;width:100%;height:auto;max-height:24vh" viewBox="0 0 300 156" aria-label="船の現在位置"><rect width="300" height="156" rx="8" fill="#b9dbda"/><g data-geography><path fill="#8fae7c" d="M175 0H300V76L269 68 250 45 229 41 219 24Z M15 143Q1 109 40 105Q60 103 75 135L62 149Z"/><path d="M246 38L52 128" stroke="#567e82" stroke-dasharray="5 3" fill="none"/><g font-size="13" fill="#193e41"><text x="218" y="22">本土の港</text><text x="65" y="148">ジャングル島</text></g></g><circle r="6" stroke="#fff" stroke-width="2" fill="#ae492c"/></svg><output></output> <button type="button" class="mg-tap-btn">甲板へ戻る</button>';
       const shipDot=seaChart.querySelector('circle');
+      function lookAtSeaMark(event){
+        const mark=event.target.closest('[data-seamark]');
+        if(!mark || !trans?.navigation || (event.type==='keydown' && !['Enter',' '].includes(event.key)))return;
+        const chart=trans.navigation.position(trans.g.from==='jungle',trans.t/trans.duration);
+        const yaw=trans.navigation.bearing(sim.world.regionId,chart,Number(mark.dataset.seamark));
+        if(yaw==null)return;
+        event.preventDefault();
+        sim.camera.yaw=yaw;
+        seaChart.hidden=true;mapBtn.focus();
+      }
+      seaChart.addEventListener('click',lookAtSeaMark);
+      seaChart.addEventListener('keydown',lookAtSeaMark);
       seaChart.querySelector('button').onclick=()=>{seaChart.hidden=true;mapBtn.focus();};
       wrap.appendChild(seaChart);
       if(/[?&]harborLife=1(?:&|$)/.test(q) && !/[?&]scene=device(?:&|$)/.test(q)){
