@@ -1,0 +1,459 @@
+{
+  "baseline": "c7baf162",
+  "candidate": "253a6e3d",
+  "renderer": "Chromium / Linux SwiftShader, iPhone 13 viewport, DPR 1, complete game scene",
+  "views": [
+    {
+      "name": "grove-day",
+      "x": 3300,
+      "z": 4770,
+      "yaw": -25,
+      "pitch": -0.03,
+      "season": "summer",
+      "time": "day",
+      "baseline": [
+        69,
+        225280
+      ],
+      "candidate": [
+        72,
+        240880
+      ],
+      "actualCameraBaseline": [
+        3483.48,
+        186.54,
+        -4376.53
+      ],
+      "actualCameraCandidate": [
+        3483.48,
+        186.54,
+        -4376.53
+      ]
+    },
+    {
+      "name": "grove-reverse",
+      "x": 3300,
+      "z": 4770,
+      "yaw": 145,
+      "pitch": -0.03,
+      "season": "summer",
+      "time": "day",
+      "baseline": [
+        54,
+        162111
+      ],
+      "candidate": [
+        57,
+        177094
+      ],
+      "actualCameraBaseline": [
+        3051.12,
+        178.63,
+        -5125.43
+      ],
+      "actualCameraCandidate": [
+        3051.12,
+        178.63,
+        -5125.43
+      ]
+    },
+    {
+      "name": "grove-evening",
+      "x": 3300,
+      "z": 4770,
+      "yaw": -25,
+      "pitch": -0.03,
+      "season": "summer",
+      "time": "evening",
+      "baseline": [
+        69,
+        225280
+      ],
+      "candidate": [
+        72,
+        240880
+      ],
+      "actualCameraBaseline": [
+        3483.38,
+        178.63,
+        -4376.75
+      ],
+      "actualCameraCandidate": [
+        3483.38,
+        178.63,
+        -4376.75
+      ]
+    },
+    {
+      "name": "autumn-margin",
+      "x": 3355,
+      "z": 4685,
+      "yaw": 6,
+      "pitch": 0.02,
+      "season": "autumn",
+      "time": "evening",
+      "baseline": [
+        65,
+        213990
+      ],
+      "candidate": [
+        68,
+        234344
+      ],
+      "actualCameraBaseline": [
+        3310.35,
+        200.17,
+        -4260.16
+      ],
+      "actualCameraCandidate": [
+        3310.35,
+        200.17,
+        -4260.16
+      ]
+    },
+    {
+      "name": "grove-winter",
+      "x": 3300,
+      "z": 4770,
+      "yaw": -25,
+      "pitch": -0.03,
+      "season": "winter",
+      "time": "day",
+      "baseline": [
+        65,
+        223624
+      ],
+      "candidate": [
+        68,
+        206464
+      ],
+      "actualCameraBaseline": [
+        3483.38,
+        178.63,
+        -4376.75
+      ],
+      "actualCameraCandidate": [
+        3483.38,
+        178.63,
+        -4376.75
+      ]
+    },
+    {
+      "name": "brook-to-grove",
+      "x": 4130,
+      "z": 4360,
+      "yaw": 10,
+      "pitch": 0.025,
+      "season": "spring",
+      "time": "day",
+      "baseline": [
+        69,
+        183934
+      ],
+      "candidate": [
+        69,
+        187577
+      ],
+      "actualCameraBaseline": [
+        4055.95,
+        187.69,
+        -3940.03
+      ],
+      "actualCameraCandidate": [
+        4055.95,
+        187.69,
+        -3940.03
+      ]
+    },
+    {
+      "name": "ridge-to-valley",
+      "x": 3705,
+      "z": 8855,
+      "yaw": 164,
+      "pitch": -0.055,
+      "season": "summer",
+      "time": "day",
+      "baseline": [
+        74,
+        198248
+      ],
+      "candidate": [
+        74,
+        200438
+      ],
+      "actualCameraBaseline": [
+        3584.59,
+        1000.17,
+        -9274.94
+      ],
+      "actualCameraCandidate": [
+        3584.59,
+        1000.17,
+        -9274.94
+      ]
+    },
+    {
+      "name": "clearing-east",
+      "x": 3325,
+      "z": 4870,
+      "yaw": 70,
+      "pitch": 0.04,
+      "season": "summer",
+      "time": "day",
+      "baseline": [
+        76,
+        177849
+      ],
+      "candidate": [
+        79,
+        192135
+      ],
+      "actualCameraBaseline": [
+        2926.39,
+        208.68,
+        -4724.92
+      ],
+      "actualCameraCandidate": [
+        2926.39,
+        208.68,
+        -4724.92
+      ]
+    },
+    {
+      "name": "clearing-west-evening",
+      "x": 3325,
+      "z": 4870,
+      "yaw": -110,
+      "pitch": 0.05,
+      "season": "summer",
+      "time": "evening",
+      "baseline": [
+        135,
+        233500
+      ],
+      "candidate": [
+        138,
+        250545
+      ],
+      "actualCameraBaseline": [
+        3722.53,
+        204.72,
+        -5014.69
+      ],
+      "actualCameraCandidate": [
+        3722.53,
+        204.72,
+        -5014.69
+      ]
+    },
+    {
+      "name": "spring-margin",
+      "x": 3195,
+      "z": 4644,
+      "yaw": 30,
+      "pitch": 0,
+      "season": "spring",
+      "time": "day",
+      "baseline": [
+        66,
+        210725
+      ],
+      "candidate": [
+        69,
+        236262
+      ],
+      "actualCameraBaseline": [
+        2980,
+        185.0,
+        -4271.61
+      ],
+      "actualCameraCandidate": [
+        2980,
+        185.0,
+        -4271.61
+      ]
+    }
+  ],
+  "ordering": "Each render pair is [submitted calls, submitted triangles].",
+  "webkitWalk": {
+    "spring": {
+      "visible": true,
+      "birds": [
+        {
+          "mode": "落ち葉で採餌",
+          "x": 3352.718686366215,
+          "y": 0.4500041775967083,
+          "z": 4821.147474921478
+        },
+        {
+          "mode": "落ち葉で採餌",
+          "x": 3241.2769070799286,
+          "y": 0.45000136105705557,
+          "z": 4723.834371233733
+        }
+      ],
+      "frame": 19
+    },
+    "ordinaryWalkTowardFeeder": {
+      "bird": 0,
+      "xz": [
+        3321.7538765783534,
+        4837.462515675381
+      ],
+      "steps": 12
+    },
+    "approach": {
+      "visible": true,
+      "birds": [
+        {
+          "mode": "飛翔",
+          "x": 3352.718686366215,
+          "y": 0.4500041775967083,
+          "z": 4821.147474921478
+        },
+        {
+          "mode": "落ち葉で採餌",
+          "x": 3241.2769070799286,
+          "y": 0.45000136105705557,
+          "z": 4723.834371233733
+        }
+      ],
+      "frame": 20
+    },
+    "landOnBranch": {
+      "visible": true,
+      "birds": [
+        {
+          "mode": "枝で休む",
+          "x": 3384.484430641369,
+          "y": 134.8112246480118,
+          "z": 4942.992509292235
+        },
+        {
+          "mode": "落ち葉で採餌",
+          "x": 3241.2769070799286,
+          "y": 0.45000136105705557,
+          "z": 4723.834371233733
+        }
+      ],
+      "frame": 28
+    },
+    "stepBack": 10,
+    "feedingAgain": {
+      "visible": true,
+      "birds": [
+        {
+          "mode": "落ち葉で採餌",
+          "x": 3333.7386481259155,
+          "y": 0.4500060215866342,
+          "z": 4852.781200073904
+        },
+        {
+          "mode": "落ち葉で採餌",
+          "x": 3220.299707079929,
+          "y": 0.5131288563238863,
+          "z": 4697.624391233733
+        }
+      ],
+      "frame": 64
+    },
+    "evening": {
+      "visible": true,
+      "birds": [
+        {
+          "mode": "枝で休む",
+          "x": 3384.484430641369,
+          "y": 134.8112246480118,
+          "z": 4942.992509292235
+        },
+        {
+          "mode": "枝で休む",
+          "x": 3168.016392359161,
+          "y": 138.7584204684561,
+          "z": 4641.877167140205
+        }
+      ],
+      "frame": 73
+    },
+    "errors": []
+  },
+  "softwareFrames": {
+    "notes": "24 rendered intervals each, sequential pages, iPhone 13 viewport DPR 1, Linux SwiftShader under other concurrent browser workloads; timing is not an iPhone frame rate",
+    "regions": {
+      "prior": {
+        "samples": [
+          7333,
+          4483.200000000012,
+          3249.7999999999884,
+          3066.5,
+          6433.100000000006,
+          4783.200000000012,
+          2933.1999999999825,
+          2749.899999999994,
+          2499.8000000000175,
+          2816.600000000006,
+          2933.1999999999825,
+          3583.2000000000116,
+          3000,
+          4199.6999999999825,
+          4866.5,
+          4016.5,
+          16.70000000001164,
+          3499.7999999999884,
+          2733.3000000000175,
+          4549.6999999999825,
+          3000,
+          2383.2000000000116,
+          1799.8999999999942,
+          2216.600000000006
+        ],
+        "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "drawMsAvg": 1074.6285714286778,
+        "drawMsP95": 7243.900000002235,
+        "calls": 69,
+        "triangles": 225280,
+        "textures": 36,
+        "geometries": 148,
+        "pixelRatio": 1,
+        "medianSoftwareFrameMs": 3033.25
+      },
+      "release": {
+        "samples": [
+          2649.9000000000015,
+          3583.0999999999985,
+          5883.100000000006,
+          4300,
+          4883,
+          8266.399999999994,
+          3433.199999999997,
+          3233.2000000000116,
+          3799.899999999994,
+          3816.5,
+          3866.399999999994,
+          5983.200000000012,
+          5049.699999999997,
+          3099.899999999994,
+          2800,
+          2849.800000000003,
+          3783.199999999997,
+          3349.9000000000087,
+          4116.5,
+          4716.399999999994,
+          4849.799999999988,
+          4333.200000000012,
+          3683.2000000000116,
+          4783.099999999977
+        ],
+        "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "drawMsAvg": 451.9088235295871,
+        "drawMsP95": 3951.300000000745,
+        "calls": 72,
+        "triangles": 240850,
+        "textures": 39,
+        "geometries": 151,
+        "pixelRatio": 1,
+        "medianSoftwareFrameMs": 3841.45
+      }
+    }
+  }
+}
