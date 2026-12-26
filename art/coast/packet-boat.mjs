@@ -1,20 +1,42 @@
 // Built in actor heights in the vessel's own coordinate frame. One static
 // draw for the fittings on both sea charts, including while under way.
 export function outfitPacketBoat(T,root,keep){
-  const xyz=[],rgb=[];const ink=new T.Color();
+  let xyz=[],rgb=[],indices=[];
+  const ink=new T.Color();
   const V=(x,y,z)=>new T.Vector3(x,y,z);
-  function triangle(a,b,c,paint){
-    ink.set(paint);
-    for(const p of [a,b,c]){xyz.push(p.x,p.y,p.z);rgb.push(ink.r,ink.g,ink.b);}
+  function vertex(p,paint) {
+    ink.set(paint);xyz.push(p.x,p.y,p.z);rgb.push(ink.r,ink.g,ink.b);
   }
-  function quad(a,b,c,d,paint){triangle(a,b,c,paint);triangle(a,c,d,paint);}
-  function pipe(a,b,r,paint,endR=r,n=8){
+  function triangle(a,b,c,paint){
+    const first=xyz.length/3;
+    for(const p of [a,b,c])vertex(p,paint);
+    indices.push(first,first+1,first+2);
+  }
+  function quad(a,b,c,d,paint){
+    const first=xyz.length/3;
+    for(const p of [a,b,c,d])vertex(p,paint);
+    indices.push(first,first+1,first+2,first,first+2,first+3);
+  }
+  function pipe(a,b,r,paint,endR=r,n=8,cap=true){
     const axis=b.clone().sub(a).normalize();
     const u=axis.clone().cross(Math.abs(axis.y)>.9?V(1,0,0):V(0,1,0)).normalize(),v=axis.clone().cross(u);
     const around=(p,rad,i)=>p.clone().addScaledVector(u,rad*Math.cos(i*2*Math.PI/n)).addScaledVector(v,rad*Math.sin(i*2*Math.PI/n));
     for(let i=0;i<n;i++){const p=around(a,r,i),q=around(a,r,i+1),s=around(b,endR,i),t=around(b,endR,i+1);
-      quad(p,q,t,s,paint);triangle(b,s,t,paint);}
+      quad(p,q,t,s,paint);if(cap)triangle(b,s,t,paint);}
   }
+  function box(x,y,z,w,h,d,paint){
+    const corners=[[-1,-1,-1],[1,-1,-1],[1,-1,1],[-1,-1,1],[-1,1,-1],[1,1,-1],[1,1,1],[-1,1,1]]
+      .map(([u,v,t])=>V(x+u*w/2,y+v*h/2,z+t*d/2));
+    for(const [a,b,c,e] of [[0,1,2,3],[7,6,5,4],[4,5,1,0],[5,6,2,1],[6,7,3,2],[7,4,0,3]])
+      quad(corners[a],corners[b],corners[c],corners[e],paint);
+  }
+  const rig={
+    box,
+    rod:(a,b,r,color,sides=5)=>pipe(V(...a),V(...b),r,color,r,sides,false),
+    tri:(a,b,c,color)=>triangle(V(...a),V(...b),V(...c),color),
+    quad:(a,b,c,d,color)=>quad(V(...a),V(...b),V(...c),V(...d),color)
+  };
+  const cream='#f3d99c',trim='#a56d45';
   // Clinker seams follow the actual sheer. Transom and foredeck stay open.
   const hull=[[-4,.035],[-3.72,.55],[-3.05,1.04],[-2.35,1.29],[-1,1.35],[1.9,1.35],[3.25,1.25],[3.88,1],[4,.79]];
   for(let j=1;j<hull.length;j++){
@@ -47,9 +69,9 @@ export function outfitPacketBoat(T,root,keep){
   // Warm reflected sky above the darker glass of the sea. Opaque glass keeps
   // the promenade and the cabin correctly occluded as the camera goes around.
   function pane(lowA,lowB,highB,highA,low,high) {
-    for(const [point,color] of [[lowA,low],[lowB,low],[highB,high],[lowA,low],[highB,high],[highA,high]]) {
-      ink.set(color); xyz.push(point.x,point.y,point.z); rgb.push(ink.r,ink.g,ink.b);
-    }
+    const first=xyz.length/3;
+    vertex(lowA,low);vertex(lowB,low);vertex(highB,high);vertex(highA,high);
+    indices.push(first,first+1,first+2,first,first+2,first+3);
   }
   for(const side of [-1,1]) {
     for(const z of [-2.36,-1.84,-1.32,-.8,-.28]) {
@@ -72,12 +94,7 @@ export function outfitPacketBoat(T,root,keep){
     quad(V(side*.99,2.91,-2.69),V(side*.99,2.91,-.655),V(0,3.008,-.655),V(0,3.008,-2.69), '#778780');
     for (const z of [-2.69,-.655])
       triangle(V(side*.99,2.91,z),V(0,2.91,z),V(0,3.008,z),'#7c735b');
-    const ringCenter=V(side*1.009,1.04,-1.15);
-    for(let i=0;i<16;i++) {
-      const a=i*Math.PI/8,b=(i+1)*Math.PI/8;
-      const rim=(angle,r)=>V(ringCenter.x,ringCenter.y+r*Math.cos(angle),ringCenter.z+r*Math.sin(angle));
-      quad(rim(a,.134),rim(b,.134),rim(b,.201),rim(a,.201),i%4<2?'#bf543c':'#e9d9ad');
-    }
+
   }
   // Window faces on the chart-room ends also catch the sky at oblique angles.
   for(const z of [-2.611,-.719]) {
@@ -86,14 +103,90 @@ export function outfitPacketBoat(T,root,keep){
       pane(p(2.27,-.207),p(2.27,.207),p(2.67,.207),p(2.67,-.207),'#324d53','#8fa6a4');
     }
   }
+  // Cabin joinery and ventilators follow the moving ferry in actor units.
+  for(const s of [-1,1]){
+    for(const z of [-2.36,-1.84,-1.32,-.8,-.28]){
+      rig.box(s*.999,1.36,z,.026,.54,.023,cream);
+      rig.box(s*1.002,1.10,z,.045,.033,.45,trim);
+    }
+    for(const z of [-2.4,-1.85,-1.25,-.67])rig.box(s*.998,1.72,z,.025,.12,.075,'#68838a');
+    for(const z of [-2.2,-1.18]){
+      rig.box(s*.815,2.49,z,.034,.43,.028,cream);
+    }
+    // Shallow rubbing strips sit outside the hull, beneath the boarding edge.
+    for(let j=0;j<5;j++){
+      const z=-2.23+j*.9;
+      rig.rod([s*1.275,.32,z],[s*1.286,.32,z+.88],.021,'#b58a63',5);
+    }
+  }
+  // Turned lifebelts project from their teak cradles and remain on the
+  // cabin sidewalls, well above the open brow. Quarter bands are woven line.
+  for(const side of [-1,1]){
+    for(const z of [-2.6,-.45]){
+      const cx=side*1.013, cy=1.01, radius=.193;
+      rig.box(cx,cy,z,.042,.39,.32,'#8a654a');
+      for(let j=0;j<16;j++){
+        const circle=i=>{
+          const a=i*Math.PI/8;
+          return [cx+side*.07,cy+radius*Math.cos(a),z+radius*Math.sin(a)];
+        };
+        rig.rod(circle(j),circle(j+1),.044,j%4===0?'#efe2ba':'#c25f36',6);
+      }
+    }
+    // Raised bronze cabin lettering reads as a small gilded fish crest.
+    const cx=side*1.016;
+    rig.quad([cx,1.04,-1.68],[cx,1.10,-1.52],[cx,1.055,-1.33],[cx,.995,-1.51],'#d5ad68');
+    rig.tri([cx,1.055,-1.35],[cx,1.115,-1.23],[cx,.995,-1.23],'#c49159');
+  }
+  // Aft-facing varnished doors, round glazed deadlights and rolled metal
+  // drip-edge. Glazing lies against the cabin, clear of the playable deck.
+  for(const x of [-.61,.61]){
+    const ring=(r,j,z)=>[x+r*Math.cos(j*Math.PI/8),1.36+r*Math.sin(j*Math.PI/8),z];
+    for(let j=0;j<16;j++){
+      rig.quad(ring(.167,j,.257),ring(.167,j+1,.257),ring(.135,j+1,.266),ring(.135,j,.266),j<8?'#eed19a':'#917555');
+      rig.tri([x,1.36,.264],ring(.135,j,.264),ring(.135,j+1,.264),j<8?'#87a9ad':'#557d84');
+    }
+  }
+  for(const s of [-1,1])rig.box(s*.322,1.10,.301,.045,1.20,.043,'#98704e');
+  for(const x of [-.24,.24])rig.box(x,.94,.303,.027,.50,.028,'#758274');
+  rig.box(.18,1.13,.33,.14,.032,.032,'#dbb779');
+  rig.rod([-1.07,1.93,.365],[1.07,1.93,.365],.043,'#ae855c',8);
+  // The curved spray rail follows the bow stations instead of cutting
+  // across the prow like a straight board.
+  const fair=[[3.74,.49],[3.46,.73],[3.05,1.01],[2.65,1.13]];
+  for(const s of [-1,1])for(let j=1;j<fair.length;j++){
+    const [pz,pw]=fair[j-1],[z,w]=fair[j];
+    rig.rod([s*pw,.55,-pz],[s*w,.55,-z],.029,'#e0c9a2',6);
+  }
+  for(let j=0;j<13;j++){
+    const z=1.2+j*.195;
+    const width=Math.min(1.96,2.18-.27*Math.max(0,z-2.4));
+    rig.box(0,.5035,z,width,.008,.016,'#986b4b');
+  }
+  // A raised skylight on the wheelhouse catches the sunset from the pier.
+  rig.box(0,2.93,-1.95,.71,.095,.49,'#745b46');
+  for(const x of [-.17,.17])rig.box(x,2.988,-1.95,.30,.025,.41,'#789a9a');
+  for(const z of [-2.4,-1.90,-.93]){
+    rig.box(0,2.91,z,.94,.032,.20,'#bd8c63');
+  }
+
   const mastBase=V(0,3.0,-2.30),mastTop=V(0,4.30,-2.19);
   pipe(mastBase,mastTop,.046,'#ac9168',.021,8);
   pipe(V(-.42,3.83,-2.22),V(.42,3.83,-2.22),.023,'#7d7763',.023,6);
   for(const side of [-1,1]) pipe(V(side*.86,2.90,-2.51),V(0,4.13,-2.20),.0075,'#76756b',.0075,4);
-  quad(V(0,4.27,-2.17),V(.06,4.21,-1.86),V(.055,4.03,-1.86),V(0,4.06,-2.17),'#b25442');
-  triangle(V(.06,4.21,-1.86),V(.11,4.08,-1.60),V(.055,4.03,-1.86),'#d5b688');
-  const g=keep(new T.BufferGeometry());
-  g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));g.computeVertexNormals();g.computeBoundingSphere();
-  const mesh=new T.Mesh(g,keep(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})));
-  mesh.name='packet-boat:rigging-and-fittings';mesh.receiveShadow=true;root.add(mesh);
+  const material=keep(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
+  function finish(name){
+    const g=keep(new T.BufferGeometry());
+    g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
+    g.setIndex(indices);g.computeVertexNormals();g.computeBoundingSphere();
+    const mesh=new T.Mesh(g,material);mesh.name=name;mesh.receiveShadow=true;root.add(mesh);
+    xyz=[];rgb=[];indices=[];
+    return mesh;
+  }
+  finish('packet-boat:rigging-and-fittings');
+  quad(V(0,0,0),V(.06,-.06,.31),V(.055,-.24,.31),V(0,-.21,0),'#b25442');
+  triangle(V(.06,-.06,.31),V(.11,-.19,.57),V(.055,-.24,.31),'#d5b688');
+  const pennant=finish('packet-boat:weather-pennant');
+  pennant.position.set(0,4.27,-2.17);
+  return pennant;
 }

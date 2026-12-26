@@ -4,7 +4,7 @@ export function addHeadland(T, scene, world, M, terr, keep) {
   if (world.regionId !== 'sea' || world.terrain?.kind !== 'coast') return;
   const side = world.terrain.side, bank = z => M.shoreX(world, z);
   const xyz = (off, y, z) => [bank(z) + side * off, y, -z];
-  const positions = [], colors = [], paint = new T.Color();
+  const positions = [], colors = [], pineRoots = [], paint = new T.Color();
   let randomState = 72991;
   const random = () => ((randomState = (Math.imul(randomState,1664525) + 1013904223) >>> 0) / 4294967296);
   function tri(a,b,c,tint,light = 1) {
@@ -35,6 +35,17 @@ export function addHeadland(T, scene, world, M, terr, keep) {
       const surface=keep(new T.TextureLoader().load(new URL('./surfaces/limestone-grain.webp',import.meta.url).href));
       surface.wrapS=surface.wrapT=T.RepeatWrapping;
       mat.map=surface;
+    }
+    if(world.harbour?.artStudy?.harborLife && name==='far-beach:offshore-ridges'){
+      // Keep air perspective over the sea while the sunlit headlands retain
+      // their local woodland/mineral colours. The sky's fog still changes
+      // with weather and time of day.
+      mat.customProgramCacheKey=()=>'coastal-distance-haze-1';
+      mat.onBeforeCompile=shader=>{
+        shader.fragmentShader=shader.fragmentShader.replace('#include <fog_fragment>',
+          T.ShaderChunk.fog_fragment.replace('gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );',
+            'gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor * (.67 + .33 * fogFactor * fogFactor) );'));
+      };
     }
     const mesh = new T.Mesh(geo,mat); mesh.name = name; scene.add(mesh);
     positions.length=colors.length=0;
@@ -206,7 +217,11 @@ export function addHeadland(T, scene, world, M, terr, keep) {
       const u=i/44,{along,crown:h}=section(u);
       if(u>.54 && u<.77 && i%3!==0)continue; // exposed, wind-scoured outer lip
       const z=frontAt(u),x=bank(z)+side*(along+124);
-      crag(x,h-4,-z+18,20+random()*17,10+random()*12,18+random()*16,i,true);
+      const rx=20+random()*17, ry=10+random()*12, rz=18+random()*16;
+      // Salt-exposed scrub hugs the crest, with taller black pines in sheltered pockets.
+      crag(x,h-4,-z+18,rx,ry*.57,rz,i,true);
+      if ((i%4===1 && u<.54) || i===33 || i===38) pineRoots.push({x,y:h+1,z:-z+15,seed:i});
+
     }
   }
   const shelf=world.harbour?.artStudy?.reefWalk;
@@ -258,6 +273,52 @@ export function addHeadland(T, scene, world, M, terr, keep) {
   }
   flush('far-beach:arch-and-stacks');
 
+  // Wind-pruned pines sit in the same ridgeline mesh coordinates as the scrub.
+  // Crooked trunks and horizontally layered needle pads read against the sky.
+  const vec=(x,y,z)=>new T.Vector3(x,y,z);
+  function branch(a,b,r1,r2,shade) {
+    const direction=b.clone().sub(a).normalize(), h=direction.clone().cross(vec(0,0,1)).normalize();
+    const v=direction.clone().cross(h);
+    function ring(p,r,i) {const angle=i*Math.PI*2/5;return p.clone().addScaledVector(h,r*Math.cos(angle)).addScaledVector(v,r*Math.sin(angle)).toArray();}
+    for(let i=0;i<5;i++)quad(ring(a,r1,i),ring(a,r1,i+1),ring(b,r2,i+1),ring(b,r2,i),shade,.82+i*.032);
+  }
+  function needlePad(center,width,height,seed) {
+    let rim=[],mid=[];
+    for(let i=0;i<8;i++) {
+      const a=Math.PI*i/4+seed*.17, r=width*(.88+.14*Math.sin(seed*2+i*2.35));
+      const x=center.x+r*Math.cos(a), z=center.z+r*.61*Math.sin(a);
+      rim.push([x,center.y-.14*height+Math.sin(a*2)*height*.16,z]);
+      mid.push([center.x+(x-center.x)*.71,center.y+height*.36,center.z+(z-center.z)*.72]);
+    }
+    const cap=[center.x+width*.13,center.y+height,center.z+width*.04],bottom=[center.x,center.y-height*.52,center.z];
+    for(let i=0;i<8;i++) {
+      const j=(i+1)%8;
+      tri(bottom,rim[j],rim[i],'#354c41');quad(rim[i],rim[j],mid[j],mid[i],'#4d644f',.91+.033*(i%4));
+      tri(mid[i],mid[j],cap,'#778264',.88+.045*Math.cos(i));
+    }
+  }
+  for(const {x,y,z,seed} of pineRoots){
+    const size=.68+.33*Math.sin(seed*1.29)+.26*Math.cos(seed*1.8);
+    const p=(a,b,c)=>vec(x+a*size,y+b*size,z+c*size);
+    const base=p(0,-3,0), bend=p(-6,23,3), shoulder=p(7,43,-1), crown=p(18,65,6);
+    branch(base,bend,4.7*size,3.5*size,'#574d42');
+    branch(bend,shoulder,3.6*size,2.6*size,'#655847');
+    branch(shoulder,crown,2.6*size,.8*size,'#71624b');
+    for(let k=0;k<4;k++){
+      const sign=k%2 ? -1:1;
+      const base=k<2?bend:shoulder;
+      const reach=(k<2?30:21)*sign;
+      const elbow=p(reach*.70,base===bend?32+k*2:50+k,9*Math.sin(seed+k*2));
+      const tip=p(reach+7,k<2?40+k*2:55+k,9*Math.cos(k+seed));
+      branch(base,elbow,2.3*size,1.6*size,'#6a5b4a');
+      branch(elbow,tip,1.7*size,.6*size,'#71604e');
+      needlePad(tip,(20-k*1.4)*size,(7+k%2*2)*size,seed+k);
+    }
+    needlePad(crown,18*size,9*size,seed+4);
+  }
+  if(pineRoots.length)flush('far-beach:wind-pines');
+
+
   // Separated islands leave open water between silhouettes, even broadside.
   // Each crest folds down to both shores so a turn of view reveals relief.
   function ridge(z0,off,length,width,height,phase,front,back) {
@@ -272,9 +333,56 @@ export function addHeadland(T, scene, world, M, terr, keep) {
       last=row;
     }
   }
+  function coastalRange(z0,off,length,width,height,phase) {
+    // A low seaward terrace, a wooded saddle and a higher inland spine form
+    // overlapping silhouettes. Every sample refers to the same coast section.
+    const steps=51,levels=[0,.04,.14,.28,.45,.61,.79,.92,1];
+    const shelf=['#b6b29b','#9caa97','#8b9b85','#758e79','#627d72','#71887d','#7d9690','#889d98'];
+    function point(u,v){
+      const envelope=Math.sin(Math.PI*u)**.72;
+      const mesa=.70*Math.exp(-((u-.35-.065*Math.cos(phase))**2)/.020);
+      const shoulder=.50*Math.exp(-((u-.73+.06*Math.sin(phase))**2)/.016);
+      const ledges=.04*Math.sin(39*u+phase)+.015*Math.sin(87*u);
+      const ravine=.10*Math.exp(-((u-.24+.035*Math.sin(8*v+phase))**2)/.006);
+      const foothill=.22*Math.exp(-((v-.245-.055*Math.sin(12*u+phase))**2)/.012)*
+        (.50+.34*Math.cos(14*u)+.18*Math.sin(31*u));
+      const watershed=.48+.14*Math.sin(7*u+phase);
+      const grade=Math.max(0,v<watershed?v/watershed:(1-v)/(1-watershed));
+      const relief=grade**1.30*(.24+mesa+shoulder+ledges);
+      const heights=height*envelope*Math.max(0,relief+foothill-ravine*grade);
+      const z=z0+length*u,d=off+width*(.15*Math.sin(11*u+phase)+.067*Math.sin(27*u));
+      return xyz(d+v*width*envelope,-22+heights,z);
+    }
+    let last;
+    for(let i=0;i<=steps;i++){
+      const u=i/steps,row=levels.map(v=>point(u,v));
+      if(last)for(let j=0;j<levels.length-1;j++){
+        const ravine=Math.sin(31*u+3*levels[j]+phase);
+        const face=j===2 && ravine>.51?'#a7a38b':j===3 && ravine<-.43?'#739383':shelf[j];
+        quad(last[j],row[j],row[j+1],last[j+1],face,.92+.11*Math.cos(24*u+2.6*j+phase));
+      }
+      last=row;
+    }
+    // On the seaward terraces distant windbreaks collect in pockets. At play
+    // distance the crowns read as a wooded shoulder a few pixels high.
+    for(let i=0;i<39;i++){
+      const u=.09+.82*(i+.4*Math.sin(i*36.1))/39;
+      if(Math.sin(u*33+phase)<-.30)continue;
+      const v=.30+.15*Math.sin(u*7+phase),base=point(u,v),radius=15+11*Math.sin(i*14+phase)**2;
+      if(base[1]<31)continue;
+      const cap=[base[0]+radius*.24,base[1]+radius*.82,base[2]+radius*.13];
+      const color=i%3?'#718878':'#7a907e';
+      for(let j=0;j<6;j++){
+        const corner=k=>[base[0]+radius*Math.cos(k*Math.PI/3+u),base[1]-2+.18*radius*Math.sin(k*2+u),
+          base[2]+radius*1.42*Math.sin(k*Math.PI/3+u)];
+        tri(corner(j),cap,corner(j+1),color,.94+.1*Math.sin(j));
+      }
+    }
+  }
   for(const [z,d,l,w,h,p] of [[-900,2830,2940,760,410,2],[3170,3380,2850,850,489,1],
     [6280,3010,2640,700,462,0],[8200,4100,2110,620,347,3]]) {
-    ridge(z,d,l,w,h,p,'#829f9c','#719197');
+    if(world.harbour?.artStudy?.harborLife)coastalRange(z,d,l,w,h,p);
+    else ridge(z,d,l,w,h,p,'#829f9c','#719197');
   }
   flush('far-beach:offshore-ridges');
 }

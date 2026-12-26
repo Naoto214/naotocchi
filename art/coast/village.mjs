@@ -1,4 +1,5 @@
-import { addMarketPavilion } from './market-pavilion.mjs';
+import { coastGrain } from './groves.mjs';
+import { addMarketPavilion, belowEaves } from './market-pavilion.mjs';
 
 // Original littoral architecture. The occupied ground floors and their doorways
 // belong to makeHarbour(); upper floors and fittings share those measured walls.
@@ -10,6 +11,22 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
   const harborLife=!!world.harbour.artStudy?.harborLife;
   const colors = new Map();
   const mat = keep(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
+  if(harborLife){
+    const grain=coastGrain(T,scene,keep);
+    // Use object-space grain on real planks and mineral stipple on tile and
+    // lime. Vertex colour remains in charge of highlights and dusk hues.
+    mat.customProgramCacheKey=()=>'coastal-joinery-grain-1';
+    mat.onBeforeCompile=shader=>{
+      shader.uniforms.facadeGrain={value:grain};
+      shader.vertexShader='varying vec2 facadeUV;\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+        vec3 faceN=abs(normal);
+        vec2 elevation=faceN.x>faceN.z?position.zy:position.xy;
+        facadeUV=(faceN.y>.66?position.xz:elevation)*vec2(.0045,.008);`);
+      shader.fragmentShader='varying vec2 facadeUV; uniform sampler2D facadeGrain;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+        float worn=texture2D(facadeGrain,facadeUV).r;
+        diffuseColor.rgb*=.68+.54*worn;`);
+    };
+  }
   const light = keep(new T.MeshStandardMaterial({
     vertexColors:true,roughness:.48,emissive:'#ffb453',emissiveIntensity:0
   }));
@@ -139,6 +156,74 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
     roof.rod([cx,y,cz],[cx,y+26,cz],2.2,iron,6);
     roof.tri([cx-18,y+21,cz],[cx+16,y+20,cz],[cx-15,y+30,cz],'#977444');
   }
+  function workingFront(f, roof, front, base, upper) {
+    const {x,width:w}=f,top=base+upper, post='#76543e', pine='#bc9670';
+    const fish=f.use==='fish',warehouse=f.spot==='warehouse';
+    // Deep glazed transoms catch blue skylight above the dark entry. The old
+    // building's actual opening and shuttered booth remain usable underneath.
+    const wallZ=front+5, y0=base+5,y1=top-5, left=x-w*.47,right=x+w*.47;
+    const count=fish?7:warehouse?4:5, bay=(right-left)/count;
+    for(let j=0;j<count;j++){
+      const a=left+j*bay+2,b=a+bay-4;
+      const high=j%3===0?'#9aaea2':'#829d96',low=j%2?'#496969':'#506f70';
+      if(warehouse || (f.use==='home'&&j===count-1)){
+        roof.quad([a,y0,wallZ],[b,y0,wallZ],[b,y1,wallZ],[a,y1,wallZ],'#574d40');
+        for(let h=y0+4;h<y1;h+=5)
+          roof.quad([a,h,wallZ+3],[b,h,wallZ+3],[b,h+2.2,wallZ],[a,h+2.2,wallZ],pine);
+      }else{
+        roof.quad([a,y0,wallZ],[b,y0,wallZ],[b,y1,wallZ],[a,y1,wallZ],high);
+        roof.quad([a,y0,wallZ+.3],[b,y0,wallZ+.3],[b,y0+(y1-y0)*.31,wallZ+.3],
+          [a,y0+(y1-y0)*.39,wallZ+.3],low);
+        roof.box((a+b)/2,(y0+y1)/2,wallZ+1.5,2.6,y1-y0,3,pine);
+      }
+      roof.box(a-2,(y0+y1)/2,wallZ+1.7,4,y1-y0+5,6,post);
+    }
+    roof.box(x,y1+3,wallZ+1,right-left+7,5,10,post);
+    // A salt-stained copper drip hood, with a dark soffit. Its brackets
+    // spring from the lintel, well above the dog's head.
+    const lipZ=front+(fish?37:26), lipY=base-1;
+    for(let j=0;j<count;j++){
+      const a=left+j*bay-5,b=a+bay+.2, shade=['#627973','#74877e','#72877f','#657e79'][j%4];
+      roof.quad([a,base+8,wallZ],[b,base+8,wallZ],[b,lipY,lipZ],[a,lipY,lipZ],shade);
+      roof.quad([a,lipY-2,lipZ],[b,lipY-2,lipZ],[b,base+3,wallZ],[a,base+3,wallZ],'#84694f');
+      roof.rod([a,base+8,wallZ],[a,lipY,lipZ],1.35,'#93a090',4);
+    }
+    roof.box(x,lipY-1,lipZ,right-left+12,3.6,4.5,post);
+    for(const u of [-.42,0,.42])roof.rod([x+w*u,base-15,wallZ],[x+w*u,lipY-2,lipZ-1],2.2,post,4);
+    if(!fish)return;
+    // Indigo split curtains are tied back to the jambs. The opening between
+    // them is wider than the physical doorway and never covers the player.
+    for(const side of [-1,1]){
+      const inner=f.doorX+side*(f.opening/2+6),outer=inner+side*Math.min(34,w*.085);
+      for(let k=0;k<6;k++){
+        const folded=(u,v)=>[inner+(outer-inner)*u+side*2*v,
+          157-v*(21+5*Math.sin(u*3.14)),front+12+v*3+2.5*Math.sin(u*8)];
+        const u=k/6,v=(k+1)/6;
+        street.quad(folded(u,0),folded(v,0),folded(v,1),folded(u,1),
+          ['#536d73','#627c80','#637e83','#506872','#405e66','#60787c'][k]);
+        if(k===2||k===3)street.quad(folded(u,.58),folded(v,.44),folded(v,.53),folded(u,.66),'#ddcfac');
+      }
+    }
+  }
+
+  // A real roof opening behind the sheds breaks the repeated gable silhouettes.
+  // The weather loft and drying vents fit entirely inside each occupied lot.
+  function roofDormer(roof,x,z,side,rise,width,depth,base,warehouse) {
+    const face=x+side*depth, back=x-side*depth*.36;
+    const left=z-width/2,right=z+width/2, eave=base+rise*.57, apex=base+rise;
+    const roofShade=warehouse?'#787c72':'#68827e';
+    roof.quad([face,base,left],[face,base,right],[face,eave,right],[face,eave,left],'#beaa85');
+    roof.tri([face,eave,left],[face,eave,right],[face,apex,z],'#caba97');
+    for(const [edge,sg] of [[left,-1],[right,1]]){
+      const lip=edge+sg*6;
+      roof.quad([face+side*8,eave-2,lip],[back,eave-2,lip],[back,apex+2,z],[face+side*8,apex+2,z],roofShade);
+      roof.quad([face,eave,edge],[back,eave,edge],[back,base,edge],[face,base,edge],'#9d886a');
+      roof.rod([face+side*8,eave-2,lip],[face+side*8,apex+2,z],2.2,'#715740',4);
+    }
+    roof.box(face+side*2,base+rise*.33,z,5,rise*.58,width*.68,'#536865');
+    for(const u of [-.34,-.11,.11,.34])roof.box(face+side*5,base+rise*.33,z+width*u,4,rise*.62,3.2,'#ac936f');
+    roof.box(face+side*6,base+rise*.52,z,5,3,width*.69,'#c0a988');
+  }
   for(const [i,f] of world.harbour.facilities.entries()) {
     const x=f.x,z=-f.z,w=f.width,d=f.depth,front=z+d/2,base=f.eaveHeight+13;
     const roof=batch('roof-'+f.spot);
@@ -147,6 +232,14 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
     const ridgeX=x+(i%2?.055:-.035)*w, ridgeY=wallTop+w*(f.use==='fish'?.32:.29);
     const palette=f.use==='fish'?'terracotta':f.use==='hut'?'patina':i%2?'umber':'sage';
     const tiles=roofColors[palette];
+    if(harborLife && f.use!=='hut'){
+      workingFront(f,roof,front,base,upper);
+      const warehouse=f.spot==='warehouse';
+      if(warehouse||f.spot==='netHome'||f.spot==='capeHome'){
+        const side=warehouse?1:-1, cz=z+(warehouse?d*.21:-d*.18),rise=warehouse?80:63;
+        roofDormer(roof,x+side*w*.29,cz,side,rise,warehouse?106:82,w*.11,wallTop+w*.092,warehouse);
+      }
+    }
     if(harborLife && f.use==='home')addQuaysideHouse(f,roof,x,z,base,ridgeY,ridgeX);
     // The loft is closed on all four sides. The dormer and the ridge beam read
     // from the pier as well as from the front market lane.
@@ -179,7 +272,11 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
           const t0=r/rows,t1=(r+1)/rows;
           const shade=tiles[Math.abs((j+11)*19+r*7+i*3+Math.floor(Math.sin(j*8.3+r)*7))%tiles.length];
           roof.quad(pt(t0,u0,2.5),pt(t0,u1,2.5),pt(t1,u1,0),pt(t1,u0,0),shade);
-          roof.quad(pt(t0,u1,2.5),pt(t0,u0,2.5),pt(t0,u0,-.5),pt(t0,u1,-.5),tiles[0]);
+          if(!harborLife)roof.quad(pt(t0,u1,2.5),pt(t0,u0,2.5),pt(t0,u0,-.5),pt(t0,u1,-.5),tiles[0]);
+        }
+        if(harborLife){
+          const t=r/rows;
+          roof.quad(pt(t,D,2.5),pt(t,-D,2.5),pt(t,-D,-.5),pt(t,D,-.5),tiles[0]);
         }
       }
       roof.rod([ex,wallTop-2,z-D],[ex,wallTop-2,z+D],4,wood);
@@ -351,7 +448,7 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
   street.finish();lamps.finish();
 
   let pennant=null;
-  if(ferryRoot){
+  if(ferryRoot && !harborLife){
     const rig=batch('ferry-rigging',ferryRoot);
     rig.rod([0,2.87,-2.05],[0,4.18,-2.05],.029,cream,8);
     rig.rod([-.53,3.82,-2.05],[.53,3.82,-2.05],.025,cream);
@@ -359,85 +456,21 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
       rig.rod([0,4.03,-2.05],[side*.77,2.91,-2.39],.009,rope,4);
       rig.rod([side*.52,3.82,-2.05],[side*.52,2.92,-1.88],.008,rope,4);
     }
-    if(harborLife){
-      // Cabin joinery and ventilators follow the moving ferry in actor units.
-      for(const s of [-1,1]){
-        for(const z of [-2.36,-1.84,-1.32,-.8,-.28]){
-          rig.box(s*.999,1.36,z,.026,.54,.023,cream);
-          rig.box(s*1.002,1.10,z,.045,.033,.45,trim);
-        }
-        for(const z of [-2.4,-1.85,-1.25,-.67])rig.box(s*.998,1.72,z,.025,.12,.075,'#68838a');
-        for(const z of [-2.2,-1.18]){
-          rig.box(s*.815,2.49,z,.034,.43,.028,cream);
-        }
-        // Shallow rubbing strips sit outside the hull, beneath the boarding edge.
-        for(let j=0;j<5;j++){
-          const z=-2.23+j*.9;
-          rig.rod([s*1.275,.32,z],[s*1.286,.32,z+.88],.021,'#b58a63',5);
-        }
-      }
-      // Turned lifebelts project from their teak cradles and remain on the
-      // cabin sidewalls, well above the open brow. Quarter bands are woven line.
-      for(const side of [-1,1]){
-        for(const z of [-2.6,-.45]){
-          const cx=side*1.013, cy=1.01, radius=.193;
-          rig.box(cx,cy,z,.042,.39,.32,'#8a654a');
-          for(let j=0;j<16;j++){
-            const circle=i=>{
-              const a=i*Math.PI/8;
-              return [cx+side*.07,cy+radius*Math.cos(a),z+radius*Math.sin(a)];
-            };
-            rig.rod(circle(j),circle(j+1),.044,j%4===0?'#efe2ba':'#c25f36',6);
-          }
-        }
-        // Raised bronze cabin lettering reads as a small gilded fish crest.
-        const cx=side*1.016;
-        rig.quad([cx,1.04,-1.68],[cx,1.10,-1.52],[cx,1.055,-1.33],[cx,.995,-1.51],'#d5ad68');
-        rig.tri([cx,1.055,-1.35],[cx,1.115,-1.23],[cx,.995,-1.23],'#c49159');
-      }
-      // Aft-facing varnished doors, round glazed deadlights and rolled metal
-      // drip-edge. Glazing lies against the cabin, clear of the playable deck.
-      for(const x of [-.61,.61]){
-        const ring=(r,j,z)=>[x+r*Math.cos(j*Math.PI/8),1.36+r*Math.sin(j*Math.PI/8),z];
-        for(let j=0;j<16;j++){
-          rig.quad(ring(.167,j,.257),ring(.167,j+1,.257),ring(.135,j+1,.266),ring(.135,j,.266),j<8?'#eed19a':'#917555');
-          rig.tri([x,1.36,.264],ring(.135,j,.264),ring(.135,j+1,.264),j<8?'#87a9ad':'#557d84');
-        }
-      }
-      for(const s of [-1,1])rig.box(s*.322,1.10,.301,.045,1.20,.043,'#98704e');
-      for(const x of [-.24,.24])rig.box(x,.94,.303,.027,.50,.028,'#758274');
-      rig.box(.18,1.13,.33,.14,.032,.032,'#dbb779');
-      rig.rod([-1.07,1.93,.365],[1.07,1.93,.365],.043,'#ae855c',8);
-      // The curved spray rail follows the bow stations instead of cutting
-      // across the prow like a straight board.
-      const fair=[[3.74,.49],[3.46,.73],[3.05,1.01],[2.65,1.13]];
-      for(const s of [-1,1])for(let j=1;j<fair.length;j++){
-        const [pz,pw]=fair[j-1],[z,w]=fair[j];
-        rig.rod([s*pw,.55,-pz],[s*w,.55,-z],.029,'#e0c9a2',6);
-      }
-      for(let j=0;j<13;j++){
-        const z=1.2+j*.195;
-        const width=Math.min(1.96,2.18-.27*Math.max(0,z-2.4));
-        rig.box(0,.5035,z,width,.008,.016,'#986b4b');
-      }
-      // A raised skylight on the wheelhouse catches the sunset from the pier.
-      rig.box(0,2.93,-1.95,.71,.095,.49,'#745b46');
-      for(const x of [-.17,.17])rig.box(x,2.988,-1.95,.30,.025,.41,'#789a9a');
-      for(const z of [-2.4,-1.90,-.93]){
-        rig.box(0,2.91,z,.94,.032,.20,'#bd8c63');
-      }
-    }
     rig.finish();
     const bunting=batch('captains-pennant',ferryRoot);
     bunting.tri([0,0,0],[.58,-.055,.04],[0,-.17,0],'#ce503c');
     pennant=bunting.finish();pennant.position.set(0,4.14,-2.05);
   }
-  return (air,seconds,env,player)=>{
-    if(animatePavilion)animatePavilion(air,seconds,player);
+  return (air,seconds,env,player,camera)=>{
+    if(animatePavilion)animatePavilion(air,seconds,player,camera);
     light.emissiveIntensity=env?.time==='night'?.82:env?.time==='evening'?.34:.03;
     if(pennant)pennant.rotation.y=.16*Math.sin(seconds*(1.6+.23*(air?.wind??1)));
     for(const {f,mesh} of roofs){
-      mesh.visible=!player || Math.abs(player.x-f.x)>f.width/2 || Math.abs(player.z-f.z)>f.depth/2;
+      const inside=player && Math.abs(player.x-f.x)<=f.width/2 && Math.abs(player.z-f.z)<=f.depth/2;
+      const eye=camera?.position;
+      mesh.visible=!inside || (harborLife && !!eye && belowEaves(
+        eye.x-f.x,eye.y+camera.near,-eye.z-f.z,player.x-f.x,player.z-f.z,
+        f.roofWidth/2+14,f.roofDepth/2+17,f.eaveHeight));
     }
   };
 }

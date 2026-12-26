@@ -1,3 +1,18 @@
+import { coastGrain } from './groves.mjs';
+
+// Where does the boom's sightline enter the roof footprint? A camera on the
+// street may be higher than the eaves while still looking through the doorway.
+// Use the height at that edge, so the roof opens only for an overhead view.
+export function belowEaves(eyeX,eyeY,eyeZ,playerX,playerZ,halfW,halfD,eave){
+  const enter=(from,to,half)=>{
+    if(Math.abs(from)<=half)return 0;
+    return (from-Math.sign(from)*half)/(from-to);
+  };
+  const t=Math.max(enter(eyeX,playerX,halfW),enter(eyeZ,playerZ,halfD));
+  const subjectY=61; // Aim through the centre of the 110-unit actor.
+  return eyeY+(subjectY-eyeY)*Math.min(1,t)<eave;
+}
+
 // Fish auction shed. Coordinates are local to a post-and-beam bay; +Z is the
 // waterfront counter. Its walk-through aisle is open from front to back-right.
 export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
@@ -9,8 +24,7 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
   const timber=keep(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
   // A grain field shared by all the joinery. Local coordinates keep the fibres
   // fixed to the moving shed's frame, without texture atlases or repeating seams.
-  const grainMap=keep(new T.TextureLoader().load(new URL('./surfaces/cedar-grain.webp',import.meta.url).href));
-  grainMap.wrapS=grainMap.wrapT=T.RepeatWrapping;
+  const grainMap=coastGrain(T,scene,keep);
   timber.customProgramCacheKey=()=>'cedar-auction-shed-v2';
   timber.onBeforeCompile=shader=>{
     shader.uniforms.cedarGrain={value:grainMap};
@@ -45,6 +59,42 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
       const k=(j+1)%n;
       if(i>0)layer.tri(pts[i][j],pts[i+1][j],pts[i][k],paint);
       if(i<rows-1)layer.tri(pts[i][k],pts[i+1][j],pts[i+1][k],paint);
+    }
+  }
+  // The market sits on worn local beach stone. A shallow apron follows the
+  // actual sand at each corner, so the stepping stones meet the shore and
+  // the floor even when approached from the side. All walking surfaces sit
+  // within two world units of the existing ground.
+  const yawCos=Math.cos(site.yaw),yawSin=Math.sin(site.yaw);
+  function grade(x,z){
+    const wx=site.x+yawCos*x+yawSin*z,wz=site.z+yawSin*x-yawCos*z;
+    return terr.surfaceY(wx,wz)-root.position.y;
+  }
+  const flags=['#b7ae93','#bbad95','#c6b8a0','#a59e87','#b2a990','#bcb397'];
+  let order=0;
+  for(let row=0;row<3;row++){
+    const start=-152+row*7,last=149-row*34;
+    for(let x=start;x<last-5;){
+      const run=Math.min(last-x,21+11*(.5+.5*Math.sin((order+1)*37.1)));
+      const a=x+.72,b=x+run-.72,near=85+row*13+(row?1.2*Math.sin(x*.52):0);
+      const end=near+12+1.2*Math.sin(b*.79),chip=2+1.5*Math.cos(b);
+      const corners=[[a+chip,near],[b-2,near-.4],[b,near+3],[b+.6,end-1.8],[b-3,end+.3],[a+2,end],[a-.4,end-3],[a,near+2.1]];
+      const center=[(a+b)/2,0,(near+end)/2];center[1]=grade(center[0],center[2])+2;
+      const contour=corners.map(([xx,zz])=>[xx,grade(xx,zz)+1.16,zz]);
+      for(let j=0;j<8;j++){
+        const c=contour[j],d=contour[(j+1)%8];
+        detail.tri(center,d,c,flags[order%flags.length]);
+      }
+      order++;x+=run;
+    }
+  }
+  // Footings under the two front posts: wide, split blocks and small packed
+  // stones spread the load. No column protrudes into the selling aisle.
+  for(const x of [-145,145]){
+    for(const side of [-1,1]){
+      const l=x+side*9;
+      detail.box(l,4.7,78,17,6.5,23,side===-1?'#a89c83':'#b2a18a');
+      detail.rod([l-6,6,66.4],[l+5,4,66.4],.6,'#766e5c',3);
     }
   }
   // Floor boards have a dark joint beneath rather than a luminous slit through to sand.
@@ -111,8 +161,8 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
         if(b<=a)continue;
         const n=(j+2)*31+r*61+(j*r)%13;
         roof.quad(pt(t,a,1.9),pt(t,b,1.9),pt(u,b),pt(u,a),slate[n%slate.length]);
-        roof.quad(pt(t,b,1.9),pt(t,a,1.9),pt(t,a,-.5),pt(t,b,-.5),'#505359');
       }
+      roof.quad(pt(t,106,1.9),pt(t,-106,1.9),pt(t,-106,-.5),pt(t,106,-.5),'#505359');
     }
     for(const z of [-106,106])roof.rod(pt(0,z),pt(1,z),4.2,wood,5);
     roof.box(side*170,182,0,7,7,218,dark);
@@ -307,20 +357,26 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
       normal.fromBufferAttribute(norm,i).applyMatrix3(normalMatrix).normalize();
       const covered=p.y<185 && Math.abs(p.x)<155;
       const depth=T.MathUtils.smoothstep(101-p.z,9,160);
-      const belowEave=Math.max(0,(p.y-132)/55);
-      const corner=covered ? 1-(.06+.23*depth+.18*depth*belowEave) : 1;
-      const up=.91+.09*Math.max(0,normal.y),sky=corner*up;
-      const warmBounce=covered?.12*Math.max(0,1-Math.hypot(p.x+126,p.y-143,p.z-81)/95):0;
-      col.setXYZ(i,col.getX(i)*(sky+warmBounce),col.getY(i)*sky,col.getZ(i)*sky*(covered?1.045:1));
+      const belowEave=T.MathUtils.smoothstep(p.y,122,182);
+      const overhang=covered?(1-T.MathUtils.smoothstep(p.z,55,126))*(.35+.65*belowEave):0;
+      const corner=covered?1-(.07+.25*depth+.20*depth*belowEave):1;
+      const up=.89+.11*Math.max(0,normal.y),sky=corner*up*(1-.19*overhang);
+      const lanternBounce=covered?.16*Math.max(0,1-Math.hypot(p.x+126,p.y-143,p.z-81)/90):0;
+      const floorBounce=covered?.055*Math.max(0,1-p.y/98)*Math.max(0,1-depth):0;
+      col.setXYZ(i,col.getX(i)*(sky+lanternBounce+floorBounce),col.getY(i)*(sky+.33*lanternBounce),
+        col.getZ(i)*sky*(1+.09*overhang));
     }
     col.needsUpdate=true;
   });
   const cos=Math.cos(site.yaw),sin=Math.sin(site.yaw);
-  return (air,seconds,player)=>{
+  return (air,seconds,player,camera)=>{
     if(player){
       const dx=player.x-site.x,dz=site.z-player.z;
       const localX=dx*cos-dz*sin,localZ=dx*sin+dz*cos;
-      roofMesh.visible=Math.abs(localX)>149 || Math.abs(localZ)>84;
+      const eye=camera?.position;
+      const ex=eye?eye.x-site.x:0,ez=eye?eye.z+site.z:0;
+      roofMesh.visible=Math.abs(localX)>149 || Math.abs(localZ)>84 || (!!eye && belowEaves(
+        ex*cos-ez*sin,eye.y-root.position.y+camera.near,ex*sin+ez*cos,localX,localZ,170,106,eave-6));
       if(nameboard)nameboard.visible=roofMesh.visible;
     }
     canopy.position.y=(Math.sin(seconds*1.32)+Math.sin(seconds*.73)*.4)*Math.min(1.3,(air?.wind??1)*.23);
