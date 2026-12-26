@@ -1725,7 +1725,8 @@ function create3DRenderer(M, o, onLost) {
         water.meshes.push(stripMesh(streamStripData(st.pts, wl), river ? waterMat : streamMat, river ? 'water:river' : 'water:creek'));
         if (river) water.kind = 'river'; else if (!water.kind) water.kind = 'creek';
       }
-      waterAnim.push({ map: streamTex, dx: 0, dy: 0.16, material: world.expeditionWetland ? streamMat : null });
+      waterAnim.push({ map: streamTex, dx: 0, dy: 0.16 });
+      if(world.expeditionWetland)water.lakeSurface=streamMat;
       if (water.kind === 'river') waterAnim.push({ map: waveTex, dx: 0, dy: 0.12 });
     }
     if (T && (T.kind === 'chasm' || (T.kind === 'river' && !terr)) && T.pts && T.pts.length >= 2) {
@@ -2220,11 +2221,10 @@ function create3DRenderer(M, o, onLost) {
       const air = built.atmosphere.update(env, now || 0, camera, built.sun, animLv, qa?.state);
       built.air = air;
       built.wetland?.(air,built.atmosphere.clock.value,env);
-      if(built.wetland)for(const entry of built.waterAnim){
-        if(entry.material?.userData.lakeClock){
-          entry.material.userData.lakeClock.value=built.atmosphere.clock.value;
-          entry.material.userData.lakeWind.value=air.wind;
-        }
+      const lakeSurface=built.water.lakeSurface?.userData;
+      if(lakeSurface?.lakeClock){
+        lakeSurface.lakeClock.value=built.atmosphere.clock.value;
+        lakeSurface.lakeWind.value=air.wind;
       }
       built.coast?.update?.(air,built.atmosphere.clock.value,view.player,env);
       if(built.coast?.scenery){

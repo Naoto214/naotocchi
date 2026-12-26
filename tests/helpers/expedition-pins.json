@@ -739,108 +739,108 @@
   },
   "meguru-3d.mjs": {
     "before": "4b9efa2899802a53ae727164d7f2203acaa743eb",
-    "after": "69b63d2d5cf609d2a34f66f304ce454758d1bae7",
-    "size": 216037,
+    "after": "faff59feb5985a62e752fab44381aae7e1dc9db8",
+    "size": 215992,
     "reverse": [
       [
-        211540,
-        211983,
+        211495,
+        211938,
         ""
       ],
       [
-        210265,
-        210355,
+        210220,
+        210310,
         ""
       ],
       [
-        209262,
-        209486,
+        209217,
+        209441,
         "      const region = islandShore ? 'sea' : air?.region || world.regionId;\n"
       ],
       [
-        208252,
-        208252,
+        208207,
+        208207,
         "    if (charPresenter) charPresenter.reset();\n"
       ],
       [
-        208017,
-        208114,
+        207972,
+        208069,
         ""
       ],
       [
-        203054,
-        203211,
+        203009,
+        203166,
         "    const floor=harborLife ? 1 : 1.5;\n    if (med > (harborLife ? 34 : 22) && dpr > floor + 1e-6) { const nd = Math.max(floor, dpr - 0.25); renderer.setPixelRatio(nd); renderer.setSize(W, H, false); diag.dprSteps.push(nd); }\n"
       ],
       [
-        202849,
-        202942,
+        202804,
+        202897,
         "    if (!diag.adaptive || gapsA.length < (harborLife ? 36 : 90)) return;\n"
       ],
       [
-        202617,
-        202782,
+        202572,
+        202737,
         "    if (lastNow3) { const g = now - lastNow3; if (g > 50 && g < 1000) diag.longFrames++; if (g < 250) gapsA.push(g); }\n"
       ],
       [
-        190337,
-        190861,
+        190292,
+        190816,
         ""
       ],
       [
-        185513,
-        187415,
+        185468,
+        187370,
         ""
       ],
       [
-        174015,
-        174488,
+        173970,
+        174443,
         ""
       ],
       [
-        173314,
-        173719,
+        173322,
+        173674,
         "      built.coast?.update?.(air,built.atmosphere.clock.value,view.player);\n"
       ],
       [
-        165890,
-        166286,
+        165898,
+        166294,
         ""
       ],
       [
-        160070,
-        160601,
+        160078,
+        160609,
         "    return { coast, roomRoofs, ferry, leaves: atmosphere ? createLeafFall(THREE, sc, keep) : null, atmosphere, climate, roofSnow, aquatic, livingClock, homeCars, homeWheels, homeWindowMaterial:MAT.homewindowwpanel, rid: world.regionId, motion: world.motion || null, sc, hemi, sun, amb, meshes, boards, actorGeo, shadows, actors: new Map(), disposables, objects: count, lastYaw: null, seasonKey: null, refreshGround, water, waterAnim,\n"
       ],
       [
-        159002,
-        159112,
+        159010,
+        159120,
         "            const mapSize=coast.harborLife && renderer.getPixelRatio()<=1.4 ? 512 : 768;\n"
       ],
       [
-        158116,
-        158923,
+        158124,
+        158931,
         ""
       ],
       [
-        157375,
-        157475,
+        157383,
+        157483,
         "          coast.scenery=composeCoast(THREE,sc,world,M,terr,keep,objects,ferry,atmosphere);\n"
       ],
       [
-        156787,
-        156877,
+        156795,
+        156885,
         "      const coastalDpr=world.harbour.artStudy.harborLife ? 1.16 : 1.4;\n"
       ],
       [
-        145225,
-        145565,
+        145233,
+        145573,
         ""
       ],
       [
-        138620,
-        138733,
-        "      waterAnim.push({ map: streamTex, dx: 0, dy: 0.16 });\n"
+        138679,
+        138741,
+        ""
       ],
       [
         138101,
@@ -961,7 +961,7 @@
   },
   "index.html": {
     "before": "72afe22f143ee5a40031fa7fab222b1d529a284d",
-    "after": "d9bc8c525d10138166cd9b017d6e9e7cd1c30367",
+    "after": "f2c0da0c6af850768555aa7a3233db71b8708ce4",
     "size": 73934,
     "reverse": [
       [
@@ -978,7 +978,7 @@
   },
   "tools/pages/allowlist.json": {
     "before": "0d5eb1bf77514ea990a50802c6d778c8b33d190c",
-    "after": "d5bbcfe0706df149ea161a994666d8590a766f2c",
+    "after": "1f2ea9033017e8147cacea70cc5f2fae83d262fd",
     "size": 332742,
     "reverse": [
       [
