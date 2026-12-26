@@ -18,7 +18,7 @@ export function tidalSand(shader,uniforms,baked){
     uniform float strandClock,strandSurf,strandNight,strandRain;
     uniform sampler2D strandBed; ${swashShape}\n`+shader.fragmentShader;
   shader.fragmentShader=shader.fragmentShader.replace('diffuseColor.rgb=sand*shell;',`
-    float strandFilm=0.;
+    float strandFilm=0., lastWash=0.;
     if(sandInland<155.){
       vec2 p=strandPoint.xz;
       float drift=strandClock*.0029;
@@ -34,6 +34,9 @@ export function tidalSand(shader,uniforms,baked){
       strandFilm=damp*clamp(.34+.56*smoothstep(-41.,-5.,runup+channel)
                  +.15*(1.-front.y)*.5+.12*strandRain,0.,1.)*(.68+.32*relief);
       sand=mix(sand,vec3(.35,.249,.153),damp*(.40+.42*strandFilm));
+      // The upper sand stays porous. Only the last few wet footsteps below
+      // the retreating front can reflect a directional sliver of sky.
+      lastWash=smoothstep(-27.,4.,runup+channel+10.*front.y)*(.70+.30*sandRipple);
     }
     diffuseColor.rgb=sand*shell;`);
   if(!baked)shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>',
@@ -47,5 +50,8 @@ export function tidalSand(shader,uniforms,baked){
       vec3 horizon=mix(vec3(.38,.56,.65),vec3(.92,.49,.27),sandDusk*pow(sunward,3.)*(1.-sandCloud));
       horizon=mix(horizon,vec3(.041,.060,.081),strandNight);
       reflectedLight.indirectDiffuse+=horizon*strandFilm*fresnel*.78;
+      float filmGlint=lastWash*pow(sunward,38.)*(1.-.94*sandCloud)*(1.-strandNight);
+      reflectedLight.indirectDiffuse+=mix(vec3(.20,.23,.22),vec3(.51,.27,.095),sandDusk)
+        *filmGlint*(.14+.86*fresnel);
     }`);
 }

@@ -16,6 +16,9 @@ import { addVillage } from './village.mjs';
 
 const sunDisk = `
 vec3 solarRadiance(vec3 ray) {
+  #ifdef FACET_SUN
+  if(dark<.5)return vec3(0.);
+  #endif
   float orb=max(0.,dot(ray,solar));
   return (1.-cloud*.88)*mix(vec3(.9,.65,.39),vec3(.54,.68,.95),dark)*
       (pow(orb,350.)*.23+smoothstep(.99979,.99997,orb)*1.25);
@@ -112,10 +115,10 @@ function skyField(T,renderer,keep,uniforms,skyLookup,waterOnly=false) {
   };
 }
 
-function harborSea(skyLookup,baked) {
+function harborSea(skyLookup,baked,facets) {
   // The atlas stores two independent horizontal slopes plus a cellular foam
   // mask. Its mip chain filters out distant ripples without shimmer.
-  return `varying float depthM; varying vec3 point;
+  return `${facets?'#define FACET_SUN 1\n':''}varying float depthM; varying vec3 point;
     uniform sampler2D rippleAtlas, bayFloor, islandCrests;
     uniform float rainfall;
     uniform vec4 ridgeBounds;
@@ -234,6 +237,7 @@ function harborSea(skyLookup,baked) {
       float skirt=length(shipSpace.xz/vec2(1.52,4.05));
       float hullShade=(1.-smoothstep(.82,1.47,skirt));
       sea*=1.-.44*hullShade;
+      float sunVisibility=1.-.85*hullShade;
       ${baked ? '' : `
         if(length(delta)<22. && reflected.y>0.){
           vec3 ray=vec3(dot(reflected.xz,right),reflected.y,dot(reflected.xz,forward));
@@ -249,13 +253,57 @@ function harborSea(skyLookup,baked) {
                 (1.-smoothstep(.23,.30,abs(hit.y-(closest==cabin?1.37:2.38))));
               paint=mix(vec3(.56,.47,.36),vec3(.077,.145,.147),glass);
             }
+            #ifdef FACET_SUN
+            // Portions of the unresolved hull reflection sparkle through other
+            // tilted facets. Keep its registration underneath the actual ship.
+            float reflectedHull=.19+.52*smoothstep(.21,.80,wave.r+.17*swell.x);
+            vec3 hullPaint=mix(paint*.72,roughSky*.65,.18);
+            refl=mix(refl,hullPaint*(1.-dark*.85),reflectedHull);
+            sunVisibility*=1.-.85*reflectedHull;
+            #else
             refl=mix(refl,paint*(1.-dark*.85),.82);
+            #endif
           }
         }`}
       vec3 col=mix(sea,refl,fr*.86)+vec3(.04,.058,.066)*raindrop*(1.-.88*dark);
+      #ifdef FACET_SUN
+      // Short wind waves ride the long swell; only the suitably tilted faces
+      // show the sun. Integrate unresolved faces into a muted far-field glow.
+      vec2 sunDir=normalize(solar.xz+vec2(.00001));
+      vec2 facing=-normalize(eye.xz+vec2(.00001));
+      float bearing=dot(facing,vec2(-sunDir.y,sunDir.x));
+      vec2 onshore=normalize(vec2(.85,.22)+.30*wind);
+      float lateral=dot(point.xz,vec2(-onshore.y,onshore.x));
+      float wavePhase=dot(point.xz,onshore)*.145+elapsed*1.73
+        +1.32*sin(lateral*.034+elapsed*.28)+weathered.y*5.;
+      float footprint=fwidth(wavePhase);
+      // Derivatives are evaluated with all neighbouring fragments participating.
+      // Outside the sun-facing sector the lobe is already below display precision.
+      if(dark<.99 && abs(bearing)<.57 && dot(sunDir,facing)>.72){
+        float resolved=1.-smoothstep(.36,1.94,footprint);
+        float glints=.19;
+        if(resolved>0.){
+          float crossing=dot(point.xz,vec2(-.038,.078))-elapsed*1.25+weathered.x*6.;
+          float facets=sin(crossing);
+          float facetTilt=.31*dot(slope,sunDir)+.072*cos(wavePhase)+.058*facets+.041*swell.x;
+          float mismatch=facetTilt-.50*(eye.y-solar.y);
+          float roughness=.030+.011*min(1.,length(gust))+min(.021,.017*footprint);
+          float sparkle=exp(-mismatch*mismatch/(roughness*roughness));
+          float cluster=smoothstep(.24,.74,wave.r+.22*facets+.12*swell.y);
+          glints=mix(glints,sparkle*(.18+.82*cluster),resolved);
+        }
+        float spread=.077+.065*clamp(eye.y,0.,1.)+.042*weathered.x;
+        float skew=bearing-resolved*(.041*swell.y+.075*slope.y);
+        float elevation=eye.y-solar.y;
+        float path=exp(-skew*skew/(spread*spread)-6.5*elevation*elevation);
+        vec3 skylit=mix(vec3(.92,.86,.68),vec3(1.32,.60,.19),late);
+        col+=skylit*(.052+glints*1.20)*path*sunVisibility*(1.-.94*cloud)*(1.-dark)*(1.-.86*hills);
+      }
+      #else
       vec3 halfAngle=normalize(eye+solar);
       float spec=pow(max(0.,dot(halfAngle,n)),270.);
       col+=vec3(1.76,1.02,.44)*spec*(1.-.88*cloud)*(1.-dark)*(1.-.78*hills);
+      #endif
       float coverage=1.;
       #ifndef OFFSHORE
       // Curving wavelets break over exposed outcrops first. On a protected
@@ -280,12 +328,30 @@ function harborSea(skyLookup,baked) {
       float trail=exp(-max(lip,0.)*.070)*smoothstep(1.,7.,lip)*(.14+.68*cells)*lace;
       float alongPhase=along*.0092+elapsed*.51+4.7*pocket.y;
       float arc=sin(alongPhase);
+      #ifdef FACET_SUN
+      // Water moves shoreward as each packet shoals. Its leading face is
+      // steep; foam drains through the gaps on the seaward side afterward.
+      float age=fract(elapsed*.139+along*.00073+.41*pocket.y);
+      float packet=smoothstep(.0,.14,age)*(1.-smoothstep(.82,1.,age));
+      float crest=depthM-mix(112.,8.,age)-13.*arc-9.*inlet;
+      float reefBreak=smoothstep(.20,.84,pocket.x*.50+.36*cos(alongPhase*.63)+.47*exposure);
+      float face=exp(-abs(crest)*.095)*(.63+.37*lace);
+      float backwash=smoothstep(-4.,5.,crest)*exp(-abs(crest)*.050)*(.18+.64*cells)*lace;
+      float froth=max(leading+trail,(face+backwash)*packet*(.27+.70*reefBreak));
+      // A thin sheet carries the sand colour between the lace at its lip and
+      // the darker wet strand. It deepens into the blue-green trough behind it.
+      float waterSheet=smoothstep(3.,40.,lip)*(1.-smoothstep(73.,164.,depthM));
+      float trough=smoothstep(-42.,-9.,crest)*(1.-smoothstep(-9.,-1.,crest))*packet;
+      vec3 shallowBody=mix(vec3(.13,.47,.40),vec3(.036,.24,.225),trough);
+      col=mix(col,shallowBody*(1.-.89*dark),waterSheet*(.15+.25*trough)*(1.-.42*cloud));
+      #else
       float breaker=depthM-43.-19.*pocket.x-21.*arc-11.*sin(alongPhase*1.75+.82);
       float breaking=smoothstep(-.25,.59,cos(alongPhase)+.28*swell.x);
       float curl=(1.-smoothstep(2.,12.+5.*breaking,abs(breaker)))*breaking*(.56+.43*lace);
       float spill=smoothstep(-25.,-3.,breaker)*(1.-smoothstep(-3.,4.,breaker))
         *breaking*(.21+.38*cells)*lace;
       float froth=max(leading+trail,curl+spill);
+      #endif
       vec3 wetFoam=mix(mix(vec3(.99,1.,.92),vec3(.90,.79,.68),late*.52),vec3(.091,.135,.17),dark);
       col=mix(col,wetFoam*(1.-.16*cloud),min(.95,froth));
       // A clear receding film lingers landward of the last white edge.
@@ -586,7 +652,7 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
           point.x-=surf*10.*exp(-abs(depthM)*.008);
           point.y+=sin(point.x*.009+point.z*.004+elapsed)*(1.+.7*length(gust));
           gl_Position=projectionMatrix*modelViewMatrix*vec4(point,1.);}`,
-      fragmentShader:harborLife ? harborSea(reflectedSky,baked) : `varying float depthM;varying vec3 point;uniform vec2 gust;uniform float surf;
+      fragmentShader:harborLife ? harborSea(reflectedSky,baked,!!world.hinterland) : `varying float depthM;varying vec3 point;uniform vec2 gust;uniform float surf;
         ${skyLookup}
         void main(){
           vec2 p=point.xz;
