@@ -71,10 +71,12 @@ def main():
     # A redirect alone does not establish that its destination is protected.
     if empty[0] != 'denied' or old[0] != 'denied' or new[0] != 'room':
         return False
-    for path in ('/expedition/meguru.js', '/engine-frame/', '/evidence/expedition-waterfront.mp4'):
+    protected_paths = ('/expedition/meguru.js', '/engine-frame/', '/expedition-device.js',
+                       '/evidence/expedition-market-current.webp', '/evidence/expedition-waterfront.mp4')
+    for path in protected_paths:
         if any(read_site(path, key)[0] not in (401, 403) for key in (None, keys['old'])):
             return False
-    print(json.dumps({'protectedAssetChecks': 6}), flush=True)
+    print(json.dumps({'protectedAssetChecks': 2 * len(protected_paths)}), flush=True)
     return True
 
 

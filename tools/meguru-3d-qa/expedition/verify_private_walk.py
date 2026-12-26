@@ -42,16 +42,27 @@ async def exercise(key, chromium, with_engines):
         await context.route('**/*', serve_trial)
         page = await context.new_page()
         page.set_default_timeout(90000)
-        async def enter(link, condition):
+        async def enter(link, condition, compare_art=False):
             nonlocal stage
             stage = 'open-room'
             await page.goto(ORIGIN + PATH, wait_until='domcontentloaded', timeout=120000)
+            if compare_art:
+                stage = 'market-images'
+                for plate in ('previous', 'concept', 'current'):
+                    await page.locator(f'label[for="market-{plate}"]').click()
+                    image = page.locator('.market-frames img:visible')
+                    await image.wait_for()
+                    if await image.get_attribute('class') != plate:
+                        raise AssertionError()
+                    await page.wait_for_function(
+                        "p => document.querySelector('.market-frames img.'+p).naturalWidth > 500", arg=plate)
+                print(json.dumps({'marketPlates': 3}), flush=True)
             stage = 'select-entry'
             await page.get_by_role('link', name=link, exact=True).first.click()
             stage = 'load-scene'
             await page.wait_for_function(condition, timeout=150000)
         try:
-            await enter('魚市場から歩く', "window.__meguruRun?.renderer?.stats3d?.()?.coastArt?.state==='ready' && __meguruRun.renderer.stats3d().panorama")
+            await enter('魚市場から歩く', "window.__meguruRun?.renderer?.stats3d?.()?.coastArt?.state==='ready' && __meguruRun.renderer.stats3d().panorama", compare_art=True)
             stage = 'photograph'
             await page.get_by_role('button', name='浜の写真帳', exact=True).click()
             await page.get_by_role('button', name='この景色を撮る').click()
