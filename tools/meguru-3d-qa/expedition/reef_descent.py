@@ -43,6 +43,21 @@ def main():
             assert code.count(needle)==1
             route.fulfill(body=code.replace(needle,needle+'\n'+HOOK),content_type='text/javascript')
         page.route('**/art/coast/reef-passage.mjs*',observe)
+        if cfg.grotto and not cfg.baseline:
+            def observe_spring(route):
+                code=(ROOT/'art/coast/tidal-grotto.mjs').read_text()
+                needle='  return group;'
+                assert code.count(needle)==1
+                code=code.replace(needle,"""const qaRay=new T.Raycaster(),qaScreen=new T.Vector2(.35,-.94);
+                  surface.onBeforeRender=(renderer,scene,camera)=>{
+                    if(!reefQA.surveyFloor)return;
+                    qaRay.setFromCamera(qaScreen,camera);
+                    const h=qaRay.intersectObject(scene.getObjectByName('terrain'),false)[0];
+                    reefQA.floorDepth=h ? -h.point.applyMatrix4(camera.matrixWorldInverse).z : null;
+                    reefQA.springNear=camera.near;reefQA.surveyFloor=false;
+                  };"""+needle)
+                route.fulfill(body=code,content_type='text/javascript')
+            page.route('**/art/coast/tidal-grotto.mjs*',observe_spring)
         page.add_init_script('window.reefQA={samples:[],photos:{},direction:"down"};')
         page.goto('http://127.0.0.1:'+str(cfg.port)+URL+('&coastDive=0' if cfg.baseline else ''),wait_until='domcontentloaded',timeout=180000)
         page.wait_for_function('window.__meguruRun?.renderer.stats3d()?.coastArt?.state==="ready"',timeout=180000)
@@ -62,11 +77,15 @@ def main():
                        ('southwest',[(529,6298),(470,6212),(386,6150),(278,6148),(181,6196)]),
                        ('gate',[(278,6148),(386,6150),(400,6200)])]:
                     steps=[page.evaluate(WALK,point) for point in route]
-                    camera=page.evaluate("""()=>{const r=__meguruRun,p=r.world.spots.find(s=>s.id==='seacave'),s=r.world.tidalGrotto||{x:p.x-78,z:p.z+158};r.sim.setCameraMotion(false);
+                    camera=page.evaluate("""()=>{const r=__meguruRun,p=r.world.spots.find(s=>s.id==='seacave'),s=r.world.tidalGrotto||{x:p.x-78,z:p.z+158};r.sim.setCameraMotion(false);reefQA.surveyFloor=true;
                       r.sim.camera.yaw=Math.atan2(s.x-r.player.x,s.z-r.player.z);r.sim.camera.pitch=.29;
                       return {x:r.player.x,z:r.player.z,yaw:r.sim.camera.yaw};}""")
                     page.evaluate('new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))')
                     page.locator('.mgr-wrap').screenshot(path=str(cfg.out/('spring-'+label+'.jpg')),type='jpeg',quality=88,timeout=120000)
+                    if not cfg.baseline:
+                        camera['near']=page.evaluate('reefQA.springNear')
+                        camera['floorDepth']=page.evaluate('reefQA.floorDepth')
+                        if label=='east':assert camera['floorDepth']>camera['near'],'foreground clip plane cuts through the sand'
                     result['springApproaches'].append(dict(label=label,steps=steps,camera=camera))
                 if cfg.baseline:
                     result['authoredSpringAbsent']=page.evaluate('!__meguruRun.world.tidalGrotto && !__meguruRun.renderer.reefPassageReady');save();return

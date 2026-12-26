@@ -15,13 +15,16 @@ function game(query){
 }
 test('the authored gate is on the solid lip of a water-filled, collision-aware hollow',()=>{
   const {M,sim,w}=game(flags),s=w.tidalGrotto;
-  const terr=terrainGrid(w,M,M.worldObjects3d(w).objects);
+  const objects=M.worldObjects3d(w).objects;
+  const terr=terrainGrid(w,M,objects);
   const gate=w.spots.find(p=>p.id==='seacave');
   assert.deepEqual([s.x-gate.x,s.z-gate.z],[-78,158]);
   assert.ok(terr.walkY(gate.x,gate.z)>s.waterY && terr.walkY(s.x,s.z)<s.waterY-40);
   assert.ok(!M.collidesAt(w,gate.x,gate.z));
   assert.ok(M.collidesAt(w,s.x,s.z));assert.ok(!M.collidesAt(w,s.x,s.z,1,true));
   assert.equal(s.solids.filter(o=>o.role==='solid').length,6);
+  const crossingBoom=objects.filter(o=>o.type==='palm' && o.x>s.x+213 && o.x<s.x+534 && Math.abs(o.z-s.z)<72);
+  assert.equal(crossingBoom.length,0,'east-bank framing has room for the ordinary camera');
   sim.setPlayer(gate.x,gate.z);sim.step(.02,{x:0,y:0},true);
   assert.equal(sim.gateHere().to,'deepsea');
   const scene=new T.Scene(),disposables=[];
