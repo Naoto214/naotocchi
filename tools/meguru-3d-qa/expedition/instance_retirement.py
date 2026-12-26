@@ -18,6 +18,16 @@ TRACE = """(()=>{
  let epoch=0,next=0,context,scene;
  const owners=new WeakMap(),ids=new WeakMap(),bound=new Map(),live=new Map();
  const proto=WebGL2RenderingContext.prototype;
+ let createdPrograms=0,deletedPrograms=0,lastCompile=null;
+ for(const name of ['createProgram','deleteProgram']){
+   const original=proto[name];
+   proto[name]=function(...args){
+     const result=original.apply(this,args);
+     if(name==='createProgram' && result)createdPrograms++;
+     if(name==='deleteProgram' && args[0])deletedPrograms++;
+     return result;
+   };
+ }
  for(const name of ['createBuffer','bindBuffer','bufferData','deleteBuffer']){
    const original=proto[name];proto[name]=function(...args){
      const result=original.apply(this,args);
@@ -33,6 +43,11 @@ TRACE = """(()=>{
    };
  }
  window.retirement={
+   compile(run){
+     const before=createdPrograms,start=performance.now();
+     run();
+     lastCompile={created:createdPrograms-before,ms:Math.round((performance.now()-start)*10)/10};
+   },
    tag(nextScene,renderer){
      context=renderer.getContext();if(scene!==nextScene){scene=nextScene;epoch++;}
      scene.traverse(o=>{if(!o.isInstancedMesh)return;
@@ -40,12 +55,17 @@ TRACE = """(()=>{
          owners.set(o[key].array,(o.name||o.geometry.type)+'.'+key);
      });
    },
-   inspect(){return {epoch,retired:[...live.values()].filter(o=>o.epoch<epoch)};}
+   inspect(){return {epoch,retired:[...live.values()].filter(o=>o.epoch<epoch),
+                     compile:lastCompile,createdPrograms,deletedPrograms};}
  };
 })();"""
 
 
 def instrument(source):
+    compile_call = 'renderer.compile(scene, camera);'
+    if source.count(compile_call) != 1:
+        raise ValueError('Local shader-compile hook changed')
+    source = source.replace(compile_call, 'retirement.compile(()=>renderer.compile(scene, camera));')
     marker = '    if(frameProbe){'
     if source.count(marker) != 1:
         raise ValueError('Local renderer hook changed')
@@ -69,6 +89,7 @@ def main():
     parser.add_argument('--chromium', default='/usr/bin/chromium')
     parser.add_argument('--out', required=True, type=Path)
     parser.add_argument('--characterize', action='store_true', help='Report baseline retained instances')
+    parser.add_argument('--release-first', action='store_true', help='Retire old programs before compiling the incoming shore')
     args = parser.parse_args()
     if urlsplit(args.base).hostname not in ('localhost', '127.0.0.1', '::1'):
         parser.error('Use a locally seeded trial')
@@ -84,7 +105,8 @@ def main():
             if module == MODULES[0]:
                 source = instrument(source)
             page.route('**/'+module+'*', serve_module(source))
-        page.goto(args.base.rstrip('/')+QUERY, wait_until='domcontentloaded', timeout=90000)
+        query = QUERY + ('&coastPrograms=releaseFirst' if args.release_first else '')
+        page.goto(args.base.rstrip('/')+query, wait_until='domcontentloaded', timeout=90000)
         ready = "window.__meguruRun?.renderer.stats3d()?.coastArt?.state==='ready'"
         page.wait_for_function(ready, timeout=90000)
         for destination in ['jungle','sea']*3:
@@ -101,7 +123,7 @@ def main():
                 page.wait_for_function(ready, timeout=90000)
             rows.append({'region':destination,**page.evaluate('retirement.inspect()')})
         browser.close()
-    args.out.write_text(json.dumps({'revision':revision,'crossings':rows},indent=2)+'\n')
+    args.out.write_text(json.dumps({'revision':revision,'releaseFirst':args.release_first,'crossings':rows},indent=2)+'\n')
     counts=[len(row['retired']) for row in rows]
     print('Retired instance buffers after each crossing:',counts)
     if not args.characterize and any(counts):
