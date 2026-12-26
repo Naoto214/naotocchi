@@ -149,7 +149,7 @@ def run(args):
         finally:browser.close()
     if args.sheet and image_rows:
         w,h=image_rows[0][0].size
-        labels=['Market front','Market lane, reverse','Loading hatch','Market shelf','Harbor road']
+        labels=['Market front','Market lane, reverse','Loading hatch','Market shelf','Looking ashore from the pier']
         sheet=Image.new('RGB',(w*5,2*h+52),(249,248,242))
         draw=ImageDraw.Draw(sheet)
         for j,label in enumerate(labels):
