@@ -1,14 +1,23 @@
 // The sea and sky sample the same angular radiance field. Only the sky hemisphere
 // comes from photographs. Shore, islands, buildings, people and boats have depth.
 import { addHeadland } from './headland.mjs';
+import { createSurfaceCuller } from './visible-surface.mjs';
 import { addGroves } from './groves.mjs';
 import { addVillage } from './village.mjs';
+
+const sunDisk = `
+vec3 solarRadiance(vec3 ray) {
+  float orb=max(0.,dot(ray,solar));
+  return (1.-cloud*.88)*mix(vec3(.9,.65,.39),vec3(.54,.68,.95),dark)*
+      (pow(orb,350.)*.23+smoothstep(.99979,.99997,orb)*1.25);
+}`;
 
 const baseSkyLookup = `
 uniform sampler2D noonSky, lowSky;
 uniform vec3 solar;
 uniform float late, dark, cloud, elapsed;
-vec3 skyRadiance(vec3 ray) {
+${sunDisk}
+vec3 diffuseSky(vec3 ray) {
   ray=normalize(ray);
   float az=atan(ray.z,ray.x)-atan(solar.z,solar.x);
   float u=fract(.5+az/6.2831853+sin(elapsed*.001)*.003);
@@ -23,10 +32,57 @@ vec3 skyRadiance(vec3 ray) {
   col=mix(col,vec3(dot(col,vec3(.22,.64,.14)))*vec3(.82,.91,1.02),cloud*.72);
   col*=1.-.29*cloud;
   col=mix(col,col*vec3(.045,.075,.16)+vec3(.002,.003,.011),dark);
-  float orb=max(0.,dot(ray,solar));
-  return col+(1.-cloud*.88)*mix(vec3(.9,.65,.39),vec3(.54,.68,.95),dark)*
-      (pow(orb,350.)*.23+smoothstep(.99979,.99997,orb)*1.25);
+  return col;
+}
+vec3 skyRadiance(vec3 ray) {return diffuseSky(ray)+solarRadiance(normalize(ray));}`;
+
+// The diffuse sky and the sea share a slowly changing angular radiance field.
+// Keep the compact sun disc analytical so it stays sharp in both reflections
+// and the sky. The square-root encoding preserves low night-sky levels on RGBA8.
+const sampledSky = `
+uniform sampler2D skyField;
+uniform vec3 solar;
+uniform float late,dark,cloud,elapsed;
+${sunDisk}
+vec3 skyRadiance(vec3 ray) {
+  ray=normalize(ray);
+  vec2 uv=vec2(.5+atan(ray.z,ray.x)/6.2831853,
+               .5+asin(clamp(ray.y,-1.,1.))/3.14159265);
+  vec3 field=texture2D(skyField,uv).rgb;
+  return field*field*2.+solarRadiance(ray);
 }`;
+
+function skyField(T,renderer,keep,uniforms,skyLookup) {
+  const target=keep(new T.WebGLRenderTarget(768,256,{depthBuffer:false,stencilBuffer:false}));
+  target.texture.wrapS=T.RepeatWrapping;
+  uniforms.skyField={value:target.texture};
+  const pass=new T.Scene(), camera=new T.Camera();
+  const mat=keep(new T.ShaderMaterial({
+    uniforms,depthWrite:false,depthTest:false,
+    vertexShader:`varying vec2 skyUV;
+      void main(){skyUV=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+    fragmentShader:`varying vec2 skyUV;
+      ${skyLookup}
+      void main(){
+        float az=(skyUV.x-.5)*6.2831853,elev=(skyUV.y-.5)*3.14159265;
+        vec3 ray=vec3(cos(elev)*cos(az),sin(elev),cos(elev)*sin(az));
+        gl_FragColor=vec4(sqrt(max(vec3(0.),diffuseSky(ray))*.5),1.);
+      }`
+  }));
+  const screen=new T.Mesh(keep(new T.PlaneGeometry(2,2)),mat);
+  screen.frustumCulled=false;pass.add(screen);
+  let at=-Infinity,lastTime,lastCover=-1,lastSources=-1;
+  return (seconds,env)=>{
+    const cover=uniforms.cloud.value;
+    const sources=uniforms.noonSky.value.version+uniforms.lowSky.value.version+uniforms.cloudField.value.version;
+    if(env.time===lastTime && Math.abs(lastCover-cover)<.04 && lastSources===sources &&
+        seconds>=at && seconds-at<2.2)return;
+    const previous=renderer.getRenderTarget();
+    renderer.setRenderTarget(target);
+    try{renderer.render(pass,camera);}finally{renderer.setRenderTarget(previous);}
+    at=seconds;lastTime=env.time;lastCover=cover;lastSources=sources;
+  };
+}
 
 function harborSea(skyLookup,baked) {
   // The atlas stores two independent horizontal slopes plus a cellular foam
@@ -116,9 +172,10 @@ function harborSea(skyLookup,baked) {
     }`;
 }
 
-export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere) {
+export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,renderer) {
   const harborLife=!!world.harbour?.artStudy?.harborLife;
-  const baked=harborLife && new URLSearchParams(globalThis.location?.search).get('coastLight')==='baked';
+  const options=new URLSearchParams(globalThis.location?.search);
+  const baked=harborLife && options.get('coastLight')==='baked';
   const skyLookup=harborLife ? baseSkyLookup
     .replace('uniform sampler2D noonSky, lowSky;', 'uniform sampler2D noonSky, lowSky, cloudField;')
     .replace('vec3 col=mix(noon,dusk,late);', `
@@ -161,11 +218,14 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere)
     uniforms.rippleAtlas={value:image(new URL('./surfaces/tidal-ripples.webp',import.meta.url),false,true)};
     uniforms.cloudField={value:image(new URL('./surfaces/cirrus-field.webp',import.meta.url),false,true)};
   }
+  const cacheSky=harborLife && renderer?.isWebGLRenderer && options.get('coastSky')==='atlas';
+  const refreshSky=cacheSky ? skyField(T,renderer,keep,uniforms,skyLookup) : null;
+  const visibleSky=refreshSky ? sampledSky : skyLookup;
   const sky=new T.Mesh(keep(new T.SphereGeometry(10300,40,16)),keep(new T.ShaderMaterial({
     uniforms,side:T.BackSide,depthWrite:false,depthTest:harborLife,
     vertexShader:`varying vec3 ray; void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
         ${harborLife?'gl_Position.z=gl_Position.w;':''}}`,
-    fragmentShader:`varying vec3 ray; ${skyLookup}
+    fragmentShader:`varying vec3 ray; ${visibleSky}
       void main(){gl_FragColor=vec4(skyRadiance(ray),1.);
       #include <colorspace_fragment>
       }`
@@ -239,7 +299,7 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere)
           point.x-=surf*10.*exp(-abs(depthM)*.008);
           point.y+=sin(point.x*.009+point.z*.004+elapsed)*(1.+.7*length(gust));
           gl_Position=projectionMatrix*modelViewMatrix*vec4(point,1.);}`,
-      fragmentShader:harborLife ? harborSea(skyLookup,baked) : `varying float depthM;varying vec3 point;uniform vec2 gust;uniform float surf;
+      fragmentShader:harborLife ? harborSea(visibleSky,baked) : `varying float depthM;varying vec3 point;uniform vec2 gust;uniform float surf;
         ${skyLookup}
         void main(){
           vec2 p=point.xz;
@@ -272,7 +332,20 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere)
   addHeadland(T,scene,world,M,terr,keep);
   const trees=addGroves(T,scene,world,M,terr,keep,objects);
   const town=addVillage(T,scene,world,M,terr,keep,ferry?.root);
+  // These three meshes receive light but do not cast into other patches.
+  // Shadow casters use the light's frustum and must not share this culler.
+  const cullSurfaces=harborLife && options.get('coastSurface')!=='whole';
+  const pending=cullSurfaces ? ['terrain','far-beach:arch-and-stacks','foreshore:granite'] : [];
+  const visibleSurfaces=[];
   return (air,seconds,env,player,camera)=>{
+    // The intertidal shelf and the headland arrive from independent modules.
+    for(let i=pending.length-1;i>=0;i--){
+      const mesh=scene.getObjectByName(pending[i]);
+      if(!mesh)continue;
+      if(!mesh.castShadow)visibleSurfaces.push(createSurfaceCuller(T,mesh));
+      pending.splice(i,1);
+    }
+    for(const update of visibleSurfaces)update(camera);
     sky.position.copy(camera.position);
     if(harborLife && ferry?.root){
       const boat=ferry.root;
@@ -283,6 +356,7 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere)
     uniforms.late.value=env.time==='morning'||env.time==='evening'?1:0;
     uniforms.dark.value=env.time==='night'?1:0;
     uniforms.cloud.value=Math.min(1,air.cover);
+    refreshSky?.(seconds,env);
     trees(air,seconds,env,player,camera);town(air,seconds,env,player);
   };
 }

@@ -1987,7 +1987,7 @@ function create3DRenderer(M, o, onLost) {
       if(panorama){
         import('./art/coast/panorama.mjs').then(({composeCoast})=>{
           if(controller.signal.aborted)return;
-          coast.scenery=composeCoast(THREE,sc,world,M,terr,keep,objects,ferry,atmosphere);
+          coast.scenery=composeCoast(THREE,sc,world,M,terr,keep,objects,ferry,atmosphere,renderer);
           if(coast.harborLife){
             const pavilion=sc.getObjectByName('coast:fish-auction-shed');
             if(pavilion){
