@@ -75,3 +75,18 @@ test('the hatch conversation recognises an observed crab, keeps clues independen
   assert.match(life.act('cook'),/食卓/);assert.deepEqual([visit.tickets,visit.caught,visit.meals],[2,3,1]);
   assert.equal(stored.get('pet-save'),'existing');assert.equal(stored.size,2);
 });
+
+test('all three pre-existing shell pickups on the surveyed shore retain their own prompt',async()=>{
+  const {default:runtime}=await import('../../../tests/helpers/runtime-harness.cjs');
+  const h=runtime.harness({deterministic:true,fullDisplay:true});
+  h.sandbox.URLSearchParams=URLSearchParams;
+  h.sandbox.location.search='?coastArt=B&seaScenery=1&harborLife=1&coastHinterland=1&coastOuterPort=1';
+  const M=h.api.meguruMod,w=M.createSimulation({world3d:true,regionId:'sea',registry:M.buildRegistry()}).world;
+  const scene=new T.Scene(),study=w.harbour.artStudy,bank=z=>M.shoreX(w,z);
+  const life=addRockpoolCrab(T,scene,x=>x,study.z,bank,()=>0);
+  for(const [dx,dz] of [[-56,-79],[96,26],[-123,45]]){
+    const z=study.z+dz,here={x:Math.max(study.x+dx,bank(z)+50),z};
+    life.update(0,here,calm);
+    assert.equal(life.near(here),null,'the new watching action does not mask this shell');
+  }
+});

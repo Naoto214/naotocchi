@@ -1,0 +1,124 @@
+{
+  "runtime": "414c8396938fda3d08d8fd8f583f2a5b5e78bb7f",
+  "baseline": "c4af19ad4f1346df887d2efbe7ba988317125451",
+  "platform": "Linux WebKit, iPhone 13 viewport, software WebGL",
+  "conditions": "Same dog, pose, heading, camera, summer evening and sunny weather. Wind, waves and the animation loop continue running. Positions were set for photography.",
+  "revisionMemory": {
+    "measure": "retained typed arrays of the headland, wind pines and offshore ridges",
+    "v37": 3295092,
+    "firstPass": 3749988,
+    "v38": 3284304
+  },
+  "poses": {
+    "market": {
+      "location": [
+        900,
+        5290
+      ],
+      "yaw": -2.4958208303518914,
+      "pitch": -0.055,
+      "viewportPixels": [
+        1014,
+        969
+      ],
+      "v37": {
+        "calls": 110,
+        "triangles": 152765,
+        "sha256": "f9deecc17ff5ae86b60dc00a2df43c35578e30fcb8a8fafcefecc2f25a89a7c2"
+      },
+      "v38": {
+        "calls": 112,
+        "triangles": 166371,
+        "sha256": "bdafde34876497769582dca4840d29de63bb12ab2194908d00c450082691c979"
+      }
+    },
+    "wash": {
+      "location": [
+        846,
+        5465
+      ],
+      "yaw": -2.6529004630313806,
+      "pitch": 0.09,
+      "viewportPixels": [
+        1014,
+        969
+      ],
+      "v37": {
+        "calls": 111,
+        "triangles": 141240,
+        "sha256": "fec99125e6b9d2282cdc72c86173df2e68da7c9cfd3c80cf81b140ec91f72199"
+      },
+      "v38": {
+        "calls": 111,
+        "triangles": 151915,
+        "sha256": "4e8cfb6d468b8491ca8614bb8a78d3dc9e165ab28fdb4588c2ca17f78b675b7b"
+      }
+    },
+    "rock-pool": {
+      "location": [
+        815,
+        4592
+      ],
+      "yaw": -0.767944870877505,
+      "pitch": 0.21,
+      "viewportPixels": [
+        1014,
+        1011
+      ],
+      "v37": {
+        "calls": 84,
+        "triangles": 119087,
+        "sha256": "1ecb5def9e3dc06a6f4c4c0a5630751c62cfb87d215ae993a34c42f29894fe53"
+      },
+      "v38": {
+        "calls": 85,
+        "triangles": 126901,
+        "sha256": "82f42a88aeacf0f1a926dd4d9be44e7a47732911d626f413d23561f530c1adc6"
+      }
+    },
+    "receiving-window": {
+      "location": [
+        1026,
+        4843
+      ],
+      "yaw": 0.03490658503988659,
+      "pitch": 0.1,
+      "viewportPixels": [
+        1014,
+        1011
+      ],
+      "v37": {
+        "calls": 97,
+        "triangles": 150287,
+        "sha256": "c1edaa32b7f9228eda4faa43a1a2c64b8d23d5e10d3e2198c2aa773624785358"
+      },
+      "v38": {
+        "calls": 97,
+        "triangles": 156012,
+        "sha256": "c3adb2d3a9d05c9c2ef9874058efd511d3ebe2ffff116e3a39807083a2369643"
+      }
+    },
+    "reverse": {
+      "location": [
+        900,
+        5290
+      ],
+      "yaw": 0.6457718232379019,
+      "pitch": -0.055,
+      "viewportPixels": [
+        1014,
+        969
+      ],
+      "v37": {
+        "calls": 87,
+        "triangles": 141860,
+        "sha256": "1dbd2e1384beef194925a2807bc85db3873011fc9ee90a248998d64a3860fdf4"
+      },
+      "v38": {
+        "calls": 87,
+        "triangles": 151605,
+        "sha256": "201811af71b451770c3f4773305688a51991890f41ef8a977aaa8dcad1a515c8"
+      }
+    }
+  }
+}

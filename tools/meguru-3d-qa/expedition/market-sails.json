@@ -1,0 +1,186 @@
+{
+  "reference": "c4af19ad",
+  "renderer": "WPE WebKit on Linux, software WebGL, iPhone 13 profile, offscreen 392 × 374",
+  "source": "All gameplay code and coastline from v37. Only groves, village and market-pavilion were substituted in candidate. The player pose, summer evening and weather were matched. Wave, wind and camera dampening run normally.",
+  "buffers": {
+    "previous": {
+      "exceededNormalizedColors": {
+        "coast:market-noren": [
+          60,
+          1.1066360496767471
+        ]
+      },
+      "overflows": 60,
+      "villageBytes": 1906510,
+      "treePrototypeBytes": 1289112,
+      "treePrototypes": 14,
+      "templateVertices": 33924,
+      "normalBytes": 407088
+    },
+    "candidate": {
+      "exceededNormalizedColors": {},
+      "overflows": 0,
+      "villageBytes": 1945646,
+      "treePrototypeBytes": 1084416,
+      "treePrototypes": 14,
+      "templateVertices": 33888,
+      "normalBytes": 203328
+    }
+  },
+  "frames": {
+    "market": {
+      "playerPose": [
+        900,
+        5290,
+        -2.4958208303518914,
+        -0.055
+      ],
+      "eyeSeparationWorldUnits": 0.9897,
+      "drawCalls": [
+        110,
+        110
+      ],
+      "triangles": [
+        152765,
+        152821
+      ],
+      "textures": [
+        37,
+        37
+      ],
+      "nearPlane": [
+        20,
+        20
+      ]
+    },
+    "open-shop": {
+      "playerPose": [
+        890,
+        5270,
+        -1.6929693744344996,
+        -0.08
+      ],
+      "eyeSeparationWorldUnits": 0.0865,
+      "drawCalls": [
+        79,
+        79
+      ],
+      "triangles": [
+        133778,
+        133818
+      ],
+      "textures": [
+        37,
+        37
+      ],
+      "nearPlane": [
+        20,
+        20
+      ]
+    },
+    "canopy": {
+      "playerPose": [
+        900,
+        5290,
+        -1.605702911834783,
+        -0.38
+      ],
+      "eyeSeparationWorldUnits": 0.0,
+      "drawCalls": [
+        76,
+        76
+      ],
+      "triangles": [
+        130027,
+        130067
+      ],
+      "textures": [
+        37,
+        37
+      ],
+      "nearPlane": [
+        20,
+        20
+      ]
+    },
+    "reverse": {
+      "playerPose": [
+        900,
+        5290,
+        0.6632251157578452,
+        -0.055
+      ],
+      "eyeSeparationWorldUnits": 0.0011,
+      "drawCalls": [
+        87,
+        87
+      ],
+      "triangles": [
+        142292,
+        142324
+      ],
+      "textures": [
+        40,
+        40
+      ],
+      "nearPlane": [
+        20,
+        20
+      ]
+    },
+    "overcast": {
+      "playerPose": [
+        900,
+        5290,
+        -2.4958208303518914,
+        -0.055
+      ],
+      "eyeSeparationWorldUnits": 0.0001,
+      "drawCalls": [
+        111,
+        111
+      ],
+      "triangles": [
+        152765,
+        152821
+      ],
+      "textures": [
+        40,
+        40
+      ],
+      "nearPlane": [
+        20,
+        20
+      ]
+    },
+    "lantern": {
+      "playerPose": [
+        900,
+        5290,
+        -2.4958208303518914,
+        -0.055
+      ],
+      "eyeSeparationWorldUnits": 0.0,
+      "drawCalls": [
+        110,
+        110
+      ],
+      "triangles": [
+        152511,
+        152567
+      ],
+      "textures": [
+        41,
+        41
+      ],
+      "nearPlane": [
+        20,
+        20
+      ]
+    }
+  },
+  "errors": {
+    "v37": [],
+    "candidate": []
+  }
+}

@@ -4,6 +4,12 @@
 
 [本人限定の試遊室](https://naotocchi-meguru-walk.kerzion214.chatgpt.site/expedition/) ・ [13地域の美術・遊びの設計](DIRECTION.md) ・ [海辺のホーム背景から採った要素と素材出典](PANORAMA.md)
 
+## 第38版　市場の荷受け窓から磯へ
+
+第37版で評判のよかった通常視点と縮尺を引き継ぎ、魚屋の木組み、帆布、頭上の樹冠、波をかぶる岩棚、海食洞を同じ夕日の下で調整した。市場の窓で浜の料理人と話し、釣り桟橋の手前の岩に歩いて寄る。イソガニは距離と海況に応じて食事と退避を繰り返す。観察後に窓へ戻ると会話が変わる。観察は試遊の手帳に残る。[同じ磯で第37版と歩き比べる](https://naotocchi-meguru-walk.kerzion214.chatgpt.site/expedition/#shore-watch) ・ [環境音付きの連続収録、2.4倍速](https://naotocchi-meguru-walk.kerzion214.chatgpt.site/evidence/expedition-rockpool.mp4)
+
+ランタイムは `414c8396`。夏の夕方5構図で前版と比較し、雨・夜は市場と磯で個別に試した。第37版で有効だった近景・中景・遠景の構図、実際の戸口に基づく縮尺、岩と波が接する位置、共通の光と風を、次の地域にも使える制作基準として残した。[美術の共通基準](ART-STANDARD.md) ・ [比較画面と描画負荷](../../tools/meguru-3d-qa/expedition/HARBOR-V38.md)
+
 ## 第37版　市場から振り返って岬の家へ
 
 試遊室の「市場から陸側へ歩く」と「第36版の同じ道を歩く」は、夏の晴れた夕方、同じなおとっち、位置 (900, 5290)、方位37°から始まる。海を背にして砂堤の植え込みに沿い、岬の家の開いた鎧戸と網直し場を目印に歩く。網直し台を回り、戸口から家に入って同じ浜道へ出られる。季節や風と連動する林の小鳥、市場の魚商の仕事、島への船旅はこの試遊からも続けられる。[陸側の新旧3方向](https://naotocchi-meguru-walk.kerzion214.chatgpt.site/evidence/expedition-market-lane.webp) ・ [歩行と描画の実測](../../tools/meguru-3d-qa/expedition/MARKET-LANE.md) ・ [網直し場から島へ渡り魚市場に戻った試遊](../../tools/meguru-3d-qa/expedition/HARBOR-ROUND-WALK.md)
