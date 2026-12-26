@@ -2656,7 +2656,8 @@
         // Both its shelf mesh and traversable boundary use these dimensions.
         artStudy.reefWalk={z:7605,half:71,reach:570,inland:98};
         artStudy.fishing={x:dock.end+205,z:dock.z-28};
-        artStudy.shadeTrees=[{x:1270,z:5395,h:412},{x:1165,z:5510,h:439},{x:1250,z:4780,h:363}];
+        // The third laurel shades the eastern verge outside the market doorway.
+        artStudy.shadeTrees=[{x:1270,z:5395,h:412},{x:1165,z:5510,h:439},{x:1475,z:4715,h:363}];
       }
       return { dock, berth, landing, boardingSpot, facilities, canvasProps, artStudy };
     }
