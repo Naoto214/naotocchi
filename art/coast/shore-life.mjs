@@ -3,6 +3,7 @@
 import {makeFieldNotes,shoreCatch,fishmongerStory} from './field-notes.mjs';
 import {addStrandPlovers, ploverPatches} from './strand-plovers.mjs';
 import {makeFlightWatch} from './reedbed-watch.mjs';
+import {addMarshFireflies} from './marsh-fireflies.mjs';
 import {addPierShoal} from './pier-shoal.mjs';
 
 export function addShoreLife(T,scene,world,M,terr,keep,trial){
@@ -15,6 +16,8 @@ export function addShoreLife(T,scene,world,M,terr,keep,trial){
   };
   const updateShoal=addPierShoal(T,scene,keep,pier);
   const watchFlight=trial.wetlandFlight && makeFlightWatch(T,trial.wetlandFlight);
+  const fireflies=world.hinterland && addMarshFireflies(T,scene,keep,world.hinterland,
+    (x,z)=>terr.surfaceY(x,z),trial.wetlandFlight?.camera);
   const patches=ploverPatches(z=>M.shoreX(world,z));
   const plovers=addStrandPlovers(T,scene,keep,patches,(x,z)=>terr.surfaceY(x,z));
   const rod=new T.Group(), crab=new T.Group();
@@ -43,14 +46,38 @@ export function addShoreLife(T,scene,world,M,terr,keep,trial){
     }
     oval(crab,red,side*11,5,-7,4,2.8,3);oval(crab,black,side*4,8,-4,1.4,1.5,1.4);
   }
+  // The animal moves as a whole. Bake its rigid carapace, eyes and legs into
+  // one coloured mesh. Keep normals under the ellipsoids' nonuniform scales.
+  const vertices=[],normals=[],colors=[],indices=[];
+  const point=new T.Vector3(),normalMatrix=new T.Matrix3();
+  for(const part of crab.children){
+    part.updateMatrix();normalMatrix.getNormalMatrix(part.matrix);
+    const source=part.geometry,position=source.attributes.position,normal=source.attributes.normal;
+    const base=vertices.length/3,tint=part.material.color;
+    for(let i=0;i<position.count;i++){
+      point.fromBufferAttribute(position,i).applyMatrix4(part.matrix);
+      vertices.push(point.x,point.y,point.z);
+      point.fromBufferAttribute(normal,i).applyNormalMatrix(normalMatrix);
+      normals.push(point.x,point.y,point.z);colors.push(tint.r,tint.g,tint.b);
+    }
+    for(const i of source.index.array)indices.push(base+i);
+  }
+  const body=keep(new T.BufferGeometry());
+  body.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+  body.setAttribute('normal',new T.Float32BufferAttribute(normals,3));
+  body.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  body.setIndex(indices);
+  crab.clear();crab.name='life:shore-crab';
+  crab.add(new T.Mesh(body,keep(new T.MeshStandardMaterial({vertexColors:true,roughness:red.roughness}))));
   scene.add(crab);
   const crabZ=study.z+116,crabX=Math.max(study.x-76,M.shoreX(world,crabZ)+46);
   let storage;
   try{storage=globalThis.localStorage;}catch{/* Use in-memory notes when storage is disabled. */}
   const notes=visit.notes ??= makeFieldNotes(storage);
   let castAt=null,environment={},castSpecies='アジ';
-  function update(seconds,player,env){
+  function update(seconds,player,env,air){
     environment=env||{};
+    fireflies?.update(seconds,player,environment,air);
     plovers.update(seconds,player,environment);
     const x=crabX+Math.sin(seconds*.54)*27, z=crabZ+Math.cos(seconds*.29)*10;
     crab.position.set(x,terr.surfaceY(x,z)+.6,-z);crab.rotation.y=Math.sin(seconds*.29)*.42;
@@ -89,10 +116,16 @@ export function addShoreLife(T,scene,world,M,terr,keep,trial){
       return {life:'crab',label:visit.crabSeen?'カニを観察する':'磯のカニを見つける',hint:'石のきわを小さな赤いカニが横歩きしている。'};
     if(plovers.atTracks(p))return {life:'tracks',label:'砂の足あとをたどる',hint:'三つ指の小さな跡が水際へ続いている。'};
     if(plovers.watchable(p))return {life:'plover',label:'浜の小鳥を観察する',hint:'波のあとを走る小鳥が足を止めた。少し離れると、くちばしで砂を探る様子が見える。'};
+    if(fireflies?.watchable())return {life:'fireflies',label:'ホタルの光を見守る',hint:'先に光った草むらから少し遅れて、川下の一群が灯った。'};
     if(watchFlight?.(p))return {life:'dragonfly',label:'水辺のトンボを観察する',hint:'青緑の細い体が、水の上でふっと向きを変えた。'};
     return null;
   }
   function act(action){
+    if(action==='fireflies'){
+      if(!visit.firefliesSeen)notes.record('川辺のホタル');
+      visit.firefliesSeen=true;
+      return '水際を低く飛ぶ小さな光。しばらく待つと向こうの岸辺にも、呼び交わすように灯った。';
+    }
     if(action==='dragonfly'){
       if(visit.dragonflySeen)return '水面すれすれを飛んでは、また同じ流れに戻ってくる。四枚の翅がちらりと光った。';
       visit.dragonflySeen=true;notes.record('水辺のトンボ');

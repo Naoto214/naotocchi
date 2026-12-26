@@ -1,6 +1,7 @@
 // Observation history only. The ordinary pet save and trial wallet are separate.
 const storageKey='meguru-coast-expedition:observations:v1';
 const species={
+  '川辺のホタル':'夏の風が弱い夕暮れから夜、湧き水の岸とハンノキ橋の草むらを低く飛ぶ。岸辺で立ち止まると、少し離れた光が応える。',
   '水辺のトンボ':'ハンノキ橋のたもとからヨシの入江にかけて、水面すれすれを青緑の細い体が行き来する。',
   'シロチドリ':'市場と岬の間にある砂浜。波の引き跡を小走りし、近づくと白い翼帯を見せて隣の浜へ移る。',
   '海食洞の貝層':'岬の洞内。波に削られた岩壁に、扇の形の貝が並んでいた。',
