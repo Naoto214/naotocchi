@@ -239,5 +239,124 @@
     "after": 0,
     "pixels": 18240
   },
-  "memoryNote": "Renderer memory is cumulative and reference loading/hall/rain began in a fresh context. Only the shared entry pose has matching cache history."
+  "memoryNote": "Renderer memory is cumulative and reference loading/hall/rain began in a fresh context. Only the shared entry pose has matching cache history.",
+  "isolatedConstruction": {
+    "reference": "83ab63d0",
+    "method": "Node process.cpuUsage, seven interleaved village assemblies per version, one warmup, no GPU or font rasterization",
+    "versions": {
+      "prior": {
+        "geometryBytes": 1642607,
+        "indices": 79995,
+        "meshes": 18,
+        "medianCPUMs": 161.174,
+        "cpuMs": [
+          128.727,
+          136.037,
+          147.4,
+          161.174,
+          174.065,
+          177.739,
+          249.501
+        ]
+      },
+      "current": {
+        "geometryBytes": 1853023,
+        "indices": 88131,
+        "meshes": 20,
+        "medianCPUMs": 189.925,
+        "cpuMs": [
+          157.612,
+          162.443,
+          169.962,
+          189.925,
+          206.658,
+          237.087,
+          282.082
+        ]
+      }
+    }
+  },
+  "chromiumTouchDoor": {
+    "walk": [
+      {
+        "name": "戸口の外側",
+        "x": 1228.7,
+        "z": 4785,
+        "yaw": 0,
+        "area": "魚棚の表通り",
+        "action": "💬 はなす",
+        "input": {
+          "walking": 0,
+          "looking": 0,
+          "untrusted": 0,
+          "kind": {}
+        }
+      },
+      {
+        "name": "戸口の内側",
+        "x": 1228.7,
+        "z": 4936.658000000005,
+        "yaw": 0,
+        "area": "魚市場",
+        "action": "💬 はなす",
+        "input": {
+          "walking": 1,
+          "looking": 0,
+          "untrusted": 0,
+          "kind": {
+            "touch": 1
+          }
+        }
+      },
+      {
+        "name": "魚棚の前",
+        "x": 1388.2832917568921,
+        "z": 5042.946948885804,
+        "yaw": 1.4230796813964846,
+        "area": "魚市場",
+        "action": "鮮魚をみる",
+        "input": {
+          "walking": 3,
+          "looking": 2,
+          "untrusted": 0,
+          "kind": {
+            "touch": 5
+          }
+        }
+      },
+      {
+        "name": "鮮魚をみる",
+        "x": 1388.2832917568921,
+        "z": 5042.946948885804,
+        "yaw": 1.4230796813964846,
+        "area": "魚市場",
+        "action": "鮮魚をみる",
+        "input": {
+          "walking": 3,
+          "looking": 2,
+          "untrusted": 0,
+          "kind": {
+            "touch": 6
+          }
+        }
+      },
+      {
+        "name": "同じ戸口から退出",
+        "x": 1230.3935774261247,
+        "z": 4787.367649232591,
+        "yaw": 2.967550068532125,
+        "area": "さかないちば",
+        "action": "鮮魚をみる",
+        "input": {
+          "walking": 6,
+          "looking": 7,
+          "untrusted": 0,
+          "kind": {
+            "touch": 14
+          }
+        }
+      }
+    ],
+    "errors": []
+  }
 }
