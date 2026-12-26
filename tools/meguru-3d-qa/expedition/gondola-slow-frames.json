@@ -1,0 +1,86 @@
+{
+  "platform": "Linux WebKit, iPhone 13 viewport, game RAF delayed by at least 1000ms; original camera and renderer",
+  "cases": {
+    "old": {
+      "pause": [],
+      "frames": [
+        81309,
+        84042,
+        86826,
+        89958,
+        91932,
+        94426,
+        96435,
+        98656
+      ],
+      "board": 79817,
+      "door": 98735,
+      "source": "439ef108",
+      "moduleSha256": "df24bc29d0041aabb25e41cab954d5533594cdd8fda1e1c7e635dc937e982933",
+      "reducedMotion": true,
+      "clock": "live performance.now",
+      "hiddenSeconds": 0,
+      "wallSeconds": 18.918,
+      "visibleSeconds": 18.918,
+      "arrival": [
+        0,
+        250
+      ],
+      "errors": []
+    },
+    "new": {
+      "pause": [],
+      "frames": [
+        59028,
+        61354,
+        65144
+      ],
+      "board": 59489,
+      "door": 65336,
+      "source": "b5c34ac0",
+      "moduleSha256": "637b0e5f59a563e90fef2be2fad40bf5eda90190be71cca420443da968ad6fc3",
+      "reducedMotion": true,
+      "clock": "live performance.now",
+      "hiddenSeconds": 0,
+      "wallSeconds": 5.847,
+      "visibleSeconds": 5.847,
+      "arrival": [
+        0,
+        250
+      ],
+      "errors": []
+    },
+    "hidden": {
+      "pause": [
+        66632,
+        0.02073285445096022,
+        70717,
+        0.02073285445096022
+      ],
+      "frames": [
+        65129,
+        67718,
+        69673,
+        72234,
+        75117,
+        82346,
+        84638,
+        87326
+      ],
+      "board": 63611,
+      "door": 87633,
+      "source": "b5c34ac0",
+      "moduleSha256": "637b0e5f59a563e90fef2be2fad40bf5eda90190be71cca420443da968ad6fc3",
+      "reducedMotion": false,
+      "clock": "live performance.now",
+      "hiddenSeconds": 4.085,
+      "wallSeconds": 24.022,
+      "visibleSeconds": 19.937,
+      "arrival": [
+        0,
+        250
+      ],
+      "errors": []
+    }
+  }
+}
