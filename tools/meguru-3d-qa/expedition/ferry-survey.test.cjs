@@ -9,10 +9,12 @@ test('prepared, partly prepared and invalidated ferry surveys retain the genuine
   const M=h.api.meguruMod,registry=M.buildRegistry();
   const sim=M.createSimulation({world3d:true,regionId:'sea',registry});
 
+  const firstMainland=sim.world;
   const partial=sim.prepareFerryArrival('jungle',registry,null);
   partial.steps.next();partial.steps.next();
   sim.enterRegion('jungle',{registry,ferrySurvey:partial});
   assert.equal(sim.world,partial.world);
+  assert.equal(sim.world.ferrySceneryKey,partial.key);
   assert.deepEqual([sim.world.harbour.landing.x,sim.world.harbour.landing.z],[-1200,702]);
 
   const ready=sim.prepareFerryArrival('sea',registry,null);
@@ -20,6 +22,9 @@ test('prepared, partly prepared and invalidated ferry surveys retain the genuine
   ready.world=step.value;
   sim.enterRegion('sea',{registry,ferrySurvey:ready});
   assert.equal(sim.world,ready.world);
+  assert.notEqual(sim.world,firstMainland);
+  assert.notEqual(sim.world.residents,firstMainland.residents);
+  assert.equal(ready.key,firstMainland.ferrySceneryKey);
   assert.ok(sim.world.hinterland);
   assert.deepEqual([sim.world.harbour.landing.x,sim.world.harbour.landing.z],[115,4742]);
 
@@ -27,5 +32,6 @@ test('prepared, partly prepared and invalidated ferry surveys retain the genuine
   stale.steps.next();
   sim.enterRegion('jungle',{registry,locality:{profileId:'changed-locality'},ferrySurvey:stale});
   assert.equal(stale.world,null);
+  assert.notEqual(stale.key,sim.world.ferrySceneryKey);
   assert.equal(sim.world.regionId,'jungle');
 });
