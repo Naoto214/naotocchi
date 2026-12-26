@@ -1,3 +1,6 @@
+import {coastGrain} from './groves.mjs';
+import {addWoodlandBirds} from './woodland-birds.mjs';
+import {woodlandLitter,forestFloorLight,woodlandCrown,woodlandForks,woodlandMaterial,summerGeometryRange} from './woodland-crowns.mjs';
 import {farmShell,farmMaterial,placeFarmShell,farmerDay} from './farmstead.mjs';
 // The harbour and its leeward farm use the same coordinates, terrain and
 // colliders. Repeated tree families share vertex-coloured meshes per grove.
@@ -83,22 +86,6 @@ function crown(b,cx,cy,cz,r,h,seed,kind,near){
       b.tri(left,ridge,tip,colours[i%2+1],.98);b.tri(ridge,right,tip,colours[1],.92);
     }
   }
-}
-function canopy(T,kind,near){
-  const b=builder(T),bark=kind===1?'#837b5e':'#66563f';
-  b.limb([0,-.022,0],[.023,.42,.012],.048,.034,bark);
-  b.limb([.023,.42,.012],[-.025,.76,0],.034,.015,bark);
-  const n=kind===2?5:6;
-  const levels=near?Array.from({length:n},(_,i)=>i):[0,2,n-1];
-  for(const i of levels){
-    const a=2.39*i+kind*.76,r=kind===2?.18-.028*i:.14+.031*(i%3);
-    const x=Math.cos(a)*r,z=Math.sin(a)*r;
-    const y=kind===2?.39+i*.113:.62+.12*Math.sin(i*2.7)+i*.031;
-    if(near)b.limb([.02,.36+i*.039,0],[x,y,z],.017,.006,bark,5);
-    crown(b,x,y,z,kind===2?.17-i*.022:.147,kind===2?.145:.155,i*1.34+kind,kind,near);
-  }
-  if(kind!==2)crown(b,-.018,.88,.01,.17,.139,3.3+kind,kind,near);
-  return b.finish(true);
 }
 function fieldRows(T,far=false) {
   const b=builder(T);
@@ -517,10 +504,11 @@ export function addHinterland(T,scene,world,terrain,keep,objects,collides,shared
   const timber=keep(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
   const leaves=keep(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
   const margin=alderMargins(T,scene,world,terrain,keep,timber,leaves,objects);
+  const foliage=woodlandMaterial(T,keep,typeof document==='undefined'?null:coastGrain(T,scene,keep));
   const near=[],far=[];
   for(let species=0;species<3;species++){
-    near.push(keep(prototypeGeometry(T,'near-'+species,()=>canopy(T,species,true))));
-    far.push(keep(prototypeGeometry(T,'far-'+species,()=>canopy(T,species,false))));
+    near.push(keep(prototypeGeometry(T,'near-'+species,()=>woodlandCrown(T,species,true))));
+    far.push(keep(prototypeGeometry(T,'far-'+species,()=>woodlandCrown(T,species,false))));
   }
   const treeGroups=new Map(),lod=[],matrix=new T.Object3D(),speciesCounts=[0,0,0];
   const all=objects.filter(ob=>ob.pi!=null && world.props[ob.pi]?.hinterlandProp);
@@ -531,12 +519,13 @@ export function addHinterland(T,scene,world,terrain,keep,objects,collides,shared
     if(!treeGroups.has(key))treeGroups.set(key,{species,trees:[]});
     treeGroups.get(key).trees.push(ob);speciesCounts[species]++;
   }
+  const grove=world.spots?.find(p=>p.id==='inland-grove'),borderTrees=[],crownShadows=[];
   const batches=[near,far].map(geometries=>geometries.map((g,i)=>{
     g.computeBoundingSphere();
-    const group=keep(new T.InstancedMesh(g,leaves,speciesCounts[i]));
+    const group=keep(new T.InstancedMesh(g,foliage.material,speciesCounts[i]));
     group.name='watershed:canopy';group.frustumCulled=false;group.count=0;
     group.instanceMatrix.setUsage(T.DynamicDrawUsage);scene.add(group);
-    return {group,active:[],next:[]};
+    return {group,branchVertices:summerGeometryRange(g),active:[],next:[]};
   }));
   // Preserve the original near/far boundary for every stand. Pool instances
   // by species and level, then submit only trees intersecting the actual view.
@@ -547,12 +536,21 @@ export function addHinterland(T,scene,world,terrain,keep,objects,collides,shared
       const ground=terrain.surfaceY(ob.x,ob.z),height=ob.height*(species===2?1.2:1.37);
       matrix.position.set(ob.x,ground,-ob.z);matrix.rotation.set(0,ob.pi*1.73,0);
       matrix.scale.set(height*(species===2?.8:1.03),height*(species===2?1.24:1.46),height*(species===2?.78:1.01));matrix.updateMatrix();
+      crownShadows.push({x:ob.x,z:ob.z,r:height*(species===2?.34:.49),conifer:species===2,phase:ob.pi*1.73});
+      if(grove && species!==2){
+        const distance=Math.hypot(ob.x-grove.x,ob.z-grove.z);
+        if(distance<380)borderTrees.push({x:ob.x,z:ob.z,distance,
+          forks:woodlandForks[species].map(p=>new T.Vector3().fromArray(p).applyMatrix4(matrix.matrix))});
+      }
       const bounds=near[species].boundingSphere.clone().union(far[species].boundingSphere).applyMatrix4(matrix.matrix);
       samples.push({bounds,matrix:Float32Array.from(matrix.matrix.elements)});
       x+=ob.x;z+=ob.z;
     }
     lod.push({samples,species,x:x/trees.length,z:z/trees.length,level:0});
   }
+  const floor=forestFloorLight(T,scene.getObjectByName('terrain'),keep,crownShadows);
+  const litter=woodlandLitter(T,scene,keep,crownShadows,grove,terrain,collides);
+  const birds=addWoodlandBirds(T,scene,keep,borderTrees,grove,terrain,collides);
   const frustum=new T.Frustum(),projection=new T.Matrix4();
   let presentCrops;
   const previousSceneRender=scene.onBeforeRender;
@@ -560,6 +558,7 @@ export function addHinterland(T,scene,world,terrain,keep,objects,collides,shared
     previousSceneRender.call(this,renderer,root,camera,...rest);
     frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
     margin?.present(frustum);
+    litter?.present(frustum);
     presentCrops?.(frustum);
     for(const chunk of lod){
       const next=batches[chunk.level][chunk.species].next;
@@ -644,6 +643,10 @@ export function addHinterland(T,scene,world,terrain,keep,objects,collides,shared
   };
   let season;
   return (player,environment,air,seconds)=>{
+    floor?.(environment,air);
+    litter?.update(player,environment);
+    foliage.update(environment,air,seconds);
+    birds?.(player,environment,air,seconds||0);
     margin?.update(player,environment.season,air,seconds);
     const fieldDist2=(player.x-h.farm.x)**2+(player.z-h.farm.z)**2;
     crop.geometry=fieldDist2<(crop.geometry===cropGeo?1050:930)**2?cropGeo:farCrop;
@@ -662,6 +665,10 @@ export function addHinterland(T,scene,world,terrain,keep,objects,collides,shared
     }
     if(season===environment.season)return;
     season=environment.season;
+    for(const level of batches)for(let i=0;i<2;i++){
+      const {group,branchVertices}=level[i];
+      group.geometry.setDrawRange(0,season==='winter'?branchVertices:Infinity);
+    }
     leaves.color.set(season==='autumn'?'#efbc84':season==='winter'?'#b7c4b7':'#ffffff');
     crop.visible=season!=='winter';
   };
