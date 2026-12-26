@@ -77,11 +77,14 @@ def main():
     revision = subprocess.check_output(["git", "rev-parse", "--verify", args.revision + "^{commit}"],
                                        cwd=ROOT, text=True).strip()
     reference = {}
-    for path in ("meguru-3d.mjs", "meguru.js"):
+    sources=["meguru-3d.mjs","meguru.js"]
+    if args.towns:
+        sources.extend(["art/coast/shore-life.mjs","art/coast/pier-visitor.mjs"])
+    for path in sources:
         content = subprocess.check_output(["git", "show", revision + ":" + path], cwd=ROOT)
-        reference[path] = hashlib.sha256(content).hexdigest()
+        reference[Path(path).name] = hashlib.sha256(content).hexdigest()
 
-    result = {"revision": revision, "watershed": args.watershed, "towns": args.towns, "crossings": [], "cycles": [], "minutes": [], "pageErrors": 0}
+    result = {"revision": revision, "watershed": args.watershed, "towns": args.towns, "crossings": [], "cycles": [], "minutes": [], "pageErrors": 0, "fishing": [], "checkedSources": []}
 
     def save():
         temp = args.out.with_name(args.out.name + ".tmp")
@@ -105,13 +108,15 @@ def main():
             filename = route.request.url.split("?")[0].split("/")[-1]
             if hashlib.sha256(source).hexdigest() != reference[filename]:
                 raise RuntimeError("Local game source differs from pinned revision: " + filename)
+            if filename not in result["checkedSources"]:
+                result["checkedSources"].append(filename)
             if filename == "meguru-3d.mjs":
                 needle = b"renderer.render(scene, camera);"
                 if source.count(needle) != 1:
                     raise RuntimeError("Renderer observation hook differs")
                 source = source.replace(needle, b"if(!o.home)window.soakGL=renderer; " + needle)
             route.fulfill(response=response, body=source)
-        page.route(re.compile(r"/meguru(?:-3d\.mjs|\.js)(?:\?.*)?$"), intercept)
+        page.route(re.compile("/(?:"+"|".join(re.escape(Path(path).as_posix()) for path in sources)+r")(?:\?.*)?$"), intercept)
         query = "&coastHinterland=1" if args.watershed else ""
         if args.towns:
             query += "&coastCity=1&coastValley=1&coastRainshadow=1&coastOuterPort=1&coastShipyard=1&coastFishing=shoal"
@@ -121,11 +126,12 @@ def main():
           return {browser:navigator.userAgent,gpu:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)};}""")
 
         def act(label):
-            page.wait_for_function("""label=>{
+            handle=page.wait_for_function("""label=>{
               const button=document.querySelector('#mgrTalk');
               if(!button || button.disabled || button.classList.contains('hidden') || button.textContent.trim()!==label)return false;
-              button.click();return true;
+              const at=performance.now();button.click();return at;
             }""",arg=label,timeout=40000)
+            return handle.json_value()
 
         def snapshot():
             row = page.evaluate(SNAPSHOT)
@@ -180,8 +186,17 @@ def main():
 
         def fish():
             page.evaluate(POSE, "fish")
-            act("釣り糸をたらす")
-            act("魚を引き上げる")
+            cast=act("釣り糸をたらす")
+            attempt={"castInPageMs":cast}
+            result["fishing"].append(attempt)
+            try:
+                reel=act("魚を引き上げる")
+                attempt.update(reelInPageMs=reel,castToReelSeconds=round((reel-cast)/1000,3))
+            except Exception as error:
+                attempt["failed"]=str(error)
+                attempt["label"]=page.locator("#mgrTalk").inner_text()
+                raise
+            finally:save()
 
         # Warm both scenes and the fishing action before the retained-heap baseline.
         fish()
