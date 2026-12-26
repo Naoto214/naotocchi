@@ -247,6 +247,29 @@ function addMarketWorkfront(layer,home,terr,world) {
   }
 }
 
+// The grain shader picks a projection plane from strict normal comparisons.
+// Keep the entire batch at full precision if rounding can change either choice.
+function packHarborNormals(T,mesh,grainMaterial){
+  const geometry=mesh.geometry;
+  const {position,normal}=geometry.attributes;
+  if(Object.keys(geometry.morphAttributes).length || position.usage!==T.StaticDrawUsage || normal.usage!==T.StaticDrawUsage)return;
+  const source=normal.array;
+  const packed=new Int16Array(source.length);
+  const projectedGrain=mesh.material===grainMaterial;
+  for(let i=0;i<source.length;i+=3){
+    const x=source[i], y=source[i+1], z=source[i+2];
+    const lengthSquared=x*x+y*y+z*z;
+    if(!Number.isFinite(lengthSquared) || Math.abs(lengthSquared-1)>.00002)return;
+    const nx=Math.round(32767*x), ny=Math.round(32767*y), nz=Math.round(32767*z);
+    if(projectedGrain && (
+      (Math.abs(x)>Math.abs(z))!==(Math.abs(nx)>Math.abs(nz)) ||
+      (Math.abs(y)>.66)!==(Math.abs(ny)>.66*32767)
+    ))return;
+    packed[i]=nx; packed[i+1]=ny; packed[i+2]=nz;
+  }
+  geometry.setAttribute('normal',new T.BufferAttribute(packed,3,true));
+}
+
 // Original littoral architecture. The occupied ground floors and their doorways
 // belong to makeHarbour(); upper floors and fittings share those measured walls.
 export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
@@ -276,6 +299,7 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
   const light = keep(new T.MeshStandardMaterial({
     vertexColors:true,roughness:.48,emissive:'#ffb453',emissiveIntensity:0
   }));
+  const normalBatches=[];
   function batch(name, owner=scene, paint=mat) {
     const p=[], c=[], indices=[];
     function vertices(points,color) {
@@ -319,6 +343,7 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
       }else geometry.setAttribute('color',new T.Float32BufferAttribute(c,3));
       geometry.computeVertexNormals();geometry.computeBoundingSphere();
       const mesh=new T.Mesh(geometry,paint);mesh.name='coast:'+name;owner.add(mesh);
+      if(harborLife)normalBatches.push(mesh);
       return mesh;
     }
     return {tri,quad,box,rod,finish};
@@ -711,6 +736,9 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
     bunting.tri([0,0,0],[.58,-.055,.04],[0,-.17,0],'#ce503c');
     pennant=bunting.finish();pennant.position.set(0,4.14,-2.05);
   }
+  // Bake market lighting from the full-precision normals before compacting.
+  for(const mesh of normalBatches)packHarborNormals(T,mesh,mat);
+
   return (air,seconds,env,player,camera)=>{
     if(animateHall)animateHall(env,player);
     if(animatePavilion)animatePavilion(air,seconds,player,camera,env);
