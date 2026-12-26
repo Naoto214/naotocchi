@@ -1,3 +1,4 @@
+import {addSlipway} from './slipway.mjs';
 import {addRainShadow} from './rainshadow.mjs';
 import {addCityQuarter} from './city-quarter.mjs';
 import {addHinterland} from './hinterland.mjs';
@@ -578,6 +579,7 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
   }
   const plateau=world.hinterland?.dry ? addRainShadow(T,scene,world.hinterland.dry,terr,keep) : null;
   const city=world.hinterland?.city ? addCityQuarter(T,scene,world.hinterland.city,terr,keep) : null;
+  const shipyard=world.harbour?.artStudy?.shipyard ? addSlipway(T,scene,world.harbour.artStudy.shipyard,terr,keep) : null;
   const inland=world.hinterland ? addHinterland(T,scene,world,terr,keep,objects,(x,z,r)=>M.collidesAt(world,x,z,r)) : null;
   const trees=addGroves(T,scene,world,M,terr,keep,objects);
   const town=addVillage(T,scene,world,M,terr,keep,ferry?.root);
@@ -598,6 +600,7 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
     inland?.(player,env,air,seconds);
     city?.(player,env,air,seconds);
     plateau?.(player,env,air,seconds);
+    shipyard?.(player,env,air,seconds);
     if(world.hinterland && scene.fog){
       // Looking down from a high saddle exposes the sky below the physical
       // horizon. Let it meet the same haze as the distant valley ground.

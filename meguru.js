@@ -2693,6 +2693,25 @@
         }
       }
     }
+    // Only the outer-port trial owns this beach. Street and ferry coordinates
+    // stay independent of the hauling cradle's transverse axis.
+    function attachBoatwright(world) {
+      const z=3822,x=shoreX(world,z)+129,length=368;
+      const halfBeam=t=>4+61*Math.sin(Math.PI*t*.765)**.72;
+      const bench={x:x+152,z:z+136},solids=[];
+      const box=(cx,cz,w,d,kind,top)=>solids.push({kind:'slipway:'+kind,role:'solid',shape:'box',
+        ang:0,x:cx,z:cz,hd:w/2,hw:d/2,r:Math.hypot(w,d)/2,top});
+      for(let j=0;j<8;j++){
+        const t=(j+.5)/8,u=(t-.5)*length;
+        box(x+u,z,length/8,2*halfBeam(t)-3,'hull',38+.053*u+79+21*(1-t)**2+7*t**3);
+      }
+      for(const a of [-104,77])for(const s of [-1,1])box(x+a,z+s*90,12,13,'frame',52);
+      box(bench.x,bench.z,99,39,'bench',62);
+      box(x+221,z+7,38,47,'winch',44);
+      world.harbour.artStudy.shipyard={x,z,length,halfBeam,bench,solids};
+      world.hinterland.observations.push({spot:'repair-workbench',x:bench.x,z:bench.z-44,label:'舟板の型をみる',
+        note:'浜へ引き上げた舟の曲がりに合わせ、薄い板に墨で肋骨の形が写してある。脇には外した板と巻き取った綱。'});
+    }
     function pierAtZ(harbour, z) {
       const pier = harbour?.fishingPier;
       return pier && Math.abs(z-pier.z) <= pier.halfWidth ? pier : harbour?.dock;
@@ -2708,6 +2727,8 @@
     }
     function appendHarbourObstacles(world, out) {
       const stall=world.harbour?.artStudy?.marketStall;
+      const yard=world.harbour?.artStudy?.shipyard;
+      if(yard)out.push(...yard.solids);
       for(const tree of world.harbour?.artStudy?.shadeTrees||[]){
         const hw=tree.h*.052;
         out.push({kind:'tree',role:'solid',shape:'box',ang:0,x:tree.x,z:tree.z,hw,hd:hw,r:hw*1.42});
@@ -3978,6 +3999,7 @@
       }
       if(world.harbour?.artStudy?.harborLife && /[?&]coastHinterland=1(?:&|$)/.test(globalThis.location?.search||'')){
         attachHarbourWatershed(world,opts.watershedJournal,registry);
+        if(world.harbour.artStudy.outerPort && /[?&]coastShipyard=1(?:&|$)/.test(globalThis.location?.search||''))attachBoatwright(world);
       }
       // あたりはんてい: 「絵の 四角」では なく 地面に ついて いる ところ(COLLIDER)。
       // みちの 通行帯に 食いこむ ものは 自動で 縮める/外す ので、道は ぜったいに ふさがらない
@@ -11402,7 +11424,7 @@
         // のりばに 立って いる あいだは、gate の verb を そのまま した に 出す
         const hint = ride ? `【${(sim.spot && sim.spot.label) || ride.action}】${ride.verb || ride.action}`
           : shell ? (shell.hint || '波打ち際に貝が落ちている。')
-          : inlandFind ? '【'+(inlandFind.spot.startsWith('inland-city-')?sim.world.hinterland.city.label[sim.world.hinterland.city.roomAt(sim.player.x,sim.player.z)?.kind]||'庄内川のまち':sim.spot?.label||(inlandFind.spot.startsWith('inland-dry-')?'雨陰の台地':'港の里山'))+'】'+inlandFind.label+'。'
+          : inlandFind ? '【'+(inlandFind.spot.startsWith('inland-city-')?sim.world.hinterland.city.label[sim.world.hinterland.city.roomAt(sim.player.x,sim.player.z)?.kind]||'庄内川のまち':sim.spot?.label||(inlandFind.spot==='repair-workbench'?'舟大工の浜':inlandFind.spot.startsWith('inland-dry-')?'雨陰の台地':'港の里山'))+'】'+inlandFind.label+'。'
           : shoreFind ? '【'+(sim.spot?.label||'水源の道')+'】'+shoreFind.label+'。'
           : room ? '【'+room.label+'】'+(shelf>=0?'近くの品を調べられる。':'棚に近づいてみよう。')
           : nearest ? `${nearest.label}が ${VERBS[nearest.behavior] || 'いる'}` : sim.spot ? `【${sim.spot.label}】${sim.spot.secret ? 'ひみつの ばしょ。' : ''}${HINT_DEFAULT}` : sim.zone ? `【${sim.zone.label}】${HINT_DEFAULT}` : HINT_DEFAULT;
