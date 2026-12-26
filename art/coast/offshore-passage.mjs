@@ -91,6 +91,10 @@ export function openSeaPassage(T,scene,keep) {
       built.hemi.groundColor.copy(ground);
     }
     if(!native){
+      // Layer 1 is the small set genuinely visible from the open-sea deck.
+      // Shore meshes keep their regular layer and regain it on approach.
+      for(const part of [horizon,built.ferry.root,built.ferry.wake,built.hemi,built.amb,built.sun,built.shadows])
+        part.traverse(node=>node.layers.enable(1));
       native=scene.getObjectByName('water:sea');
       if(native){
         order=native.renderOrder;
@@ -98,7 +102,7 @@ export function openSeaPassage(T,scene,keep) {
         write=opaque?.depthWrite;
       }
       built.ferry?.wake.traverse(m=>{if(m.isMesh)m.renderOrder=1041;});
-      scene.traverse(m=>{if(m.isPoints && m.material?.uniforms?.snowfall)m.renderOrder=1042;});
+      scene.traverse(m=>{if(m.isPoints && m.material?.uniforms?.snowfall){m.renderOrder=1042;m.layers.enable(1);}});
     }
     horizon.visible=amount>0;
     if(native){

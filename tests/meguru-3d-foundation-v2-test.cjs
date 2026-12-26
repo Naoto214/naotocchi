@@ -101,7 +101,7 @@ test('v2-4. ghost pool の 契約: 使った ものだけ visible、使わなか
 
 test('v2-5. レンダラーの 切りかえで ghost が のこらない: scene の 捨て(地域 / corridor)・3D → 2D(fallback / 2D の 地域)で clear、stats に ghost と player', () => {
   assert.match(SRC, /for \(const g of b\.ghostPool\) if \(g\.mesh\) b\.sc\.remove\(g\.mesh\);\s*b\.ghostPool\.length = 0; b\.hidden\.clear\(\);/, 'disposeScene が ghost を 全部 捨てる');
-  assert.match(SRC, /renderer\.renderLists\.dispose\(\); built = buildWorldScene\(world\)/, 'scene の 切りかえで renderLists を 捨てる');
+  assert.match(SRC, /renderer\.renderLists\.dispose\(\);\s+built = buildWorldScene\(world\)/, 'scene の 切りかえで renderLists を 捨てる');
   assert.match(SRC, /show\(on\) \{ if \(!on && !lost\) \{ try \{ renderer\.clear\(true, true, true\); \}/, '隠す まえに 全面を けす');
   assert.match(SRC, /b\.ghostStat = ghostPoolStep\(b\.ghostPool, wanted, frame, \{/, 'レンダラーは ghostPoolStep を つかう');
   assert.match(SRC, /ghosts: built \? Object\.assign\(\{ hiddenObjects: built\.hidden\.size/, 'stats3d().ghosts');

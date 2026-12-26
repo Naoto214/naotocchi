@@ -348,12 +348,19 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
     options.get('coastReflection')!=='direct';
   const refreshWaterSky=cacheReflections ? skyField(T,renderer,keep,uniforms,skyLookup,true) : null;
   const reflectedSky=refreshWaterSky ? waterSkyLookup : visibleSky;
+  if(world.hinterland){
+    uniforms.ridgeHaze={value:scene.fog?.color || new T.Color('#b3bac3')};
+    uniforms.ridgeSkyMix={value:0};
+  }
   const sky=new T.Mesh(keep(new T.SphereGeometry(10300,40,16)),keep(new T.ShaderMaterial({
     uniforms,side:T.BackSide,depthWrite:false,depthTest:harborLife,
     vertexShader:`varying vec3 ray; void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
         ${harborLife?'gl_Position.z=gl_Position.w;':''}}`,
     fragmentShader:`varying vec3 ray; ${visibleSky}
-      void main(){gl_FragColor=vec4(skyRadiance(ray),1.);
+      ${world.hinterland?'uniform vec3 ridgeHaze; uniform float ridgeSkyMix;':''}
+      void main(){vec3 color=skyRadiance(ray);
+      ${world.hinterland?'color=mix(color,ridgeHaze,ridgeSkyMix*(1.-smoothstep(.014,.16,normalize(ray).y)));':''}
+      gl_FragColor=vec4(color,1.);
       #include <colorspace_fragment>
       }`
   })));
@@ -434,6 +441,20 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
               upland=mix(upland,vec3(.80,.875,.90),vAlpine.y);
               diffuseColor.rgb=mix(diffuseColor.rgb,upland*(.70+.37*shell),vWatershed.x);
             `:''}
+          `);
+        // Quartz grains present small sunward faces above the broad beach plane.
+        // Preserve the actual shadowed direct light, with cooler clear-sky fill
+        // on dry ground. The existing shadow-map sample is reused by this pass.
+        shader.uniforms.sandDusk=uniforms.sunsetWarm;
+        shader.uniforms.sandCloud=uniforms.cloud;
+        shader.fragmentShader='uniform float sandDusk, sandCloud;\n'+shader.fragmentShader
+          .replace('#include <lights_fragment_end>',`
+            #include <lights_fragment_end>
+            float shoreLight=sandDusk*(1.-sandCloud*.90)
+              *(1.-smoothstep(430.,760.,sandInland));
+            float dryQuartz=smoothstep(12.,96.,sandInland);
+            reflectedLight.directDiffuse*=1.+shoreLight*mix(1.55,2.65,dryQuartz);
+            reflectedLight.indirectDiffuse*=mix(vec3(1.),vec3(.91,.94,.98),shoreLight*dryQuartz);
           `);
         if(world.hinterland){
           shader.vertexShader='attribute vec3 watershedLand; attribute vec2 alpineLand; varying vec3 vWatershed; varying vec2 vAlpine;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWatershed=watershedLand;vAlpine=alpineLand;');
@@ -534,6 +555,12 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
     }
     for(const update of visibleSurfaces)update(camera);
     inland?.(player,env,air,seconds);
+    if(world.hinterland && scene.fog){
+      // Looking down from a high saddle exposes the sky below the physical
+      // horizon. Let it meet the same haze as the distant valley ground.
+      uniforms.ridgeHaze.value=scene.fog.color;
+      uniforms.ridgeSkyMix.value=world.hinterland.mask(player.x,player.z)*T.MathUtils.smoothstep(camera.position.y,290,730);
+    }
     sky.position.copy(camera.position);
     if(harborLife && ferry?.root){
       const boat=ferry.root;

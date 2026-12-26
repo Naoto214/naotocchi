@@ -1,0 +1,256 @@
+{
+  "platform": "Linux Chromium, SwiftShader; iPhone 13 viewport. No physical iPhone measurement.",
+  "method": "One initial placement at the fishmarket apron; 30 destinations followed with the normal movement simulation. Board, skip, disembark through visible in-game buttons.",
+  "start": [
+    900,
+    5290
+  ],
+  "landDestinations": [
+    {
+      "spot": "marketbend",
+      "steps": 129,
+      "xz": [
+        1580,
+        5334
+      ]
+    },
+    {
+      "spot": "dune",
+      "steps": 138,
+      "xz": [
+        2280,
+        5180
+      ]
+    },
+    {
+      "spot": "hedge",
+      "steps": 82,
+      "xz": [
+        2670,
+        5010
+      ]
+    },
+    {
+      "spot": "grove",
+      "steps": 130,
+      "xz": [
+        3300,
+        4770
+      ]
+    },
+    {
+      "spot": "westshore",
+      "steps": 177,
+      "xz": [
+        3215,
+        5700
+      ]
+    },
+    {
+      "spot": "treeline",
+      "steps": 164,
+      "xz": [
+        3070,
+        6540
+      ]
+    },
+    {
+      "spot": "moraineseat",
+      "steps": 215,
+      "xz": [
+        3265,
+        7640
+      ]
+    },
+    {
+      "spot": "snowtracks",
+      "steps": 116,
+      "xz": [
+        3510,
+        8190
+      ]
+    },
+    {
+      "spot": "ptarmigan",
+      "steps": 103,
+      "xz": [
+        3890,
+        8570
+      ]
+    },
+    {
+      "spot": "highsummit",
+      "steps": 64,
+      "xz": [
+        3705,
+        8855
+      ]
+    },
+    {
+      "spot": "ptarmigan",
+      "steps": 62,
+      "xz": [
+        3890,
+        8570
+      ]
+    },
+    {
+      "spot": "snowtracks",
+      "steps": 102,
+      "xz": [
+        3510,
+        8190
+      ]
+    },
+    {
+      "spot": "moraineseat",
+      "steps": 116,
+      "xz": [
+        3265,
+        7640
+      ]
+    },
+    {
+      "spot": "springhead",
+      "steps": 155,
+      "xz": [
+        4060,
+        7450
+      ]
+    },
+    {
+      "spot": "driftbay",
+      "steps": 150,
+      "xz": [
+        4344.674927179703,
+        6720
+      ]
+    },
+    {
+      "spot": "shorecurve",
+      "steps": 56,
+      "xz": [
+        4548,
+        6510
+      ]
+    },
+    {
+      "spot": "gaugebeach",
+      "steps": 51,
+      "xz": [
+        4635,
+        6260
+      ]
+    },
+    {
+      "spot": "lakerise",
+      "steps": 94,
+      "xz": [
+        4870,
+        5830
+      ]
+    },
+    {
+      "spot": "lakeinlet",
+      "steps": 112,
+      "xz": [
+        4370,
+        5520
+      ]
+    },
+    {
+      "spot": "farmyard",
+      "steps": 175,
+      "xz": [
+        4950,
+        4810
+      ]
+    },
+    {
+      "spot": "fieldpath",
+      "steps": 136,
+      "xz": [
+        4260,
+        4620
+      ]
+    },
+    {
+      "spot": "reedbridge",
+      "steps": 49,
+      "xz": [
+        4100,
+        4420
+      ]
+    },
+    {
+      "spot": "edgecamp",
+      "steps": 49,
+      "xz": [
+        3940,
+        4220
+      ]
+    },
+    {
+      "spot": "south",
+      "steps": 268,
+      "xz": [
+        2620,
+        3770
+      ]
+    },
+    {
+      "spot": "netroad",
+      "steps": 116,
+      "xz": [
+        2050,
+        3975
+      ]
+    },
+    {
+      "spot": "sealane",
+      "steps": 122,
+      "xz": [
+        1420,
+        4030
+      ]
+    },
+    {
+      "spot": "port",
+      "steps": 69,
+      "xz": [
+        1100,
+        4200
+      ]
+    },
+    {
+      "spot": "apron",
+      "steps": 91,
+      "xz": [
+        860,
+        4520
+      ]
+    },
+    {
+      "spot": "quay",
+      "steps": 46,
+      "xz": [
+        955,
+        4700
+      ]
+    },
+    {
+      "spot": "landing",
+      "steps": 159,
+      "xz": [
+        115,
+        4742
+      ]
+    }
+  ],
+  "islandLanding": [
+    -1200,
+    702
+  ],
+  "pageErrors": [],
+  "missingResources": []
+}

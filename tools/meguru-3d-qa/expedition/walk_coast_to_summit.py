@@ -20,7 +20,18 @@ WALK = """async ([x,z])=>{
 }"""
 
 
-def verify(page, url, images=None):
+def use_action(page, label):
+    # Navigation stays in this document. Dispatch on the enabled, currently
+    # visible in-game button, avoiding compositor waits on software WebGL.
+    page.wait_for_function("""name=>{
+      const b=document.querySelector('#mgrTalk');
+      if(!b || b.disabled || b.hidden || b.classList.contains('hidden') ||
+        b.textContent.trim()!==name || !b.getClientRects().length)return false;
+      b.click();return true;
+    }""",arg=label,timeout=150000)
+
+
+def verify(page, url, images=None, trip_only=False):
     errors = []
     failed = []
     page.on('pageerror', lambda exc: errors.append(str(exc)))
@@ -40,15 +51,20 @@ def verify(page, url, images=None):
     seen = set()
     labels = {'grove': '樹皮のくぼみを調べる', 'snowtracks': '雪の足跡をたどる',
               'ptarmigan': '岩陰をそっとのぞく', 'gaugebeach':'水位標を読む', 'farmyard':'収穫かごをのぞく'}
-    for name in journey + ['port','apron','quay','landing']:
+    course=['snowtracks','ptarmigan','landing'] if trip_only else journey + ['port','apron','quay','landing']
+    for name in course:
         pt = page.evaluate("""name=>{const w=__meguruRun.world;
           if(name==='apron')return [860,4520];
           const p=name==='landing'?w.harbour.landing:w.spots.find(p=>p.id==='inland-'+name||p.id===name);
           return [p.x,p.z]}""", name)
-        steps = page.evaluate(WALK, pt)
+        if trip_only:
+            page.evaluate("([x,z])=>__meguruRun.setPlayer(x,z)",pt)
+            steps=None
+        else:
+            steps = page.evaluate(WALK, pt)
         stops.append({'spot': name, 'steps': steps, 'xz': pt})
         if name not in seen and name in labels:
-            page.get_by_role('button', name=labels[name], exact=True).click(timeout=45000)
+            use_action(page,labels[name])
             if name=='ptarmigan':
                 page.wait_for_function("document.body.innerText.includes('足跡の主はライチョウ')",timeout=8000)
         if name=='highsummit' and name not in seen:
@@ -69,22 +85,24 @@ def verify(page, url, images=None):
                 area = page.locator('.mgr-wrap').bounding_box()
                 page.screenshot(path=str(images / ('coastal-'+name+'.jpg')), clip=area, type='jpeg', quality=86, timeout=120000)
         seen.add(name)
+    print('Walked stops:',len(stops),flush=True)
     outbound=monotonic()
-    page.get_by_role('button', name='島行きのふねに のる', exact=True).click(timeout=120000)
-    page.get_by_role('button', name='入港まで スキップ', exact=True).click(timeout=45000)
-    page.get_by_role('button', name='桟橋へ おりる', exact=True).click(timeout=150000)
+    use_action(page,'島行きのふねに のる')
+    use_action(page,'入港まで スキップ')
+    use_action(page,'桟橋へ おりる')
     page.wait_for_function("__meguruRun.world.regionId==='jungle'",timeout=120000)
+    print('Disembarked on island',flush=True)
     outboundDuration=monotonic()-outbound
     returning=monotonic()
     landing=page.evaluate("()=>[__meguruRun.player.x,__meguruRun.player.z]")
-    page.get_by_role('button',name='本土行きのふねに のる',exact=True).click(timeout=45000)
-    page.get_by_role('button',name='入港まで スキップ',exact=True).click(timeout=45000)
-    page.get_by_role('button',name='桟橋へ おりる',exact=True).click(timeout=150000)
+    use_action(page,'本土行きのふねに のる')
+    use_action(page,'入港まで スキップ')
+    use_action(page,'桟橋へ おりる')
     page.wait_for_function("__meguruRun.world.regionId==='sea'",timeout=120000)
     returned=page.evaluate("()=>__meguruRun.world.hinterland.survey.expeditionWetland.entries().map(e=>e.name)")
     assert '雪の鞍部' in returned and '岩陰の吹きだまり' in returned
     assert not errors and not failed, (errors, failed)
-    return {'journey':stops,'frames':photos,'islandLanding':landing,'journalAfterReturn':returned,'outboundSeconds':round(outboundDuration,2),'returnSeconds':round(monotonic()-returning,2),'errors':errors,'missing':failed}
+    return {'mode':'ferry journal only' if trip_only else 'continuous walk and voyage','journey':stops,'frames':photos,'islandLanding':landing,'journalAfterReturn':returned,'outboundSeconds':round(outboundDuration,2),'returnSeconds':round(monotonic()-returning,2),'errors':errors,'missing':failed}
 
 
 if __name__ == '__main__':
@@ -94,6 +112,8 @@ if __name__ == '__main__':
     p.add_argument('--executable')
     p.add_argument('--images',type=Path)
     p.add_argument('--result',type=Path)
+    p.add_argument('--trip-only',action='store_true',help='Set up observations and test the actual ferry round-trip only')
+    p.add_argument('--pixel-ratio',type=float,default=1,help='Software WebGL capture DPR (default 1)')
     a=p.parse_args()
     if urlsplit(a.url).scheme!='http' or urlsplit(a.url).hostname not in {'127.0.0.1','localhost'}:
         p.error('A seeded localhost trial is required')
@@ -102,8 +122,8 @@ if __name__ == '__main__':
         options={'executable_path':a.executable} if a.executable else {}
         if a.browser=='chromium':options['args']=['--enable-unsafe-swiftshader']
         browser=getattr(pw,a.browser).launch(**options)
-        page=browser.new_page(**pw.devices['iPhone 13'])
-        report=verify(page,a.url,a.images)
+        page=browser.new_page(**dict(pw.devices['iPhone 13'],device_scale_factor=a.pixel_ratio))
+        report=verify(page,a.url,a.images,a.trip_only)
         data=json.dumps(report,ensure_ascii=False,indent=2)
         if a.result:a.result.write_text(data+'\n')
         print(json.dumps({'stops':len(report['journey']),'island':report['islandLanding'],'errors':len(report['errors'])}))

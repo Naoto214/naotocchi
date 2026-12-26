@@ -228,6 +228,7 @@ function createHybridRenderer(M, o, opts) {
     get spriteStats() { return r2d.spriteStats; },
     get is3D() { return active; },
     soundscape() { return active ? r3d?.soundscape() : null; },
+    prepareFerryGround(world,budget) { if(active)r3d?.prepareFerryGround(world,budget); },
     get failed() { return failed; },
     capturePhoto() { return active ? r3d.capturePhoto() : Promise.resolve(null); },
     fieldNotes() { return active ? r3d?.fieldNotes()||[] : []; },
@@ -692,10 +693,35 @@ function watershedTrailDistance(segments){
   };
 }
 
-export function terrainGrid(world, M, objects) {
+// Flatten the stream polylines once. Rejected segments cannot improve the
+// current distance; ties retain their original segment and interpolated width.
+function streamDistanceField(streams) {
+  const segments=[];
+  for(const stream of streams)for(let i=1;i<stream.pts.length;i++){
+    const a=stream.pts[i-1],b=stream.pts[i],dx=b.x-a.x,dz=b.z-a.z;
+    segments.push({a,dx,dz,square:dx*dx+dz*dz||1,dw:b.w-a.w,
+      minX:Math.min(a.x,b.x),maxX:Math.max(a.x,b.x),minZ:Math.min(a.z,b.z),maxZ:Math.max(a.z,b.z),
+      river:stream.kind==='river',ditch:stream.kind==='ditch'});
+  }
+  return (x,z)=>{
+    let d=Infinity,w=0,river=false,ditch=false;
+    for(const s of segments){
+      if(x+d<s.minX || x-d>s.maxX || z+d<s.minZ || z-d>s.maxZ)continue;
+      const px=x-s.a.x,pz=z-s.a.z,t=Math.max(0,Math.min(1,(px*s.dx+pz*s.dz)/s.square));
+      const distance=Math.hypot(px-s.dx*t,pz-s.dz*t);
+      if(distance<d){d=distance;w=s.a.w+s.dw*t;river=s.river;ditch=s.ditch;}
+    }
+    return {d,w,river,ditch};
+  };
+}
+
+export function terrainGrid(world,M,objects) {
+  return sampleTerrain(world,M,objects,0).next().value;
+}
+function* sampleTerrain(world,M,objects,sliceRows) {
   // Sample the very same authored watershed on the coastal grid. Both the
   // walk camera and the merged coastline mesh use the resulting samples.
-  const inlandTerrain=world.hinterland && terrainGrid(world.hinterland.survey,M,[]);
+  const inlandTerrain=world.hinterland && (yield* sampleTerrain(world.hinterland.survey,M,[],sliceRows));
   const prof = (M.REGION3D && M.REGION3D[world.regionId]) || {}, R = prof.relief || {};
   const lo = world.minX != null ? world.minX : -world.halfW, hi = world.maxX != null ? world.maxX : world.halfW, pad = 400, cell = world.expeditionWetland ? 36 : TERRAIN_CELL;
   const x0 = lo - pad, z0 = -pad, nx = Math.ceil((hi + pad - x0) / cell), nz = Math.ceil((world.len + 2 * pad) / cell);
@@ -716,11 +742,24 @@ export function terrainGrid(world, M, objects) {
   const cliffs = R.cliffFoot ? (objects || []).filter((o) => o.type === 'rockwall' || o.type === 'ledge').map((o) => ({ x: o.x, z: o.z, r: o.collision ? Math.max(o.collision.hw, o.collision.hd) : 60 })) : [];
   const surveyTerrain=!!(world.expeditionWetland || world.hinterland);
   const segD = surveyTerrain?watershedTrailDistance(segs):(x, z) => { let best = Infinity; for (const s of segs) { const dx = s.b.x - s.a.x, dz = s.b.z - s.a.z, L2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - s.a.x) * dx + (z - s.a.z) * dz) / L2)), d = Math.hypot(x - s.a.x - dx * t, z - s.a.z - dz * t) - s.half; if (d < best) best = d; } return best; };
-  const sDist = world.expeditionWetland?.distance || (world.hinterland && streams.length===1 ? world.hinterland.distance : null) || ((x, z) => { let best = { d: Infinity, w: 0, river: false, ditch: false }; for (const st of streams) for (let i = 0; i < st.pts.length - 1; i++) { const a = st.pts[i], b = st.pts[i + 1], dx = b.x - a.x, dz = b.z - a.z, L2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / L2)), d = Math.hypot(x - a.x - dx * t, z - a.z - dz * t); if (d < best.d) best = { d, w: a.w + (b.w - a.w) * t, river: st.kind === 'river', ditch: st.kind === 'ditch' }; } return best; });
+  const sDist = world.expeditionWetland?.distance ||
+    (world.hinterland && streams.length===1 ? world.hinterland.distance : null) || streamDistanceField(streams);
   // 水の spot(小川 / 川の 上の よどみ・浅瀬)と 交わりの まわりは 道の 上でも 掘る(道は 水へ 入る / 橋・飛び石が わたす)
   const wetSpots = spots.filter((q) => q.kind === 'water' && sDist(q.x, q.z).d < q.r);
   const nearCross = (x, z) => crossings.some((c) => Math.hypot(c.x - x, c.z - z) < c.w * 2 + 120) || wetSpots.some((q) => Math.hypot(q.x - x, q.z - z) < q.r + 40);
+  const areasInRow=Array.from({length:nz+1},()=>[]);
+  for(const a of areas){
+    const ca=Math.cos(a.ang||0),sa=Math.sin(a.ang||0),rx=a.w/2,rz=a.h/2;
+    const boundZ=Math.sqrt(1.3)*Math.hypot(rx*sa,rz*ca)+1e-6;
+    const boundX=Math.sqrt(1.3)*Math.hypot(rx*ca,rz*sa)+1e-6;
+    const ellipse={a,ca,sa,rx,rz,boundX};
+    for(let j=Math.max(0,Math.ceil((a.z-boundZ-z0)/cell));j<=Math.min(nz,Math.floor((a.z+boundZ-z0)/cell));j++)
+      areasInRow[j].push(ellipse);
+  }
+  const shoreRows=(T?.kind==='coast' || world.harbour?.artStudy?.panorama) && M.shoreX
+    ? Array.from({length:nz+1},(_,j)=>M.shoreX(world,z0+j*cell)) : null;
   for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
+    if(!i && sliceRows && j && j%sliceRows===0)yield;
     const x = x0 + i * cell, z = z0 + j * cell, k = j * (nx + 1) + i;
     const dp = segD(x, z);
     let ds = Infinity;
@@ -741,7 +780,7 @@ export function terrainGrid(world, M, objects) {
     if (R.dune) { const r = Math.abs(Math.sin((x * 0.8 + z * 0.6) / 420 + n1(x / 900, z / 900) * 2)); h += R.dune * (r * r - 0.3) * open; }
     if (R.bank && dp > 0) h += R.bank * Math.exp(-((dp - 140) ** 2) / (2 * 50 * 50)) * edge * plot;   // 道ばたの 土手(道の へりから すこし はなれて)
     for (const c of cliffs) { const d = Math.hypot(c.x - x, c.z - z) - c.r; if (d < 260) h += R.cliffFoot * Math.exp(-((d - 30) ** 2) / (2 * 70 * 70)) * smoothT(0, 60, walk) * plot; }
-    if (T && T.kind === 'coast' && M.shoreX) { const sx = M.shoreX(world, z); if (sx != null) { const di = (T.side || -1) < 0 ? x - sx : sx - x; h = di < 0 ? -(world.harbour ? 82 : 30) * Math.min(1, -di / (world.harbour ? 165 : 250)) : h * smoothT(80, 600, di) + (R.beach ? 12 : 0) * smoothT(150, 900, di) * (0.7 + 0.3 * n1(x / 500, z / 500)) * edge * plot; } }
+    if (T && T.kind === 'coast' && M.shoreX) { const sx = shoreRows[j]; if (sx != null) { const di = (T.side || -1) < 0 ? x - sx : sx - x; h = di < 0 ? -(world.harbour ? 82 : 30) * Math.min(1, -di / (world.harbour ? 165 : 250)) : h * smoothT(80, 600, di) + (R.beach ? 12 : 0) * smoothT(150, 900, di) * (0.7 + 0.3 * n1(x / 500, z / 500)) * edge * plot; } }
     let wv = 0;
     for (const q of ponds) { const d = Math.hypot(q.x - x, q.z - z) / q.r; if (d < 1.4) { h = Math.min(h * smoothT(0.9, 1.4, d), -14 * (1 - smoothT(0.5, 1.15, d))); wv = Math.max(wv, 1 - smoothT(0.9, 1.5, d)); } }
     const sd = sDist(x, z);
@@ -753,9 +792,15 @@ export function terrainGrid(world, M, objects) {
     for (const g of gullies) { const ux = Math.sin(g.streamAng), uz = Math.cos(g.streamAng), t = Math.max(-210, Math.min(210, (x - g.x) * ux + (z - g.z) * uz)), d = Math.hypot(x - g.x - ux * t, z - g.z - uz * t); if (d < 130) h = Math.min(h, -16 * (1 - smoothT(30, 130, d)) * (1 - smoothT(150, 210, Math.abs(t)))); }
     if (T && T.kind === 'chasm' && T.pts) { const d = distToPolyline(T.pts, x, z), half = T.half || 230; if (d < half + 60) h = Math.min(h, -40 * (1 - smoothT(half - 40, half + 60, d))); }
     if (h > 0 && walk < 130) h *= smoothT(40, 130, walk);   // 格子(80)の 三角形が 道の へりを こえない はば   // 道 / spot の ふちでは 地面を 道の 面より 上げない(道の へりが ぎざぎざに うまらない)
-    let ar = 0; for (const a of areas) { const ca = Math.cos(a.ang || 0), sa = Math.sin(a.ang || 0), lx = (x - a.x) * ca - (z - a.z) * sa, lz = (x - a.x) * sa + (z - a.z) * ca, e = (lx / (a.w / 2)) ** 2 + (lz / (a.h / 2)) ** 2; if (e < 1.3) ar = Math.max(ar, 1 - smoothT(0.6, 1.3, e)); }
+    let ar=0;
+    for(const {a,ca,sa,rx,rz,boundX} of areasInRow[j]){
+      const dx=x-a.x;if(Math.abs(dx)>boundX)continue;
+      const dz=z-a.z,lx=dx*ca-dz*sa,lz=dx*sa+dz*ca;
+      const e=(lx/rx)**2+(lz/rz)**2;
+      if(e<1.3)ar=Math.max(ar,1-smoothT(.6,1.3,e));
+    }
     if(world.harbour?.artStudy?.panorama){
-      const inland=x-M.shoreX(world,z);
+      const inland=x-shoreRows[j];
       const dune=Math.sin(z*.0026+x*.0033+.85*Math.sin(z*.006));
       const lee=Math.max(0,dune)*Math.max(0,dune);
       h+=(26+113*lee+46*n1(x/570,z/780))*smoothT(60,680,inland)*edge*plot;
@@ -1383,9 +1428,25 @@ function create3DRenderer(M, o, onLost) {
     return g;
   }
   // ---------------- せかい(1 world に 1 かい だけ 組む)
+  const ferryGround=new WeakMap();
+  function prepareFerryGround(world,budget){
+    const prepared=ferryGround.get(world);
+    if(!prepared){
+      const {objects}=M.worldObjects3d(world);
+      ferryGround.set(world,{objects,steps:sampleTerrain(world,M,objects,2),terrain:null});
+    }else if(!prepared.terrain){
+      const until=performance.now()+budget;
+      do{
+        const row=prepared.steps.next();
+        if(row.done){prepared.terrain=row.value;prepared.steps=null;}
+      }while(!prepared.terrain && performance.now()<until);
+    }
+  }
   function buildWorldScene(world) {
     const sc = new THREE.Scene();
-    const { objects } = M.worldObjects3d(world);
+    const prepared=ferryGround.get(world);
+    ferryGround.delete(world);
+    const objects=prepared?.objects || M.worldObjects3d(world).objects;
     const panorama=!o.home && !!world.harbour?.artStudy?.panorama;
     const coastalScale = !o.home && ['sea', 'jungle'].includes(world.regionId);
     const prof0 = (M.REGION3D && M.REGION3D[world.corridor ? world.chartFrom : world.regionId]) || null;
@@ -1437,7 +1498,11 @@ function create3DRenderer(M, o, onLost) {
     paintGround();
     const gt = keep(canvasTexture(gc)); gt.wrapS = gt.wrapT = THREE.RepeatWrapping; gt.repeat.set((hi - lo + 4000) / 420, (world.len + 4000) / 420);
     // Terrain v1(Geometry pass): 地域の なかは 起伏の ある 格子(頂点の いろ = 明暗・水辺の 土)。そとの ひろい 面は ひくく(−3)おいて 地平まで
-    const terr = world.corridor ? null : terrainGrid(world, M, objects);
+    if(prepared && !prepared.terrain){
+      let row;do{row=prepared.steps.next();}while(!row.done);
+      prepared.terrain=row.value;
+    }
+    const terr = prepared?.terrain || (world.corridor ? null : terrainGrid(world, M, objects));
     const groundMat = keep(groundedMaterial(new THREE.MeshLambertMaterial({ map: gt })));
     groundMat.userData.softwareSurface=-3;
     if (!terr) {
@@ -2374,6 +2439,7 @@ function create3DRenderer(M, o, onLost) {
   function draw(view, now) {
 
     if (lost) throw new Error('webgl context lost');
+    if(built?.passageCover===1)camera.layers.set(0);
     if (qa) view = { ...view, env: { ...view.env, ...qa.state } };
     lastView = view;
     const world = view.world;
@@ -2512,6 +2578,11 @@ function create3DRenderer(M, o, onLost) {
     }
     if (pf.fogColor) fogC.lerp(TMPC.set(pf.fogColor), pf.underwater ? 0.85 : 0.5);
     if (built.atmosphere) fogC.lerp(TMPC.set(TL.sky[1]), 0.94);
+    if(world.hinterland){
+      const upland=world.hinterland.mask(view.player.x,view.player.z)*smoothT(290,730,camera.position.y);
+      const horizon=env.time==='night'?'#222b3d':env.time==='evening'?'#dfa283':env.time==='morning'?'#cdafa0':'#b1b8c5';
+      fogC.lerp(TMPC.set(horizon),upland*.88);
+    }
     built.sc.fog.color.copy(fogC);
     // v2(F1): きりの 遠端は かならず player までの きょり + 900 より 遠く(雨 × 地区の mood.fog で 遠端が player の 手前に 来て、
     // player の まわりが きりの いろ 1 色に なって いた)。近端も player より 手前には しない
@@ -2658,6 +2729,16 @@ function create3DRenderer(M, o, onLost) {
     }
     if(o.home){pm.visible=false;pm.userData.seen=actorFrame;built.shadows.count=0;}
     if (cp) cp.endFrame();
+    if(built.passageCover===1 && flags.get('coastStreaming')!=='blocking'){
+      // Land is beyond the opaque open-water horizon. Rendering the entire
+      // newly loaded shore here wastes shader/instance uploads on that frame.
+      camera.layers.set(1);
+      for(const actor of [player,...(view.party||[])]){
+        const sprite=built.actors.get(actor),holder=cp?.instanceOf(actor)?.holder;
+        sprite?.layers.enable(1);
+        if(holder && !holder.layers.isEnabled(1))holder.traverse(part=>part.layers.enable(1));
+      }
+    }
     // Independent cleanup for 2D fallback billboards and 3D presenter instances.
     for (const [a, m] of built.actors) if (m.userData.seen !== actorFrame) { built.sc.remove(m); m.material.dispose(); built.actors.delete(a); }
     built.shadows.instanceMatrix.needsUpdate = true;
@@ -2927,7 +3008,7 @@ function create3DRenderer(M, o, onLost) {
     for (const x of b.disposables) if (x && x.dispose) dispose(x);
   }
   return {
-    draw,
+    draw,prepareFerryGround,
     soundscape() {
       if(lastView?.sailing && built?.air) {
         const air=built.air,passage=lastView.sailing.passage;

@@ -8,6 +8,7 @@ import base64
 import json
 import math
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from playwright.sync_api import sync_playwright
 
@@ -25,7 +26,7 @@ FRAME_PROBE = """
     const frames=window.qaCrossingFrames;let edge=null;
     if(!row.swapped && row.progress>.44)edge='leaving';
     if(row.swapped && frames.length && !frames[frames.length-1].swapped)edge='arriving';
-    if(edge)window.qaDeckShots[edge]=renderer.domElement.toDataURL('image/png').split(',')[1];
+    if(edge && !window.qaMeasureTime)window.qaDeckShots[edge]=renderer.domElement.toDataURL('image/png').split(',')[1];
     frames.push(row);
   }
 """
@@ -41,7 +42,36 @@ def add_probe(route):
         anchor = 'renderer.render(scene, camera);'
         added = anchor + FRAME_PROBE
     assert data.count(anchor) == 1
-    route.fulfill(body=data.replace(anchor, added), content_type='text/javascript')
+    data = data.replace(anchor, added)
+    # No GPU readback in timed runs. Each phase is measured in the real page.
+    if script == 'meguru.js':
+        switch = "enterWorld(trip.g.to,{quiet:true,ferrySurvey:trip.survey});"
+        assert data.count(switch) == 1
+        data = data.replace(switch,"""
+          window.qaStage={time:performance.now(),simReady:!!trip.survey?.world,parts:{}};
+          qaTimed('simulation',()=>{""" + switch + "});")
+        prep = '        if(trip.survey){'
+        assert data.count(prep)==1
+        data = data.replace(prep, "        const prepStart=performance.now();\n"+prep)
+        end = '        if(progress===1 && !trip.docked) {'
+        data = data.replace(end, """        if(trip.survey)qaPrep.push(performance.now()-prepStart);
+""" + end)
+    else:
+        for statement, name in [('disposeScene(built, retiringMaterials);','retire'),
+                                ('buildWorldScene(world);','scene'),
+                                ('renderer.compile(scene, camera);','compile'),
+                                ('renderer.render(scene, camera);','firstRender')]:
+            assert data.count(statement)==1
+            data=data.replace(statement, f"qaTimed('{name}',()=>{statement[:-1]});")
+        start = '    ferryGround.delete(world);'
+        data=data.replace(start,'    if(window.qaStage)qaStage.gridReady=!!prepared?.terrain;\n'+start)
+        end = '    if(takePhoto){'
+        data=data.replace(end,"""    if(window.qaStage){
+          qaStage.total=performance.now()-qaStage.time;delete qaStage.time;
+          window.qaHandoff=qaStage;window.qaStage=null;
+        }
+"""+end)
+    route.fulfill(body=data, content_type='text/javascript')
 
 
 def act(page, label):
@@ -54,10 +84,11 @@ def act(page, label):
 
 def route(page, dest, skip, folder):
     page.evaluate("""()=>{
-      window.qaCrossingFrames=[];window.qaDeckShots={};
+      window.qaCrossingFrames=[];window.qaDeckShots={};window.qaPrep=[];window.qaHandoff=null;
       const r=__meguruRun, gate=r.world.harbour.landing;r.setPlayer(gate.x,gate.z);
     }""")
     act(page, ('島' if dest == 'jungle' else '本土') + '行きのふねに のる')
+    print('Boarded',dest,'skip' if skip else 'ordinary',flush=True)
     page.locator('#mgrMap').dispatch_event('click')
     page.wait_for_function("""()=>!document.querySelector('[aria-label="航海図"]').hidden &&
       document.querySelector('[aria-label="航海図"] output').textContent.length>0""")
@@ -73,6 +104,13 @@ def route(page, dest, skip, folder):
     }""")
     assert landing['actual'] == landing['gate'], landing
     result = {'landing': landing['actual'], 'frames': len(frames)}
+    if page.evaluate('window.qaMeasureTime'):
+        result['handoffMs'] = page.evaluate('qaHandoff')
+        result['preparationMs'] = page.evaluate('''()=>{
+          const samples=[...qaPrep].sort((a,b)=>a-b);
+          return {frames:samples.length,median:samples[Math.floor(samples.length*.5)]??0,
+            p90:samples[Math.floor(samples.length*.90)]??0,max:samples.at(-1)??0};
+        }''')
     if not skip:
         index = next(i for i, row in enumerate(frames) if row['swapped'])
         before, after = frames[index-1:index+1]
@@ -101,19 +139,32 @@ def main():
     parser.add_argument('url', help='local, QA-enabled expedition entry URL')
     parser.add_argument('out', type=Path)
     parser.add_argument('--webkit', help='optional WebKit pw_run.sh from the installed matching build')
+    parser.add_argument('--measure-time',action='store_true',help='Time normal crossings without synchronous screenshot readbacks')
     args = parser.parse_args()
+    if urlsplit(args.url).hostname not in {"localhost","127.0.0.1","::1"}:
+        parser.error("Use a local QA seed")
     args.out.mkdir(exist_ok=True, parents=True)
     with sync_playwright() as pw:
         browser = pw.webkit.launch(executable_path=args.webkit)
         page = browser.new_page(**dict(pw.devices['iPhone 13'], device_scale_factor=1, service_workers='block'))
+        page.add_init_script("window.qaMeasureTime="+str(args.measure_time).lower()+""";
+          window.qaStage=null;
+          window.qaTimed=(name,action)=>{
+            if(!window.qaStage)return action();
+            const started=performance.now(),result=action();
+            qaStage.parts[name]=performance.now()-started;return result;
+          };
+        """)
+        page.on('pageerror',lambda error: print('Game page error:',str(error).splitlines()[0][:180],flush=True))
         page.route('**/meguru.js*', add_probe)
         page.route('**/meguru-3d.mjs*', add_probe)
         page.goto(args.url, wait_until='domcontentloaded')
         page.wait_for_function("window.__meguruRun?.renderer?.stats3d()?.coastArt?.state==='ready'",timeout=120000)
+        print("Coastal assets ready",flush=True)
         for label, value in [('時刻','evening'), ('季節','summer'), ('天候','sunny')]:
             page.eval_on_selector(f'select[aria-label="{label}"]','(e,v)=>{e.value=v;e.dispatchEvent(new Event("change"))}',value)
         result = {}
-        for skip in (False, True):
+        for skip in ((False,) if args.measure_time else (False, True)):
             caption = 'skip' if skip else 'ordinary'
             for destination in ('jungle','sea'):
                 key = f'{destination}-{caption}'

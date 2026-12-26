@@ -14,7 +14,7 @@ function recent(){
   for(const item of [...saved(),...memory])byId.set(item.id,item);
   return [...byId.values()].sort((a,b)=>a.id-b.id).slice(-6);
 }
-export function openCameraRoll(host,shutter,where,onClose){
+export function openCameraRoll(host,shutter,where,onClose,revisit){
   const sheet=document.createElement('section');
   sheet.setAttribute('aria-label','浜の写真帳');
   sheet.style.cssText='position:absolute;inset:auto 3% 3%;max-height:87%;overflow:auto;padding:12px;background:#fff7e8;color:#2b423f;border:1px solid #9b987f;border-radius:12px;z-index:12;box-shadow:0 4px 16px #24383444';
@@ -32,6 +32,12 @@ export function openCameraRoll(host,shutter,where,onClose){
       const img=document.createElement('img');img.src=item.picture;img.alt=item.label;img.width=88;img.style.borderRadius='4px';
       const caption=document.createElement('figcaption');caption.append(document.createTextNode(item.label+' '));
       const download=document.createElement('a');download.href=item.picture;download.download='めぐる-'+item.id+'.jpg';download.textContent='写真を保存';caption.appendChild(download);
+      if(item.chart && item.chart===revisit?.chart() && [item.x,item.z,item.yaw].every(Number.isFinite)){
+        const find=document.createElement('button');
+        find.type='button';find.textContent='撮影地点の方角';
+        find.onclick=()=>{sheet.remove();onClose();revisit.guide(item);};
+        caption.append(' ',find);
+      }
       figure.append(img,caption);photos.appendChild(figure);
     }
   }
@@ -39,8 +45,10 @@ export function openCameraRoll(host,shutter,where,onClose){
     take.disabled=true;tip.textContent='撮影中…';
     try{
       const frame=await shutter();if(!frame){tip.textContent='散歩の画面に戻ってから、もう一度撮ってください。';return;}
-      const label=[where(),frame.env.season,frame.env.time,frame.env.weather].map(k=>labels[k]||k).filter(Boolean).join('・');
+      const place=frame.place || where();
+      const label=[place,frame.env.season,frame.env.time,frame.env.weather].map(k=>labels[k]||k).filter(Boolean).join('・');
       const item={id:Date.now(),label,picture:frame.picture,x:Math.round(frame.x),z:Math.round(frame.z)};
+      if(frame.chart && Number.isFinite(frame.yaw))Object.assign(item,{chart:frame.chart,yaw:frame.yaw,place});
       const items=[...recent(),item].slice(-6);memory.splice(0,memory.length,...items);
       let retained=true;try{localStorage.setItem(key,JSON.stringify(items));}catch{retained=false;}
       tip.textContent=retained?'写真を残しました。':'この散歩の間だけ表示できます。「写真を保存」で書き出せます。';refresh();

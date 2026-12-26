@@ -2925,7 +2925,12 @@
           props.push({x,z,emoji,layer:fir?'wall':'field',size:fir?130-h*.14:emoji==='🪨'?33+21*hrand('fell-r'+i):17,solid:fir});
         }
       }
-      for(const [struct,x,z,size] of [['farmhouse',770,1600,220],['barn',1050,1500,185],['farmhouse',900,1830,200],['hayroll',650,1680,100],['woodfence',690,1520,105]]) {
+      // Keep the trial's loading yard behind the barn and the walked route
+      // to the lake clear of the larger, character-scaled buildings.
+      const farmBuildings=world.expeditionWetland ?
+        [['farmhouse',1035,1780,372],['barn',1175,1355,333],['farmhouse',1150,2140,330]] :
+        [['farmhouse',770,1600,220],['barn',1050,1500,185],['farmhouse',900,1830,200]];
+      for(const [struct,x,z,size] of farmBuildings.concat([['hayroll',650,1680,100],['woodfence',690,1520,105]])) {
         props.push({struct,x,z,size,ang:.12,region:'countryside',layer:'landmark',solid:true});
       }
       world.landscapeWeight=meadowWeight;
@@ -4942,10 +4947,24 @@
       let gates = [], gateLock = null;
       // せいかつAI の かくにん用。ふだんの あそびでは 出さない(§50)
       let lifeDebug = false;
+      function arrivalOptions(locality) {
+        return {locality:locality ?? init.locality,world3d:init.world3d,landscape:init.landscape,
+          expeditionLand:init.expeditionLand,watershedJournal};
+      }
+      function prepareFerryArrival(regionId, registry, locality) {
+        const opts=arrivalOptions(locality);
+        return {regionId,key:corridorWorldKey(regionId,registry,opts),
+          steps:buildWorldSteps(regionId,registry,opts),world:null};
+      }
       function enterRegion(regionId, opts = {}) {
         if(world)endAccompany('region_change');
         if (opts.registry) registry = opts.registry;
-        world = buildWorld(regionId, registry, { locality: opts.locality != null ? opts.locality : init.locality, world3d: init.world3d, landscape: init.landscape, expeditionLand:init.expeditionLand, watershedJournal });   // world3d: テストだけ(ふだんは フラグ)
+        const options=arrivalOptions(opts.locality),survey=opts.ferrySurvey;
+        if(survey && survey.regionId===regionId && survey.key===corridorWorldKey(regionId,registry,options)){
+          // A skip may catch the iterator halfway. Finish that same survey.
+          while(!survey.world){const step=survey.steps.next();if(step.done)survey.world=step.value;}
+          world=survey.world;
+        }else world=buildWorld(regionId,registry,options);   // world3d: テストだけ(ふだんは フラグ)
         world.expr = exprCfg;   // 新しい せかいの 住民は expr なし から はじまる(まえの 地域の 表情は もちこまない)
         party = companionsOf(registry);
         // となりから 入って きた ときは、その connection の 入口 spot から はじめる。
@@ -5245,7 +5264,7 @@
         partner: a.partner ? a.partner.key : null, meet: a.meet ? a.meet.kind : null, tier: a.tier, energy: Math.round(a.energy * 100) / 100 } : null);
       const view = () => ({ regionId: world.regionId, world, residents: world.residents, party, player, camera: camFor(camFxOn), rig: camera, camFx, nearest, spot: curSpot, zone: mood.zone || null, mood, env: envNow, frame, lifeDebug, lifeOf });
       return {
-        RULES, enterRegion, step, talk, view, hitTest, dist, mapData, controls,
+        RULES, enterRegion, prepareFerryArrival, step, talk, view, hitTest, dist, mapData, controls,
         startAccompany, endAccompany, get invitation(){return invitation;},
         // いま 立って いる ところが 特殊な たてじくの のりば なら、それを かえす(UI が「のる」を 出す)
         gateHere: () => {
@@ -10286,7 +10305,7 @@
         closeSocialChoices();
         sim.enterRegion(regionId, { registry: exprQa ? expressionQaRegistry() : buildRegistry(), locality: typeof S.selectedLocality === 'function' ? S.selectedLocality() : null,
           discovered: typeof S.discoveredSpots === 'function' ? S.discoveredSpots(regionId) : [], at: opts.at || null, heading: opts.heading,
-          carry: opts.carry || null });
+          ferrySurvey: opts.ferrySurvey, carry: opts.carry || null });
         loadMapRecords(regionId);
         preload();
         sim.setEnv(env());
@@ -10333,8 +10352,11 @@
         setAct(null);
         if (voyage) {
           trans.duration=reducedMotion ? 8 : 24;
-          if (/[?&]harborLife=1(?:&|$)/.test(q) && /[?&]seaScenery=1(?:&|$)/.test(q) && /[?&]coastArt=B(?:&|$)/.test(q))
+          if (/[?&]harborLife=1(?:&|$)/.test(q) && /[?&]seaScenery=1(?:&|$)/.test(q) && /[?&]coastArt=B(?:&|$)/.test(q)){
             trans.passageWind=renderer.soundscape?.()?.air?.wind ?? .5;
+            if(!/[?&]coastStreaming=blocking(?:&|$)/.test(q))
+              trans.survey=sim.prepareFerryArrival(g.to,exprQa?expressionQaRegistry():buildRegistry(),S.selectedLocality?.());
+          }
           trans.deck={across:-.65,along:1.65,player:{...sim.player},party:sim.party.slice(0,2).map(a=>({...a}))};
           sim.camera.yaw=-Math.PI*.78;
           setAct({kind:"skipVoyage",label:"入港まで スキップ"});
@@ -10358,7 +10380,7 @@
         // expressed in the incoming coast's frame of reference.
         if(progress>=.5 && !trip.swapped) {
           const yaw=sim.camera.yaw, pitch=sim.camera.pitch;
-          enterWorld(trip.g.to,{quiet:true}); trip.swapped=true;
+          enterWorld(trip.g.to,{quiet:true,ferrySurvey:trip.survey}); trip.swapped=true;trip.survey=null;
           sim.camera.yaw=wrapAngle(yaw+Math.PI); sim.camera.pitch=pitch; trip.lastYaw=-Math.PI/2;
           setAct({kind:'skipVoyage',label:'入港まで スキップ'});
           hintEl.textContent=(trip.g.to==='jungle'?'島の港':'本土の港')+'が見えてきた。';
@@ -10407,6 +10429,18 @@
         const view=sim.view();
         renderer.draw({...view,frame,player:deck.player,party:deck.party,sailing:motion,
           camera:{...view.camera,x:deck.player.x,z:deck.player.z,yaw:look,dist:ACTOR_SIZE*4.2}},now);
+        if(trip.survey){
+          // CPU only; no second WebGL scene, actors, observers or save writes.
+          // Process one generation slice after displaying each sailing frame.
+          const survey=trip.survey;
+          try{
+            const budget=clamp((dt*1000-12)*.22,4,38);
+            if(!survey.world){
+              const until=perfNow()+budget;
+              do{const step=survey.steps.next();if(step.done)survey.world=step.value;}while(!survey.world && perfNow()<until);
+            }else renderer.prepareFerryGround?.(survey.world,budget);
+          }catch(error){trip.survey=null;console.warn('Ferry ground preparation',error);}
+        }
         if(progress===1 && !trip.docked) {
           trip.docked=true;
           hintEl.textContent='接岸しました。甲板で景色を楽しんだら、桟橋へ降りよう。';
@@ -11325,7 +11359,14 @@
         const dx = target.x - sim.player.x, dz = target.z - sim.player.z;
         const angle = Math.atan2(dx, dz) - sim.view().camera.yaw;
         const arrow = ['↑ 前','右前','→ 右','右後ろ','↓ 後ろ','左後ろ','← 左','左前'][(Math.round(angle / (Math.PI / 4)) % 8 + 8) % 8];
-        const text=(!route || route.length===1) && Math.hypot(dx,dz)<(route?45:120) ? target.label+'に到着' : arrow+' '+target.label;
+        let text=(!route || route.length===1) && Math.hypot(dx,dz)<(route?45:120) ? target.label+'に到着' : arrow+' '+target.label;
+        if(Number.isFinite(destination.photoYaw)){
+          const distance=Math.hypot(dx,dz);
+          if(distance<=24){
+            const diff=destination.photoYaw-sim.view().camera.yaw,turn=Math.atan2(Math.sin(diff),Math.cos(diff));
+            text=Math.abs(turn)<.15?'撮影地点・同じ向きです':'撮影地点・'+(turn>0?'右':'左')+'を向く';
+          }else text=arrow+' 撮影地点';
+        }
         if(guide.textContent!==text)guide.textContent=text;
       }
       const seaChart=document.createElement('div');
@@ -11344,7 +11385,19 @@
           cameraBtn.disabled=true;
           try{
             const {openCameraRoll}=await import('./art/coast/camera-roll.mjs');
-            if(running)openCameraRoll(wrap,()=>renderer.capturePhoto(),()=>trans?.voyage?'航海中':plainLabel(sim.world.regionId),()=>{cameraBtn.disabled=false;cameraBtn.focus();});
+            const place=()=>trans?.voyage?'航海中':(!spotEl.classList.contains('hidden') && spotEl.textContent) || plainLabel(sim.world.regionId);
+            const chart=()=>trans?.voyage?null:sim.world.regionId+(sim.world.hinterland?'-watershed':'');
+            const shutter=()=>{
+              const location={chart:chart(),place:place(),yaw:sim.view().camera.yaw};
+              return renderer.capturePhoto().then(frame=>frame && {...frame,...location});
+            };
+            if(running)openCameraRoll(wrap,shutter,place,()=>{cameraBtn.disabled=false;cameraBtn.focus();},{
+              chart,
+              guide(item){
+                destination={x:item.x,z:item.z,label:'撮影地点',region:sim.world.regionId,photoYaw:item.yaw};
+                guide.hidden=false;updateGuide();
+              }
+            });
           }catch{cameraBtn.disabled=false;}
         };
         wrap.appendChild(cameraBtn);

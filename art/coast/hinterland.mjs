@@ -121,7 +121,13 @@ function farmhouse(T,barn){
       const z=-.56+i*.122;
       b.limb([0,.992,z],[x,.527,z],.013,.018,barn?'#ac7860':'#b4785d',4);
     }
-    b.box(sign*.498,0,.06,.025,.48,.26,'#5b4937');
+    b.box(sign*.498,0,.06,.029,.51,.31,'#534537');
+    for(let plank=0;plank<5;plank++){
+      const z=-.068+.057*plank;
+      b.box(sign*.517,.018,z,.023,.47,.053,barn?'#8e6651':'#967449');
+    }
+    for(const y of [.085,.372])b.box(sign*.531,y,.05,.023,.022,.31,'#755741');
+    b.limb([sign*.541,.104,-.076],[sign*.541,.368,.178],.012,.012,'#775a42',4);
   }
   for(const sign of [-1,1]){
     for(const x of [-.45,-.21,.21,.45])b.box(x,0,sign*.575,.032,.48,.028,'#69513d');
@@ -244,7 +250,7 @@ export function addHinterland(T,scene,world,terrain,keep,objects){
     const obj=new T.Mesh(farmGeos[ob.kind==='barn'?1:0],timber);
     obj.position.set(ob.x,terrain.surfaceY(ob.x,ob.z),-ob.z);
     obj.rotation.y=ob.rot||0;
-    obj.scale.set(ob.collision.hw*2,Math.max(90,ob.collision.hd*1.85),ob.collision.hd*2);
+    obj.scale.set(ob.collision.hw*2,Math.max(245,ob.height*.85),ob.collision.hd*2);
     obj.name='watershed:'+ob.kind;scene.add(obj);
   }
   const stand=builder(T),xx=h.farm.x+29,zz=h.farm.z+18;
@@ -259,7 +265,7 @@ export function addHinterland(T,scene,world,terrain,keep,objects){
     }
   }
   const table=new T.Mesh(keep(stand.finish()),timber);
-  table.position.set(xx,terrain.surfaceY(xx,zz),-zz);scene.add(table);
+  table.position.set(xx,terrain.surfaceY(xx,zz),-zz);table.scale.setScalar(2.1);scene.add(table);
   const cropGeo=keep(prototypeGeometry(T,'crops',()=>fieldRows(T))),patch=[];
   for(let i=0;i<6;i++)for(let j=0;j<6;j++){
     const x=h.farm.x-295+i*34,z=h.farm.z+76+j*61;
