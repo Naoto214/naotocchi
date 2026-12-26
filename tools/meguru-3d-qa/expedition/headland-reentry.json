@@ -1,0 +1,197 @@
+{
+  "referenceGame": "3e5af20e",
+  "retainedGame": "8da5aa3b",
+  "flag": "coastHeadland=retained",
+  "softwareGpu": true,
+  "geometry": {
+    "originalMs": 1941.8000810000012,
+    "firstMs": 598.7575930000021,
+    "hitMs": [
+      40.4234740000029,
+      1.3541770000010729,
+      4.598340000000462,
+      0.7940029999990657,
+      0.40998899999976857,
+      0.39579199999934644
+    ],
+    "retainedBytes": 3015084,
+    "attributeAndBoundSha256": "4fc0c9767c8093d86a8c1d75522cae195ec90fbe544bcc10e5b50f5a5edb27e4",
+    "maxBytes": 4194304,
+    "surfaces": 3,
+    "independentColliders": 88,
+    "perSceneIndicesAreFresh": true,
+    "separateMaterialAndGpuWrappers": true,
+    "changedShorelineMiss": true
+  },
+  "webkitInGame": [
+    {
+      "triangles": [
+        59205,
+        59205
+      ],
+      "player": [
+        379.70764949235485,
+        7605
+      ],
+      "pose": "arch",
+      "pixels": 109174,
+      "changed": 0,
+      "width": 338,
+      "height": 323
+    },
+    {
+      "triangles": [
+        119051,
+        119051
+      ],
+      "player": [
+        938,
+        4570
+      ],
+      "pose": "working-pier",
+      "pixels": 109174,
+      "changed": 0,
+      "width": 338,
+      "height": 323
+    },
+    {
+      "triangles": [
+        132636,
+        132636
+      ],
+      "player": [
+        1452.0821171997013,
+        5290
+      ],
+      "pose": "market",
+      "pixels": 109174,
+      "changed": 0,
+      "width": 338,
+      "height": 323
+    }
+  ],
+  "webkitIsolatedGpuScene": [
+    {
+      "pass": 0,
+      "elapsed": 708,
+      "allocated": {
+        "geometries": 3,
+        "textures": 1
+      },
+      "released": {
+        "geometries": 0,
+        "textures": 0
+      },
+      "hashes": [
+        "899c12f9e996de1d598a4b89231ceaf66c07c6572f12d5d23d1414efad10a737",
+        "2331db5a17cb735f833fdd4ff243a9caaf8dafa41cfeff61ac3cdb0fd75423ed",
+        "e6bbf76db0e38b00bfa1b317f69e697856ad45fc35aa8ac6ce2c0476edd684ae"
+      ]
+    },
+    {
+      "pass": 1,
+      "elapsed": 489,
+      "allocated": {
+        "geometries": 3,
+        "textures": 1
+      },
+      "released": {
+        "geometries": 0,
+        "textures": 0
+      },
+      "hashes": [
+        "899c12f9e996de1d598a4b89231ceaf66c07c6572f12d5d23d1414efad10a737",
+        "2331db5a17cb735f833fdd4ff243a9caaf8dafa41cfeff61ac3cdb0fd75423ed",
+        "e6bbf76db0e38b00bfa1b317f69e697856ad45fc35aa8ac6ce2c0476edd684ae"
+      ]
+    },
+    {
+      "pass": 2,
+      "elapsed": 180,
+      "allocated": {
+        "geometries": 3,
+        "textures": 1
+      },
+      "released": {
+        "geometries": 0,
+        "textures": 0
+      },
+      "hashes": [
+        "899c12f9e996de1d598a4b89231ceaf66c07c6572f12d5d23d1414efad10a737",
+        "2331db5a17cb735f833fdd4ff243a9caaf8dafa41cfeff61ac3cdb0fd75423ed",
+        "e6bbf76db0e38b00bfa1b317f69e697856ad45fc35aa8ac6ce2c0476edd684ae"
+      ]
+    },
+    {
+      "pass": 3,
+      "elapsed": 1,
+      "allocated": {
+        "geometries": 3,
+        "textures": 1
+      },
+      "released": {
+        "geometries": 0,
+        "textures": 0
+      },
+      "hashes": [
+        "899c12f9e996de1d598a4b89231ceaf66c07c6572f12d5d23d1414efad10a737",
+        "2331db5a17cb735f833fdd4ff243a9caaf8dafa41cfeff61ac3cdb0fd75423ed",
+        "e6bbf76db0e38b00bfa1b317f69e697856ad45fc35aa8ac6ce2c0476edd684ae"
+      ]
+    }
+  ],
+  "chromiumActualRoundTripOneEach": {
+    "baseline": [
+      {
+        "visit": "first",
+        "coreBuildMs": 8885.8,
+        "compileMs": 117.1,
+        "coreStartToStudyReadyMs": 108089.1,
+        "headlandMs": 1473.8,
+        "sceneryConstructMs": 13656.3,
+        "glbParseMs": 41.4,
+        "headlandHit": false,
+        "region": "sea",
+        "errors": []
+      },
+      {
+        "visit": "return",
+        "coreBuildMs": 4500.2,
+        "compileMs": 219.7,
+        "coreStartToStudyReadyMs": 54314.0,
+        "headlandMs": 963.5,
+        "sceneryConstructMs": 5187.4,
+        "glbParseMs": 82.0,
+        "headlandHit": false,
+        "region": "sea",
+        "errors": []
+      }
+    ],
+    "candidate": [
+      {
+        "visit": "first",
+        "coreBuildMs": 8637.9,
+        "compileMs": 309.4,
+        "coreStartToStudyReadyMs": 53639.6,
+        "headlandMs": 315.0,
+        "sceneryConstructMs": 2430.5,
+        "glbParseMs": 77.7,
+        "headlandHit": false,
+        "region": "sea",
+        "errors": []
+      },
+      {
+        "visit": "return",
+        "coreBuildMs": 3607.1,
+        "compileMs": 38.4,
+        "coreStartToStudyReadyMs": 59726.9,
+        "headlandMs": 69.1,
+        "sceneryConstructMs": 2485.2,
+        "glbParseMs": 13.6,
+        "headlandHit": true,
+        "region": "sea",
+        "errors": []
+      }
+    ]
+  }
+}
