@@ -842,6 +842,8 @@ function* sampleTerrain(world,M,objects,sliceRows) {
         h+=(land-h)*blend;
       }
       h+=inlet.duneSaddle?.(x,z)??0;
+      const town=inlet.city,urban=town?.weight(x,z);
+      if(urban)h+=(town.elevation(x,z)-h)*urban;
     }
     for (const f of world.harbour?.facilities || []) {
       const outside = Math.max(Math.abs(x-f.x)-f.width/2,Math.abs(z-f.z)-f.depth/2);
@@ -863,8 +865,14 @@ function* sampleTerrain(world,M,objects,sliceRows) {
   const walkY = (x, z) => {
     const dockY = world.harbour && M.harbourDeckY(M.pierAtZ(world.harbour,z), x, z);
     if (dockY != null) return dockY;
+    const town=world.hinterland?.city;
+    if(town && Math.abs(z-town.bridgeZ)<50){
+      const across=Math.abs(x-town.riverX(town.bridgeZ));
+      if(across<155)return Math.max(sample(x,z),18*(1-smoothT(120,155,across)));
+    }
     const shelfY=M.reefShelfY?.(world,x,z);
     if(shelfY!=null)return Math.max(surfaceY(x,z),shelfY);
+    if(town && town.weight(x,z)>.85 && segD(x,z)<0)return surfaceY(x,z)+2.5;
     if(world.expeditionWetland || (world.hinterland && world.hinterland.mask(x,z)>.03)){
       for(const c of decks){
         const dx=x-c.x,dz=z-c.z,ux=Math.sin(c.pathAng),uz=Math.cos(c.pathAng);
@@ -2472,6 +2480,13 @@ function create3DRenderer(M, o, onLost) {
         if(rc.ray.intersectBox(box,cabinHit)) safeLength=Math.min(safeLength,Math.max(0,boomAnchor.distanceTo(cabinHit)-camera.near));
       }
     }
+    for(const parcel of b.sc.userData.cityCamera||[]){
+      if(Math.abs(player.x-parcel.x)>length+parcel.r||Math.abs(player.z-parcel.z)>length+parcel.r)continue;
+      for(const box of parcel.solids){
+        if(box.containsPoint(boomAnchor)){safeLength=0;break;}
+        if(rc.ray.intersectBox(box,cabinHit))safeLength=Math.min(safeLength,Math.max(0,boomAnchor.distanceTo(cabinHit)-camera.near));
+      }
+    }
     const elapsed = Math.max(0, Math.min(.1, (now - (b.boomTime ?? now)) / 1000));
     // Clip foreground coverage without moving the camera toward the player.
     // Convert the hit distance along the ray to depth along the optical axis.
@@ -3094,7 +3109,9 @@ function create3DRenderer(M, o, onLost) {
       const brook=inland && inlet.distance(player.x,player.z);
       const inlandRegion=inland && (inlet.survey.expeditionWetland.region(player.x-inlet.dx,player.z-inlet.dz)||
         (brook.d<brook.w+140?'river_lake':player.x>inlet.dx+190?'countryside':'forest'));
-      const region = inlandRegion || upland || (riparian ? 'river_lake' : islandShore ? 'sea' : air?.region || world.regionId);
+      const town=inlet?.city,cityRegion=town && town.weight(player.x,player.z)>.55 &&
+        (Math.abs(player.x-town.riverX(player.z))<town.riverWidth(player.z)+130?'river_lake':'city');
+      const region = cityRegion || inlandRegion || upland || (riparian ? 'river_lake' : islandShore ? 'sea' : air?.region || world.regionId);
       let water = 1, waterPan;
       if (region === 'sea') {
         const bank = M.shoreX(world, player.z);
@@ -3109,8 +3126,10 @@ function create3DRenderer(M, o, onLost) {
         for (const spot of world.spots) {
           if (spot.kind === 'water') distance = Math.min(distance, Math.hypot(player.x - spot.x, player.z - spot.z) - spot.r);
         }
+        if(cityRegion==='river_lake')distance=Math.min(distance,Math.abs(player.x-town.riverX(player.z))-town.riverWidth(player.z));
         water = waterPresence(distance);
-        if(riparian || inland)waterPan=.68*Math.sign((riparian?fen:inlet.section(player.z)).x-player.x)*Math.cos(lastView.camera.yaw);
+        if(cityRegion==='river_lake')waterPan=.68*Math.sign(town.riverX(player.z)-player.x)*Math.cos(lastView.camera.yaw);
+        else if(riparian || inland)waterPan=.68*Math.sign((riparian?fen:inlet.section(player.z)).x-player.x)*Math.cos(lastView.camera.yaw);
       }
       return { env: { ...env, region }, air: { at: 0, wind: 0, rain: 0, ...air,
         water, waterPan, shore: region === 'sea' && built.atmosphere ? .5 + .5 * built.atmosphere.pulse.value : null } };

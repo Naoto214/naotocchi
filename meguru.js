@@ -3015,7 +3015,160 @@
 
     // The south end of the inland survey lies beyond the working port. The
     // grove, farm, stream and bridge keep their original distances/bearings.
-    function attachHarbourWatershed(world,journal){
+    // The Shonai lowland is on the far side of the oak divide. The native
+    // city's street bearings, junctions, districts and landmarks stay together.
+    function attachShonaiTown(world,trial,fade,registry) {
+      const native=WORLDS.city,scale=.67,ox=7650,oz=3630,id=q=>'inland-city-'+q;
+      const spots=native.spots.map(s=>({...s,id:id(s.id),zone:id(s.zone),r:s.r*scale,
+        x:ox+s.x*scale,z:oz+s.z*scale}));
+      const byId=new Map(spots.map(s=>[s.id,s]));
+      const point=key=>byId.get(id(key));
+      const paths=native.paths.map(([a,b,kind])=>[id(a),id(b),kind]);
+      const cityWeight=(x,z)=>fade(5940,6540,x)*fade(2900,3520,z)*(1-fade(8070,8820,z));
+      const riverX=z=>9250+68*Math.sin((z-4250)/417)+28*Math.sin(z/210);
+      const riverWidth=z=>83+10*Math.cos(z/275);
+      const bridgeZ=point('citybridge').z;
+      const gate=sp('inland-city-saddle','峠の果樹畑',5790,4740,55,'path',0,{zone:'inland-farms'});
+      const upper=sp('inland-city-pass','分水嶺の栗林',5770,6170,62,'path',0,{zone:'inland-farms'});
+      const orchard=sp('inland-city-orchard','街道の梅林',6075,4920,55,'path',0,{zone:'inland-farms'});
+      const levee=sp('inland-city-levee','庄内川の堤防',riverX(bridgeZ)-156,bridgeZ,75,'path',0,{zone:id('river')});
+      const island=sp('inland-city-eastbank','対岸の柳原',riverX(bridgeZ)+205,bridgeZ,85,'rest',1,{zone:id('river')});
+      paths.push(['inland-farmyard',gate.id,'narrow'],[gate.id,orchard.id,'narrow'],[orchard.id,id('flower'),'narrow'],
+        ['inland-lakerise',upper.id,'narrow'],[upper.id,id('cityshrine'),'narrow'],[id('citybridge'),levee.id],[levee.id,island.id]);
+      world.spots.push(...spots,gate,upper,orchard,levee,island);
+      world.paths.push(...paths);
+      const segments=pathSegments({spots:world.spots,paths});
+      for(const seg of segments)if(seg.a.id.startsWith(id('')) && seg.b.id.startsWith(id('')))seg.half*=.56;
+      world.segments.push(...segments);
+      for(const zone of native.zones){
+        const members=spots.filter(s=>s.zone===id(zone.id));
+        world.zones.push({...zone,id:id(zone.id),x:members.reduce((a,s)=>a+s.x,0)/members.length,
+          z:members.reduce((a,s)=>a+s.z,0)/members.length,spots:members.map(s=>s.id)});
+      }
+      function elevation(x,z){
+        const distance=Math.abs(x-riverX(z)),w=riverWidth(z);
+        const upper=fade(6400,7720,z);
+        const ridge=fade(9410,9830,x)*(61+41*Math.cos(z/370))+
+          fade(7700,8430,z)*(48+63*Math.cos(x/355+z/620)**2);
+        const developed=14+ridge+upper*(103+32*Math.sin(x/500))+3*Math.sin(x/290+z/380);
+        const foothill=34*Math.exp(-(((x-6150)/340)**2))*(.55+.45*Math.cos(z/420));
+        const waterbed=-19+23*fade(.45,1.14,distance/w);
+        return waterbed+(developed+foothill-waterbed)*fade(w*.99,w+128,distance);
+      }
+      const parcels=[],walls=[],sizeOf={station:[430,150],bakery:[176,146],clock:[130,115],
+        arcade:[250,136],home:[142,113],office:[180,155],stall:[104,85],cafe:[170,134],shrine:[148,140]};
+      function parcel(kind,x,z,front=1){
+        const [width,depth]=sizeOf[kind],seed=parcels.length;
+        const w=kind==='home'?width+[-14,9,-4,14][seed%4]:width;
+        const d=kind==='home'?depth+[8,-8,4,-5][seed%4]:depth;
+        const house={kind,x,z,w,d,front,seed};
+        parcels.push(house);
+        const wall=(px,pz,sx,sz)=>walls.push({x:px,z:pz,hw:sz/2,hd:sx/2,ang:0,r:Math.hypot(sx,sz)/2,shape:'box',role:'solid',kind:'city:'+kind});
+        if(['station','bakery','arcade','cafe','stall'].includes(kind)){
+          // Open frontage, thick side walls and a counter. The same extents
+          // are used by the renderer. No transition or substitute interior.
+          wall(x,z-front*d*.5,w,8);
+          for(const side of [-1,1])wall(x+side*(w-8)*.5,z,8,d);
+          if(kind!=='station'){
+            wall(x-w*.14,z-front*d*.24,w*.53,18);
+            wall(x+w*.31,z+front*(d/2-14),45,21);
+          }
+        }else wall(x,z,w,d);
+      }
+      function roadHits(x,z,w,d){
+        return segments.some(({a,b})=>{
+          // Clip a path centreline against the footprint with room for paws.
+          let head=0,tail=1;
+          for(const [start,end,lo,hi] of [[a.x,b.x,x-w/2-35,x+w/2+35],[a.z,b.z,z-d/2-35,z+d/2+35]]){
+            if(start===end){if(start<lo||start>hi)return false;continue;}
+            const t=(lo-start)/(end-start),u=(hi-start)/(end-start);
+            head=Math.max(head,Math.min(t,u));tail=Math.min(tail,Math.max(t,u));
+          }
+          return head<=tail;
+        });
+      }
+      for(const [key,kind,dx,dz,front] of [
+        ['station','station',0,-137,1],['bakery','bakery',-30,-112,1],['arcade','arcade',120,-140,1],
+        ['cafe','cafe',135,-132,1],['stalls','stall',-112,-76,1],['fish','stall',86,92,-1],
+        ['flower','stall',125,-73,1],['tower','clock',0,148,-1],['cityshrine','shrine',-86,123,-1]
+      ]){
+        const s=point(key),[w,d]=sizeOf[kind],candidates=[];
+        for(const f of [front,-front])for(const edge of [38,67,103,142,190,235])for(const offset of [0,45,-45,95,-95,150,-150,220,-220]){
+          const x=s.x+offset,z=s.z-f*(d/2+edge);
+          if(roadHits(x,z,w,d)||parcels.some(p=>Math.abs(x-p.x)<(w+p.w)/2+26 && Math.abs(z-p.z)<(d+p.d)/2+26))continue;
+          candidates.push({x,z,f,cost:Math.hypot(x-s.x-dx,z-s.z-dz)+(f===front?0:40)+edge*.3});
+        }
+        candidates.sort((a,b)=>a.cost-b.cost);
+        const best=candidates[0];if(best)parcel(kind,best.x,best.z,best.f);
+      }
+      // Address rows follow the original street, keeping public footways and
+      // alleys clear. Parcels face both sides instead of forming one facade.
+      const inner=spots.filter(s=>!['river','park','clock'].includes(s.zone.slice(id('').length)));
+      for(const s of inner){
+        const kind=s.zone===id('office')?'office':'home';
+        for(const [ox,oz] of [[185,157],[-171,-147],[152,-158],[-213,123]]){
+          const x=s.x+ox,z=s.z+oz;
+          if(x<6280||Math.abs(x-riverX(z))<205)continue;
+          if(parcels.some(p=>Math.abs(p.x-x)<p.w*.5+91 && Math.abs(p.z-z)<p.d*.5+75))continue;
+          if(segments.some(seg=>segDist3d(seg,x,z).d<seg.half+102))continue;
+          parcel(kind,x,z,oz>0?-1:1);
+          if(parcels.length>76)break;
+        }
+        if(parcels.length>76)break;
+      }
+      // The opposite bank is an inhabited terrace, reached over the same
+      // bridge. The clock hill overlooks roofs in both directions.
+      for(const [x,z] of [[9490,5410],[9665,5540],[9530,5725],[9655,5840],[9645,6120],[9520,6280],
+        [9700,6455],[9520,6680],[9480,6930],[9650,7080],[7420,8130],[7820,8180],[8030,8100],
+        [7220,7930],[7900,8330],[7170,8220],[8090,8350],[7450,8480],[7830,8520],
+        [7290,3510],[7920,3540],[8110,3370],[7060,3610],[7860,3300],[7010,3390]]){
+        if(!roadHits(x,z,142,113)&&!parcels.some(p=>Math.abs(p.x-x)<p.w/2+84&&Math.abs(p.z-z)<p.d/2+68))
+          parcel('home',x,z,z%3?-1:1);
+      }
+      const trees=[];
+      const scatter=(x,z)=>{const t=Math.sin(x*1.37+z*.453)*24828.5;return t-Math.floor(t);};
+      function plant(x,z,size,style){
+        if(parcels.some(p=>Math.abs(p.x-x)<p.w/2+30 && Math.abs(p.z-z)<p.d/2+31) || roadHits(x,z,5,5))return;
+        trees.push({x,z,size,style});
+        walls.push({x,z,shape:'circle',role:'solid',kind:'city:tree',hw:size*.055,hd:size*.055,r:size*.055,ang:0});
+      }
+      for(let j=0;j<152;j++){
+        const x=6210+scatter(j+4,8)*2810,z=3720+scatter(j+15,3)*4400;
+        plant(x,z,83+scatter(z,x)*75,x<6600?'plum':'street');
+      }
+      for(let z=3320;z<8570;z+=180){
+        const x=riverX(z)+riverWidth(z)+98,zz=z+scatter(x-riverWidth(z)-98,z)*60;
+        plant(x,zz,104+32*scatter(zz,x),'willow');
+      }
+      const tower=parcels.find(p=>p.kind==='clock');
+      if(tower)for(let i=0;i<18;i++){
+        const a=i*2.4,rad=215+150*scatter(i,tower.z),x=tower.x+Math.cos(a)*rad,z=tower.z+Math.sin(a)*rad;
+        plant(x,z,108+46*scatter(z,i),'street');
+      }
+      const residentSpots=['bakery','station','stalls','park','cityshrine','riverpark'];
+      const residents=registry.byRegion('city').filter(r=>!r.withPlayer && !world.residents.some(a=>a.key===r.key));
+      for(const [i,r] of residents.slice(0,residentSpots.length).entries()){
+        const spot=point(residentSpots[i]),born=makeActor(r,{x:spot.x+26,z:spot.z+12,spot,heading:i*Math.PI/3});
+        born.until=1+born.traits.phase*8;born.nextAt=born.traits.phase*20;
+        world.residents.push(born);
+      }
+      const label={station:'庄内川駅の待合室',bakery:'こむぎのパン屋',cafe:'川辺の喫茶店',arcade:'商店街の軒下',stall:'市の日の売店'};
+      const roomAt=(x,z)=>parcels.find(p=>label[p.kind] && Math.abs(p.x-x)<p.w*.5 && Math.abs(p.z-z)<p.d*.5);
+      trial.city={spots,segments,parcels,walls,trees,riverX,riverWidth,bridgeZ,weight:cityWeight,elevation,point,roomAt,label};
+      for(const [key,label,note] of [
+        ['station','駅の掲示板を読む','朝の便で港の魚籠が着き、夕方には花とパンを積んだ荷車が峠を越える。'],
+        ['bakery','パン窯をのぞく','奥の石窯から焼けた小麦の香り。籠には、丘の畑の梅を練り込んだ丸パンが並ぶ。'],
+        ['cafe','川辺のお品書きを読む','窓辺の黒板には、朝の港から届いた魚のスープと焼きたてのパン。']
+      ]){
+        const p=parcels.find(p=>p.kind===key);
+        trial.observations.push({spot:id(key),x:p.x,z:p.z+p.front*p.d*.13,label,note});
+      }
+      const oldExtent=trial.extent;
+      trial.extent=z=>oldExtent(z)+(9850-6170)*fade(2790,3460,z)*(1-fade(8080,8870,z));
+      world.maxX=9850;
+    }
+
+    function attachHarbourWatershed(world,journal,registry){
       const dx=4100,dz=3350,forest=woodlandMeadow(true);
 
       const id=s=>'inland-'+s;
@@ -3126,6 +3279,7 @@
         imported.push({x,z,size,emoji:'🌳',layer:'wall',solid:true,hinterlandTree:true,hinterlandProp:true,alderBankTree:true});
       }
       world.props.push(...imported);
+      if(/[?&]coastCity=1(?:&|$)/.test(globalThis.location?.search||''))attachShonaiTown(world,trial,fade,registry);
       trial.farm=spots.find(p=>p.id==='inland-farmyard');
     }
     function* buildWorldSteps(regionId, registry, opts = {}) {
@@ -3707,13 +3861,14 @@
         });
       }
       if(world.harbour?.artStudy?.harborLife && /[?&]coastHinterland=1(?:&|$)/.test(globalThis.location?.search||'')){
-        attachHarbourWatershed(world,opts.watershedJournal);
+        attachHarbourWatershed(world,opts.watershedJournal,registry);
       }
       // あたりはんてい: 「絵の 四角」では なく 地面に ついて いる ところ(COLLIDER)。
       // みちの 通行帯に 食いこむ ものは 自動で 縮める/外す ので、道は ぜったいに ふさがらない
       { const obs = []; for (let i = 0; i < world.props.length; i++) { const o = obstacleOf(world.props[i], world, i); if (o) obs.push(o); if (i % 120 === 119) yield; } world.obstacles = obs; }
       yield;
       appendHarbourObstacles(world, world.obstacles);
+      if(world.hinterland?.city)world.obstacles.push(...world.hinterland.city.walls);
       world.collision = buildCollisionGrid(world.obstacles);
       world.moodSpots = world.spots.filter((q) => q.mood);   // ばしょ ごとの きぶん(ふつうは 0〜3 こ)
       // あたりはんていは じゅうみんの あとに つくるので、うまれた ばしょが 木や
@@ -4496,6 +4651,11 @@
       if(world.hinterland){
         const h=world.hinterland;
         hi=Math.min(hi,h.extent(pt.z));
+        const town=h.city;
+        if(town && town.weight(pt.x,pt.z)>.8 && Math.abs(pt.z-town.bridgeZ)>47){
+          const cx=town.riverX(pt.z),w=town.riverWidth(pt.z)*.92;
+          if(pt.x<cx)hi=Math.min(hi,cx-w);else lo=Math.max(lo,cx+w);
+        }
         const z=pt.z-h.dz;
         if(z>2020 && z<SPRING_Z){
           const lake=h.section(pt.z);
@@ -11053,7 +11213,9 @@
             const x=sim.player.x-inland.dx,z=sim.player.z-inland.dz;
             const zone=inland.survey.expeditionWetland.region(x,z),section=inland.section(sim.player.z);
             const waterside=section.w>0 && Math.abs(section.x-sim.player.x)<section.w+120;
-            const name=sim.spot?.id.startsWith('inland-')?sim.spot.label:
+            const room=inland.city?.roomAt(sim.player.x,sim.player.z);
+            const name=room?inland.city.label[room.kind]:sim.spot?.id.startsWith('inland-')?sim.spot.label:
+              inland.city?.weight(sim.player.x,sim.player.z)>.55?'庄内川のまち':
               zone==='snow'?'風紋の雪原':zone==='mountain'?'氷河の尾根':waterside?(z>2020?'水鏡湖の岸':'ハンノキの小川'):
               x>210?'丘の農村':'こならの森';
             spotEl.textContent=name;spotEl.classList.remove('hidden');
@@ -11114,7 +11276,7 @@
         // のりばに 立って いる あいだは、gate の verb を そのまま した に 出す
         const hint = ride ? `【${(sim.spot && sim.spot.label) || ride.action}】${ride.verb || ride.action}`
           : shell ? (shell.hint || '波打ち際に貝が落ちている。')
-          : inlandFind ? '【'+(sim.spot?.label||'港の里山')+'】'+inlandFind.label+'。'
+          : inlandFind ? '【'+(inlandFind.spot.startsWith('inland-city-')?sim.world.hinterland.city.label[sim.world.hinterland.city.roomAt(sim.player.x,sim.player.z)?.kind]||'庄内川のまち':sim.spot?.label||'港の里山')+'】'+inlandFind.label+'。'
           : shoreFind ? '【'+(sim.spot?.label||'水源の道')+'】'+shoreFind.label+'。'
           : room ? '【'+room.label+'】'+(shelf>=0?'近くの品を調べられる。':'棚に近づいてみよう。')
           : nearest ? `${nearest.label}が ${VERBS[nearest.behavior] || 'いる'}` : sim.spot ? `【${sim.spot.label}】${sim.spot.secret ? 'ひみつの ばしょ。' : ''}${HINT_DEFAULT}` : sim.zone ? `【${sim.zone.label}】${HINT_DEFAULT}` : HINT_DEFAULT;

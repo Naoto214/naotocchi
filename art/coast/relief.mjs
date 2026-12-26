@@ -130,6 +130,8 @@ export function atlasLocal(data){
     const land=world.expeditionWetland && forest<.4?'#88a788':height>.42?'#879579':height>.16?'#b7b98d':'#dfc596';
     if(world.hinterland && world.hinterland.mask(x/scale,z/scale)>.4){
       const inland=world.hinterland;
+      const town=inland.city;
+      if(town && town.weight(x/scale,z/scale)>.55)return {h:height,color:Math.abs(x/scale-town.riverX(z/scale))<town.riverWidth(z/scale)?'#73a8ae':height>.23?'#9da480':'#c2af94'};
       const region=inland.survey.expeditionWetland.region(x/scale-inland.dx,z/scale-inland.dz);
       return {h:height,color:region==='snow'?'#e1edea':region==='mountain'?'#a09b83':x/scale>inland.dx?'#b8b682':'#829e75'};
     }
@@ -169,6 +171,11 @@ export function atlasLocal(data){
   if(world.hinterland){
     for(const q of world.hinterland.brook.pts)lakeBanks.push([-1,1].map(side=>[(q.x+side*q.w)*scale,q.z*scale,-9*scale]));
   }
+  const townBanks=[];
+  if(world.hinterland?.city){
+    const town=world.hinterland.city;
+    for(let z=3340;z<8600;z+=44)townBanks.push([-1,1].map(side=>[(town.riverX(z)+side*town.riverWidth(z))*scale,z*scale,0]));
+  }
   const markers=(world.spots||[]).filter(s=>(world.hinterland && s.id.startsWith('inland-'))||(world.expeditionWetland && shoreStops.includes(s.id))||s.hub||['fishmarket','quay','breakwater','rockpool','farCape','islandPier','reedbed','reedbridge','springbank'].includes(s.id)).map(s=>({id:s.id,x:s.x*scale,z:s.z*scale,label:s.label||s.name||s.id}));
   markers.push({x:player.x*scale,z:player.z*scale,label:'現在地',here:true});
   const lines=[];
@@ -184,7 +191,7 @@ export function atlasLocal(data){
       markers.push({x:p.x*scale,z:p.z*scale,label:'魚市場の釣り桟橋'});
     }
   }
-  return {...m,markers,sample,lines,contours,lakeBanks,span:Math.max(len,maxX-minX)*1.18,cx:(minX+maxX)/2,cz:len/2};
+  return {...m,markers,sample,lines,contours,lakeBanks,townBanks,span:Math.max(len,maxX-minX)*1.18,cx:(minX+maxX)/2,cz:len/2};
 }
 function shaded(hex,k){
   const n=parseInt(hex.slice(1),16);
@@ -204,6 +211,7 @@ export function openRelief(host,data,onClose){
     picker=document.createElement('select');picker.setAttribute('aria-label','徒歩で向かう場所');
     picker.add(new Option('行き先を選ぶ',''));
     const stops=data.world.hinterland?['fishmarket','quay','breakwater','dunes','inland-apron','inland-grove','inland-reedbridge','inland-farmyard','inland-gaugebeach','inland-moraineseat','inland-snowtracks','inland-ptarmigan','inland-highsummit']:shoreStops;
+    if(data.world.hinterland?.city)stops.push('inland-city-station','inland-city-bakery','inland-city-market','inland-city-eastbank','inland-city-tower');
     for(const stop of stops){
       const spot=data.world.spots.find(s=>s.id===stop);
       if(spot)picker.add(new Option(spot.label,spot.id));
@@ -231,8 +239,8 @@ export function openRelief(host,data,onClose){
       ctx.fillStyle=shaded(p.color,Math.max(.74,Math.min(1.15,.96+(p.h-q.h)*.32)));
       ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.lineTo(c[0],c[1]);ctx.closePath();ctx.fill();ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=.55;ctx.stroke();
     }
-    if(model.lakeBanks?.length){
-      const banks=model.lakeBanks;
+    for(const banks of [model.lakeBanks,model.townBanks]){
+      if(!banks?.length)continue;
       ctx.beginPath();ctx.moveTo(...project(...banks[0][0]).slice(0,2));
       for(const q of banks)ctx.lineTo(...project(...q[0]).slice(0,2));
       for(let i=banks.length-1;i>=0;i--)ctx.lineTo(...project(...banks[i][1]).slice(0,2));
