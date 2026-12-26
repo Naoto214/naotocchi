@@ -18,7 +18,7 @@ const args=new URL(location.href).searchParams;
 const interactive=!args.has('bench');
 const root=new URL('./',location.href);
 const engine=args.get('engine')||'three';
-const cdn=interactive && location.hostname!=='127.0.0.1' && location.hostname!=='localhost';
+const hosted=root.pathname==='/engine-frame/';
 const shading=args.get('shading') || (interactive?'baked':'legacy');
 const paired=shading!=='legacy';
 const lit=shading==='lit';
@@ -42,7 +42,7 @@ if(interactive){
     <output id="result" aria-live="polite"></output>
     <small>画面をドラッグするか、画面を選んで矢印キーを押すと、撮影位置の周囲を見渡せます。元の試遊版で見えていた範囲を収録しています。</small>
     <small>材質と光では、屋根や岩に当たる光の向きを変えられます。テクスチャ、空・水面の専用シェーダー、影、動き、音は試遊版で確認できます。</small>
-    <small><a data-shot="three" href="./${shotPrefix}three.png">Three.jsの撮影画像</a> · <a data-shot="babylon" href="./${shotPrefix}babylon.png">Babylon.jsの撮影画像</a> · <a href="https://www.npmjs.com/package/babylonjs/v/7.54.3">Babylon.js 7.54.3（Apache-2.0）</a></small>`;
+    <small><a data-shot="three" href="./${shotPrefix}three.png">Three.jsの撮影画像</a> · <a data-shot="babylon" href="./${shotPrefix}babylon.png">Babylon.jsの撮影画像</a> · <a href="https://www.npmjs.com/package/babylonjs/v/7.54.3">Babylon.js 7.54.3（Apache-2.0）</a>${hosted?' · <a href="./runtime/Babylon-LICENSE.txt">ライセンス</a> · <a href="./runtime/Babylon-NOTICE.txt">著作権表示</a>':''}</small>`;
   document.body.append(main);
   main.querySelector('#screen').append(document.querySelector('canvas'));
   main.querySelectorAll('[data-mode]').forEach(a=>{if(a.dataset.mode===engine)a.setAttribute('aria-current','page');});
@@ -84,7 +84,7 @@ function script(src,integrity){
 let draw,stats,setView;
 const lights=[];
 if(engine==='three'){
-  const vendor=(cdn?'/expedition':'')+'/vendor/three-0.170.0/';
+  const vendor=(hosted?'/expedition':'')+'/vendor/three-0.170.0/';
   const T=await import(vendor+'three.module.min.js');
   const {GLTFLoader}=await import(vendor+'loaders/GLTFLoader.js');
   const renderer=new T.WebGLRenderer({canvas,antialias:false,alpha:false,preserveDrawingBuffer:true});
@@ -100,9 +100,9 @@ if(engine==='three'){
   draw=()=>renderer.render(scene,camera);
   stats=()=>({draws:renderer.info.render.calls,triangles:renderer.info.render.triangles,api:renderer.getContext().getParameter(renderer.getContext().VERSION)});
 }else if(engine==='babylon'){
-  if(cdn){
-    await script('https://cdn.jsdelivr.net/npm/babylonjs@7.54.3/babylon.js','sha384-yjct4TV18XTRofbdPj5DdXcLAxYIKrHlbpuVLtyk9tkIdmAIoCzAPJQ8GkAnG0d7');
-    await script('https://cdn.jsdelivr.net/npm/babylonjs-loaders@7.54.3/babylonjs.loaders.min.js','sha384-b9zl02kti8vyxM7jz32JEszTE9aEwFycXbHWM+kIcm5qcv3MTa0+WeVxX+ywpRNA');
+  if(hosted){
+    await script('./runtime/babylon.js','sha384-yjct4TV18XTRofbdPj5DdXcLAxYIKrHlbpuVLtyk9tkIdmAIoCzAPJQ8GkAnG0d7');
+    await script('./runtime/loaders.js','sha384-b9zl02kti8vyxM7jz32JEszTE9aEwFycXbHWM+kIcm5qcv3MTa0+WeVxX+ywpRNA');
   }else{await script('/runtime/babylon.js');await script('/runtime/loaders.js');}
   const B=window.BABYLON;
   B.SceneLoader.ShowLoadingScreen=false;
