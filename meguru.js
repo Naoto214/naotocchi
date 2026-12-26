@@ -2646,8 +2646,10 @@
           x:670,z:4450,rack:{x:market.x-market.width/2-75,z:market.z-market.depth/2+90,width:54,depth:150}};
       }
       if(artStudy?.harborLife){
-        const yaw=-124*Math.PI/180;
-        const stall=artStudy.marketStall={x:1045,z:5060,yaw};
+        // Face the selling aisle towards the shore approach. Collision posts,
+        // the shop action and the visible counter use this same transform.
+        const yaw=-143*Math.PI/180;
+        const stall=artStudy.marketStall={x:994,z:5060,yaw};
         artStudy.counterFront={x:stall.x-63*Math.cos(yaw)+104*Math.sin(yaw),
           z:stall.z-63*Math.sin(yaw)-104*Math.cos(yaw)};
         // This reef crosses the actual vault at z=7605 on the far cape.

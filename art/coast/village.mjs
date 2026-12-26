@@ -63,6 +63,13 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
   const street=batch('port-facades'), lamps=batch('lantern-glass',scene,light);
   const roofs=[];
   const animatePavilion=harborLife ? addMarketPavilion(T,scene,world,terr,keep,batch,light) : null;
+  const roofColors=harborLife ? {
+    terracotta:['#995b47','#a66750','#af7256','#a96950'],patina:['#627d77','#68827c','#708982','#66817b'],
+    umber:['#986f54','#a5795d','#a88063','#a0765a'],sage:['#667868','#718171','#7a8876','#70816e']
+  } : {
+    terracotta:['#924c3a','#ab6148','#ba7054','#c9825d'],patina:['#4a716f','#638783','#70928c','#587b78'],
+    umber:['#916648','#ae7858','#b88662','#996b51'],sage:['#636f60','#7c8978','#8b9582','#768574']
+  };
   function window(layer,x,y,z,w,h) {
     layer.box(x,y,z,w+7,h+7,4,wood);
     layer.box(x,y,z+2.5,w,h,2,glass);
@@ -70,15 +77,77 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
     layer.box(x,y+h*.10,z+4,w+1,3,1.8,cream);
     layer.box(x,y-h/2-5,z+2,w+14,4,10,trim);
   }
+  // The harbour is seen from both sides of the jetty. Give the occupied
+  // houses a working rear elevation: a glazed storm porch over tarred boards,
+  // lime at the gable and a shallow copper hood. The joinery is inside their
+  // existing collision margin and stays out of the front entrance.
+  function addQuaysideHouse(f, roof, x, z, base, ridgeY, ridgeX) {
+    const w=f.width, d=f.depth, face=z-d/2;
+    const port=f.spot==='portHome', boards=port ? ['#758783','#7f928a','#87998f'] :
+      ['#a27c5d','#ac896a','#b18b68'];
+    const sash=port ? '#466463' : '#665144';
+    const near=face-8, sill=79, head=151, windowWidth=w*.70;
+    // Shiplap changes from damp dark stock at the base to sun-bleached paint.
+    // Two faces per course make an actual shadow lip without stacking boxes.
+    for(let j=0;j<12;j++){
+      const y=16+j*14.7, depth=face-5.3, out=depth-2.5;
+      const color=j<2 ? '#786a58' : boards[j%boards.length];
+      street.quad([x-w/2+3,y,out],[x+w/2-3,y,out],[x+w/2-3,y+14.5,depth],[x-w/2+3,y+14.5,depth],color);
+      street.quad([x+w/2-3,y,out],[x-w/2+3,y,out],[x-w/2+3,y,depth],[x+w/2-3,y,depth],'#776956');
+    }
+    street.box(x,(sill+head)/2,near-1,windowWidth+10,head-sill+12,5,'#574d42');
+    const panes=port?6:4;
+    for(let j=0;j<panes;j++){
+      const left=x-windowWidth/2+j*windowWidth/panes+2,right=left+windowWidth/panes-4;
+      const mid=near-5;
+      // Two tones of opaque glass record sky and the darker room at its base.
+      street.quad([left,sill,mid],[right,sill,mid],[right,head,mid],[left,head,mid],j%3?'#548082':'#597d7c');
+      street.quad([left,sill,mid-.4],[right,sill,mid-.4],[right,sill+16+j*1.8,mid-.4],[left,sill+20+j*1.6,mid-.4],'#46696a');
+      street.box(left-2,(sill+head)/2,mid-1,3.5,head-sill,3.5,sash);
+    }
+    street.box(x,head-20,near-7,windowWidth,3.5,4,sash);
+    for(const y of [sill-3,head+3])street.box(x,y,near-5,windowWidth+17,6,13,wood);
+    const edge=face-27;
+    street.quad([x-windowWidth*.55,head+17,face-4],[x+windowWidth*.55,head+17,face-4],
+      [x+windowWidth*.55,head+6,edge],[x-windowWidth*.55,head+6,edge],'#71928b');
+    street.box(x,head+5,edge,windowWidth*1.1,4,4,'#816d51');
+    for(const side of [-1,1]){
+      street.rod([x+side*windowWidth*.43,head-7,face-6],[x+side*windowWidth*.43,head+5,edge],2.6,wood,5);
+      street.box(x+side*(w/2-7),base*.47,near-1,8,base*.89,9,wood);
+    }
+    // Only the harbourmaster's home has the ridge lookout. Its tiled hip roof,
+    // glazed band and gull vane mark the working port from the water.
+    if(!port)return;
+    const cx=ridgeX, cz=z-29, width=93, depth=81, bottom=ridgeY-6;
+    roof.box(cx,bottom+27,cz,width,55,depth,'#627675');
+    for(const side of [-1,1]){
+      for(let j=-2;j<=2;j++){
+        roof.box(cx+j*18,bottom+30,cz+side*(depth/2+1),13,30,3,'#acc2b5');
+        roof.box(cx+side*(width/2+1),bottom+30,cz+j*15,3,30,11,'#8aa8a3');
+      }
+      roof.box(cx,bottom+9,cz+side*(depth/2+2),width+6,6,4,'#d0b78b');
+    }
+    const ring=(radiusX,radiusZ,y)=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[cx+u*radiusX,y,cz+v*radiusZ]);
+    const low=ring(61,55,bottom+54), lip=ring(60,54,bottom+58),cap=ring(19,15,bottom+84);
+    for(let j=0;j<4;j++){
+      const k=(j+1)%4;
+      roof.quad(low[j],low[k],lip[k],lip[j],'#624e40');
+      roof.quad(lip[j],lip[k],cap[k],cap[j],['#657b72','#83968a','#75877e','#71847d'][j]);
+    }
+    roof.quad(...cap,'#887656');
+    const y=bottom+85;
+    roof.rod([cx,y,cz],[cx,y+26,cz],2.2,iron,6);
+    roof.tri([cx-18,y+21,cz],[cx+16,y+20,cz],[cx-15,y+30,cz],'#977444');
+  }
   for(const [i,f] of world.harbour.facilities.entries()) {
     const x=f.x,z=-f.z,w=f.width,d=f.depth,front=z+d/2,base=f.eaveHeight+13;
     const roof=batch('roof-'+f.spot);
     const upper=f.use==='fish'?52:f.use==='home'?35:19;
     const wallTop=base+upper, W=f.roofWidth/2+14,D=f.roofDepth/2+17;
     const ridgeX=x+(i%2?.055:-.035)*w, ridgeY=wallTop+w*(f.use==='fish'?.32:.29);
-    const tiles=f.use==='fish'?['#924c3a','#ab6148','#ba7054','#c9825d'] :
-      f.use==='hut'?['#4a716f','#638783','#70928c','#587b78'] :
-      (i%2?['#916648','#ae7858','#b88662','#996b51']:['#636f60','#7c8978','#8b9582','#768574']);
+    const palette=f.use==='fish'?'terracotta':f.use==='hut'?'patina':i%2?'umber':'sage';
+    const tiles=roofColors[palette];
+    if(harborLife && f.use==='home')addQuaysideHouse(f,roof,x,z,base,ridgeY,ridgeX);
     // The loft is closed on all four sides. The dormer and the ridge beam read
     // from the pier as well as from the front market lane.
     roof.box(x,base+upper/2,z,w+7,upper,d+7,f.use==='fish'?'#dfb688':'#eed5aa');
@@ -135,6 +204,24 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
         roof.rod([bx+s*bw*.42,by-21,front+4],[bx+s*bw*.42,by,front+32],2.6,wood);
         window(roof,bx+s*bw*.2,by+20,front+4,bw*.21,23);
       }
+    }
+    if(harborLife){
+      // The lane facade gets sheltered cedar wainscot below its window.
+      // Split it at the two masonry piers so it cannot close the doorway.
+      for(const panel of f.walls.slice(0,2)){
+        const left=panel.x-panel.width/2+2,right=panel.x+panel.width/2-2;
+        for(let j=0;j<6;j++){
+          const y=18+j*8.8,depth=front+5.1;
+          street.quad([left,y,depth+1.8],[right,y,depth+1.8],[right,y+8.7,depth],[left,y+8.7,depth],
+            ['#8b6d53','#9b7d60','#98775b'][j%3]);
+        }
+        street.box(panel.x,71,front+6,panel.width,4,7,'#a48a69');
+      }
+      const sillX=f.x+f.width*.23,span=f.width*.39;
+      street.box(sillX,76,front+6,span,7,16,wood);
+      for(let j=-1;j<=1;j++)street.box(sillX+j*span*.23,111,front+10,3,58,3,'#75644e');
+      street.box(sillX,124,front+10,span-12,3,3,'#75644e');
+      street.box(f.doorX,162.5,front+8,f.opening+18,9,18,wood);
     }
     // Side-board siding, frame bands and quay-facing shutters. Keep it flush
     // with the physics shell; the lower side windows remain clear.

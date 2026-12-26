@@ -86,6 +86,16 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
       roof.box(x,eave+h/2,gable+side*2,6,h,7,wood);
     }
     roof.box(0,194,gable+side*2,283,5,7,wood);
+    // Narrow boards run right up into the gable. Their shadow gaps, end
+    // braces and timber sill make the loft readable through the shade.
+    for(let j=-9;j<=9;j++){
+      const x=j*15, top=peak-6-Math.abs(x)*.58;
+      if(top<=201 || Math.abs(x%53)<5)continue;
+      roof.quad([x-1.1,201,gable+side*1.5],[x+1.1,201,gable+side*1.5],
+        [x+1.1,top,gable+side*1.5],[x-1.1,top,gable+side*1.5],'#bb9e79');
+    }
+    for(const sign of [-1,1])roof.rod([sign*128,eave+3,gable+side*3],
+      [sign*53,eave+46,gable+side*3],3.2,'#956f4d',4);
     const louver=side===1?-37:32;
     roof.box(louver,220,gable+side*5,36,27,5,'#4b4237');
     for(let k=-2;k<=2;k++)roof.box(louver,220+k*5,gable+side*8,39,2,3,end);
@@ -109,26 +119,41 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
   }
   roof.rod([0,276,-109],[0,276,109],4.4,'#6e7779',8);
 
-  // Three separate folded sailcloth panels, hand-printed with an indigo whirl.
-  // The spaces between them are real gaps; cloth, figures and timber are opaque.
-  frame.rod([-139,172,99],[140,172,99],2.3,'#5d5640',8);
-  for(const x of [-132,0,132])frame.rod([x,180,78],[x,170,99],2.3,wood);
-  for(let panel=0;panel<3;panel++){
-    const cx=-82+panel*81,w=76,top=171,drop=34+panel%2*6;
-    const at=(u,v)=>[cx+(u-.5)*w+1.4*v*Math.sin(u*5+panel),top-v*drop+v*v*(2*Math.sin(u*5+panel)-.9*Math.sin(u*15)),
-      98+v*7+3*Math.sin(u*8+panel)*v+2*Math.sin(u*13+v)*v];
-    for(let j=0;j<10;j++)for(let i=0;i<5;i++){
-      const a=j/10,b=(j+1)/10,s=i/5,t=(i+1)/5;
-      awning.quad(at(a,s),at(b,s),at(b,t),at(a,t),j%5===0?'#e2d4b2':'#eee3c4');
+  // Two spans of sailcloth project from the selling floor. The ridge is tied
+  // to the beam, the lower edge sags between brackets, and the parted centre
+  // frames the vendor. All faces stay opaque even when seen from underneath.
+  frame.rod([-157,179,90],[157,179,90],2.4,wood,7);
+  for(const x of [-143,141]){
+    frame.rod([x,154,77],[x,160,140],2.5,warm,6);
+    frame.rod([x,174,77],[x,160,140],1.6,dark,5);
+  }
+  frame.rod([-147,160,140],[146,160,140],2.2,warm,7);
+  for(let panel=0;panel<2;panel++){
+    const left=panel===0?-151:9, width=panel===0?138:134;
+    function cloth(u,v,offset=0){
+      const drape=Math.sin(u*Math.PI),edge=u<.5?-1:1;
+      const folds=Math.cos(u*17+panel*.8)+.45*Math.cos(u*31+v*1.3);
+      return [left+width*u+v*v*(2.4*edge+1.3*folds),
+        178-18*v-5.2*Math.sin(v*Math.PI)-3.5*drape*v+2.6*folds*v+offset,
+        89+51*v-3.6*drape*v+.7*folds*v+offset*.34];
     }
-    for(let i=0;i<26;i++){
-      const stamp=k=>{
-        const t=k/26, angle=t*tau*1.28;
-        return at(.52+(.029+.125*t)*Math.cos(angle),.55+(.035+.21*t)*Math.sin(angle)).map((value,j)=>j===2?value+.9:value);
-      };
-      const a=stamp(i),b=stamp(i+1);
-      awning.quad(a,b,[b[0],b[1]+2.2,b[2]],[a[0],a[1]+2.2,a[2]],indigo);
+    for(let j=0;j<18;j++){
+      const a=j/18,b=(j+1)/18;
+      const fabric=['#dfcdac','#e6d6b7','#eddfc0','#e8d9bb','#e0ceaf'][Math.round((Math.cos((a+b)*8.5)+1)*2)];
+      for(let k=0;k<4;k++)awning.quad(cloth(a,k/4),cloth(b,k/4),cloth(b,(k+1)/4),cloth(a,(k+1)/4),fabric);
+      const hem=(u,drop,ink=0)=>{const p=cloth(u,1);return [p[0],p[1]-drop*(10+5*Math.sin(u*Math.PI)),p[2]+drop*1.2+ink];};
+      awning.quad(hem(a,0),hem(b,0),hem(b,1),hem(a,1),fabric);
+      awning.quad(hem(a,.73,.35),hem(b,.73,.35),hem(b,.86,.35),hem(a,.86,.35),'#758788');
     }
+    // Block-printed mackerel follows the folds. Its eye, gill and scales are
+    // cut out in the same paper colour instead of using a transparent decal.
+    const ink=panel?'#526c75':'#586f77';
+    const mark=(u,v,up=.65)=>cloth(panel?1-u:u,v,up);
+    const fish=[[.22,.52],[.35,.37],[.58,.36],[.70,.49],[.59,.64],[.39,.67],[.28,.6]];
+    for(let j=1;j<fish.length-1;j++)awning.tri(mark(...fish[0]),mark(...fish[j]),mark(...fish[j+1]),ink);
+    awning.tri(mark(.26,.54),mark(.12,.38),mark(.13,.67),ink);
+    for(const t of [.36,.43,.5])awning.quad(mark(t,.39,.98),mark(t+.019,.39,.98),mark(t+.066,.51,.98),mark(t+.043,.52,.98),'#adb4a5');
+    awning.tri(mark(.62,.455,1.0),mark(.645,.47,1.0),mark(.623,.505,1.0),'#eee0be');
   }
 
   function lantern(x,z){
