@@ -1,10 +1,12 @@
 // Trial-only market tickets and catch belong to this walk. Moving between
 // the mainland and island keeps the basket, but never writes a pet save.
 import {makeFieldNotes,shoreCatch} from './field-notes.mjs';
+import {addPierShoal} from './pier-shoal.mjs';
 
 export function addShoreLife(T,scene,world,M,terr,keep,trial){
   const study=world.harbour.artStudy, visit=trial.marketVisit;
   const counter=study.counterFront, pier=study.fishing;
+  const updateShoal=addPierShoal(T,scene,keep,pier);
   const rod=new T.Group(), crab=new T.Group();
   const shell=keep(new T.SphereGeometry(1,10,6)), limb=keep(new T.CylinderGeometry(.75,1,1,6));
   const paint=color=>keep(new T.MeshStandardMaterial({color,roughness:.67}));
@@ -46,6 +48,7 @@ export function addShoreLife(T,scene,world,M,terr,keep,trial){
     rod.visible=nearRod;
     if(!nearRod || Math.hypot(player.x-pier.x,player.z-pier.z)>106)castAt=null;
     const active=castAt!==null,elapsed=active?(performance.now()-castAt)/1000:0;
+    updateShoal(seconds,nearRod,active,environment);
     float.visible=thread.visible=active;
     if(active){
       float.position.y=-52+Math.sin(seconds*3)*1.2-(elapsed>=2.5?4+3*Math.sin(seconds*10):0);
@@ -57,7 +60,7 @@ export function addShoreLife(T,scene,world,M,terr,keep,trial){
     if(shelf && Math.abs(p.z-shelf.z)<shelf.half && p.x<M.shoreX(world,p.z)-215 && p.x>M.shoreX(world,p.z)-440)
       return {life:'cave',label:'岩の壁をしらべる',hint:'岩棚の北側に扇の形をした化石が見える。'};
     if(Math.hypot(p.x-pier.x,p.z-pier.z)<84){
-      let label='釣り糸をたらす',hint='桟橋の竿を借りて釣りができる。';
+      let label='釣り糸をたらす',hint='小魚が光る水面のそばで、桟橋の竿を借りられる。';
       if(castAt!==null){
         const bite=performance.now()-castAt>=2500;
         label=bite?'魚を引き上げる':'糸を巻き戻す';
