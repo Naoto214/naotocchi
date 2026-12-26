@@ -29,13 +29,13 @@ function station(frame, upper) {
   block(152,ridge-2,0,12,9,255,SLATE,'#4f6868');
   // A private little ticket window and a waiting bench sit under the side bay.
   block(211,4,21,57,86,90,LIME,'#e4cfac');block(180,35,18,9,8,68,CEDAR,warm);
-  block(181,47,20,4,32,58,PLAIN,'#36524e');
+  block(181,47,20,4,32,58,PLAIN,'#687d73',105);
   for(const z of [-9,20,49])block(178,42,z,4,44,4,CEDAR,timber);
   for(const z of [-66,48]){
     block(119,5,z,6,22,8,CEDAR,dark);block(139,5,z,6,22,8,CEDAR,dark);
   }
   block(128,26,-8,26,6,135,CEDAR,'#ba8b59');block(142,33,-8,5,19,132,CEDAR,'#a57c50');
-  for(const z of [-96,95]){block(111,136,z,3,13,3,PLAIN,iron);block(111,119,z,11,17,11,LIME,'#ffdf9d',1);}
+  for(const z of [-96,95]){block(111,136,z,3,13,3,PLAIN,iron);block(111,119,z,11,17,11,LIME,'#ffdf9d',214);}
 }
 function carriage(frame) {
   const {block,beam,face}=frame;
@@ -46,12 +46,19 @@ function carriage(frame) {
     block(x,127,z,9,9,9,CLAY,'#c99b67');
   }
   for(const z of [-58,58]){
-    block(0,0,z,135,35,6,CLAY,'#8f5a46');block(0,35,z,138,5,8,CEDAR,warm);
+    block(0,0,z,135,35,6,CLAY,'#ba8163');block(0,35,z,138,5,8,CEDAR,warm);
+    block(0,10,z,132,4,7.5,PLAIN,'#d9c395');
     block(0,126,z,137,9,7,PLAIN,green);
   }
   // The lower-station doorway is flush with the west side of the gravel apron.
   for(const x of [-66,66])for(const z of [-42,42])block(x,0,z,6,34,27,CLAY,'#9d6450');
-  for(const x of [-72,72])face([[x,135,-66],[x,135,66],[0,149,66],[0,149,-66]],SLATE,green);
+  for(const x of [-72,72]){
+    face([[x,135,-66],[x,135,66],[0,149,66],[0,149,-66]],SLATE,'#88a9a0');
+    block(x,131,0,5,5,136,PLAIN,'#7a988a');
+  }
+  for(const z of [-65,65]){
+    beam([-70,135,z],[0,149,z],2.4,'#a3ad98',5);beam([0,149,z],[70,135,z],2.4,'#a3ad98',5);
+  }
   for(const x of [-26,26])beam([x,143,0],[0,177,0],3.3,iron,5);
   block(0,174,0,9,22,12,PLAIN,iron);block(0,194,0,16,6,22,PLAIN,dark);
 }
@@ -90,34 +97,87 @@ function grove(frame,line,terr) {
 }
 // A weathered shelf and the cloud sea around it give the upper platform a
 // physical edge long before the player opens its door into the native sky region.
-function cloudShelf(frame,line){
-  const {face}=frame,{x, z, height}=line.summit;
-  function shelf(cx,cy,cz,rx,rz,seed,cloud){
-    const n=cloud?32:49,levels=cloud?[[-.72,.35],[-.25,.83],[.06,1],[.48,.82],[.87,.38]]:
-      [[-3.7,.30],[-2.4,.51],[-1.5,.82],[-1.36,.86],[-1.21,.82],[-.80,.94],[-.68,.97],[-.63,.91],[-.23,1],[0,.95]];
-    const palettes=cloud?['#c1c4d6','#ced0dd','#e5d6dc','#f1dad3','#ffead9']:
-      ['#4a555b','#52656b','#8a8691','#62767a','#839099','#777e87','#a79f9e','#7b8587','#9d9297','#bcafaa'];
-    let previous=null;
-    for(let j=0;j<levels.length;j++){
-      const ring=[],[v,r]=levels[j];
-      for(let i=0;i<n;i++){
-        const a=i*Math.PI*2/n,k=1+.11*Math.sin(3*a+seed)+.057*Math.sin(8*a+seed*.7)+.025*Math.cos(19*a+v);
-        const ripple=(cloud?23:15)*Math.sin(a*6+seed)+8*Math.cos(9*a+v);
-        ring.push([cx+rx*r*k*Math.cos(a),cy+(cloud?rz*.29:140)*v+ripple,-cz+rz*r*k*Math.sin(a)]);
-      }
-      if(previous)for(let i=0;i<n;i++){
-        const k=(i+1)%n;
-        face([previous[i],ring[i],ring[k],previous[k]],cloud?LIME:STONE,palettes[j]);
-      }
-      previous=ring;
+function summitRock(frame, line) {
+  const {x,z,height}=line.summit, n=49;
+  const beds=[[-3.7,.30,'#4a555b'],[-2.4,.51,'#52656b'],[-1.5,.82,'#8a8691'],
+    [-1.36,.86,'#62767a'],[-1.21,.82,'#839099'],[-.80,.94,'#777e87'],[-.68,.97,'#a79f9e'],
+    [-.63,.91,'#7b8587'],[-.23,1,'#b0a2a5'],[0,.95,'#d5c8bd']];
+  let previous;
+  for(const [v,r,tint] of beds){
+    const ring=[];
+    for(let i=0;i<n;i++){
+      const a=i*Math.PI*2/n,edge=1+.11*Math.sin(3*a+2)+.057*Math.sin(8*a+1.4)+.025*Math.cos(19*a+v);
+      const ripple=15*Math.sin(a*6+2)+8*Math.cos(9*a+v);
+      ring.push([x+68+410*r*edge*Math.cos(a),height-14+140*v+(v===0?.26:1)*ripple,-z-33+311*r*edge*Math.sin(a)]);
     }
-    for(let i=0;i<n;i++)face([previous[i],previous[(i+1)%n],[cx,cy+(cloud?rz*.31:1),-cz]],cloud?LIME:STONE,palettes.at(-1));
+    if(previous)for(let i=0;i<n;i++){
+      const k=(i+1)%n;frame.face([previous[i],ring[i],ring[k],previous[k]],STONE,tint);
+    }
+    previous=ring;
   }
-  shelf(x+68,height-14,z+33,410,311,2,false);
+  for(let i=0;i<n;i++)frame.face([previous[i],previous[(i+1)%n],[x+68,height-17,-z-33]],STONE,beds.at(-1)[2]);
+}
+// Project mineral grain at a fixed world scale over the rock's top and sides.
+function mountSummitRock(T,scene,line,keep,grain){
+  const shell=joinery(T);summitRock(shell,line);
+  const g=keep(shell.finish()),pos=g.attributes.position,n=g.attributes.normal,uv=[];
+  for(let i=0;i<pos.count;i++){
+    const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);
+    const nx=Math.abs(n.getX(i)),ny=Math.abs(n.getY(i)),nz=Math.abs(n.getZ(i));
+    uv.push((nx>ny && nx>nz?z:x)/165,(ny>nx && ny>nz?z:y)/165);
+  }
+  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+  const mat=keep(new T.MeshLambertMaterial({map:grain,vertexColors:true,side:T.DoubleSide}));
+  const shelf=new T.Mesh(g,mat);shelf.name='lift:upper-cloud-shelf';scene.add(shelf);
+}
+// Individual lobes share a height field and continuous normals within each bank.
+function cloudSea(T,scene,line,keep){
+  const xyz=[],colors=[],indices=[],n=32,rings=9,tau=2*Math.PI;
+  const cool=new T.Color('#c1bad0'),warm=new T.Color('#fff0da'),tone=new T.Color();
+  function vertex(x,y,z,light){
+    xyz.push(x,y,z);tone.copy(cool).lerp(warm,light);colors.push(tone.r,tone.g,tone.b);
+    return xyz.length/3-1;
+  }
   for(let i=0;i<11;i++){
-    const a=i*2.4,d=1100+420*Math.sin(i*2.1);
-    shelf(x+d*Math.cos(a),height-270-85*(i%3),z+d*Math.sin(a),430+(i%4)*115,320+(i%3)*108,i+3,true);
+    const a=i*2.4,d=1290+460*Math.sin(i*2.1),rx=430+(i%4)*115,rz=320+(i%3)*108;
+    const cx=line.summit.x+d*Math.cos(a),cz=-line.summit.z-d*Math.sin(a);
+    const cy=line.summit.height-340-83*(i%3),lobes=[];
+    for(let j=0;j<6;j++){
+      const b=j*2.4+i*.39,spread=.23+.10*(j%3);
+      lobes.push([spread*Math.cos(b),spread*Math.sin(b),5.4+(j%3)*2.8,.44+.26*Math.sin(j+i*.3)**2]);
+    }
+    function crest(u,v){
+      let sum=0;
+      for(const [ax,az,k,amp] of lobes)sum+=amp*Math.exp(-k*((u-ax)**2+(v-az)**2));
+      return .20+sum*.45;
+    }
+    const top=vertex(cx,cy+rz*.28*crest(0,0),cz,.94),rows=[];
+    for(let j=1;j<=rings;j++){
+      const t=j/rings,row=[];
+      for(let k=0;k<n;k++){
+        const phi=k*tau/n,edge=1+.13*Math.sin(phi*3+i)+.081*Math.cos(phi*7+i*.6)+.052*Math.sin(phi*11+.2*i);
+        const u=t*edge*Math.cos(phi),v=t*edge*Math.sin(phi);
+        const height=rz*.28*(Math.sqrt(1-t*t)*crest(u,v)-.31*t*t);
+        row.push(vertex(cx+rx*u,cy+height,cz+rz*v,Math.max(.18,.94-.45*t*t+.045*Math.sin(u*8.+v*4.))));
+      }
+      for(let k=0;k<n;k++){
+        const l=(k+1)%n;
+        if(j===1)indices.push(top,row[l],row[k]);
+        else{
+          const prev=rows.at(-1);indices.push(prev[k],row[l],row[k],prev[k],prev[l],row[l]);
+        }
+      }
+      rows.push(row);
+    }
+    const base=vertex(cx,cy-rz*.33,cz,.06),rim=rows.at(-1);
+    for(let k=0;k<n;k++)indices.push(rim[k],rim[(k+1)%n],base);
   }
+  const geometry=keep(new T.BufferGeometry());
+  geometry.setAttribute('position',new T.Float32BufferAttribute(xyz,3));
+  geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  geometry.setIndex(indices);geometry.computeVertexNormals();
+  const mat=keep(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,emissive:'#a29eb4',emissiveIntensity:.18}));
+  const mesh=new T.Mesh(geometry,mat);mesh.name='lift:cloud-sea';scene.add(mesh);
 }
 function cedarStand(T,near,points,terr,keep){
   const foliage=woodlandMaterial(T,keep),matrix=new T.Object3D();
@@ -143,7 +203,7 @@ function cedarStand(T,near,points,terr,keep){
   };
 }
 
-export function addGondolaValley(T,scene,line,terr,keep,atlas) {
+export function addGondolaValley(T,scene,line,terr,keep,atlas,stoneGrain=null) {
   const near=new T.Group();near.name='lift:foothill-station';scene.add(near);
   let wires=null,cabin=null,cedars=null;
   function construct(){
@@ -153,7 +213,8 @@ export function addGondolaValley(T,scene,line,terr,keep,atlas) {
     cedars=cedarStand(T,near,line.cedars,terr,keep);
     const track=joinery(T);
     for(let i=1;i<line.cable.length-1;i++)trellis(track,line.cable[i],terr.walkY(line.cable[i].x,line.cable[i].z),i);
-    const rocks=joinery(T);cloudShelf(rocks,line);mount(T,scene,rocks,atlas,keep,'lift:upper-cloud-shelf');
+    mountSummitRock(T,scene,line,keep,stoneGrain);
+    cloudSea(T,scene,line,keep);
     const top=joinery(T);station(top,true);mount(T,scene,top,atlas,keep,'lift:star-platform',line.summit.x,line.summit.height,line.summit.z);
     let prev=line.carAt(0);
     for(let i=1;i<=96;i++){

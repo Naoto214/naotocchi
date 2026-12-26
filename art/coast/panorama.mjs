@@ -1,3 +1,5 @@
+import {swashShape,tidalSand} from './strand-material.mjs';
+import {addGondolaValley} from './gondola-valley.mjs';
 import {addSlipway} from './slipway.mjs';
 import {addRainShadow} from './rainshadow.mjs';
 import {addCityQuarter} from './city-quarter.mjs';
@@ -146,6 +148,7 @@ function harborSea(skyLookup,baked) {
     }
     uniform vec2 gust; uniform float surf;
     ${skyLookup}
+    ${swashShape}
     void main() {
       vec3 eye=normalize(cameraPosition-point);
       float dist=distance(cameraPosition,point);
@@ -265,8 +268,8 @@ function harborSea(skyLookup,baked) {
       // lee separates the breaking sections; the crest does not span the bay.
       float along=point.z;
       float inlet=sin(along*.018+8.*pocket.x)+.44*sin(along*.043+5.*pocket.y);
-      float uprush=sin(elapsed*.73+along*.0047+4.*pocket.x);
-      float lip=depthM+7.-(7.+10.*exposure)*surf-(8.+8.*pocket.y)*uprush-12.*inlet;
+      vec2 front=swashFront(along,elapsed,surf,pocket,exposure);
+      float lip=depthM+front.x,uprush=front.y;
       float film=smoothstep(-8.,6.,lip);
       vec2 frothUV=vec2(point.x*.010+along*.0027,along*.009)
           +vec2(elapsed*.014,elapsed*-.004)+slope*.11;
@@ -377,6 +380,7 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
     options.get('coastReflection')!=='direct';
   const refreshWaterSky=cacheReflections ? skyField(T,renderer,keep,uniforms,skyLookup,true) : null;
   const reflectedSky=refreshWaterSky ? waterSkyLookup : visibleSky;
+  if(world.hinterland?.lift)uniforms.liftAltitude={value:0};
   if(world.hinterland){
     uniforms.ridgeHaze={value:scene.fog?.color || new T.Color('#b3bac3')};
     uniforms.ridgeSkyMix={value:0};
@@ -387,8 +391,25 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
         ${harborLife?'gl_Position.z=gl_Position.w;':''}}`,
     fragmentShader:`varying vec3 ray; ${visibleSky}
       ${world.hinterland?'uniform vec3 ridgeHaze; uniform float ridgeSkyMix;':''}
+      ${world.hinterland?.lift?'uniform float liftAltitude;':''}
       void main(){vec3 color=skyRadiance(ray);
       ${world.hinterland?'color=mix(color,ridgeHaze,ridgeSkyMix*(1.-smoothstep(.014,.16,normalize(ray).y)));':''}
+      ${world.hinterland?.lift?`
+        if(liftAltitude>.001){
+          vec3 d=normalize(ray);
+          vec3 cell=floor(d*530.);
+          float field=fract(sin(dot(cell,vec3(31.3,47.17,9.87)))*15973.32);
+          vec3 offset=fract(d*530.)-.5;
+          float stars=smoothstep(.974,1.,field)*(1.-smoothstep(.075,.34,length(offset)));
+          stars*=(.26+.25*late+.49*dark)*(1.-.96*cloud);
+          vec3 band=mix(mix(vec3(.33,.52,.68),vec3(.41,.37,.54),late),vec3(.075,.065,.15),dark);
+          vec3 pole=mix(mix(vec3(.06,.14,.27),vec3(.032,.052,.128),late),vec3(.009,.015,.045),dark);
+          vec3 twilight=mix(band,pole,smoothstep(-.14,.64,d.y));
+          twilight=mix(twilight,color,cloud*.56);
+          color=mix(color,twilight+vec3(.84,.84,.96)*stars*smoothstep(-.12,.22,d.y),liftAltitude*.94);
+          color=mix(color,ridgeHaze,(1.-smoothstep(-.29,.085,d.y))*liftAltitude);
+        }
+      `:''}
       gl_FragColor=vec4(color,1.);
       #include <colorspace_fragment>
       }`
@@ -399,9 +420,10 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
   // Photographic sand colour and detail normals follow world coordinates, with
   // coarser tonal variation baked into the underlying continuous heightfield.
   const terrain=scene.getObjectByName('terrain');
+  const strataTexture=terrain && (world.hinterland?.dry || world.hinterland?.lift) ?
+    image(new URL('./surfaces/limestone-grain.webp',import.meta.url),false,true):null;
   if(terrain){
     const albedo=image(new URL('./surfaces/sand.webp',import.meta.url),true,true);
-    const strataTexture=world.hinterland?.dry?image(new URL('./surfaces/limestone-grain.webp',import.meta.url),false,true):null;
     const normal=baked?null:image(new URL('./surfaces/sand-normal.webp',import.meta.url),false,true);
     albedo.repeat.setScalar(1.7);normal?.repeat.copy(albedo.repeat);
     // The original ground colours already contain the sand albedo. Keep
@@ -528,6 +550,7 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
             reflectedLight.directDiffuse*=1.+shoreLight*mix(1.55,2.65,dryQuartz);
             reflectedLight.indirectDiffuse*=mix(vec3(1.),vec3(.91,.94,.98),shoreLight*dryQuartz);
           `);
+        if(world.hinterland)tidalSand(shader,uniforms,baked);
         if(world.hinterland){
           shader.vertexShader='attribute vec3 watershedLand; attribute vec2 alpineLand; attribute float urbanLand; varying vec3 vWatershed; varying vec2 vAlpine; varying float vUrban;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWatershed=watershedLand;vAlpine=alpineLand;vUrban=urbanLand;');
           shader.fragmentShader='varying vec3 vWatershed; varying vec2 vAlpine; varying float vUrban;\n'+shader.fragmentShader;
@@ -614,8 +637,9 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
       uniforms.ridgeHeight={value:crest.height};
     }
   }
-  const sharedCraft=world.hinterland?.valley?farmMaterial(T,keep):null;
-  const homeValley=sharedCraft?addHomeValley(T,scene,world.hinterland.valley,terr,keep,sharedCraft):null;
+  const sharedCraft=world.hinterland?.valley || world.hinterland?.lift ? farmMaterial(T,keep) : null;
+  const gondola=world.hinterland?.lift ? addGondolaValley(T,scene,world.hinterland.lift,terr,keep,sharedCraft,strataTexture) : null;
+  const homeValley=world.hinterland?.valley?addHomeValley(T,scene,world.hinterland.valley,terr,keep,sharedCraft):null;
   const plateau=world.hinterland?.dry ? addRainShadow(T,scene,world.hinterland.dry,terr,keep) : null;
   const city=world.hinterland?.city ? addCityQuarter(T,scene,world.hinterland.city,terr,keep) : null;
   const shipyard=world.harbour?.artStudy?.shipyard ? addSlipway(T,scene,world.harbour.artStudy.shipyard,terr,keep) : null;
@@ -636,6 +660,8 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
       pending.splice(i,1);
     }
     for(const update of visibleSurfaces)update(camera);
+    gondola?.(player,env,air,seconds);
+    if(uniforms.liftAltitude)uniforms.liftAltitude.value=player.deckHeight==null?0:T.MathUtils.smoothstep(camera.position.y,1100,4400);
     inland?.(player,env,air,seconds);
     city?.(player,env,air,seconds);
     homeValley?.(player,env,air,seconds);

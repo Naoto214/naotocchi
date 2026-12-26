@@ -229,7 +229,8 @@ function createHybridRenderer(M, o, opts) {
     get is3D() { return active; },
     soundscape() { return active ? r3d?.soundscape() : null; },
     ferryChart() { return active ? r3d?.ferryChart() : null; },
-    prepareFerryGround(world,budget) { if(active)r3d?.prepareFerryGround(world,budget); },
+    get reefPassageReady() {return active && !!r3d?.reefPassageReady;},
+    prepareFerryGround(world,budget,key) { if(active)r3d?.prepareFerryGround(world,budget,key); },
     get failed() { return failed; },
     capturePhoto() { return active ? r3d.capturePhoto() : Promise.resolve(null); },
     fieldNotes() { return active ? r3d?.fieldNotes()||[] : []; },
@@ -891,6 +892,7 @@ function* sampleTerrain(world,M,objects,sliceRows) {
       const dry=inlet.dry,lee=dry?.weight(x,z);
       if(lee)h+=(dry.elevation(x,z)-h)*lee;
       if(inlet.valley)h=inlet.valley.height(x,z,h);
+      if(inlet.lift)h=inlet.lift.height(x,z,h);
     }
     for (const f of world.harbour?.facilities || []) {
       const outside = Math.max(Math.abs(x-f.x)-f.width/2,Math.abs(z-f.z)-f.depth/2);
@@ -1197,6 +1199,12 @@ function create3DRenderer(M, o, onLost) {
   const oldStyle = { position: canvas2d.style.position, zIndex: canvas2d.style.zIndex };
   const query = doc.defaultView?.location?.search;
   const flags=new URLSearchParams(query||'');
+  let reefFactory=null,reefPassage=null;
+  if(!o.home && flags.get('coastHinterland')==='1' && flags.get('harborLife')==='1' &&
+     flags.get('coastArt')==='B' && flags.get('seaScenery')==='1' && flags.get('coastDive')!=='0'){
+    import('./art/coast/reef-passage.mjs').then(mod=>{reefFactory=mod.createReefPassage;})
+      .catch(()=>{/* The authored dive remains available if the experiment cannot load. */});
+  }
   const mobileBudget=!o.home && flags.get('harborLife')==='1' && flags.get('coastBudget')==='mobile';
   const qa = !o.home && query && new URLSearchParams(query).get('meguruEnvQA') === '1'
     ? environmentControls(doc, canvas2d.parentNode) : null;
@@ -1489,8 +1497,15 @@ function create3DRenderer(M, o, onLost) {
     return g;
   }
   // ---------------- せかい(1 world に 1 かい だけ 組む)
+  // Keep one opposite shoreline's CPU scenery in the private expedition.
+  // A new visit still owns a fresh simulation. Differing build keys (also
+  // weather, visitors, day and locality), other journeys or shutdown evict it.
+  const keepOppositeShore=!o.home && flags.get('coastArt')==='B' && flags.get('seaScenery')==='1' &&
+    flags.get('harborLife')==='1' && flags.get('coastHinterland')==='1' && flags.get('coastRevisit')!=='0';
+  let oppositeShore=null, shoreRestores=0;
   const ferryGround=new WeakMap();
-  function prepareFerryGround(world,budget){
+  function prepareFerryGround(world,budget,key){
+    if(key && oppositeShore?.key===key)return;
     const prepared=ferryGround.get(world);
     if(!prepared){
       const {objects}=M.worldObjects3d(world);
@@ -2440,6 +2455,13 @@ function create3DRenderer(M, o, onLost) {
         if(interior.visible)update(air,t,env,localPosition,camera);
       };
     }
+    if(world.gondolaUpper){
+      let retired=false;keep({dispose(){retired=true;}});
+      const stop=world.spots.find(point=>point.id==='stop');
+      import('./art/coast/gondola-valley.mjs').then(({addUpperGondola})=>{
+        if(!retired)addUpperGondola(THREE,sc,stop,terr,keep);
+      }).catch(error=>{ if(!retired)console.warn('Gondola station',error); });
+    }
     return { coast, roomRoofs, rockBatches, ferry, wetland, leaves: atmosphere ? createLeafFall(THREE, sc, keep) : null, atmosphere, climate, roofSnow, aquatic, livingClock, homeCars, homeWheels, homeWindowMaterial:MAT.homewindowwpanel, rid: world.regionId, motion: world.motion || null, sc, hemi, sun, amb, meshes, boards, actorGeo, shadows, actors: new Map(), disposables, objects: count, lastYaw: null, seasonKey: null, refreshGround, water, waterAnim,
       setGroundColors: (cols) => { const k = cols ? cols.join(',') : ''; if ((groundOverride ? groundOverride.join(',') : '') === k) return; groundOverride = cols; paintGround(); gt.needsUpdate = true; if (gt2) gt2.needsUpdate = true; },
       occluders, hidden: new Set(), ghostPool: [], ghostTint: new Map(), rayGrid: buildRayGrid(inst, NO_FADE), inst, terr, camY: null, ghostStat: { visible: 0, attached: 0, total: 0 }, ghostMat, ghostGeo, inst, anim: { fall: MAT.fall.map, foam: MAT.foam, mist: MAT.mist, spark: MAT.spark }, prof };
@@ -2586,14 +2608,32 @@ function create3DRenderer(M, o, onLost) {
       const crossing = !o.home && flags.get('harborLife') === '1' && sceneOf?.harbour && world.harbour;
       const retiringMaterials = crossing && flags.get('coastPrograms') !== 'releaseFirst' ? new Set() : null;
       const passageClock=crossing && view.sailing?.passage ? built?.atmosphere?.clock.value : null;
+      const shuttle=keepOppositeShore && crossing && !!view.sailing?.passage &&
+        !!sceneOf.ferrySceneryKey && !!world.ferrySceneryKey;
+      const returning=shuttle && oppositeShore?.key===world.ferrySceneryKey ? oppositeShore.built : null;
+      if(oppositeShore && !returning)disposeScene(oppositeShore.built,retiringMaterials,true);
+      oppositeShore=null;
       try {
-        if (built) disposeScene(built, retiringMaterials);
+        // An unfinished panorama/asset may still be attaching asynchronous
+        // resources, so abort it normally rather than holding a partial port.
+        if(shuttle && (!built.coast || built.coast.state==='ready' && built.coast.scenery)){
+          suspendShore(built);
+          oppositeShore={key:sceneOf.ferrySceneryKey,built};
+        }else if (built) disposeScene(built, retiringMaterials);
         built = null;
         renderer.renderLists.dispose();
-        built = buildWorldScene(world);
+        if(returning){
+          built=returning;
+          shoreRestores++;
+          if(renderer.shadowMap)renderer.shadowMap.enabled=built.sun.castShadow;
+          built.sun.shadow.needsUpdate=true;
+          built.camY=null;built.boomTime=null;built.foregroundNear=null;
+          built.shadowPose=null;
+          previousRockProjection.identity(); // reselect the visible rocks and plants for this shore
+        }else built = buildWorldScene(world);
         if(passageClock!=null && built.atmosphere)built.atmosphere.clock.value=passageClock;
         scene = built.sc;
-        renderer.compile(scene, camera);
+        if(!returning)renderer.compile(scene, camera);
         sceneOf = world;
       } finally {
         if (retiringMaterials) for (const material of retiringMaterials) material.dispose();
@@ -2635,7 +2675,7 @@ function create3DRenderer(M, o, onLost) {
     const sinY = Math.sin(c.yaw), cosY = Math.cos(c.yaw);
     // Terrain v1: カメラは player の 足もとの 高さに ついていく(ゆっくり。段で カメラが はねない)
     const pyT = view.player.deckHeight ?? (built.terr ? built.terr.walkY(view.player.x, view.player.z) : 0);
-    built.camY = built.camY == null ? pyT : built.camY + (pyT - built.camY) * 0.15;
+    built.camY = built.camY == null || view.gondolaProgress!=null ? pyT : built.camY + (pyT - built.camY) * 0.15;
     camera.position.set(c.x - sinY * distance, camH + built.camY, -(c.z - cosY * distance)); camera.rotation.set(0, -c.yaw, 0);
     if(o.home)configureHomeCamera(camera,W,H,world.homeCamera);
     else {
@@ -2921,7 +2961,13 @@ function create3DRenderer(M, o, onLost) {
         m.setMatrixAt(rf.i,tmp.matrix);m.instanceMatrix.needsUpdate=true;m.frustumCulled=false;
       }
     }
-    if(frameProbe){
+    if(view.diving && reefFactory){
+      reefPassage??=reefFactory(THREE);
+      const d=view.diving;
+      const swimmers=[player,...(view.party||[])].map(a=>cp?.instanceOf(a)?.holder||built.actors.get(a)).filter(a=>a?.visible);
+      const anchor={x:player.x-d.dx*(1-d.progress),z:player.z-d.dz*(1-d.progress),y:pyT};
+      reefPassage.draw(renderer,camera,scene,swimmers,d,anchor,env,now||0);
+    }else if(frameProbe){
       const probe=frameProbe,prepared=performance.now();
       probe.before(prepared);
       const submit=performance.now();
@@ -3140,15 +3186,39 @@ function create3DRenderer(M, o, onLost) {
     }
   }
 
-  function disposeScene(b, retiringMaterials) {
-    if (charPresenter) charPresenter.reset();
+  function suspendShore(b) {
+    // These Three resources retain their CPU arrays and decoded images after
+    // dispose(). Only visible meshes upload them again on a return visit.
+    charPresenter?.reset();
+    for(const m of b.actors.values()){b.sc.remove(m);m.material.dispose();}
+    b.actors.clear();
+    const geometry=new Set(), textures=new Set();
+    b.sc.traverse(mesh=>{
+      if(mesh.isInstancedMesh)mesh.dispose();
+      if(mesh.geometry)geometry.add(mesh.geometry);
+    });
+    for(const x of b.disposables){
+      if(x?.isBufferGeometry)geometry.add(x);
+      if(x?.isTexture)textures.add(x);
+    }
+    if(b.skyTex)textures.add(b.skyTex);
+    for(const g of geometry)g.dispose();
+    for(const t of textures)t.dispose();
+    if(b.sun.castShadow){
+      b.sun.shadow.dispose();b.sun.shadow.map=null;b.sun.shadow.mapPass=null;
+    }
+    if(renderer.shadowMap)renderer.shadowMap.enabled=false;
+  }
+
+  function disposeScene(b, retiringMaterials, suspended=false) {
+    if (!suspended && charPresenter) charPresenter.reset();
     function dispose(resource) {
       if (retiringMaterials && resource.isMaterial) retiringMaterials.add(resource);
       else resource.dispose();
     }
     if(b.ferry)b.ferry.root.userData.retired=true;
     b.coast?.controller.abort();
-    if(b.sun.castShadow && renderer.shadowMap){renderer.shadowMap.enabled=false;b.sun.shadow.dispose();}
+    if(b.sun.castShadow && renderer.shadowMap){if(!suspended)renderer.shadowMap.enabled=false;b.sun.shadow.dispose();}
     for (const m of b.actors.values()) { b.sc.remove(m); dispose(m.material); }
     for (const g of b.ghostPool) if (g.mesh) b.sc.remove(g.mesh);
     b.ghostPool.length = 0; b.hidden.clear();
@@ -3161,6 +3231,7 @@ function create3DRenderer(M, o, onLost) {
     for (const x of b.disposables) if (x && x.dispose) dispose(x);
   }
   return {
+    get reefPassageReady(){return !!reefFactory;},
     draw,prepareFerryGround, ferryChart:()=>passageChart,
     soundscape() {
       if(lastView?.sailing && built?.air) {
@@ -3203,6 +3274,11 @@ function create3DRenderer(M, o, onLost) {
         if(cityRegion==='river_lake')waterPan=.68*Math.sign(town.riverX(player.z)-player.x)*Math.cos(lastView.camera.yaw);
         else if(riparian || inland)waterPan=.68*Math.sign((riparian?fen:inlet.section(player.z)).x-player.x)*Math.cos(lastView.camera.yaw);
       }
+      if(lastView.gondolaProgress!=null){
+        const climb=lastView.gondolaProgress;
+        return {env:{...env,region:climb>.72?'star_stop':region},
+          air:{at:0,...air,wind:Math.min(1,(air?.wind||0)+.24*climb),water:water*(1-climb),waterPan,shore:null}};
+      }
       return { env: { ...env, region }, air: { at: 0, wind: 0, rain: 0, ...air,
         water, waterPan, shore: region === 'sea' && built.atmosphere ? .5 + .5 * built.atmosphere.pulse.value : null } };
     },
@@ -3236,6 +3312,7 @@ function create3DRenderer(M, o, onLost) {
       return { mode:renderer.software?'canvas-3d':'webgl', calls: info.render.calls, triangles: info.render.triangles, textures: info.memory.textures, geometries: info.memory.geometries,
         objects: built ? built.objects : 0, actors: built ? built.actors.size : 0, drawMsAvg: xs.length ? xs.reduce((s, v) => s + v, 0) / xs.length : 0, drawMsP95: pick(0.95), pixelRatio: renderer.getPixelRatio(),
         char3d: charPresenter && C3.on ? charPresenter.stats() : null,
+        ferryCache:keepOppositeShore?{suspended:oppositeShore?1:0,restored:shoreRestores}:null,
         panorama:!!built?.coast?.scenery,
         cameraDistance: built?.boomLength,
         coastArt: built?.coast ? {variant:built.coast.variant,state:built.coast.state,found:built.coast.found} : null,
@@ -3268,8 +3345,10 @@ function create3DRenderer(M, o, onLost) {
     destroy() {
       try {
 
+      reefPassage?.dispose();reefPassage=null;
       shoreHeadlands=null;
       boomMaterial.dispose();
+      if(oppositeShore){disposeScene(oppositeShore.built,null,true);oppositeShore=null;}
       if (built) disposeScene(built);
       charPresenter = null;
       for (const t of texCache.values()) if (t && t.tex) t.tex.dispose();
