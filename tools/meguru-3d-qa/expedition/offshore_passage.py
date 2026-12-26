@@ -15,7 +15,7 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[3]
 SAIL_PROBE = """
   window.qaSail={progress,swapped:trip.swapped,deck:[deck.across,deck.along],
-    yaw:sim.camera.yaw,chart:[Number(shipDot.getAttribute('cx')),Number(shipDot.getAttribute('cy'))]};
+    yaw:sim.camera.yaw,chartOpen:!seaChart.hidden,chart:[Number(shipDot.getAttribute('cx')),Number(shipDot.getAttribute('cy'))]};
 """
 FRAME_PROBE = """
   if(view.sailing && window.qaSail){
@@ -129,13 +129,19 @@ def route(page, dest, skip, folder):
             assert before['clock'] > 0
         assert abs(after['phase'] - before['phase']) < .4 and after['clock']-before['clock'] <= .251
         assert before['deck'] == after['deck']
+        # While closed, the chart retains its last berth's DOM coordinates.
+        # Require every displayed sample, including both sides of the handoff.
+        assert before['chartOpen'] and after['chartOpen']
+        hidden_with_previous_dot = 0
         for row in frames:
             x, y = row['chart']
-            if x == y == 0:  # before opening the chart
+            if not row['chartOpen']:
+                hidden_with_previous_dot += int(x != 0 or y != 0)
                 continue
             travel = row['progress'] if dest == 'jungle' else 1-row['progress']
-            assert abs(x-(246-194*travel)) < 1e-6 and abs(y-(38+90*travel)) < 1e-6
-        assert before['chart'][0] > 0 and after['chart'][0] > 0
+            assert abs(x-(246-194*travel)) < 1e-6 and abs(y-(38+90*travel)) < 1e-6, row
+        result['chartFrames'] = sum(row['chartOpen'] for row in frames)
+        result['hiddenFramesWithPreviousDot'] = hidden_with_previous_dot
         assert abs(math.remainder(after['yaw'] + after['hull'] - before['yaw'] - before['hull'], 2*math.pi)) < 1e-6
         assert abs(after['roll'] - before['roll']) < .05
         for key, value in page.evaluate('qaDeckShots').items():

@@ -133,5 +133,127 @@
       "height": 352,
       "differingRGBPixels": 0
     }
+  },
+  "d9e07813ChartAndLanding": {
+    "jungle-ordinary": {
+      "landing": [
+        -1200,
+        702
+      ],
+      "frames": 340,
+      "chartFrames": 340,
+      "hiddenFramesWithPreviousDot": 0,
+      "leaving": {
+        "progress": 0.4978333333333334,
+        "swapped": false,
+        "deck": [
+          -0.65,
+          1.65
+        ],
+        "yaw": -2.4504422698000385,
+        "chartOpen": true,
+        "chart": [
+          149.4203333333333,
+          82.805
+        ],
+        "clock": 13.852999999999998,
+        "phase": 0.8413404592754681,
+        "hull": 1.5707963267948966,
+        "roll": 0.009549143856926845,
+        "sky": 1,
+        "coat": true,
+        "wind": 1.2764061925001444,
+        "passage": true
+      },
+      "arriving": {
+        "progress": 0.5005000000000001,
+        "swapped": true,
+        "deck": [
+          -0.65,
+          1.65
+        ],
+        "yaw": 0.6911503837897546,
+        "chartOpen": true,
+        "chart": [
+          148.903,
+          83.045
+        ],
+        "clock": 13.852999999999998,
+        "phase": 0.8413404592754681,
+        "hull": -1.5707963267948966,
+        "roll": 0.006598451330349466,
+        "sky": 1,
+        "coat": true,
+        "wind": 1.2764061925001444,
+        "passage": true
+      }
+    },
+    "sea-ordinary": {
+      "landing": [
+        115,
+        4742
+      ],
+      "frames": 405,
+      "chartFrames": 404,
+      "hiddenFramesWithPreviousDot": 1,
+      "leaving": {
+        "progress": 0.49925000000000014,
+        "swapped": false,
+        "deck": [
+          -0.65,
+          1.65
+        ],
+        "yaw": -2.4504422698000385,
+        "chartOpen": true,
+        "chart": [
+          148.85450000000003,
+          83.06749999999998
+        ],
+        "clock": 38.132000000000005,
+        "phase": -0.5580098546681747,
+        "hull": 1.5707963267948966,
+        "roll": 0.002597589947491601,
+        "sky": 1,
+        "coat": true,
+        "wind": 0.15318187189221383,
+        "passage": true
+      },
+      "arriving": {
+        "progress": 0.5040416666666668,
+        "swapped": true,
+        "deck": [
+          -0.65,
+          1.65
+        ],
+        "yaw": 0.6911503837897546,
+        "chartOpen": true,
+        "chart": [
+          149.78408333333337,
+          82.63624999999999
+        ],
+        "clock": 38.132000000000005,
+        "phase": -0.5580098546681747,
+        "hull": -1.5707963267948966,
+        "roll": 0.004491049481324015,
+        "sky": 1,
+        "coat": true,
+        "wind": 0.15318187189221383,
+        "passage": true
+      }
+    },
+    "jungle-skip": {
+      "landing": [
+        -1200,
+        702
+      ],
+      "frames": 2
+    },
+    "sea-skip": {
+      "landing": [
+        115,
+        4742
+      ],
+      "frames": 1
+    }
   }
 }
