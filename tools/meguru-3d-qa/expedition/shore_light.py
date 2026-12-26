@@ -2,11 +2,13 @@
 import argparse
 import base64
 import json
+from io import BytesIO
 import statistics
 import subprocess
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from PIL import Image, ImageChops
 from playwright.sync_api import sync_playwright
 from rock_submission import open_game
 
@@ -19,13 +21,13 @@ VIEWS=[
     ('cave',290,7530,-85,.13,'rain','evening'),
     ('reverse',846,5465,28,.03,'sunny','evening'),
     ('night',846,5465,-152,.09,'sunny','night'),
-    ('interior',1100,4800,150,.08,'sunny','evening'),
+    ('interior',None,None,150,.08,'sunny','evening'),
 ]
 POSE="""([x,z,y,p])=>{const r=__meguruRun;r.setPlayer(x,z);r.sim.camera.yaw=y*Math.PI/180;
   r.sim.camera.pitch=p;r.player.heading=r.sim.camera.yaw;r.sim.placeParty();r.sim.setCameraMotion(false);
   const ctx=document.querySelector('#mgrCanvas').getContext('2d');
   r.renderer.setAdaptiveDpr(false);r.renderer.resize({ctx,W:338,H:323});}"""
-PROBE="""async ({time,samples})=>{
+PROBE="""async ({time,samples,surfaceOnly})=>{
   const tide=await import(new URL('./world-atmosphere.mjs',document.baseURI));
   const {renderer,camera,scene}=qaDraws,boat=scene.getObjectByName('water:sea'),live=boat.material;
   const next=[].concat(live),u=next[0].uniforms,old=next.map(m=>{
@@ -55,25 +57,81 @@ PROBE="""async ({time,samples})=>{
       if(k!=='later')buffers.push(read());
       result.images[k]=renderer.domElement.toDataURL('image/png').split(',')[1];
     }
-    for(let i=0;i<buffers[0].length;i+=4){const d=Math.max(...[0,1,2].map(c=>Math.abs(buffers[0][i+c]-buffers[1][i+c])));
-      result.pixelChanges+=d>2;result.maxDifference=Math.max(result.maxDifference,d);}
+    const [before,after]=buffers;
+    for(let i=0;i<before.length;i+=4){
+      const difference=Math.max(Math.abs(before[i]-after[i]),Math.abs(before[i+1]-after[i+1]),
+                                Math.abs(before[i+2]-after[i+2]));
+      if(difference>2)result.pixelChanges++;
+      result.maxDifference=Math.max(result.maxDifference,difference);
+    }
     u.elapsed.value=time;u.surf.value=tide.shorelinePulse(time);
     for(let i=0;i<samples;i++)for(const k of i%2?['candidate','v35']:['v35','candidate']){
       choose(k);const start=performance.now();render();result.timings[k].push(performance.now()-start);}
+    if(surfaceOnly){
+      const cameraLayers=camera.layers.mask,waterLayers=boat.layers.mask;
+      const clear=renderer.autoClear,background=scene.background;
+      result.waterPassMs={v35:[],candidate:[]};
+      try{
+        // Keep the regular opaque depth buffer. Only resubmit the two water
+        // passes, fenced on the CPU, while retaining camera matrices and mip LOD.
+        camera.layers.set(31);boat.layers.enable(31);renderer.autoClear=false;scene.background=null;
+        for(let i=0;i<12;i++)for(const k of i%2?['candidate','v35']:['v35','candidate']){
+          choose(k);
+          const start=performance.now();render();
+          result.waterPassMs[k].push(performance.now()-start);
+          if(renderer.info.render.calls!==2)throw Error('Expected exactly two coastal water passes');
+        }
+      }finally{
+        camera.layers.mask=cameraLayers;boat.layers.mask=waterLayers;renderer.autoClear=clear;scene.background=background;
+      }
+    }
   }finally{boat.material=live;ground.material=sand;oldSand.dispose();old.forEach(m=>m.dispose());u.elapsed.value=t;u.surf.value=sw;}
   return result;
 }"""
+
+LIVE_CONTACT="""()=>{
+  const {renderer,camera,scene,THREE:T}=qaDraws,water=scene.getObjectByName('water:sea');
+  const current=water.material,materials=[].concat(current),u=materials[0].uniforms,ship=u.vessel.value.clone(),unit=u.vesselUnit.value;
+  const noSun=materials.map(m=>{const shadow=m.clone();shadow.uniforms=m.uniforms;
+    const src=m.fragmentShader.replace(/col\\+=skylit\\*[^;]+;/,'col+=vec3(0.);');
+    if(src===m.fragmentShader)throw Error('Missing sun contribution');shadow.fragmentShader=src;return shadow;});
+  const w=renderer.domElement.width,h=renderer.domElement.height;
+  const frame=()=>{renderer.render(scene,camera);return renderer.domElement.toDataURL('image/png').split(',')[1];};
+  const project=(x,y,z)=>{const p=new T.Vector3(x,y,z).project(camera);return [Math.round(w*(.5+.5*p.x)),Math.round(h*(.5-.5*p.y))];};
+  const result={clock:u.elapsed.value,sun:u.solar.value.toArray(),wind:u.gust.value.toArray(),weather:u.cloud.value,
+    berth:[ship.x,ship.y],boatUnit:unit,waterline:project(ship.x,0,ship.y),sunPixel:project(...camera.position.clone().addScaledVector(u.solar.value,13000).toArray())};
+  try{
+    result.live=frame();u.vessel.value.set(1e7,1e7,0,1);result.noHull=frame();
+    u.vessel.value.copy(ship);water.material=Array.isArray(current)?noSun:noSun[0];result.noSun=frame();
+  }finally{u.vessel.value.copy(ship);water.material=current;noSun.forEach(m=>m.dispose());}
+  return result;
+}"""
+
+
+def water_contributions(images,waterline):
+    x,y=waterline
+    boxes={'waterline':(x-29,y-3,x+35,y+14),'middle':(x-26,y+14,x+44,y+41),'foreground':(x-25,y+41,x+44,y+68)}
+    result={}
+    for key,baseline in [('ship','noHull'),('sun','noSun')]:
+        delta=ImageChops.difference(images['live'],images[baseline])
+        r,g,b=delta.split();peak=ImageChops.lighter(r,ImageChops.lighter(g,b))
+        result[key]={band:sum(peak.crop(bounds).histogram()[4:]) for band,bounds in boxes.items()}
+    return result
 
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('base')
     parser.add_argument('out',type=Path)
+    parser.add_argument('--attribution',action='store_true',help='Measure hull and sun contributions in three unfrozen market frames.')
+    parser.add_argument('--water-pass',action='store_true',help='Re-submit only the two water passes against the existing depth buffer.')
     parser.add_argument('--samples',type=int,default=4)
     parser.add_argument('--previous',default='83ab63d0')
     parser.add_argument('--webkit')
-    parser.add_argument('--views',nargs='+',default=[v[0] for v in VIEWS])
+    parser.add_argument('--views',nargs='+',choices=[v[0] for v in VIEWS],default=[v[0] for v in VIEWS])
     args=parser.parse_args()
+    if args.samples<1:
+        parser.error('At least one paired sample is required.')
     if urlsplit(args.base).hostname not in {'localhost','127.0.0.1','::1'}:
         parser.error('Use a local private-room rehearsal.')
     old_source=subprocess.check_output(['git','show',args.previous+':art/coast/panorama.mjs'],cwd=ROOT,text=True)
@@ -101,24 +159,42 @@ def main():
         open_game(page,args.base.rstrip('/')+QUERY)
         print('Loaded market and terrain.',flush=True)
         for name,x,z,y,p,weather,day in VIEWS:
-            if name not in args.views:continue
+            if name not in args.views:
+                continue
             for label,value in [('季節','summer'),('時刻',day),('天候',weather)]:
                 page.locator(f'select[aria-label="{label}"]').select_option(value,force=True)
             page.wait_for_function("a=>{const e=__meguruRun.renderer.soundscape().env;return e.time===a[0] && e.weather===a[1]}",arg=[day,weather])
+            if name=='interior':
+                x,z=page.evaluate("""()=>{const f=__meguruRun.world.harbour.facilities.find(q=>q.use==='fish');
+                  return [f.doorX,f.z];}""")
             page.evaluate(POSE,[x,z,y,p])
             start=page.evaluate('()=>__meguruRun.renderer.frames3d()')
             page.wait_for_function('f=>__meguruRun.renderer.frames3d()>=f+8',arg=start)
-            row=page.evaluate(PROBE,{'time':16.8,'samples':args.samples})
-            for k,s in row.pop('images').items():(args.out/f'{name}-{k}.png').write_bytes(base64.b64decode(s))
+            row=page.evaluate(PROBE,{'time':16.8,'samples':args.samples,'surfaceOnly':args.water_pass})
+            for variant,encoded_image in row.pop('images').items():
+                path=args.out/f'{name}-{variant}.png'
+                path.write_bytes(base64.b64decode(encoded_image))
             assert len({tuple(a) for a in row['draws'].values()})==1,row['draws']
             row['medianMs']={k:round(statistics.median(vals),2) for k,vals in row.pop('timings').items()}
-            row['gamePose']=[x,z,y,p];row['weather']=weather;row['time']=day
-            if name=='interior' and row['inside']!='魚市場':raise AssertionError(row['inside'])
+            row.update(gamePose=[x,z,y,p],weather=weather,time=day)
+            if name=='interior' and row['inside']!='魚市場':
+                raise AssertionError(f'Expected fish market interior, found {row["inside"]}')
+            if name=='market' and args.attribution:
+                row['liveSamples']=[]
+                for _ in range(3):
+                    start=page.evaluate('()=>__meguruRun.renderer.frames3d()')
+                    page.wait_for_function('f=>__meguruRun.renderer.frames3d()>f+5',arg=start)
+                    sample=page.evaluate(LIVE_CONTACT)
+                    images={k:Image.open(BytesIO(base64.b64decode(sample.pop(k)))).convert('RGB')
+                            for k in ('live','noHull','noSun')}
+                    sample['contributionPixels']=water_contributions(images,sample['waterline'])
+                    row['liveSamples'].append(sample)
             report[name]=row
             (args.out/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
             print(name,row['draws']['candidate'],row['pixelChanges'],row['spot'],row['medianMs'],flush=True)
         browser.close()
-        if errors:raise AssertionError(errors[:4])
+        if errors:
+            raise AssertionError(errors[:4])
 
 
 if __name__=='__main__':
