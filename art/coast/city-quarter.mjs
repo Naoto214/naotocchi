@@ -1,3 +1,4 @@
+import {indexCityQuads} from './quad-indices.mjs';
 // A surveyed street lives in the coastal scene. Walls, counters and open
 // storefronts use the same parcel dimensions as movement and the atlas.
 function atlas(T) {
@@ -44,6 +45,29 @@ function atlas(T) {
     ctx.fillStyle=i%3?'rgba(128,138,97,.24)':'rgba(255,246,199,.26)';
     ctx.beginPath();ctx.ellipse(x,y,2+4*seed(i,6),2.6,seed(i,8)*3,0,6.29);ctx.fill();
   }});
+  // Both cells occupy the unused half of the second atlas row. The crowns
+  // receive one set of painted leaf clusters whatever direction they are seen from.
+  surface(6,'#e5e6c9',ctx=>{
+    for(let n=0;n<260;n++){
+      const x=seed(n,17)*262-3,y=seed(n,22)*135-4,r=2+5*seed(n,32),turn=seed(n,81)*6.28;
+      ctx.fillStyle=n%3?'rgba(51,67,34,.26)':'rgba(255,251,210,.74)';
+      ctx.beginPath();ctx.ellipse(x,y,r,r*.45,turn,0,6.29);ctx.fill();
+    }
+  });
+  surface(7,'#c8b795',ctx=>{
+    const sky=ctx.createLinearGradient(0,0,0,128);
+    sky.addColorStop(0,'#c7d8cf');sky.addColorStop(.48,'#8bafb0');
+    sky.addColorStop(.56,'#8a9390');sky.addColorStop(1,'#665c51');
+    ctx.fillStyle=sky;ctx.fillRect(0,0,256,128);
+    for(let side=0;side<2;side++){
+      ctx.save();if(side){ctx.translate(256,0);ctx.scale(-1,1);}
+      ctx.fillStyle='#e5d8b7';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(62,0);
+      ctx.quadraticCurveTo(49,34,23,74);ctx.lineTo(44,128);ctx.lineTo(0,128);ctx.fill();
+      ctx.strokeStyle='#aa9a7d';ctx.beginPath();ctx.moveTo(35,2);ctx.lineTo(15,73);ctx.lineTo(22,128);ctx.stroke();ctx.restore();
+    }
+    ctx.fillStyle='rgba(253,244,207,.19)';ctx.beginPath();ctx.moveTo(99,0);ctx.lineTo(122,0);ctx.lineTo(166,128);ctx.lineTo(145,128);ctx.fill();
+  });
+  g.fillStyle='#fff';g.fillRect(1014,0,10,10);
   signs.forEach((s,i)=>{
     const x=(i%4)*256,y=256+Math.floor(i/4)*128;
     g.fillStyle=i===1?'#8b4b38':i===3?'#824e43':'#285454';g.fillRect(x,y,256,128);
@@ -62,9 +86,9 @@ export function createWorldBatch(T){
   function quad(a,b,c,d,tint,shade=1,tag=-1){
     col.set(tint).multiplyScalar(shade);
     const flat=tag===-1,k=tag<0?-tag-2:tag;
-    const xx=flat?.94:k%4/4+.006,yy=flat?.65:(tag<0?.75:.25)-Math.floor(k/4)*.25+.007;
+    const xx=flat?.995:k%4/4+.006,yy=flat?.992:(tag<0?.75:.25)-Math.floor(k/4)*.25+.007;
     const w=flat?0:.238,h=flat?0:.236;
-    const light=tint==='#ffe5a3'?1:tag>=0?.13:0;
+    const light=tint==='#ffe5a3'?1:tag===-9?.46:tag>=0?.13:0;
     for(const [p,u,v] of [[a,0,0],[b,1,0],[d,0,1],[b,1,0],[c,1,1],[d,0,1]]){
       positions.push(p[0],level+(p[1]-level)*stretch,-p[2]);colors.push(col.r*255,col.g*255,col.b*255);uv.push(xx+u*w,yy+v*h);glow.push(light);
     }
@@ -96,11 +120,12 @@ export function createWorldBatch(T){
     // A few standing seams follow the roof pitch to both eaves.
     for(let q=l+16;q<r-7;q+=32)for(const e of [a,b])bar([q,y+1,e],[q,y+rise+1,z],1.3,1.3,c,3);
   }
-  function leaf(x,y,z,rx,ry,rz,c,n=9){
+  function leaf(x,y,z,rx,ry,rz,c,n=9,foliage=false){
     const ring=(k,i)=>{const a=i*2*Math.PI/n+(k%2)*.15,p=-Math.PI/2+k*Math.PI/4;
-      const w=(.91+.15*seed(x+i,z+k))*Math.cos(p);
+      const lobe=foliage?.095*Math.cos(a*3+x*.022)+.07*Math.sin(a*2+z*.013+k*.63):0;
+      const w=(.91+.15*seed(x+i%n,z+k)+lobe)*Math.cos(p);
       return [x+rx*Math.cos(a)*w,y+ry*Math.sin(p),z+rz*Math.sin(a)*w];};
-    for(let k=0;k<4;k++)for(let i=0;i<n;i++)quad(ring(k,i),ring(k,i+1),ring(k+1,i+1),ring(k+1,i),c,.87+.04*k+.05*Math.cos(i*.66));
+    for(let k=0;k<4;k++)for(let i=0;i<n;i++)quad(ring(k,i),ring(k,i+1),ring(k+1,i+1),ring(k+1,i),c,(foliage?.83:.87)+.052*k+.07*Math.cos(i*.66),foliage?-8:-1);
   }
   function sign(x,y,z,w,h,f,tag){
     box(x,y,z,w+4,h+3,4,'#604736');
@@ -200,14 +225,18 @@ function building(b,p,y){
   for(const s of [-1,1]){
     for(const j of [-1,0,1])for(let floor=0;floor<floors;floor++){
       const zz=z+j*d*.29,yy=y+27+floor*(h-34)/floors,xx=x+s*(w/2+1);
-      b.box(xx,yy,zz,3,29,18,wood);b.box(xx+s*2,yy+3,zz,1.8,22,13,'#789292');
+      b.box(xx,yy,zz,3,29,18,wood);const face=xx+s*3.1;
+      b.quad([face,yy+3,zz-7],[face,yy+3,zz+7],[face,yy+26,zz+7],[face,yy+26,zz-7],
+        (floor+Math.abs(j)+i)%3?'#eae9da':'#f2dbc1',1,-9);
       b.box(xx+s*2,yy-2,zz,5,3,22,trim);
     }
     const zz=z+s*(d/2+2);
     if((!store&&!station)||Math.sign(s)!==f)for(let win=0;win<(station?6:3);win++)
       for(let floor=0;floor<floors;floor++){
         const xx=x+(win/(station?5:2)-.5)*w*.72,yy=y+32+floor*(h-34)/floors;
-        b.box(xx,yy,zz,21,31,3,wood);b.box(xx,yy+3,zz+s*2.2,15.5,24,1.8,'#74918e');
+        b.box(xx,yy,zz,21,31,3,wood);const face=zz+s*3.2;
+        b.quad([xx-8,yy+3,face],[xx+8,yy+3,face],[xx+8,yy+28,face],[xx-8,yy+28,face],
+          (floor+win+i)%3?'#ecebdb':'#ecd4ac',1,-9);
         b.box(xx,yy-1,zz+s*2,27,3,6,trim);b.box(xx,yy+4,zz+s*3.5,2,22,2,wood);
       }
   }
@@ -250,12 +279,24 @@ function building(b,p,y){
 function tree(b,x,y,z,size,style){
   const phase=seed(x,z)*6.28,wood='#76644f',lean=7*Math.cos(phase),h=size*.68;
   b.bar([x,y-4,z],[x+lean,y+h,z+3],size*.059,size*.029,wood,7);
+  for(let n=0;n<3;n++){
+    const a=phase+n*2.09,ex=x+size*.105*Math.cos(a),ez=z+size*.105*Math.sin(a);
+    b.bar([x+lean*.07,y+size*.15,z],[ex,y-.8,ez],size*.035,size*.014,'#80725b',5);
+  }
   for(let n=0;n<5;n++){
     const angle=phase+n*2.39,r=size*(.17+.05*Math.sin(n)),xx=x+lean+Math.cos(angle)*r,zz=z+Math.sin(angle)*r;
     const yy=y+h+size*.16*Math.sin(n+phase);
     b.bar([x+lean*.7,y+h*.64,z],[xx,yy,zz],size*.027,size*.012,wood,5);
     const c=(style==='willow'?['#668253','#7e995b','#526e51']:style==='plum'?['#788652','#596e47','#829760']:['#576d4f','#6e865f','#4e6a54'])[n%3];
-    b.leaf(xx,yy+size*.09,zz,size*.23,size*(style==='willow'?.29:.21),size*.21,c);
+    b.leaf(xx,yy+size*.09,zz,size*.23,size*(style==='willow'?.29:.21),size*.21,c,7,true);
+    for(let j=0;j<7;j++){
+      const a=angle+j*2.4,v=.33*Math.sin(j*1.91+phase),co=Math.cos(a),si=Math.sin(a);
+      const tx=xx+co*size*.192,tz=zz+si*size*.179,ay=yy+size*(.12+v*.38);
+      const reach=size*(style==='willow'?.09:.07),down=size*(style==='willow'?.13:.045);
+      const tail=[tx+co*reach,ay-down,tz+si*reach];
+      b.quad([tx-si*reach*.47,ay,tz+co*reach*.47],[tx+co*reach*.48,ay+size*.013,tz+si*reach*.48],
+        tail,[tx+si*reach*.46,ay-size*.018,tz-co*reach*.46],c,j%3===0?1.2:1,-8);
+    }
     if(style==='willow')for(let j=0;j<3;j++){
       const tx=xx+Math.cos(angle+j*2)*size*.17,tz=zz+Math.sin(angle+j*2)*size*.15;
       b.bar([tx,yy+size*.03,tz],[tx+size*.02,yy-size*.26,tz],size*.019,.6,'#718856',4);
@@ -446,9 +487,9 @@ export function addCityQuarter(T,scene,city,terr,keep){
   });
   scene.userData.cityCamera=parcels;
   for(const {cx,cz,b,far} of chunks.values()){
-    const mesh=new T.Mesh(keep(b.finish()),material);
+    const mesh=new T.Mesh(keep(indexCityQuads(T,b.finish())),material);
     mesh.name='shonai:quarter:'+cx+':'+cz;mesh.receiveShadow=true;
-    const proxy=new T.Mesh(keep(far.finish()),material);proxy.name='shonai:distant:'+cx+':'+cz;
+    const proxy=new T.Mesh(keep(indexCityQuads(T,far.finish())),material);proxy.name='shonai:distant:'+cx+':'+cz;
     scene.add(mesh,proxy);blocks.push({mesh,proxy,cx,cz});
   }
   return (player,env,air,seconds)=>{

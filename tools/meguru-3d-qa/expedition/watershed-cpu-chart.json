@@ -303,5 +303,91 @@
       2856
     ],
     "matchedViews": 2
-  }
+  },
+  "cityBufferComparison": [
+    {
+      "pose": [
+        6779,
+        4568,
+        132,
+        0.055
+      ],
+      "meshes": 74,
+      "results": [
+        {
+          "bytes": 19129968,
+          "vertices": 490512,
+          "calls": 42,
+          "tri": 62414
+        },
+        {
+          "bytes": 15691350,
+          "vertices": 379770,
+          "calls": 42,
+          "tri": 59456
+        }
+      ],
+      "mismatchedBytes": 0,
+      "resolution": [
+        338,
+        352
+      ]
+    },
+    {
+      "pose": [
+        9401,
+        5941,
+        -68,
+        0.055
+      ],
+      "meshes": 74,
+      "results": [
+        {
+          "bytes": 19129968,
+          "vertices": 490512,
+          "calls": 108,
+          "tri": 285462
+        },
+        {
+          "bytes": 15691350,
+          "vertices": 379770,
+          "calls": 108,
+          "tri": 281346
+        }
+      ],
+      "mismatchedBytes": 0,
+      "resolution": [
+        338,
+        352
+      ]
+    },
+    {
+      "pose": [
+        7650,
+        3798,
+        11,
+        0.055
+      ],
+      "meshes": 74,
+      "results": [
+        {
+          "bytes": 19129968,
+          "vertices": 490512,
+          "calls": 47,
+          "tri": 74568
+        },
+        {
+          "bytes": 15691350,
+          "vertices": 379770,
+          "calls": 47,
+          "tri": 71034
+        }
+      ],
+      "mismatchedBytes": 0,
+      "resolution": [
+        338,
+        323
+      ]
+    }
+  ]
 }

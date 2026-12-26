@@ -11,7 +11,7 @@ const output=process.argv[2];
 if(!output)throw Error('Supply an output JSON path for the terrain comparison');
 const scratch=fs.mkdtempSync(path.join(os.tmpdir(),'meguru-trail-grid-'));
 process.on('exit',()=>fs.rmSync(scratch,{recursive:true,force:true}));
-const baseline=execFileSync('git',['show','346f89c795f2ff74487c5b44517e31caf6182788:meguru-3d.mjs'],{cwd:repo});
+const baseline=execFileSync('git',['show','bda0d430:meguru-3d.mjs'],{cwd:repo});
 fs.writeFileSync(path.join(scratch,'before-index-3d.mjs'),baseline);
 const req=createRequire(path.join(repo,'meguru.js'));
 const {harness}=req('./tests/helpers/runtime-harness.cjs');
