@@ -2766,7 +2766,7 @@
       }
       if(stall){
         // Apply the same shed rotation as the visible timbers.
-        const solids=[[0,-87,304,9],[-63,51,156,45]];
+        const solids=[[0,-87,304,9],[-63,51,156,45],[97,-114,28,18]]; // rear loading seat and basket
         if(stall.seller)solids.push([stall.seller.across,stall.seller.depth,22,18]);
         for(const u of [-145,145])for(const v of [-87,77])solids.push([u,v,14,14]);
         for(const [u,v,width,depth] of solids){
