@@ -2186,7 +2186,26 @@ function create3DRenderer(M, o, onLost) {
     if (qa) view = { ...view, env: { ...view.env, ...qa.state } };
     lastView = view;
     const world = view.world;
-    if (sceneOf !== world) { if (built) disposeScene(built); renderer.renderLists.dispose(); built = buildWorldScene(world); scene = built.sc; sceneOf = world; renderer.compile(scene, camera); gapsA.length = 0; lastNow3 = 0; }   // shader は 入る ときに ぜんぶ 組む(あるいて いる とちゅうで つまずかない)。古い scene の ghost・キャラも ここで すてる(v2 F2)
+    if (sceneOf !== world) {
+      // Both shores use many identical shader variants. Let Three acquire the
+      // incoming materials' programs before retiring their last old references.
+      // Geometry, instance buffers and textures still retire with the old shore.
+      const crossing = !o.home && flags.get('harborLife') === '1' && sceneOf?.harbour && world.harbour;
+      const retiringMaterials = crossing && flags.get('coastPrograms') !== 'releaseFirst' ? new Set() : null;
+      try {
+        if (built) disposeScene(built, retiringMaterials);
+        built = null;
+        renderer.renderLists.dispose();
+        built = buildWorldScene(world);
+        scene = built.sc;
+        renderer.compile(scene, camera);
+        sceneOf = world;
+      } finally {
+        if (retiringMaterials) for (const material of retiringMaterials) material.dispose();
+      }
+      gapsA.length = 0;
+      lastNow3 = 0;
+    }
     const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
     if ((view.frame || 0) % 30 === 0) refreshGlyphs();
     if (charPresenter && charPresenter.scene !== built.sc) charPresenter.setScene(built.sc);
@@ -2680,21 +2699,25 @@ function create3DRenderer(M, o, onLost) {
     }
   }
 
-  function disposeScene(b) {
+  function disposeScene(b, retiringMaterials) {
+    function dispose(resource) {
+      if (retiringMaterials && resource.isMaterial) retiringMaterials.add(resource);
+      else resource.dispose();
+    }
     if (charPresenter) charPresenter.reset();
     if(b.ferry)b.ferry.root.userData.retired=true;
     b.coast?.controller.abort();
     if(b.sun.castShadow && renderer.shadowMap){renderer.shadowMap.enabled=false;b.sun.shadow.dispose();}
-    for (const m of b.actors.values()) { b.sc.remove(m); m.material.dispose(); }
+    for (const m of b.actors.values()) { b.sc.remove(m); dispose(m.material); }
     for (const g of b.ghostPool) if (g.mesh) b.sc.remove(g.mesh);
     b.ghostPool.length = 0; b.hidden.clear();
-    for (const m of b.ghostTint.values()) m.dispose(); b.ghostTint.clear();
+    for (const m of b.ghostTint.values()) dispose(m); b.ghostTint.clear();
     for (const m of Object.values(b.meshes)) m.dispose();
     for (const m of b.boards) m.dispose();
     for (const m of b.water.meshes) b.sc.remove(m);
     b.shadows.dispose();
     if (b.skyTex) b.skyTex.dispose();
-    for (const x of b.disposables) if (x && x.dispose) x.dispose();
+    for (const x of b.disposables) if (x && x.dispose) dispose(x);
   }
   return {
     draw,

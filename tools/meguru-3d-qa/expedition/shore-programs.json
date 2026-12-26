@@ -1,0 +1,134 @@
+{
+  "default": {
+    "created": 193,
+    "deleted": 180,
+    "geometries": 133,
+    "textures": 27,
+    "scenes": [
+      {
+        "region": "sea",
+        "buildMs": 1302,
+        "compileMs": 226.39999999990687,
+        "created": 27,
+        "retiredBeforeNew": 0,
+        "delayedMaterials": 0
+      },
+      {
+        "region": "jungle",
+        "buildMs": 3426.899999999907,
+        "compileMs": 390.60000000009313,
+        "created": 38,
+        "retiredBeforeNew": 51,
+        "delayedMaterials": 0
+      },
+      {
+        "region": "sea",
+        "buildMs": 690.8999999999069,
+        "compileMs": 220.20000000018626,
+        "created": 27,
+        "retiredBeforeNew": 38,
+        "delayedMaterials": 0
+      },
+      {
+        "region": "jungle",
+        "buildMs": 1521,
+        "compileMs": 146.10000000009313,
+        "created": 38,
+        "retiredBeforeNew": 53,
+        "delayedMaterials": 0
+      },
+      {
+        "region": "sea",
+        "buildMs": 212.09999999962747,
+        "compileMs": 70.60000000009313,
+        "created": 27,
+        "retiredBeforeNew": 38,
+        "delayedMaterials": 0
+      }
+    ],
+    "positions": [
+      [
+        -1200,
+        702
+      ],
+      [
+        115,
+        4742
+      ],
+      [
+        -1200,
+        702
+      ],
+      [
+        115,
+        4742
+      ]
+    ]
+  },
+  "reuse": {
+    "created": 85,
+    "deleted": 73,
+    "geometries": 132,
+    "textures": 28,
+    "scenes": [
+      {
+        "region": "sea",
+        "buildMs": 1719.6999999997206,
+        "compileMs": 339.60000000009313,
+        "created": 27,
+        "retiredBeforeNew": 0,
+        "delayedMaterials": 0
+      },
+      {
+        "region": "jungle",
+        "buildMs": 2219.2999999998137,
+        "compileMs": 152.5,
+        "created": 11,
+        "retiredBeforeNew": 0,
+        "delayedMaterials": 175
+      },
+      {
+        "region": "sea",
+        "buildMs": 594,
+        "compileMs": 11.700000000186265,
+        "created": 0,
+        "retiredBeforeNew": 0,
+        "delayedMaterials": 121
+      },
+      {
+        "region": "jungle",
+        "buildMs": 1343.9000000003725,
+        "compileMs": 70.09999999962747,
+        "created": 10,
+        "retiredBeforeNew": 0,
+        "delayedMaterials": 175
+      },
+      {
+        "region": "sea",
+        "buildMs": 221.39999999990687,
+        "compileMs": 4.600000000093132,
+        "created": 0,
+        "retiredBeforeNew": 0,
+        "delayedMaterials": 121
+      }
+    ],
+    "positions": [
+      [
+        -1200,
+        702
+      ],
+      [
+        115,
+        4742
+      ],
+      [
+        -1200,
+        702
+      ],
+      [
+        115,
+        4742
+      ]
+    ]
+  }
+}
