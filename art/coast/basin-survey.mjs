@@ -77,6 +77,14 @@ export function basinSurvey(world,player,outer=!!world.harbour?.fishingPier,visi
         if(j&&i){const last=k-s.columns-1;faces.push([last-1,last,k],[last-1,k,k-1]);}
       });
     }
+    if(s.shelf){
+      let prev=[];
+      for(const section of s.shelf){
+        const row=section.map(([x,z,h])=>vertex(region,x,z,h,'#9a9983'));
+        for(let i=1;i<row.length&&prev.length;i++)faces.push([prev[i-1],prev[i],row[i]],[prev[i-1],row[i],row[i-1]]);
+        prev=row;
+      }
+    }
     for(const [ax,az,bx,bz] of s.roads){
       const n=Math.max(1,Math.ceil(Math.hypot(ax-bx,az-bz)/160));
       lines.push(Array.from({length:n+1},(_,i)=>linePoint(region,ax+(bx-ax)*i/n,az+(bz-az)*i/n)));

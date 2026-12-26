@@ -39,9 +39,34 @@ for(const region of ['sea','jungle']){
   pins.push([region+'-landing',region==='sea'?'本土の外港':'島の港',harbour.landing.x,harbour.landing.z]);
   const water=[local.lakeBanks,local.valleyBanks,local.townBanks].filter(q=>q?.length>1)
     .map(bank=>bank.map(pair=>pair.map(p=>p.map(v=>round(v*560)))));
+  // A continental sampling cell can span the whole tidal pool. Add its
+  // actual waterline and the elevated offshore ledge to the close chart.
+  const spring=world.tidalGrotto,reef=harbour.artStudy?.reefWalk;
+  const shelf=[];
+  if(spring){
+    const edge=a=>{
+      let lo=.76,hi=1.32;
+      const radius=spring.radius(a),dx=Math.cos(a)*radius,dz=Math.sin(a)*radius;
+      for(let i=0;i<14;i++){
+        const mid=(lo+hi)/2;
+        if(terrain.surfaceY(spring.x+dx*mid,spring.z+dz*mid)>spring.waterY)hi=mid;else lo=mid;
+      }
+      return [round(spring.x+dx*lo),round(spring.z+dz*lo),spring.waterY];
+    };
+    water.push(Array.from({length:25},(_,i)=>[edge(i*Math.PI/24),edge(-i*Math.PI/24)]));
+  }
+  if(reef?.spanAt){
+    for(let i=0;i<=25;i++){
+      const d=i*reef.reach/25,[lo,hi]=reef.spanAt(d);
+      shelf.push([lo,(lo+hi)*.5,hi].map(z=>{
+        const x=M.shoreX(world,z)-d;
+        return [round(x),round(z),round(M.reefShelfY(world,x,z)??0)];
+      }));
+    }
+  }
   const line=world.hinterland?.lift?.cable?.map(p=>[round(p.x),round(p.z),round(p.height)])??[];
   const top=world.hinterland?.lift?.summit;
-  surveys[region]={minX,maxX,len,columns,rows,roads,paths,pins,water,line,...(top?{summit:[top.x,top.z,top.height]}:{})};
+  surveys[region]={minX,maxX,len,columns,rows,roads,paths,pins,water,line,...(shelf.length?{shelf}:{}),...(top?{summit:[top.x,top.z,top.height]}:{})};
 }
 test.sandbox.location.search=test.sandbox.location.search.replace('&coastOuterPort=1','');
 const near=M.createSimulation({registry,regionId:'sea',world3d:true}).world.harbour;

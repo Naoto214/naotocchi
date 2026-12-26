@@ -1,0 +1,88 @@
+{
+  "profile": [
+    {
+      "mode": "full",
+      "near": 18792,
+      "overview": 3742,
+      "times": [
+        230,
+        202,
+        130,
+        131,
+        159,
+        150,
+        103,
+        313,
+        134,
+        75,
+        93,
+        93
+      ]
+    },
+    {
+      "mode": "survey",
+      "near": 18792,
+      "overview": 3742,
+      "times": [
+        55,
+        26,
+        24,
+        14,
+        14,
+        62,
+        24,
+        32,
+        17,
+        39,
+        20,
+        15
+      ]
+    },
+    {
+      "mode": "survey",
+      "near": 18792,
+      "overview": 3742,
+      "times": [
+        14,
+        53,
+        17,
+        15,
+        21,
+        18,
+        17,
+        17,
+        16,
+        14,
+        20,
+        30
+      ]
+    },
+    {
+      "mode": "full",
+      "near": 18792,
+      "overview": 3742,
+      "times": [
+        64,
+        41,
+        48,
+        50,
+        61,
+        59,
+        87,
+        131,
+        127,
+        68,
+        75,
+        173
+      ]
+    }
+  ],
+  "averagePixelDifferencePerChannel": [
+    0.7073696735331301,
+    0.4129049850028507,
+    0.4246548176792841
+  ],
+  "browser": "Linux WebKit iPhone 13 viewport DPR1, CPU Canvas2D, alternating overview zoom",
+  "fullMedianMs": 98.0,
+  "surveyMedianMs": 17.5
+}
