@@ -474,7 +474,7 @@ function wetlandLife(scene,world,terr,keep,objects) {
   const reedGeo=keep(new THREE.CylinderGeometry(.55,1,1,5).translate(0,.5,0));
   const seedGeo=keep(new THREE.SphereGeometry(1,7,5));
   const positions=[],pads=[];
-  for(let i=0;i<88;i++){
+  for(let i=0;145+i*23<world.len-40;i++){
     const z=145+i*23,q=wet.section(z),side=i%3?-1:1;
     if(Math.abs(z-1070)<140 || Math.sin(z*.018)<-.45)continue;
     for(let j=0;j<7;j++){
@@ -482,7 +482,7 @@ function wetlandLife(scene,world,terr,keep,objects) {
       const zz=z+Math.sin(j*5.73)*19;
       positions.push([x,terr.surfaceY(x,zz)-1,zz,24+17*hash01(i+':reed:'+j),Math.cos(i+j)*.12]);
     }
-    if(z>1320 && z<1920)pads.push([q.x+side*q.w*.46,STREAM_WATER_Y.creek+1.2,z]);
+    if((z>1320 && z<1920) || (z>3160 && z<3500))pads.push([q.x+side*q.w*.46,STREAM_WATER_Y.creek+1.2,z]);
   }
   function instances(name,g,number){
     const m=keep(new THREE.InstancedMesh(g,keep(new THREE.MeshLambertMaterial()),number));
@@ -516,6 +516,35 @@ function wetlandLife(scene,world,terr,keep,objects) {
   });
   const disks=instances('water-lilies',keep(new THREE.CircleGeometry(1,12,0,5.91).rotateX(-Math.PI/2)),pads.length);
   pads.forEach(([x,y,z],i)=>place(disks,i,x,y,z,9+i%4,1,7+i%3,0,i,'#799153'));
+  // Survey post on the gravel foreshore, with alternating enamel marks on
+  // all four sides. Bleached snags and storm-tossed pebbles mark the next bay.
+  const [gauge,bay]=wet.observations;
+  const gaugeY=terr.surfaceY(gauge.x,gauge.z);
+  const marks=instances('lake-gauge',keep(new THREE.BoxGeometry(1,1,1)),12);
+  place(marks,0,gauge.x,gaugeY+23,gauge.z,6,58,6,0,0,'#5a4638');
+  for(let i=1;i<12;i++)place(marks,i,gauge.x,gaugeY+i*4,gauge.z,6.3,2.5,6.3,0,0,i%2?'#f4e8c6':'#ad6550');
+  const debris=[];
+  for(let i=0;i<17;i++){
+    const z=bay.z+Math.sin(i*8.1)*53, shore=wet.section(z),x=shore.x+shore.w*(.97+.08*hash01('strand-x'+i));
+    const y=terr.surfaceY(x,z)+2;
+    const length=i<4?56+8*i:12+4*(i%5);
+    debris.push({x,y,z,length,heading:.42+.35*Math.sin(i*1.92),radius:i<4?3.1:1.4});
+  }
+  const snags=instances('stranded-willow',reedGeo,debris.length);
+  debris.forEach(({x,y,z,length,heading,radius},i)=>{
+    temp.position.set(x,y,-z);
+    const direction=new THREE.Vector3(Math.sin(heading),.07,Math.cos(heading)).normalize();
+    temp.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),direction);
+    temp.scale.set(radius,length,radius);temp.updateMatrix();snags.setMatrixAt(i,temp.matrix);
+    snags.setColorAt(i,color.set(i%3?'#b1a48a':'#857d70'));
+  });
+  const shingle=instances('lake-shingle',seedGeo,125);
+  for(let i=0;i<125;i++){
+    const z=2660+hash01('pebble-z'+i)*830,q=wet.section(z);
+    const x=q.x+q.w*(.9+.19*hash01('pebble-x'+i));
+    const r=2+6*hash01('pebble-size'+i);
+    place(shingle,i,x,terr.surfaceY(x,z)+r*.18,z,r*1.35,r*.55,r,.09,i,i%3?'#92988a':'#b2a488');
+  }
   const insects=6,body=instances('dragonflies',seedGeo,insects),wing=instances('dragonfly-wings',seedGeo,insects*2);
   body.frustumCulled=wing.frustumCulled=false;
   body.instanceMatrix.setUsage(THREE.DynamicDrawUsage);wing.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -559,7 +588,7 @@ export function terrainGrid(world, M, objects) {
   const flat = (objects || []).filter((o) => /^(house|tower|temple|wall|dome|tent|lm_)/.test(o.type)).map((o) => ({ x: o.x, z: o.z, r: o.collision ? Math.max(o.collision.hw, o.collision.hd) : o.halfW * 0.5 }));
   const cliffs = R.cliffFoot ? (objects || []).filter((o) => o.type === 'rockwall' || o.type === 'ledge').map((o) => ({ x: o.x, z: o.z, r: o.collision ? Math.max(o.collision.hw, o.collision.hd) : 60 })) : [];
   const segD = (x, z) => { let best = Infinity; for (const s of segs) { const dx = s.b.x - s.a.x, dz = s.b.z - s.a.z, L2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - s.a.x) * dx + (z - s.a.z) * dz) / L2)), d = Math.hypot(x - s.a.x - dx * t, z - s.a.z - dz * t) - s.half; if (d < best) best = d; } return best; };
-  const sDist = (x, z) => { let best = { d: Infinity, w: 0, river: false, ditch: false }; for (const st of streams) for (let i = 0; i < st.pts.length - 1; i++) { const a = st.pts[i], b = st.pts[i + 1], dx = b.x - a.x, dz = b.z - a.z, L2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / L2)), d = Math.hypot(x - a.x - dx * t, z - a.z - dz * t); if (d < best.d) best = { d, w: a.w + (b.w - a.w) * t, river: st.kind === 'river', ditch: st.kind === 'ditch' }; } return best; };
+  const sDist = world.expeditionWetland?.distance || ((x, z) => { let best = { d: Infinity, w: 0, river: false, ditch: false }; for (const st of streams) for (let i = 0; i < st.pts.length - 1; i++) { const a = st.pts[i], b = st.pts[i + 1], dx = b.x - a.x, dz = b.z - a.z, L2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / L2)), d = Math.hypot(x - a.x - dx * t, z - a.z - dz * t); if (d < best.d) best = { d, w: a.w + (b.w - a.w) * t, river: st.kind === 'river', ditch: st.kind === 'ditch' }; } return best; });
   // 水の spot(小川 / 川の 上の よどみ・浅瀬)と 交わりの まわりは 道の 上でも 掘る(道は 水へ 入る / 橋・飛び石が わたす)
   const wetSpots = spots.filter((q) => q.kind === 'water' && sDist(q.x, q.z).d < q.r);
   const nearCross = (x, z) => crossings.some((c) => Math.hypot(c.x - x, c.z - z) < c.w * 2 + 120) || wetSpots.some((q) => Math.hypot(q.x - x, q.z - z) < q.r + 40);
@@ -598,9 +627,15 @@ export function terrainGrid(world, M, objects) {
     if (world.landscapeWeight) {
       h += (115*Math.exp(-((x-500)**2+(z-580)**2)/200000)
         + 42*Math.sin(x/495)*Math.cos(z/410))*open;
+      if(world.expeditionWetland && z>2040){
+        const basin=smoothT(2040,2530,z)*(1-smoothT(3530,3970,z));
+        const ridge=Math.exp(-((x+915)**2)/175000);
+        h+=basin*(ridge*(205+46*Math.sin(z/195))+85*Math.exp(-((x-775)**2+(z-2470)**2)/65000));
+      }
       if(world.expeditionWetland && sd.d<sd.w+200){
         const inner=sd.d/Math.max(1,sd.w);
-        const channel=inner<.88 ? -18+9*smoothT(.24,.88,inner) : -9+14*smoothT(.88,1.40,inner);
+        const depth=18+24*smoothT(180,480,sd.w);
+        const channel=inner<.88 ? -depth+(depth-9)*smoothT(.24,.88,inner) : -9+14*smoothT(.88,1.40,inner);
         const floodplain=smoothT(sd.w+74,sd.w+200,sd.d);
         h=channel+(h-channel)*floodplain;
       }
@@ -1474,6 +1509,26 @@ function create3DRenderer(M, o, onLost) {
         .map(p => (p.y || 0) + p.h)) : 0;
       const palm=ob.type==='palm', broadleaf=ob.type==='broadleaf';
       const crown=(palm || broadleaf) && ob.parts.find(part=>part.shape==='crown');
+      if(world.expeditionWetland && broadleaf && ob.z>2140 && crown){
+        // The flooded valley carries split-stem willows. Vary their lean,
+        // irregular crown lobes and hanging foliage along the lake contour.
+        const h=crown.y*(.95+.22*t),spread=h*(.29+.1*t);
+        const limb=(x,y,z,vx,vy,vz,r)=>{
+          push('treeStem',{x,y,z,sx:r,sz:r,sy:Math.hypot(vx,vy,vz),
+            ry:Math.atan2(vz,-vx),rz:Math.atan2(Math.hypot(vx,vz),vy),tint:t,color:'#736453'});
+        };
+        const forkX=Math.cos(t*9)*h*.065,forkZ=Math.sin(t*9)*h*.065,forkY=h*.32;
+        limb(ob.x,0,-ob.z,forkX,forkY,forkZ,h*.066);
+        for(let j=0;j<5;j++){
+          const phase=t*8+j*2.4,ex=spread*Math.cos(phase),ez=spread*Math.sin(phase);
+          const ey=h*(.68+.17*Math.sin(j*9+t)),r=spread*(.88-.07*(j%3));
+          limb(ob.x+forkX,forkY,-ob.z+forkZ,ex-forkX,ey-forkY,ez-forkZ,h*.036);
+          push('crown',{x:ob.x+ex,y:ey,z:-ob.z+ez,sx:r,sz:r,sy:r*1.39,ry:phase,
+            tint:t,color:shadeOf(FOL.crown,j%3),leafy:true,seasonalRadius:r,seasonalHeight:r*1.39});
+        }
+        if(cur?.soft && cur.refs.length)occluders.push(cur);
+        continue;
+      }
       if(crown) {
         const dx=crown.dx||0, dz=crown.dz||0, reach=Math.hypot(dx,dz);
         const radius=palm ? reach/2.4 : ob.parts[1].r;
@@ -1623,6 +1678,37 @@ function create3DRenderer(M, o, onLost) {
       const lipC = rgbOf(new THREE.Color(world.ground[0]).lerp(soilCol, 0.45)), soilC = rgbOf(soilCol.clone().multiplyScalar(0.92)), gravelC = rgbOf('#b4a78c'), bedC = rgbOf('#6a5d4c');
       const streamTex = keep(waveTexture()); streamTex.repeat.set(1.5, 1);
       const streamMat = keep(new THREE.MeshPhongMaterial({ vertexColors: true, map: streamTex, transparent: true, opacity: world.expeditionWetland ? .65 : .86, shininess: 60, specular: '#cfe6ff', depthWrite: false, side: THREE.DoubleSide }));
+      if(world.expeditionWetland){
+        // Steep lines of sight reveal the bed. At grazing angles the lake
+        // reflects the current atmospheric colour, broken up by capillary waves.
+        streamMat.onBeforeCompile=shader=>{
+          shader.uniforms.lakeClock={value:0};shader.uniforms.lakeWind={value:.5};
+          streamMat.userData.lakeClock=shader.uniforms.lakeClock;
+          streamMat.userData.lakeWind=shader.uniforms.lakeWind;
+          shader.vertexShader='varying vec3 lakePoint;\n'+shader.vertexShader.replace('#include <worldpos_vertex>',
+            '#include <worldpos_vertex>\n lakePoint=(modelMatrix*vec4(transformed,1.)).xyz;');
+          shader.fragmentShader='varying vec3 lakePoint; uniform float lakeClock; uniform float lakeWind;\n'+shader.fragmentShader
+            .replace('#include <map_fragment>',`
+              #ifdef USE_MAP
+                float lakeUV=smoothstep(2120.,2490.,-lakePoint.z)*(1.-smoothstep(3530.,3820.,-lakePoint.z));
+                vec2 uv=lakePoint.xz*vec2(.004,.0058)+lakeClock*vec2(.004,.008);
+                diffuseColor.rgb*=mix(texture2D(map,vMapUv).rgb,texture2D(map,uv).rgb,lakeUV);
+              #endif`).replace('#include <opaque_fragment>',`
+            float lakeBlend=smoothstep(2120.,2490.,-lakePoint.z)*(1.-smoothstep(3530.,3820.,-lakePoint.z));
+            vec3 eye=normalize(cameraPosition-lakePoint);
+            float waveA=sin(dot(lakePoint.xz,vec2(.059,.081))+lakeClock*1.85);
+            float waveB=sin(dot(lakePoint.xz,vec2(-.047,.065))-lakeClock*1.16);
+            vec3 n=normalize(vec3(waveA*(.016+.018*lakeWind),1.,waveB*(.012+.015*lakeWind)));
+            float reflected=pow(1.-clamp(dot(n,eye),0.,1.),3.);
+            #ifdef USE_FOG
+              vec3 lakeSky=mix(fogColor,vec3(.30,.53,.62),.12);
+              outgoingLight=mix(outgoingLight,lakeSky,lakeBlend*(.12+.42*reflected));
+            #endif
+            outgoingLight+=lakeBlend*vec3(.085,.094,.095)*pow(max(0.,waveA*waveB),9.)*reflected;
+            diffuseColor.a+=lakeBlend*.18;
+            #include <opaque_fragment>`);
+        };
+      }
       for (const st of terr.streams) {
         const river = st.kind === 'river', k = river ? 1.35 : st.kind === 'ditch' ? 0.55 : 1, wy = STREAM_WATER_Y[river ? 'river' : st.kind === 'ditch' ? 'ditch' : 'creek'];
         const L = (sgn, a, b, y, c) => ({ s: sgn, a, b, y, c });
@@ -1639,7 +1725,7 @@ function create3DRenderer(M, o, onLost) {
         water.meshes.push(stripMesh(streamStripData(st.pts, wl), river ? waterMat : streamMat, river ? 'water:river' : 'water:creek'));
         if (river) water.kind = 'river'; else if (!water.kind) water.kind = 'creek';
       }
-      waterAnim.push({ map: streamTex, dx: 0, dy: 0.16 });
+      waterAnim.push({ map: streamTex, dx: 0, dy: 0.16, material: world.expeditionWetland ? streamMat : null });
       if (water.kind === 'river') waterAnim.push({ map: waveTex, dx: 0, dy: 0.12 });
     }
     if (T && (T.kind === 'chasm' || (T.kind === 'river' && !terr)) && T.pts && T.pts.length >= 2) {
@@ -2121,6 +2207,12 @@ function create3DRenderer(M, o, onLost) {
       const air = built.atmosphere.update(env, now || 0, camera, built.sun, animLv, qa?.state);
       built.air = air;
       built.wetland?.(air,built.atmosphere.clock.value,env);
+      if(built.wetland)for(const entry of built.waterAnim){
+        if(entry.material?.userData.lakeClock){
+          entry.material.userData.lakeClock.value=built.atmosphere.clock.value;
+          entry.material.userData.lakeWind.value=air.wind;
+        }
+      }
       built.coast?.update?.(air,built.atmosphere.clock.value,view.player,env);
       if(built.coast?.scenery){
         built.coast.scenery(air,built.atmosphere.clock.value,env,view.player,camera);
