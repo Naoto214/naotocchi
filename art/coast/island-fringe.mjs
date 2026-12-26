@@ -1,6 +1,6 @@
 // Private expedition only. Dimensions, port opening, old-growth trunks and the
 // tidal margin come from the island the ferry actually visits.
-const BARK=0,SPRAY=1,BANANA=2,SCREW=3,THATCH=4,STONE=5,PLAIN=7;
+const BARK=0,SPRAY=1,BANANA=2,SCREW=3,THATCH=4,STONE=5,PLAIN=7,PLANK=8;
 const TAU=Math.PI*2;
 function noise(x){const s=Math.sin(x*78.366+31.427)*43758.542;return s-Math.floor(s);}
 function coastAt(points,z){
@@ -17,6 +17,9 @@ function craft(T){
     const k=pos.length/3;
     pos.push(p[0],p[1],-p[2]);brush.set(col);
     colour.push(Math.round(255*brush.r),Math.round(255*brush.g),Math.round(255*brush.b));
+    // Timber shares the white fittings' atlas cell. Keep plain fittings in
+    // its padded swatch and sample below that swatch for real plank grain.
+    if(tex===PLANK){tex=PLAIN;v*=.81;}else if(tex===PLAIN){u=.072;v=.927;}
     uv.push(Math.round(65535*(tex%4*256+7+u*242)/1024),Math.round(65535*(256-Math.floor(tex/4)*256+7+v*242)/512));bend.push(Math.round(wind*255));return k;
   }
   function quad(p,tex,col,wind){
@@ -217,6 +220,42 @@ function weatheredScreens(b,f){
   }
 }
 
+// The existing ramp is the movement surface. Lay weathered crossboards on its
+// surveyed slope and bed its landward end in sand. All dressing is part of
+// the nearby tidal-bank mesh, so the approach costs no additional submission.
+function landingTimber(b,dock,terrain){
+  const run=dock.land-dock.ramp,steps=Math.ceil(run/18),span=run/steps;
+  const rise=x=>dock.height*(dock.land-x)/run;
+  for(let n=0;n<steps;n++){
+    const x=dock.ramp+n*span+.65,edge=x+span-1.25;
+    const lo=dock.z-dock.halfWidth+.65*noise(n+2),hi=dock.z+dock.halfWidth-.72*noise(n+8);
+    const a=rise(x)+1.15,c=rise(edge)+1.15;
+    const tint=['#d7bd95','#d8c39f','#c7b291','#decaa9'][n%4];
+    b.quad([[x,a,lo],[x,a,hi],[edge,c,hi],[edge,c,lo]],PLANK,tint);
+    // End grain along both verges and alternating nail heads on the bearers.
+    for(const side of [lo,hi]){
+      b.quad([[x,a-3.3,side],[x,a,side],[edge,c,side],[edge,c-3.3,side]],PLAIN,'#7a6346');
+      const nail=side+(side===lo?1:-1)*8,m=x+span*.44;
+      b.quad([[m-1,rise(m-1)+1.43,nail],[m,rise(m)+1.43,nail+1],
+        [m+1,rise(m+1)+1.43,nail],[m,rise(m)+1.43,nail-1]],PLAIN,'#787162');
+    }
+  }
+  // Storm-worn stones hold the two edges. The sand path and ferry opening
+  // stay clear, including at the sitting height of a small companion.
+  for(const sign of [-1,1])for(let j=0;j<8;j++){
+    const k=j+sign*43,x=dock.land-32+j*10+3*noise(k),z=dock.z+sign*(dock.halfWidth+4+11*noise(k+2));
+    const y=terrain.surfaceY(x,z),length=7+7*noise(k+3),width=6+4*noise(k+6);
+    const rim=[],top=[],h=2.5+3*noise(k+8);
+    for(let n=0;n<6;n++){
+      const a=n*TAU/6+noise(k)*.6,dx=Math.cos(a)*length,dz=Math.sin(a)*width;
+      rim.push([x+dx,y-1.4,z+dz]);top.push([x+dx*.68,y+h*(.78+.23*noise(k+n)),z+dz*.7]);
+    }
+    for(let n=0;n<6;n++)b.quad([rim[n],rim[(n+1)%6],top[(n+1)%6],top[n]],STONE,'#c9b99c');
+    b.quad([top[0],top[1],top[2],top[3]],STONE,'#e0d0b4');
+    b.quad([top[3],top[4],top[5],top[0]],STONE,'#e0d0b4');
+  }
+}
+
 function floorField(T,scene,world,objects,keep,map,night,underfoot){
   const size=128,data=new Uint8Array(size*size*4),x0=-1450,z0=-125,w=2580,h=2490;
   const pts=world.terrain.pts,trees=objects.filter(o=>['palm','broadleaf','bigtree'].includes(o.type)&&o.x>x0-200&&o.x<x0+w+200&&o.z>z0-260&&o.z<z0+h+260);
@@ -252,7 +291,7 @@ function floorField(T,scene,world,objects,keep,map,night,underfoot){
   });
   for(const mat of materials){
     const old=mat.onBeforeCompile,cache=mat.customProgramCacheKey();
-    mat.customProgramCacheKey=()=>cache+':tidal-fringe-1';
+    mat.customProgramCacheKey=()=>cache+':tidal-fringe-2';
     mat.onBeforeCompile=(s,renderer)=>{
       old.call(mat,s,renderer);s.uniforms.tidalShade={value:field};s.uniforms.tidalGrain={value:map};s.uniforms.tidalNight=night;s.uniforms.tidalUnderfoot=underfoot;
       s.vertexShader='uniform float tidalUnderfoot;varying vec2 tidalGround;\n'+s.vertexShader
@@ -270,9 +309,18 @@ function floorField(T,scene,world,objects,keep,map,night,underfoot){
         tidalGround=(modelMatrix*islandPosition).xz*vec2(1.,-1.);`);
       s.fragmentShader='uniform sampler2D tidalShade,tidalGrain; uniform float tidalNight; varying vec2 tidalGround;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
         vec4 field=texture2D(tidalShade,(tidalGround-vec2(-1450.,-125.))/vec2(2580.,2490.));
-        vec2 tile=fract(tidalGround/132.);vec3 grit=texture2D(tidalGrain,vec2((519.+242.*tile.x)/1024.,(7.+242.*tile.y)/512.)).rgb;
+        vec2 tile=fract(tidalGround/148.);vec3 grit=texture2D(tidalGrain,vec2((519.+242.*tile.x)/1024.,(7.+242.*tile.y)/512.)).rgb;
         vec3 trail=mix(vec3(.151,.202,.090),vec3(.415,.303,.169),field.a);
-        trail=mix(trail,vec3(.67,.54,.34),field.g*.74)*(.81+grit*.76);
+        // Drift follows the alongshore wind. Break up the smooth terrain
+        // polygons with damp and dry sand in the intertidal belt.
+        float drift=sin(tidalGround.y*.018+1.6*sin(tidalGround.x*.011));
+        float grain=dot(grit,vec3(.32,.50,.18));
+        float sand=field.g*field.g*(.82+.09*drift);
+        trail=mix(trail,vec3(.71,.566,.342),sand);
+        trail*=.72+grit*.73+min(.21,grain*grain*1.3);
+        float ripple=.5+.5*sin(tidalGround.x*.30+2.7*drift+.7*sin(tidalGround.y*.14));
+        float distanceFade=1.-smoothstep(300.,960.,distance(cameraPosition.xz,tidalGround*vec2(1.,-1.)));
+        trail*=1.+(ripple*ripple-.38)*sand*.19*distanceFade;
         diffuseColor.rgb=mix(diffuseColor.rgb,trail,field.b*.91);
         diffuseColor.rgb*=1.-field.r*vec3(.47,.35,.29)*(1.-.38*tidalNight);
       `);};
@@ -470,6 +518,7 @@ export function installIslandFringe(T,scene,world,terrain,objects,keep,roomRoofs
     attach(b,name);
   }
   const mudbank=craft(T);
+  landingTimber(mudbank,world.harbour.dock,terrain);
   for(const [i,z] of [336,383,439,483,865,907,956,1014,1088,1142].entries()){
     tidalShelf(mudbank,coastAt(pts,z)-32-(i%3)*18,z,21+15*noise(i+3),i*1.22);
   }

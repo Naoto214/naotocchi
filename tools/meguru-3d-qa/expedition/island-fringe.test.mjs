@@ -20,6 +20,18 @@ test('the tidal habitat shares the existing island berth and roofs, retires with
   assert.equal(scene.getObjectByName('island-fringe:palm-thatch').parent,roof);
   assert.ok(cameraBoxes.length>=1);
   assert.equal(JSON.stringify([world.harbour.landing,room.walls,room.fixtures,world.segments.map(s=>[s.a.id,s.b.id,s.half]),world.obstacles.length]),before);
+  const ramp=world.harbour.dock,run=ramp.land-ramp.ramp;
+  const boards=scene.getObjectByName('island-fringe:tidal-rock-and-burrows').geometry.attributes.position;
+  for(const side of [-1,1]){
+    const covered=new Set();
+    for(let i=0;i<boards.count;i++){
+      const x=boards.getX(i),z=-boards.getZ(i),y=boards.getY(i);
+      if(x<=ramp.ramp || x>=ramp.land || Math.abs(z-ramp.z-ramp.halfWidth*side)>1)continue;
+      if(Math.abs(y-ramp.height*(ramp.land-x)/run-1.15)<.03)
+        covered.add(Math.floor((x-ramp.ramp)/run*Math.ceil(run/18)));
+    }
+    assert.equal(covered.size,Math.ceil(run/18),'every board reaches both sides of the collision ramp');
+  }
   const crabs=scene.getObjectByName('island-fringe:fiddler-crabs');
   const z=855,home={x:M.shoreX(world,z)+52+2*9,z},safe={x:home.x+175,z};
   const env={time:'day',season:'summer',weather:'sunny'};

@@ -105,7 +105,25 @@ def stone():
     return im
 
 
-images=[bark(),mangrove(),blade(True),blade(False),palm_roof(),stone(),ground(),Image.new('RGBA',(N,N),'white')]
+def landing_plank():
+    # Bleached grain runs across the width of the sloping island gangway.
+    # A white swatch in the corner also colours plain fittings and crab shells.
+    im=pigment([199,178,147],3,8)
+    brush=ImageDraw.Draw(im)
+    for n in range(100):
+        y=rng.uniform(0,N);start=rng.uniform(-40,N-5);end=min(N+1,start+rng.uniform(20,162))
+        phase=rng.uniform(0,6.28);amplitude=rng.uniform(.3,1.65)
+        points=[(x,y+amplitude*np.sin(x*.028+phase)) for x in np.linspace(start,end,15)]
+        brush.line(points,fill=tint([190,168,138],rng.uniform(-28,20)),width=1)
+    for x,y in [(47,66),(176,172)]:
+        for width in [19,11,4]:
+            brush.arc((x-width,y-width*.19,x+width,y+width*.19),175,537,
+                      fill=tint([177,154,126],width*.4),width=1)
+    brush.rectangle((0,0,37,37),fill='white')
+    return im
+
+
+images=[bark(),mangrove(),blade(True),blade(False),palm_roof(),stone(),ground(),landing_plank()]
 atlas=Image.new('RGBA',(1024,512))
 for i,im in enumerate(images):
     padded=Image.fromarray(np.pad(np.asarray(im),((6,6),(6,6),(0,0)),mode='edge'))
