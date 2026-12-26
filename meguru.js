@@ -2687,11 +2687,30 @@
       harbour.piers = [harbour.dock, fishingPier];
       harbour.mapMinX = Math.min(world.minX, harbour.dock.end - 40);
       Object.assign(harbour.canvasProps[0], harbour.berth);
+      // Follow the dry side of the fisherman's house and then its sheltered
+      // shore. The two old diagonals to this relocated pier cross a real wall.
+      const bends = [
+        sp('net-yard-corner', '網庭の曲がり角', 1020, 3880, 45, 'path', 0, { zone: 'port' }),
+        sp('outer-shore-road', '外港の浜道', 160, 3660, 55, 'path', 0, { zone: 'port' })
+      ];
+      const approach = [['port', bends[0].id, 'narrow'], [bends[0].id, bends[1].id, 'narrow'],
+        [bends[1].id, access.id, 'narrow']];
+      function kept(a, b) {
+        const other = a === access.id ? b : b === access.id ? a : null;
+        return other !== 'fishmarket' && other !== 'port';
+      }
+      world.spots = world.spots.concat(bends);
+      world.paths = world.paths.filter(([a, b]) => kept(a, b)).concat(approach);
+      world.segments = world.segments.filter(s => kept(s.a.id, s.b.id));
       for (const s of world.segments) {
         if (s.a === access || s.b === access || s.a === gate || s.b === gate) {
           s.len = Math.hypot(s.b.x - s.a.x, s.b.z - s.a.z);
         }
       }
+      const road = pathSegments({ spots: world.spots, paths: approach });
+      world.segments.push(...road);
+      const marketLane = world.segments.find(s => s.a.id === 'port' && s.b.id === 'fishmarket');
+      harbour.artStudy.quayRoad = [marketLane, ...road];
     }
     // Only the outer-port trial owns this beach. Street and ferry coordinates
     // stay independent of the hauling cradle's transverse axis.

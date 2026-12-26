@@ -429,11 +429,26 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
       terrain.geometry.setAttribute('shoreInland',new T.BufferAttribute(shoreFade,1));
       if(world.hinterland){
         const inlandTint=new Float32Array(colors.count*3),alpine=new Float32Array(colors.count*2),urban=new Float32Array(colors.count),dry=world.hinterland.dry?new Float32Array(colors.count*4):null;
+        const cartRoad = world.harbour.artStudy.quayRoad || [];
+        // A signed trail weight fits in the existing ground vertex field. The
+        // coastal lane and upland footpaths do not overlap in world space.
+        function roadWear(x,z) {
+          let best = Infinity;
+          for (const {a,b,len} of cartRoad) {
+            if (z<Math.min(a.z,b.z)-105 || z>Math.max(a.z,b.z)+105 ||
+                x<Math.min(a.x,b.x)-105 || x>Math.max(a.x,b.x)+105) continue;
+            const dx=b.x-a.x,dz=b.z-a.z;
+            const t=T.MathUtils.clamp(((x-a.x)*dx+(z-a.z)*dz)/(len*len),0,1);
+            best=Math.min(best,Math.hypot(x-a.x-t*dx,z-a.z-t*dz));
+          }
+          return 1-T.MathUtils.smoothstep(best,34,96);
+        }
         for(let i=0;i<colors.count;i++){
           const x=pos.getX(i),z=-pos.getZ(i),weight=world.hinterland.mask(x,z);
           const u=x-world.hinterland.dx,v=z-world.hinterland.dz;
           const meadow=.5+.5*Math.tanh((u-70*Math.sin(v/260))/360);
-          const trail=weight*(1-T.MathUtils.smoothstep(terr.segD(x,z),-8,26));
+          const trail=weight ? weight*(1-T.MathUtils.smoothstep(terr.segD(x,z),-8,26))
+            : cartRoad.length ? -roadWear(x,z) : 0;
           inlandTint.set([weight,meadow,trail],i*3);
           const home=world.hinterland.valley?.weight(x,z)||0;
           urban[i]=(world.hinterland.city?.weight(x,z)||0)*(1-home);
@@ -456,7 +471,7 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
       }
       granular.normalScale?.set(.32,.32);
       const contactPass=surface.onBeforeCompile;
-      granular.customProgramCacheKey=()=> 'tidal-harbor-quartz-'+(baked?'baked':'lit')+(world.hinterland?'-watershed':'')+(world.hinterland?.dry?'-plateau':'');
+      granular.customProgramCacheKey=()=> 'tidal-harbor-quartz-'+(baked?'baked':'lit')+(world.hinterland?'-watershed':'')+(world.hinterland?.dry?'-plateau':'')+(world.harbour.artStudy.quayRoad?'-quay-road':'');
       granular.onBeforeCompile=(shader,renderer)=>{
         contactPass(shader,renderer);
         shader.vertexShader='attribute float shoreInland; varying float sandInland;\n'+shader.vertexShader
@@ -490,6 +505,11 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
                 vec3 bluff=mix(vec3(.46,.204,.121),vec3(.78,.478,.286),mineral*.65);
                 vec3 wash=mix(leeSand,vec3(.59,.474,.352),vDry.z*.84);
                 upland=mix(upland,mix(wash,bluff*bedding*flecks,vDry.y),vDry.x);
+              `:''}
+              ${world.harbour.artStudy.quayRoad?`
+                float cartWear=smoothstep(.025,.95,-vWatershed.z+(.5-sandRipple)*.14);
+                vec3 wornSand=mix(vec3(.64,.475,.306),vec3(.72,.55,.37),fleck);
+                diffuseColor.rgb=mix(diffuseColor.rgb,wornSand*(.66+.37*shell),cartWear);
               `:''}
               diffuseColor.rgb=mix(diffuseColor.rgb,upland*(.70+.37*shell),vWatershed.x);
             `:''}
