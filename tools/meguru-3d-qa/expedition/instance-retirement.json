@@ -1,0 +1,95 @@
+{
+  "renderer": "Headless Linux Chromium, SwiftShader, 300x650 CSS pixels",
+  "walk": "Mainland ferry boarding, voyage skip, disembarkation; same steps to return. Three round trips in each fresh browser.",
+  "metric": "Count of scene-owned instanced attributes whose WebGLBuffer was created and not explicitly deleted after that scene retired. No buffer handles retained by the observer.",
+  "runs": {
+    "base": {
+      "revision": "613707576a6fd6a058677a80e36d90dfd288e0c0",
+      "crossings": [
+        {
+          "region": "jungle",
+          "retiredBuffers": 1,
+          "retiredBytes": 512,
+          "allLiveBuffers": 280
+        },
+        {
+          "region": "sea",
+          "retiredBuffers": 4,
+          "retiredBytes": 51520,
+          "allLiveBuffers": 542
+        },
+        {
+          "region": "jungle",
+          "retiredBuffers": 5,
+          "retiredBytes": 52032,
+          "allLiveBuffers": 388
+        },
+        {
+          "region": "sea",
+          "retiredBuffers": 8,
+          "retiredBytes": 103040,
+          "allLiveBuffers": 616
+        },
+        {
+          "region": "jungle",
+          "retiredBuffers": 9,
+          "retiredBytes": 103552,
+          "allLiveBuffers": 392
+        },
+        {
+          "region": "sea",
+          "retiredBuffers": 12,
+          "retiredBytes": 154560,
+          "allLiveBuffers": 620
+        }
+      ]
+    },
+    "fixed": {
+      "revision": "8ed9faa31b30c51f192c4a5c689ef7b8d56d9d4b",
+      "crossings": [
+        {
+          "region": "jungle",
+          "retiredBuffers": 0,
+          "retiredBytes": 0,
+          "allLiveBuffers": 279
+        },
+        {
+          "region": "sea",
+          "retiredBuffers": 0,
+          "retiredBytes": 0,
+          "allLiveBuffers": 538
+        },
+        {
+          "region": "jungle",
+          "retiredBuffers": 0,
+          "retiredBytes": 0,
+          "allLiveBuffers": 383
+        },
+        {
+          "region": "sea",
+          "retiredBuffers": 0,
+          "retiredBytes": 0,
+          "allLiveBuffers": 608
+        },
+        {
+          "region": "jungle",
+          "retiredBuffers": 0,
+          "retiredBytes": 0,
+          "allLiveBuffers": 377
+        },
+        {
+          "region": "sea",
+          "retiredBuffers": 0,
+          "retiredBytes": 0,
+          "allLiveBuffers": 608
+        }
+      ]
+    }
+  },
+  "identifiedBuffers": {
+    "sea silverfish school instanceMatrix": 512,
+    "jungle road instanceMatrix": 4032,
+    "jungle clearing pads instanceMatrix": 2176,
+    "jungle grass tufts instanceMatrix": 44800
+  }
+}

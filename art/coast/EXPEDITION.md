@@ -133,3 +133,11 @@ Linux版WebKit（iPhone 13相当の画面）で、森から橋、農家、湖畔
 [同じ画角で見た岩肌](https://naotocchi-meguru-walk.kerzion214.chatgpt.site/evidence/expedition-rock-compare.jpg) ・ [市場通り、洞口、桟橋の12画面](https://naotocchi-meguru-walk.kerzion214.chatgpt.site/evidence/expedition-walkaround.jpg)
 
 試遊室の魚市場では今回・前回・コンセプトCを1枚ずつ画面幅で切り替えられる。実プレイ画面はどちらも同じ位置・方角から採取した1014×1056画素の画像を使用。端末用の30秒計測には、実際の3D描画間隔が34 ms以内・17 ms以内だった割合と100 msを超えた回数を追加し、地図を開いた時間とバックグラウンド滞在を除いた。
+
+### 船旅を繰り返すと残るインスタンス行列の修正
+
+両岸のジオメトリ・テクスチャ・シェーダープログラムの個数は往復後に元に戻る一方、WebGLが明示的に解放していないバッファが1往復で4本ずつ増えた。実際にGPUへ送った配列から所有者を追い、本土では桟橋の小魚の群れ、島では道・地面・草のインスタンス行列に特定。これらをシーンの終了時に解放するようにした。
+
+Linux版ChromiumのSwiftShader上、各条件で3往復。旧版では退役済みシーンの行列が交差ごとに1、4、5、8、9、12本（最後は154,560バイト）残った。修正版では6回とも0本。共有モデルやGPUドライバー内部を含む端末総メモリは、この計測の対象外。
+
+[バッファ追跡の実測](../../tools/meguru-3d-qa/expedition/instance-retirement.json) ・ [再現用の航海テスト](../../tools/meguru-3d-qa/expedition/instance_retirement.py)
