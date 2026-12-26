@@ -151,3 +151,5 @@ Linux版ChromiumのSwiftShader上、各条件で3往復。旧版では退役済�
 共有Linux版Chromiumのソフトウェア描画で2往復した対照実験では、本土帰着時の同期コンパイルで毎回27本生成していたプログラムが2回とも0本になった。島では38本が11本・10本になった。生成を省いた本数はコンパイル中の実数で、端末に表示されるfpsや接岸全体の所要時間とは別の指標。試遊用ゲームURLに `coastPrograms=releaseFirst` を付けると旧順序と比較できる。
 
 [コンパイル比較の計測値](../../tools/meguru-3d-qa/expedition/shore-programs.json) ・ [10往復の測定手順](../../tools/meguru-3d-qa/expedition/HARBOR-SOAK.md)
+
+市場入口と全描画修正を統合したランタイムでも、通常の乗船・スキップ・下船を3往復ずつ再検証した。本土帰着時の同期コンパイルは旧順序で93.2／86.3／137.5 ms、新順序で5.4／7.4／10.7 ms。新規生成は毎回27本から0本へ減った。島では38本から11本。両条件とも6回すべてで退役済みシーンのインスタンスバッファは0本だった。同じ往復を測るには `instance_retirement.py` を通常設定と `--release-first` 付きで実行する。 [統合後の実測](../../tools/meguru-3d-qa/expedition/shore-program-recheck.json)

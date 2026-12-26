@@ -32,12 +32,14 @@ def read_keys():
             termios.tcsetattr(fd, termios.TCSANOW, saved)
 
 
-def read_site(path, key):
+def read_site(path, key, *, byte_range=None):
     # Only relative paths on the exact trial origin. Redirects must never carry credentials.
     local = urllib.parse.urlsplit(path)
     if local.scheme or local.netloc or not path.startswith('/') or path.startswith('//'):
         raise ValueError('invalid trial path')
     request = urllib.request.Request('https://' + HOST + path, headers={'Accept-Encoding': 'identity'})
+    if byte_range is not None:
+        request.add_header('Range', byte_range)
     if key:
         request.add_unredirected_header(HEADER, 'Bearer ' + key)
     opener = urllib.request.build_opener(NoRedirect())
@@ -71,12 +73,32 @@ def main():
     # A redirect alone does not establish that its destination is protected.
     if empty[0] != 'denied' or old[0] != 'denied' or new[0] != 'room':
         return False
+    root_status, headers, body = read_site('/', keys['new'])
+    if root_status in (301, 302, 303, 307, 308):
+        target = urllib.parse.urljoin('https://' + HOST + '/', headers.get('Location', ''))
+        if target != 'https://' + HOST + PATH:
+            return False
+    elif root_status != 200 or MARKER not in body:
+        return False
+    previous_rooms = ('/islands/', '/tidal/', '/harbor-life/')
+    for path in previous_rooms:
+        status, _, body = read_site(path, keys['new'])
+        if status != 200 or b'<html' not in body.lower():
+            return False
+    print(json.dumps({'existingRoomUrls': len(previous_rooms) + 1}), flush=True)
     protected_paths = ('/expedition/meguru.js', '/engine-frame/', '/expedition-device.js',
                        '/evidence/expedition-market-current.webp', '/evidence/expedition-waterfront.mp4')
     for path in protected_paths:
         if any(read_site(path, key)[0] not in (401, 403) for key in (None, keys['old'])):
             return False
-    print(json.dumps({'protectedAssetChecks': 2 * len(protected_paths)}), flush=True)
+    video = '/evidence/expedition-waterfront.mp4'
+    for key in (None, keys['old']):
+        if read_site(video, key, byte_range='bytes=0-1')[0] not in (401, 403):
+            return False
+    status, headers, body = read_site(video, keys['new'], byte_range='bytes=4-7')
+    if status != 206 or not headers.get('Content-Range','').startswith('bytes 4-7/') or body != b'ftyp':
+        return False
+    print(json.dumps({'protectedAssetChecks': 2 * (len(protected_paths) + 1), 'videoRange': 206}), flush=True)
     return True
 
 
