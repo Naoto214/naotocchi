@@ -73,8 +73,65 @@ export function fishmongerShift(T,seller){
 // The fish hall across the lane is a separate, walkable shop. Dress the
 // inside faces of its existing walls and both registered counters, leaving
 // the actual doorway and the through-view of the rear hatches unobstructed.
-export function fitMarketHall(layer,f){
-  if(f.use!=='fish'||f.fixtures?.length<2)return;
+export function fitMarketHall(T,scene,batch,keep,f){
+  if(f.use!=='fish'||f.fixtures?.length<2)return null;
+  const grain=coastGrain(T,scene,keep),sun={value:new T.Vector3()},strength={value:0},inside={value:0};
+  const light=scene.children.find(o=>o.isDirectionalLight);
+  const surface=keep(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
+  const room=new T.Vector4(f.x,-f.z,f.width/2,f.depth/2);
+  // The stable indoor boom can stand across the frontage. The small part of
+  // the beach under that camera must remain ground, even outside the floor.
+  const beach=scene.getObjectByName('terrain')?.material;
+  if(beach){
+    const original=beach.onBeforeCompile,cache=beach.customProgramCacheKey();
+    beach.customProgramCacheKey=()=>cache+':occupied-fish-hall-floor';
+    beach.onBeforeCompile=(shader,renderer)=>{
+      original.call(beach,shader,renderer);
+      shader.uniforms.hallBeachUnderfoot=inside;
+      shader.uniforms.hallBeachCenter={value:new T.Vector2(f.x,-f.z)};
+      shader.vertexShader='uniform float hallBeachUnderfoot;uniform vec2 hallBeachCenter;\n'+shader.vertexShader
+        .replace('#include <project_vertex>',`#include <project_vertex>
+          vec2 localGround=position.xz-hallBeachCenter;
+          float indoorCut=projectionMatrix[3][2]/(projectionMatrix[2][2]-1.);
+          if(hallBeachUnderfoot>.5 && dot(localGround,localGround)<1500.*1500.
+              && indoorCut>23. && gl_Position.w>1.)
+            gl_Position.z=max(gl_Position.z,-gl_Position.w+.009);`);
+    };
+    beach.needsUpdate=true;
+  }
+  surface.customProgramCacheKey=()=>'market-hall-joinery-1';
+  surface.onBeforeCompile=shader=>{
+    Object.assign(shader.uniforms,{hallWood:{value:grain},hallSun:sun,hallWarmth:strength,
+      hallUnderfoot:inside,hallBounds:{value:room},hallDoor:{value:new T.Vector2(f.doorX-f.x,f.opening*.5)}});
+    shader.vertexShader='varying vec3 hallPoint;uniform float hallUnderfoot;\n'+shader.vertexShader
+      .replace('#include <begin_vertex>','#include <begin_vertex>\nhallPoint=position;')
+      .replace('#include <project_vertex>',`#include <project_vertex>
+        // The fixed player boom uses its near plane to clear the near wall.
+        // Keep the actual floor between the camera and the actor opaque.
+        float cut=projectionMatrix[3][2]/(projectionMatrix[2][2]-1.);
+        if(hallUnderfoot>.5 && hallPoint.y<3. && cut>23. && gl_Position.w>1.)
+          gl_Position.z=max(gl_Position.z,-gl_Position.w+.0001);`);
+    shader.fragmentShader='uniform sampler2D hallWood;uniform vec3 hallSun;uniform vec4 hallBounds;uniform vec2 hallDoor;uniform float hallWarmth;varying vec3 hallPoint;\n'+shader.fragmentShader
+      .replace('#include <color_fragment>',`#include <color_fragment>
+        vec3 p=hallPoint;p.xz-=hallBounds.xy;
+        bool floorFace=p.y<3.;
+        vec2 uv=floorFace?p.xz*vec2(.018,.0023):vec2((p.x+p.z)*.012,p.y*.0038);
+        float fibre=texture2D(hallWood,uv).r;
+        diffuseColor.rgb*=.69+.62*fibre;
+        // Only the clear width and height of the two rear shutters, or the
+        // real front doorway, can admit this patch of warm, direct sunlight.
+        vec2 rim=hallBounds.zw-abs(p.xz);
+        float contact=1.-smoothstep(2.,44.,min(rim.x,rim.y));
+        float h=hallSun.z>0.?hallBounds.w:-hallBounds.w;
+        float ray=(h-p.z)/(abs(hallSun.z)>.001?hallSun.z:.001);
+        vec2 opening=p.xy+ray*hallSun.xy;
+        float sideLight=smoothstep(.04,.26,abs(hallSun.z))*step(0.,ray);
+        float door=(1.-smoothstep(hallDoor.y-3.,hallDoor.y+3.,abs(opening.x-hallDoor.x)))*(1.-smoothstep(155.,166.,opening.y));
+        float sash=(1.-smoothstep(68.,76.,abs(abs(opening.x)-hallBounds.z*.46)))*smoothstep(65.,77.,opening.y)*(1.-smoothstep(150.,161.,opening.y));
+        float sunPatch=sideLight*(hallSun.z>0.?door:sash)*hallWarmth;
+        diffuseColor.rgb*=(1.-.24*contact)*(vec3(1.)+sunPatch*vec3(.92,.54,.20));`);
+  };
+  const layer=batch('market-hall-timber',scene,surface);
   const x=f.x,z=-f.z,w=f.width,d=f.depth,front=z+d/2,back=z-d/2,cap=f.eaveHeight;
   const cedar='#ad8157',dark='#704d36',pale='#ceaa77';
   for(const s of [-1,1]){
@@ -130,12 +187,23 @@ export function fitMarketHall(layer,f){
   }
   // Staggered lengths of oiled floorboards stop inside the original threshold.
   const planks=18,colors=['#bf9b77','#b99470','#c4a180','#b69877','#c8a681'];
+  layer.quad([x-w/2+4,1.9,back+4],[x-w/2+4,1.9,front-4],
+    [x+w/2-4,1.9,front-4],[x+w/2-4,1.9,back+4],'#886e54');
   for(let i=0;i<planks;i++){
     const l=x-w/2+7+i*(w-14)/planks,r=l+(w-14)/planks-1;
     const joint=back+d*(.28+((i*7)%9)*.05);
     for(const [lo,hi] of [[back+7,joint-.6],[joint+.6,front-7]])
       layer.quad([l,2.3,lo],[l,2.3,hi],[r,2.3,hi],[r,2.3,lo],colors[(i*3+(lo<joint?0:1))%colors.length]);
   }
+  const mesh=layer.finish();
+  return (env,player)=>{
+    if(!player)return;
+    const dx=Math.abs(player.x-f.x),dz=Math.abs(player.z-f.z);
+    mesh.visible=dx<2400 && dz<2400;
+    inside.value=dx<w/2 && dz<d/2 ? 1 : 0;
+    strength.value=env?.time==='night'?0:(env?.weather==='sunny'?1:.16)*(env?.time==='evening'?1:.67);
+    if(light && mesh.visible)sun.value.copy(light.position).sub(light.target.position).normalize();
+  };
 }
 
 // Fish auction shed. Coordinates are local to a post-and-beam bay; +Z is the
@@ -604,6 +672,64 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
   fish(working,0,0,0,.69,.22,'bream');
   arm.rod([0,-13.4,19],[1.4,-16.6,23],1.75,skin,6);
 
+  // A cook from the quay waits outside the receiving hatch with her creel.
+  // Her feet stay on the single registered spot behind the storm sill;
+  // the public counter and the whole through-aisle are on the opposite side.
+  const buyerSpot=new T.Group();buyerSpot.name='market:quay-cook';root.add(buyerSpot);
+  buyerSpot.position.set(97,grade(97,-114),-114);
+  const cook=batch('market-quay-cook',buyerSpot);
+  for(const side of [-1,1]){
+    cook.rod([side*5.5,39,0],[side*6,5,1],4.5,'#424e4d',7);
+    ellipse(cook,side*6,3,2,5.1,3.2,8.2,'#5f5341',8,3);
+  }
+  const layers=[[27,13,9,0],[43,12,8,0],[64,14,8.8,1.2],[75,16,8.2,1.8],[81,7,4.8,2.3]];
+  const coatEdge=(i,j)=>{
+    const [y,rx,rz,dz]=layers[i],a=j*tau/10;
+    return [rx*Math.cos(a),y,dz+rz*Math.sin(a)];
+  };
+  for(let i=1;i<layers.length;i++)for(let j=0;j<10;j++)
+    cook.quad(coatEdge(i-1,j),coatEdge(i,j),coatEdge(i,j+1),coatEdge(i-1,j+1),i<3?'#965a43':'#b97750');
+  cook.quad([-8,72,9],[-2,75,10],[9,60,9],[5,57,10],'#e1c39a');
+  cook.quad([-9,54,8],[10,54,8],[13,27,7],[-11,27,7],'#728781');
+  cook.box(0,55,1,25,5,15,'#4e6662');
+  ellipse(cook,0,88,2,9.8,11.2,9.1,'#dcaa7f',11,6);
+  ellipse(cook,0,94,0,10.1,8.4,9.1,'#5b4b40',10,4);
+  ellipse(cook,0,93,-9,5.9,5.5,4.6,'#6a594b',8,4);
+  ellipse(cook,0,87,10.3,2.1,2.9,2.6,'#d09b73',7,4);
+  for(const side of [-1,1]){
+    ellipse(cook,side*3.8,89,9.8,.8,.6,.65,'#494438',6,3);
+    cook.rod([side*12.5,74,1],[side*17,62,6],4.9,'#b57652',8);
+    cook.rod([side*17,62,6],[side*13.4,65.5,15],3.4,'#d9a57e',7);
+    ellipse(cook,side*13,65.5,15.5,3,2.8,3.1,'#d8a47e',7,3);
+  }
+  // A tied indigo kerchief and flattened woven brim keep a distinct silhouette.
+  ellipse(cook,0,98,1,14.6,1.8,12.4,'#b7a47c',12,3);
+  ellipse(cook,0,100,1,9.3,4.2,8.7,'#af9a70',12,4);
+  cook.box(0,98,1,17.4,2.2,14.3,'#64766d');
+  const creel=(j,t)=>{
+    const a=tau*j/12;
+    return [(10+4*t)*Math.cos(a),39+18*t,13+(4.5+2.3*t)*Math.sin(a)];
+  };
+  for(let j=0;j<12;j++){
+    cook.quad(creel(j,0),creel(j+1,0),creel(j+1,1),creel(j,1),j%2?'#b39765':'#a58a58');
+    for(const level of [.24,.56,1])cook.rod(creel(j,level),creel(j+1,level),level===1?.9:.55,'#d3b782',4);
+  }
+  for(const side of [-1,1]){
+    cook.rod([side*13,56,13],[side*13,66,15],1.3,'#c0a171',5);
+    cook.rod([side*13,66,15],[side*6,67,15.5],1.1,'#c0a171',5);
+  }
+  const cookMesh=cook.finish();
+  const cookBase=cookMesh.geometry.attributes.position,cookPose=new Float32Array(cookBase.count*3);
+  for(let i=0;i<cookBase.count;i++){
+    const y=cookBase.getY(i),rise=Math.max(0,(y-51)/55);
+    // Bend the back, then lower the chin to look into the basket under the hatch.
+    cookPose[i*3]=cookBase.getX(i);
+    cookPose[i*3+1]=y-5.2*rise*rise;
+    cookPose[i*3+2]=cookBase.getZ(i)+7.4*rise*rise;
+  }
+  cookMesh.geometry.morphAttributes.position=[new T.Float32BufferAttribute(cookPose,3)];
+  cookMesh.updateMorphTargets();
+
   // Painted cedar board spans the two center bays. Artwork is original, stays
   // legible at phone resolution, and never introduces a transparent surface.
   let nameboard;
@@ -684,10 +810,14 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
       const overhang=covered?(1-T.MathUtils.smoothstep(p.z,55,126))*(.35+.65*belowEave):0;
       const corner=covered?1-(.07+.25*depth+.20*depth*belowEave):1;
       const up=.89+.11*Math.max(0,normal.y),sky=corner*up*(1-.19*overhang);
-      const lanternBounce=covered?.16*Math.max(0,1-Math.hypot(p.x+126,p.y-143,p.z-81)/90):0;
+      const glowDistance=Math.min(Math.hypot(p.x+118,p.y-143,p.z-102),Math.hypot(p.x-124,p.y-143,p.z-69));
+      const lanternBounce=covered?.40*Math.max(0,1-glowDistance/118):0;
+      // A real open frontage admits diffuse sky onto the bright ice and the
+      // fishmonger's head, while preserving the deep shade near the back.
+      const frontSky=covered && p.y>55 && p.y<123 ?.28*T.MathUtils.smoothstep(p.z,12,65):0;
       const floorBounce=covered?.055*Math.max(0,1-p.y/98)*Math.max(0,1-depth):0;
-      col.setXYZ(i,col.getX(i)*(sky+lanternBounce+floorBounce),col.getY(i)*(sky+.33*lanternBounce),
-        col.getZ(i)*sky*(1+.09*overhang));
+      col.setXYZ(i,col.getX(i)*(sky+frontSky+lanternBounce+floorBounce),col.getY(i)*(sky+frontSky+.50*lanternBounce),
+        col.getZ(i)*(sky+frontSky*.91)*(1+.09*overhang));
     }
     col.needsUpdate=true;
   });
@@ -708,6 +838,13 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
         const work=shift(seconds,env,localX,localZ);
         const dt=lastMove===null?.2:Math.min(.4,Math.max(0,seconds-lastMove));
         lastMove=seconds;vendor.userData.activity=work.action;
+        const shelter=env?.weather==='storm'||env?.weather==='rain',late=env?.time==='night';
+        const checking=.5+.5*Math.sin(seconds*(late?.37:.64)+1.8);
+        const curious=Math.hypot(localX-97,localZ+114)<106;
+        cookMesh.morphTargetInfluences[0]=(curious?.14:checking)*(shelter?.84:.65);
+        const cookBearing=curious?T.MathUtils.clamp(Math.atan2(localX-97,localZ+114),-.80,.80):-.23+.14*Math.sin(seconds*.42);
+        buyerSpot.rotation.y+=(cookBearing-buyerSpot.rotation.y)*(1-Math.exp(-dt*3));
+        buyerSpot.userData.activity=curious?'籠を抱いて会釈する':late?'荷受け口で明日の仕込みを待つ':'荷受け口で魚籠を確かめる';
         bream.position.copy(work.fish);bream.rotation.z=.13*work.lift;
         const bearing=Math.atan2(work.lookX-seller.across,work.lookZ-seller.depth);
         const delta=Math.atan2(Math.sin(bearing-vendor.rotation.y),Math.cos(bearing-vendor.rotation.y));

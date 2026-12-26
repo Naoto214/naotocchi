@@ -79,6 +79,7 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
   }
   const street=batch('port-facades'), lamps=batch('lantern-glass',scene,light);
   const roofs=[];
+  let animateHall;
   const animatePavilion=harborLife ? addMarketPavilion(T,scene,world,terr,keep,batch,light) : null;
   const roofColors=harborLife ? {
     terracotta:['#995b47','#a66750','#af7256','#a96950'],patina:['#627d77','#68827c','#708982','#66817b'],
@@ -227,7 +228,7 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
   for(const [i,f] of world.harbour.facilities.entries()) {
     const x=f.x,z=-f.z,w=f.width,d=f.depth,front=z+d/2,base=f.eaveHeight+13;
     const roof=batch('roof-'+f.spot);
-    if(harborLife && f.use==='fish')fitMarketHall(street,f);
+    if(harborLife && f.use==='fish')animateHall=fitMarketHall(T,scene,batch,keep,f);
     const upper=f.use==='fish'?52:f.use==='home'?35:19;
     const wallTop=base+upper, W=f.roofWidth/2+14,D=f.roofDepth/2+17;
     const ridgeX=x+(i%2?.055:-.035)*w, ridgeY=wallTop+w*(f.use==='fish'?.32:.29);
@@ -464,6 +465,7 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
     pennant=bunting.finish();pennant.position.set(0,4.14,-2.05);
   }
   return (air,seconds,env,player,camera)=>{
+    if(animateHall)animateHall(env,player);
     if(animatePavilion)animatePavilion(air,seconds,player,camera,env);
     light.emissiveIntensity=env?.time==='night'?.82:env?.time==='evening'?.34:.03;
     if(pennant)pennant.rotation.y=.16*Math.sin(seconds*(1.6+.23*(air?.wind??1)));
