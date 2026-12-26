@@ -122,4 +122,7 @@ test('the northern dune saddle can be crossed off trail from the cape to the wes
       assert.ok(Math.abs(ground.walkY(x+20,z)-ground.walkY(x,z))<20);
   }
   assert.ok(world.props.some(p=>p.struct==='searock' && p.z>7000 && p.x>2300));
+  const umbrellas=world.props.filter(p=>M.objectType3d(p)==='parasol');
+  assert.ok(umbrellas.length>0);
+  assert.equal(umbrellas.some(p=>p.z>5740 && p.z<7100 && p.x-M.shoreX(world,p.z)>680),false);
 });

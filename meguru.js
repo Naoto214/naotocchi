@@ -3079,7 +3079,8 @@
       // Replace only the outcrops seated in this saddle with embedded shingle;
       // keep the two large end rocks and all prop indices used by seeded art.
       world.props=world.props.map(p=>{
-        if(p.x>1540 && p.x<2700 && p.z>5960 && p.z<6860 && objectType3d(p)==='parasol')
+        // Keep the beach umbrellas by the water, clear the drying dune inland.
+        if(p.z>5740 && p.z<7100 && p.x-shoreX(world,p.z)>680 && objectType3d(p)==='parasol')
           return {x:p.x,z:p.z,ang:p.ang,emoji:'🌿',layer:'ground',size:41,solid:false};
         if(!['duneridge','seacliff'].includes(p.struct) ||
             !['side','frame'].includes(p.layer) || p.x<1850 || p.x>2510 ||
