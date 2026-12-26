@@ -25,6 +25,8 @@ def main():
     parser.add_argument('--out',type=Path,required=True)
     parser.add_argument('--reduced',action='store_true')
     parser.add_argument('--look',action='store_true',help='drag the viewport to watch the surface while coming up')
+    parser.add_argument('--baseline',action='store_true',help='photograph the same approach with the authored dive comparison')
+    parser.add_argument('--grotto',action='store_true',help='walk the three shores of the surface spring before diving')
     cfg=parser.parse_args();cfg.out.mkdir(parents=True,exist_ok=True)
     with sync_playwright() as pw:
         opts={'executable_path':cfg.webkit} if cfg.webkit else {}
@@ -42,8 +44,9 @@ def main():
             route.fulfill(body=code.replace(needle,needle+'\n'+HOOK),content_type='text/javascript')
         page.route('**/art/coast/reef-passage.mjs*',observe)
         page.add_init_script('window.reefQA={samples:[],photos:{},direction:"down"};')
-        page.goto('http://127.0.0.1:'+str(cfg.port)+URL,wait_until='domcontentloaded',timeout=180000)
-        page.wait_for_function('window.__meguruRun?.renderer.reefPassageReady && __meguruRun.renderer.stats3d()?.coastArt?.state==="ready"',timeout=180000)
+        page.goto('http://127.0.0.1:'+str(cfg.port)+URL+('&coastDive=0' if cfg.baseline else ''),wait_until='domcontentloaded',timeout=180000)
+        page.wait_for_function('window.__meguruRun?.renderer.stats3d()?.coastArt?.state==="ready"',timeout=180000)
+        if not cfg.baseline:page.wait_for_function('window.__meguruRun.renderer.reefPassageReady',timeout=90000)
         def state():
             return page.evaluate("""()=>{const r=__meguruRun;return {id:r.world.regionId,x:r.player.x,z:r.player.z,
                  button:document.querySelector('#mgrTalk').textContent,three:r.renderer.is3D};}""")
@@ -52,6 +55,22 @@ def main():
         # Collision-free approach to the shelf, in the mainland's survey frame.
         try:
             for point in WAYPOINTS[1:]:page.evaluate(WALK,point)
+            if cfg.grotto:
+                if not cfg.baseline:page.wait_for_function("window.__meguruRun?.renderer.stats3d()?.coastArt?.grotto",timeout=120000)
+                result['springApproaches']=[]
+                for label,route in [('south',[]),('east',[(470,6212),(529,6298),(535,6358)]),
+                       ('southwest',[(529,6298),(470,6212),(386,6150),(278,6148),(181,6196)]),
+                       ('gate',[(278,6148),(386,6150),(400,6200)])]:
+                    steps=[page.evaluate(WALK,point) for point in route]
+                    camera=page.evaluate("""()=>{const r=__meguruRun,p=r.world.spots.find(s=>s.id==='seacave'),s=r.world.tidalGrotto||{x:p.x-78,z:p.z+158};r.sim.setCameraMotion(false);
+                      r.sim.camera.yaw=Math.atan2(s.x-r.player.x,s.z-r.player.z);r.sim.camera.pitch=.29;
+                      return {x:r.player.x,z:r.player.z,yaw:r.sim.camera.yaw};}""")
+                    page.evaluate('new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)))')
+                    page.locator('.mgr-wrap').screenshot(path=str(cfg.out/('spring-'+label+'.jpg')),type='jpeg',quality=88,timeout=120000)
+                    result['springApproaches'].append(dict(label=label,steps=steps,camera=camera))
+                if cfg.baseline:
+                    result['authoredSpringAbsent']=page.evaluate('!__meguruRun.world.tidalGrotto && !__meguruRun.renderer.reefPassageReady');save();return
+                result['springSurvey']=page.evaluate('()=>{const r=__meguruRun,s=r.world.tidalGrotto;return {x:s.x,z:s.z,water:s.waterY,gate:[400,6200],gateGround:r.renderer.reliefHeight(400,6200),centreBed:r.renderer.reliefHeight(s.x,s.z)};}')
             result['cave']=state();save()
             use_action(page,'もぐる')
             page.wait_for_function('window.__meguruRun.world.regionId==="deepsea" && document.querySelector("#mgrTravel").disabled===false && !document.querySelector("meter[aria-label*=サンゴ礁]")?.offsetWidth',timeout=180000)

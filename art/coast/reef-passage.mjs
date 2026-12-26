@@ -134,14 +134,14 @@ export function createReefPassage(T){
   // A fixed surface opening with moving sun ripples, traced from the camera
   // towards a horizontal plane. Looking up and descending changes its size.
   const uniforms={waterColor:{value:new T.Color()},surfaceColor:{value:new T.Color('#bde5c9')},
-    shaftOrigin:{value:new T.Vector3()},t:time,sunPower:strength};
+    shaftOrigin:{value:new T.Vector3()},mouth:{value:new T.Vector3()},t:time,sunPower:strength};
   const haze=keep(new T.ShaderMaterial({uniforms,side:T.BackSide,depthWrite:false,
     vertexShader:`varying vec3 worldPoint;void main(){vec4 w=modelMatrix*vec4(position,1.);worldPoint=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
-    fragmentShader:`varying vec3 worldPoint;uniform vec3 waterColor,surfaceColor,shaftOrigin;uniform float t,sunPower;
+    fragmentShader:`varying vec3 worldPoint;uniform vec3 waterColor,surfaceColor,shaftOrigin,mouth;uniform float t,sunPower;
       void main(){vec3 ray=normalize(worldPoint-cameraPosition);float climb=clamp(ray.y*.72+.40,0.,1.);
-        float travel=(shaftOrigin.y+340.-cameraPosition.y)/max(.001,ray.y);
-        vec2 hit=cameraPosition.xz+ray.xz*travel-shaftOrigin.xz-vec2(-330.,150.);
-        float mouth=(1.-smoothstep(250.,720.,length(hit)))*smoothstep(.035,.43,ray.y);
+        float travel=(shaftOrigin.y+2.-cameraPosition.y)/max(.001,ray.y);
+        vec2 hit=cameraPosition.xz+ray.xz*travel-shaftOrigin.xz-mouth.xy;
+        float mouth=(1.-smoothstep(mouth.z*.58,mouth.z*1.53,length(hit)))*smoothstep(.035,.43,ray.y)*step(0.,travel);
         float ripple=.72+.28*cos(hit.x*.023+sin(hit.y*.018+t*.62))*cos(hit.y*.027-t*.44);
         vec3 c=mix(waterColor*.40,waterColor*1.36,climb);
         c=mix(c,surfaceColor,clamp(mouth*ripple*sunPower,0.,1.));
@@ -177,7 +177,9 @@ export function createReefPassage(T){
     strength.value=sunFactor;
     time.value=trip.reduced?0:now*.001;
     ridge.position.set(anchor.x,anchor.y+depth,-anchor.z);
-    uniforms.shaftOrigin.value.copy(ridge.position);dome.position.copy(camera.position);
+    uniforms.shaftOrigin.value.copy(ridge.position);
+    uniforms.mouth.value.set(trip.mouth?.dx??0,-(trip.mouth?.dz??0),trip.mouth?.r??124);
+    dome.position.copy(camera.position);
     fog.color.copy(surfaceTint).lerp(deepTint,fraction).multiplyScalar(.67+.33*sunFactor);
     fog.density=.00072+fraction*.00033;
     uniforms.waterColor.value.copy(fog.color);scene.background=fog.color;
