@@ -17,28 +17,46 @@ function recent(){
 export function openCameraRoll(host,shutter,where,onClose,revisit){
   const sheet=document.createElement('section');
   sheet.setAttribute('aria-label','浜の写真帳');
-  sheet.style.cssText='position:absolute;inset:auto 3% 3%;max-height:87%;overflow:auto;padding:12px;background:#fff7e8;color:#2b423f;border:1px solid #9b987f;border-radius:12px;z-index:12;box-shadow:0 4px 16px #24383444';
+  sheet.style.cssText='position:absolute;inset:auto 3% 3%;max-height:87%;overflow:auto;padding:12px;line-height:1.45;touch-action:pan-y;background:#fff7e8;color:#2b423f;border:1px solid #9b987f;border-radius:12px;z-index:12;box-shadow:0 4px 16px #24383444';
   const heading=document.createElement('strong'),tip=document.createElement('p'),photos=document.createElement('div');
   heading.textContent='浜の写真帳';tip.textContent='最近の6枚をこのブラウザに残せます。';
   tip.setAttribute('role','status');tip.style.margin='.35em 0';
   const controls=document.createElement('div');controls.style.cssText='display:flex;gap:8px;align-items:center;margin-bottom:6px';
   const take=document.createElement('button'),close=document.createElement('button');take.type=close.type='button';take.textContent='この景色を撮る';close.textContent='閉じる';
   controls.append(take,close);sheet.append(heading,tip,controls,photos);host.appendChild(sheet);take.focus();
-  close.onclick=()=>{sheet.remove();onClose();};
-  function refresh(){
+  let shownChart,chartTimer;
+  function closeRoll(){
+    clearInterval(chartTimer);sheet.remove();onClose();
+  }
+  close.onclick=closeRoll;
+  function refresh(explainChart=false){
+    shownChart=revisit?.chart();
+    let offChart=false;
     photos.replaceChildren();
     for(const item of recent().reverse()){
       const figure=document.createElement('figure');figure.style.cssText='display:grid;grid-template-columns:88px 1fr;align-items:center;gap:8px;margin:6px 0;padding-top:6px;border-top:1px solid #c9c3af';
       const img=document.createElement('img');img.src=item.picture;img.alt=item.label;img.width=88;img.style.borderRadius='4px';
       const caption=document.createElement('figcaption');caption.append(document.createTextNode(item.label+' '));
       const download=document.createElement('a');download.href=item.picture;download.download='めぐる-'+item.id+'.jpg';download.textContent='写真を保存';caption.appendChild(download);
-      if(item.chart && item.chart===revisit?.chart() && [item.x,item.z,item.yaw].every(Number.isFinite)){
+      const hasLocation=item.chart && [item.x,item.z,item.yaw].every(Number.isFinite);
+      if(hasLocation && item.chart!==shownChart)offChart=true;
+      if(hasLocation && item.chart===shownChart){
         const find=document.createElement('button');
         find.type='button';find.textContent='撮影地点の方角';
-        find.onclick=()=>{sheet.remove();onClose();revisit.guide(item);};
+        find.onclick=()=>{
+          if(item.chart!==revisit.chart()){
+            refresh(true);return;
+          }
+          closeRoll();revisit.guide(item);
+        };
         caption.append(' ',find);
       }
       figure.append(img,caption);photos.appendChild(figure);
+    }
+    if(explainChart){
+      if(revisit && !shownChart)tip.textContent='航海中です。撮影地点の案内は、撮った地域で下船すると使えます。';
+      else if(offChart)tip.textContent='ほかの地域で撮った写真は、その地域に戻ると撮影地点を案内できます。';
+      else tip.textContent='最近の6枚をこのブラウザに残せます。';
     }
   }
   take.onclick=async()=>{
@@ -56,5 +74,11 @@ export function openCameraRoll(host,shutter,where,onClose,revisit){
     }catch{tip.textContent='写真を取り込めませんでした。もう一度撮影してください。';}
     finally{take.disabled=false;}
   };
-  refresh();
+  refresh(true);
+  // The album can stay open as the ship sails. Query only the current chart
+  // until it changes, so the pictures and focus stay put on the same shore.
+  if(revisit)chartTimer=setInterval(()=>{
+    if(!sheet.isConnected){clearInterval(chartTimer);return;}
+    if(shownChart!==revisit.chart())refresh(true);
+  },350);
 }

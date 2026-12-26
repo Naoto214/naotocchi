@@ -859,7 +859,7 @@ function* sampleTerrain(world,M,objects,sliceRows) {
   // キャラの 足もと: 道 / spot の 上は 0(橋の 上は 床の 高さ)、そと は 地形(池 / 小川の 中では 水面 ちかく まで)
   const decks = crossings.filter((c) => c.kind === 'bridge').concat(gullies);
   const walkY = (x, z) => {
-    const dockY = world.harbour && M.harbourDeckY(world.harbour.dock, x, z);
+    const dockY = world.harbour && M.harbourDeckY(M.pierAtZ(world.harbour,z), x, z);
     if (dockY != null) return dockY;
     const shelfY=M.reefShelfY?.(world,x,z);
     if(shelfY!=null)return Math.max(surfaceY(x,z),shelfY);
@@ -2080,18 +2080,20 @@ function create3DRenderer(M, o, onLost) {
       const beam = (x, y, z, width, height, depth, color, tilt = 0) =>
         push('wbox', { x, y, z: -z, sx: width/2, sy: height, sz: depth/2, ry: 0, rz: tilt, color, tint: .5 });
       // Deck, ramp and boarding use the same surface, including the water-side edge.
-      const span = dock.ramp - dock.end, count = Math.ceil(span/18);
-      for (let i=0; i<count; i++) {
-        const x = dock.end + (i+.5)*span/count;
-        beam(x,dock.height-5,dock.z,span/count-.5,5,2*dock.halfWidth,i%3 ? '#ae865c' : '#b89369');
-      }
-      const run = dock.land-dock.ramp, slope = -Math.atan2(dock.height,run);
-      beam(dock.ramp+run/2, dock.height/2-4,dock.z,Math.hypot(run,dock.height),4,2*dock.halfWidth,'#ae865c',slope);
-      const spans=Math.ceil(span/118);
-      for(let i=0;i<=spans;i++) {
-        const x=dock.end+8+i*(span-16)/spans;
-        beam(x,dock.height-11,dock.z,12,6,2*dock.halfWidth,'#79583d');
-        for(const side of [-1,1]) beam(x,-84,dock.z+side*(dock.halfWidth-5),9,dock.height+79,9,'#564836');
+      for (const dock of world.harbour.piers ?? [world.harbour.dock]) {
+        const span = dock.ramp - dock.end, count = Math.ceil(span/18);
+        for (let i=0; i<count; i++) {
+          const x = dock.end + (i+.5)*span/count;
+          beam(x,dock.height-5,dock.z,span/count-.5,5,2*dock.halfWidth,i%3 ? '#ae865c' : '#b89369');
+        }
+        const run = dock.land-dock.ramp, slope = -Math.atan2(dock.height,run);
+        beam(dock.ramp+run/2, dock.height/2-4,dock.z,Math.hypot(run,dock.height),4,2*dock.halfWidth,'#ae865c',slope);
+        const spans=Math.ceil(span/118);
+        for(let i=0;i<=spans;i++) {
+          const x=dock.end+8+i*(span-16)/spans;
+          beam(x,dock.height-11,dock.z,12,6,2*dock.halfWidth,'#79583d');
+          for(const side of [-1,1]) beam(x,-84,dock.z+side*(dock.halfWidth-5),9,dock.height+79,9,'#564836');
+        }
       }
       ferry=passengerFerry(sc,keep,M.ACTOR_SIZE,M.FERRY_BROW_ALONG);
       if(/[?&]harborLife=1(?:&|$)/.test(globalThis.location?.search||'')){

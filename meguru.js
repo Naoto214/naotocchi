@@ -2603,13 +2603,18 @@
     }
     // All dimensions are in the same local coordinates as the coastal spots and shoreline.
     const FERRY_BROW_ALONG = 1.48; // aft of the waterline origin, in actor heights
-    function makeHarbour(world) {
-      const spot = id => world.spots.find(q => q.id === id);
-      const island = world.regionId === 'jungle', boardingSpot = island ? 'islandPier' : 'breakwater';
-      const quay = spot(boardingSpot), apron = spot('quay'), z = quay.z;
+    function passengerBerth(quay, apron) {
+      const z = quay.z;
       const dock = { z, end: quay.x - 72, ramp: apron.x - 200, land: apron.x, halfWidth: 62, height: 55 };
       const berth = { x: quay.x - FERRY_BROW_ALONG * ACTOR_SIZE, z: z + dock.halfWidth + ACTOR_SIZE*2.7/2 + 14 };
       const landing = { x: quay.x, z: z + dock.halfWidth - 20, heading: Math.PI/2 };
+      return { dock, berth, landing };
+    }
+    function makeHarbour(world) {
+      const spot = id => world.spots.find(q => q.id === id);
+      const island = world.regionId === 'jungle', boardingSpot = island ? 'islandPier' : 'breakwater';
+      const quay = spot(boardingSpot), apron = spot('quay');
+      const { dock, berth, landing } = passengerBerth(quay, apron);
       // The facade, collision and furniture use the same measured floor plan.
       function room(id, label, left, front, widths, depths, roof, use) {
         const width = widths * ACTOR_SIZE, depth = depths * ACTOR_SIZE;
@@ -2648,6 +2653,7 @@
         const panorama=query.get('seaScenery')==='1';
         artStudy={variant,panorama,harborLife:panorama && variant==='B' && query.get('harborLife')==='1',
           x:670,z:4450,rack:{x:market.x-market.width/2-75,z:market.z-market.depth/2+90,width:54,depth:150}};
+        if (artStudy.harborLife && query.get('coastHinterland') === '1' && query.get('coastOuterPort') === '1') artStudy.outerPort = true;
       }
       if(artStudy?.harborLife){
         // Face the selling aisle towards the shore approach. Collision posts,
@@ -2663,7 +2669,33 @@
         // The third laurel shades the eastern verge outside the market doorway.
         artStudy.shadeTrees=[{x:1270,z:5395,h:412},{x:1165,z:5510,h:439},{x:1475,z:4715,h:363}];
       }
-      return { dock, berth, landing, boardingSpot, facilities, canvasProps, artStudy };
+      return { dock, piers:[dock], berth, landing, boardingSpot, facilities, canvasProps, artStudy };
+    }
+    // The market keeps its working fishing jetty. Relocate only the passenger
+    // stop after the original shoreline has been surveyed, so the cape and bay
+    // remain the same across the two private walking trials.
+    function attachOuterPort(world) {
+      const harbour = world.harbour;
+      const gate = world.spots.find(s => s.id === harbour.boardingSpot);
+      const access = world.spots.find(s => s.id === 'quay');
+      gate.x -= 1450;
+      gate.z -= 1150;
+      access.z = gate.z;
+      access.x = shoreX(world, gate.z) + 72;
+      const fishingPier = harbour.dock;
+      Object.assign(harbour, passengerBerth(gate, access), { fishingPier });
+      harbour.piers = [harbour.dock, fishingPier];
+      harbour.mapMinX = Math.min(world.minX, harbour.dock.end - 40);
+      Object.assign(harbour.canvasProps[0], harbour.berth);
+      for (const s of world.segments) {
+        if (s.a === access || s.b === access || s.a === gate || s.b === gate) {
+          s.len = Math.hypot(s.b.x - s.a.x, s.b.z - s.a.z);
+        }
+      }
+    }
+    function pierAtZ(harbour, z) {
+      const pier = harbour?.fishingPier;
+      return pier && Math.abs(z-pier.z) <= pier.halfWidth ? pier : harbour?.dock;
     }
     function onHarbourPlot(world,x,z,reach) {
       const study=world.harbour?.artStudy;
@@ -2712,11 +2744,14 @@
       jungle: [{ spot: 'entry', kind: 'ferry', label: '港・海岸行きのりば', icon: '⚓' }]
     };
     function publicDestinations(world) {
-      return (destinations[world.regionId] || []).flatMap(d => {
+      const targets = (destinations[world.regionId] || []).flatMap(d => {
         const id = d.kind === 'ferry' && world.harbour ? world.harbour.boardingSpot : d.spot;
         const spot = world.spots.find(s => s.id === id);
         return spot ? [{ ...d, spot: id, x: spot.x, z: spot.z }] : [];
       });
+      if (world.harbour?.fishingPier) targets.push({ ...world.harbour.artStudy.fishing,
+        spot:'fishingJetty', label:'魚市場の釣り桟橋', icon:'🎣' });
+      return targets;
     }
     function computeMapData(world, rec) {
       const L = worldLayers(world);
@@ -2779,7 +2814,7 @@
       const denom = openSpots.length + foundSecrets;
       return {
         regionId: world.regionId, len: world.len, halfW: world.halfW,
-        ...(world.hinterland?{minX:world.minX,maxX:world.maxX}:{}),
+        ...(world.hinterland?{minX:world.harbour?.mapMinX ?? world.minX,maxX:world.maxX}:{}),
         ground: world.ground, terrain: world.expeditionWetland ? {kind:'creek',half:56,pts:world.expeditionWetland.pts.map(p=>[p.x,p.z,p.w])} : world.terrain || null, streaming: L.streaming,
         zones, spots, spotsHidden, paths, landmarks, destinations: publicDestinations(world),
         here: rec.here || null,
@@ -3138,6 +3173,7 @@
           world.terrain = { kind: 'coast', side, pts };
           const xs = pts.map((q) => q[0]);
           if (side < 0) world.minX = Math.min(...xs); else world.maxX = Math.max(...xs);
+          if (world.harbour?.artStudy?.outerPort) attachOuterPort(world);
         } else if (t.kind === 'river' || t.kind === 'chasm') {
           // せかいを たてに よこぎる みずの すじ(はしの ある ところで みちが わたる)
           world.terrain = { kind: t.kind, pts: t.pts.map((q) => q.slice()), half: t.half || (t.kind === 'river' ? 165 : 210) };
@@ -3611,7 +3647,7 @@
         yield;
       }
       if (world.harbour) {
-        const { dock } = world.harbour;
+        const { piers } = world.harbour;
         world.marks = (world.marks || []).filter(p => !onHarbourPlot(world,p.x,p.z,p.size||15));
         world.props = world.props.filter(p => {
           if(world.harbour.artStudy?.harborLife && p.z>3180 && p.z<4470 &&
@@ -3620,11 +3656,11 @@
           if (regionId==='sea' && objectType3d(p)==='house' && !p.landmark) return false;
           if (onHarbourPlot(world,p.x,p.z,Math.max(30,(p.size||60)*.8))) return false;
           if (p.landmark || p.mid) return true;
-          if (regionId === 'jungle' || Math.abs(p.z-dock.z) < 620) {
+          if (regionId === 'jungle' || piers.some(dock => Math.abs(p.z-dock.z) < 620)) {
             const margin = Math.max(26, propVisualHalf(p));
             if (p.x - margin < Math.max(shoreX(world,p.z),shoreX(world,p.z-margin),shoreX(world,p.z+margin))) return false;
           }
-          if (p.x > dock.end-110 && p.x < dock.land+40 && Math.abs(p.z-dock.z) < 130) return false;
+          if (piers.some(dock => p.x > dock.end-110 && p.x < dock.land+40 && Math.abs(p.z-dock.z) < 130)) return false;
           return true;
         });
       }
@@ -4435,7 +4471,7 @@
       }
       const shelf=world.harbour?.artStudy?.reefWalk;
       if(shelf && Math.abs(pt.z-shelf.z)<=shelf.half-13)lo=sx-shelf.reach+16;
-      const dock = world.harbour?.dock;
+      const dock = pierAtZ(world.harbour, pt.z);
       if (dock && Math.abs(pt.z - dock.z) <= dock.halfWidth - 8) lo = Math.min(lo, dock.end + 8);
       pt.x = clamp(pt.x, lo, hi); pt.z = clamp(pt.z, RULES.zMargin, (world.hinterland?.northLimit(pt.x)??world.len) - RULES.zMargin); return pt;
     }
@@ -4531,7 +4567,7 @@
         const shelf=world.harbour?.artStudy?.reefWalk;
         if(shelf && reefShelfY(world,ox,oz)!==null && nx<shoreX(world,nz)+30)
           pt.z=clamp(nz,shelf.z-shelf.half+13,shelf.z+shelf.half-13);
-        const dock = world.harbour?.dock;
+        const dock = pierAtZ(world.harbour, oz);
         if (dock && harbourDeckY(dock, ox, oz) !== null && nx < shoreX(world, nz) + 30)
           pt.z = clamp(nz, dock.z - dock.halfWidth + 8, dock.z + dock.halfWidth - 8);
         clampToWorld(pt, world);
@@ -6891,8 +6927,7 @@
         drawDistant(world, e, light, tl, now); // Phase 4D-2
         if (mood.fog > 0.02) { const fc = (SKY_OVERRIDE[world.regionId] || tl.sky)[1]; ctx.fillStyle = shade(fc, wl, '#ffffff', 0); ctx.globalAlpha = Math.min(0.85, mood.fog * 1.3); ctx.fillRect(0, HOR - H * 0.17, W, H * 0.17 + 4); ctx.globalAlpha = 1; }
         drawGround(world, e, tl, wl, light, now);
-        if (world.harbour) {
-          const d = world.harbour.dock;
+        for (const d of world.harbour?.piers || []) {
           ctx.fillStyle = sh('#aa8257');
           fillWorldPoly([[d.end,d.z-d.halfWidth],[d.land,d.z-d.halfWidth],[d.land,d.z+d.halfWidth],[d.end,d.z+d.halfWidth]]);
         }
@@ -10352,6 +10387,7 @@
         trans = { g, plan, voyage, t: 0, phase: plan.phases[0], swapped: false, released: false, first: false, keep: pad.vector() };
         setAct(null);
         if (voyage) {
+          if(Number.isFinite(destination?.photoYaw))guide.onclick();
           trans.duration=reducedMotion ? 8 : 24;
           if (/[?&]harborLife=1(?:&|$)/.test(q) && /[?&]seaScenery=1(?:&|$)/.test(q) && /[?&]coastArt=B(?:&|$)/.test(q)){
             trans.passageWind=renderer.soundscape?.()?.air?.wind ?? .5;
@@ -11464,7 +11500,7 @@
       return { stop, layoutInfo, foundInfo, quietMark: quietMarkInfo, spotLevel, openMap, closeMap: () => { if (mapScreen) mapScreen.close(); }, get mapOpen() { return !!mapScreen; }, get mapScreen() { return mapScreen; }, get running() { return running; }, sim, renderer, exprQa, get world() { return sim.world; }, get party() { return sim.party; }, get player() { return sim.player; }, talk, enterWorld, get nearest() { return sim.nearest; }, setPlayer(x, z) { sim.setPlayer(x, z); }, get canvasSize() { return { W, H }; }, get corridor() { return corridorInfo(); }, get corridorStats() { return corrStats; } };
     }
 
-    return { socialSession, computeMapData, prepareExpressions, suspendExpressions: () => expressionView?.suspend(), expressionEvents: expressionView?.session, resetExpressions: () => expressionView?.reset(), mapSpotShown, WORLD_GEOGRAPHY, REGION_FRAME, REGION_LAYER_Y, FRAMED_REGIONS, hasFrame, regionFrame, toGlobal, toLocal, dirToGlobal, dirToLocal, yawToGlobal, yawToLocal, CORRIDOR_STAGE_LEN, CORRIDOR_WAY_FACTOR, worldCorridors, orientCorridor, corridorsFrom, corridorDirection, corridorGraph, findRegionRoute, compassLabel, DISTANT_KIND_OF, DISTANT_RULES, distantFeatures, distantRegistry, distantInView, visibleDistant, CORRIDOR_STAGE_WALK, CORRIDOR_TURN_SPREAD, corridorTurnSpread, CORRIDOR_WIDTH, CORRIDOR_TERRAIN_WIDTH, CORRIDOR_STATE_KEYS, walkCorridorSpecs, walkCorridorSpec, orientWalkCorridor, corridorHeadingAt, corridorStageAt, corridorMode, makeCorridorState, corridorEnterState, corridorExitPose, CONTINUOUS_WALK_ALLOWLIST, continuousWalkMode, corridorDistantBlend, CORRIDOR_COVER_SKIP, corridorCoverSkip, CORRIDOR_PRELOAD, CORRIDOR_PRELOAD_LEAD, CORRIDOR_PRELOAD_STATES, corridorPreloadAction, CORRIDOR_REGION_LOOK, CORRIDOR_REGION_TERRAIN, CORRIDOR_END_MIX, corridorStageLook, corridorSceneryEmojis, createCorridorWalk, worldMapPalette, worldMapLayout, drawWorldMap, WMAP_BOUNDS, worldMapSide, worldMapShape, worldTier1, worldCountable, worldMapData, seedWorldRegions, worldLinksFrom, WORLD_PROGRESS_WEIGHT, spotDiscoveryLevel, WORLDS, WORLD_STYLE, HABITAT, NORMAL_REGIONS, RULES, PATH_HALF, CAM_PROFILES, sampleGroundDetails, shoreX, harbourDeckY, reefShelfY, SCENERY_FAUNA, isFaunaEmoji, sceneryPools, auditSceneryFauna, auditSceneryCharacters, characterEmojiMap, SCENERY_CHARACTER_ALLOW, SPOT_STATUE_ALLOW, SCENERY_LINES, moodAt, buildRegistry, auditRegistry, auditScenery, sceneryEmojis, EMOJI_MIST, emojiMistFactor, EMOJI_VARY, emojiVary, RIVERMIST_STOPS, NIGHT_LIFT, LEAF_NIGHT, HORIZON_HAZE, LANDMARK_NEAR, landmarkNearAlpha, buildWorld, buildWorldSteps, worldLayers, STRUCT_ROLE, AREA_ROLE, SPOT_PROP_STRUCT, RENDER_TUNING, OCCLUDER_BOX, OCCLUDER_SHIFT, OCCLUDER_LAYERS, SWAY_AMOUNT, companionsOf, partyFormationSlots, PARTY_LOD, partyLod, talkLine, updateActor, wantActivity, spotLife, routeTo, goalFor, stepDistant, lifeTraits, RESIDENT_EMOTIONS, applyReaction, syncExpression, residentExpression, EXPRESSION_QA_RESIDENTS, expressionQaRegistry, LIFE, REGION_LIFE, SPOT_LIFE, TIME_LIFE, WEATHER_LIFE, createSimulation, createCanvasRenderer, start, pathKey, segKey, MARK_SIGHT, seedMapRecords, mapPalette, mapLayout, drawMap, openMapScreen, reachableSpots, pathSegments, nearestPath, onPath, facingOf, spriteFor, wrapAngle, COLLIDER, COLLIDER_ROLE, colliderOf, buildObstacles, buildCollisionGrid, collidersAt, resolveObstacles, collidesAt, penetrationAt, colliderPenetration, moveWithCollision, clampToWorld, standClear, STAND_CLEAR, setRandom, reenterDetail, TRANSITION, transitionPlan, transitionPhaseAt, transitionCover, wayBetween, regionGates, resolveGate, GATE_PICK, WORLD_THEME, WORLD_MOTION, WORLD_SPACE, REGION_LINE, SKY_OVERRIDE, GEO_AREA, GEO_ASPECT,
+    return { socialSession, computeMapData, prepareExpressions, suspendExpressions: () => expressionView?.suspend(), expressionEvents: expressionView?.session, resetExpressions: () => expressionView?.reset(), mapSpotShown, WORLD_GEOGRAPHY, REGION_FRAME, REGION_LAYER_Y, FRAMED_REGIONS, hasFrame, regionFrame, toGlobal, toLocal, dirToGlobal, dirToLocal, yawToGlobal, yawToLocal, CORRIDOR_STAGE_LEN, CORRIDOR_WAY_FACTOR, worldCorridors, orientCorridor, corridorsFrom, corridorDirection, corridorGraph, findRegionRoute, compassLabel, DISTANT_KIND_OF, DISTANT_RULES, distantFeatures, distantRegistry, distantInView, visibleDistant, CORRIDOR_STAGE_WALK, CORRIDOR_TURN_SPREAD, corridorTurnSpread, CORRIDOR_WIDTH, CORRIDOR_TERRAIN_WIDTH, CORRIDOR_STATE_KEYS, walkCorridorSpecs, walkCorridorSpec, orientWalkCorridor, corridorHeadingAt, corridorStageAt, corridorMode, makeCorridorState, corridorEnterState, corridorExitPose, CONTINUOUS_WALK_ALLOWLIST, continuousWalkMode, corridorDistantBlend, CORRIDOR_COVER_SKIP, corridorCoverSkip, CORRIDOR_PRELOAD, CORRIDOR_PRELOAD_LEAD, CORRIDOR_PRELOAD_STATES, corridorPreloadAction, CORRIDOR_REGION_LOOK, CORRIDOR_REGION_TERRAIN, CORRIDOR_END_MIX, corridorStageLook, corridorSceneryEmojis, createCorridorWalk, worldMapPalette, worldMapLayout, drawWorldMap, WMAP_BOUNDS, worldMapSide, worldMapShape, worldTier1, worldCountable, worldMapData, seedWorldRegions, worldLinksFrom, WORLD_PROGRESS_WEIGHT, spotDiscoveryLevel, WORLDS, WORLD_STYLE, HABITAT, NORMAL_REGIONS, RULES, PATH_HALF, CAM_PROFILES, sampleGroundDetails, shoreX, pierAtZ, harbourDeckY, reefShelfY, SCENERY_FAUNA, isFaunaEmoji, sceneryPools, auditSceneryFauna, auditSceneryCharacters, characterEmojiMap, SCENERY_CHARACTER_ALLOW, SPOT_STATUE_ALLOW, SCENERY_LINES, moodAt, buildRegistry, auditRegistry, auditScenery, sceneryEmojis, EMOJI_MIST, emojiMistFactor, EMOJI_VARY, emojiVary, RIVERMIST_STOPS, NIGHT_LIFT, LEAF_NIGHT, HORIZON_HAZE, LANDMARK_NEAR, landmarkNearAlpha, buildWorld, buildWorldSteps, worldLayers, STRUCT_ROLE, AREA_ROLE, SPOT_PROP_STRUCT, RENDER_TUNING, OCCLUDER_BOX, OCCLUDER_SHIFT, OCCLUDER_LAYERS, SWAY_AMOUNT, companionsOf, partyFormationSlots, PARTY_LOD, partyLod, talkLine, updateActor, wantActivity, spotLife, routeTo, goalFor, stepDistant, lifeTraits, RESIDENT_EMOTIONS, applyReaction, syncExpression, residentExpression, EXPRESSION_QA_RESIDENTS, expressionQaRegistry, LIFE, REGION_LIFE, SPOT_LIFE, TIME_LIFE, WEATHER_LIFE, createSimulation, createCanvasRenderer, start, pathKey, segKey, MARK_SIGHT, seedMapRecords, mapPalette, mapLayout, drawMap, openMapScreen, reachableSpots, pathSegments, nearestPath, onPath, facingOf, spriteFor, wrapAngle, COLLIDER, COLLIDER_ROLE, colliderOf, buildObstacles, buildCollisionGrid, collidersAt, resolveObstacles, collidesAt, penetrationAt, colliderPenetration, moveWithCollision, clampToWorld, standClear, STAND_CLEAR, setRandom, reenterDetail, TRANSITION, transitionPlan, transitionPhaseAt, transitionCover, wayBetween, regionGates, resolveGate, GATE_PICK, WORLD_THEME, WORLD_MOTION, WORLD_SPACE, REGION_LINE, SKY_OVERRIDE, GEO_AREA, GEO_ASPECT,
       // 3D prototype(meguru-3d.mjs が つかう。2D では つかわない)
       WORLD3D_REGIONS, REGION3D, SEM3D, HIDDEN3D, LANDMARK3D_TYPE, discoveryNotice, world3dOn, relocateRoadSolids3d, worldObjects3d, objectType3d, sceneDressing3d, nearestPath, streams3d, streamDist3d, OBJ3D_HEAD, ACTOR_SIZE, FERRY_BROW_ALONG, glyphSprite, imageFor, TIME_LIGHT, WEATHER_LIGHT, VERBS };
   };

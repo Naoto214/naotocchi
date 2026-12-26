@@ -27,7 +27,7 @@
       "yaw": -2.4958208303518914,
       "pitch": -0.39,
       "label": "魚棚の表通り・夏・昼・晴れ",
-      "bytes": 41915
+      "bytes": 42483
     },
     "yawAfterGuidance": 0,
     "teleports": 0,
@@ -38,6 +38,24 @@
       "aligned"
     ],
     "bearingOnlyPhoto": "aligned",
+    "ferryBoundary": {
+      "departingGuideCleared": true,
+      "foreignGuideButtons": 0,
+      "staleClickBlockedAtSea": true,
+      "staleClickBlockedOnIsland": true,
+      "labelAtSea": {
+        "height": 46.375,
+        "lineHeight": "23.200001px",
+        "textHeight": 45.1875
+      },
+      "labelOnIsland": {
+        "height": 46.375,
+        "lineHeight": "23.200001px",
+        "textHeight": 45.1875
+      },
+      "restoredAtHomePort": 2,
+      "revisitAfterReturnMovedPlayer": false
+    },
     "errors": []
   }
 }

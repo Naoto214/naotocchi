@@ -136,7 +136,7 @@ export function atlasLocal(data){
     const upland=world.expeditionWetland?.region(x/scale,z/scale);
     return {h:wet?0:height,color:wet?'#64acb3':upland==='snow'?'#dfebe9':upland==='mountain'?'#a09b83':land};
   };
-  const minX=(world.minX??-world.halfW)*scale,maxX=(world.maxX??world.halfW)*scale,len=world.len*scale;
+  const minX=(world.harbour?.mapMinX??world.minX??-world.halfW)*scale,maxX=(world.maxX??world.halfW)*scale,len=world.len*scale;
   const m=mesh(42,75,[minX,maxX,0,len],sample);
   const contours=[],lakeBanks=[];
   if(world.expeditionWetland){
@@ -175,7 +175,15 @@ export function atlasLocal(data){
   if(world.expeditionWetland||world.hinterland)for(const {a,b} of world.segments)lines.push(mapPath([a,b]));
   const shelf=world.harbour?.artStudy?.reefWalk;
   if(shelf){const bank=shore(world,shelf.z);lines.push([[bank*scale,shelf.z*scale],[(bank-shelf.reach)*scale,shelf.z*scale]]);markers.push({x:(bank-320)*scale,z:shelf.z*scale,label:'海食洞'});}
-  if(world.harbour){const p=world.harbour.dock;lines.push([[p.ramp*scale,p.z*scale],[p.end*scale,p.z*scale]]);}
+  if(world.harbour){
+    for(const p of world.harbour.piers ?? [world.harbour.dock]){
+      lines.push([[p.ramp*scale,p.z*scale],[p.end*scale,p.z*scale]]);
+    }
+    if(world.harbour.fishingPier){
+      const p=world.harbour.artStudy.fishing;
+      markers.push({x:p.x*scale,z:p.z*scale,label:'魚市場の釣り桟橋'});
+    }
+  }
   return {...m,markers,sample,lines,contours,lakeBanks,span:Math.max(len,maxX-minX)*1.18,cx:(minX+maxX)/2,cz:len/2};
 }
 function shaded(hex,k){

@@ -413,36 +413,37 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
     roofs.push({f,mesh:roof.finish()});
   }
 
-  const {dock}=world.harbour;
-  // Landward retaining stones and iron-banded rubbing piles under the deck.
-  // The gangway side is clear over its entire boarding width.
-  const edge=dock.z-dock.halfWidth+4, span=dock.ramp-dock.end;
-  const piles=Math.max(2,Math.round(span/108));
-  for(let i=0;i<=piles;i++){
-    const x=dock.end+12+(span-24)*i/piles;
-    street.rod([x,-32,-edge],[x,dock.height-1,-edge],8,'#6c5141',8);
-    for(const h of [6,23,40])street.rod([x,h,-edge],[x,h+3,-edge],8.8,iron,8);
-    if(i<piles)street.rod([x,-3,-edge],[x+(span-24)/piles,dock.height-13,-edge],3.4,wood);
-  }
-  if(harborLife){
-    // Paired bronze-edged cleats and planked rub rails give the pier its own
-    // silhouette. Keep the landward ramp and the boarding point entirely clear.
-    for(let i=0;i<=piles;i+=2){
-      const x=dock.end+15+(span-32)*i/piles,z=-edge+1;
-      street.box(x,dock.height-1,z,26,4,13,'#776955');
-      street.box(x,dock.height+2,z,9,6,7,'#655f51');
-      street.rod([x-15,dock.height+5,z],[x+15,dock.height+5,z],2.7,'#9b8965',7);
+  for (const dock of world.harbour.piers ?? [world.harbour.dock]) {
+    // Landward retaining stones and iron-banded rubbing piles under the deck.
+    // The gangway side is clear over its entire boarding width.
+    const edge=dock.z-dock.halfWidth+4, span=dock.ramp-dock.end;
+    const piles=Math.max(2,Math.round(span/108));
+    for(let i=0;i<=piles;i++){
+      const x=dock.end+12+(span-24)*i/piles;
+      street.rod([x,-32,-edge],[x,dock.height-1,-edge],8,'#6c5141',8);
+      for(const h of [6,23,40])street.rod([x,h,-edge],[x,h+3,-edge],8.8,iron,8);
+      if(i<piles)street.rod([x,-3,-edge],[x+(span-24)/piles,dock.height-13,-edge],3.4,wood);
     }
-    // Mooring ropes hang along the outer face. The boarding edge and ramp keep
-    // their full walkable width. Rust caps and salt stains sit below the planks.
-    for(let i=0;i<piles;i++){
-      const x=dock.end+12+(span-24)*i/piles,dx=(span-24)/piles,z=-edge+8;
-      for(let j=0;j<6;j++){
-        const point=k=>[x+dx*k/6,dock.height-7-13*Math.sin(k*Math.PI/6),z];
-        street.rod(point(j),point(j+1),1.55,'#b89663',6);
+    if(harborLife){
+      // Paired bronze-edged cleats and planked rub rails give the pier its own
+      // silhouette. Keep the landward ramp and the boarding point entirely clear.
+      for(let i=0;i<=piles;i+=2){
+        const x=dock.end+15+(span-32)*i/piles,z=-edge+1;
+        street.box(x,dock.height-1,z,26,4,13,'#776955');
+        street.box(x,dock.height+2,z,9,6,7,'#655f51');
+        street.rod([x-15,dock.height+5,z],[x+15,dock.height+5,z],2.7,'#9b8965',7);
       }
-      for(const lift of [13,17])street.rod([x,lift,z-8],[x,lift+2.5,z-8],9.4,'#a38963',8);
-      street.box(x,dock.height-2,z-7,20,3,19,'#697676');
+      // Mooring ropes hang along the outer face. The boarding edge and ramp keep
+      // their full walkable width. Rust caps and salt stains sit below the planks.
+      for(let i=0;i<piles;i++){
+        const x=dock.end+12+(span-24)*i/piles,dx=(span-24)/piles,z=-edge+8;
+        for(let j=0;j<6;j++){
+          const point=k=>[x+dx*k/6,dock.height-7-13*Math.sin(k*Math.PI/6),z];
+          street.rod(point(j),point(j+1),1.55,'#b89663',6);
+        }
+        for(const lift of [13,17])street.rod([x,lift,z-8],[x,lift+2.5,z-8],9.4,'#a38963',8);
+        street.box(x,dock.height-2,z-7,20,3,19,'#697676');
+      }
     }
   }
   street.finish();lamps.finish();

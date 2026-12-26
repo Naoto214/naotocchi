@@ -68,8 +68,14 @@ async def exercise(key, chromium, with_engines):
             await page.get_by_role('button', name='この景色を撮る').click()
             await page.wait_for_function("""document.querySelector('[download$=".jpg"]')?.href.startsWith('data:image/jpeg;base64,')""")
             print(json.dumps({'market': 'ready', 'photograph': 'saved'}), flush=True)
-            await enter('林の草地から歩く', 'window.__meguruRun?.renderer?.is3D && __meguruRun.world.expeditionWetland')
+            await enter('以前の森の調査地を歩く', 'window.__meguruRun?.renderer?.is3D && __meguruRun.world.expeditionWetland')
             print(json.dumps({'wetland': 'ready'}), flush=True)
+            await enter('雪山から港へ下る',
+                        "window.__meguruRun?.world?.hinterland && Math.abs(__meguruRun.player.z-8855)<14")
+            print(json.dumps({'snowRidge': 'ready'}), flush=True)
+            await enter('外港案を市場から歩く',
+                        "window.__meguruRun?.world?.harbour?.fishingPier && __meguruRun.renderer.frames3d()>2")
+            print(json.dumps({'outerPort': 'ready'}), flush=True)
             if with_engines:
                 triangle_count = None
                 for engine in ('three', 'babylon'):

@@ -107,8 +107,9 @@ def run(page, port, baseline, candidate, out, poses, settle_frames):
         # Ground-follow height eases over rendered frames after large QA relocations.
         # Existing measurements used four animation callbacks, including approach transients.
         if settle_frames:
+            print('Settling',name,settle_frames,'rendered frames',flush=True)
             first=page.evaluate('__meguruRun.renderer.frames3d()')
-            page.wait_for_function('n=>__meguruRun.renderer.frames3d()>=n',arg=first+settle_frames,timeout=120000)
+            page.wait_for_function('n=>__meguruRun.renderer.frames3d()>=n',arg=first+settle_frames,timeout=600000)
         else:
             page.evaluate('()=>new Promise(r=>{let n=0;function tick(){if(++n===4)r();else requestAnimationFrame(tick)}tick()})')
         rows=page.evaluate('()=>new Promise(done=>window.captureTrees=done)')
@@ -144,7 +145,7 @@ def main():
           'browser':version,'settleFrames':args.settle_frames,'backend':'Linux Chromium ANGLE SwiftShader, iPhone 13 dimensions, DPR 1','views':rows}
     (args.out/'measurement.json').write_text(json.dumps(data,indent=2)+'\n')
     if not args.characterize and any(row['changedPixels'] for row in rows):
-        raise SystemExit('Canopy changes visible at the gameplay camera')
+        raise SystemExit('Canopy color buffers differ; see per-view pixel counts and magnitudes')
 
 
 if __name__=='__main__':

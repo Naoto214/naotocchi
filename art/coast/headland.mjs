@@ -127,7 +127,7 @@ export function addHeadland(T, scene, world, M, terr, keep) {
     // The market faces the sea through a smaller limestone spur on the other
     // side of its inlet. Its vault opens toward the working quay. It lies
     // completely beyond the bank, with clear water between it and the ferry.
-    const archZ=world.harbour.dock.z-380;
+    const archZ=(world.harbour.fishingPier ?? world.harbour.dock).z-380;
     const alongAt=u=>-70+878*u;
     const frontAt=u=>archZ-38*Math.sin(u*6.7)-69*u+14*Math.cos(23*u);
     const wave=(u,v)=>.48*Math.sin(22*u+2*v)+.29*Math.sin(51*u-3*v)+.23*Math.cos(104*u+5*v);

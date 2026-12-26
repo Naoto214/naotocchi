@@ -30,11 +30,17 @@
 
 写真帳は撮影したフレームから立ち位置・方角・上下の向きを保存する。違う季節や時刻に再訪すると「右を向く」「少し上を見る」などの案内で構図を合わせられる。過去の写真は保存されている方角を使う。WebKitで店主と浜の往復、鳥を見つける前後の会話、店主に向かって歩き続けたときの停止、上下両方向の写真案内、以前の写真を確認した。[店先の実画面比較](https://naotocchi-meguru-walk.kerzion214.chatgpt.site/evidence/expedition-auction-front.jpg) ・ [歩行と会話の実測](../../tools/meguru-3d-qa/expedition/fishmonger-photo-walk.json)
 
+### 二つの港と浜の再訪
+
+通常の市場前の乗り場に加え、同じ場所から歩き始める「外港案を市場から歩く」を設けた。外港では市場前に残る桟橋で釣りができ、船には南西の岸から乗る。岬の向こうに客船の船尾まで見える代わり、市場から乗船口までの徒歩は約2.4倍になる。コンセプトCとの構図比較と実際の徒歩の両方で判断できる。採用は保留。[同じ市場から見た6案](https://naotocchi-meguru-walk.kerzion214.chatgpt.site/evidence/expedition-outer-pier.jpg) ・ [実際の航路と入港位置](../../tools/meguru-3d-qa/expedition/OUTER-PIER.md)
+
+夏の夕方に店主の話を聞き、足あとからシロチドリを観察し、市場に戻って聞いた通りに岬の海食洞へ歩いた。壁の貝層を見て戻ると、店主が昔の浜と今の浜を結ぶ話をする。約1,560回の移動入力を通した往復で自動遷移は0件。写真帳を開いて島に向かった場合は下船後の再訪先を表示する。同じ写真を帰港後に選び直せる。[魚屋から海食洞への4場面](https://naotocchi-meguru-walk.kerzion214.chatgpt.site/evidence/expedition-shore-story.jpg) ・ [撮影場所へ戻る検証](../../tools/meguru-3d-qa/expedition/fishmonger-photo-walk.json)
+
 ### 港の見回しと水際の比較
 
 内陸の森は樹種と距離に合わせて樹冠の行列をまとめ、岩は視野に入る個体を元の順序で送る。桟橋の固定した画角で樹冠の描画は86回から3回になった。魚市場・桟橋・洞口の岩を各5方向から試した色比較は画素単位で一致。桟橋から見えにくい299本の樹冠は、ほかの角度から見える可能性があるため残している。[樹冠の比較と再現手順](../../tools/meguru-3d-qa/expedition/CANOPY.md) ・ [岩の計測](../../tools/meguru-3d-qa/expedition/rock-submission-profile.json)
 
-新しい魚屋と岩・樹冠を組み合わせた途中版を、同じ六地域を歩ける `f8548ce1` と比べた。LinuxソフトウェアWebKit、338×323、描画倍率1、同時に回帰試験を実行する共有環境で、順序を反転して各2回。桟橋静止時は203→121描画、181,631→159,054三角形だった。実際に描いたフレーム数を測定秒数で割ると、市場の旋回は1.40→1.44 fps、桟橋の旋回は1.46→1.07 fpsだった。送信量は減り、操作中の持続速度にはなお改善が必要。iPhone実機での結果は未測定。[16回のサンプル](../../tools/meguru-3d-qa/expedition/harbor-visibility-frames.json)
+新しい魚屋と岩・樹冠を組み合わせた途中版を、同じ六地域を歩ける `f8548ce1` と比べた。LinuxソフトウェアWebKit、338×323、描画倍率1、同時に回帰試験を実行する共有環境で、順序を反転して各2回。桟橋静止時は203→121描画、181,631→159,054三角形だった。実際に描いたフレーム数を測定秒数で割ると、市場の旋回は1.40→1.44 fps、桟橋の旋回は1.46→1.07 fpsだった。送信量は減り、操作中の持続速度にはなお改善が必要。市場と桟橋の固定画面について、影の更新回数、描く画素数、水と地表の材質、GPUへの描画提出時間を別々に計測した。[1フレームの内訳](../../tools/meguru-3d-qa/expedition/FRAME-COST.md)iPhone実機での結果は未測定。[16回のサンプル](../../tools/meguru-3d-qa/expedition/harbor-visibility-frames.json)
 
 浅瀬では波の先端が斜めに切れて白くなり、引き波が細く砂に残る。空の太陽、水面の反射、音を動かすうねりと同期させた。客船の窓では同じ材質の中で客室の明かりを夕方から灯し、操舵室は弱く保つ。昼の船上・市場の比較は全画素一致、夜は船の近くで3,315画素に灯りが映り、描画回数は同じだった。[波打ち際の実画面](https://naotocchi-meguru-walk.kerzion214.chatgpt.site/evidence/expedition-shore-breakers.jpg) ・ [灯りの計測](../../tools/meguru-3d-qa/expedition/ferry-cabin-light.json)
 
