@@ -1,0 +1,9 @@
+view,baseline_calls,trial_calls,baseline_submitted_triangles,trial_submitted_triangles,additional_triangles,pixels_with_channel_delta_above_8_percent,baseline_gpu_query_median_ms,trial_gpu_query_median_ms
+market,106,106,129876,129876,0,0.0,650.9,517.42
+approach,60,63,137861,149326,11465,51.735,330.01,419.05
+bridge,60,63,134139,143323,9184,21.776,381.79,418.53
+outside,50,53,98076,106758,8682,12.541,,
+upstream,75,78,151797,164019,12222,19.861,245.65,281.63
+rootbank,51,54,104344,115303,10959,14.458,148.53,181.15
+grove,61,64,164533,172589,8056,0.026,,
+summit,97,97,214628,214628,0,0.016,,

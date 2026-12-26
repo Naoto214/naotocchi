@@ -1,0 +1,776 @@
+{
+  "market": {
+    "stats": [
+      {
+        "calls": 106,
+        "faces": 129876,
+        "added": [
+          {
+            "name": "alder:wood",
+            "instances": 1,
+            "faces": 5840
+          },
+          {
+            "name": "alder:shoots",
+            "instances": 1,
+            "faces": 3432
+          },
+          {
+            "name": "alder:ferns",
+            "instances": 84,
+            "faces": 72
+          }
+        ]
+      },
+      {
+        "calls": 106,
+        "faces": 129876,
+        "added": [
+          {
+            "name": "alder:wood",
+            "instances": 1,
+            "faces": 5840
+          },
+          {
+            "name": "alder:shoots",
+            "instances": 1,
+            "faces": 3432
+          },
+          {
+            "name": "alder:ferns",
+            "instances": 84,
+            "faces": 72
+          }
+        ]
+      }
+    ],
+    "x": 900,
+    "z": 5290,
+    "season": "summer",
+    "time": "day",
+    "weather": "sunny",
+    "automaticQuality": 1,
+    "gpuTimer": true,
+    "timestamp": {
+      "available": true,
+      "valid": true,
+      "ns": [
+        [
+          false,
+          822699314
+        ],
+        [
+          true,
+          710647793
+        ],
+        [
+          true,
+          502881138
+        ],
+        [
+          false,
+          478698216
+        ],
+        [
+          false,
+          699113001
+        ],
+        [
+          true,
+          483907133
+        ],
+        [
+          true,
+          529444614
+        ],
+        [
+          false,
+          497257417
+        ],
+        [
+          false,
+          692235895
+        ],
+        [
+          true,
+          504384744
+        ],
+        [
+          true,
+          576911251
+        ],
+        [
+          false,
+          615701298
+        ],
+        [
+          false,
+          686095982
+        ],
+        [
+          true,
+          534031590
+        ],
+        [
+          true,
+          505398052
+        ],
+        [
+          false,
+          538558319
+        ]
+      ]
+    }
+  },
+  "approach": {
+    "stats": [
+      {
+        "calls": 60,
+        "faces": 137861,
+        "added": [
+          {
+            "name": "alder:wood",
+            "instances": 1,
+            "faces": 5840
+          },
+          {
+            "name": "alder:shoots",
+            "instances": 1,
+            "faces": 3432
+          },
+          {
+            "name": "alder:ferns",
+            "instances": 55,
+            "faces": 72
+          }
+        ]
+      },
+      {
+        "calls": 63,
+        "faces": 149326,
+        "added": [
+          {
+            "name": "alder:wood",
+            "instances": 1,
+            "faces": 5840
+          },
+          {
+            "name": "alder:shoots",
+            "instances": 1,
+            "faces": 3432
+          },
+          {
+            "name": "alder:ferns",
+            "instances": 55,
+            "faces": 72
+          }
+        ]
+      }
+    ],
+    "x": 4000,
+    "z": 4296,
+    "season": "summer",
+    "time": "day",
+    "weather": "sunny",
+    "automaticQuality": 1,
+    "gpuTimer": true,
+    "timestamp": {
+      "available": true,
+      "valid": true,
+      "ns": [
+        [
+          false,
+          654649547
+        ],
+        [
+          true,
+          501957871
+        ],
+        [
+          true,
+          383719808
+        ],
+        [
+          false,
+          292730826
+        ],
+        [
+          false,
+          330988067
+        ],
+        [
+          true,
+          405620273
+        ],
+        [
+          true,
+          480985560
+        ],
+        [
+          false,
+          552521550
+        ],
+        [
+          false,
+          328624309
+        ],
+        [
+          true,
+          406021489
+        ],
+        [
+          true,
+          408099428
+        ],
+        [
+          false,
+          324667010
+        ],
+        [
+          false,
+          329024502
+        ],
+        [
+          true,
+          573130495
+        ],
+        [
+          true,
+          429993380
+        ],
+        [
+          false,
+          390423177
+        ]
+      ]
+    }
+  },
+  "bridge": {
+    "stats": [
+      {
+        "calls": 60,
+        "faces": 134139,
+        "added": [
+          {
+            "name": "alder:wood",
+            "instances": 1,
+            "faces": 5840
+          },
+          {
+            "name": "alder:shoots",
+            "instances": 1,
+            "faces": 3432
+          },
+          {
+            "name": "alder:ferns",
+            "instances": 41,
+            "faces": 72
+          }
+        ]
+      },
+      {
+        "calls": 63,
+        "faces": 143323,
+        "added": [
+          {
+            "name": "alder:wood",
+            "instances": 1,
+            "faces": 5840
+          },
+          {
+            "name": "alder:shoots",
+            "instances": 1,
+            "faces": 3432
+          },
+          {
+            "name": "alder:ferns",
+            "instances": 41,
+            "faces": 72
+          }
+        ]
+      }
+    ],
+    "x": 4095,
+    "z": 4413,
+    "season": "summer",
+    "time": "day",
+    "weather": "sunny",
+    "automaticQuality": 1,
+    "gpuTimer": true,
+    "timestamp": {
+      "available": true,
+      "valid": true,
+      "ns": [
+        [
+          false,
+          340452902
+        ],
+        [
+          true,
+          376327850
+        ],
+        [
+          true,
+          322848912
+        ],
+        [
+          false,
+          385399360
+        ],
+        [
+          false,
+          241948380
+        ],
+        [
+          true,
+          406099722
+        ],
+        [
+          true,
+          308615015
+        ],
+        [
+          false,
+          287220231
+        ],
+        [
+          false,
+          483837335
+        ],
+        [
+          true,
+          523338060
+        ],
+        [
+          true,
+          459568369
+        ],
+        [
+          false,
+          488905218
+        ],
+        [
+          false,
+          442746436
+        ],
+        [
+          true,
+          505284265
+        ],
+        [
+          true,
+          430962563
+        ],
+        [
+          false,
+          378189208
+        ]
+      ]
+    }
+  },
+  "outside": {
+    "stats": [
+      {
+        "calls": 50,
+        "faces": 98076,
+        "added": [
+          {
+            "name": "alder:wood",
+            "instances": 1,
+            "faces": 5840
+          },
+          {
+            "name": "alder:shoots",
+            "instances": 1,
+            "faces": 3432
+          },
+          {
+            "name": "alder:ferns",
+            "instances": 46,
+            "faces": 72
+          }
+        ]
+      },
+      {
+        "calls": 53,
+        "faces": 106758,
+        "added": [
+          {
+            "name": "alder:wood",
+            "instances": 1,
+            "faces": 5840
+          },
+          {
+            "name": "alder:shoots",
+            "instances": 1,
+            "faces": 3432
+          },
+          {
+            "name": "alder:ferns",
+            "instances": 46,
+            "faces": 72
+          }
+        ]
+      }
+    ],
+    "x": 4010,
+    "z": 4250,
+    "season": "summer",
+    "time": "day",
+    "weather": "sunny",
+    "automaticQuality": 1,
+    "gpuTimer": true
+  },
+  "upstream": {
+    "stats": [
+      {
+        "calls": 75,
+        "faces": 151797,
+        "added": [
+          {
+            "name": "alder:wood",
+            "instances": 1,
+            "faces": 5840
+          },
+          {
+            "name": "alder:shoots",
+            "instances": 1,
+            "faces": 3432
+          },
+          {
+            "name": "alder:ferns",
+            "instances": 57,
+            "faces": 72
+          }
+        ]
+      },
+      {
+        "calls": 78,
+        "faces": 164019,
+        "added": [
+          {
+            "name": "alder:wood",
+            "instances": 1,
+            "faces": 5840
+          },
+          {
+            "name": "alder:shoots",
+            "instances": 1,
+            "faces": 3432
+          },
+          {
+            "name": "alder:ferns",
+            "instances": 57,
+            "faces": 72
+          }
+        ]
+      }
+    ],
+    "x": 4198,
+    "z": 4542,
+    "season": "summer",
+    "time": "day",
+    "weather": "sunny",
+    "automaticQuality": 1,
+    "gpuTimer": true,
+    "timestamp": {
+      "available": true,
+      "valid": true,
+      "ns": [
+        [
+          false,
+          475334184
+        ],
+        [
+          true,
+          281361423
+        ],
+        [
+          true,
+          347957990
+        ],
+        [
+          false,
+          228956920
+        ],
+        [
+          false,
+          368823880
+        ],
+        [
+          true,
+          266686539
+        ],
+        [
+          true,
+          281900891
+        ],
+        [
+          false,
+          214768771
+        ],
+        [
+          false,
+          245198092
+        ],
+        [
+          true,
+          247280228
+        ],
+        [
+          true,
+          304551049
+        ],
+        [
+          false,
+          214313322
+        ],
+        [
+          false,
+          251461494
+        ],
+        [
+          true,
+          303023681
+        ],
+        [
+          true,
+          277094368
+        ],
+        [
+          false,
+          246100604
+        ]
+      ]
+    }
+  },
+  "rootbank": {
+    "stats": [
+      {
+        "calls": 51,
+        "faces": 104344,
+        "added": [
+          {
+            "name": "alder:wood",
+            "instances": 1,
+            "faces": 5840
+          },
+          {
+            "name": "alder:shoots",
+            "instances": 1,
+            "faces": 3432
+          },
+          {
+            "name": "alder:ferns",
+            "instances": 52,
+            "faces": 72
+          }
+        ]
+      },
+      {
+        "calls": 54,
+        "faces": 115303,
+        "added": [
+          {
+            "name": "alder:wood",
+            "instances": 1,
+            "faces": 5840
+          },
+          {
+            "name": "alder:shoots",
+            "instances": 1,
+            "faces": 3432
+          },
+          {
+            "name": "alder:ferns",
+            "instances": 52,
+            "faces": 72
+          }
+        ]
+      }
+    ],
+    "x": 3990,
+    "z": 4325,
+    "season": "summer",
+    "time": "day",
+    "weather": "sunny",
+    "automaticQuality": 1,
+    "gpuTimer": true,
+    "timestamp": {
+      "available": true,
+      "valid": true,
+      "ns": [
+        [
+          false,
+          149007426
+        ],
+        [
+          true,
+          189361133
+        ],
+        [
+          true,
+          181258274
+        ],
+        [
+          false,
+          153435826
+        ],
+        [
+          false,
+          137094645
+        ],
+        [
+          true,
+          181045258
+        ],
+        [
+          true,
+          185238144
+        ],
+        [
+          false,
+          176050771
+        ],
+        [
+          false,
+          148059589
+        ],
+        [
+          true,
+          179498310
+        ],
+        [
+          true,
+          159740346
+        ],
+        [
+          false,
+          151339928
+        ],
+        [
+          false,
+          132081168
+        ],
+        [
+          true,
+          175013805
+        ],
+        [
+          true,
+          182154798
+        ],
+        [
+          false,
+          133717375
+        ]
+      ]
+    }
+  },
+  "grove": {
+    "stats": [
+      {
+        "calls": 61,
+        "faces": 164533,
+        "added": [
+          {
+            "name": "alder:wood",
+            "instances": 1,
+            "faces": 5840
+          },
+          {
+            "name": "alder:shoots",
+            "instances": 1,
+            "faces": 3432
+          },
+          {
+            "name": "alder:ferns",
+            "instances": 48,
+            "faces": 72
+          }
+        ]
+      },
+      {
+        "calls": 64,
+        "faces": 172589,
+        "added": [
+          {
+            "name": "alder:wood",
+            "instances": 1,
+            "faces": 5840
+          },
+          {
+            "name": "alder:shoots",
+            "instances": 1,
+            "faces": 3432
+          },
+          {
+            "name": "alder:ferns",
+            "instances": 48,
+            "faces": 72
+          }
+        ]
+      }
+    ],
+    "x": 3300,
+    "z": 4770,
+    "season": "summer",
+    "time": "day",
+    "weather": "sunny",
+    "automaticQuality": 1,
+    "gpuTimer": true
+  },
+  "summit": {
+    "stats": [
+      {
+        "calls": 97,
+        "faces": 214628,
+        "added": [
+          {
+            "name": "alder:wood",
+            "instances": 1,
+            "faces": 5840
+          },
+          {
+            "name": "alder:shoots",
+            "instances": 1,
+            "faces": 3432
+          },
+          {
+            "name": "alder:ferns",
+            "instances": 48,
+            "faces": 72
+          }
+        ]
+      },
+      {
+        "calls": 97,
+        "faces": 214628,
+        "added": [
+          {
+            "name": "alder:wood",
+            "instances": 1,
+            "faces": 5840
+          },
+          {
+            "name": "alder:shoots",
+            "instances": 1,
+            "faces": 3432
+          },
+          {
+            "name": "alder:ferns",
+            "instances": 48,
+            "faces": 72
+          }
+        ]
+      }
+    ],
+    "x": 3705,
+    "z": 8855,
+    "season": "summer",
+    "time": "day",
+    "weather": "sunny",
+    "automaticQuality": 1,
+    "gpuTimer": true
+  }
+}

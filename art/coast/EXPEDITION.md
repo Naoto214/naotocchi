@@ -211,3 +211,5 @@ Linux版ChromiumのSwiftShader上、各条件で3往復。旧版では退役済�
 ## 入江で見るトンボ
 
 海から歩けるハンノキ橋とヨシの入江では、水上を飛ぶ6匹の描画位置を使って観察できる。近くで飛んでいる個体に視線を向けると「水辺のトンボを観察する」が出る。同じ訪問中に観察し直しても手帳は一件。冬・夜・強い雨で個体が隠れると観察も休む。既存の育成セーブと試遊の手帳は別に保存する。Linux WebKitのiPhone 13相当設定で、市場から8地点を徒歩で経て岸へ近づく操作、季節・時刻・天気の切り替え、再起動後の手帳を確認した。[川岸での観察画面](https://naotocchi-meguru-walk.kerzion214.chatgpt.site/evidence/expedition-reedbed.jpg)
+
+橋の手前の樹冠、シダの夏冬、道外の両岸、フェリーで緑地のGPU資源を解放して帰港時に作り直す過程を記録した。[ハンノキ橋の美術・描画計測](../../tools/meguru-3d-qa/expedition/alder-bank/ALDER-BANK.md) ・ [通常視点での比較](https://naotocchi-meguru-walk.kerzion214.chatgpt.site/evidence/expedition-alderbank.jpg)
