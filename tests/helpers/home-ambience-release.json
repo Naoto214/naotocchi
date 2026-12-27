@@ -1,12 +1,12 @@
 {
-  "manifest": "80ce9109d2c66e9088d5931b114db517a9674bd4d17c4e4a8636c43ede24665c",
+  "manifest": "41c794153c2a025ac69a1e9abf3ce01060e2ce62e7c19feb2cd68a697f2c1a78",
   "files": {
     "art/coast/foreshore.mjs": "922c11dc17b55a97c809ce624e25346c4b58c4afec37786e9c255bce5cb018d0",
-    "art/coast/groves.mjs": "9a81b95a74608a04ceff7e050d1987d8532df6406fb0b59b173ad8675eddb18b",
+    "art/coast/groves.mjs": "5c64e84480e29a60d7e2dd4e7f8d87fab2a29ecf6f843bb4c4be60aa189018d8",
     "art/coast/headland.mjs": "97ba283f3f3f84ebf8a0cdea5c3414b92259a94f5f84cc830455a147ce451942",
     "art/coast/market-pavilion.mjs": "2ac4e6226716e87609cf25e8eb724fefee2953f9cc6cbed8f7242323be197a8d",
     "art/coast/panorama.mjs": "8063fef1c20572958659c02c38104dbf5c590e13f6c2404251d5a554855675ec",
-    "art/coast/room-carpentry.mjs": "4281acd0061662dc42080841da8d672f34789039b0f5c99c92d34bf718806f78",
+    "art/coast/room-carpentry.mjs": "c5dcccf7367b6090b29899b8c233df0154c740cf4d9c9334ec40e116fa1795dc",
     "art/coast/shore-life.mjs": "c1e916d7723b6ef30f5e2804f596a2c92753c761456ab314829ec8a1a6b3b578",
     "art/coast/strand-plants.mjs": "734c37b8f72b05ce201eb6fa74ca03153194ecb2251df41063585527aef94d96",
     "art/coast/surfaces/strand-bark.webp": "647cc82ec1d4903f17ebd5af28354afde9945780801b4140e508eff727cdd0f8",

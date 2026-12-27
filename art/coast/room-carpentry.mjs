@@ -80,37 +80,9 @@ function quilt(part,bed,p){
   for(const dx of [-.35,0,.35])part.box(x+dx*w,58,z-d*.438,3,18,2,endgrain);
 }
 
-function hangingWork(part,spot,x,y,z){
-  if(spot==='net'){
-    const w=92,h=43;
-    part.rod([x-w*.53,y+1,z],[x+w*.53,y+1,z],2.2,timber,7);
-    const knot=(i,j)=>[x-w/2+i*w/8+(j%2)*w/16,y-j*h/6-3*Math.sin(i*Math.PI/8),z+2*Math.sin(i*.47+j*.6)];
-    for(let j=1;j<7;j++)for(let i=0;i<8;i++){
-      part.rod(knot(i,j-1),knot(i,j),.64,'#ad966e',3);
-      if(i+(j%2?1:-1)>=0 && i+(j%2?1:-1)<8)
-        part.rod(knot(i+(j%2?1:-1),j-1),knot(i,j),.64,'#ad966e',3);
-    }
-    for(let i=0;i<5;i++)turned(part,x-w*.45+i*w*.22,y-6,z,[[0,1],[1,3.1],[6,3.4],[8,1]],['#b39462'],8);
-    return;
-  }
+function servingList(part,x,y,z){
   part.box(x,y-15,z,76,44,3,timber);part.box(x,y-15,z+2,69,37,2,'#d8c8a8');
-  if(spot==='flowers'){
-    const stem=[x-2,y-29,z+3.5];
-    for(let i=0;i<4;i++){
-      const end=[x-18+i*10,y-6+Math.sin(i)*4,z+3.7];
-      part.rod(stem,end,.65,'#747e61',4);
-      for(const side of [-1,1])part.tri([end[0],end[1],end[2]],[end[0]+6*side,end[1]+3,end[2]],[end[0]+5*side,end[1]-1,end[2]],'#8f976c');
-    }
-  }else if(spot==='chart'){
-    let px=x-29,py=y-21;
-    for(let i=1;i<=10;i++){
-      const nx=x-30+i*5.8,ny=y-17+5*Math.sin(i*.72)+2.2*Math.sin(i*1.9);
-      part.rod([px,py,z+3.7],[nx,ny,z+3.7],.95,'#789390',4);px=nx;py=ny;
-    }
-    part.rod([x+20,y-6,z+3.8],[x+20,y+1,z+3.8],.55,rebate,4);
-  }else{
-    for(let i=0;i<6;i++)part.box(x-3+i%2*4,y-3-i*4,z+3.6,48-i%3*7,.85,.7,'#9f8a6b');
-  }
+  for(let i=0;i<6;i++)part.box(x-3+i%2*4,y-3-i*4,z+3.6,48-i%3*7,.85,.7,'#9f8a6b');
 }
 
 // The fish lie inside their wicker-edged ice trays. Give the red sea bream
@@ -193,19 +165,159 @@ function cabinBelongings(part,f,p){
   }
 }
 
+// Four coastal households use the rear wall above the existing, readable
+// cabinet as a working display. Relief and joinery stay behind its footprint.
+const householdFinish={
+  netHome:{deck:['#a88b68','#ae9470','#a38967','#b29a77'],soffit:['#ba9b78','#c1a680','#b69a75','#c3a784'],joist:'#765e45',width:23},
+  capeHome:{deck:['#bc9f7c','#c3aa83','#b89b77','#c4a983'],soffit:['#d8c9ac','#d4c3a5','#ddceb2','#d8c6a7'],joist:'#746352',width:17},
+  portHome:{deck:['#bca98c','#c5b294','#c0ae91','#cab799'],soffit:['#cad1bc','#cbd1be','#c3cab5','#d0d4c0'],joist:'#788a7c',width:20},
+  warehouse:{deck:['#9c7d63','#a6876b','#a18264','#a98c70'],soffit:['#b3b5a2','#b4b7a6','#b2b29d','#bdc1ad'],joist:'#745444',width:25}
+};
+function householdWall(part,f,back){
+  const cx=f.x-17,wall=back+10,cy=f.eaveHeight-51;
+  const point=(x,y,face=0)=>[cx+x,cy+y,wall+face];
+  const beam=(a,b,r,tone,n=5)=>part.rod(point(...a),point(...b),r,tone,n);
+  const face=(a,b,c,tone)=>part.tri(point(...a),point(...b),point(...c),tone);
+  const panel=(u,v,z,w,h,d,tone)=>part.box(cx+u,cy+v,wall+z,w,h,d,tone);
+  const line=(a,b,tone,r=.85,face=4)=>beam([a[0],a[1],face],[b[0],b[1],face],r,tone,4);
+
+  if(f.spot==='netHome'){
+    // Cork headrope and a slack asymmetric belly: each diamond follows the
+    // sag of the hung net, with the lower left corner reaching the repair rack.
+    const cols=15,rows=6;
+    const knot=(i,j)=>{
+      const t=(i+(j%2*.5))/cols,sag=Math.sin(t*Math.PI);
+      return [-98+180*t,28-11*sag-j*(6+4.5*sag)-9*(1-t)*j/rows,4+3*sag+1.2*Math.sin(j*.9+t*4)];
+    };
+    const cord=(a,b,color)=>{
+      // One two-sided woven ribbon: the mounting wall hides its reverse and
+      // the varied physical depth keeps adjacent knots apart.
+      const dx=b[0]-a[0],dy=b[1]-a[1],inv=.9/Math.hypot(dx,dy),nx=-dy*inv,ny=dx*inv;
+      part.quad(point(a[0]-nx,a[1]-ny,a[2]),point(a[0]+nx,a[1]+ny,a[2]+.25),
+        point(b[0]+nx,b[1]+ny,b[2]+.25),point(b[0]-nx,b[1]-ny,b[2]),color);
+    };
+    for(let i=0;i<cols;i++){
+      beam(knot(i,0),knot(i+1,0),1.7,'#958064',6);
+      if(i%2===0){
+        const [u,v,d]=knot(i+.27,0);
+        turned(part,cx+u,cy+v-3,wall+d,[[0,2.3],[1,3.5],[5.6,3.8],[7.2,2.4]],['#a87e4c','#c0a06c','#aa8958'],8);
+      }
+      for(let j=0;j<rows;j++){
+        cord(knot(i,j),knot(i,j+1),'#5e7869');
+        const adjacent=i+(j%2?1:-1);
+        if(adjacent>=0 && adjacent<=cols)cord(knot(i,j),knot(adjacent,j+1),'#8b9675');
+      }
+    }
+    for(const x of [-99,83]){panel(x,31,1,7,9,9,'#815b40');panel(x,31,6,3,4,2,'#a18c66');}
+    // Wood shuttle wound with pale twine at the left of the hanging net.
+    beam([-111,26,4],[-102,-16,9],2.9,'#b99161',6);
+    for(let j=0;j<5;j++)beam([-111+j*.52,13-j*2.8,7],[-105+j*.52,12-j*2.8,8],1.2,'#cfbb91',5);
+    return;
+  }
+  if(f.spot==='capeHome'){
+    // A wall-mounted brass compass rose and weather bar over the real
+    // telescope. The long North pointer, quadrant ticks and deep face work at room scale.
+    panel(0,0,0,143,66,4,'#7c6651');panel(0,0,3,136,60,2.5,'#667e80');
+    const dialX=-15,radius=27;
+    for(let i=0;i<28;i++){
+      const a=i*Math.PI/14,b=(i+1)*Math.PI/14,at=(ang,r,z)=>[dialX+Math.cos(ang)*r,Math.sin(ang)*r,z];
+      face([dialX,0,5.3],at(a,radius,5.3),at(b,radius,5.3),'#e2d1a6');
+      beam(at(a,radius,6),at(b,radius,6),1.6,'#ac9164',5);
+      if(i%2===0)beam(at(a,radius-2,6),at(a,radius-(i%7===0?7:4),6),.85,'#675d4f',4);
+    }
+    for(let i=0;i<8;i++){
+      const a=i*Math.PI/4,rr=i%2?13:22.5;
+      const p=[dialX+rr*Math.cos(a),rr*Math.sin(a),7];
+      face([dialX,0,7.2],[dialX+3.5*Math.cos(a+Math.PI/2),3.5*Math.sin(a+Math.PI/2),7],p,'#7e9186');
+      face([dialX,0,7.2],p,[dialX-3.5*Math.cos(a+Math.PI/2),-3.5*Math.sin(a+Math.PI/2),7],i===2?'#ac6d50':'#556f70');
+    }
+    for(const x of [35,49]){
+      panel(x,-1,5,4,45,3,'#af976d');
+      for(let j=0;j<9;j++)panel(x+2,17-j*4.6,7,3+j%2*2,.8,1,'#e6d6af');
+    }
+    return;
+  }
+  if(f.spot==='portHome'){
+    // The family chart is unrolled from a rod. Hand-inked soundings surround
+    // a blue-green bay and an offlying island, all attached to the parchment.
+    panel(2,0,1,164,66,2.8,'#b3a184');panel(2,0,2.9,160,63,1.5,'#e3d4b0');
+    beam([-85,33,4],[89,33,4],2.7,'#98734f',8);
+    beam([-77,-32,5],[81,-32,5],1.9,'#a78a60',7);
+    const coast=[[-77,-13],[-64,-9],[-55,1],[-43,-2],[-33,9],[-18,15],[-8,8],[-1,6],
+      [10,12],[20,9],[25,-3],[35,-8],[45,-5],[56,2],[70,-2],[80,-10]];
+    for(let j=1;j<coast.length;j++){
+      const a=coast[j-1],b=coast[j];
+      part.quad(point(a[0],a[1],4.2),point(b[0],b[1],4.2),point(b[0],-28,4.2),point(a[0],-28,4.2),'#8eaaa0');
+      line(a,b,'#6a8981',1.05,5);
+      if(j%3===1)line([a[0]+2,a[1]-8],[b[0]-2,b[1]-7],'#b4c1ac',.6,4.8);
+    }
+    face([4,-17,5],[15,-12,5],[21,-18,5],'#c9bea0');face([4,-17,5],[21,-18,5],[12,-21,5],'#c9bea0');
+    for(const [x,y] of [[-44,-16],[-21,-7],[30,-18],[56,-14]])line([x-2,y],[x+2,y], '#697f76',.55,5.1);
+    line([-62,19],[-52,19],'#987f63',.75,5);line([-62,15],[-56,15],'#987f63',.75,5);
+    return;
+  }
+  // A half-hull of the pilot's working sailboat: shaped timber, real raised
+  // spars, square stern, projecting bowsprit and a pair of signal pennants.
+  panel(-1,5,.5,198,69,2.4,'#7f654e');
+  panel(-1,5,2,191,62,1.3,'#637d79');
+  panel(-1,-17,3.8,175,6,11,'#a27c55');
+  for(const u of [-45,38])panel(u,-10,2,5,15,6,'#a1845e');
+  const rim=[[-72,-2,5],[-50,-8,6],[-2,-9,8],[45,-5,7],[75,5,6]];
+  const keel=[[-68,-9,3],[-45,-16,5],[1,-17,7],[42,-12,5],[75,5,6]];
+  for(let i=1;i<rim.length;i++){
+    part.quad(point(...rim[i-1]),point(...rim[i]),point(...keel[i]),point(...keel[i-1]),i%2?'#825744':'#93684b');
+    beam(rim[i-1],rim[i],1.5,'#d1b083',5);
+  }
+  beam([-15,-9,7],[-13,37,7],1.65,'#927856',7);
+  beam([44,-4,8],[78,9,8],1.2,'#ae916d',6);
+  face([-16,34,7],[-18,0,9],[-63,2,11],'#cc9473');
+  face([-10,33,7],[47,0,8],[-10,-1,10],'#ebd5a8');
+  beam([-66,-2,5],[-13,34,7],.7,'#a08b6b',4);
+  beam([-13,34,7],[72,7,7],.7,'#a08b6b',4);
+  face([-13,35,8],[4,31,10],[-13,28,8],'#698a8a');
+  for(const [x,y] of [[-90,14],[86,19]]){
+    panel(x,y,2,12,18,2,'#758e91');panel(x,y,3.5,12,5,1,'#d1b78c');
+  }
+}
+
+function householdFloor(part,f){
+  // The mat is thin, flush at its edge and on the same walkable floor.
+  // Two painted runners and the softer hemp/linen rugs reflect different use.
+  const x=f.x-f.width*.22,z=-f.z+f.depth*.07;
+  const strip=(u,v,w,d,tint,y=3.85)=>part.quad([x+u-w/2,y,z+v-d/2],[x+u-w/2,y,z+v+d/2],
+    [x+u+w/2,y,z+v+d/2],[x+u+w/2,y,z+v-d/2],tint);
+  if(f.spot==='netHome'||f.spot==='portHome'){
+    const hemp=f.spot==='netHome',w=hemp?74:87,d=hemp?100:111;
+    strip(0,0,w,d,hemp?'#89927a':'#759a99');
+    strip(0,0,w-8,d-9,hemp?'#ae9b70':'#d5c5a3',4.15);
+    for(const side of [-1,1]){
+      for(let i=0;i<3;i++)strip(0,side*(d/2-9-i*3.1),w-10,i%2?1.2:2,hemp?'#88865f':'#729695',4.45);
+      for(let i=-5;i<=5;i++)strip(i*w/12,side*(d/2+1.1),1.3,4,hemp?'#ab986f':'#cfc2a1',3.8);
+    }
+  }else if(f.spot==='warehouse'){
+    for(const side of [-1,1]){
+      strip(side*36,8,3.2,114,'#bca182');strip(side*36+3,8,1.4,114,'#8f785e',4);
+      for(let i=0;i<5;i++)strip(side*36,48-i*21,2.3,2.3,'#7c6f58',4.3);
+    }
+  }
+}
+
 export function furnishCoastalRoom(batch,f){
   const part=batch('inside-'+f.spot),x=f.x,z=-f.z,w=f.width,d=f.depth,h=f.eaveHeight;
   const back=z-d/2,front=z+d/2,p=homes[f.spot],fish=f.use==='fish';
+  const finish=householdFinish[f.spot];
+  const decking=finish?.deck??board;
+  const ceiling=finish?.soffit??['#c3aa87','#c8b08e','#c0a785','#c7ab87'];
   const painted=p?.paint??(fish?'#758b82':'#799491');
   // Solid backed ceiling with modest board variation, interrupted by real
   // joists and housed ends. It has the same physical underside at every yaw.
   part.box(x,h-2.1,z,w+2,4,d+2,'#a58665');
   const count=Math.ceil(w/24);
   for(let i=0;i<count;i++)part.box(x-w/2+4+(i+.5)*(w-8)/count,h-4.25,z,(w-8)/count-.85,1.2,d-8,
-    ['#c3aa87','#c8b08e','#c0a785','#c7ab87'][i%4]);
+    ceiling[i%ceiling.length]);
   for(const t of [-.34,0,.34]){
     const cz=z+d*t;
-    part.box(x,h-12,cz,w-8,13,10,timber);
+    part.box(x,h-12,cz,w-8,13,10,finish?.joist??timber);
     for(const side of [-1,1]){
       const edge=x+side*(w/2-8);
       part.rod([edge,h-38,cz],[edge-side*28,h-12,cz],3.8,endgrain,5);
@@ -215,12 +327,14 @@ export function furnishCoastalRoom(batch,f){
   if(!fish){
     // Floor strips use two staggered lengths per board and a dark, sealed
     // underfloor. The doorway remains flush and every new prop sits on a fixture.
-    const rows=Math.ceil(w/20);
+    const crosswise=f.spot==='capeHome'||f.spot==='warehouse';
+    const breadth=crosswise?d:w,length=crosswise?w:d,rows=Math.ceil(breadth/(finish?.width??20));
+    const onFloor=(u,v)=>crosswise?[x+v,2.65,z+u]:[x+u,2.65,z+v];
     for(let i=0;i<rows;i++){
-      const left=x-w/2+6+i*(w-12)/rows,right=left+(w-12)/rows-.85;
-      const joint=back+d*(.19+((i*7)%13)*.048);
-      for(const [lo,hi] of [[back+5,joint-.6],[joint+.6,front-5]])part.quad(
-        [left,2.65,lo],[left,2.65,hi],[right,2.65,hi],[right,2.65,lo],board[(i+(lo<joint?0:2))%5]);
+      const left=-breadth/2+6+i*(breadth-12)/rows,right=left+(breadth-12)/rows-.85;
+      const joint=length*(-.31+((i*7)%13)*.048);
+      for(const [lo,hi] of [[-length/2+5,joint-.6],[joint+.6,length/2-5]])
+        part.quad(onFloor(left,lo),onFloor(left,hi),onFloor(right,hi),onFloor(right,lo),decking[(i+(lo<joint?0:2))%decking.length]);
     }
     for(const side of [-1,1]){
       const wall=x+side*(w/2-5.5),inward=-side;
@@ -249,8 +363,9 @@ export function furnishCoastalRoom(batch,f){
   const counter=f.fixtures[0],shelf=f.fixtures[1];
   if(p){
     bookcase(part,shelf,back,p);quilt(part,counter,p);
-    hangingWork(part,p.work,x+w*.16,159,back+11);
+    householdWall(part,f,back);
     cabinBelongings(part,f,p);
+    householdFloor(part,f);
     // A reading light hangs over the bed, outside the clear walking aisle.
   }else if(!fish){
     const rz=-shelf.z;
@@ -298,7 +413,7 @@ export function furnishCoastalRoom(batch,f){
       turned(part,cx,cy,rz,[[0,4],[2,6],[14+i%3*2,7],[16+i%3*2,7.6],[17+i%3*2,4]],['#c5b494','#8aabab','#678e91','#d3c09c']);
       turned(part,cx,cy,rz+14,[[0,3],[1,4],[5,6.5],[6,6.6],[5,5.5],[2,2.5]],['#cfbc98','#b88269','#ddd1b2']);
     }
-    hangingWork(part,'log',x+w*.21,157,back+10);
+    servingList(part,x+w*.21,157,back+10);
   }else{
     // The market's rear hatches and trays are working openings. Hang the
     // scales and price slates at the worktop, clear of the wet aisle.

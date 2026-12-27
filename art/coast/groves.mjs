@@ -535,7 +535,10 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
          Math.abs(dx*marketSin+dz*marketCos)<92+margin)return;
     }
     const band=Math.floor(z/650), column=harborLife?Math.floor(x/480):0;
-    const key=[type,variant,band,column].join('/');
+    // Keep the original distance bands for the outer silhouette, but avoid
+    // uploading every plant in a 650×480 cell when only its corner is visible.
+    const tile=harborLife?Math.floor(x/170)+','+Math.floor(z/170):'';
+    const key=[type,variant,band,column,tile].join('/');
     if(!rows.has(key)) rows.set(key,{type,variant,samples:[],band,column});
     rows.get(key).samples.push({x,z,y:yAt(x,z),scale,yaw});
   }
@@ -721,6 +724,7 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
   for(const row of rows.values()){
     row.matrices=new Float32Array(row.samples.length*16);
     row.bounds=new T.Box3();
+    row.detail=new T.Box3();
     const corner=new T.Vector3();
     row.samples.forEach((s,i)=>{
       temp.position.set(s.x,s.y,-s.z);temp.scale.setScalar(s.scale);
@@ -731,6 +735,11 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
       temp.rotation.set(0,s.yaw,0);temp.updateMatrix();
       temp.matrix.toArray(row.matrices,i*16);
       const reach=s.scale*.95+12;
+      if(row.type==='palm' || row.type==='laurel'){
+        const shoulder=s.scale*(row.type==='palm' ? .40 : .48);
+        row.detail.expandByPoint(corner.set(s.x-shoulder,s.y,-s.z-shoulder));
+        row.detail.expandByPoint(corner.set(s.x+shoulder,s.y+s.scale*1.14,-s.z+shoulder));
+      }
       row.bounds.expandByPoint(corner.set(s.x-reach,s.y-12,-s.z-reach));
       row.bounds.expandByPoint(corner.set(s.x+reach,s.y+1.65*s.scale+12,-s.z+reach));
     });
@@ -745,6 +754,12 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
     // with the specimen tree as the player moves through the site.
     if(harborLife && (type==='parasol' || type==='laurel' && variant===1))instances.castShadow=true;
     instances.instanceMatrix.setUsage(T.DynamicDrawUsage);
+    if(harborLife){
+      // Visible transforms occupy the start of the shared matrix buffer.
+      // The cached shadow pass can also read offscreen casters from its tail.
+      instances.onBeforeRender=()=>{instances.count=instances.userData.visibleInstances;};
+      instances.onAfterRender=()=>{instances.count=instances.userData.shadowInstances;};
+    }
     instances.count=0;scene.add(instances);
     batches.push({instances,bands,far,type});
   }
@@ -779,16 +794,21 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
     }
     lastBand=band;lastColumn=column;
     for(const b of batches){
-      const m=b.instances,active=[];
+      const m=b.instances,active=[],shadowOnly=[];
       for(const row of b.bands){
         const delta=Math.abs(row.band-band);
         if(harborLife){
           const lateral=Math.abs(row.column-column);
           const closeCell=delta<=1 && lateral<=1;
-          // In the mobile profile reserve full leaves for specimens inside
-          // two to three actor lengths. Further palms retain their full crowns
-          // in the authored silhouette LOD; trunks keep their colliders.
-          const near=closeCell && (!compact || b.type==='grass' || row.bounds.distanceToPoint(cameraPose)<310);
+          let near=closeCell;
+          if(viewCull && near && (b.type==='palm' || b.type==='laurel')){
+            const hero=b.type==='laurel' && row.variant===1;
+            // Preserve smaller, denser laurel leaves in street and
+            // middle-distance canopy views. The taller palm fans read farther.
+            const limit=hero ? 880 : b.type==='laurel' ? (compact?530:710) : (compact?385:475);
+            near=row.detail.distanceToPoint(cameraPose)<limit+(row.fullLeaves?75:0);
+            row.fullLeaves=near;
+          }
           if(b.type==='grass' && !near)continue;
           if(b.type==='parasol'){if(delta>4 || lateral>4)continue;}
           else if(b.type!=='grass' && (b.far ? near || delta>6 || lateral>5 : !near))continue;
@@ -802,16 +822,23 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
             return plane.distanceToPoint(temp.position.set(n.x>0?max.x:min.x,n.y>0?max.y:min.y,n.z>0?max.z:min.z)) < -reach;
           });
           const shadow=m.castShadow && Math.abs(row.band-band)<=2 && Math.abs(row.column-column)<=2;
-          if(outside && !shadow)continue;
+          if(outside){
+            if(shadow)shadowOnly.push(row);
+            continue;
+          }
         }
         active.push(row);
       }
-      if(b.active && b.active.length===active.length && active.every((r,i)=>r===b.active[i]))continue;
+      const visibleBands=active.length;
+      active.push(...shadowOnly);
+      if(b.active && b.visibleBands===visibleBands && b.active.length===active.length && active.every((r,i)=>r===b.active[i]))continue;
+      b.visibleBands=visibleBands;
+      m.userData.visibleInstances=active.slice(0,visibleBands).reduce((n,row)=>n+row.samples.length,0);
       b.active=active;let n=0;
       for(const row of active){
         m.instanceMatrix.array.set(row.matrices,n*16);n+=row.samples.length;
       }
-      m.count=n;m.visible=n>0;m.instanceMatrix.needsUpdate=true;
+      m.userData.shadowInstances=n;m.count=n;m.visible=n>0;m.instanceMatrix.needsUpdate=true;
       if(n)m.computeBoundingSphere();
     }
   };

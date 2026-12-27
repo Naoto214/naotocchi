@@ -112,73 +112,118 @@
   },
   "art/coast/groves.mjs": {
     "before": "8f57d72d6d2eaebaeb334914b35d6a981af9d0a4",
-    "after": "ee59668a56521165074e0ff883fd48b3d789b0cf",
-    "size": 43913,
+    "after": "d00d3c8c7b81549eb4340b47b5ad23d78c7e12ff",
+    "size": 45371,
     "reverse": [
       [
-        42564,
-        42727,
+        45226,
+        45320,
+        "      m.count=n;m.visible=n>0;m.instanceMatrix.needsUpdate=true;\n"
+      ],
+      [
+        44729,
+        45078,
+        "      if(b.active && b.active.length===active.length && active.every((r,i)=>r===b.active[i]))continue;\n"
+      ],
+      [
+        44584,
+        44685,
+        "          if(outside && !shadow)continue;\n"
+      ],
+      [
+        43688,
+        43851,
         "          if(b.type!=='grass' && (b.far ? near || delta>6 || lateral>5 : !near))continue;\n"
       ],
       [
-        41093,
-        41167,
+        43100,
+        43639,
+        "          // In the mobile profile reserve full leaves for specimens inside\n          // two to three actor lengths. Further palms retain their full crowns\n          // in the authored silhouette LOD; trunks keep their colliders.\n          const near=closeCell && (!compact || b.type==='grass' || row.bounds.distanceToPoint(cameraPose)<310);\n"
+      ],
+      [
+        42844,
+        42895,
+        "      const m=b.instances,active=[];\n"
+      ],
+      [
+        42006,
+        42080,
         ""
       ],
       [
-        40902,
-        40944,
+        41815,
+        41857,
         "      if(env?.time==='evening')leafSun.value.set(-.70,.105,.70).normalize();\n"
       ],
       [
-        40732,
-        40782,
+        41645,
+        41695,
         "  return (air,seconds,env,player,camera)=>{\n"
       ],
       [
-        40494,
-        40553,
+        41407,
+        41466,
         ""
       ],
       [
-        39776,
-        40019,
+        40632,
+        40991,
+        ""
+      ],
+      [
+        40330,
+        40573,
         "    // Only the single market specimen adds a cached canopy shadow.\n    if(harborLife && type==='laurel' && variant===1)instances.castShadow=true;\n"
       ],
       [
-        38854,
-        39188,
+        39529,
+        39822,
+        ""
+      ],
+      [
+        39115,
+        39449,
         "      temp.position.set(s.x,s.y,-s.z);temp.scale.setScalar(s.scale);temp.rotation.set(0,s.yaw,0);temp.updateMatrix();\n"
       ],
       [
-        33213,
-        35472,
+        39019,
+        39048,
         ""
       ],
       [
-        32332,
-        32421,
+        33445,
+        35704,
+        ""
+      ],
+      [
+        32564,
+        32653,
         "  const lo=world.minX??-world.halfW, hi=world.maxX??world.halfW;\n"
       ],
       [
-        31501,
-        31881,
+        31733,
+        32113,
         "    const type=harborLife && ob.z>4420 && ob.z<6150 && Math.sin(ob.x+ob.z)>.0 ? 'laurel' : 'palm';\n"
       ],
       [
-        30327,
-        31366,
+        30559,
+        31598,
         ""
       ],
       [
-        30170,
-        30286,
+        30402,
+        30518,
         "      return Math.hypot(x-s.a.x-t*dx,z-s.a.z-t*dz)<s.half+r;\n"
       ],
       [
-        29652,
-        29689,
+        29884,
+        29921,
         "  const free=(x,z,r)=> {\n"
+      ],
+      [
+        29460,
+        29744,
+        "    const key=[type,variant,band,column].join('/');\n"
       ],
       [
         29002,
@@ -2688,7 +2733,7 @@
   },
   "tools/pages/allowlist.json": {
     "before": "d2fd038c629e519092b2b829689db5c88edbd041",
-    "after": "e7d30fae89b82dc2e0aed26ae937987852b8dc1f",
+    "after": "949be739653233b90b0a808df17b7c340587ad7d",
     "size": 337170,
     "reverse": [
       [

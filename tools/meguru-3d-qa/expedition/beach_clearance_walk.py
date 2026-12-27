@@ -74,8 +74,11 @@ def inspect(page, base, output):
     # Follow the shoreline from the landward side to the wet sand, parallel to the surf.
     shore=page.evaluate("""()=>{const pts=__meguruRun.world.terrain.pts;return [5510,5540,5570,5600].map(z=>{
        const i=pts.findIndex(p=>p[1]>=z),a=pts[i-1],b=pts[i];return [a[0]+(b[0]-a[0])*(z-a[1])/(b[1]-a[1]),z];});}""")
+    # Round the visible boulder centred at (-89, 5812) on its cape side,
+    # then follow its seaward flank back down to the wash.
+    around_rocks=[[105,5650],[48,5755],[38,5870],[-92,5930],[-229,5868]]
     walk('wash-edge',[shore[0][0]+82,shore[0][1],-math.pi/2],
-         [[x+6,z] for x,z in shore[:2]]+[[105,5650],[48,5755],[-90,5795],[-210,5745],[shore[-1][0]+6,shore[-1][1]]])
+         [[x+6,z] for x,z in shore[:2]]+around_rocks+[[shore[-1][0]+6,shore[-1][1]]])
     report['view']=page.evaluate("""()=>{const r=__meguruRun,s=r.renderer.stats3d(),e=r.renderer.soundscape().env;
         return {mode:s.mode,time:e.time,season:e.season,weather:e.weather,calls:s.calls,triangles:s.triangles,memory:s.memory};}""")
     (output/'clearance.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
