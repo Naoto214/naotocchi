@@ -1,0 +1,307 @@
+{
+  "input": "Chromium touch, 390×844, DPR 1",
+  "walks": {
+    "east": {
+      "from": {
+        "x": 10199.458435425115,
+        "z": 4250,
+        "area": "こうえん",
+        "relief": 96.34403419494627,
+        "outside": false,
+        "same": true,
+        "f": "海沿いの牧草地"
+      },
+      "to": {
+        "x": 10383.954405051829,
+        "z": 4250,
+        "area": "海沿いの牧草地",
+        "relief": 105.4034412470543,
+        "outside": true,
+        "same": true,
+        "f": "海沿いの牧草地"
+      },
+      "map": {
+        "display": null,
+        "plot": {
+          "x": 291.95369373981146,
+          "y": 355.65312769897645,
+          "w": 322,
+          "h": 636
+        },
+        "here": {
+          "x": 10383.954405051829,
+          "z": 4250,
+          "heading": 1.5707963267948966,
+          "zone": "inland-city-park",
+          "spot": null
+        },
+        "bounds": [
+          -1447,
+          10563.954405051829,
+          0,
+          11850
+        ],
+        "touchCount": 2
+      }
+    },
+    "north": {
+      "from": {
+        "x": 1700,
+        "z": 12264,
+        "area": "風紋の雪原",
+        "relief": 0,
+        "outside": false,
+        "same": true,
+        "f": "海沿いの牧草地"
+      },
+      "to": {
+        "x": 1700,
+        "z": 12447.912779166183,
+        "area": "海沿いの牧草地",
+        "relief": 8.907695464455275,
+        "outside": true,
+        "same": true,
+        "f": "海沿いの牧草地"
+      },
+      "map": {
+        "display": null,
+        "plot": {
+          "x": 101.21377356820395,
+          "y": 171.39751923630746,
+          "w": 322,
+          "h": 636
+        },
+        "here": {
+          "x": 1700,
+          "z": 12447.912779166183,
+          "heading": 0,
+          "zone": "inland-snowfield",
+          "spot": null
+        },
+        "bounds": [
+          -1447,
+          9850,
+          0,
+          12627.912779166183
+        ],
+        "touchCount": 5
+      }
+    }
+  },
+  "errors": [],
+  "singleSea": true,
+  "bases": [
+    {
+      "x": 846.6232157091728,
+      "z": 1688.4489557747215,
+      "permanent": false,
+      "samples": 16,
+      "lowestLocal": -0.06700000166893005,
+      "maxAbove": -12.442186971880783,
+      "minAbove": -15.426416377518514
+    },
+    {
+      "x": 1050,
+      "z": 1180,
+      "permanent": false,
+      "samples": 16,
+      "lowestLocal": -0.06700000166893005,
+      "maxAbove": -12.482336950352789,
+      "minAbove": -18.179480388539034
+    },
+    {
+      "x": 1228.3574698180119,
+      "z": 2700.177588517032,
+      "permanent": false,
+      "samples": 16,
+      "lowestLocal": -0.06700000166893005,
+      "maxAbove": -12.71018901863342,
+      "minAbove": -13.607798557579681
+    },
+    {
+      "x": 607.5360000000001,
+      "z": 3158.6881,
+      "permanent": true,
+      "samples": 16,
+      "lowestLocal": -0.08500000089406967,
+      "maxAbove": -15.213171455665218,
+      "minAbove": -16.500621574795495
+    },
+    {
+      "x": 1306.4020477602908,
+      "z": 3479.655307900251,
+      "permanent": true,
+      "samples": 16,
+      "lowestLocal": -0.08500000089406967,
+      "maxAbove": -9.461504108109821,
+      "minAbove": -16.582467233906144
+    },
+    {
+      "x": 22.96623238535807,
+      "z": 1772.7145817705818,
+      "permanent": false,
+      "samples": 16,
+      "lowestLocal": -0.06700000166893005,
+      "maxAbove": -12.276187617139744,
+      "minAbove": -12.760138890603297
+    },
+    {
+      "x": 38.36397170039773,
+      "z": 500.9003159502357,
+      "permanent": false,
+      "samples": 16,
+      "lowestLocal": -0.06700000166893005,
+      "maxAbove": -4.83417875098165,
+      "minAbove": -14.672007909556086
+    },
+    {
+      "x": 872.9411522643237,
+      "z": 937.7186074648951,
+      "permanent": false,
+      "samples": 16,
+      "lowestLocal": -0.06700000166893005,
+      "maxAbove": -12.412905426482993,
+      "minAbove": -13.884898684904954
+    },
+    {
+      "x": 768.0727870822618,
+      "z": 673.6707413175251,
+      "permanent": true,
+      "samples": 16,
+      "lowestLocal": -0.08500000089406967,
+      "maxAbove": -13.168494805564187,
+      "minAbove": -16.420991534201185
+    },
+    {
+      "x": 1840.6639807892143,
+      "z": 4600.0026869928015,
+      "permanent": false,
+      "samples": 16,
+      "lowestLocal": -0.06700000166893005,
+      "maxAbove": -11.810939063913883,
+      "minAbove": -13.34798552866221
+    },
+    {
+      "x": 1966.9442902450742,
+      "z": 5557.875144816269,
+      "permanent": false,
+      "samples": 16,
+      "lowestLocal": -0.06700000166893005,
+      "maxAbove": -12.671315637672452,
+      "minAbove": -14.592858789036015
+    }
+  ],
+  "touches": 6,
+  "testedGameCommit": "97a9a134ccf3c762c0af441a5d700f84dba0d921",
+  "audio": {
+    "instrument": "Mobile Chromium Web Audio decoded buffer source start, real pad input. Software renderer.",
+    "heardSources": [
+      "sand.mp3",
+      "sand.mp3",
+      "splash.mp3",
+      "timber.mp3",
+      "grass.mp3",
+      "grass.mp3",
+      "grass.mp3",
+      "grass.mp3",
+      "grass.mp3",
+      "grass.mp3",
+      "sand.mp3",
+      "sand.mp3",
+      "sand.mp3",
+      "grass.mp3",
+      "grass.mp3",
+      "grass.mp3"
+    ],
+    "sourceOffsetsSeconds": [
+      0,
+      0.8,
+      0,
+      0,
+      0,
+      0.8,
+      0,
+      0.8,
+      0,
+      0.8,
+      0,
+      0.8,
+      0,
+      0,
+      0.8,
+      0
+    ],
+    "walks": {
+      "sand-and-wash": {
+        "from": {
+          "x": 724.0215003389314,
+          "z": 5450,
+          "area": "みさき",
+          "sameWorld": true,
+          "foot": null,
+          "height": 2.8683049357748627
+        },
+        "to": {
+          "x": 479.6588700780626,
+          "z": 5450,
+          "area": "みさき",
+          "sameWorld": true,
+          "foot": true,
+          "height": -8.971763213524147
+        }
+      },
+      "timber": {
+        "from": {
+          "x": 123,
+          "z": 4700,
+          "area": "みなと",
+          "sameWorld": true,
+          "foot": true,
+          "height": 55
+        },
+        "to": {
+          "x": 163.3,
+          "z": 4700,
+          "area": "みなと",
+          "sameWorld": true,
+          "foot": false,
+          "height": 55
+        }
+      }
+    }
+  },
+  "ownerRoom": {
+    "entrances": [
+      "tackle-shop",
+      "keepers-light",
+      "skewer-fire",
+      "crossfoot"
+    ],
+    "originalSoundBytes": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200
+    ],
+    "original42": [
+      200,
+      200,
+      200,
+      200
+    ],
+    "anonymousAccess": [
+      401,
+      401,
+      401,
+      401
+    ],
+    "shade-feet": 200,
+    "keepers-walk": 200
+  },
+  "testFiles": {
+    "coastExpedition": 37,
+    "compatibleSaveAndCharacterAssertions": 66
+  }
+}
