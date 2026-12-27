@@ -62,8 +62,10 @@ test('the private catch rises out of the water and lands at the actual fishing p
   visitor.cast('スズキ',0,{x:195,z:4520},1.2);visitor.update(0,true,8);
   const body=scene.getObjectByName('life:pier-visitor'),water=body.position.clone();
   assert.equal(visitor.bite,true);visitor.lift(angler);
-  tick+=360;visitor.update(0,true,0);
+  tick+=520;visitor.update(0,true,0);
   assert.ok(body.position.y>water.y+60);
   assert.ok(Math.abs(body.position.z+angler.z)<Math.abs(water.z+angler.z));
+  tick+=620;visitor.update(0,true,0);assert.ok(body.visible);
+  assert.ok(Math.hypot(body.position.x-angler.x,body.position.z+angler.z)>40);
   tick+=400;visitor.update(0,true,0);assert.equal(body.visible,false);assert.equal(visitor.reeling,false);
 });

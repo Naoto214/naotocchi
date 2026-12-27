@@ -78,15 +78,17 @@ export function pierVisitor(T,scene,keep,pier,deckY){
   function lift(player){
     if(!guest.visible)return;
     const from=guest.position.clone();
-    const to=new T.Vector3(player.x,deckY+25,-player.z);
+    const dx=from.x-player.x,dz=from.z+player.z,range=Math.max(1,Math.hypot(dx,dz));
+    // Finish beside the paws, clear of the character's body even with a large fish.
+    const to=new T.Vector3(player.x+48*dx/range,deckY+34,-player.z+48*dz/range);
     reset();reeling={from,to,at:performance.now()};guest.visible=true;
   }
   function update(time,nearby,castSeconds){
     at=time;
     if(!nearby){reset();return;}
     if(reeling){
-      const f=Math.min(1,Math.max(0,(performance.now()-reeling.at)/720));
-      if(f===1){reset();return;}
+      const elapsed=Math.max(0,performance.now()-reeling.at),f=Math.min(1,elapsed/1040);
+      if(elapsed>=1410){reset();return;}
       guest.position.lerpVectors(reeling.from,reeling.to,f);
       guest.position.y+=58*Math.sin(f*Math.PI);
       guest.rotation.z=-.65+Math.sin(f*15)*.24;
