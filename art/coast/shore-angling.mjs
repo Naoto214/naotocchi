@@ -83,13 +83,13 @@ function rodAndFloat(T,scene,keep){
   const start=new T.Vector3(),end=new T.Vector3();
   return function draw(player,y,borrowed,target,t,strain){
     rod.visible=borrowed&&!player.coastBedRest;
-    line.visible=float.visible=rod.visible&&!!target;
+    line.visible=rod.visible&&!!target;float.visible=line.visible&&!target?.landed;
     if(!rod.visible)return;
     const yaw=target?Math.atan2(target.x-player.x,target.z-player.z):(player.heading||0);
     rod.position.set(player.x+Math.cos(yaw)*21,y+46,-player.z+Math.sin(yaw)*21);
     rod.rotation.set(target?-.15-strain*.23:.25,-yaw,.08,'YXZ');
     if(!target)return;
-    float.position.set(target.x,3.2+Math.sin(t*3.2)*1.4-strain*4,-target.z);
+    float.position.set(target.x,target.y??(3.2+Math.sin(t*3.2)*1.4-strain*4),-target.z);
     rod.localToWorld(start.copy(tip));end.copy(float.position);end.y+=3.5;
     for(let i=0;i<9;i++){
       const f=i/8,sag=Math.sin(f*Math.PI)*(1-strain)*11;
@@ -164,6 +164,8 @@ export function mountShoreAngling(T,scene,world,M,terrain,keep,trial,pantry,sign
   const animal=new T.Mesh(keep(new T.BufferGeometry()),catchMat);animal.visible=false;animal.name='coast:hooked-fish';scene.add(animal);
   let cast=null,aim=null,play=null,landed=null,player=null,env={},saving=false;
   const wrap=()=>document.querySelector('.mgr-wrap');
+  const footHeight=p=>terrain.walkY?terrain.walkY(p.x,p.z):
+    (M.harbourDeckY(M.pierAtZ(h,p.z),p.x,p.z)??terrain.surfaceY(p.x,p.z));
   const pointAtShop=p=>Math.abs(p.x-shop.x)<shop.width*.5+16 && p.z>shop.z+shop.depth*.5-3 && p.z<shop.z+shop.depth*.5+90;
   function nearWater(p){
     if(p.z<0 || p.z>world.len)return false;
@@ -202,8 +204,10 @@ export function mountShoreAngling(T,scene,world,M,terrain,keep,trial,pantry,sign
       record(fish[id].name);
       if(current===cast){
         const dx=animal.position.x-player.x,dz=animal.position.z+player.z,len=Math.hypot(dx,dz)||1;
-        const y=terrain.surfaceY(player.x,player.z);
-        landed={from:animal.position.clone(),to:new T.Vector3(player.x+46*dx/len,y+32,-player.z+46*dz/len),at:performance.now()};
+        const y=footHeight(player);
+        if(!animal.geometry.boundingSphere)animal.geometry.computeBoundingSphere();
+        const clearance=24+animal.geometry.boundingSphere.radius*animal.scale.x;
+        landed={from:animal.position.clone(),to:new T.Vector3(player.x+clearance*dx/len,y+34,-player.z+clearance*dz/len),at:performance.now()};
         cast=null;
       }
     }else cancel();
@@ -254,8 +258,7 @@ export function mountShoreAngling(T,scene,world,M,terrain,keep,trial,pantry,sign
     if((aim||cast) && (!pantry.current.rod||!nearWater(p)||p.coastBedRest||(cast&&gap(p,cast.origin)>105)))cancel();
     shoals.update(t,p,env,cast?.swimmer?.spot);
     const now=performance.now();
-    const deck=M.harbourDeckY(M.pierAtZ(h,p.z),p.x,p.z);
-    const feet=deck??terrain.surfaceY(p.x,p.z);
+    const feet=footHeight(p);
     if(cast){
       if(cast.phase==='fight'){
         const fight=cast.fight,seconds=fight.running?fight.burstLength:6.4;
@@ -285,7 +288,8 @@ export function mountShoreAngling(T,scene,world,M,terrain,keep,trial,pantry,sign
       animal.rotation.z=-.4+Math.sin(f*13)*.23;
       if(now-landed.at>1300){landed=null;animal.visible=false;}
     }
-    drawRod(p,feet,pantry.current.rod && gap(p,shop)>34,cast?.float||cast,t,cast?.fight?.tension||(cast?.phase==='bite'?.75:0));
+    const leader=landed?{x:animal.position.x,y:animal.position.y,z:-animal.position.z,landed:true}:cast?.float||cast;
+    drawRod(p,feet,pantry.current.rod && gap(p,shop)>34,leader,t,cast?.fight?.tension||(cast?.phase==='bite'?.75:0));
   }
   return {near,act,update};
 }
