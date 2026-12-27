@@ -13,15 +13,17 @@ export function settleOnBed(T,instance,bed,player,now,reduced,riseAt=null){
   holder.rotation.order='YXZ';
   const yaw=holder.rotation.y;
   holder.rotation.y=yaw+Math.atan2(Math.sin(Math.PI-yaw),Math.cos(Math.PI-yaw))*blend;
-  holder.rotation.z=(quad?-.47:human?-.13:bird?-.31:restingTilt[locomotion]??-.17)*blend;
+  holder.rotation.z=(quad?-.84:human?-.13:bird?-.31:restingTilt[locomotion]??-.17)*blend;
   holder.rotation.x=(human?1.22:bird?.53:0)*blend;
   if(quad){
-    for(const [name,fold] of [['legFL',1.05],['legFR',.81],['legBL',-.97],['legBR',-1.13]]){
+    // Use the existing quadruped rig's reclining direction. Its front
+    // paws point forward when folded toward the chest with negative rotation.
+    for(const [name,fold] of [['legFL',-1.40],['legFR',-1.65],['legBL',-1.31],['legBR',-1.47]]){
       const limb=bones[name];
       if(limb)limb.rotation.x+=(limb.userData.rest.r.x+fold-limb.rotation.x)*blend;
     }
-    turn(bones.tail,'y',.89);turn(bones.head,'y',.67);turn(bones.head,'z',.16);
-    if(bones.head)bones.head.position.y-=.11*blend;
+    turn(bones.body,'y',.18);turn(bones.tail,'y',1.12);turn(bones.head,'y',.83);turn(bones.head,'z',.22);
+    if(bones.head)bones.head.position.y-=(instance.meta?.bodyR??.35)*.47*blend;
   }else if(human){
     turn(bones.legL,'x',.19);turn(bones.legR,'x',.33);
     turn(bones.armL,'x',-.45);turn(bones.armR,'x',-.58);

@@ -1,6 +1,6 @@
-// These opaque, static meshes span the whole beach. Keep their vertex attributes
+// These static, non-shadow-casting meshes span the beach. Keep their vertex attributes
 // and one draw call per material, but submit indices only for visible patches.
-export function createSurfaceCuller(T, mesh, cellSize = 480) {
+export function createSurfaceCuller(T, mesh, cellSize = 480, orderedChunkTriangles = 0) {
   const geometry = mesh.geometry;
   const position = geometry.getAttribute('position');
   let index = geometry.index;
@@ -11,9 +11,17 @@ export function createSurfaceCuller(T, mesh, cellSize = 480) {
     const a = index ? index.getX(offset) : offset;
     const b = index ? index.getX(offset + 1) : offset + 1;
     const c = index ? index.getX(offset + 2) : offset + 2;
-    const x = (position.getX(a) + position.getX(b) + position.getX(c)) / 3;
-    const z = (position.getZ(a) + position.getZ(b) + position.getZ(c)) / 3;
-    const key = Math.floor(x / cellSize) + ',' + Math.floor(z / cellSize);
+    // Equal-depth leaves, contact shadows and overlapping facade trim must
+    // keep their source order. Their authors already placed adjacent faces
+    // around each physical object, so consecutive triangle groups are local.
+    let key;
+    if (orderedChunkTriangles) {
+      key = Math.floor(offset / (3 * orderedChunkTriangles));
+    } else {
+      const x = (position.getX(a) + position.getX(b) + position.getX(c)) / 3;
+      const z = (position.getZ(a) + position.getZ(b) + position.getZ(c)) / 3;
+      key = Math.floor(x / cellSize) + ',' + Math.floor(z / cellSize);
+    }
     let cell = buckets.get(key);
     if (!cell) {
       cell = {bounds: new T.Box3(), indices: [], visible: null, offset: -1};
@@ -28,6 +36,8 @@ export function createSurfaceCuller(T, mesh, cellSize = 480) {
     const Type = position.count > 65535 ? Uint32Array : Uint16Array;
     index = new T.BufferAttribute(new Type(count), 1).setUsage(T.DynamicDrawUsage);
     geometry.setIndex(index);
+  } else if (orderedChunkTriangles) {
+    index.setUsage(T.DynamicDrawUsage);
   }
   const cells = Array.from(buckets.values());
   const IndexArray = index.array.constructor;

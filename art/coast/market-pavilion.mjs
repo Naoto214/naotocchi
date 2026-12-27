@@ -411,6 +411,9 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
       hull.push([vertex(-153,eave-4,z),vertex(0,peak+4,z),vertex(153,eave-4,z)]);
     }
     root.userData.roofSight=hull;
+    // The rear shutter hoods and the rope ends of the waterfront awning
+    // project beyond the slate. Include them when a roof crosses the lens.
+    root.userData.frontageBounds=new T.Box3(vertex(-halfRoof-7,0,-132),vertex(halfRoof+7,peak+8,158));
   }
   for(const z of [-84,-30,32,85]){
     roof.box(0,eave,z,310,12,8,'#805436');

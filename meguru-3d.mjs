@@ -2872,6 +2872,16 @@ function create3DRenderer(M, o, onLost) {
       if(a.coastBedRest || a.coastBedRise?.rest){
         settleOnBed(THREE,cp.instanceOf(a),a.coastBedRest||a.coastBedRise.rest,a,performance.now(),
           animLv===0,a.coastBedRise?.began);
+        // A small contact patch follows the quilt while the room's sunlight
+        // still casts the long shadow. Nothing is left in the walking aisle.
+        if(a.coastBedRest && !a.coastBedRise && performance.now()-a.coastBedRest.began>550 && b.shadows.count<256){
+          const bed=a.coastBedRest.fixture, footprint=cp.footprint(a);
+          if(footprint){
+            tmp.position.set(bed.x,49.6,-bed.z);tmp.rotation.set(0,0,0);
+            tmp.scale.set(Math.min(bed.width*.43,footprint.w*.44),1,Math.min(bed.depth*.42,footprint.d*.42));
+            tmp.updateMatrix();b.shadows.setMatrixAt(b.shadows.count++,tmp.matrix);
+          }
+        }
         return t;
       }
       const fp = cp.footprint(a);
@@ -2959,6 +2969,7 @@ function create3DRenderer(M, o, onLost) {
       if(nearest)rc.far=Math.min(rc.far,nearest.distance);
     }
     const shed=b.coast?.pavilion;
+    let frontageDepth=0;
     if(shed && Math.hypot(shed.position.x-player.x,shed.position.z+player.z)<length+230){
       localShip.copy(shed.matrixWorld).invert();
       cabinRay.copy(rc.ray).applyMatrix4(localShip);
@@ -2971,6 +2982,7 @@ function create3DRenderer(M, o, onLost) {
         // The boom can lie above the ceiling and still pass through the pitched
         // tiles. Test the animal's shoulder width as well as the central ray.
         const shoulder=M.ACTOR_SIZE*.31;
+        let crossing=false;
         for(const side of trunkRayOffsets){
           cabinRay.origin.set(boomAnchor.x+side*shoulder*Math.cos(camera.rotation.y),
             boomAnchor.y+M.ACTOR_SIZE*.18,boomAnchor.z-side*shoulder*Math.sin(camera.rotation.y));
@@ -2979,9 +2991,22 @@ function create3DRenderer(M, o, onLost) {
           for(const [a,c,d] of roofSight){
             if(cabinRay.intersectTriangle(a,c,d,false,cabinHit)){
               const projected=cabinHit.applyMatrix4(shed.matrixWorld).sub(boomAnchor).dot(boomVector);
-              if(projected>=0)rc.far=Math.min(rc.far,projected);
+              if(projected>=0 && projected<length-camera.near){
+                rc.far=Math.min(rc.far,projected);
+                crossing=true;
+              }
             }
           }
+        }
+        if(crossing && shed.userData.frontageBounds){
+          // Clip past the obscuring bay as a whole. Cutting only to the
+          // nearest slate left detached rafters crossing the animal's paws.
+          const bounds=shed.userData.frontageBounds;
+          const eye=cabinRay.origin.copy(camera.position).applyMatrix4(localShip);
+          const dir=camera.getWorldDirection(cabinRay.direction).transformDirection(localShip);
+          cabinHit.set(dir.x>0?bounds.max.x:bounds.min.x,
+             dir.y>0?bounds.max.y:bounds.min.y,dir.z>0?bounds.max.z:bounds.min.z);
+          frontageDepth=cabinHit.sub(eye).dot(dir)+3;
         }
       }
     }
@@ -3018,7 +3043,7 @@ function create3DRenderer(M, o, onLost) {
     camera.getWorldDirection(cabinHit);
     const cosine=Math.max(0,-cabinHit.dot(boomVector));
     const playerDepth=length*cosine;
-    const target=Math.max(camera.near,Math.min(playerDepth-M.ACTOR_SIZE*.7,(length-safeLength)*cosine));
+    const target=Math.max(camera.near,Math.min(playerDepth-M.ACTOR_SIZE*.7,Math.max(frontageDepth,(length-safeLength)*cosine)));
     const previous=b.foregroundNear ?? camera.near;
     camera.near=Math.max(target,previous+(target-previous)*-Math.expm1(-12*elapsed));
     camera.near=Math.max(20,Math.min(camera.near,playerDepth-M.ACTOR_SIZE*.7));

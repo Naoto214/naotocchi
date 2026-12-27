@@ -834,10 +834,13 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
   const inland=world.hinterland ? addHinterland(T,scene,world,terr,keep,objects,(x,z,r)=>M.collidesAt(world,x,z,r),sharedCraft) : null;
   const trees=addGroves(T,scene,world,M,terr,keep,objects);
   const town=addVillage(T,scene,world,M,terr,keep,ferry?.root);
-  // These three meshes receive light but do not cast into other patches.
+  // These surfaces receive light but do not cast into other patches.
   // Shadow casters use the light's frustum and must not share this culler.
   const cullSurfaces=harborLife && options.get('coastSurface')!=='whole';
   const pending=cullSurfaces ? ['terrain','far-beach:arch-and-stacks','foreshore:granite'] : [];
+  const orderedStrand=world.harbour?.artStudy?.coastLiving ?
+    new Set(['far-beach:wind-pines','far-beach:offshore-ridges','groves:rootshade']) : null;
+  if(cullSurfaces && orderedStrand)pending.push(...orderedStrand);
   const visibleSurfaces=[];
   const spray=uniforms.footWash ? makeFootSpray(T,scene,keep,uniforms) : null;
   let previousFoot=null;
@@ -846,7 +849,10 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
     for(let i=pending.length-1;i>=0;i--){
       const mesh=scene.getObjectByName(pending[i]);
       if(!mesh)continue;
-      if(!mesh.castShadow)visibleSurfaces.push(createSurfaceCuller(T,mesh));
+      if(!mesh.castShadow && !mesh.isInstancedMesh){
+        const ordered=orderedStrand?.has(pending[i]) ? 96 : 0;
+        visibleSurfaces.push(createSurfaceCuller(T,mesh,480,ordered));
+      }
       pending.splice(i,1);
     }
     for(const update of visibleSurfaces)update(camera);
