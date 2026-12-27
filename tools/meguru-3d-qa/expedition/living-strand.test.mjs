@@ -4,7 +4,7 @@ import * as THREE from '../../../vendor/three-0.170.0/three.module.min.js';
 import {harness} from '../../../tests/helpers/runtime-harness.cjs';
 import {terrainGrid} from '../../../meguru-3d.mjs';
 import {addHeadland} from '../../../art/coast/headland.mjs';
-import {addStrandLighthouse} from '../../../art/coast/strand-masonry.mjs';
+import {addStrandLighthouse,addStrandDeposits} from '../../../art/coast/strand-masonry.mjs';
 
 const h=harness({deterministic:true,fullDisplay:true});
 h.sandbox.URLSearchParams=URLSearchParams;
@@ -63,16 +63,32 @@ test('the old ridge beside the parasol clearing is part of the continuous walkab
 });
 
 test('lighthouse and reef remain real all-sided geometry at normal ground scale',()=>{
-  const scene=new THREE.Scene();addStrandLighthouse(T,scene,x=>x,tower,8);
-  const beacon=scene.userData.strandBeacon,ground=new THREE.Vector3(tower.x,15,-tower.z);
+  const court=art.beaconCourt,scene=new THREE.Scene();
+  addStrandLighthouse(T,scene,x=>x,tower,8,court);
+  const beacon=scene.userData.strandBeacon;
   beacon.updateMatrixWorld(true);
   assert.ok(beacon.castShadow && beacon.receiveShadow);
-  for(let n=0;n<8;n++){
-    const axis=new THREE.Vector3(Math.cos(n*Math.PI/4),0,Math.sin(n*Math.PI/4));
-    const origin=ground.clone().addScaledVector(axis,160);
-    const hits=new THREE.Raycaster(origin,axis.negate()).intersectObject(beacon,false);
-    assert.ok(hits.length && hits[0].distance>60 && hits[0].distance<120);
+  // At chest and shoulder height every wall has a physical counterpart.
+  // The entrance ray can travel through the room but not its opposite wall.
+  for(let j=0;j<32;j++){
+    const a=court.bearing+(j+.5)*Math.PI/16,dx=Math.cos(a),dz=-Math.sin(a);
+    const aim=new THREE.Vector3(-dx,0,dz),from=new THREE.Vector3(court.x+dx*250,129,-court.z-dz*250);
+    const hit=new THREE.Raycaster(from,aim).intersectObject(beacon,false)[0];
+    assert.ok(hit);
+    if(j===0 || j===31)assert.ok(hit.distance>255,JSON.stringify({j,d:hit.distance}));
+    if(j>=3 && j<29){
+      assert.ok(hit.distance<109);
+      assert.ok(M.collidesAt(world,court.x+dx*(court.radius-6),court.z+dz*(court.radius-6),3));
+    }
   }
+  const dx=Math.cos(court.bearing),dz=-Math.sin(court.bearing);
+  const traveller={x:court.x+dx*225,z:court.z+dz*225};
+  for(let i=0;i<208;i++)M.moveWithCollision(traveller,traveller.x-dx,traveller.z-dz,world);
+  assert.ok(Math.hypot(traveller.x-court.x,traveller.z-court.z)<23);
+  assert.ok(!M.collidesAt(world,traveller.x,traveller.z));
+  assert.equal(world.hinterland.observations.filter(o=>o.spot==='cape-bell').length,1);
+  for(let i=0;i<215;i++)M.moveWithCollision(traveller,traveller.x+dx,traveller.z+dz,world);
+  assert.ok(Math.hypot(traveller.x-court.x,traveller.z-court.z)>220);
   const deposited=new THREE.Scene(),cached={};
   addHeadland(T,deposited,world,M,{},x=>x,cached);
   const rock=deposited.getObjectByName('far-beach:arch-and-stacks');
@@ -113,4 +129,37 @@ test('the beach label follows a real parasol and yields to both working piers',(
   const previous={harbour:{...world.harbour,artStudy:{...art,coastLiving:false}}};
   assert.equal(M.coastalParasolLabel(previous,shade.x,shade.z),'');
   assert.equal(M.coastalParasolLabel({},shade.x,shade.z),'');
+});
+
+
+test('the coast has a continuous tidal margin and low beach stones where dry coral stamps stood',()=>{
+  const terrain=terrainGrid(world,M,objects);
+  const old=['tidepool','cove','bayhead','oysters','rockpool'];
+  assert.ok(terrain.ponds.every(p=>!old.includes(p.id)));
+  assert.ok(!objects.some(o=>o.type==='rockpool' && o.x>M.shoreX(world,o.z)+25));
+  const exposed=art.strandDeposits.find(site=>site.x===-270 && site.z===1080);
+  assert.ok(exposed && !exposed.drowned);
+  assert.ok(!world.obstacles.some(o=>o.x===exposed.x && o.z===exposed.z && o.kind==='coralfan'));
+  const scene=new THREE.Scene();
+  addStrandDeposits(T,scene,[exposed],()=>0,x=>x);
+  const shale=scene.getObjectByName('coast:intertidal-shingle');
+  assert.ok(shale);
+  shale.geometry.computeBoundingBox();
+  assert.ok(shale.geometry.boundingBox.max.y<12);
+  assert.ok(shale.geometry.boundingBox.min.y<0);
+});
+
+test('bookcases, selling hatches and the sorting bench have walkable clearances',()=>{
+  const home=world.harbour.facilities.find(f=>f.spot==='portHome'),books=home.fixtures[1];
+  const player={x:books.x,z:books.z-books.depth/2-96};
+  for(let i=0;i<125;i++)M.moveWithCollision(player,player.x,player.z+1,world);
+  const readingSpace=books.z-books.depth/2-player.z;
+  assert.ok(readingSpace>=47.5 && readingSpace<=52);
+  const hall=world.harbour.facilities.find(f=>f.use==='fish'),rear=hall.walls[2];
+  const window=world.obstacles.find(o=>o.kind==='serving-window');
+  assert.equal(window.z+window.hw,rear.z+26);
+  assert.ok(!M.collidesAt(world,rear.x,rear.z+26+M.RULES.bodyRadius+2));
+  const stall=art.marketStall,cs=Math.cos(stall.yaw),sn=Math.sin(stall.yaw);
+  const x=stall.x-88*cs-54*sn,z=stall.z-88*sn+54*cs;
+  assert.ok(M.collidesAt(world,x,z,1));
 });

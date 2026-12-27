@@ -1,5 +1,5 @@
 import { barkSweep, strandParasol, strandGroundcover, strandSocket, strandRest, strandForestFloor } from './strand-plants.mjs';
-import {addStrandLighthouse} from './strand-masonry.mjs';
+import {addStrandLighthouse,addStrandDeposits} from './strand-masonry.mjs';
 
 // Coastal palms keep the existing trunk anchors used by navigation and camera collision.
 // Geometry is built once, grouped in bands, and reused at two viewing distances.
@@ -26,7 +26,8 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
   const yAt=(x,z)=>terr?.surfaceY(x,z) ?? terr?.sample(x,z) ?? 0;
   if(world.harbour?.artStudy?.coastLiving){
     const beacon=objects.find(o=>o.type==='lm_lighthouse');
-    if(beacon)addStrandLighthouse(T,scene,keep,beacon,yAt(beacon.x,beacon.z));
+    addStrandDeposits(T,scene,world.harbour.artStudy.strandDeposits||[],yAt,keep);
+    if(beacon)addStrandLighthouse(T,scene,keep,beacon,yAt(beacon.x,beacon.z),world.harbour.artStudy.beaconCourt);
   }
   const clock={value:0}, breeze={value:new T.Vector2()}, bloom={value:1};
   const leafSun={value:new T.Vector3(-.70,.105,.70).normalize()}, leafLight={value:0};
