@@ -1,10 +1,12 @@
-import {fish,finds,item,rawId,sourceName,privatePantry,operationId} from './beach-pantry.mjs';
+import {fish,finds,item,sourceName,privatePantry,operationId} from './beach-pantry.mjs';
 
 const titles={bag:'もちもの',dex:'浜の魚図鑑',market:'魚市場',seller:'浜の魚屋さん',exchange:'浜のおとどけ',rps:'魚屋さんとじゃんけん',fillet:'魚市場の調理台',grill:'浜の焚き火',dining:'海の家の食堂',rod:'桟橋の貸し竿'};
 const seasons={spring:'春',summer:'夏',autumn:'秋',fall:'秋',winter:'冬'},times={day:'昼',morning:'朝',evening:'夕方',night:'夜'};
 const instructions='浜券は海辺の買い物に使うよ。最初は2枚。0枚でも、じゃんけん、魚釣り、貝やごみ拾いでまた集められるよ。';
 const css=`
 dialog.beach-sheet{color:#313d37;background:#fff9ec;border:1px solid #d4c5a8;border-radius:18px;padding:0;width:min(88vw,390px);max-height:min(78dvh,620px);box-shadow:0 14px 56px #152d3c44;font:inherit;overscroll-behavior:contain}
+dialog.beach-sheet.beach-cooking{inset:auto 0 max(10px,env(safe-area-inset-bottom)) 0;margin:0 auto;max-height:43dvh}
+dialog.beach-cooking::backdrop{background:#12291e08}
 .beach-sheet::backdrop{background:#132c344f}
 .beach-sheet>header{position:sticky;z-index:1;top:0;display:flex;align-items:center;gap:8px;background:#f8efd9;border-bottom:1px solid #dcd2b8;padding:10px 14px;color:#294947}
 .beach-sheet h2,.beach-sheet p{margin:0}
@@ -63,7 +65,7 @@ export function openBeachSheet(start,options={}){
   function finish(){
     if(closed)return;
     closed=true;revision++;options.signal?.removeEventListener('abort',abort);dialog.remove();if(activeSheet===dialog)activeSheet=null;
-    options.onClose?.();if(previous?.isConnected)previous.focus({preventScroll:true});
+    options.onClear?.();options.onClose?.();if(previous?.isConnected)previous.focus({preventScroll:true});
   }
   close.onclick=()=>dialog.close();dialog.addEventListener('close',finish,{once:true});
   const abort=()=>dialog.close();
@@ -74,7 +76,7 @@ export function openBeachSheet(start,options={}){
     const button=element('button',label);button.type='button';parent.append(button);
     button.onclick=()=>{if(!busy&&!closed)fn();};return button;
   }
-  function navigate(next){notice='';page=next;render();}
+  function navigate(next){options.onClear?.();dialog.classList.remove('beach-cooking');notice='';page=next;render();}
   function row(image,name,detail){
     const el=element('div',null,'beach-row'),body=element('div');
     body.append(element('b',name),element('span',detail,'beach-note'));
@@ -175,8 +177,9 @@ export function openBeachSheet(start,options={}){
         const it=item(id);
         action(it.source+it.name+' × '+n,()=>{
           const stamp=++revision;page='prepare';main.replaceChildren();
+          options.onPrepare?.(recipe,id.split('|')[1]);dialog.classList.add('beach-cooking');
           msg(recipe==='grill'?'塩をふって、網の上へ。片面が焼けたら返そう。':'うろこを落としてまな板の上へ。身に沿って包丁を入れよう。');
-          const button=action(recipe==='grill'?'返して焼き上げる':'身を切り分ける',change({kind:'cook',id,recipe}));
+          const button=action(recipe==='grill'?'返して焼き上げる':'身を切り分ける',change({kind:'cook',id,recipe},options.onServe));
           button.disabled=true;setTimeout(()=>{if(!closed&&revision===stamp)button.disabled=false;},650);
           action('調理をやめる',()=>navigate(recipe));
         });

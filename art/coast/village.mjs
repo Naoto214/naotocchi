@@ -1,3 +1,4 @@
+import { worktopCatch } from './fish-counter.mjs';
 import { counterCards } from './seaside-lettering.mjs';
 import { coastGrain } from './groves.mjs';
 import { furnishCoastalRoom } from './room-carpentry.mjs';
@@ -352,6 +353,7 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
     }
     return {tri,quad,box,rod,finish};
   }
+  if(world.harbour.artStudy?.coastLiving)scene.userData.coastKitchen=worktopCatch(T,scene,keep,batch);
   const street=batch('port-facades'), lamps=batch('lantern-glass',scene,light);
   const roofs=[];
   const roomFittings=[];

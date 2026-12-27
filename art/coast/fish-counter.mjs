@@ -86,3 +86,54 @@ export function fitFilletingBench(part,rack){
   part.rod([x+19,124.65,z+6],[x+19,125,z+6],3.25,'#ded69a',9);
   for(let j=0;j<3;j++)part.box(x+44+j*.5,119.3+j*2,z-1,21,1.7,24,j%2?'#c8c9ad':'#527d7d');
 }
+
+// Only the selected catch occupies the cooking surface. Return the mesh to the
+// cache when the serving slip closes or the player cancels without spending.
+export function worktopCatch(T,scene,keep,batch){
+  const paint=keep(new T.MeshStandardMaterial({vertexColors:true,roughness:.69,side:T.DoubleSide}));
+  const cache=new Map(),species=['aji','mebaru','ika','suzuki'];
+  const raw=new T.Color('#ffffff'),browned=new T.Color('#d49b5d');
+  let current=null,recipe=null,finished=null,baseY=0;
+  function build(key){
+    const part=batch('worktop-'+key,scene,paint);
+    if(key==='fillets'){
+      // Five translucent-looking flakes with a thin strip of skin, fanned along the board.
+      for(let i=0;i<5;i++){
+        const x=i*4.2-8,z=Math.sin(i*.8)*2,y=.9+i%2*.65;
+        part.quad([x-1,y,z-5],[x+5,y+.5,z-4],[x+1,y+1.8,z+6],[x-4,y+.5,z+4],i%2?'#efb6a5':'#e0a18a');
+        part.quad([x-1,y,z-5],[x+5,y+.5,z-4],[x+4,y+1.2,z-3.5],[x-1,y+.8,z-4.1],'#807f78');
+      }
+    }else{
+      wholeCatch(part,species.indexOf(key),0,0,.13,.86);
+    }
+    const mesh=part.finish();if(key!=='fillets')mesh.geometry.translate(0,-65.8,0);
+    mesh.geometry.computeBoundingSphere();mesh.receiveShadow=true;
+    cache.set(key,mesh);return mesh;
+  }
+  function clear(){if(current)current.visible=false;current=null;finished=null;}
+  return {
+    clear,
+    place(kind,speciesId,x,y,z){
+      clear();if(!species.includes(speciesId))return;
+      current=cache.get(speciesId)||build(speciesId);
+      paint.color.copy(raw);current.visible=true;current.rotation.set(0,0,0);
+      current.position.set(x,y,-z);baseY=y;recipe=kind;
+    },
+    serve(){
+      if(!current)return;
+      finished=performance.now();
+      if(recipe==='fillet'){
+        const {x,y,z}=current.position;current.visible=false;
+        current=cache.get('fillets')||build('fillets');current.position.set(x,y,z);current.visible=true;
+      }
+    },
+    update(){
+      if(!current || finished==null || recipe!=='grill')return;
+      const t=Math.min(1,(performance.now()-finished)/600);
+      current.rotation.x=t*Math.PI;
+      // Compensate for the thickness of the fish when the browned face turns underneath.
+      current.position.y=baseY+Math.sin(t*Math.PI)*4.3+5*t;
+      paint.color.copy(raw).lerp(browned,t);
+    }
+  };
+}

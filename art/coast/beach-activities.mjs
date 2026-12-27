@@ -135,10 +135,13 @@ export function mountBeachLife(T,scene,terr,keep,world,layout,pieces,trial,legac
   }
   async function reel(){
     if(pending || !cast||!trial.fishingRig.bite)return;
-    const hooked=cast;abortCast();pending=true;
+    const hooked=cast;pending=true;
     const op=await pantry.commit({kind:'catch',species:hooked.species,cm:hooked.cm,season:hooked.season,time:hooked.time},hooked.token);
     pending=false;if(signal.aborted)return;
-    if(op.ok)legacy.notes.record(fish[hooked.species].name);
+    if(op.ok){
+      legacy.notes.record(fish[hooked.species].name);
+      if(cast===hooked){cast=null;trial.fishingRig.lift(lastPlayer);}
+    }else{abortCast();}
     banner(op.message);
   }
   function act(found,player){
@@ -147,7 +150,17 @@ export function mountBeachLife(T,scene,terr,keep,world,layout,pieces,trial,legac
     if(found.beach==='cancel-aim'){abortCast();return '竿を置いたよ。';}
     if(found.beach==='cancel-cast'){abortCast();return 'そっと糸を巻き戻した。';}
     if(found.beach==='grill' && (env.weather==='rain'||env.weather==='snow'))return '今日は網がぬれているよ。魚市場の調理台を借りよう。';
-    openBeachSheet(found.beach,{pantry,signal,onEat:meal,story:()=>legacy.act('fishmonger'),
+    openBeachSheet(found.beach,{pantry,signal,onEat:meal,
+      onPrepare(recipe,species){
+        if(recipe==='grill'){
+          const pt=layout.camp;scene.userData.coastKitchen?.place(recipe,species,pt.x,terr.surfaceY(pt.x,pt.z)+33,pt.z);
+        }else{
+          const rack=facilities.find(f=>f.use==='fish').fixtures[1];
+          scene.userData.coastKitchen?.place(recipe,species,rack.x-9,122.5,rack.z-10);
+        }
+      },
+      onServe:()=>scene.userData.coastKitchen?.serve(),
+      onClear:()=>scene.userData.coastKitchen?.clear(),story:()=>legacy.act('fishmonger'),
       canAct:()=>!signal.aborted && here(lastPlayer||player)?.beach===found.beach,
       startCast:()=>{
         if(signal.aborted||!near(lastPlayer||player,layout.pier,84)||!pantry.refresh().rod)return;
@@ -162,7 +175,7 @@ export function mountBeachLife(T,scene,terr,keep,world,layout,pieces,trial,legac
     });
   }
   function update(t,player,environment,air){
-    lastPlayer=player;env=environment;props.update(t,player,env,air);
+    lastPlayer=player;env=environment;props.update(t,player,env,air);scene.userData.coastKitchen?.update();
     const distance=Math.hypot(layout.camp.x-player.x,layout.camp.z-player.z);
     trial.fireLevel=env.weather==='rain'||env.weather==='snow'?0:Math.max(0,1-distance/280)**2;
     if((aimCancel||cast) && (!near(player,layout.pier,104)||player.coastBedRest))abortCast();
