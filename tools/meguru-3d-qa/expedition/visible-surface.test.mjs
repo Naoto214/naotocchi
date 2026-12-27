@@ -74,3 +74,23 @@ test('pending coast index writes survive skipped uploads while orbiting and retu
   assert.ok(bytes > 0 && bytes < wholeBytes, 'the walk should transfer fewer bytes');
   grid.dispose();
 });
+
+test('foreground culling preserves the authored order of overlapping and blended surfaces', () => {
+  const grid = new T.PlaneGeometry(1400, 2300, 40, 40).rotateX(-Math.PI / 2);
+  const geometry = grid.toNonIndexed();
+  const mesh = new T.Mesh(geometry);
+  mesh.updateMatrixWorld();
+  const camera = new T.PerspectiveCamera(47, .83, 1, 1700);
+  const update = createSurfaceCuller(T, mesh, 480, 48);
+  for (const lookX of [-800, 380, 800, -800]) {
+    camera.position.set(70, 140, 86);
+    camera.lookAt(lookX, 0, -640);
+    camera.updateMatrixWorld();
+    update(camera);
+    const count = geometry.drawRange.count;
+    assert.ok(count > 0 && count < geometry.attributes.position.count);
+    const visible = geometry.index.array;
+    for (let i = 1; i < count; i++) assert.ok(visible[i] > visible[i - 1]);
+  }
+  geometry.dispose(); grid.dispose();
+});
