@@ -53,3 +53,17 @@ test('a fish reaches the rendered float even when the weather animation clock is
   assert.equal(life.near(pier).label,'釣り糸をたらす');
   assert.equal(visit.caught,4);
 });
+
+test('the private catch rises out of the water and lands at the actual fishing position',async t=>{
+  const {pierVisitor}=await import('../../../art/coast/pier-visitor.mjs');
+  let tick=2000;t.mock.method(performance,'now',()=>tick);
+  const scene=new THREE.Scene(),pier={x:248,z:4672},angler={x:239,z:4661};
+  const visitor=pierVisitor(THREE,scene,v=>v,pier,55);
+  visitor.cast('スズキ',0,{x:195,z:4520},1.2);visitor.update(0,true,8);
+  const body=scene.getObjectByName('life:pier-visitor'),water=body.position.clone();
+  assert.equal(visitor.bite,true);visitor.lift(angler);
+  tick+=360;visitor.update(0,true,0);
+  assert.ok(body.position.y>water.y+60);
+  assert.ok(Math.abs(body.position.z+angler.z)<Math.abs(water.z+angler.z));
+  tick+=400;visitor.update(0,true,0);assert.equal(body.visible,false);assert.equal(visitor.reeling,false);
+});

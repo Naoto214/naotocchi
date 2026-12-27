@@ -63,9 +63,9 @@ export function pierVisitor(T,scene,keep,pier,deckY){
   const guest=new T.Mesh(keep(new T.BufferGeometry()),mat);guest.name='life:pier-visitor';guest.visible=false;
   scene.add(guest);
   let floatX=pier.x,floatZ=-pier.z+103;
-  let species=null,start=null,span=0,nibble=false,bitten=false,side=1,at=0;
+  let species=null,start=null,span=0,nibble=false,bitten=false,side=1,at=0,reeling=null;
   function reset(){
-    start=null;nibble=false;bitten=false;guest.visible=false;
+    start=null;nibble=false;bitten=false;reeling=null;guest.visible=false;
   }
   function cast(name,now,target,lengthScale=1){
     floatX=target?.x??pier.x;floatZ=target ? -target.z : -pier.z+103;
@@ -75,9 +75,23 @@ export function pierVisitor(T,scene,keep,pier,deckY){
     if(!geometries.has(name))geometries.set(name,keep(animal(T,name)));
     guest.geometry=geometries.get(name);
   }
+  function lift(player){
+    if(!guest.visible)return;
+    const from=guest.position.clone();
+    const to=new T.Vector3(player.x,deckY+25,-player.z);
+    reset();reeling={from,to,at:performance.now()};guest.visible=true;
+  }
   function update(time,nearby,castSeconds){
     at=time;
     if(!nearby){reset();return;}
+    if(reeling){
+      const f=Math.min(1,Math.max(0,(performance.now()-reeling.at)/720));
+      if(f===1){reset();return;}
+      guest.position.lerpVectors(reeling.from,reeling.to,f);
+      guest.position.y+=58*Math.sin(f*Math.PI);
+      guest.rotation.z=-.65+Math.sin(f*15)*.24;
+      return;
+    }
     if(start===null)return;
     const t=Math.max(0,time-start),approach=2.4+span*.05;
     // Body motion follows the weather clock. A paused breeze or dropped frame
@@ -98,5 +112,5 @@ export function pierVisitor(T,scene,keep,pier,deckY){
     // The hooked animal circles close enough that slower readers can still reel in.
     if(bitten){guest.position.z+=Math.sin(t*3.7)*2;guest.rotation.z+=.12*Math.sin(t*4);}
   }
-  return {cast,reset,update,get time(){return at;},get bite(){return bitten;},get nibble(){return nibble;}};
+  return {cast,lift,reset,update,get reeling(){return !!reeling;},get time(){return at;},get bite(){return bitten;},get nibble(){return nibble;}};
 }

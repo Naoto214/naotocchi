@@ -82,6 +82,7 @@ export function addShoreLife(T,scene,world,M,terr,keep,trial){
     get active(){return castAt!==null;},
     get bite(){return castAt!==null && hasBite();},
     get nibble(){return visitor?.nibble;},
+    lift(player){castAt=null;lure=null;visitor?.lift(player);},
     cancel(){castAt=null;lure=null;visitor?.reset();}
   };
   function update(seconds,player,env,air){
@@ -94,7 +95,7 @@ export function addShoreLife(T,scene,world,M,terr,keep,trial){
     if(!nearRod || Math.hypot(player.x-pier.x,player.z-pier.z)>106)castAt=null;
     const active=castAt!==null;
     if(visitor){
-      if(!active)visitor.reset();
+      if(!active&&!visitor.reeling)visitor.reset();
       const castSeconds=active?(performance.now()-castAt)/1000:0;
       visitor.update(seconds,nearRod,castSeconds);
     }
