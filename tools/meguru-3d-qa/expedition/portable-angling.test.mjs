@@ -47,6 +47,8 @@ test('casts use real shoal depth and reject sand, decks, rock shelves and unreac
   const pier=world.harbour.artStudy.fishing;
   assert.ok(fishingWater(world,M,pier,pier.x,pier.z).error);
   const underPier=fishingWater(world,M,pier,pier.x,pier.z-135);assert.equal(underPier.place,'魚市場の釣り桟橋');
+  const adjacent=fishingWater(world,M,{x:663,z:4592},513,4541);
+  assert.equal(adjacent.zone,'pier');assert.equal(adjacent.place,'釣り桟橋わきの浜');
   const shelf=world.harbour.artStudy.reefWalk;
   const rock={x:M.shoreX(world,shelf.z)-170,z:shelf.z};
   assert.ok(fishingWater(world,M,rock,rock.x,rock.z).error);

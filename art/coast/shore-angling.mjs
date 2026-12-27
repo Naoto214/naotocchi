@@ -1,4 +1,4 @@
-import {fish,operationId} from './beach-pantry.mjs';
+import {fish,operationId,fishingPlaces} from './beach-pantry.mjs';
 import {fishBody} from './pier-visitor.mjs';
 import {mountTackleShop} from './tackle-shop.mjs';
 import {aimLine,playLine} from './shore-fishing-controls.mjs';
@@ -6,7 +6,6 @@ import {aimLine,playLine} from './shore-fishing-controls.mjs';
 const reach=335;
 const gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
-const fishingNames={reef:'岬の磯',pier:'魚市場の釣り桟橋',port:'外港の桟橋',sand:'浜の浅瀬',outer:'沖向きの浜'};
 
 export function shoalSpecies(habitat,env,seed){
   const choices={
@@ -30,7 +29,9 @@ export function fishingWater(world,M,angler,x,z){
   for(const [key,d] of [['port',h.dock],['pier',h.fishingPier||h.dock]]){
     if(x>=d.end-190 && x<=d.land+85 && Math.abs(z-d.z)<295)zone=key;
   }
-  return {x,z,depth,zone,place:fishingNames[zone]};
+  const deck=M.harbourDeckY(M.pierAtZ(h,angler.z),angler.x,angler.z);
+  const place=deck===null && (zone==='port'||zone==='pier')?fishingPlaces[zone+'Beach']:fishingPlaces[zone];
+  return {x,z,depth,zone,place};
 }
 
 // Every tap handles one rod movement. Fish runs have a visible wind-up and
@@ -194,7 +195,7 @@ export function mountShoreAngling(T,scene,world,M,terrain,keep,trial,pantry,sign
     if(saving || current!==cast)return;
     saving=true;play?.close();play=null;cast.phase='saving';
     const id=current.swimmer.id;
-    const result=await pantry.commit({kind:'catch',species:id,cm:current.cm,...current.env,place:current.place},current.token);
+    const result=await pantry.commit({kind:'catch',species:id,cm:current.cm,...current.env,place:current.place,habitat:current.swimmer.water.zone},current.token);
     saving=false;
     if(signal.aborted)return;
     if(result.ok){

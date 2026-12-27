@@ -22,6 +22,9 @@ export const finds = {
 };
 const recipes = {grill:'塩焼き',fillet:'おさしみ'};
 export const shellIds=['sakura','takara','hotate'];
+export const fishingPlaces={reef:'岬の磯',pier:'魚市場の釣り桟橋',port:'外港の桟橋',sand:'浜の浅瀬',outer:'沖向きの浜',
+  pierBeach:'釣り桟橋わきの浜',portBeach:'外港わきの浜'};
+export const fishHabitats={reef:'岩と海藻のある水',pier:'釣り桟橋周りの水',port:'外港の水路',sand:'砂地の浅瀬',outer:'沖向きの深場'};
 export const sourceName = {caught:'釣った',bought:'市場で買った'};
 const sep = '|';
 export const rawId=(origin,species)=>[origin,species].join(sep);
@@ -82,7 +85,8 @@ export function trade(bag,op,now){
       if(!bag.rod)throw Error('港のしおかぜ釣具店で竿を借りてね。無料だよ。');
       if(!Number.isFinite(op.cm)||op.cm<fish[species].cm[0]||op.cm>fish[species].cm[1])throw Error('魚の長さを確認してね。');
       adjustment(bag,rawId('caught',species),1);
-      const entry=bag.dex[species]??={count:0,best:0,first:new Date(now).toISOString(),place:['浜の浅瀬','岬の磯','沖向きの浜','魚市場の釣り桟橋','外港の桟橋'].includes(op.place)?op.place:'魚市場の釣り桟橋',season:op.season,time:op.time};
+      const entry=bag.dex[species]??={count:0,best:0,first:new Date(now).toISOString(),place:Object.values(fishingPlaces).includes(op.place)?op.place:fishingPlaces.pier,
+        ...(Object.hasOwn(fishHabitats,op.habitat)?{habitat:op.habitat}:{}),season:op.season,time:op.time};
       entry.count++;entry.best=Math.max(entry.best,op.cm);
       return fish[species].name+'が釣れた！ '+op.cm+'cm。'+(entry.count===1?'魚図鑑に初めて記録したよ。':'もちものに入れたよ。');
     }

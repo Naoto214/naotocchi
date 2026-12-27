@@ -10,6 +10,7 @@ from rock_submission import open_game
 parser=argparse.ArgumentParser()
 parser.add_argument('--base',required=True)
 parser.add_argument('--out',required=True,type=Path)
+parser.add_argument('--shore-z',type=float,help='Also select a remote coast fixture after borrowing; walk the final stretch on the pad.')
 args=parser.parse_args()
 args.out.mkdir(parents=True,exist_ok=True)
 with sync_playwright() as pw:
@@ -41,6 +42,13 @@ with sync_playwright() as pw:
         page.wait_for_function("snap().label==='釣具店で竿を借りる'")
         shot('shop');tap('釣具店で竿を借りる');tap('🎣 釣り竿を借りる（無料）');tap('散歩にもどる')
         page.wait_for_function('snap().rod===true')
+        if args.shore_z is not None:
+            edge=page.evaluate("""z=>{const pts=__meguruRun.world.terrain.pts,i=pts.findIndex(k=>k[1]>=z);
+              const a=pts[i-1],b=pts[i];return a[0]+(b[0]-a[0])*(z-a[1])/(b[1]-a[1]);}""",args.shore_z)
+            page.evaluate("v=>place(...v)",[edge+140,args.shore_z,-math.pi/2])
+            goal=edge+15
+        else:
+            goal=695
         start=page.evaluate('snap()')
         page.evaluate('()=>face(-Math.PI/2)')
         pad=page.locator('.mg-pad-vector').last
@@ -53,11 +61,11 @@ with sync_playwright() as pw:
         touch('touchStart',y)
         try:
             touch('touchMove',y-min(42,b['height']*.43))
-            page.wait_for_function("snap().x<695",timeout=110000)
+            page.wait_for_function("x=>snap().x<x",arg=goal,timeout=130000)
         finally:
             touch('touchEnd',None)
         end=page.evaluate('snap()')
-        assert start['x']-end['x']>180 and end['rod']
+        assert start['x']-end['x']>(84 if args.shore_z is not None else 180) and end['rod']
         print('Borrowed and carried to the beach.',flush=True)
         shot('carry')
         if end['label']=='水面に糸を垂らす':
@@ -67,7 +75,7 @@ with sync_playwright() as pw:
             tap('もちもの・魚図鑑');tap('ここで竿を使う')
         page.get_by_role('dialog',name='水面をねらう').wait_for()
         page.wait_for_function('fishTap()!==null')
-        target=page.evaluate('fishTap()')
+        shot('aim');target=page.evaluate('fishTap()')
         page.touchscreen.tap(*target[:2])
         tap('竿を立てる');shot('fight')
         panel=page.get_by_role('dialog',name='魚とのやりとり')
@@ -80,6 +88,7 @@ with sync_playwright() as pw:
         key='meguru:private-coast:beach-life:v1'
         page.wait_for_function("k=>Object.keys(JSON.parse(localStorage.getItem(k)).dex).length===1",arg=key)
         bag=page.evaluate("k=>JSON.parse(localStorage.getItem(k))",key)
+        if args.shore_z is not None:assert all('桟橋' not in item['place'] for item in bag['dex'].values()),bag['dex']
         assert '糸を送る' in actions and any(k.startswith('caught|') for k in bag['items'])
         shot('catch')
         # The trip back uses a second shop approach fixture; the outward walk above is uninterrupted.

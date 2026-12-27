@@ -1,4 +1,4 @@
-import {fish,finds,item,sourceName,privatePantry,operationId} from './beach-pantry.mjs';
+import {fish,finds,item,sourceName,privatePantry,operationId,fishHabitats} from './beach-pantry.mjs';
 
 const titles={bag:'もちもの',dex:'浜の魚図鑑',market:'魚市場',seller:'浜の魚屋さん',exchange:'浜のおとどけ',rps:'魚屋さんとじゃんけん',fillet:'魚市場の調理台',grill:'浜の焚き火',dining:'海の家の食堂',rod:'しおかぜ釣具店'};
 const seasons={spring:'春',summer:'夏',autumn:'秋',fall:'秋',winter:'冬'},times={day:'昼',morning:'朝',evening:'夕方',night:'夜'};
@@ -152,9 +152,16 @@ export function openBeachSheet(start,options={}){
       const message=element('p',notice,'beach-receipt');message.setAttribute('role','status');main.append(message);
       action('つづける',()=>navigate(start));action('散歩にもどる',()=>dialog.close());return;
     }
+    if(page==='directions'){
+      title.textContent='浜の案内';
+      msg('行きたいところを選ぶと、散歩画面に方角が出るよ。案内はタップで消せるよ。');
+      for(const place of options.landmarks||[])action(place.label,()=>{dialog.close();options.guide(place);});
+      action('もちものに戻る',()=>navigate('bag'));return;
+    }
     if(page==='bag'){
       msg('この端末の試遊室に保存される、海辺のもちもの。');
       action('📖 魚図鑑をひらく',()=>navigate('dex'));
+      if(options.landmarks?.length && options.guide)action('浜の案内をひらく',()=>navigate('directions'));
       row('🎟️','浜券 × '+bag.tickets,'魚市場と海の家で使えるよ。市場の海側、競り場の「じゃんけん」の旗にいる魚屋さんに、貝や釣った魚を届けてね。');
       if(bag.rod){
         row('🎣','貸し竿 × 1','魚影の見える砂浜・磯・桟橋へ持って行こう。返却は、浜辺の家と桟橋の間のしおかぜ釣具店へ。');
@@ -178,7 +185,7 @@ export function openBeachSheet(start,options={}){
         const e=bag.dex[id];
         if(!e){row('〰️','まだ釣っていない魚',sp.note);continue;}
         const first=e.first?'初めて '+new Date(e.first).toLocaleDateString('ja-JP')+'、'+e.place+'（'+(seasons[e.season]||'季節不明')+'・'+(times[e.time]||'時刻不明')+'）。':'以前の浜の手帳に記録あり。初めての日付は未記録。';
-        row(fishPortrait(id),sp.name+'　'+e.count+'回'+(e.best?'・最大 '+e.best+'cm':'・長さは未記録'),first+sp.note);
+        row(fishPortrait(id),sp.name+'　'+e.count+'回'+(e.best?'・最大 '+e.best+'cm':'・長さは未記録'),first+(fishHabitats[e.habitat]?'魚がいた場所は'+fishHabitats[e.habitat]+'。':'')+sp.note);
       }
       action('もちものに戻る',()=>navigate('bag'));return;
     }
