@@ -86,6 +86,29 @@ def inspect(browser, base, output):
     passage = walk('market-alley', f'locationOnFoot().z>{z+449!r}')
     assert abs(passage['x']-x) < 1.5
 
+    # Retain the actual prop references from the coast survey. Recompute the
+    # lane centre from their current trunks/toes, rather than relying on an
+    # authored road or moving the character past the narrowest point.
+    for name, pair in [('grove', [226, 235]), ('boulders', [240, 241]),
+                       ('palm-and-stone', [61, 240])]:
+        geometry = page.evaluate("""ids=>{
+          const r=__meguruRun,objects=r.world.obstacles;
+          const [a,b]=ids.map(id=>objects.find(o=>o.pi===id && o.shape==='circle'));
+          const distance=Math.hypot(b.x-a.x,b.z-a.z),width=distance-a.r-b.r;
+          const acrossX=(b.x-a.x)/distance,acrossZ=(b.z-a.z)/distance;
+          const axisX=-acrossZ,axisZ=acrossX;
+          const x=a.x+acrossX*(a.r+width/2)-axisX*86,z=a.z+acrossZ*(a.r+width/2)-axisZ*86;
+          pose(x,z,Math.atan2(axisX,axisZ));
+          window.gapPosition=()=>({along:(r.player.x-x)*axisX+(r.player.z-z)*axisZ,
+                                    lateral:(r.player.x-x)*axisZ-(r.player.z-z)*axisX});
+          return {width,props:ids};
+        }""", pair)
+        walk(name+'-middle', 'gapPosition().along>81')
+        walk(name+'-exit', 'gapPosition().along>171', capture=False)
+        geometry.update(page.evaluate('gapPosition()'))
+        assert abs(geometry['lateral']) < 4, name
+        report.setdefault('narrowPassages', {})[name] = geometry
+
     home = page.evaluate("()=>__meguruRun.world.harbour.facilities.find(f=>f.spot==='portHome')")
     door_x = home['doorX']-home['opening']/2+31
     door_z = home['z']-home['depth']/2-91
