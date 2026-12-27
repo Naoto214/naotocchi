@@ -1,15 +1,17 @@
 // World-only pose applied after the existing species/stage rig and its own sleeping face.
 // The simulation stays at the accessible side of the bed for a safe wake-up.
 const supports=new WeakMap();
-export function settleOnBed(T,instance,bed,player,now,reduced){
+export function settleOnBed(T,instance,bed,player,now,reduced,riseAt=null){
   const {holder,bones,locomotion}=instance;
   const elapsed=Math.max(0,(now-bed.began)/1000);
-  const step=reduced?1:Math.min(1,elapsed/.57);
+  const step=riseAt==null?(reduced?1:Math.min(1,elapsed/.57)):
+    (reduced?0:1-Math.min(1,Math.max(0,(now-riseAt)/360)));
   const blend=step*step*(3-2*step);
   const quad=locomotion==='quadWalk', human=locomotion==='humanWalk', bird=locomotion==='waddle';
   const turn=(bone,axis,value)=>{if(bone)bone.rotation[axis]+=blend*value;};
   holder.rotation.order='YXZ';
-  holder.rotation.y=Math.PI;
+  const yaw=holder.rotation.y;
+  holder.rotation.y=yaw+Math.atan2(Math.sin(Math.PI-yaw),Math.cos(Math.PI-yaw))*blend;
   const bank={swimHover:-1.04,flutter:-.46,insectWalk:-.12,plantSway:-.22,hangSway:-.57,blobFloat:-.29};
   holder.rotation.z=(quad?-.47:human?-.13:bird?-.31:bank[locomotion]??-.17)*blend;
   holder.rotation.x=(human?1.22:bird?.53:0)*blend;

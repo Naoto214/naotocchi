@@ -11391,6 +11391,7 @@
       function beginTransition(g) {
         if (trans) return;                                   // 二重に はじめない(§33)
         closeSocialChoices();
+        delete sim.player.coastBedRest;delete sim.player.coastBedRise;
         sim.endAccompany('region_change');
         if (g.trialLift) return boardGondola(g);
         if (tryCorridor(g)) return;                          // home|forest は あるいて こえる(ほかは この まま) // Phase 4E-2
@@ -12122,6 +12123,7 @@
         // ちぢめた ぶん(shrinkPx)を いれた 見つもり だけでは「ちぢんだ まま」に なる ので、
         // canvas いがいの たかさ そのもの(usedPx)も 見る
         if (frame % 30 === 15 && (Math.abs(availHeight() - lastWant) > 6 || Math.abs(usedPx() - lastUsed) > 6)) layoutCanvas();
+        if(sim.player.coastBedRise && now-sim.player.coastBedRise.began>=360)delete sim.player.coastBedRise;
         const events = sim.step(dt, sim.player.coastBedRest ? {x:0,y:0} : pad.vector(), renderer.is3D);
         for(const event of events)if(event.type==='strand-step')sfx(event.wet?'coastWade':'coastSand');
         if(destination?.waypoints || frame%6===0)updateGuide();
@@ -12511,6 +12513,7 @@
         if(trans?.docked && act?.kind==='disembark') return disembark();
         if (!act || trans) return;
         if (act.kind === 'wake') {
+          sim.player.coastBedRise={rest:sim.player.coastBedRest,began:performance.now()};
           delete sim.player.coastBedRest;
           setAct(null);
           return;
@@ -12520,6 +12523,7 @@
           if (!seaLiving() || lastInterior?.use!=='home' || !bed ||
               Math.hypot(Math.max(0,Math.abs(player.x-bed.x)-bed.width/2),
                 Math.max(0,Math.abs(player.z-bed.z)-bed.depth/2)) >= 75) return;
+          delete player.coastBedRise;
           player.coastBedRest={fixture:bed,began:performance.now()};
           player.moving=false;player.runBlend=0;
           setAct({kind:'wake',label:'おきる'});

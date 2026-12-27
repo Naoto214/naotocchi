@@ -2869,8 +2869,9 @@ function create3DRenderer(M, o, onLost) {
     // Character 3D: えがけたら 立て看板は かくす(おなじ actor を 2D / 3D の どちらか 1 つ だけで)
     if (cp && ci && cp.present(a, { ...ci, groundY: wy })) {
       m.visible = false;
-      if(a.coastBedRest){
-        settleOnBed(THREE,cp.instanceOf(a),a.coastBedRest,a,performance.now(),animLv===0);
+      if(a.coastBedRest || a.coastBedRise?.rest){
+        settleOnBed(THREE,cp.instanceOf(a),a.coastBedRest||a.coastBedRise.rest,a,performance.now(),
+          animLv===0,a.coastBedRise?.began);
         return t;
       }
       const fp = cp.footprint(a);
