@@ -179,5 +179,47 @@
     },
     "errors": [],
     "note": "同じ海面と材質で、外周地形の描画中と南北60,000単位の両方を撮影。焚き火の座標では配置時の衝突解決後の足元を記録。"
+  },
+  "sandBeachAfterWaterFix": {
+    "start": {
+      "x": -526.9947424828467,
+      "z": 6300,
+      "label": "釣具店で竿を返す",
+      "rod": true
+    },
+    "walkedTo": {
+      "x": -682.5344193613196,
+      "z": 6300,
+      "label": "タカラガイを拾う",
+      "rod": true
+    },
+    "castRange": 169.7,
+    "actions": [
+      "糸を巻く",
+      "糸を送る",
+      "糸を巻く",
+      "糸を巻く",
+      "糸を送る",
+      "糸を巻く",
+      "糸を送る",
+      "糸を巻く"
+    ],
+    "bag": {
+      "caught|kisu": 1
+    },
+    "dex": {
+      "kisu": {
+        "count": 1,
+        "best": 29,
+        "first": "2026-12-27T06:39:25.301Z",
+        "place": "浜の浅瀬",
+        "habitat": "sand",
+        "season": "summer",
+        "time": "evening"
+      }
+    },
+    "returned": true,
+    "trustedTouches": 20,
+    "errors": []
   }
 }
