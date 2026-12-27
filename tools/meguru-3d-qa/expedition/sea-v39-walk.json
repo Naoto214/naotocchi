@@ -1,0 +1,2318 @@
+{
+  "runtime": "84ae1dcbada2a42301b52ce45500164634b5f475",
+  "runtimeBeforeFinalArtTuning": "69dc781c0f8857e173359326656fbdd04cfa2e11",
+  "archivedRuntime": "414c8396938fda3d08d8fd8f583f2a5b5e78bb7f",
+  "conditions": "Local reconstructions of owner room. Linux WebKit or Chromium SwiftShader at iPhone 13 size. No physical iPhone. Exact position writes used only to establish independent starts; harbor-round starts at gallery and walks without them.",
+  "clearanceBefore": {
+    "left-jamb": {
+      "start": [
+        544.95,
+        3994
+      ],
+      "end": [
+        557.5500000000001,
+        4018.18
+      ],
+      "yaw": 0
+    },
+    "door-line": {
+      "start": [
+        544.95,
+        3965
+      ],
+      "end": [
+        544.95,
+        3974.9
+      ],
+      "drift": 0,
+      "steps": 78
+    },
+    "shade-shaft": {
+      "start": [
+        185.0635352973712,
+        4035.721525309522
+      ],
+      "end": [
+        245.45855520213624,
+        4253.91352530953
+      ],
+      "drift": 60.395019904765036,
+      "steps": 64
+    },
+    "shade-open": {
+      "start": [
+        223.0635352973712,
+        4035.721525309522
+      ],
+      "end": [
+        234.8638317978827,
+        4246.009525309531
+      ],
+      "drift": 11.800296500511507,
+      "steps": 64
+    },
+    "house-back": {
+      "legs": 6,
+      "arrived": 6,
+      "lastPosition": [
+        907.92,
+        4054.91
+      ]
+    },
+    "palm-gap": {
+      "legs": 4,
+      "arrived": 4,
+      "lastPosition": [
+        590.27,
+        5956.86
+      ]
+    },
+    "wash-edge": {
+      "legs": 7,
+      "arrived": 2,
+      "lastPosition": [
+        -9.55,
+        5756.62
+      ]
+    }
+  },
+  "clearanceAfter": {
+    "left-jamb": {
+      "start": [
+        544.95,
+        3994
+      ],
+      "end": [
+        544.95,
+        4026.24
+      ],
+      "yaw": 0
+    },
+    "door-line": {
+      "start": [
+        544.95,
+        3965
+      ],
+      "end": [
+        544.95,
+        4210.4
+      ],
+      "drift": 0,
+      "steps": 78
+    },
+    "shade-shaft": {
+      "start": [
+        185.0635352973712,
+        4035.721525309522
+      ],
+      "end": [
+        185.0635352973712,
+        4068.721525309522
+      ],
+      "drift": 0,
+      "steps": 64
+    },
+    "shade-open": {
+      "start": [
+        223.0635352973712,
+        4035.721525309522
+      ],
+      "end": [
+        223.0635352973712,
+        4246.009525309531
+      ],
+      "drift": 0,
+      "steps": 64
+    },
+    "house-back": {
+      "legs": 6,
+      "arrived": 6,
+      "lastPosition": [
+        907.85,
+        4056.17
+      ]
+    },
+    "palm-gap": {
+      "legs": 4,
+      "arrived": 4,
+      "lastPosition": [
+        590.27,
+        5956.86
+      ]
+    },
+    "wash-edge": {
+      "legs": 8,
+      "arrived": 8,
+      "lastPosition": [
+        -238.31,
+        5607.02
+      ]
+    }
+  },
+  "cape": {
+    "platform": {
+      "screenshots": "Linux WebKit, iPhone 13 viewport",
+      "walking": "Linux Chromium SwiftShader iPhone 13 emulated touch"
+    },
+    "headland": {
+      "cacheBytes": {
+        "v38": 3284304,
+        "v39": 2739504
+      },
+      "triangles": {
+        "v38": 28660,
+        "v39": 30462
+      },
+      "samplesAtY90": [
+        {
+          "x": -510,
+          "v38": 95,
+          "v39": 175
+        },
+        {
+          "x": -90,
+          "v38": 117,
+          "v39": 227
+        }
+      ],
+      "rootChecks": 53,
+      "unseated": 0
+    },
+    "movement": {
+      "startingPose": [
+        547,
+        5823
+      ],
+      "endingPose": [
+        171.55680473543222,
+        5785.964330603391
+      ],
+      "trusted": [
+        [
+          "touch",
+          true
+        ]
+      ],
+      "sampleCount": 31,
+      "nearbyRocks": [
+        [
+          347,
+          5715,
+          62
+        ],
+        [
+          287,
+          5915,
+          74
+        ]
+      ]
+    },
+    "browserErrors": []
+  },
+  "walkAndOrbit": {
+    "inputs": {
+      "pad": 10,
+      "look": 12,
+      "buttons": 0,
+      "untrusted": 0
+    },
+    "stops": 16,
+    "orbitAngles": [
+      -2.8449,
+      -1.5882,
+      -0.3316,
+      0.925,
+      2.1817,
+      -2.8449
+    ],
+    "errors": []
+  },
+  "interiors": {
+    "hut": {
+      "label": "海の家",
+      "actions": [
+        "品物をみる",
+        "棚をみる"
+      ],
+      "returnedOutside": true,
+      "entry": [
+        1223.2943822524805,
+        2163.1418542962006
+      ],
+      "exit": [
+        1152.3294848166688,
+        1906.6983017923744
+      ]
+    },
+    "fishmarket": {
+      "label": "魚市場",
+      "actions": [
+        "鮮魚をみる",
+        "木箱をみる"
+      ],
+      "returnedOutside": true,
+      "entry": [
+        1312.0270343423451,
+        5031.709848671542
+      ],
+      "exit": [
+        1228.8395723398926,
+        4756.272879430276
+      ]
+    },
+    "netHome": {
+      "label": "網元の家",
+      "actions": [
+        "寝台をみる",
+        "本棚をみる"
+      ],
+      "returnedOutside": true,
+      "entry": [
+        1762.9439782941718,
+        3690.9749660846433
+      ],
+      "exit": [
+        1695.6833739980923,
+        3440.6105235470013
+      ]
+    },
+    "capeHome": {
+      "label": "岬の家",
+      "actions": [
+        "寝台をみる",
+        "本棚をみる"
+      ],
+      "returnedOutside": true,
+      "entry": [
+        1449.6734937985811,
+        5788.34419467956
+      ],
+      "exit": [
+        1378.976033999045,
+        5528.506337499919
+      ]
+    },
+    "portHome": {
+      "label": "浜辺の家",
+      "actions": [
+        "寝台をみる",
+        "本棚をみる"
+      ],
+      "returnedOutside": true,
+      "entry": [
+        651.4777901060063,
+        4175.616642632788
+      ],
+      "exit": [
+        584.083071442239,
+        3921.8541924296615
+      ]
+    },
+    "warehouse": {
+      "label": "港の家",
+      "actions": [
+        "寝台をみる",
+        "本棚をみる"
+      ],
+      "returnedOutside": true,
+      "entry": [
+        1981.8268769178958,
+        4322.7717382234105
+      ],
+      "exit": [
+        1910.636804452185,
+        4061.221696268724
+      ]
+    }
+  },
+  "finalRoomPhotoPoses": {
+    "netHome-role": {
+      "x": 1797.68,
+      "z": 3724.9,
+      "yaw": -0.4343397903133218,
+      "pitch": -0.17,
+      "room": "netHome",
+      "time": "evening",
+      "season": "summer",
+      "weather": "sunny"
+    },
+    "capeHome-role": {
+      "x": 1484.17,
+      "z": 5825.9,
+      "yaw": -0.4279204915420089,
+      "pitch": -0.17,
+      "room": "capeHome",
+      "time": "evening",
+      "season": "summer",
+      "weather": "sunny"
+    },
+    "portHome-role": {
+      "x": 684.435,
+      "z": 4210.4,
+      "yaw": -0.4234060116578893,
+      "pitch": -0.17,
+      "room": "portHome",
+      "time": "evening",
+      "season": "summer",
+      "weather": "sunny"
+    },
+    "warehouse-role": {
+      "x": 2017.415,
+      "z": 4366.9,
+      "yaw": -0.41826132398894666,
+      "pitch": -0.17,
+      "room": "warehouse",
+      "time": "evening",
+      "season": "summer",
+      "weather": "sunny"
+    },
+    "portHome-normal": {
+      "x": 651.4777901060063,
+      "z": 4175.616642632788,
+      "yaw": 0.46,
+      "pitch": -0.055,
+      "room": "portHome",
+      "time": "evening",
+      "season": "summer",
+      "weather": "sunny"
+    },
+    "portHome-ceiling": {
+      "x": 651.4777901060063,
+      "z": 4175.616642632788,
+      "yaw": -0.45,
+      "pitch": -0.62,
+      "room": "portHome",
+      "time": "evening",
+      "season": "summer",
+      "weather": "sunny"
+    },
+    "fishmarket-overhead": {
+      "x": 1312.0270343423451,
+      "z": 5031.709848671542,
+      "yaw": -1.05,
+      "pitch": 1.25,
+      "room": "fishmarket",
+      "time": "evening",
+      "season": "summer",
+      "weather": "sunny"
+    }
+  },
+  "bedButton": {
+    "button": {
+      "x": 320,
+      "y": 545.4,
+      "w": 88,
+      "h": 30,
+      "hit": "mgrTalk",
+      "target": "mgrTalk",
+      "receives": true,
+      "text": "寝台をみる",
+      "enabled": true
+    },
+    "errors": []
+  },
+  "harborRound": {
+    "stops": [
+      {
+        "name": "lane-entry",
+        "region": "sea",
+        "pos": [
+          900,
+          5290
+        ]
+      },
+      {
+        "name": "working-window",
+        "region": "sea",
+        "pos": [
+          1138.36935589625,
+          5554.828
+        ]
+      },
+      {
+        "name": "outer-gangway",
+        "region": "sea",
+        "pos": [
+          -1327.0130540054677,
+          3591.3702838728022
+        ]
+      },
+      {
+        "name": "island-landing",
+        "region": "jungle",
+        "pos": [
+          -1200,
+          702
+        ]
+      },
+      {
+        "name": "crab-shore",
+        "region": "jungle",
+        "pos": [
+          -178.6541629450459,
+          608.355140140178
+        ]
+      },
+      {
+        "name": "island-ruins",
+        "region": "jungle",
+        "pos": [
+          -0.04452590076626625,
+          1676.2063527838425
+        ]
+      },
+      {
+        "name": "island-gangway",
+        "region": "jungle",
+        "pos": [
+          -1197.2171630253363,
+          693.2865542546041
+        ]
+      },
+      {
+        "name": "return-gangway",
+        "region": "sea",
+        "pos": [
+          -1335,
+          3592
+        ]
+      },
+      {
+        "name": "returned-inside-market",
+        "region": "sea",
+        "pos": [
+          1228.2707433057033,
+          4912.418939265504
+        ]
+      }
+    ],
+    "seconds": 301.8,
+    "steps": 2672,
+    "complete": true,
+    "errors": []
+  },
+  "castAndReel": {
+    "environment": "Linux WebKit; iPhone 13 touch viewport",
+    "level": 0,
+    "reelLabel": "魚を引き上げる",
+    "castToDriverObservedReelSeconds": 8.9,
+    "nextCast": "釣り糸をたらす",
+    "errors": [],
+    "candidateOverrides": false,
+    "message": "小魚が光る水面のそばで、桟橋の竿を借りられる。"
+  },
+  "houseFilm": {
+    "stops": [
+      {
+        "name": "戸口の外",
+        "x": 584,
+        "z": 3885,
+        "timeMs": 1409,
+        "frames": 3
+      },
+      {
+        "name": "浜辺の家",
+        "x": 584,
+        "z": 4200.874971128257,
+        "timeMs": 16598,
+        "frames": 33
+      },
+      {
+        "name": "本棚と梁",
+        "x": 584,
+        "z": 4200.874971128257,
+        "timeMs": 21057,
+        "frames": 50
+      }
+    ],
+    "errors": [],
+    "dur": 21.095,
+    "count": 50,
+    "sessionPeak": 0.09643807634711266,
+    "rate": 44100,
+    "audioBlocks": 231,
+    "playback": 1,
+    "bytes": 381439
+  },
+  "geometryArrays": {
+    "647e37d4": {
+      "overflows": {},
+      "architectureBytes": 1945646,
+      "vegetationBytes": 1084416,
+      "prototypes": 14,
+      "prototypeVertices": 33888
+    },
+    "candidate": {
+      "overflows": {},
+      "architectureBytes": 3021473,
+      "vegetationBytes": 968914,
+      "prototypes": 16,
+      "prototypeVertices": 31327
+    }
+  },
+  "plantRenderSubmissions": {
+    "runtime": "WebKit Linux, iPhone 13 viewport, WebGL software rendering; geometry submission counts, not hardware frame rate.",
+    "baselineCommit": "69dc781c",
+    "normal": {
+      "cape-approach": {
+        "before": {
+          "drawCalls": 71,
+          "triangles": 165778,
+          "botanyTriangles": 56394,
+          "botanyPeakShadowTriangles": 26695,
+          "shadowFrames": 1,
+          "sampleFrames": 10
+        },
+        "after": {
+          "drawCalls": 69,
+          "triangles": 146776,
+          "botanyTriangles": 37392,
+          "botanyPeakShadowTriangles": 15086,
+          "shadowFrames": 1,
+          "sampleFrames": 10
+        },
+        "percentFewerTriangles": 11.5
+      },
+      "cape-reverse": {
+        "before": {
+          "drawCalls": 80,
+          "triangles": 187570,
+          "botanyTriangles": 64656,
+          "botanyPeakShadowTriangles": 29221,
+          "shadowFrames": 1,
+          "sampleFrames": 10
+        },
+        "after": {
+          "drawCalls": 79,
+          "triangles": 172002,
+          "botanyTriangles": 49088,
+          "botanyPeakShadowTriangles": 22057,
+          "shadowFrames": 1,
+          "sampleFrames": 10
+        },
+        "percentFewerTriangles": 8.3
+      },
+      "beach-lane": {
+        "before": {
+          "drawCalls": 76,
+          "triangles": 131856,
+          "botanyTriangles": 24011,
+          "botanyPeakShadowTriangles": 15996,
+          "shadowFrames": 1,
+          "sampleFrames": 10
+        },
+        "after": {
+          "drawCalls": 75,
+          "triangles": 125697,
+          "botanyTriangles": 17852,
+          "botanyPeakShadowTriangles": 13059,
+          "shadowFrames": 1,
+          "sampleFrames": 10
+        },
+        "percentFewerTriangles": 4.7
+      },
+      "market": {
+        "before": {
+          "drawCalls": 116,
+          "triangles": 187285,
+          "botanyTriangles": 53482,
+          "botanyPeakShadowTriangles": 25927,
+          "shadowFrames": 1,
+          "sampleFrames": 10
+        },
+        "after": {
+          "drawCalls": 116,
+          "triangles": 174627,
+          "botanyTriangles": 40824,
+          "botanyPeakShadowTriangles": 23506,
+          "shadowFrames": 1,
+          "sampleFrames": 10
+        },
+        "percentFewerTriangles": 6.8
+      },
+      "palm-gallery": {
+        "before": {
+          "drawCalls": 79,
+          "triangles": 132332,
+          "botanyTriangles": 70798,
+          "botanyPeakShadowTriangles": 43213,
+          "shadowFrames": 1,
+          "sampleFrames": 10
+        },
+        "after": {
+          "drawCalls": 79,
+          "triangles": 107543,
+          "botanyTriangles": 46009,
+          "botanyPeakShadowTriangles": 31604,
+          "shadowFrames": 1,
+          "sampleFrames": 10
+        },
+        "percentFewerTriangles": 18.7
+      }
+    },
+    "compact": {
+      "cape-approach": {
+        "before": {
+          "drawCalls": 69,
+          "triangles": 150194,
+          "botanyTriangles": 40810,
+          "botanyPeakShadowTriangles": 10772,
+          "shadowFrames": 1,
+          "sampleFrames": 10
+        },
+        "after": {
+          "drawCalls": 69,
+          "triangles": 144210,
+          "botanyTriangles": 34826,
+          "botanyPeakShadowTriangles": 14193,
+          "shadowFrames": 1,
+          "sampleFrames": 10
+        },
+        "percentFewerTriangles": 4.0
+      },
+      "cape-reverse": {
+        "before": {
+          "drawCalls": 80,
+          "triangles": 175822,
+          "botanyTriangles": 52908,
+          "botanyPeakShadowTriangles": 23121,
+          "shadowFrames": 1,
+          "sampleFrames": 10
+        },
+        "after": {
+          "drawCalls": 77,
+          "triangles": 166241,
+          "botanyTriangles": 43327,
+          "botanyPeakShadowTriangles": 20271,
+          "shadowFrames": 1,
+          "sampleFrames": 10
+        },
+        "percentFewerTriangles": 5.4
+      },
+      "beach-lane": {
+        "before": {
+          "drawCalls": 76,
+          "triangles": 131479,
+          "botanyTriangles": 23634,
+          "botanyPeakShadowTriangles": 13317,
+          "shadowFrames": 1,
+          "sampleFrames": 10
+        },
+        "after": {
+          "drawCalls": 75,
+          "triangles": 121980,
+          "botanyTriangles": 14135,
+          "botanyPeakShadowTriangles": 12166,
+          "shadowFrames": 1,
+          "sampleFrames": 10
+        },
+        "percentFewerTriangles": 7.2
+      },
+      "market": {
+        "before": {
+          "drawCalls": 116,
+          "triangles": 185493,
+          "botanyTriangles": 51690,
+          "botanyPeakShadowTriangles": 23506,
+          "shadowFrames": 1,
+          "sampleFrames": 10
+        },
+        "after": {
+          "drawCalls": 116,
+          "triangles": 174627,
+          "botanyTriangles": 40824,
+          "botanyPeakShadowTriangles": 23506,
+          "shadowFrames": 1,
+          "sampleFrames": 10
+        },
+        "percentFewerTriangles": 5.9
+      },
+      "palm-gallery": {
+        "before": {
+          "drawCalls": 67,
+          "triangles": 116609,
+          "botanyTriangles": 64547,
+          "botanyPeakShadowTriangles": 36962,
+          "shadowFrames": 1,
+          "sampleFrames": 10
+        },
+        "after": {
+          "drawCalls": 78,
+          "triangles": 102040,
+          "botanyTriangles": 40506,
+          "botanyPeakShadowTriangles": 28925,
+          "shadowFrames": 1,
+          "sampleFrames": 10
+        },
+        "percentFewerTriangles": 12.5
+      }
+    }
+  },
+  "touchRockDetour": {
+    "platform": "Linux Chromium, SwiftShader, iPhone 13 layout, touch emulation",
+    "steps": [
+      {
+        "x": 48,
+        "z": 5755,
+        "yaw": -0.08673833867598511,
+        "heading": -2.4958208303518914,
+        "rid": "sea",
+        "spot": "かいしょくどうくつ",
+        "action": "💬 はなす",
+        "entries": [],
+        "stop": "岩の手前",
+        "wallSeconds": 61.1
+      },
+      {
+        "x": 37.33808544789242,
+        "z": 5877.612017349233,
+        "yaw": -0.08673833867598502,
+        "heading": -0.08673833867598502,
+        "rid": "sea",
+        "spot": "かいしょくどうくつ",
+        "action": "💬 はなす",
+        "entries": [],
+        "stop": "浜道",
+        "wallSeconds": 93.8
+      },
+      {
+        "x": -107.30892814326788,
+        "z": 5936.200829154382,
+        "yaw": -1.185946834769735,
+        "heading": -1.185946834769735,
+        "rid": "sea",
+        "spot": "かいしょくどうくつ",
+        "action": "💬 はなす",
+        "entries": [],
+        "stop": "浜道",
+        "wallSeconds": 134.5
+      },
+      {
+        "x": -243.44845466053872,
+        "z": 5859.902488876011,
+        "yaw": -2.0816212427287195,
+        "heading": -2.0816212427287195,
+        "rid": "sea",
+        "spot": "かいしょくどうくつ",
+        "action": "💬 はなす",
+        "entries": [],
+        "stop": "浜道",
+        "wallSeconds": 162.5
+      },
+      {
+        "x": 414.4159644725351,
+        "z": 5486.232196131537,
+        "yaw": 3.1235167927223504,
+        "heading": 3.1235167927223504,
+        "rid": "sea",
+        "spot": "みさき",
+        "action": "浜の小鳥を観察する",
+        "entries": [],
+        "stop": "浜道",
+        "wallSeconds": 215.7
+      },
+      {
+        "x": 414.4159644725351,
+        "z": 5486.232196131537,
+        "yaw": 3.1235167927223504,
+        "heading": 3.1235167927223504,
+        "rid": "sea",
+        "spot": "みさき",
+        "action": "浜の小鳥を観察する",
+        "entries": [],
+        "stop": "岩を回った波打ち際",
+        "wallSeconds": 215.8
+      },
+      {
+        "x": 414.4159644725351,
+        "z": 5486.232196131537,
+        "yaw": 3.1235167927223504,
+        "heading": 3.1235167927223504,
+        "rid": "sea",
+        "spot": "みさき",
+        "action": "浜の小鳥を観察する",
+        "entries": [],
+        "stop": "中断地点",
+        "wallSeconds": 215.8
+      }
+    ],
+    "errors": [],
+    "inputs": {
+      "pad": 4,
+      "look": 3,
+      "buttons": 0,
+      "untrusted": 0
+    }
+  },
+  "touchToWetSand": {
+    "start": [
+      -243,
+      5860
+    ],
+    "goal": [
+      -238.75245,
+      5600
+    ],
+    "end": [
+      -238.8988981391861,
+      5608.964449818518,
+      3.126167458928931
+    ],
+    "actualClosest": [
+      -238.8988981391861,
+      5608.964449818518
+    ],
+    "closestDistance": 8.965645967034309,
+    "touches": [
+      [
+        "touch",
+        true
+      ],
+      [
+        "touch",
+        true
+      ],
+      [
+        "touch",
+        true
+      ],
+      [
+        "touch",
+        true
+      ],
+      [
+        "touch",
+        true
+      ],
+      [
+        "touch",
+        true
+      ],
+      [
+        "touch",
+        true
+      ],
+      [
+        "touch",
+        true
+      ],
+      [
+        "touch",
+        true
+      ],
+      [
+        "touch",
+        true
+      ],
+      [
+        "touch",
+        true
+      ],
+      [
+        "touch",
+        true
+      ]
+    ],
+    "errors": [],
+    "method": "Linux Chromium iPhone 13 touch, native pad pulses; actual RAF positions"
+  },
+  "rockpoolWeatherAndObservation": {
+    "environment": "Playwright Linux WebKit, iPhone 13 viewport, software WebGL, DPR 1",
+    "method": "Set the two camera positions through the QA control. All weather and interactions use the player controls.",
+    "states": {
+      "cook-at-hatch": {
+        "player": [
+          1026,
+          4843
+        ],
+        "crabPosition": [
+          751.2845195872775,
+          2.0303125198344434,
+          -4590.696621266013
+        ],
+        "crabVisible": true,
+        "nearest": "cook",
+        "wind": 0.75,
+        "weather": "sunny",
+        "notes": [],
+        "halfMorphs": true,
+        "cookYaw": -3.243545978883606,
+        "cookAction": "浜の食卓の話をする",
+        "frames": 24
+      },
+      "feeding": {
+        "player": [
+          815,
+          4592
+        ],
+        "crabPosition": [
+          751.2845195872775,
+          2.0303125198344434,
+          -4590.696621266013
+        ],
+        "crabVisible": true,
+        "nearest": "crab",
+        "wind": 0.75,
+        "weather": "sunny",
+        "notes": [],
+        "halfMorphs": true,
+        "cookYaw": -3.243545978883606,
+        "cookAction": "籠を抱いて会釈する",
+        "frames": 34
+      },
+      "rain-shelter": {
+        "player": [
+          786,
+          4583
+        ],
+        "crabPosition": [
+          685.3754896285787,
+          7.110536353976996,
+          -4596.7793648824545
+        ],
+        "crabVisible": false,
+        "nearest": "crevice",
+        "wind": 1.8125,
+        "weather": "rain",
+        "notes": [],
+        "halfMorphs": true,
+        "cookYaw": -0.33322411905195337,
+        "cookAction": "荷受け口で魚籠を確かめる",
+        "frames": 65
+      },
+      "returns": {
+        "player": [
+          815,
+          4592
+        ],
+        "crabPosition": [
+          751.2845195872775,
+          2.0303125198344434,
+          -4590.696621266013
+        ],
+        "crabVisible": true,
+        "nearest": "crab",
+        "wind": 0.75,
+        "weather": "sunny",
+        "notes": [],
+        "halfMorphs": true,
+        "cookYaw": -0.09505932495008004,
+        "cookAction": "荷受け口で魚籠を確かめる",
+        "frames": 151
+      },
+      "observation": {
+        "player": [
+          815,
+          4592
+        ],
+        "crabPosition": [
+          751.2845195872775,
+          2.0303125198344434,
+          -4590.696621266013
+        ],
+        "crabVisible": true,
+        "nearest": "crab",
+        "wind": 0.75,
+        "weather": "sunny",
+        "notes": [
+          [
+            "イソガニ",
+            1
+          ]
+        ],
+        "halfMorphs": true,
+        "cookYaw": -0.23658625361915123,
+        "cookAction": "荷受け口で魚籠を確かめる",
+        "frames": 175
+      },
+      "return-to-cook": {
+        "player": [
+          1026,
+          4843
+        ],
+        "crabPosition": [
+          751.2845195872775,
+          2.0303125198344434,
+          -4590.696621266013
+        ],
+        "crabVisible": true,
+        "nearest": "cook",
+        "wind": 0.75,
+        "weather": "sunny",
+        "notes": [
+          [
+            "イソガニ",
+            1
+          ]
+        ],
+        "halfMorphs": true,
+        "cookYaw": -3.2435459788836054,
+        "cookAction": "浜の食卓の話をする",
+        "frames": 193
+      }
+    },
+    "errors": []
+  },
+  "privateHost": {
+    "paths": {
+      "/expedition/": 200,
+      "/expedition/art/coast/groves.mjs": 200,
+      "/expedition/art/coast/room-carpentry.mjs": 200,
+      "/evidence/expedition-beach-house.mp4": 206
+    },
+    "walks": [
+      {
+        "galleryLabel": "家を訪ねる",
+        "initial": [
+          584,
+          3980,
+          0,
+          0.025
+        ],
+        "ending": [
+          584,
+          4020.2999999999997,
+          "webgl"
+        ]
+      },
+      {
+        "galleryLabel": "同じ戸口へ",
+        "initial": [
+          584,
+          3980,
+          0,
+          0.025
+        ],
+        "ending": [
+          584,
+          4020.2999999999997,
+          "webgl"
+        ]
+      }
+    ],
+    "pageErrors": []
+  },
+  "frameCadence": {
+    "platform": "Linux Playwright WebKit, iPhone 13 viewport, DPR 1, software WebGL, shared four-CPU allocation. Not a physical iPhone.",
+    "method": "Four independent clean contexts in one browser, previous/current/current/previous (第38版の魚市場から歩く). Record only RAF timestamps with a new renderer.frames3d() submission after market art/panorama loaded and both 5 seconds and 12 game frames of warmup. Each run uses a stationary camera target and repeats a ±23° six-second bearing cycle for at least 30 seconds. No readback or synthetic render calls during sampling. Nearest-rank p95. Effective fps = intervals / duration.",
+    "pose": [
+      900,
+      5290,
+      -143,
+      -0.055
+    ],
+    "environment": [
+      "summer",
+      "evening",
+      "sunny"
+    ],
+    "runs": [
+      {
+        "intervalsMs": [
+          118,
+          111,
+          124,
+          118,
+          107,
+          130,
+          138,
+          159,
+          124,
+          143,
+          215,
+          163,
+          145,
+          144,
+          149,
+          137,
+          122,
+          131,
+          124,
+          122,
+          125,
+          143,
+          130,
+          167,
+          126,
+          132,
+          150,
+          158,
+          135,
+          129,
+          151,
+          129,
+          123,
+          134,
+          137,
+          118,
+          147,
+          149,
+          148,
+          152,
+          164,
+          149,
+          144,
+          147,
+          159,
+          219,
+          148,
+          146,
+          122,
+          118,
+          118,
+          129,
+          113,
+          113,
+          116,
+          172,
+          144,
+          131,
+          115,
+          134,
+          129,
+          117,
+          113,
+          137,
+          147,
+          140,
+          134,
+          152,
+          140,
+          170,
+          123,
+          136,
+          200,
+          139,
+          308,
+          201,
+          220,
+          142,
+          142,
+          174,
+          148,
+          162,
+          147,
+          150,
+          169,
+          145,
+          151,
+          221,
+          136,
+          139,
+          130,
+          128,
+          121,
+          125,
+          125,
+          123,
+          147,
+          137,
+          127,
+          126,
+          137,
+          126,
+          125,
+          328,
+          127,
+          126,
+          140,
+          131,
+          180,
+          232,
+          205,
+          178,
+          133,
+          141,
+          137,
+          229,
+          144,
+          131,
+          220,
+          151,
+          148,
+          150,
+          125,
+          130,
+          139,
+          132,
+          119,
+          122,
+          118,
+          303,
+          135,
+          125,
+          167,
+          168,
+          120,
+          132,
+          127,
+          127,
+          134,
+          131,
+          125,
+          118,
+          120,
+          121,
+          216,
+          163,
+          156,
+          156,
+          135,
+          137,
+          148,
+          228,
+          154,
+          137,
+          145,
+          130,
+          134,
+          135,
+          346,
+          255,
+          212,
+          156,
+          151,
+          149,
+          150,
+          199,
+          157,
+          201,
+          128,
+          121,
+          159,
+          126,
+          121,
+          120,
+          114,
+          126,
+          145,
+          135,
+          132,
+          138,
+          140,
+          215,
+          212,
+          152,
+          140,
+          335,
+          162,
+          140,
+          157,
+          184,
+          175,
+          165,
+          136,
+          150,
+          154,
+          152,
+          149,
+          258,
+          178
+        ],
+        "skipped": 0,
+        "elapsedMs": 30055,
+        "firstFrame": 60,
+        "lastFrame": 259,
+        "player": [
+          900,
+          5290
+        ],
+        "camera": [
+          -2.4958208303518914,
+          -0.055
+        ],
+        "assetState": "ready",
+        "buffers": [
+          [
+            338,
+            323
+          ],
+          [
+            338,
+            323
+          ]
+        ],
+        "glInfo": [
+          "Apple GPU"
+        ],
+        "entry": "第38版の魚市場から歩く",
+        "href": "/harbor-v38/index.html?scene=market&meguru3d=1&meguruEnvQA=1&coastArt=B&seaScenery=1&harborLife=1&coastHinterland=1&coastCity=1&coastShipyard=1&coastValley=1&coastRainshadow=1&coastFishing=shoal&coastGondola=1&coastHeadland=retained&coastOuterPort=1",
+        "errors": [],
+        "intervals": 199,
+        "medianMs": 140,
+        "p95Ms": 228,
+        "effectiveFps": 6.62
+      },
+      {
+        "intervalsMs": [
+          181,
+          137,
+          172,
+          145,
+          117,
+          117,
+          104,
+          98,
+          106,
+          114,
+          101,
+          97,
+          133,
+          123,
+          111,
+          102,
+          116,
+          111,
+          106,
+          99,
+          220,
+          154,
+          135,
+          114,
+          119,
+          116,
+          226,
+          121,
+          155,
+          123,
+          121,
+          120,
+          128,
+          130,
+          130,
+          195,
+          135,
+          125,
+          128,
+          128,
+          142,
+          120,
+          121,
+          124,
+          131,
+          116,
+          125,
+          136,
+          116,
+          112,
+          117,
+          107,
+          205,
+          135,
+          92,
+          95,
+          113,
+          92,
+          97,
+          95,
+          96,
+          98,
+          105,
+          101,
+          96,
+          110,
+          124,
+          122,
+          100,
+          101,
+          112,
+          198,
+          154,
+          127,
+          121,
+          144,
+          119,
+          128,
+          134,
+          142,
+          129,
+          134,
+          114,
+          165,
+          117,
+          121,
+          164,
+          157,
+          123,
+          120,
+          138,
+          142,
+          124,
+          149,
+          122,
+          117,
+          116,
+          116,
+          119,
+          110,
+          106,
+          104,
+          109,
+          198,
+          122,
+          95,
+          113,
+          96,
+          96,
+          101,
+          99,
+          99,
+          101,
+          94,
+          106,
+          97,
+          103,
+          101,
+          103,
+          119,
+          112,
+          129,
+          137,
+          137,
+          133,
+          114,
+          113,
+          148,
+          130,
+          122,
+          138,
+          125,
+          164,
+          131,
+          124,
+          134,
+          122,
+          128,
+          189,
+          145,
+          130,
+          191,
+          144,
+          122,
+          131,
+          136,
+          168,
+          121,
+          122,
+          119,
+          114,
+          114,
+          98,
+          153,
+          172,
+          97,
+          100,
+          119,
+          128,
+          117,
+          105,
+          112,
+          145,
+          142,
+          124,
+          138,
+          120,
+          122,
+          124,
+          128,
+          129,
+          129,
+          156,
+          169,
+          132,
+          122,
+          153,
+          127,
+          126,
+          182,
+          136,
+          125,
+          125,
+          122,
+          153,
+          135,
+          115,
+          121,
+          132,
+          124,
+          119,
+          109,
+          113,
+          135,
+          117,
+          117,
+          115,
+          101,
+          108,
+          109,
+          108,
+          104,
+          112,
+          102,
+          100,
+          96,
+          104,
+          118,
+          98,
+          103,
+          108,
+          103,
+          105,
+          103,
+          108,
+          113,
+          121,
+          133,
+          117,
+          126,
+          182,
+          138,
+          150,
+          296,
+          159,
+          152,
+          187,
+          161,
+          154,
+          154,
+          170,
+          150,
+          182,
+          162,
+          140,
+          145
+        ],
+        "skipped": 0,
+        "elapsedMs": 30046,
+        "firstFrame": 61,
+        "lastFrame": 297,
+        "player": [
+          900,
+          5290
+        ],
+        "camera": [
+          -2.4958208303518914,
+          -0.055
+        ],
+        "assetState": "ready",
+        "buffers": [
+          [
+            338,
+            323
+          ],
+          [
+            338,
+            323
+          ]
+        ],
+        "glInfo": [
+          "Apple GPU"
+        ],
+        "entry": "魚市場から歩く",
+        "href": "/expedition/index.html?scene=market&meguru3d=1&meguruEnvQA=1&coastArt=B&seaScenery=1&harborLife=1&coastHinterland=1&coastCity=1&coastShipyard=1&coastValley=1&coastRainshadow=1&coastFishing=shoal&coastGondola=1&coastHeadland=retained&coastOuterPort=1",
+        "errors": [],
+        "intervals": 236,
+        "medianMs": 122.0,
+        "p95Ms": 182,
+        "effectiveFps": 7.85
+      },
+      {
+        "intervalsMs": [
+          166,
+          164,
+          186,
+          178,
+          182,
+          176,
+          130,
+          156,
+          112,
+          124,
+          122,
+          167,
+          142,
+          167,
+          117,
+          138,
+          227,
+          146,
+          134,
+          142,
+          132,
+          142,
+          144,
+          167,
+          156,
+          146,
+          155,
+          171,
+          144,
+          193,
+          282,
+          174,
+          165,
+          187,
+          197,
+          163,
+          154,
+          213,
+          206,
+          172,
+          252,
+          210,
+          126,
+          162,
+          149,
+          212,
+          239,
+          144,
+          118,
+          124,
+          138,
+          143,
+          132,
+          132,
+          254,
+          148,
+          125,
+          138,
+          143,
+          178,
+          156,
+          167,
+          165,
+          145,
+          162,
+          152,
+          168,
+          214,
+          156,
+          144,
+          149,
+          177,
+          168,
+          157,
+          146,
+          158,
+          149,
+          142,
+          269,
+          189,
+          136,
+          121,
+          143,
+          147,
+          155,
+          173,
+          167,
+          151,
+          128,
+          121,
+          123,
+          132,
+          129,
+          260,
+          133,
+          155,
+          152,
+          143,
+          163,
+          161,
+          291,
+          179,
+          154,
+          172,
+          197,
+          242,
+          167,
+          175,
+          153,
+          160,
+          166,
+          177,
+          146,
+          142,
+          160,
+          133,
+          133,
+          139,
+          266,
+          146,
+          128,
+          154,
+          132,
+          127,
+          149,
+          130,
+          142,
+          137,
+          146,
+          146,
+          144,
+          142,
+          193,
+          168,
+          234,
+          303,
+          201,
+          210,
+          248,
+          227,
+          210,
+          196,
+          212,
+          202,
+          242,
+          227,
+          269,
+          241,
+          253,
+          203,
+          249,
+          306,
+          215,
+          261,
+          237,
+          196,
+          316,
+          294,
+          381,
+          417,
+          309,
+          265,
+          241,
+          287,
+          370,
+          345
+        ],
+        "skipped": 0,
+        "elapsedMs": 30035,
+        "firstFrame": 46,
+        "lastFrame": 212,
+        "player": [
+          900,
+          5290
+        ],
+        "camera": [
+          -2.4958208303518914,
+          -0.055
+        ],
+        "assetState": "ready",
+        "buffers": [
+          [
+            338,
+            323
+          ],
+          [
+            338,
+            323
+          ]
+        ],
+        "glInfo": [
+          "Apple GPU"
+        ],
+        "entry": "魚市場から歩く",
+        "href": "/expedition/index.html?scene=market&meguru3d=1&meguruEnvQA=1&coastArt=B&seaScenery=1&harborLife=1&coastHinterland=1&coastCity=1&coastShipyard=1&coastValley=1&coastRainshadow=1&coastFishing=shoal&coastGondola=1&coastHeadland=retained&coastOuterPort=1",
+        "errors": [],
+        "intervals": 166,
+        "medianMs": 162.5,
+        "p95Ms": 294,
+        "effectiveFps": 5.53
+      },
+      {
+        "intervalsMs": [
+          192,
+          577,
+          196,
+          383,
+          235,
+          165,
+          132,
+          126,
+          136,
+          128,
+          129,
+          142,
+          140,
+          132,
+          147,
+          135,
+          279,
+          179,
+          145,
+          161,
+          185,
+          161,
+          170,
+          235,
+          167,
+          138,
+          136,
+          130,
+          148,
+          300,
+          143,
+          129,
+          156,
+          147,
+          141,
+          143,
+          138,
+          150,
+          128,
+          140,
+          131,
+          136,
+          178,
+          292,
+          116,
+          135,
+          126,
+          125,
+          136,
+          131,
+          146,
+          160,
+          147,
+          161,
+          196,
+          263,
+          268,
+          144,
+          146,
+          135,
+          127,
+          140,
+          182,
+          252,
+          161,
+          146,
+          183,
+          221,
+          175,
+          170,
+          156,
+          127,
+          137,
+          137,
+          130,
+          145,
+          128,
+          148,
+          134,
+          113,
+          148,
+          146,
+          118,
+          192,
+          142,
+          180,
+          128,
+          131,
+          121,
+          116,
+          127,
+          116,
+          152,
+          124,
+          120,
+          160,
+          144,
+          153,
+          147,
+          166,
+          191,
+          178,
+          165,
+          167,
+          169,
+          158,
+          173,
+          169,
+          195,
+          147,
+          168,
+          157,
+          174,
+          170,
+          180,
+          150,
+          147,
+          113,
+          114,
+          111,
+          116,
+          112,
+          106,
+          113,
+          115,
+          132,
+          124,
+          112,
+          121,
+          123,
+          124,
+          137,
+          238,
+          234,
+          153,
+          128,
+          130,
+          200,
+          170,
+          144,
+          137,
+          133,
+          145,
+          137,
+          130,
+          259,
+          143,
+          167,
+          143,
+          141,
+          143,
+          136,
+          138,
+          136,
+          131,
+          158,
+          162,
+          136,
+          177,
+          124,
+          125,
+          145,
+          129,
+          128,
+          128,
+          126,
+          118,
+          129,
+          114,
+          117,
+          138,
+          129,
+          123,
+          124,
+          328,
+          139,
+          150,
+          132,
+          166,
+          194,
+          135,
+          168,
+          117,
+          132,
+          140,
+          126,
+          138,
+          149,
+          139,
+          140,
+          136,
+          147,
+          137,
+          162
+        ],
+        "skipped": 0,
+        "elapsedMs": 30111,
+        "firstFrame": 55,
+        "lastFrame": 249,
+        "player": [
+          900,
+          5290
+        ],
+        "camera": [
+          -2.4958208303518914,
+          -0.055
+        ],
+        "assetState": "ready",
+        "buffers": [
+          [
+            338,
+            323
+          ],
+          [
+            338,
+            323
+          ]
+        ],
+        "glInfo": [
+          "Apple GPU"
+        ],
+        "entry": "第38版の魚市場から歩く",
+        "href": "/harbor-v38/index.html?scene=market&meguru3d=1&meguruEnvQA=1&coastArt=B&seaScenery=1&harborLife=1&coastHinterland=1&coastCity=1&coastShipyard=1&coastValley=1&coastRainshadow=1&coastFishing=shoal&coastGondola=1&coastHeadland=retained&coastOuterPort=1",
+        "errors": [],
+        "intervals": 194,
+        "medianMs": 142.0,
+        "p95Ms": 252,
+        "effectiveFps": 6.44
+      }
+    ],
+    "browserVersion": "26.5"
+  },
+  "finalRoomWalk": {
+    "hut": {
+      "items": [
+        "品物をみる",
+        "棚をみる"
+      ],
+      "views": [
+        "normal",
+        "look-up",
+        "shelf",
+        "overhead",
+        "toward-door",
+        "window",
+        "stock",
+        "exit"
+      ],
+      "walkStops": 8
+    },
+    "fishmarket": {
+      "items": [
+        "鮮魚をみる",
+        "木箱をみる"
+      ],
+      "views": [
+        "normal",
+        "look-up",
+        "shelf",
+        "overhead",
+        "toward-door",
+        "window",
+        "stock",
+        "exit"
+      ],
+      "walkStops": 8
+    },
+    "netHome": {
+      "items": [
+        "寝台をみる",
+        "本棚をみる"
+      ],
+      "views": [
+        "normal",
+        "look-up",
+        "shelf",
+        "overhead",
+        "toward-door",
+        "window",
+        "stock",
+        "exit"
+      ],
+      "walkStops": 8
+    },
+    "capeHome": {
+      "items": [
+        "寝台をみる",
+        "本棚をみる"
+      ],
+      "views": [
+        "normal",
+        "look-up",
+        "shelf",
+        "overhead",
+        "toward-door",
+        "window",
+        "stock",
+        "exit"
+      ],
+      "walkStops": 8
+    },
+    "portHome": {
+      "items": [
+        "寝台をみる",
+        "本棚をみる"
+      ],
+      "views": [
+        "normal",
+        "look-up",
+        "shelf",
+        "overhead",
+        "toward-door",
+        "window",
+        "stock",
+        "exit"
+      ],
+      "walkStops": 8
+    },
+    "warehouse": {
+      "items": [
+        "寝台をみる",
+        "本棚をみる"
+      ],
+      "views": [
+        "normal",
+        "look-up",
+        "shelf",
+        "overhead",
+        "toward-door",
+        "window",
+        "stock",
+        "exit"
+      ],
+      "walkStops": 8
+    }
+  },
+  "auctionAisleReached": true,
+  "uninterruptedCoastWalk": {
+    "entry": "木立を抜ける",
+    "version": 39,
+    "stages": [
+      {
+        "name": "grotto",
+        "xy": [
+          -22.45009824161119,
+          7602.041840928805
+        ],
+        "length": 1992.2792822036163,
+        "steps": 550,
+        "largestStep": 6.919282203623628,
+        "setPlayerCalls": 0
+      },
+      {
+        "name": "grotto-exit",
+        "xy": [
+          373.0512178275429,
+          7604.948923928498
+        ],
+        "length": 2387.7912822036155,
+        "steps": 650,
+        "largestStep": 6.919282203623628,
+        "setPlayerCalls": 0
+      },
+      {
+        "name": "back-house",
+        "xy": [
+          1459.1464630319902,
+          6015.705092758687
+        ],
+        "length": 4344.135282203643,
+        "steps": 1076,
+        "largestStep": 6.919282203623628,
+        "setPlayerCalls": 0
+      },
+      {
+        "name": "back-market",
+        "xy": [
+          1335.2125644701975,
+          5281.977192906947
+        ],
+        "length": 5385.383282203625,
+        "steps": 1315,
+        "largestStep": 6.919282203623628,
+        "setPlayerCalls": 0
+      },
+      {
+        "name": "market-lane",
+        "xy": [
+          911.7275961046378,
+          5247.19971496932
+        ],
+        "length": 5811.78328220361,
+        "steps": 1397,
+        "largestStep": 6.919282203623628,
+        "setPlayerCalls": 0
+      },
+      {
+        "name": "market-doorway",
+        "xy": [
+          1234.7262617476574,
+          4816.0241473879405
+        ],
+        "length": 7489.615282203636,
+        "steps": 1736,
+        "largestStep": 6.919282203623628,
+        "setPlayerCalls": 0
+      },
+      {
+        "name": "fish-counter",
+        "xy": [
+          1229.0098747953957,
+          4941.213704940521
+        ],
+        "length": 7614.935282203633,
+        "steps": 1762,
+        "largestStep": 6.919282203623628,
+        "setPlayerCalls": 0
+      },
+      {
+        "name": "market-return",
+        "xy": [
+          1228.7139194217825,
+          4815.894054404715
+        ],
+        "length": 7740.25528220363,
+        "steps": 1788,
+        "largestStep": 6.919282203623628,
+        "setPlayerCalls": 0
+      },
+      {
+        "name": "market-pier",
+        "xy": [
+          217.80364962139407,
+          4700.5956954552075
+        ],
+        "length": 8763.511282203654,
+        "steps": 2068,
+        "largestStep": 6.919282203623628,
+        "setPlayerCalls": 0
+      }
+    ],
+    "views": 20,
+    "errors": []
+  },
+  "edgeCorrection": {
+    "runtime": "97c2e8ca17c1339cb8448a7113ce917588007df4",
+    "priorLargestStep": 176.33107977039668,
+    "engine": "Linux WebKit iPhone 13 DPR1, software WebGL",
+    "initial": [
+      820,
+      5945
+    ],
+    "errors": [],
+    "runtimeSHA256": "df377eeba9940437945bc896442d724e3c53ac0b5cfd123ba56ba75c1b4eeb28",
+    "origin": "127.0.0.1:3541",
+    "matchesCurrentSource": true,
+    "stops": [
+      {
+        "name": "grotto",
+        "count": 603,
+        "total": 1994.5888256747592,
+        "max": 5.200000000000218,
+        "sets": 0
+      },
+      {
+        "name": "back-house",
+        "count": 1173,
+        "total": 4194.444900749591,
+        "max": 5.200000000000347,
+        "sets": 0
+      },
+      {
+        "name": "back-market",
+        "count": 1434,
+        "total": 5235.692900749583,
+        "max": 5.200000000000421,
+        "sets": 0
+      },
+      {
+        "name": "market-lane",
+        "count": 1523,
+        "total": 5662.092900749568,
+        "max": 5.200000000000421,
+        "sets": 0
+      },
+      {
+        "name": "market-pier",
+        "count": 2203,
+        "total": 8294.33290074956,
+        "max": 5.200000000000421,
+        "sets": 0
+      }
+    ]
+  }
+}
