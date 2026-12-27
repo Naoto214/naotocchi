@@ -1,0 +1,15 @@
+{
+  "input": "Chromium emulated touchscreen, 390×844, software WebGL",
+  "errors": [],
+  "inscription": "帰り舟の鐘",
+  "doorWalk": {
+    "outsideDistance": 241.71517326088804,
+    "radius": 156.51999999999998
+  },
+  "bookcaseClearance": 48,
+  "sellingWindow": {
+    "outsideCapeHouse": true,
+    "thresholdDistance": 48
+  },
+  "trustedTouches": 6
+}

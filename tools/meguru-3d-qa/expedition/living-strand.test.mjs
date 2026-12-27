@@ -81,6 +81,8 @@ test('lighthouse and reef remain real all-sided geometry at normal ground scale'
       assert.ok(M.collidesAt(world,court.x+dx*(court.radius-6),court.z+dz*(court.radius-6),3));
     }
   }
+  const planted=objects.filter(o=>o.dressing).flatMap(o=>o.parts.map(p=>[o.x+(p.dx||0),o.z+(p.dz||0)]));
+  assert.ok(planted.every(([x,z])=>Math.hypot(x-court.x,z-court.z)>court.radius));
   const dx=Math.cos(court.bearing),dz=-Math.sin(court.bearing);
   const traveller={x:court.x+dx*225,z:court.z+dz*225};
   for(let i=0;i<208;i++)M.moveWithCollision(traveller,traveller.x-dx,traveller.z-dz,world);
