@@ -122,7 +122,7 @@ function harborSea(skyLookup,baked,facets,wading) {
   return `${facets?'#define FACET_SUN 1\n':''}varying float depthM; varying vec3 point;
     uniform sampler2D rippleAtlas, bayFloor, islandCrests;
     uniform float rainfall;
-    ${wading?'uniform vec3 footWash[3];':''}
+    ${wading?'uniform vec3 footWash[3]; uniform vec3 wader;':''}
     uniform vec4 ridgeBounds;
     uniform float ridgeHeight;
     #ifdef FACET_SUN
@@ -169,7 +169,7 @@ function harborSea(skyLookup,baked,facets,wading) {
       vec2 slope=wave.rg-.5;
       float pawRing=0.;
       ${wading?`
-      if(depthM<240. && dist<800. && elapsed-footWash[0].z<1.45){
+      if(dist<800. && elapsed-footWash[0].z<1.45 && distance(point.xz,footWash[0].xy)<190.){
         for(int i=0;i<3;i++){
           float age=elapsed-footWash[i].z;
           if(age<0. || age>1.45)continue;
@@ -411,7 +411,17 @@ function harborSea(skyLookup,baked,facets,wading) {
       #endif
       float haze=smoothstep(2100.,9700.,dist);
       col=mix(col,horizon,haze*.83);
-      ${wading?'col=mix(col,vec3(.79,.92,.85)*(1.-.82*dark),min(.56,pawRing));':''}
+      ${wading?`
+        // Preserve a refracted view of submerged paws and their contact
+        // shadow. Sample the sightline where it meets the sand, so the
+        // transparent patch follows the actual feet at an oblique camera angle.
+        if(wader.z>0. && distance(point.xz,wader.xy)<180.){
+          vec2 foot=point.xz-.78*eye.xz*(wader.z/max(.22,eye.y))-wader.xy;
+          float clearWater=1.-smoothstep(17.,51.,length(foot));
+          coverage*=1.-.44*clearWater;
+        }
+        col=mix(col,vec3(.79,.92,.85)*(1.-.82*dark),min(.56,pawRing));
+      `:''}
       gl_FragColor=vec4(col,coverage);
       #include <colorspace_fragment>
     }`;
@@ -519,8 +529,10 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
     uniforms.starVisibility={value:0};
     uniforms.summerSky={value:null};
     uniforms.rainfall={value:0};
-    if(world.harbour.artStudy.coastLiving)
+    if(world.harbour.artStudy.coastLiving){
       uniforms.footWash={value:Array.from({length:3},()=>new T.Vector3(0,0,-1000))};
+      uniforms.wader={value:new T.Vector3(0,0,0)};
+    }
     uniforms.vessel={value:new T.Vector4(1e7,1e7,0,1)};
     uniforms.vesselUnit={value:M.ACTOR_SIZE};
     uniforms.bayFloor={value:image(new URL('./surfaces/bay-floor.webp',import.meta.url),false,true)};
@@ -846,6 +858,8 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
           marks[2].copy(marks[1]);marks[1].copy(marks[0]);marks[0].set(foot.x,-foot.z,now);
         }
       }
+      const depth=player.deckHeight==null?M.coastWadeDepth(world,player.x,player.z):0;
+      uniforms.wader.value.set(player.x,-player.z,depth);
       spray(now);
     }
     gondola?.(player,env,air,seconds);
