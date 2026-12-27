@@ -1,6 +1,7 @@
 // World-only pose applied after the existing species/stage rig and its own sleeping face.
 // The simulation stays at the accessible side of the bed for a safe wake-up.
 const supports=new WeakMap();
+const restingTilt={swimHover:-1.04,flutter:-.46,insectWalk:-.12,plantSway:-.22,hangSway:-.57,blobFloat:-.29};
 export function settleOnBed(T,instance,bed,player,now,reduced,riseAt=null){
   const {holder,bones,locomotion}=instance;
   const elapsed=Math.max(0,(now-bed.began)/1000);
@@ -12,8 +13,7 @@ export function settleOnBed(T,instance,bed,player,now,reduced,riseAt=null){
   holder.rotation.order='YXZ';
   const yaw=holder.rotation.y;
   holder.rotation.y=yaw+Math.atan2(Math.sin(Math.PI-yaw),Math.cos(Math.PI-yaw))*blend;
-  const bank={swimHover:-1.04,flutter:-.46,insectWalk:-.12,plantSway:-.22,hangSway:-.57,blobFloat:-.29};
-  holder.rotation.z=(quad?-.47:human?-.13:bird?-.31:bank[locomotion]??-.17)*blend;
+  holder.rotation.z=(quad?-.47:human?-.13:bird?-.31:restingTilt[locomotion]??-.17)*blend;
   holder.rotation.x=(human?1.22:bird?.53:0)*blend;
   if(quad){
     for(const [name,fold] of [['legFL',1.05],['legFR',.81],['legBL',-.97],['legBR',-1.13]]){
@@ -38,9 +38,9 @@ export function settleOnBed(T,instance,bed,player,now,reduced,riseAt=null){
   instance.accent.visible=false;
   // Measure the underside of the posed body, including shell, coat or fins.
   // The individual meshes already carry a cached local bounding box.
-  holder.position.set(0,0,0);holder.updateMatrixWorld(true);
   let support=supports.get(bed);
   if(!support || support.instance!==instance || step<1 || !support.settled){
+    holder.position.set(0,0,0);holder.updateMatrixWorld(true);
     const box=new T.Box3().setFromObject(instance.root,step===1);
     support={instance,settled:step>=1,
       x:(box.min.x+box.max.x)/2,y:box.min.y,z:(box.min.z+box.max.z)/2};
