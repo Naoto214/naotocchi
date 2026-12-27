@@ -37,12 +37,13 @@ test('footfalls use travelled distance, stop at the deep edge, and resume on dry
   const z=5450,bank=M.shoreX(world,z);
   sim.setPlayer(bank+102,z);sim.setCameraMotion(false);sim.camera.yaw=-Math.PI/2;
   const sounds=[];
-  let drySpeed,waterSpeed;
+  let drySpeed,waterSpeed,depthHints=0;
   for(let i=0;i<350;i++){
     const before=sim.player.x,events=sim.step(.02,{x:0,y:-1},true);
+    depthHints+=events.filter(e=>e.type==='wade-limit').length;
     sounds.push(...events.filter(e=>e.type==='strand-step').map(e=>e.wet));
     if(i>2 && before>bank+8)drySpeed=sim.player.speed/(1+.85*(sim.player.runBlend||0));
-    if(before<bank-1)waterSpeed=sim.player.speed/(1+.85*(sim.player.runBlend||0));
+    if(before<bank-1 && Math.abs(sim.player.x-before)>.1)waterSpeed=sim.player.speed/(1+.85*(sim.player.runBlend||0));
   }
   assert.ok(sounds.includes(true) && sounds.includes(false));
   assert.ok(waterSpeed<drySpeed*.81,JSON.stringify({drySpeed,waterSpeed,p:sim.player.x,bank,z:sim.player.z,depth:M.coastWadeDepth(world,sim.player.x,sim.player.z)}));
@@ -50,6 +51,8 @@ test('footfalls use travelled distance, stop at the deep edge, and resume on dry
   for(let i=0;i<30;i++)sim.step(.02,{x:0,y:-1},true);
   assert.ok(Math.abs(sim.player.x-wet)<.012);
   assert.equal(sim.player.coastFoot,washed);
+  assert.equal(sim.player.moving,false);
+  assert.equal(depthHints,1);
   sim.step(.02,{x:0,y:0},true);sim.camera.yaw=Math.PI/2;
   for(let i=0;i<200;i++)sim.step(.02,{x:0,y:-1},true);
   assert.ok(sim.player.x>bank+50);

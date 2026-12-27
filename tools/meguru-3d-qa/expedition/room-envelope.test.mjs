@@ -74,12 +74,47 @@ test('rotated open-sided auction shed retains the roof, eye below beams and a na
   const room={x:712,z:5482,floorY:16,width:300,depth:171,eaveHeight:179,cos:cs,sin:sn};
   for(const lx of [-62,0,72])for(const lz of [-44,0,40]){
     const player={x:room.x+cs*lx+sn*lz,z:room.z+sn*lx-cs*lz};
-    for(let a=0;a<24;a++){
-      const eye=coastalRoomEye(room,player,a*Math.PI/12,a*Math.PI/24-1.1);
+    for(let a=0;a<24;a++)for(const shoulders of [false,true]){
+      const eye=coastalRoomEye(room,player,a*Math.PI/12,a*Math.PI/24-1.1,{},shoulders);
       assert.ok(eye.y+eye.near < room.floorY+room.eaveHeight-10);
       const dx=eye.x-room.x,dz=eye.z+room.z;
       assert.ok(Math.abs(dx*cs-dz*sn)<=room.width/2-12);
       assert.ok(Math.abs(dx*sn+dz*cs)<=room.depth/2-12);
     }
   }
+});
+
+test('a wall immediately behind the animal leaves a view past its shoulder',()=>{
+  const room={x:0,z:0,width:330,depth:295,eaveHeight:208,doorX:67,opening:102};
+  const actor={x:0,z:room.depth/2-45};
+  const original=coastalRoomEye(room,actor,Math.PI,0);
+  const eye=coastalRoomEye(room,actor,Math.PI,0,{},true);
+  assert.ok(Math.abs(eye.x-actor.x)>30);
+  assert.ok(eye.focal<original.focal);
+  assert.ok(-eye.z<room.depth/2);
+  assert.equal(eye.y,original.y);
+});
+
+test('the tall portrait market camera intersects the pitched slate above the old flat eave',()=>{
+  class Loader {load(){return new T.Texture();}}
+  const world=coastalWorld(),scene=new T.Scene();
+  world.harbour.artStudy.coastLiving=true;
+  addVillage({...T,TextureLoader:Loader},scene,world,{}, {surfaceY:()=>0},value=>value);
+  scene.updateMatrixWorld();
+  const pavilion=scene.getObjectByName('coast:fish-auction-shed');
+  const hull=pavilion.userData.roofSight;
+  assert.ok(hull?.length);
+  // The gated lane was reached using a single continuous touchscreen walk.
+  // Portrait gives the outdoor camera a higher boom than a square viewport.
+  const actor=new T.Vector3(1202.15,75,-4827.03),eye=new T.Vector3(890,306,-5095);
+  const ray=new T.Ray(actor,eye.clone().sub(actor).normalize()).applyMatrix4(
+    pavilion.matrixWorld.clone().invert());
+  const hit=new T.Vector3(),depths=[];
+  for(const triangle of hull){
+    if(ray.intersectTriangle(...triangle,false,hit))depths.push(hit.clone().applyMatrix4(pavilion.matrixWorld).distanceTo(eye));
+  }
+  assert.ok(depths.some(depth=>depth>185&&depth<260));
+  // The shelter stays open at animal height and is not a solid box.
+  const aisle=new T.Ray(new T.Vector3(35,86,220),new T.Vector3(0,0,-1));
+  assert.ok(!hull.some(triangle=>aisle.intersectTriangle(...triangle,false,hit)));
 });
