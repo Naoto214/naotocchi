@@ -2,6 +2,28 @@
 // The simulation stays at the accessible side of the bed for a safe wake-up.
 const supports=new WeakMap();
 const restingTilt={swimHover:-1.04,flutter:-.46,insectWalk:-.12,plantSway:-.22,hangSway:-.57,blobFloat:-.29};
+// The trial chooses its own bed portrait and reactions. The shared presenter
+// only receives the pose for this frame, without writing to the care save.
+export function coastBedPortrait(playerKey){
+  const [id,index]=String(playerKey??'').split(':');
+  const stage=Number(index)+1;
+  if(!/^[a-z_]+$/.test(id) || !Number.isInteger(stage) || stage<1 || stage>8)return null;
+  return `assets/characters/expressions/${id}/0${stage}-sleeping.png`;
+}
+
+export function applyCoastActivityPose(info,actor,now){
+  if(actor.coastBedRest){
+    info.emotion='sleeping';
+    info.moving=false;
+    info.cue=null;
+    info.accent=false;
+    if(now-actor.coastBedRest.began>750)info.dt*=.13;
+  }else if(actor.coastMealUntil>now){
+    info.emotion='positive';
+    info.cue=null;
+  }
+}
+
 export function settleOnBed(T,instance,bed,player,now,reduced,riseAt=null){
   const {holder,bones,locomotion}=instance;
   const elapsed=Math.max(0,(now-bed.began)/1000);

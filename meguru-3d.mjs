@@ -10,7 +10,7 @@ import {configureHomeCamera,rotateWheelPoint,homeTrailPartition,homePartitionHei
 // ・WebGL が つかえない / context lost のときは すぐ 2D に もどる(その あとは この あそびの あいだ ずっと 2D)。
 // ・座標: せかいの (x, z) → three の (x, y, -z)。カメラは 2D と おなじ ピンホール(焦点 0.95W・地平線 30%・水平)。
 import { paintHarborSign } from './art/coast/seaside-lettering.mjs';
-import { settleOnBed } from './art/coast/bed-rest.mjs';
+import { coastBedPortrait, applyCoastActivityPose, settleOnBed } from './art/coast/bed-rest.mjs';
 import {projectHomeOcclusion} from './home-occlusion.mjs';
 import * as THREE from './vendor/three-0.170.0/three.module.min.js';
 import { createSoftwareRenderer } from './world-software.mjs';
@@ -2890,12 +2890,8 @@ function create3DRenderer(M, o, onLost) {
     }
     let tx = a.expr && a.expr.asset ? actorTexture(a) : glyph || actorTexture(a);
     if(a.coastBedRest){
-      const [id,index]=String(typeof C3.playerKey==='function'?C3.playerKey():'').split(':');
-      const stage=Number(index)+1;
-      if(/^[a-z_]+$/.test(id) && Number.isInteger(stage) && stage>=1 && stage<=8){
-        const asset='assets/characters/expressions/'+id+'/0'+stage+'-sleeping.png';
-        tx=pngTexture(asset)||tx;
-      }
+      const portrait=coastBedPortrait(typeof C3.playerKey==='function'?C3.playerKey():'');
+      if(portrait)tx=pngTexture(portrait)||tx;
     }
     if (tx && m.userData.tex !== tx) { m.material.map = tx.tex; m.material.needsUpdate = true; m.userData.tex = tx; }
     const size = M.ACTOR_SIZE, facing = M.facingOf(a.heading || 0, yaw);
@@ -3350,11 +3346,8 @@ function create3DRenderer(M, o, onLost) {
       if(!cp)return null;
       try{
         const info=charInfo(a,isP,dt);
-        if(info && isP && a.coastBedRest){
-          info.emotion='sleeping';info.moving=false;info.cue=null;info.accent=false;
-          if((now||0)-a.coastBedRest.began>750)info.dt*=.13;
-        }else if(info && isP && a.coastMealUntil && a.coastMealUntil>(now||0)){
-          info.emotion='positive';info.cue=null;
+        if(info && isP && (a.coastBedRest || a.coastMealUntil)){
+          applyCoastActivityPose(info,a,now||0);
         }
         if(info && view.diving && !view.diving.reduced && (isP || (view.party||[]).includes(a))){
           info.moving=true;info.dt*=.55; // The existing four-leg rig uses a slow paddling stroke.
