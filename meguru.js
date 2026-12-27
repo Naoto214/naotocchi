@@ -1241,6 +1241,7 @@
       'lamp', 'neon', 'decal', 'bush', 'parasol', 'lotus', 'reeds', 'croprow', 'lowmound', 'hole', 'hotspring', 'conep', 'binp', 'signal', 'bench', 'slide', 'pot', 'nest', 'logs', 'crystal', 'kelp', 'coral', 'coralfan', 'cactus', 'leafclump', 'vine', 'fence', 'pier', 'telescope', 'statue', 'pillar', 'obelisk', 'orrery', 'wheel', 'tent', 'car', 'boat', 'boxprop', 'hay', 'palm', 'torii', 'fountain', 'gate', 'bike', 'ford']);
     const SOLID3D_TYPES = new Set(['conifer', 'broadleaf', 'bigtree', 'rock', 'log', 'stump', 'glowmushroom', 'mushroomgrove', 'waterfall', 'ledge', 'mound', 'house', 'tower', 'wall', 'ruin', 'rockwall', 'reef', 'sandwall', 'hedge', 'pinerow', 'kelprow', 'buttress', 'temple', 'dome', 'hull', 'ferris', 'lm_tower', 'lm_windmill', 'lm_peak', 'lm_lighthouse', 'lm_bigstop']);
     function objectType3d(p) {
+      if(p.coastLandform)return 'skip';
       if (p.part3d) return p.part3d;   // ランドマークの まわりの 岩(3D だけ)
       if (p.landmark) return LANDMARK3D_TYPE[p.landmark] || 'unknown';
       const k = p.struct || p.emoji;
@@ -2507,7 +2508,27 @@
     }
     // ぶつかったら「いちばん あさい むき」へ おし出す = かべに そって すべる。
     // ななめに あるいて 角に あたっても とまらない(スマホの パッドで ひっかからない)
+    // A circular body rounds the outside corner of a solid. Padding a box
+    // on both axes made the empty diagonals of counters/doorways impassable.
+    function shoreBoxContact(o,x,z,rad,push) {
+      const ex=Math.sin(o.ang),ez=Math.cos(o.ang),dx=x-o.x,dz=z-o.z;
+      const u=ex*dx+ez*dz,v=ez*dx-ex*dz;
+      const du=Math.abs(u)-o.hw,dv=Math.abs(v)-o.hd;
+      let offU=0,offV=0,depth;
+      if(du>0 || dv>0){
+        const a=Math.max(0,du),b=Math.max(0,dv),d=Math.hypot(a,b);
+        depth=rad-d;
+        if(depth<=0)return 0;
+        offU=Math.sign(u)*a/d;offV=Math.sign(v)*b/d;
+      }else{
+        depth=rad-Math.max(du,dv);
+        if(du>=dv)offU=u<0?-1:1;else offV=v<0?-1:1;
+      }
+      if(push){push.x+=depth*(offU*ex+offV*ez);push.z+=depth*(offU*ez-offV*ex);}
+      return depth;
+    }
     function pushOutCollider(pt, o, rad) {
+      if(o.roundBody)return shoreBoxContact(o,pt.x,pt.z,rad,pt)>1e-8;
       if (o.shape !== 'box') {
         const R = o.hw + rad, dx = pt.x - o.x, dz = pt.z - o.z, d = Math.hypot(dx, dz);
         if (d >= R) return false;
@@ -2633,11 +2654,18 @@
         return {spot:id,label,x,z,width,depth,roof,use,exhibits,doorX,opening,walls,fixtures,
           eaveHeight:ACTOR_SIZE*1.86,roofWidth:width+18,roofDepth:depth+22,roofHeight:12};
       }
+      // The auction house is rotated toward the shore. Its far eave and
+      // receiving hatch used to cross the west wall of the fish hall.
+      // Survey both footprints before placing the hall, its furniture and map pin.
+      const options=globalThis.location?.search?.includes('coastLiving=1') ? new URLSearchParams(globalThis.location.search) : null;
+      const livingMarket=!island && options?.get('coastLiving')==='1' && options.get('coastArt')==='B' &&
+        options.get('seaScenery')==='1' && options.get('harborLife')==='1';
+      const hallOffset=livingMarket?208:0;
       const facilities = island ? [
         room('islandBeach','島の港',spot('islandBeach').x+235,spot('islandBeach').z+65,3.2,2.7,'#69875b','hut')
       ] : [
         room('hut','海の家',spot('boats').x+90,spot('hut').z+65,3.4,2.8,'#427f89','hut'),
-        room('fishmarket','魚市場',spot('fishmarket').x,spot('fishmarket').z+65,3.9,3.1,'#b95b48','fish'),
+        room('fishmarket','魚市場',spot('fishmarket').x+hallOffset,spot('fishmarket').z+65,3.9,3.1,'#b95b48','fish'),
         room('netHome','網元の家',spot('nets').x+190,spot('nets').z-150,3.2,2.65,'#717d68','home'),
         room('capeHome','岬の家',spot('cape').x+370,spot('cape').z+90,3.3,2.75,'#966f5c','home'),
         room('portHome','浜辺の家',480,4030,3.15,2.7,'#67858c','home'),
@@ -2652,7 +2680,8 @@
         const query=new URLSearchParams(globalThis.location.search);
         const panorama=query.get('seaScenery')==='1';
         artStudy={variant,panorama,harborLife:panorama && variant==='B' && query.get('harborLife')==='1',
-          x:670,z:4450,rack:{x:market.x-market.width/2-75,z:market.z-market.depth/2+90,width:54,depth:150}};
+          x:670,z:4450,rack:{x:market.x-market.width/2-(livingMarket?36:75),z:market.z-market.depth/2+(livingMarket?58:90),width:54,depth:150}};
+        if (artStudy.harborLife && query.get('coastLiving') === '1') artStudy.coastLiving = true;
         if (artStudy.harborLife && query.get('coastHinterland') === '1' && query.get('coastOuterPort') === '1') artStudy.outerPort = true;
       }
       if(artStudy?.harborLife){
@@ -2667,7 +2696,7 @@
         artStudy.reefWalk={z:7605,half:71,reach:570,inland:98};
         artStudy.fishing={x:dock.end+205,z:dock.z-28};
         // The third laurel shades the eastern verge outside the market doorway.
-        artStudy.shadeTrees=[{x:1270,z:5395,h:412},{x:1165,z:5510,h:439},{x:1475,z:4715,h:363}];
+        artStudy.shadeTrees=[{x:1270,z:5395,h:412},{x:1165,z:5510,h:439},{x:artStudy.coastLiving?1784:1475,z:artStudy.coastLiving?4728:4715,h:363}];
       }
       return { dock, piers:[dock], berth, landing, boardingSpot, facilities, canvasProps, artStudy };
     }
@@ -2759,6 +2788,10 @@
     // anchors/footprints that are handed to both the renderer and the walkers.
     function seatStrandTrees(world) {
       const obstacles = world.obstacles;
+      if (world.harbour.artStudy.coastLiving) {
+        seatCoastalScenery(world);
+        return;
+      }
       const rocks = obstacles.filter(o => o.kind === 'searock' || o.kind === 'bigrock');
       for (const trunk of obstacles) {
         const prop = world.props[trunk.pi];
@@ -2783,8 +2816,99 @@
         }
       }
     }
+    // Resolve conflicts once at the source anchor. The mesh, contact shade,
+    // loose canopy, navigation grid, and view culling then see the same site.
+    function seatCoastalScenery(world) {
+      const art=world.harbour.artStudy, dunes=[];
+      world.obstacles=world.obstacles.filter(o=>{
+        const p=world.props[o.pi];
+        if(!p || p.hinterlandProp || objectType3d(p)!=='sandwall')return true;
+        // Sand ridges were implemented as three dark mounds spanning a
+        // rectangular road blocker. Rebuild them from settled sand instead.
+        p.coastLandform=true;
+        if(o.x>shoreX(world,o.z)+40){
+          dunes.push({x:o.x,z:o.z,long:Math.max(155,o.hw+85),cross:Math.max(100,o.hd+95),
+            height:Math.min(58,p.size*.11),sin:Math.sin(o.ang),cos:Math.cos(o.ang)});
+        }
+        return false;
+      });
+      art.duneHeight=(x,z)=>{
+        let height=0;
+        for(const d of dunes){
+          const dx=x-d.x,dz=z-d.z;
+          if(Math.abs(dx)>d.long+d.cross || Math.abs(dz)>d.long+d.cross)continue;
+          const along=(dx*d.cos+dz*d.sin)/d.long;
+          const across=(-dx*d.sin+dz*d.cos)/d.cross+.12*Math.sin(along*3);
+          const falloff=Math.max(0,1-along*along-across*across*(across>0?.76:1.18));
+          height=Math.max(height,d.height*falloff*falloff*(1+.09*Math.sin(6*along)));
+        }
+        return height;
+      };
+      const obstacles=world.obstacles,solids=obstacles.filter(o=>o.role==='solid');
+      const beacon=solids.find(o=>o.kind==='LM:lighthouse');
+      if(beacon)art.beaconCourt={x:beacon.x,z:beacon.z,r:beacon.hw+49};
+      const inCourt=(x,z,r)=>beacon && Math.hypot(x-beacon.x,z-beacon.z)<beacon.hw+49+r;
+      const hasRoom=(x,z,r,except)=>!inCourt(x,z,r) && x>=shoreX(world,z)+r+16 &&
+        !onHarbourPlot(world,x,z,r) && !solids.some(o=>o!==except &&
+          colliderPenetration(o,x,z,r)>0);
+      for(const obstacle of obstacles){
+        const prop=world.props[obstacle.pi];
+        if(!prop || prop.hinterlandProp)continue;
+        const type=objectType3d(prop);
+        if(type!=='palm' && type!=='log')continue;
+        const reach=type==='log'?Math.hypot(obstacle.hw,obstacle.hd):
+          Math.max(15,obstacle.hw*.84);
+        const offshore=obstacle.x<shoreX(world,obstacle.z)+reach;
+        const conflicts=solids.filter(o=>o!==obstacle &&
+          colliderPenetration(o,obstacle.x,obstacle.z,reach+8)>0);
+        if(!offshore && !conflicts.length && !inCourt(obstacle.x,obstacle.z,reach))continue;
+        // Old frame palms far out in the bay have no island underneath. Move
+        // their roots to the inland side of their own stretch of strand.
+        const startX=offshore?shoreX(world,obstacle.z)+reach+115:obstacle.x;
+        const blocker=conflicts[0]||beacon;
+        const bearing=offshore?0:Math.atan2(obstacle.z-blocker.z,obstacle.x-blocker.x);
+        let placed=false;
+        for(let step=offshore?0:1;step<=32 && !placed;step++){
+          for(const turn of [0,1,-1,2,-2,3,-3,4,-4,5,-5,6,-6,7,-7,8]){
+            const a=bearing+turn*Math.PI/8;
+            const x=startX+22*step*Math.cos(a),z=obstacle.z+22*step*Math.sin(a);
+            if(!hasRoom(x,z,reach+8,obstacle) || !farFromRoads(world,x,z,reach+8))continue;
+            obstacle.x=prop.x=x;obstacle.z=prop.z=z;placed=true;break;
+          }
+        }
+      }
+      // Site furnishings stand on independent anchors so their feet follow
+      // sloping beaches. An unfolded chair occupies only its seat footprint.
+      art.parasolSites=[];
+      for(const post of obstacles.filter(o=>o.kind==='parasol-post')){
+        const seed=Math.round(post.x*.69+post.z*.31);
+        const permanent=seed%3===0;
+        const site={x:post.x,z:post.z,permanent};
+        art.parasolSites.push(site);
+        post.r=post.hw=post.hd=permanent?16:7;
+        for(let j=0;j<12;j++){
+          const a=seed*.81+j*2.39996,x=post.x+61*Math.cos(a),z=post.z+61*Math.sin(a);
+          if(!hasRoom(x,z,34,null) || !farFromRoads(world,x,z,17))continue;
+          const chair=permanent || seed%3===1;
+          site.rest={x,z,yaw:Math.atan2(post.x-x,z-post.z),chair};
+          if(chair){
+            const o={kind:'beach-chair',role:'solid',shape:'box',ang:-site.rest.yaw,
+              x,z,hw:22,hd:22,r:32};
+            obstacles.push(o);solids.push(o);
+          }
+          break;
+        }
+      }
+    }
     function appendHarbourObstacles(world, out) {
-      const closeCoast = detailedBeach(world);
+      const closeCoast = detailedBeach(world), living=world.harbour?.artStudy?.coastLiving;
+      if(living)for(const obstacle of out){
+        const p=world.props[obstacle.pi];
+        if(obstacle.shape==='box' && p && !p.hinterlandProp){
+          obstacle.roundBody=true;
+          obstacle.r=Math.hypot(obstacle.hw,obstacle.hd);
+        }
+      }
       if (closeCoast) {
         // The canopy is above an adult character. Its narrow shaft is the
         // only solid at walking height; it shares the rendered prop anchor.
@@ -2805,7 +2929,7 @@
       if(yard)out.push(...yard.solids);
       for(const tree of world.harbour?.artStudy?.shadeTrees||[]){
         const hw=tree.h*.052;
-        out.push({kind:'tree',role:'solid',shape:'box',ang:0,x:tree.x,z:tree.z,hw,hd:hw,r:hw*1.42});
+        out.push({kind:'tree',role:'solid',shape:living?'circle':'box',ang:0,x:tree.x,z:tree.z,hw,hd:hw,r:hw*1.42});
       }
       if(stall){
         // Apply the same shed rotation as the visible timbers.
@@ -2813,24 +2937,28 @@
         if(stall.seller)solids.push([stall.seller.across,stall.seller.depth,22,18]);
         for(const u of [-145,145])for(const v of [-87,77])solids.push([u,v,14,14]);
         for(const [u,v,width,depth] of solids){
-          const hw=width/2+8, hd=depth/2+8;
+          const extra=living?0:8, hw=width/2+extra, hd=depth/2+extra;
           const c=Math.cos(stall.yaw),s=Math.sin(stall.yaw);
-          out.push({kind:'building',role:'solid',shape:'box',ang:Math.PI/2-stall.yaw,
+          out.push({kind:'building',role:'solid',shape:'box',roundBody:living,ang:Math.PI/2-stall.yaw,
             x:stall.x+u*c+v*s,z:stall.z+u*s-v*c,hw,hd,r:Math.hypot(hw,hd)});
         }
       }
       const rack=world.harbour?.artStudy?.rack;
-      if(rack)out.push({kind:'building',role:'solid',shape:'box',ang:0,x:rack.x,z:rack.z,
-        hw:rack.depth/2+15,hd:rack.width/2+15,r:Math.hypot(rack.depth/2+15,rack.width/2+15)});
+      if(rack){
+        // The removable drying trays reach the edge of this measured frame.
+        const hw=rack.depth/2+(living?0:15),hd=rack.width/2+(living?0:15);
+        out.push({kind:'building',role:'solid',shape:'box',roundBody:living,ang:0,x:rack.x,z:rack.z,
+          hw,hd,r:Math.hypot(hw,hd)});
+      }
       for (const f of world.harbour?.facilities || []) {
         // Keep room for a turning muzzle along a wall, while allowing the
         // shoulders through the visible door opening and beside shelf ends.
-        const margin = ACTOR_SIZE * .26;
+        const margin = living ? 0 : ACTOR_SIZE * .26;
         for (const r of [...f.walls,...f.fixtures]) {
           const alongX = r.width > r.depth;
-          const hw = r.depth / 2 + (closeCoast && !alongX ? 2 : margin);
-          const hd = r.width / 2 + (closeCoast && alongX ? 2 : margin);
-          out.push({kind:'building',role:'solid',shape:'box',ang:0,x:r.x,z:r.z,hw,hd,r:Math.hypot(hw,hd)});
+          const hw = r.depth / 2 + (!living && closeCoast && !alongX ? 2 : margin);
+          const hd = r.width / 2 + (!living && closeCoast && alongX ? 2 : margin);
+          out.push({kind:'building',role:'solid',shape:'box',roundBody:living,ang:0,x:r.x,z:r.z,hw,hd,r:Math.hypot(hw,hd)});
         }
       }
     }
@@ -5161,6 +5289,68 @@
       }
       pt.x = dest.x; pt.z = dest.z;
     }
+    // The harbour water mesh rests 2.2 units above chart datum. Model the
+    // shelving seabed in the same coordinates as the shoreline and piers.
+    const COAST_WATER_Y = 2.2, COAST_WADING_DEPTH = 27;
+    const beachSegments=new WeakMap();
+    function coastShoreDistance(world,x,z,bank) {
+      // Project onto the real coastline. Measuring only distance along X
+      // turned the side of an oblique cove into a near-vertical underwater step.
+      const limit=Math.min(420,Math.max(0,bank-x));
+      if(limit<=0)return 0;
+      let cells=beachSegments.get(world);
+      if(!cells){
+        cells=new Map();
+        const pts=world.terrain.pts;
+        for(let i=1;i<pts.length;i++){
+          const [ax,az]=pts[i-1],[bx,bz]=pts[i],dx=bx-ax,dz=bz-az;
+          const seg={ax,az,dx,dz,inv:1/(dx*dx+dz*dz||1)};
+          for(let c=Math.floor((az-420)/256);c<=Math.floor((bz+420)/256);c++){
+            if(!cells.has(c))cells.set(c,[]);
+            cells.get(c).push(seg);
+          }
+        }
+        beachSegments.set(world,cells);
+      }
+      let best=limit*limit;
+      for(const s of cells.get(Math.floor(z/256))||EMPTY_CELL){
+        const u=x-s.ax,v=z-s.az,t=clamp((u*s.dx+v*s.dz)*s.inv,0,1);
+        const du=u-s.dx*t,dv=v-s.dz*t;
+        best=Math.min(best,du*du+dv*dv);
+      }
+      return Math.sqrt(best);
+    }
+    function coastSandBed(distance,z) {
+      const slope=.30+.07*Math.sin(z/610)+.045*Math.cos(z/274);
+      return -Math.min(92,Math.max(0,distance)*slope);
+    }
+    function coastBedDepth(world,x,z,bank) {
+      if(x>=bank)return 0;
+      const ground=world.harbour.wadeGround;
+      const bed=ground ? ground(x,z) : coastSandBed(coastShoreDistance(world,x,z,bank),z);
+      return Math.max(0,COAST_WATER_Y-bed);
+    }
+    function coastWadeDepth(world,x,z) {
+      if(!world.harbour?.artStudy?.coastLiving)return 0;
+      const bank=shoreX(world,z);
+      if(x>=bank || harbourDeckY(pierAtZ(world.harbour,z),x,z)!==null ||
+        reefShelfY(world,x,z)!==null)return 0;
+      return coastBedDepth(world,x,z,bank);
+    }
+    function wadingShore(world,x,z,bank) {
+      if(x>=bank || coastBedDepth(world,x,z,bank)<=COAST_WADING_DEPTH)return x;
+      // Find the first walkable point on the actual triangulated seabed.
+      // Even an invalid saved/off-map pose only searches the nearshore band.
+      let deep=Math.max(x,bank-350),shallow=bank;
+      while(deep>x && coastBedDepth(world,deep,z,bank)<=COAST_WADING_DEPTH)
+        deep=Math.max(x,bank-2*(bank-deep));
+      for(let i=0;i<15;i++){
+        const mid=(deep+shallow)*.5;
+        if(coastBedDepth(world,mid,z,bank)>COAST_WADING_DEPTH)deep=mid;
+        else shallow=mid;
+      }
+      return shallow;
+    }
     function shoreWalkInset(world) {
       return detailedBeach(world) ? 0 : 30;
     }
@@ -5193,7 +5383,13 @@
       }
       if (sx != null) {
         const inset = shoreWalkInset(world);
-        if (world.terrain.side < 0) lo = world.hinterland ? Math.max(lo,sx+inset) : sx+inset;
+        if (world.terrain.side < 0) {
+          const shore=world.harbour?.artStudy?.coastLiving && pt.x<sx ? wadingShore(world,pt.x,pt.z,sx) : sx+inset;
+          // minX is the old *dry* survey rectangle. Where its western edge
+          // crosses the foreshore it used to cut the waterline diagonally.
+          const dryAtlasEdge=world.harbour?.artStudy?.coastLiving && lo===world.minX;
+          lo=world.hinterland && !dryAtlasEdge ? Math.max(lo,shore) : shore;
+        }
         else hi = sx-inset;
       }
       if(world.expeditionWetland && pt.z>2020 && pt.z<SPRING_Z){
@@ -5256,6 +5452,7 @@
     }
     // その ばしょが どれだけ めりこんで いるか(0 なら ぶつかって いない)
     function colliderPenetration(o, x, z, rad) {
+      if(o.roundBody)return shoreBoxContact(o,x,z,rad,null);
       if (o.shape !== 'box') { const d = Math.hypot(x - o.x, z - o.z); return Math.max(0, o.hw + rad - d); }
       const ex = Math.sin(o.ang), ez = Math.cos(o.ang), rx = x - o.x, rz = z - o.z;
       const lx = rx * ex + rz * ez, lz = rx * ez - rz * ex;
@@ -5311,12 +5508,39 @@
             pt.z=clamp(nz,span[0]+13,span[1]-13);
           }
         }
+        if(world.harbour?.artStudy?.coastLiving){
+          const nextPier=pierAtZ(world.harbour,nz);
+          const deck=harbourDeckY(nextPier,nx,nz);
+          // The apron is walk-on. Its high outer edge has piles and a deck
+          // overhead; a wader cannot teleport up onto the boards from the side.
+          if(deck!=null && Math.abs(oz-nextPier.z)>nextPier.halfWidth){
+            const sand=world.harbour.wadeGround?.(ox,oz)??0;
+            if(deck-sand>24)pt.z=nextPier.z+Math.sign(oz-nextPier.z)*(nextPier.halfWidth+.01);
+          }
+        }
         const dock = pierAtZ(world.harbour, oz);
         if (dock && harbourDeckY(dock, ox, oz) !== null && nx < shoreX(world, nz) + shoreWalkInset(world))
           pt.z = clamp(nz, dock.z - dock.halfWidth + 8, dock.z + dock.halfWidth - 8);
         clampToWorld(pt, world);
       }
       resolveObstacles(pt, world, rad, skipWater);
+      if(!noClamp && world.harbour?.artStudy?.coastLiving && pt.x<shoreX(world,pt.z) &&
+        harbourDeckY(pierAtZ(world.harbour,pt.z),pt.x,pt.z)===null && reefShelfY(world,pt.x,pt.z)===null){
+        // A boulder can push outward *after* the first shoreline check.
+        // Sliding along a sharply turning depth contour must not add motion.
+        const bank=shoreX(world,pt.z);
+        pt.x=wadingShore(world,pt.x,pt.z,bank);
+        const budget=Math.hypot(nx-ox,nz-oz);
+        if(Math.hypot(pt.x-ox,pt.z-oz)>budget+.01 && before<=.01){
+          const dx=pt.x-ox,dz=pt.z-oz;
+          let low=0,high=1;
+          for(let i=0;i<9;i++){
+            const k=(low+high)/2,z=oz+dz*k,x=wadingShore(world,ox+dx*k,z,shoreX(world,z));
+            if(Math.hypot(x-ox,z-oz)<=budget){low=k;pt.x=x;pt.z=z;}else high=k;
+          }
+          if(!low){pt.x=ox;pt.z=oz;}
+        }
+      }
       if (penetrationAt(world, pt.x, pt.z, rad, skipWater) > before + 0.01) { pt.x = ox; pt.z = oz; }
       return pt;
     }
@@ -5858,12 +6082,33 @@
           // ゆびを おいた ときの カメラの むきを きじゅんに ワールドの むきへ
           const fx = Math.sin(inputYaw), fz = Math.cos(inputYaw), rx = Math.cos(inputYaw), rz = -Math.sin(inputYaw);
           const mx = rx * v.x + fx * -v.y, mz = rz * v.x + fz * -v.y; const m = Math.hypot(mx, mz) || 1;
-          const spd = RULES.playerSpeed * (player.onPath ? 1 : RULES.offPathSpeed) * Math.min(1, m) * (1 + (player.runBlend || 0) * .85);
+          const originX=player.x,originZ=player.z;
+          const depth=coastWadeDepth(world,originX,originZ);
+          const wadeSpeed=1-.36*clamp(depth/COAST_WADING_DEPTH,0,1);
+          const spd = RULES.playerSpeed * wadeSpeed * (player.onPath ? 1 : RULES.offPathSpeed) * Math.min(1, m) * (1 + (player.runBlend || 0) * .85);
           player.speed = spd / RULES.playerSpeed; // 0〜1(カメラの えんしゅつが よむ)
           const distance = spd * dt;
           const steps = screenRelative ? Math.max(1, Math.ceil(distance / (RULES.bodyRadius * .5))) : 1;
           for (let i = 0; i < steps; i++) {
             moveWithCollision(player, player.x + mx / m * distance / steps, player.z + mz / m * distance / steps, world);
+          }
+          if(world.harbour?.artStudy?.coastLiving){
+            const bank=shoreX(world,player.z);
+            const sand=player.x<bank+140 && !world.harbour.facilities?.some(f=>
+              Math.abs(player.x-f.x)<f.width/2 && Math.abs(player.z-f.z)<f.depth/2) &&
+              harbourDeckY(pierAtZ(world.harbour,player.z),player.x,player.z)===null &&
+              reefShelfY(world,player.x,player.z)===null;
+            if(sand){
+              player.coastStride=(player.coastStride||0)+Math.hypot(player.x-originX,player.z-originZ);
+              const stride=48+9*(player.runBlend||0);
+              if(player.coastStride>=stride){
+                player.coastStride%=stride;
+                const side=player.coastFoot?.side===1?-1:1;
+                const wet=coastWadeDepth(world,player.x,player.z)>2;
+                player.coastFoot={x:player.x+side*8*mz/m,z:player.z-side*8*mx/m,side,wet};
+                events.push({type:'strand-step',wet});
+              }
+            }else player.coastStride=0;
           }
           player.heading = Math.atan2(mx, mz); player.face = rx * mx + rz * mz < -0.2 ? -1 : rx * mx + rz * mz > 0.2 ? 1 : player.face; player.bob += dt * (1 + .65 * (player.runBlend || 0));
           player.mz = mz / m;                       // +z へ すすんだか(出口の はんてい に つかう)
@@ -10898,7 +11143,13 @@
       //   ride  ゴンドラの のりば / もぐる ところ(gate の action を そのまま つかう)
       // actKey は はじめ null。そう すると さいしょの setAct(null) が かならず
       // 1 回 はしり、ボタンの じょうたいを マークアップに たよらず きめられる
-      let act = null, actKey = null, lastInterior = null;
+      let act = null, actKey = null, lastInterior = null, lastCoastVenue = null;
+      const livingRoomRequested = /[?&]coastLiving=1(?:&|$)/.test(globalThis.location?.search || '');
+      const seaLiving = () => livingRoomRequested && sim.world.harbour?.artStudy?.harborLife;
+      const mealReaction = () => {
+        if (seaLiving() && !sim.player.coastBedRest) sim.player.coastMealUntil = performance.now() + 1150;
+      };
+      globalThis.addEventListener?.('meguru-beach-meal', mealReaction);
       const setAct = (next) => {
         const key = next ? `${next.kind}:${next.label}` : '';
         if (key === actKey) return;
@@ -11871,7 +12122,8 @@
         // ちぢめた ぶん(shrinkPx)を いれた 見つもり だけでは「ちぢんだ まま」に なる ので、
         // canvas いがいの たかさ そのもの(usedPx)も 見る
         if (frame % 30 === 15 && (Math.abs(availHeight() - lastWant) > 6 || Math.abs(usedPx() - lastUsed) > 6)) layoutCanvas();
-        const events = sim.step(dt, pad.vector(), renderer.is3D);
+        const events = sim.step(dt, sim.player.coastBedRest ? {x:0,y:0} : pad.vector(), renderer.is3D);
+        for(const event of events)if(event.type==='strand-step')sfx(event.wet?'coastWade':'coastSand');
         if(destination?.waypoints || frame%6===0)updateGuide();
         if (frame % 6 === 0) {
           const inland=sim.world.hinterland;
@@ -11922,14 +12174,36 @@
         const shelf=room ? room.fixtures.findIndex(r => Math.hypot(
           Math.max(0,Math.abs(sim.player.x-r.x)-r.width/2),
           Math.max(0,Math.abs(sim.player.z-r.z)-r.depth/2))<75) : -1;
-        if(room && spotEl.textContent!==room.label) showSpot(room);
-        else if(!room && lastInterior) showSpot(sim.spot);
+        let venue=room?.label;
+        if(!venue && renderer.is3D && seaLiving()){
+          const study=sim.world.harbour.artStudy,stall=study.marketStall;
+          if(stall){
+            const dx=sim.player.x-stall.x,dz=stall.z-sim.player.z;
+            const c=Math.cos(stall.yaw),s=Math.sin(stall.yaw);
+            if(Math.abs(dx*c-dz*s)<178 && Math.abs(dx*s+dz*c)<196)venue='魚市場・浜の競り場';
+          }
+          if(!venue){
+            const byDoor=sim.world.harbour.facilities.find(f=>Math.abs(sim.player.x-f.doorX)<f.opening*.60 &&
+              Math.abs(sim.player.z-(f.z-f.depth*.5))<57);
+            if(byDoor)venue=byDoor.label+'の前';
+            else {
+              const hall=sim.world.harbour.facilities.find(f=>f.use==='fish'),p=sim.player;
+              if(hall && Math.abs(p.x-hall.x)<hall.width*.5+32 && p.z<hall.z &&
+                  p.z>hall.z-hall.depth*.5-156)venue='魚市場通り';
+            }
+          }
+        }
+        if(venue && spotEl.textContent!==venue) showSpot({label:venue});
+        else if(!venue && lastCoastVenue) showSpot(sim.spot);
+        lastCoastVenue=venue;
         lastInterior=room;
         const exhibits=room?.exhibits;
         const shell=renderer.coastFind?.(sim.player);
         const inlandFind=sim.world.hinterland?.observations.find(p=>Math.hypot(p.x-sim.player.x,p.z-sim.player.z)<85 && (!p.available || p.available(renderer.soundscape?.()?.env)));
         const shoreFind=sim.world.expeditionWetland?.observations.find(p=>Math.hypot(p.x-sim.player.x,p.z-sim.player.z)<95);
-        setAct(ride ? { kind: 'ride', label: ride.way==='sail' && sim.world.harbour ? (ride.to==='jungle'?'島行き':'本土行き')+'のふねに のる' : ride.action || 'のる' }
+        const sleeping = sim.player.coastBedRest;
+        const bedside = seaLiving() && room?.use === 'home' && shelf === 0;
+        setAct(sleeping ? {kind:'wake',label:'おきる'} : bedside ? {kind:'sleep',label:'ねる'} : ride ? { kind: 'ride', label: ride.way==='sail' && sim.world.harbour ? (ride.to==='jungle'?'島行き':'本土行き')+'のふねに のる' : ride.action || 'のる' }
           : shell ? {kind:'collectCoast',label:shell.label || shell.name+'をひろう'}
           : inlandFind?.source ? {kind:'survey',label:inlandFind.label,observation:{spot:inlandFind.source}}
           : inlandFind ? {kind:'inspect',label:inlandFind.label,note:inlandFind.note}
@@ -11942,7 +12216,8 @@
         accompanyBtn.textContent=sim.invitation?'さそいに こたえる':canAccompany&&sim.party.length<2?'いっしょに すごす':'同行';
         // ボタンの なまえだけ かわって「なにが おきるのか」わからない ままに しない。
         // のりばに 立って いる あいだは、gate の verb を そのまま した に 出す
-        const hint = ride ? `【${(sim.spot && sim.spot.label) || ride.action}】${ride.verb || ride.action}`
+        const hint = sleeping ? 'すやすや……。「おきる」で また さんぽできるよ。' :
+          bedside ? 'ふかふかの ベッド。ここで ひとやすみ できるよ。' : ride ? `【${(sim.spot && sim.spot.label) || ride.action}】${ride.verb || ride.action}`
           : shell ? (shell.hint || '波打ち際に貝が落ちている。')
           : inlandFind ? '【'+(inlandFind.spot.startsWith('inland-city-')?sim.world.hinterland.city.label[sim.world.hinterland.city.roomAt(sim.player.x,sim.player.z)?.kind]||'庄内川のまち':sim.spot?.label||(inlandFind.spot==='repair-workbench'?'舟大工の浜':inlandFind.spot.startsWith('inland-dry-')?'雨陰の台地':'港の里山'))+'】'+inlandFind.label+'。'
           : shoreFind ? '【'+(sim.spot?.label||'水源の道')+'】'+shoreFind.label+'。'
@@ -12235,6 +12510,21 @@
         if (trans?.voyage && act?.kind === 'skipVoyage') { trans.t=trans.duration; return; }
         if(trans?.docked && act?.kind==='disembark') return disembark();
         if (!act || trans) return;
+        if (act.kind === 'wake') {
+          delete sim.player.coastBedRest;
+          setAct(null);
+          return;
+        }
+        if (act.kind === 'sleep') {
+          const bed=lastInterior?.fixtures?.[0], player=sim.player;
+          if (!seaLiving() || lastInterior?.use!=='home' || !bed ||
+              Math.hypot(Math.max(0,Math.abs(player.x-bed.x)-bed.width/2),
+                Math.max(0,Math.abs(player.z-bed.z)-bed.depth/2)) >= 75) return;
+          player.coastBedRest={fixture:bed,began:performance.now()};
+          player.moving=false;player.runBlend=0;
+          setAct({kind:'wake',label:'おきる'});
+          return;
+        }
         if (act.kind === 'collectCoast') {
           const note=renderer.collectCoast?.(sim.player);
           if(note){sfx('pop');showBanner(note,3600);}
@@ -12350,6 +12640,17 @@
       seaChart.addEventListener('keydown',lookAtSeaMark);
       seaChart.querySelector('button').onclick=()=>{seaChart.hidden=true;mapBtn.focus();};
       wrap.appendChild(seaChart);
+      const beachBagScope=livingRoomRequested && /[?&]harborLife=1(?:&|$)/.test(q) ? new AbortController() : null;
+      if(beachBagScope){
+        const bagButton=document.createElement('button');
+        bagButton.type='button';bagButton.textContent='もちもの';bagButton.setAttribute('aria-label','もちもの・魚図鑑');
+        bagButton.style.cssText='position:absolute;right:8px;bottom:55px;z-index:4;min-height:42px;padding:5px 11px;border:1px solid #e4dbc578;border-radius:18px;color:#fff9ec;background:#293b32dc';
+        bagButton.onclick=async()=>{
+          const {openBeachSheet}=await import('./art/coast/beach-bag.mjs');
+          if(running && !document.querySelector('dialog.beach-sheet[open]'))openBeachSheet('bag',{signal:beachBagScope.signal,onEat:()=>window.dispatchEvent(new Event('meguru-beach-meal'))});
+        };
+        wrap.append(bagButton);
+      }
       if(/[?&]harborLife=1(?:&|$)/.test(q) && !/[?&]scene=device(?:&|$)/.test(q)){
         const cameraBtn=document.createElement('button');
         cameraBtn.type='button';cameraBtn.textContent='写真';cameraBtn.setAttribute('aria-label','浜の写真帳');
@@ -12423,6 +12724,9 @@
       };
       if(surveyedCoast)document.addEventListener('visibilitychange',resetPassageClock);
       function stop() {
+        beachBagScope?.abort();
+        globalThis.removeEventListener?.('meguru-beach-meal', mealReaction);
+        delete sim.player.coastBedRest;
         if(surveyedCoast)document.removeEventListener('visibilitychange',resetPassageClock);
         if (!running) return; closePassageMap?.(); sim.endAccompany('exit'); running = false; if (rafId) cancelAnimationFrame(rafId);
         if (corr) preloadAbort(corr, 'stop'); // Phase 4E-2
@@ -12447,7 +12751,7 @@
       return { stop, layoutInfo, foundInfo, quietMark: quietMarkInfo, spotLevel, openMap, closeMap: () => { if (mapScreen) mapScreen.close(); }, get mapOpen() { return !!mapScreen; }, get mapScreen() { return mapScreen; }, get running() { return running; }, sim, renderer, exprQa, get world() { return sim.world; }, get party() { return sim.party; }, get player() { return sim.player; }, talk, enterWorld, get nearest() { return sim.nearest; }, setPlayer(x, z) { sim.setPlayer(x, z); }, get canvasSize() { return { W, H }; }, get corridor() { return corridorInfo(); }, get corridorStats() { return corrStats; } };
     }
 
-    return { socialSession, computeMapData, prepareExpressions, suspendExpressions: () => expressionView?.suspend(), expressionEvents: expressionView?.session, resetExpressions: () => expressionView?.reset(), mapSpotShown, WORLD_GEOGRAPHY, REGION_FRAME, REGION_LAYER_Y, FRAMED_REGIONS, hasFrame, regionFrame, toGlobal, toLocal, dirToGlobal, dirToLocal, yawToGlobal, yawToLocal, CORRIDOR_STAGE_LEN, CORRIDOR_WAY_FACTOR, worldCorridors, orientCorridor, corridorsFrom, corridorDirection, corridorGraph, findRegionRoute, compassLabel, DISTANT_KIND_OF, DISTANT_RULES, distantFeatures, distantRegistry, distantInView, visibleDistant, CORRIDOR_STAGE_WALK, CORRIDOR_TURN_SPREAD, corridorTurnSpread, CORRIDOR_WIDTH, CORRIDOR_TERRAIN_WIDTH, CORRIDOR_STATE_KEYS, walkCorridorSpecs, walkCorridorSpec, orientWalkCorridor, corridorHeadingAt, corridorStageAt, corridorMode, makeCorridorState, corridorEnterState, corridorExitPose, CONTINUOUS_WALK_ALLOWLIST, continuousWalkMode, corridorDistantBlend, CORRIDOR_COVER_SKIP, corridorCoverSkip, CORRIDOR_PRELOAD, CORRIDOR_PRELOAD_LEAD, CORRIDOR_PRELOAD_STATES, corridorPreloadAction, CORRIDOR_REGION_LOOK, CORRIDOR_REGION_TERRAIN, CORRIDOR_END_MIX, corridorStageLook, corridorSceneryEmojis, createCorridorWalk, worldMapPalette, worldMapLayout, drawWorldMap, WMAP_BOUNDS, worldMapSide, worldMapShape, worldTier1, worldCountable, worldMapData, seedWorldRegions, worldLinksFrom, WORLD_PROGRESS_WEIGHT, spotDiscoveryLevel, WORLDS, WORLD_STYLE, HABITAT, NORMAL_REGIONS, RULES, PATH_HALF, CAM_PROFILES, sampleGroundDetails, shoreX, pierAtZ, harbourDeckY, reefShelfY, SCENERY_FAUNA, isFaunaEmoji, sceneryPools, auditSceneryFauna, auditSceneryCharacters, characterEmojiMap, SCENERY_CHARACTER_ALLOW, SPOT_STATUE_ALLOW, SCENERY_LINES, moodAt, buildRegistry, auditRegistry, auditScenery, sceneryEmojis, EMOJI_MIST, emojiMistFactor, EMOJI_VARY, emojiVary, RIVERMIST_STOPS, NIGHT_LIFT, LEAF_NIGHT, HORIZON_HAZE, LANDMARK_NEAR, landmarkNearAlpha, buildWorld, buildWorldSteps, worldLayers, STRUCT_ROLE, AREA_ROLE, SPOT_PROP_STRUCT, RENDER_TUNING, OCCLUDER_BOX, OCCLUDER_SHIFT, OCCLUDER_LAYERS, SWAY_AMOUNT, companionsOf, partyFormationSlots, PARTY_LOD, partyLod, talkLine, updateActor, wantActivity, spotLife, routeTo, goalFor, stepDistant, lifeTraits, RESIDENT_EMOTIONS, applyReaction, syncExpression, residentExpression, EXPRESSION_QA_RESIDENTS, expressionQaRegistry, LIFE, REGION_LIFE, SPOT_LIFE, TIME_LIFE, WEATHER_LIFE, createSimulation, createCanvasRenderer, start, pathKey, segKey, MARK_SIGHT, seedMapRecords, mapPalette, mapLayout, drawMap, openMapScreen, reachableSpots, pathSegments, nearestPath, onPath, facingOf, spriteFor, wrapAngle, COLLIDER, COLLIDER_ROLE, colliderOf, buildObstacles, buildCollisionGrid, collidersAt, resolveObstacles, collidesAt, penetrationAt, colliderPenetration, moveWithCollision, clampToWorld, standClear, STAND_CLEAR, setRandom, reenterDetail, TRANSITION, transitionPlan, transitionPhaseAt, transitionCover, wayBetween, regionGates, resolveGate, GATE_PICK, WORLD_THEME, WORLD_MOTION, WORLD_SPACE, REGION_LINE, SKY_OVERRIDE, GEO_AREA, GEO_ASPECT,
+    return { socialSession, computeMapData, prepareExpressions, suspendExpressions: () => expressionView?.suspend(), expressionEvents: expressionView?.session, resetExpressions: () => expressionView?.reset(), mapSpotShown, WORLD_GEOGRAPHY, REGION_FRAME, REGION_LAYER_Y, FRAMED_REGIONS, hasFrame, regionFrame, toGlobal, toLocal, dirToGlobal, dirToLocal, yawToGlobal, yawToLocal, CORRIDOR_STAGE_LEN, CORRIDOR_WAY_FACTOR, worldCorridors, orientCorridor, corridorsFrom, corridorDirection, corridorGraph, findRegionRoute, compassLabel, DISTANT_KIND_OF, DISTANT_RULES, distantFeatures, distantRegistry, distantInView, visibleDistant, CORRIDOR_STAGE_WALK, CORRIDOR_TURN_SPREAD, corridorTurnSpread, CORRIDOR_WIDTH, CORRIDOR_TERRAIN_WIDTH, CORRIDOR_STATE_KEYS, walkCorridorSpecs, walkCorridorSpec, orientWalkCorridor, corridorHeadingAt, corridorStageAt, corridorMode, makeCorridorState, corridorEnterState, corridorExitPose, CONTINUOUS_WALK_ALLOWLIST, continuousWalkMode, corridorDistantBlend, CORRIDOR_COVER_SKIP, corridorCoverSkip, CORRIDOR_PRELOAD, CORRIDOR_PRELOAD_LEAD, CORRIDOR_PRELOAD_STATES, corridorPreloadAction, CORRIDOR_REGION_LOOK, CORRIDOR_REGION_TERRAIN, CORRIDOR_END_MIX, corridorStageLook, corridorSceneryEmojis, createCorridorWalk, worldMapPalette, worldMapLayout, drawWorldMap, WMAP_BOUNDS, worldMapSide, worldMapShape, worldTier1, worldCountable, worldMapData, seedWorldRegions, worldLinksFrom, WORLD_PROGRESS_WEIGHT, spotDiscoveryLevel, WORLDS, WORLD_STYLE, HABITAT, NORMAL_REGIONS, RULES, PATH_HALF, CAM_PROFILES, sampleGroundDetails, shoreX, coastShoreDistance, coastSandBed, coastWadeDepth, COAST_WADING_DEPTH, pierAtZ, harbourDeckY, reefShelfY, SCENERY_FAUNA, isFaunaEmoji, sceneryPools, auditSceneryFauna, auditSceneryCharacters, characterEmojiMap, SCENERY_CHARACTER_ALLOW, SPOT_STATUE_ALLOW, SCENERY_LINES, moodAt, buildRegistry, auditRegistry, auditScenery, sceneryEmojis, EMOJI_MIST, emojiMistFactor, EMOJI_VARY, emojiVary, RIVERMIST_STOPS, NIGHT_LIFT, LEAF_NIGHT, HORIZON_HAZE, LANDMARK_NEAR, landmarkNearAlpha, buildWorld, buildWorldSteps, worldLayers, STRUCT_ROLE, AREA_ROLE, SPOT_PROP_STRUCT, RENDER_TUNING, OCCLUDER_BOX, OCCLUDER_SHIFT, OCCLUDER_LAYERS, SWAY_AMOUNT, companionsOf, partyFormationSlots, PARTY_LOD, partyLod, talkLine, updateActor, wantActivity, spotLife, routeTo, goalFor, stepDistant, lifeTraits, RESIDENT_EMOTIONS, applyReaction, syncExpression, residentExpression, EXPRESSION_QA_RESIDENTS, expressionQaRegistry, LIFE, REGION_LIFE, SPOT_LIFE, TIME_LIFE, WEATHER_LIFE, createSimulation, createCanvasRenderer, start, pathKey, segKey, MARK_SIGHT, seedMapRecords, mapPalette, mapLayout, drawMap, openMapScreen, reachableSpots, pathSegments, nearestPath, onPath, facingOf, spriteFor, wrapAngle, COLLIDER, COLLIDER_ROLE, colliderOf, buildObstacles, buildCollisionGrid, collidersAt, resolveObstacles, collidesAt, penetrationAt, colliderPenetration, moveWithCollision, clampToWorld, standClear, STAND_CLEAR, setRandom, reenterDetail, TRANSITION, transitionPlan, transitionPhaseAt, transitionCover, wayBetween, regionGates, resolveGate, GATE_PICK, WORLD_THEME, WORLD_MOTION, WORLD_SPACE, REGION_LINE, SKY_OVERRIDE, GEO_AREA, GEO_ASPECT,
       // 3D prototype(meguru-3d.mjs が つかう。2D では つかわない)
       WORLD3D_REGIONS, REGION3D, SEM3D, HIDDEN3D, LANDMARK3D_TYPE, discoveryNotice, world3dOn, relocateRoadSolids3d, worldObjects3d, objectType3d, sceneDressing3d, nearestPath, streams3d, streamDist3d, OBJ3D_HEAD, ACTOR_SIZE, FERRY_BROW_ALONG, glyphSprite, imageFor, TIME_LIGHT, WEATHER_LIGHT, VERBS };
   };

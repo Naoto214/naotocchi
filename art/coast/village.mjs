@@ -1,3 +1,4 @@
+import { counterCards } from './seaside-lettering.mjs';
 import { coastGrain } from './groves.mjs';
 import { furnishCoastalRoom } from './room-carpentry.mjs';
 import { addMarketPavilion, fitMarketHall } from './market-pavilion.mjs';
@@ -503,9 +504,37 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
   for(const [i,f] of world.harbour.facilities.entries()) {
     const x=f.x,z=-f.z,w=f.width,d=f.depth,front=z+d/2,base=f.eaveHeight+13;
     const roof=batch('roof-'+f.spot);
-    if(harborLife && f.fixtures?.length===2)roomFittings.push({f,mesh:furnishCoastalRoom(batch,f)});
+    if(harborLife && f.fixtures?.length===2)roomFittings.push({f,mesh:furnishCoastalRoom(batch,f,world.harbour.artStudy?.coastLiving===true)});
+    if(world.harbour.artStudy?.coastLiving && f.use==='home'){
+      // An opal diffuser under the physical bedroom pendant uses the same
+      // evening/night emission schedule as the port's existing lanterns.
+      const bed=f.fixtures[0],lx=bed.x-4,lz=-bed.z-18;
+      lamps.rod([lx,f.eaveHeight-62.6,lz],[lx,f.eaveHeight-61.4,lz],4.1,'#ffe0a9',10);
+    }
     if(harborLife && (f.spot==='capeHome'||f.use==='fish'))addMarketWorkfront(street,f,terr,world);
-    if(harborLife && f.use==='fish')animateHall=fitMarketHall(T,scene,batch,keep,f);
+    if(harborLife && f.use==='fish'){
+      animateHall=fitMarketHall(T,scene,batch,keep,f);
+      if(world.harbour.artStudy?.coastLiving && typeof document!=='undefined'){
+        const cards=counterCards(T,keep,document,f);
+        scene.add(cards);roomFittings.push({f,mesh:cards});
+      }
+    }
+    if(world.harbour.artStudy?.coastLiving && f.use==='fish'){
+      // A flush sill reads from either side of the open portal. Broad
+      // shell-limestone pavers meet the sand with staggered, weathered edges.
+      const threshold=-f.z+f.depth*.5;
+      street.box(f.doorX,2.7,threshold,f.opening-4,3.6,13,'#a78a68');
+      for(let row=0;row<3;row++){
+        const split=[.58,.39,.64][row],off=f.doorX-f.opening*.46;
+        for(const [u,v] of [[0,split],[split,1]]){
+          const left=off+u*f.opening*.92+1,right=off+v*f.opening*.92-1;
+          const edge=threshold+7+row*16;
+          street.quad([left,2.9-row*.65,edge],[right,2.9-row*.65,edge+.6],
+            [right-1,2.4-row*.65,edge+15.2],[left+1.6,2.4-row*.65,edge+14.1],
+            ['#bcaa8b','#c5b596','#b0a389'][(row+(u?1:0))%3]);
+        }
+      }
+    }
     const upper=f.use==='fish'?52:f.use==='home'?35:19;
     const wallTop=base+upper, W=f.roofWidth/2+14,D=f.roofDepth/2+17;
     const ridgeX=x+(i%2?.055:-.035)*w, ridgeY=wallTop+w*(f.use==='fish'?.32:.29);

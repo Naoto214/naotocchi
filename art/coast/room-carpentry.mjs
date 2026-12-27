@@ -1,3 +1,4 @@
+import { layFishTrays, fitFilletingBench } from './fish-counter.mjs';
 // World-space fittings share the six occupied ground floors, door openings and
 // exhibit footprints from makeHarbour(). +Z in these builders faces the lane.
 const homes={
@@ -56,7 +57,7 @@ function bookcase(part,s,back,palette){
   part.box(x,top+3,back+12,w+4,5,14,palette.wood);
 }
 
-function quilt(part,bed,p){
+function quilt(part,bed,p,living){
   const x=bed.x,z=-bed.z,w=bed.width,d=bed.depth;
   const shades=[p.linen,p.paint,p.linen], end=z+d*.47,start=z-d*.21;
   for(let j=0;j<6;j++){
@@ -75,7 +76,19 @@ function quilt(part,bed,p){
     part.quad([edge,43,start],[edge,43,end],[edge+side*2.2,33,end-1],[edge+side*2.2,34,start+1],p.paint);
   }
   // Pillow and headboard stand inside the original bed footprint.
-  part.box(x,47,z-d*.33,w*.77,12,24,'#eadcbb');
+  if(living){
+    // Stitched percale, with a pinched hem and a soft domed crown on both sides.
+    const pillow=(radius,a)=>{
+      const co=Math.cos(a),si=Math.sin(a),square=t=>Math.sign(t)*Math.abs(t)**.69;
+      return [x+square(co)*w*.443*radius,47+8.1*(1-radius*radius),z-d*.33+square(si)*16.5*radius];
+    };
+    for(let k=0;k<20;k++){
+      const a=k*Math.PI/10,b=(k+1)*Math.PI/10;
+      for(const [lo,hi,tone] of [[0,.52,'#efdfbe'],[.52,.87,'#e9d9b9'],[.87,1,'#d3bda1']])
+        part.quad(pillow(lo,a),pillow(lo,b),pillow(hi,b),pillow(hi,a),tone);
+      part.rod(pillow(.91,a),pillow(.91,b),.48,p.seam,4);
+    }
+  }else part.box(x,47,z-d*.33,w*.77,12,24,'#eadcbb');
   part.box(x,51,z-d*.46,w*.96,40,5,p.wood);
   for(const dx of [-.35,0,.35])part.box(x+dx*w,58,z-d*.438,3,18,2,endgrain);
 }
@@ -302,7 +315,7 @@ function householdFloor(part,f){
   }
 }
 
-export function furnishCoastalRoom(batch,f){
+export function furnishCoastalRoom(batch,f,living=false){
   const part=batch('inside-'+f.spot),x=f.x,z=-f.z,w=f.width,d=f.depth,h=f.eaveHeight;
   const back=z-d/2,front=z+d/2,p=homes[f.spot],fish=f.use==='fish';
   const finish=householdFinish[f.spot];
@@ -362,7 +375,7 @@ export function furnishCoastalRoom(batch,f){
   }
   const counter=f.fixtures[0],shelf=f.fixtures[1];
   if(p){
-    bookcase(part,shelf,back,p);quilt(part,counter,p);
+    bookcase(part,shelf,back,p);quilt(part,counter,p,living);
     householdWall(part,f,back);
     cabinBelongings(part,f,p);
     householdFloor(part,f);
@@ -418,7 +431,8 @@ export function furnishCoastalRoom(batch,f){
     // The market's rear hatches and trays are working openings. Hang the
     // scales and price slates at the worktop, clear of the wet aisle.
     const cx=counter.x, cz=-counter.z;
-    for(let i=0;i<4;i++)marketCatch(part,cx,cz-(i-1.5)*counter.depth/4,i);
+    if(living){layFishTrays(part,counter);fitFilletingBench(part,shelf);}
+    else for(let i=0;i<4;i++)marketCatch(part,cx,cz-(i-1.5)*counter.depth/4,i);
     part.rod([cx+22,60,cz-28],[cx+22,105,cz-28],2.4,rebate,7);
     part.rod([cx+22,103,cz-28],[cx-8,103,cz-28],2,brass,7);
     for(const sd of [-1,1])part.rod([cx-8,101,cz-28],[cx-8+sd*8,84,cz-28],.7,'#928365',4);

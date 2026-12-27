@@ -8,7 +8,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 
-def visit(browser, device, url, folder, building="fishmarket"):
+def visit(browser, device, url, folder, building="fishmarket", rest=False):
     context = browser.new_context(**dict(device, device_scale_factor=1, service_workers='block'))
     page = context.new_page()
     session = context.new_cdp_session(page)
@@ -88,9 +88,26 @@ def visit(browser, device, url, folder, building="fishmarket"):
         walk(hall['x']+5,hall['z'],28)
         walk(rack['x']-90,rack['z'],22)
         record('商品・家具の前')
-        item = hall['exhibits'][0][0]
+        item = 'ねる' if rest else hall['exhibits'][0][0]
+        if rest:
+            before = page.evaluate("""()=>({position:[__meguruRun.player.x,__meguruRun.player.z],
+              time:__meguruRun.sim.env.time, save:localStorage.getItem('naotocchi-save-v1')})""")
         page.get_by_role('button', name=item, exact=True).tap(timeout=30000)
         record(item)
+        if rest:
+            page.wait_for_function("""()=>__meguruRun.renderer.char3dPresenter?.instanceOf(__meguruRun.player)?.anim.emotion==='sleeping'""")
+            page.wait_for_timeout(800)
+            pose = page.evaluate("""async()=>{
+              const r=__meguruRun, i=r.renderer.char3dPresenter.instanceOf(r.player);
+              const T=await import('./vendor/three-0.170.0/three.module.min.js');
+              const box=new T.Box3().setFromObject(i.root,true);
+              return {species:i.tpl.id,stage:i.tpl.stage,face:i.anim.emotion,low:box.min.y,
+                center:box.getCenter(new T.Vector3()).toArray(),bed:r.player.coastBedRest.fixture};
+            }""")
+            assert 45 < pose['low'] < 55, pose
+            assert abs(pose['center'][0]-pose['bed']['x']) < 4 and abs(pose['center'][2]+pose['bed']['z']) < 4
+            route.append({'rest':pose})
+            assert page.get_by_role('button', name='おきる', exact=True).is_visible()
         # The item description can move the surrounding controls after a tap.
         # Photograph the rendered viewport at its current bounds without
         # waiting for the continuously updating game element to become stable.
@@ -100,6 +117,13 @@ def visit(browser, device, url, folder, building="fishmarket"):
             return {x,y,width:Math.min(innerWidth,b.right)-x,height:Math.min(innerHeight,b.bottom)-y};
         }""")
         page.screenshot(path=str(folder/'on-the-floor.jpg'), clip=clip, type='jpeg', quality=88, scale='css', timeout=120000)
+        if rest:
+            page.get_by_role('button', name='おきる', exact=True).tap()
+            page.wait_for_function('()=>!__meguruRun.player.coastBedRest')
+            assert page.evaluate("""previous=>__meguruRun.sim.env.time===previous.time &&
+              localStorage.getItem('naotocchi-save-v1')===previous.save &&
+              Math.hypot(__meguruRun.player.x-previous.position[0],__meguruRun.player.z-previous.position[1])<2""",before)
+            record('おきる')
         walk(hall['x']+5,hall['z'],27)
         walk(door,front+55,20)
         walk(door,front-68,20)
@@ -115,6 +139,7 @@ if __name__=='__main__':
     parser.add_argument('--url', required=True, help='Local private game trial URL')
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--building', choices=['fishmarket','portHome','hut','netHome','capeHome','warehouse'], default='fishmarket')
+    parser.add_argument('--rest', action='store_true', help='Use the bedroom and verify the sleeping rig and wake-up')
     parser.add_argument('--chromium', default='/usr/bin/chromium')
     options = parser.parse_args()
     options.out.mkdir(parents=True, exist_ok=True)
@@ -122,6 +147,6 @@ if __name__=='__main__':
         chromium = p.chromium.launch(executable_path=options.chromium,
             args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
         try:
-            visit(chromium, p.devices['iPhone 13'], options.url, options.out, options.building)
+            visit(chromium, p.devices['iPhone 13'], options.url, options.out, options.building, options.rest)
         finally:
             chromium.close()
