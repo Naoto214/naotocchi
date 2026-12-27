@@ -24,12 +24,13 @@ function banner(text){
 function aim(T,wrap,camera,pier,onCast,onCancel,signal){
   if(!wrap || !camera)return;
   const layer=document.createElement('div');layer.setAttribute('role','dialog');layer.setAttribute('aria-label','水面をねらう');
-  layer.style.cssText='position:absolute;inset:0;z-index:9;touch-action:none;color:#fff;display:flex;align-items:flex-start;justify-content:center';
-  const panel=document.createElement('div');panel.style.cssText='background:#173930e8;border-radius:12px;padding:8px;margin:6px;font-size:12px;text-align:center';
-  const hint=document.createElement('div');hint.textContent='泳いでいる魚の近くをタップ。投げる場所も選べるよ。';panel.append(hint);layer.append(panel);wrap.append(layer);
+  layer.style.cssText='position:absolute;inset:0;z-index:9;pointer-events:none;color:#fff;display:flex;align-items:flex-start;justify-content:center';
+  const panel=document.createElement('div');panel.style.cssText='background:#173930e8;border-radius:12px;padding:8px;margin:6px;font-size:12px;line-height:1.4;text-align:center;pointer-events:auto';
+  const hint=document.createElement('div');hint.textContent='なぞって見回す。水面の魚の近くをタップしてね。';panel.append(hint);layer.append(panel);wrap.append(layer);
   const ray=new T.Raycaster(),ndc=new T.Vector2(),sea=new T.Plane(new T.Vector3(0,1,0),-2),hit=new T.Vector3();
-  let ended=false;
-  function close(){if(ended)return;ended=true;layer.remove();signal.removeEventListener('abort',cancel);window.removeEventListener('keydown',esc);}
+  let ended=false,touch=null;
+  const scope=new AbortController();
+  function close(){if(ended)return;ended=true;layer.remove();scope.abort();signal.removeEventListener('abort',cancel);window.removeEventListener('keydown',esc);}
   function cancel(){close();onCancel();}
   function esc(e){if(e.key==='Escape')cancel();}
   function cast(x,z,zone){if(ended)return;close();onCast({x,z},zone);}
@@ -41,16 +42,23 @@ function aim(T,wrap,camera,pier,onCast,onCancel,signal){
   button('桟橋の影',()=>cast(pier.x,pier.z-101,'pier'));
   button('岩寄り',()=>cast(pier.x+72,pier.z-78,'reef'));
   button('沖寄り',()=>cast(pier.x-72,pier.z-179,'outer'));button('やめる',cancel);
-  layer.addEventListener('pointerdown',e=>{e.stopPropagation();});
-  layer.addEventListener('pointerup',e=>{
-    if(e.target!==layer||ended)return;
+  // Let the existing world camera receive drags. A short tap on the viewport
+  // casts, while a swipe or a multi-touch camera gesture never spends a cast.
+  wrap.addEventListener('pointerdown',e=>{
+    if(e.target.closest('button')||panel.contains(e.target))return;
+    touch=e.isPrimary?{id:e.pointerId,x:e.clientX,y:e.clientY}:null;
+  },{capture:true,signal:scope.signal});
+  wrap.addEventListener('pointercancel',()=>{touch=null;},{capture:true,signal:scope.signal});
+  wrap.addEventListener('pointerup',e=>{
+    const start=touch;touch=null;
+    if(ended||!start||start.id!==e.pointerId||Math.hypot(e.clientX-start.x,e.clientY-start.y)>8)return;
     const rect=layer.getBoundingClientRect();ndc.set(2*(e.clientX-rect.left)/rect.width-1,1-2*(e.clientY-rect.top)/rect.height);
     ray.setFromCamera(ndc,camera);
     if(!ray.ray.intersectPlane(sea,hit)){hint.textContent='水面をタップしてね。';return;}
     const x=hit.x,z=-hit.z,dx=x-pier.x,dz=pier.z-z;
     if(Math.abs(dx)>155||dz<42||dz>248){hint.textContent='竿が届くのは桟橋のすぐ先。近くの魚影を選んでね。';return;}
     cast(x,z,dz>151?'outer':dx>38?'reef':'pier');
-  });
+  },{capture:true,signal:scope.signal});
   signal.addEventListener('abort',cancel,{once:true});window.addEventListener('keydown',esc);return cancel;
 }
 export function mountBeachLife(T,scene,terr,keep,world,layout,pieces,trial,legacy,signal){
@@ -98,6 +106,7 @@ export function mountBeachLife(T,scene,terr,keep,world,layout,pieces,trial,legac
     }
     if(nearest)return result('gather',finds[nearest.id].name+'を拾う',finds[nearest.id].note,{point:nearest});
     if(near(player,layout.pier,84)){
+      if(aimCancel)return result('cancel-aim','ねらいをやめる','なぞって水面を見回そう。');
       if(cast && trial.fishingRig?.active){
         if(trial.fishingRig.bite)return result('reel','魚を引き上げる','浮きが沈んだ！ 竿を上げよう。');
         return result('cancel-cast','糸を巻き戻す',trial.fishingRig.nibble?'魚が近づいた。浮きがゆれているよ。':'浮きが沈むのを待とう。糸はいつでも巻き戻せるよ。');
@@ -135,6 +144,7 @@ export function mountBeachLife(T,scene,terr,keep,world,layout,pieces,trial,legac
   function act(found,player){
     if(found.beach==='gather'){gather(found.point);return;}
     if(found.beach==='reel'){reel();return;}
+    if(found.beach==='cancel-aim'){abortCast();return '竿を置いたよ。';}
     if(found.beach==='cancel-cast'){abortCast();return 'そっと糸を巻き戻した。';}
     if(found.beach==='grill' && (env.weather==='rain'||env.weather==='snow'))return '今日は網がぬれているよ。魚市場の調理台を借りよう。';
     openBeachSheet(found.beach,{pantry,signal,onEat:meal,story:()=>legacy.act('fishmonger'),
