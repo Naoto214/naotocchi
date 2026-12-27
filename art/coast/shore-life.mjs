@@ -9,26 +9,7 @@ import {addPierShoal} from './pier-shoal.mjs';
 import {quayCookPlace} from './market-pavilion.mjs';
 import {addRockpoolCrab,roughCrabShore} from './rockpool-crab.mjs';
 
-export function addShoreLife(T,scene,world,M,terr,keep,trial){
-  const study=world.harbour.artStudy, visit=trial.marketVisit;
-  const counter=study.counterFront, pier=study.fishing;
-  const stall=study.marketStall, seller=stall?.seller;
-  const marketSpot=(across,depth)=>({
-    x:stall.x+across*Math.cos(stall.yaw)+depth*Math.sin(stall.yaw),
-    z:stall.z+across*Math.sin(stall.yaw)-depth*Math.cos(stall.yaw)
-  });
-  const sellerSpot=seller && marketSpot(seller.across,seller.depth);
-  const cookSpot=stall && marketSpot(quayCookPlace.across,quayCookPlace.depth);
-  let cook;
-  const visitor=!trial.beachLife && world.hinterland && new URLSearchParams(globalThis.location?.search).get('coastFishing')==='shoal' &&
-    pierVisitor(T,scene,keep,pier,world.harbour.dock.height);
-  const updateShoal=!trial.beachLife && addPierShoal(T,scene,keep,pier);
-  const watchFlight=trial.wetlandFlight && makeFlightWatch(T,trial.wetlandFlight);
-  const fireflies=world.hinterland && addMarshFireflies(T,scene,keep,world.hinterland,
-    (x,z)=>terr.surfaceY(x,z),trial.wetlandFlight?.camera);
-  const patches=ploverPatches(z=>M.shoreX(world,z));
-  const plovers=addStrandPlovers(T,scene,keep,patches,(x,z)=>terr.surfaceY(x,z));
-  const crab=addRockpoolCrab(T,scene,keep,study.z,z=>M.shoreX(world,z),(x,z)=>terr.surfaceY(x,z));
+function fixedJettyGear(T,scene,keep,study,pier,deckHeight){
   const rod=new T.Group();
   const shell=keep(new T.SphereGeometry(1,10,6)), limb=keep(new T.CylinderGeometry(.75,1,1,6));
   const paint=color=>keep(new T.MeshStandardMaterial({color,roughness:.67}));
@@ -42,7 +23,7 @@ export function addShoreLife(T,scene,world,M,terr,keep,trial){
     mesh.scale.set(r,dir.length(),r);mesh.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir.normalize());parent.add(mesh);
     return mesh;
   }
-  rod.position.set(pier.x,world.harbour.dock.height,-pier.z);
+  rod.position.set(pier.x,deckHeight,-pier.z);
   if(study.coastLiving){
     // A rod in a bolted deck socket. Keep the tip at the actual line origin.
     const brass=paint('#bda870'), iron=paint('#455451'), grip=paint('#6c5144');
@@ -65,18 +46,43 @@ export function addShoreLife(T,scene,world,M,terr,keep,trial){
   const float=oval(rod,red,0,-52,103,3,4,3);
   oval(float,ivory,0,.7,0,.45,.65,.45);
   const line=keep(new T.BufferGeometry().setFromPoints([new T.Vector3(0,83,84),new T.Vector3(0,-50,103)]));
-  const thread=new T.Line(line,keep(new T.LineBasicMaterial({color:'#bcbda9'})));rod.add(thread);if(!trial.beachLife)scene.add(rod);
+  const thread=new T.Line(line,keep(new T.LineBasicMaterial({color:'#bcbda9'})));rod.add(thread);scene.add(rod);
+  return {rod,float,line,thread};
+}
+
+export function addShoreLife(T,scene,world,M,terr,keep,trial){
+  const study=world.harbour.artStudy, visit=trial.marketVisit;
+  const counter=study.counterFront, pier=study.fishing;
+  const stall=study.marketStall, seller=stall?.seller;
+  const marketSpot=(across,depth)=>({
+    x:stall.x+across*Math.cos(stall.yaw)+depth*Math.sin(stall.yaw),
+    z:stall.z+across*Math.sin(stall.yaw)-depth*Math.cos(stall.yaw)
+  });
+  const sellerSpot=seller && marketSpot(seller.across,seller.depth);
+  const cookSpot=stall && marketSpot(quayCookPlace.across,quayCookPlace.depth);
+  let cook;
+  const visitor=!trial.beachLife && world.hinterland && new URLSearchParams(globalThis.location?.search).get('coastFishing')==='shoal' &&
+    pierVisitor(T,scene,keep,pier,world.harbour.dock.height);
+  const updateShoal=!trial.beachLife && addPierShoal(T,scene,keep,pier);
+  const watchFlight=trial.wetlandFlight && makeFlightWatch(T,trial.wetlandFlight);
+  const fireflies=world.hinterland && addMarshFireflies(T,scene,keep,world.hinterland,
+    (x,z)=>terr.surfaceY(x,z),trial.wetlandFlight?.camera);
+  const patches=ploverPatches(z=>M.shoreX(world,z));
+  const plovers=addStrandPlovers(T,scene,keep,patches,(x,z)=>terr.surfaceY(x,z));
+  const crab=addRockpoolCrab(T,scene,keep,study.z,z=>M.shoreX(world,z),(x,z)=>terr.surfaceY(x,z));
+  const gear=trial.beachLife?null:fixedJettyGear(T,scene,keep,study,pier,world.harbour.dock.height);
   let storage;
   try{storage=globalThis.localStorage;}catch{/* Use in-memory notes when storage is disabled. */}
   const notes=visit.notes ??= makeFieldNotes(storage);
-  let castAt=null,environment={},windAtShore=null,castSpecies='アジ',lure=null;
+  let castAt=null,environment={},windAtShore=null,castSpecies='アジ';
   const hasBite=()=>visitor?visitor.bite:performance.now()-castAt>=2500;
   function update(seconds,player,env,air){
     environment=env||{};windAtShore=air;
     fireflies?.update(seconds,player,environment,air);
     plovers.update(seconds,player,environment);
     crab.update(seconds,player,environment,air);
-    if(trial.beachLife)return;
+    if(!gear)return;
+    const {rod,float,line,thread}=gear;
     const nearRod=Math.hypot(player.x-pier.x,player.z-pier.z)<720;
     rod.visible=nearRod;
     if(!nearRod || Math.hypot(player.x-pier.x,player.z-pier.z)>106)castAt=null;
@@ -86,7 +92,7 @@ export function addShoreLife(T,scene,world,M,terr,keep,trial){
       const castSeconds=active?(performance.now()-castAt)/1000:0;
       visitor.update(seconds,nearRod,castSeconds);
     }
-    updateShoal(seconds,nearRod,active,environment,lure);
+    updateShoal(seconds,nearRod,active,environment);
     float.visible=thread.visible=active;
     if(active){
       float.position.y=-52+Math.sin(seconds*3)*1.2-(hasBite()?4+3*Math.sin(seconds*10):visitor?.nibble?2*Math.sin(seconds*6):0);

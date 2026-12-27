@@ -128,6 +128,9 @@ function makeShoals(T,scene,keep,world,M){
   const active=[];
   function update(t,player,env,reserved){
     active.length=0;
+    if(player.z<0 || player.z>world.len || player.x>M.shoreX(world,player.z)+720){
+      mesh.visible=false;mesh.count=0;return;
+    }
     for(const spot of spots){
       if(Math.abs(spot.z-player.z)>560 || Math.abs(spot.x-player.x)>590)continue;
       const a=t*(.55+.06*(spot.seed%4))+spot.phase;
