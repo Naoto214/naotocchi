@@ -79,6 +79,21 @@ test('lighthouse and reef remain real all-sided geometry at normal ground scale'
   for(const v of rock.geometry.attributes.position.array)assert.ok(Number.isFinite(v));
   assert.ok(deposited.userData.caveSections.some(b=>b.max.x-b.min.x>325));
   const without={...world,harbour:{...world.harbour,artStudy:{...art,coastLiving:false}}};
-  const key=cached.key;addHeadland(T,new THREE.Scene(),without,M,{},x=>x,cached);
+  const baseline=new THREE.Scene(),key=cached.key;
+  addHeadland(T,baseline,without,M,{},x=>x,cached);
   assert.notEqual(cached.key,key);
+  // Survey transects through both abutments, the crown, and the open water
+  // beneath it. These intersect the submitted triangles from front to back.
+  const old=baseline.getObjectByName('far-beach:arch-and-stacks');
+  function thickness(mesh,x,y,z){
+    const ray=new THREE.Raycaster(new THREE.Vector3(x,y,-z+900),new THREE.Vector3(0,0,-1),0,1800);
+    const hits=ray.intersectObject(mesh,false);
+    return hits.length?hits.at(-1).distance-hits[0].distance:0;
+  }
+  for(const [x,y,z] of [[-43,155,4275],[-484,145,4308],[-237,295,4308]]){
+    const oldWidth=thickness(old,x,y,z),newWidth=thickness(rock,x,y,z);
+    assert.ok(oldWidth>130 && newWidth>oldWidth*1.45,'width at '+[x,y,z]+': '+oldWidth+' -> '+newWidth);
+  }
+  assert.equal(thickness(old,-237,110,4308),0);
+  assert.equal(thickness(rock,-237,110,4308),0);
 });
