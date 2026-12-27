@@ -26,7 +26,7 @@ export function seaRangePoint(range,u,v){
 // Oblique limestone spur beyond the fish market. Cross-sections follow a
 // weathered ridge, around its soil pockets and through the entire wave-cut
 // opening. All distances are in the existing simulation's world units.
-function marketLimestone({side,bank,archZ,tri,quad,pineRoots,scrubBeds}){
+function marketLimestone({side,bank,archZ,tri,quad,pineRoots,scrubBeds,coastLiving}){
   const segments=68,roofBands=6;
   const wallBands=[0,.06,.17,.31,.46,.62,.79,.92,1];
   const mix=(a,b,t)=>a+(b-a)*t;
@@ -43,8 +43,10 @@ function marketLimestone({side,bank,archZ,tri,quad,pineRoots,scrubBeds}){
     const feet=Math.max(bell(u,.28,.18),bell(u,.79,.14));
     // Both feet spread towards the open inlet. Their land-facing backs stay
     // near the previous dry strand. A narrower saddle spans the opening.
-    const forward=20+envelope*(49+113*feet+15*Math.cos(17*u));
-    const back=20+envelope*(92+22*feet+12*Math.sin(21*u));
+    const forward=20+envelope*(49+113*feet+15*Math.cos(17*u))+
+      (coastLiving ? envelope*(56+118*bell(u,.27,.14)+76*bell(u,.82,.105)) : 0);
+    const back=20+envelope*(92+22*feet+12*Math.sin(21*u))+
+      (coastLiving ? envelope*(50+72*bell(u,.36,.13)+88*bell(u,.76,.16)) : 0);
     const vault=(t)=>{
       const opening=(q+.14*Math.sin(t*Math.PI)-.085*t)/(1+.07*Math.sin(2*Math.PI*t));
       return Math.abs(opening)<1 ? 282*Math.sqrt(1-opening*opening)*(1-.10*opening+.035*Math.sin(5*opening))+
@@ -55,7 +57,7 @@ function marketLimestone({side,bank,archZ,tri,quad,pineRoots,scrubBeds}){
     const roof=t=>{
       const curvature=1-((t-center)/Math.max(center,1-center))**2;
       const y=Math.max(crest+envelope*(53*curvature+8*grain(u,t)-26*(t-.52)),
-        vault(t)+32+12*curvature);
+        vault(t)+(coastLiving?55:32)+12*curvature);
       const shoulder=10*Math.sin(23*u+3*t)+7*Math.cos(50*u-2*t);
       return [x+side*(16*Math.sin(8*u)+t*(36+46*envelope)+shoulder),y,
         -archFront+mix(-forward*.55,back*.64,t)+9*Math.sin(24*u+2*t)];
@@ -65,7 +67,11 @@ function marketLimestone({side,bank,archZ,tri,quad,pineRoots,scrubBeds}){
       const y=mix(vault(t),lip[1],h);
       const bed=Math.sin(.053*y+.013*along+.64*Math.sin(11*u));
       const flutes=.56*Math.cos(28*u+1.3*h)+.30*Math.cos(56*u-2.1*h)+.14*Math.cos(89*u+4*h);
-      const wall=mix(rear?back:-forward,lip[2]+archFront,h);
+      // Water has undercut the base of the spur and left an inclined
+      // bench. Its width dies out through the vault to preserve headroom.
+      const step=coastLiving?feet*(24*Math.exp(-(((h-.25)/.11)**2))+
+        13*Math.exp(-(((h-.63)/.055)**2)))*(1+.34*Math.sin(29*u)):0;
+      const wall=mix(rear?back:-forward,lip[2]+archFront,h)+(rear?step:-step);
       const roll=Math.sin(Math.PI*h),direction=rear?1:-1;
       return [mix(x+side*(t*61+6*Math.sin(21*u)),lip[0],h)+side*roll*11*grain(u,h),
         y,-archFront+wall+direction*roll*((rear?25:35)*flutes+9*bed)+
@@ -112,6 +118,34 @@ function marketLimestone({side,bank,archZ,tri,quad,pineRoots,scrubBeds}){
     }
     columns.push(current);
   }
+  if(coastLiving){
+    // Several harder marl beds stand proud of the weathered faces. Their
+    // strike follows the same inclined bedding through both abutments.
+    // Clip each bed to its actual wall, including the open vault beneath.
+    for(const rear of [false,true])for(let band=0;band<11;band++){
+      const first=Math.floor((.06+.73*((band*.618+(rear?.28:0))%1))*segments);
+      const length=7+(band*7)%14,base=69+(band*39)%202,sideZ=rear?1:-1;
+      let previous=null;
+      for(let n=0;n<=length && first+n<columns.length;n++){
+        const idx=first+n,wall=rear?columns[idx].landward:columns[idx].seaward;
+        const along=(idx/segments)*878, y=base+.052*along+5*Math.sin(along*.014+band*.9);
+        let j=1;
+        while(j<wall.length && y>wall[j][1])j++;
+        if(j===wall.length || y<wall[0][1]+14 || y>wall.at(-1)[1]-10){previous=null;continue;}
+        const a=wall[j-1],b=wall[j],t=(y-a[1])/(b[1]-a[1]||1),v=lerp(a,b,t);
+        const lens=Math.sin(n*Math.PI/length)**.72;
+        const strike=4+(.5+.5*Math.sin(idx*.62+band))*3;
+        const rim=(rise,depth)=>[v[0]+2*lens*Math.cos(idx*.41),v[1]+rise,v[2]+sideZ*depth];
+        const slice=[rim(5*lens,-2),rim(3*lens,lens*(5+strike)),
+          rim(-2*lens,lens*(7+strike)),rim(-6*lens,-2)];
+        if(previous){
+          const paints=['#dcceb4','#c2ae91','#998f84'];
+          for(let k=0;k<3;k++)quad(previous[k],slice[k],slice[k+1],previous[k+1],paints[k]);
+        }
+        previous=slice;
+      }
+    }
+  }
   // Pick a barycentric point on the roof triangles already rendered, including
   // where the spur curves steeply. Wind-scoured saddles carry bare limestone.
   function grounded(u,t){
@@ -122,12 +156,13 @@ function marketLimestone({side,bank,archZ,tri,quad,pineRoots,scrubBeds}){
   }
   for(const [u,t,s] of [[.16,.58,9],[.205,.45,15],[.275,.78,13],[.33,.61,31],
     [.395,.44,17],[.725,.62,27],[.782,.36,21],[.846,.67,39]]){
+    if(coastLiving)continue; // No soil deep enough to support a pine on this spur.
     const [x,y,z]=grounded(u,t);pineRoots.push({x,y,z,seed:s});
   }
-  for(let n=0;n<57;n++){
+  for(let n=0;n<(coastLiving?92:57);n++){
     const u=.075+.844*((n*.618034)%1),t=.18+.68*((n*.754877+.3)%1);
     const shelter=Math.max(bell(u,.23,.114),bell(u,.415,.068),bell(u,.78,.082));
-    if(shelter>.29)scrubBeds.push({root:grounded(u,t),seed:n+105,size:.55+.52*shelter});
+    if(shelter>.29)scrubBeds.push({root:grounded(u,t),seed:n+105,size:(.55+.52*shelter)*(coastLiving?.55+.26*Math.sin(n):1)});
   }
   return columns;
 }
@@ -139,7 +174,7 @@ export function addHeadland(T, scene, world, M, terr, keep, cache) {
   // Only immutable vertex streams and camera bounds, never live geometries,
   // materials, textures, culling indices, or the sim, survive a crossing.
   const h=world.harbour,study=h?.artStudy;
-  const key=cache && JSON.stringify([side,world.terrain.pts,!!study?.harborLife,!!world.hinterland,study?.reefWalk,
+  const key=cache && JSON.stringify([side,world.terrain.pts,!!study?.harborLife,!!study?.coastLiving,!!world.hinterland,study?.reefWalk,
     (h?.fishingPier??h?.dock)?.z]);
   if(cache && cache.key===key){
     if(cache.caves)scene.userData.caveSections=cache.caves.map(b=>b.clone());
@@ -229,7 +264,7 @@ export function addHeadland(T, scene, world, M, terr, keep, cache) {
       surface.wrapS=surface.wrapT=T.RepeatWrapping;
       mat.map=surface;
       if(coastRock){
-        mat.customProgramCacheKey=()=>'coast-tilted-limestone-1';
+        mat.customProgramCacheKey=()=>study?.coastLiving?'coast-folded-limestone-2':'coast-tilted-limestone-1';
         mat.onBeforeCompile=shader=>{
           shader.vertexShader='varying vec3 ledgePoint; varying vec3 ledgeNormal;\n'+shader.vertexShader.replace('#include <begin_vertex>',
             '#include <begin_vertex>\nledgePoint=position;ledgeNormal=normal;');
@@ -240,6 +275,7 @@ export function addHeadland(T, scene, world, M, terr, keep, cache) {
             // of bending upwards to trace the cut-out arch of the cave.
             vec3 q=ledgePoint;
             float strata=q.y*.043+q.z*.004+q.x*.0024+sin(q.z*.0061+q.x*.004)*.61;
+            ${study?.coastLiving?'strata+=.40*sin(q.x*.013-q.z*.008+q.y*.009)+.22*sin(q.z*.027+q.y*.008);':''}
             vec2 faceUv=vec2(q.x*.0032+q.z*.0043,q.y*.0058);
             vec2 topUv=q.xz*vec2(.0044,.0049);
             vec3 grain=texture2D(map,mix(faceUv,topUv,smoothstep(.43,.85,ledgeAxis.y))).rgb;
@@ -309,7 +345,11 @@ export function addHeadland(T, scene, world, M, terr, keep, cache) {
       const stratified=sculpted?9*Math.cos(y*.038+.69*Math.sin(z*.009))+5*Math.sin(y*.087+z*.007):0;
       const x=face+ledge+bevel*(.15+.85*Math.sin(h*2.3+.25))+terrace*(1-.6*h)+stratified;
       front.push(xyz(x,y,z));
-      back.push(xyz(x+75+224*shoulders+26*Math.cos(u*10+h),y+9*Math.sin(h*4+u*9),z));
+      // Vary the far face independently along three buried ribs. This
+      // produces a knuckled promontory when approached along the shoreline.
+      const rib=study?.coastLiving ? shoulders*(75+93*Math.exp(-(((u-.24)/.12)**2))+
+        82*Math.exp(-(((u-.75)/.11)**2)))*(1-.33*h)+17*Math.sin(17*u+2*h)*shoulders : 0;
+      back.push(xyz(x+75+224*shoulders+26*Math.cos(u*10+h)+rib,y+9*Math.sin(h*4+u*9),z));
     }
     const through=(left,right,sag)=>{
       const stations=sculpted?5:1;
@@ -350,7 +390,12 @@ export function addHeadland(T, scene, world, M, terr, keep, cache) {
     }
     if(sculpted && i>9 && i<83 && i%10===2){
       const root=summit[1+i%3];
-      pineRoots.push({x:root[0],y:root[1]-1,z:root[2],seed:i+53});
+      if(study?.coastLiving){
+        // The far headland is bare salt-scoured limestone with a small
+        // lee pocket above the inner end. Colonies settle in its fissures.
+        if(i===22)pineRoots.push({x:root[0],y:root[1]-1,z:root[2],seed:i+53});
+        for(let j=0;j<3;j++)scrubBeds.push({root:summit[1+j],size:.54+.10*j,seed:i*3+j});
+      }else pineRoots.push({x:root[0],y:root[1]-1,z:root[2],seed:i+53});
     }
     previous.splice(0,previous.length,front,back,soffit,summit);
   }
@@ -406,7 +451,7 @@ export function addHeadland(T, scene, world, M, terr, keep, cache) {
     let karst;
     if(world.hinterland){
       marketVertexStart=positions.length/3;
-      karst=marketLimestone({side,bank,archZ,tri,quad,pineRoots,scrubBeds});
+      karst=marketLimestone({side,bank,archZ,tri,quad,pineRoots,scrubBeds,coastLiving:study.coastLiving});
       marketVertexEnd=positions.length/3;
     } else {
       const span=70, levels=15;
@@ -656,7 +701,7 @@ export function addHeadland(T, scene, world, M, terr, keep, cache) {
     }
     needlePad(crown,18*size,9*size,seed+4);
   }
-  if(pineRoots.length)flush('far-beach:wind-pines');
+  if(pineRoots.length||scrubBeds.length)flush('far-beach:wind-pines');
 
 
   // Separated islands leave open water between silhouettes, even broadside.

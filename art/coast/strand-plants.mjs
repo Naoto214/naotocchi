@@ -68,6 +68,67 @@ export function strandParasol(T,face,coral) {
   }
 }
 
+// A cast pedestal with a ferrule on the maintained beach, or a short auger
+// socket and thumb handle for a portable parasol. Coordinates are in post units.
+export function strandSocket(face,permanent) {
+  const lathe=(profile,colors,count)=>{
+    for(let i=0;i<count;i++){
+      const section=(k,j)=>[Math.cos(k*Math.PI*2/count)*profile[j][0],profile[j][1],
+        Math.sin(k*Math.PI*2/count)*profile[j][0]];
+      for(let j=0;j<profile.length-1;j++){
+        const p=section(i,j),q=section(i+1,j),r=section(i+1,j+1),s=section(i,j+1);
+        face(p,s,r,colors[j]);face(p,r,q,colors[j]);
+      }
+    }
+  };
+  if(permanent){
+    lathe([[.087,-.08],[.084,.027],[.073,.042],[.031,.052],[.025,.095],[.020,.102],[.014,.102]],
+      ['#706d64','#a4a395','#b9afa0','#486c6f','#789599','#b9af93'],16);
+  }else{
+    lathe([[.039,-.04],[.046,.014],[.028,.025],[.021,.105],[.013,.11]],
+      ['#8d8264','#d7b182','#97876b','#e0c59a'],12);
+    // Sliding transverse T-handle in the socket, just visible above the sand.
+    for(let j=0;j<6;j++){
+      const p=(x,k)=>[x,.078+.006*Math.cos(k*Math.PI/3),.006*Math.sin(k*Math.PI/3)];
+      face(p(-.055,j),p(.055,j),p(.055,j+1),'#958f82');
+      face(p(-.055,j),p(.055,j+1),p(-.055,j+1),'#a4a197');
+    }
+  }
+}
+
+// The furniture rests independently of the parasol pole. Fabric stripes
+// follow the sling all the way up the angled back of a folding deckchair.
+export function strandRest(T,face,chair) {
+  const quad=(a,b,c,d,color)=>{face(a,b,c,color);face(a,c,d,color);};
+  const strips=7, colors=['#c87758','#e7cdac','#e8debc','#587e7a','#e8debc','#e7cdac','#c87758'];
+  if(chair){
+    const bamboo=(a,b,r,color)=>barkSweep(T,face,[[...a,r],[...b,r*.87]],{sides:6,color});
+    for(const side of [-1,1]){
+      const x=side*.22;
+      bamboo([x,-.08,.23],[x,.59,-.24],.017,'#967458');
+      bamboo([x,-.08,-.22],[x,.29,.19],.019,'#b09369');
+      bamboo([x,.32,-.14],[x,.32,.13],.018,'#b4936c');
+    }
+    for(const [y,z] of [[.58,-.24],[.25,.18],[.23,-.08], [.035,-.18]])
+      bamboo([-.22,y,z],[.22,y,z],.015,'#bb9970');
+    const edge=(j,y,z)=>[(j/strips-.5)*.399,y,z];
+    for(let j=0;j<strips;j++)for(const [y,z,ny,nz] of [[.58,-.24,.36,-.16],[.36,-.16,.21,-.083],[.21,-.083,.22,.066],[.22,.066,.25,.18]]){
+      quad(edge(j,y,z),edge(j+1,y,z),edge(j+1,ny,nz),edge(j,ny,nz),colors[j]);
+    }
+  }else{
+    const pos=(x,t)=>[x,.014+.015*Math.cos(t*12)*Math.abs(x)+.012*Math.sin(t*13+x*2),t];
+    const knots=[-.43,-.365,-.343,-.303,-.283,-.254,.255,.279,.305,.349,.372,.429];
+    for(let j=1;j<knots.length;j++)for(let k=0;k<3;k++){
+      const x=-.24+.16*k;
+      quad(pos(x,knots[j-1]),pos(x+.16,knots[j-1]),pos(x+.16,knots[j]),pos(x,knots[j]),['#d6b288','#ac7559','#d8c6a1','#6c9391','#e3cba3','#cdab81'][(j<=6?j:12-j)-1]);
+    }
+    for(const sign of [-1,1])for(let i=0;i<17;i++){
+      const x=-.232+i*.028;
+      face(pos(x,sign*.427),pos(x+.009,sign*.427),pos(x+.006*Math.sin(i*2.4),sign*(.447+.011*Math.sin(i))),'#ccb086');
+    }
+  }
+}
+
 // Sea oats bind the windward sand. The leeward strand instead carries woody
 // salt shrubs with fleshy, opposite leaves and pale young growth.
 export function strandGroundcover(face,shrub) {
@@ -118,5 +179,40 @@ export function strandGroundcover(face,shrub) {
       // player circles a plant. The silhouette remains closed in winter.
       face(b,l,tip,paint,0,cohort);face(b,tip,r,paint,0,cohort);
     }
+  }
+}
+
+// Salt-forest litter and living understory occupy different height bands. A
+// fallen frond follows the ground, its rachis twists and the dry pinnae curl.
+export function strandForestFloor(face,fern) {
+  const sides=9,columns=fern?4:2;
+  for(let j=0;j<columns;j++){
+    const a=(fern?j*2.40:j*1.66)+.43,c=Math.cos(a),s=Math.sin(a);
+    const radius=fern?.66+.21*Math.cos(j):.76+.13*j;
+    const origin=fern?.03:-.25,level=t=>fern?.01+.62*Math.sin(t*2.14):
+      .025+.078*Math.sin(t*Math.PI)+.022*Math.sin(t*11+j);
+    const local=(along,left,up=0)=>{const v=along*radius+origin;
+      return [c*v-s*left,level(along)+up,s*v+c*left];};
+    const paint=fern?['#527b48','#688951','#849f58']:['#b3a077','#998861','#b19a71'];
+    for(let i=0;i<sides;i++){
+      const u=i/sides,n=(i+1)/sides,r=.009*(1-u)+.004;
+      face(local(u,-r),local(n,-r*.8),local(u,r),fern?'#899858':'#a69370');
+      face(local(u,r),local(n,-r*.8),local(n,r*.8),fern?'#899858':'#a69370');
+      for(const side of [-1,1]){
+        const t=(i+.55)/sides,spread=side*(fern?.25:.24)*Math.sin(Math.PI*(.10+.86*t))**.70;
+        const reach=(fern?.13:.17)*(1-.45*t),m=t+reach*.53;
+        const base=local(t,0),fold=local(m,spread*.53,fern?.033:.022),tip=local(t+reach,spread,fern?-.041:.008);
+        const flank=local(m+.034,spread*.48,fern?.012:-.012);
+        face(base,fold,tip,paint[(i+j)%3],0,fern?2:0);
+        face(base,tip,flank,paint[(i+j+1)%3],0,fern?2:0);
+      }
+    }
+  }
+  if(!fern)for(let i=0;i<10;i++){
+    const a=i*2.4,c=Math.cos(a),s=Math.sin(a),u=.11+(i%4)*.105,len=.095+.03*(i%3);
+    const b=[u*c,.024,u*s],tip=[(u+len)*c,.043,(u+len)*s];
+    const mid=[(u+len*.54)*c,.056,(u+len*.54)*s];
+    face(b,[mid[0]-.035*s,.024,mid[2]+.035*c],tip,'#986f51',0,5);
+    face(b,tip,[mid[0]+.032*s,.025,mid[2]-.032*c],'#aa895a',0,5);
   }
 }

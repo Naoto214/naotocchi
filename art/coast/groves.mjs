@@ -1,4 +1,5 @@
-import { barkSweep, strandParasol, strandGroundcover } from './strand-plants.mjs';
+import { barkSweep, strandParasol, strandGroundcover, strandSocket, strandRest, strandForestFloor } from './strand-plants.mjs';
+import {addStrandLighthouse} from './strand-masonry.mjs';
 
 // Coastal palms keep the existing trunk anchors used by navigation and camera collision.
 // Geometry is built once, grouped in bands, and reused at two viewing distances.
@@ -17,11 +18,16 @@ export function coastGrain(T,scene,keep){
 export function addGroves(T,scene,world,M,terr,keep,objects) {
   if (world.regionId!=='sea') return () => {};
   const harborLife=!!world.harbour?.artStudy?.harborLife;
+  const living=!!world.harbour?.artStudy?.coastLiving;
   const compact=harborLife && new URLSearchParams(globalThis.location?.search).get('coastBudget')==='mobile';
   const tau=2*Math.PI, temp=new T.Object3D();
   let state=5328997;
   const random=()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296);
   const yAt=(x,z)=>terr?.surfaceY(x,z) ?? terr?.sample(x,z) ?? 0;
+  if(world.harbour?.artStudy?.coastLiving){
+    const beacon=objects.find(o=>o.type==='lm_lighthouse');
+    if(beacon)addStrandLighthouse(T,scene,keep,beacon,yAt(beacon.x,beacon.z));
+  }
   const clock={value:0}, breeze={value:new T.Vector2()}, bloom={value:1};
   const leafSun={value:new T.Vector3(-.70,.105,.70).normalize()}, leafLight={value:0};
   const growth={value:1};
@@ -53,6 +59,11 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
             #ifdef USE_COLOR
               if(groveSeason==0.)vColor.rgb=mix(vColor.rgb,vec3(.38,.45,.13),.24);
               if(groveSeason>=2.)vColor.rgb*=vec3(1.17,.92,.76);
+            #endif
+          }
+          if(isBlossom==5. && groveSeason==2.){
+            #ifdef USE_COLOR
+              vColor.rgb*=vec3(1.18,.84,.66);
             #endif
           }
           leafVeins=leafCoordinates;
@@ -521,12 +532,17 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
   }
   const trunks=[0,1,2].map(i=>palm(i,false)), silhouettes=[0,1,2].map(i=>palm(i,true));
   const plants=[0,1,2].map(groundKit), rows=new Map();
-  const shades=[];
+  const shades=[], rests=[];
   const crown=harborLife?[laurel(false),laurel(true),laurel(false,true),laurel(true,true)]:null;
   if(harborLife)plants.push(beachLily());
+  if(living)for(const fern of [false,true]){
+    const mesh=model();strandForestFloor(mesh.face,fern);plants.push(mesh.finish());
+  }
   const marketFloor=harborLife?world.harbour.artStudy.marketStall:null;
   const marketCos=Math.cos(marketFloor?.yaw??0),marketSin=Math.sin(marketFloor?.yaw??0);
   function record(type,variant,x,z,scale,yaw) {
+    const yard=world.harbour.artStudy?.beaconCourt;
+    if(type==='grass' && yard && Math.hypot(x-yard.x,z-yard.z)<yard.r+scale*.32)return;
     if(type==='grass' && marketFloor){
       // The auction pavilion is a freestanding, rotated building. It is
       // outside the facilities array; dune plants must also clear its floor.
@@ -558,9 +574,18 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
     if(harborLife && ob.type==='parasol'){
       const canvas=ob.parts.find(p=>p.shape==='dome');
       if(canvas){
-        const variant=canvas.color==='#e85a5a'?1:0;
+        const site=world.harbour.artStudy.parasolSites?.find(s=>s.x===ob.x && s.z===ob.z);
+        const coral=canvas.color==='#e85a5a';
+        const variant=(coral?1:0)+(site?.permanent?2:0);
         if(!shades[variant]){
-          const mesh=model();strandParasol(T,mesh.face,!!variant);shades[variant]=mesh.finish();
+          const mesh=model();strandParasol(T,mesh.face,coral);
+          if(site)strandSocket(mesh.face,site.permanent);
+          shades[variant]=mesh.finish();
+        }
+        if(site?.rest){
+          const {x,z,yaw,chair}=site.rest,key=chair?1:0;
+          if(!rests[key]){const mesh=model();strandRest(T,mesh.face,chair);rests[key]=mesh.finish();}
+          record('seating',key,x,z,M.ACTOR_SIZE||110,yaw);
         }
         record('parasol',variant,ob.x,ob.z,(M.ACTOR_SIZE||90)*1.83,ob.rot||0);
       }
@@ -590,7 +615,8 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
     const inlandStand=inland>510 && sheltered>.69 && Math.sin(ob.x*.17+ob.z*.31)>-.32;
     const type=harborLife && (marketStand || inlandStand)?'laurel':'palm';
     const variant=type==='palm'?Math.floor(random()*3):0;
-    record(type,variant,ob.x,ob.z,h,Math.atan2(crown.dz||0,crown.dx||0));
+    const exposure=living?1+.095*Math.sin(ob.z*.022+ob.x*.019)+.055*Math.cos(ob.x*.034-ob.z*.021):1;
+    record(type,variant,ob.x,ob.z,h*exposure,Math.atan2(crown.dz||0,crown.dx||0));
   }
   for(const [i,tree] of (world.harbour.artStudy?.shadeTrees||[]).entries()){
     record('laurel',i===0?1:0,tree.x,tree.z,tree.h,i===0?0:tree.z*.07);
@@ -622,6 +648,19 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
     for(const row of beds)for(const tree of row.samples){
       const lee=tree.x-M.shoreX(world,tree.z);
       const island=.5+.28*Math.cos(tree.z/306+tree.x/231)+.22*Math.sin(tree.x/412-tree.z/328);
+      if(living && lee>95){
+        // Drift accumulates at the leeward foot of older trees. Young salt
+        // ferns colonise moist pockets but leave sandy openings between beds.
+        const angle=tree.z*.028+tree.x*.047;
+        const cover=island>.37 || tree.scale>234, clumps=island>.67?4:2;
+        if(cover)for(let i=0;i<clumps;i++){
+          const a=angle+i*2.64,d=tree.scale*(.16+.07*i);
+          const x=tree.x+Math.cos(a)*d,z=tree.z+Math.sin(a)*d;
+          const fern=island>.48 && i%3!==0, size=fern?(35+36*island):(44+tree.scale*.095);
+          if(free(x,z,fern?12:7,true) && !world.harbour.artStudy.parasolSites?.some(p=>Math.hypot(p.x-x,p.z-z)<85))
+            record('grass',fern?5:4,x,z,size,a+.43);
+        }
+      }
       const market=tree.z>=3850 && tree.z<=6020;
       if(!market && (lee<120 || island<.48))continue;
       const angle=tree.x*.017+tree.z*.021;
@@ -693,6 +732,56 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
   }
   // The dark contact at the trunk remains legible on bright sand. Sample the
   // terrain around each root so the edge follows slopes instead of floating.
+  if(living){
+    // Fallen leaves change the ground itself. Bake crown exposure to one
+    // byte per terrain vertex, using only stands that grow there. No
+    // transparent decals, separate shadow passes or texture fetches.
+    const ground=scene.getObjectByName('terrain');
+    if(ground?.geometry?.attributes.position && ground.material){
+      const bins=new Map(),cell=210;
+      for(const row of rows.values())if(row.type==='palm'||row.type==='laurel')for(const tree of row.samples){
+        const radius=Math.min(205,tree.scale*(row.type==='palm'?.39:.48));
+        for(let a=Math.floor((tree.x-radius)/cell);a<=Math.floor((tree.x+radius)/cell);a++)
+          for(let b=Math.floor((tree.z-radius)/cell);b<=Math.floor((tree.z+radius)/cell);b++){
+            const key=a+','+b;
+            if(!bins.has(key))bins.set(key,[]);
+            bins.get(key).push({tree,radius});
+          }
+      }
+      const pos=ground.geometry.attributes.position,cover=new Uint8Array(pos.count);
+      for(let i=0;i<cover.length;i++){
+        const x=pos.getX(i),z=-pos.getZ(i),stand=bins.get(Math.floor(x/cell)+','+Math.floor(z/cell));
+        if(!stand || x-M.shoreX(world,z)<125 || !free(x,z,4,true))continue;
+        let shade=0;
+        for(const {tree,radius} of stand){
+          const dx=(x-tree.x)/radius,dz=(z-tree.z)/radius;
+          const falloff=Math.max(0,1-dx*dx-dz*dz);
+          shade+=falloff*falloff;
+        }
+        cover[i]=Math.round(255*Math.min(1,shade*.71));
+      }
+      ground.geometry.setAttribute('strandCover',new T.Uint8BufferAttribute(cover,1,true));
+      const soil=ground.material,previous=soil.onBeforeCompile,key=soil.customProgramCacheKey();
+      soil.customProgramCacheKey=()=>key+'-strand-leafmould';
+      soil.onBeforeCompile=(shader,renderer)=>{
+        previous(shader,renderer);
+        shader.uniforms.strandSeason=growth;
+        shader.vertexShader='attribute float strandCover; varying vec3 forestFloor;\n'+shader.vertexShader
+          .replace('#include <begin_vertex>','#include <begin_vertex>\nforestFloor=vec3(position.xz,strandCover);');
+        shader.fragmentShader='varying vec3 forestFloor; uniform float strandSeason;\n'+shader.fragmentShader
+          .replace('diffuseColor.rgb=sand*shell;',`diffuseColor.rgb=sand*shell;
+            if(forestFloor.z>.007){
+              vec2 p=forestFloor.xy;
+              float cluster=.5+.25*sin(dot(p,vec2(.038,.025))+.9*sin(p.y*.012))+.25*sin(dot(p,vec2(-.022,.049)));
+              float autumn=1.-step(.4,abs(strandSeason-2.));
+              vec3 mulch=mix(vec3(.395,.335,.210),vec3(.475,.324,.182),autumn);
+              float litter=clamp(forestFloor.z*(.75+.65*cluster),0.,.87);
+              diffuseColor.rgb=mix(diffuseColor.rgb,mulch*shell*(.89+.19*cluster),litter);
+            }`);
+      };
+      soil.needsUpdate=true;
+    }
+  }
   const shadeXYZ=[], shadeRGBA=[], shadeIdx=[];
   const umber=new T.Color('#504433');
   for (const row of rows.values()) {
@@ -733,6 +822,12 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
         temp.scale.x*=width;temp.scale.z*=.96+.10*Math.cos(s.x*.061-s.z*.035);
       }
       temp.rotation.set(0,s.yaw,0);temp.updateMatrix();
+      if(row.type==='seating' && row.variant===0 || row.type==='grass' && row.variant===4){
+        // Shear only the height of this towel into the ground tangent.
+        const dx=(yAt(s.x+16,s.z)-yAt(s.x-16,s.z))/32;
+        const dz=(yAt(s.x,s.z+16)-yAt(s.x,s.z-16))/32, e=temp.matrix.elements;
+        e[1]=dx*e[0]-dz*e[2];e[9]=dx*e[8]-dz*e[10];e[13]+=.75;
+      }
       temp.matrix.toArray(row.matrices,i*16);
       const reach=s.scale*.95+12;
       if(row.type==='palm' || row.type==='laurel'){
@@ -768,7 +863,9 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
     batch('laurel',0,crown[0],false);batch('laurel',0,crown[1],true);
     batch('laurel',1,crown[2],false);batch('laurel',1,crown[3],true);
     batch('grass',3,plants[3],false);
+    if(living)for(const i of [4,5])batch('grass',i,plants[i],false);
     shades.forEach((geo,i)=>batch('parasol',i,geo,false));
+    rests.forEach((geo,i)=>batch('seating',i,geo,false));
   }
   let lastBand,lastColumn;
   const frustum=new T.Frustum(),projection=new T.Matrix4(),cameraPose=new T.Vector3(Infinity,0,0),orientation=new T.Quaternion();
@@ -810,7 +907,7 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
             row.fullLeaves=near;
           }
           if(b.type==='grass' && !near)continue;
-          if(b.type==='parasol'){if(delta>4 || lateral>4)continue;}
+          if(b.type==='parasol'||b.type==='seating'){if(delta>4 || lateral>4)continue;}
           else if(b.type!=='grass' && (b.far ? near || delta>6 || lateral>5 : !near))continue;
         } else if(b.far ? delta<2||delta>7 : delta>1)continue;
         if(viewCull && !frustum.intersectsBox(row.bounds)){
