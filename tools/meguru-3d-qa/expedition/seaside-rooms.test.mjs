@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from '../../../vendor/three-0.170.0/three.module.min.js';
 import {harness} from '../../../tests/helpers/runtime-harness.cjs';
-import {settleOnBed} from '../../../art/coast/bed-rest.mjs';
+import {settleOnBed,coastBedPortrait,applyCoastActivityPose} from '../../../art/coast/bed-rest.mjs';
 
 function floorPlan(trial){
   const game=harness({deterministic:true,fullDisplay:true});
@@ -43,4 +43,22 @@ test('the posed body rests on top of the quilt, and waking returns the rig to th
   settleOnBed(T,inst,rest,actor,1400,false,1000);
   assert.deepEqual(holder.position.toArray(),[30,0,-100]);
   assert.deepEqual(actor,{x:30,z:100});
+});
+
+
+test('the coastal trial prepares the current player’s bed portrait and mealtime reaction locally',()=>{
+  assert.equal(coastBedPortrait('shiba:0'),'assets/characters/expressions/shiba/01-sleeping.png');
+  assert.equal(coastBedPortrait('frog:4'),'assets/characters/expressions/frog/05-sleeping.png');
+  for(const invalid of [null,'shiba','shiba:8','../shiba:2'])assert.equal(coastBedPortrait(invalid),null);
+  const initial={moving:true,cue:'walk',emotion:'neutral',accent:true,dt:1};
+  const pose={...initial};
+  const actor=Object.freeze({coastBedRest:Object.freeze({began:100}),coastMealUntil:2500});
+  applyCoastActivityPose(pose,actor,1100);
+  assert.deepEqual(pose,{moving:false,cue:null,emotion:'sleeping',accent:false,dt:.13});
+  const meal={...initial};
+  applyCoastActivityPose(meal,{coastMealUntil:1700},1500);
+  assert.deepEqual(meal,{...initial,cue:null,emotion:'positive'});
+  const free={...initial};
+  applyCoastActivityPose(free,{coastMealUntil:1700},1700);
+  assert.deepEqual(free,initial);
 });
