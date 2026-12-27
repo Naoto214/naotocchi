@@ -51,6 +51,41 @@ function fishPortrait(id){
   g.fillStyle='#efddaa';g.beginPath();g.arc(id==='ika'?62:75,29,id==='mebaru'?5:3.8,0,7);g.fill();
   g.fillStyle='#25362e';g.beginPath();g.arc(id==='ika'?63:76,29,2.4,0,7);g.fill();return c;
 }
+// The beach notebook uses the outlines that the player saw on the strand:
+// the pink hinge, the polished cowrie slit and the scallop's fan of ribs.
+function findPortrait(id){
+  const canvas=element('canvas');
+  canvas.width=100;canvas.height=66;canvas.style.width='48px';canvas.style.height='32px';
+  const g=canvas.getContext('2d');
+  if(!g)return element('i',finds[id].icon);
+  g.translate(50,34);g.rotate(id==='takara'?-.32:.1);
+  g.strokeStyle='#866449';g.lineWidth=1.8;g.lineJoin='round';g.lineCap='round';
+  if(id==='takara'){
+    g.fillStyle='#ddae75';g.beginPath();g.ellipse(0,0,30,18,0,0,Math.PI*2);g.fill();g.stroke();
+    g.fillStyle='#795c45';
+    for(const [x,y,r] of [[-18,-7,2],[12,-10,2.5],[20,4,2.7],[-9,10,2],[3,8,1.6]]){
+      g.beginPath();g.ellipse(x,y,r,r*.75,0,0,Math.PI*2);g.fill();
+    }
+    g.strokeStyle='#513e35';g.beginPath();g.moveTo(-25,0);g.bezierCurveTo(-7,-7,9,6,25,1);g.stroke();
+    for(let x=-19;x<22;x+=5){
+      const y=Math.sin(x*.13)*2;g.beginPath();g.moveTo(x-1,y-3);g.lineTo(x,y+2);g.stroke();
+    }
+  }else{
+    const scallop=id==='hotate',spread=scallop?32:29;
+    g.fillStyle=scallop?'#e4b986':'#edc1c1';g.strokeStyle=scallop?'#9d714c':'#ae7c7b';
+    g.beginPath();g.moveTo(-5,18);g.quadraticCurveTo(-spread,6,-spread,-7);
+    g.bezierCurveTo(-spread,-28,spread,-28,spread,-7);g.quadraticCurveTo(spread,6,5,18);g.closePath();g.fill();g.stroke();
+    if(scallop){
+      for(let i=-4;i<=4;i++){
+        const t=i/4;g.beginPath();g.moveTo(t*4,15);g.quadraticCurveTo(t*17,0,t*30,-18+10*t*t);g.stroke();
+      }
+    }else{
+      g.strokeStyle='#cf9698';
+      for(let y=-8;y<9;y+=6){g.beginPath();g.moveTo(-22+y*.36,y);g.quadraticCurveTo(-2,y+13,22-y*.36,y-1);g.stroke();}
+    }
+  }
+  return canvas;
+}
 export function closeBeachSheet(){activeSheet?.close();}
 export function openBeachSheet(start,options={}){
   if(typeof document==='undefined')return;
@@ -115,12 +150,13 @@ export function openBeachSheet(start,options={}){
     if(page==='bag'){
       msg('この端末の試遊室に保存される、海辺のもちもの。');
       action('📖 魚図鑑をひらく',()=>navigate('dex'));
-      row('🎟️','浜券 × '+bag.tickets,'魚市場と海の家で使える。魚や貝、拾ったごみを魚屋さんへ届けてもらえるよ。');
+      row('🎟️','浜券 × '+bag.tickets,'魚市場と海の家で使える。釣った魚、貝、拾ったごみを魚屋さんに届けると、浜券がもらえるよ。');
       if(bag.rod)row('🎣','貸し竿 × 1','魚市場の釣り桟橋で使えるよ。返すときも同じ桟橋へ。');
       for(const [id,n] of Object.entries(bag.items)){
         const it=item(id);if(!it)continue;
         const species=id.split('|')[1],raw=!!it.source;
-        row(raw?fishPortrait(species):it.icon,it.name+' × '+n,(it.source?it.source+'魚。':'')+it.note);
+        const icon=raw?fishPortrait(species):['takara','sakura','hotate'].includes(id)?findPortrait(id):it.icon;
+        row(icon,it.name+' × '+n,(it.source?it.source+'魚。':'')+it.note);
         if(/^(grill|fillet)\|/.test(id))action(it.name+'を食べる',()=>confirm(it.name+'を1食たべる',{kind:'eat',id},options.onEat));
       }
       return;
