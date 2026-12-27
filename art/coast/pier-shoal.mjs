@@ -42,8 +42,9 @@ export function addPierShoal(T, scene, keep, pier) {
   scene.add(keep(school));
   const body = new T.Object3D();
   let gathering = 0, previousTime = null;
-  return function update(seconds, nearby, cast, environment) {
+  return function update(seconds, nearby, cast, environment, lure) {
     school.visible = nearby;
+    school.boundingSphere.radius=lure ? 320 : 165;
     const dt = previousTime === null ? 0 : Math.min(.2, Math.max(0, seconds - previousTime));
     previousTime = seconds;
     if (!nearby) {
@@ -59,7 +60,8 @@ export function addPierShoal(T, scene, keep, pier) {
       const z = (35 - 18 * gathering) * Math.cos(phase) - 19 * gathering + 5 * Math.cos(i * 2.6);
       const crest = Math.max(0, Math.sin(seconds * 1.62 - i * .66) - .55) / .45;
       const surface = 2.2 + Math.sin((school.position.x + x) * .009 + (school.position.z + z) * .004 + seconds);
-      body.position.set(x, surface - 3.8 + crest * (7 + 7 * gathering), z);
+      body.position.set(x+(lure ? lure.x-pier.x : 0)*gathering, surface - 3.8 + crest * (7 + 7 * gathering),
+        z+(lure ? -lure.z-school.position.z+19 : 0)*gathering);
       body.rotation.set(crest * .45, Math.atan2((35 - 18 * gathering) * Math.sin(phase), radius * Math.cos(phase)),
         crest * Math.cos(seconds * 1.62 - i * .66) * .95, 'YXZ');
       body.scale.setScalar(.78 + (i % 4) * .11);

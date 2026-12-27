@@ -1,0 +1,145 @@
+// Only the private seaside walk opens this ledger. It has no dependency on the pet save.
+export const pantryKey = 'meguru:private-coast:beach-life:v1';
+export const tideInterval = 20 * 60 * 1000;
+export const fish = {
+  aji: {name:'アジ',icon:'🐟',price:1,cm:[12,32],note:'群れで泳ぐ。日中は桟橋の影で小さな餌を探す。',color:'#4b9586'},
+  suzuki: {name:'スズキ',icon:'🐟',price:3,cm:[32,78],note:'細長い体で流れに乗る。雨の浅場や夕暮れの沖に現れる。',color:'#5a7987'},
+  mebaru: {name:'メバル',icon:'🐠',price:2,cm:[13,29],note:'大きな目で岩の陰から餌を見上げる。冬には浅場にも集まる。',color:'#a15c40'},
+  ika: {name:'アオリイカ',icon:'🦑',price:2,cm:[16,43],note:'透明なひれを波打たせて進む。夜の灯りに集まる小魚を追う。',color:'#bb8c79'}
+};
+export const finds = {
+  sakura:{name:'サクラガイ',icon:'🐚',note:'薄い桃色の二枚貝。魚屋さんが浜券1枚と交換してくれる。'},
+  takara:{name:'タカラガイ',icon:'🐚',note:'丸くつやのある貝。魚屋さんが浜券1枚と交換してくれる。'},
+  hotate:{name:'ホタテガイ',icon:'🦪',note:'扇形の殻。魚屋さんが浜券1枚と交換してくれる。'},
+  bottle:{name:'流れついた空きびん',icon:'🍾',note:'浜の魚屋さんに届けると浜券1枚。'},
+  spool:{name:'古い糸巻き',icon:'🧵',note:'砂に残った漁具。浜の魚屋さんに届けると浜券1枚。'}
+};
+const recipes = {grill:'塩焼き',fillet:'おさしみ'};
+export const shellIds=['sakura','takara','hotate'];
+export const sourceName = {caught:'釣った',bought:'市場で買った'};
+const sep = '|';
+export const rawId=(origin,species)=>[origin,species].join(sep);
+export const dishId=(recipe,species)=>[recipe,species].join(sep);
+export function item(id){
+  if(Object.hasOwn(finds,id))return finds[id];
+  const [type,idFish]=id.split(sep),species=fish[idFish];
+  if(!Object.hasOwn(fish,idFish))return null;
+  if(Object.hasOwn(sourceName,type))return {name:species.name,icon:species.icon,source:sourceName[type],note:'浜の焚き火で焼くか、魚市場の調理台でさばける。'+(type==='caught'?'魚屋さんに届けると浜券がもらえる。':'')};
+  if(Object.hasOwn(recipes,type))return {name:species.name+'の'+recipes[type],icon:type==='grill'?'🍢':'🍣',note:'もちものから選んで、好きな場所で食べられる。'};
+  return null;
+}
+const int=n=>Number.isSafeInteger(n)&&n>=0;
+const blank=()=>({v:1,tickets:2,welcomed:false,rod:false,items:{},dex:{},picked:{},discovered:{},operations:[]});
+function readLedger(serial){
+  if(!serial)return blank();
+  const data=JSON.parse(serial);
+  if(data?.v!==1 || !int(data.tickets) || !data.items || !data.dex || !data.picked || !data.discovered ||
+    !Array.isArray(data.operations) || typeof data.rod!=='boolean')throw Error('書き込み前に、浜の記録を読み直してください。');
+  return data;
+}
+function adjustment(bag,id,n){
+  if(!item(id))throw Error('品物を選び直してね。');
+  const count=(bag.items[id]||0)+n;
+  if(!int(count))throw Error('その品物はもちものにないよ。');
+  if(count)bag.items[id]=count;else delete bag.items[id];
+}
+function spend(bag,n){
+  if(bag.tickets<n)throw Error('浜券が足りないよ。魚屋さんとじゃんけん、貝や漂着物のお届けは無料だよ。');
+  bag.tickets-=n;
+}
+export function catchSpecies(env,zone){
+  if(env.weather==='rain')return 'suzuki';
+  if(env.time==='night')return 'ika';
+  if(env.season==='winter'||zone==='reef')return 'mebaru';
+  if(zone==='outer' && env.time==='evening')return 'suzuki';
+  return 'aji';
+}
+export function trade(bag,op,now){
+  const {kind,id,species,recipe}=op;
+  if(['buy','order','catch'].includes(kind) && !Object.hasOwn(fish,species))throw Error('魚を選び直してね。');
+  switch(kind){
+    case 'import-notes':{
+      if(!bag.oldFishImported && !Object.keys(bag.dex).length){
+        for(const [species,count] of Object.entries(op.counts||{})){
+          if(!Object.hasOwn(fish,species)||!int(count)||!count)continue;
+          // Older field notes stored a catch count, but no dates or lengths.
+          bag.dex[species]={count,best:0,first:null,place:'魚市場の釣り桟橋',season:null,time:null};
+        }
+      }
+      bag.oldFishImported=true;return '以前の浜の手帳を読み合わせたよ。';
+    }
+    case 'welcome':bag.welcomed=true;return '浜券は海辺だけで使えるよ。最初の浜券は2枚。';
+    case 'rod':bag.rod=!!op.borrow;return bag.rod?'釣り竿を無料で借りたよ。':'釣り竿を返したよ。';
+    case 'buy':spend(bag,fish[species].price);adjustment(bag,rawId('bought',species),1);return fish[species].name+'を1尾、もちものに入れたよ。';
+    case 'order':spend(bag,fish[species].price+1);if(!op.eatHere)adjustment(bag,dishId('grill',species),1);return op.eatHere?'いただきます。焼きたてを食べたよ！':'焼きたてを包んでもらったよ。';
+    case 'catch':{
+      if(!bag.rod)throw Error('桟橋で釣り竿を借りてね。無料だよ。');
+      if(!Number.isFinite(op.cm)||op.cm<fish[species].cm[0]||op.cm>fish[species].cm[1])throw Error('魚の長さを確認してね。');
+      adjustment(bag,rawId('caught',species),1);
+      const entry=bag.dex[species]??={count:0,best:0,first:new Date(now).toISOString(),place:'魚市場の釣り桟橋',season:op.season,time:op.time};
+      entry.count++;entry.best=Math.max(entry.best,op.cm);
+      return fish[species].name+'が釣れた！ '+op.cm+'cm。'+(entry.count===1?'魚図鑑に初めて記録したよ。':'もちものに入れたよ。');
+    }
+    case 'gather':{
+      if(!Object.hasOwn(finds,id)||!/^strand-[a-z0-9-]+$/.test(op.spot))throw Error('拾う場所を選び直してね。');
+      if(bag.picked[op.spot]!==undefined && now-bag.picked[op.spot]<tideInterval)throw Error('ここはもうきれいになったよ。');
+      adjustment(bag,id,1);bag.picked[op.spot]=now;bag.discovered[id]=(bag.discovered[id]||0)+1;
+      return finds[id].name+'をひとつ拾ったよ。';
+    }
+    case 'deliver':{
+      const [origin,s]=id.split(sep),reward=Object.hasOwn(finds,id)?1:origin==='caught'&&Object.hasOwn(fish,s)?fish[s].price:0;
+      if(!reward)throw Error('魚屋さんに届けるものを選んでね。');
+      adjustment(bag,id,-1);bag.tickets+=reward;return item(id).name+'を届けたよ。浜券 ＋'+reward+'枚。';
+    }
+    case 'cook':{
+      const [origin,s]=id.split(sep);
+      if(!Object.hasOwn(sourceName,origin)||!Object.hasOwn(recipes,recipe))throw Error('調理する生魚を選んでね。');
+      adjustment(bag,id,-1);adjustment(bag,dishId(recipe,s),1);return fish[s].name+'の'+recipes[recipe]+'ができたよ。';
+    }
+    case 'eat':if(!Object.hasOwn(recipes,id.split(sep)[0]))throw Error('食べたい料理を選んでね。');
+      adjustment(bag,id,-1);return 'いただきます！ '+item(id).name+'を食べたよ。';
+    case 'rps':{
+      if(![0,1,2].includes(op.hand)||![0,1,2].includes(op.opponent))throw Error('手を選び直してね。');
+      const hand=['グー','チョキ','パー'][op.opponent];
+      if(op.hand===op.opponent)return '魚屋さんは'+hand+'。あいこ！';
+      if((op.hand+1)%3===op.opponent){bag.tickets++;return '魚屋さんは'+hand+'。勝ったね！ 浜券 ＋1枚。';}
+      return '魚屋さんは'+hand+'。今回は魚屋さんの勝ち。もう一度遊べるよ。';
+    }
+    default:throw Error('もう一度、選んでね。');
+  }
+}
+export function makePantry(storage,locks,clock=Date.now){
+  let cached=blank(),fault=null;
+  function refresh(){
+    try{if(!storage)throw Error();cached=readLedger(storage.getItem(pantryKey));fault=null;}
+    catch{fault='浜の記録を保存できないよ。このブラウザの保存設定を確認してね。';}
+    return cached;
+  }
+  refresh();
+  return {get current(){return cached;},get fault(){return fault;},refresh,
+    async commit(op,token){
+      function write(){
+        const before=refresh();
+        if(fault)return {ok:false,message:fault};
+        if(!token||before.operations.includes(token))return {ok:false,message:'この操作は受け付け済みだよ。'};
+        try{
+          const next=JSON.parse(JSON.stringify(before)),message=trade(next,op,clock());
+          next.operations=[...next.operations.slice(-95),token];
+          storage.setItem(pantryKey,JSON.stringify(next));cached=next;
+          return {ok:true,message};
+        }catch(error){return {ok:false,message:error.name==='QuotaExceededError'?'浜の記録がいっぱい。保存できなかったよ。':error.message};}
+      }
+      try{return locks?await locks.request(pantryKey,write):write();}
+      catch{return {ok:false,message:'浜の記録を開けなかったよ。もう一度試してね。'};}
+    }};
+}
+export function operationId(){return globalThis.crypto?.randomUUID?.() || Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);}
+let shared;
+export function privatePantry(){
+  if(!shared){
+    let storage,locks;
+    try{storage=globalThis.localStorage;locks=globalThis.navigator?.locks;}catch{/* See makePantry's persistence notice. */}
+    shared=makePantry(storage,locks);
+  }
+  return shared;
+}

@@ -115,6 +115,11 @@ function strandShell(T, id, keep) {
 
 export async function mountCoast(T,scene,world,M,terr,keep,variant,trial,signal) {
   const site=world.harbour.artStudy;
+  const living=site.harborLife && new URLSearchParams(globalThis.location?.search).get('coastLiving')==='1'
+    ? await import('./beach-activities.mjs') : null;
+  if(signal.aborted)return;
+  trial.beachLife=!!living;
+  const layout=living?.lifeLayout(world,M);
   const poolWater=world.hinterland && site.harborLife?{clock:{value:0},swash:{value:0},wind:{value:1}}:null;
   const {addForeshore}=await import('./foreshore.mjs');
   if(signal.aborted)return;
@@ -124,9 +129,9 @@ export async function mountCoast(T,scene,world,M,terr,keep,variant,trial,signal)
   bed.position.set(site.x,height(site.x,site.z),-site.z);
   scene.add(bed);
   const pieces=finds.map((find,id)=>{
-    const z=site.z+find.z;
+    const z=layout?.shells[id].z??site.z+find.z;
     // Leave a standing place between each shell and the boat-only water.
-    const x=Math.max(site.x+find.x,M.shoreX(world,z)+50);
+    const x=layout?.shells[id].x??Math.max(site.x+find.x,M.shoreX(world,z)+50);
     const shell=strandShell(T,id,keep);
     shell.position.set(x,height(x,z)+1,-z);shell.rotation.y=id*1.4;
     shell.visible=!trial.picked.has(id);
@@ -135,16 +140,17 @@ export async function mountCoast(T,scene,world,M,terr,keep,variant,trial,signal)
   const life=site.harborLife ? await import('./shore-life.mjs') : null;
   if(signal.aborted)return;
   const activities=life?.addShoreLife(T,scene,world,M,terr,keep,trial);
+  const beach=living?.mountBeachLife(T,scene,terr,keep,world,layout,pieces,trial,activities,signal);
   trial.notes=activities?.notes;
   trial.near=(player)=>{
-    const action=activities?.near(player);
+    const action=beach?.near(player) || activities?.near(player);
     if(action)return action;
     let nearest=null,range=96;
     for(const p of pieces){
       const d=Math.hypot(player.x-p.x,player.z-p.z);
       if(p.shell.visible && d<range){nearest=p;range=d;}
     }
-    if(nearest)return nearest;
+    if(nearest && !beach)return nearest;
     const r=site.rack;
     if(Math.hypot(player.x-r.x,player.z-r.z)<155)return {label:'干し網をしらべる',hint:'軒先で魚を干している。磯で拾った貝も見比べられる。',rack:true};
     return null;
@@ -152,6 +158,7 @@ export async function mountCoast(T,scene,world,M,terr,keep,variant,trial,signal)
   trial.collect=(player)=>{
     const p=trial.near(player);
     if(!p)return null;
+    if(p.beach)return beach.act(p,player);
     if(p.life)return activities.act(p.life);
     if(p.rack)return trial.found===3 ? '拾った3種が揃った。市場ではサクラガイの薄桃色を「朝焼け色」と呼ぶ。' :
       '潮風で魚の開きが乾いていく。桟橋の手前の磯に、形の違う貝が3種あるそうだ。';
@@ -162,7 +169,7 @@ export async function mountCoast(T,scene,world,M,terr,keep,variant,trial,signal)
     return p.name+'　'+p.note+'（磯の貝 '+trial.found+'/3）';
   };
   trial.update=(air,seconds,player,env)=>{
-    update(air,seconds,env,player);activities?.update(seconds,player,env,air);
+    update(air,seconds,env,player);activities?.update(seconds,player,env,air);beach?.update(seconds,player,env||{},air);
     if(poolWater){
       poolWater.clock.value=seconds;poolWater.swash.value=shorelinePulse(seconds);
       poolWater.wind.value=air?.wind??1;

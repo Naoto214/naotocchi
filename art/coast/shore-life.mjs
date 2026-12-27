@@ -43,7 +43,25 @@ export function addShoreLife(T,scene,world,M,terr,keep,trial){
     return mesh;
   }
   rod.position.set(pier.x,world.harbour.dock.height,-pier.z);
-  stick(rod,bamboo,[0,0,0],[0,52,8],3);stick(rod,bamboo,[0,44,5],[0,83,84],2);
+  if(study.coastLiving){
+    // A rod in a bolted deck socket. Keep the tip at the actual line origin.
+    const brass=paint('#bda870'), iron=paint('#455451'), grip=paint('#6c5144');
+    oval(rod,iron,0,1,0,11,3,9);
+    for(const x of [-6,6])oval(rod,brass,x,3,0,1.7,1.4,1.7);
+    stick(rod,iron,[0,2,0],[0,22,7],5);
+    stick(rod,brass,[0,19,6],[0,22,7],5.2);
+    stick(rod,grip,[0,18,5],[0,39,19],3.8);
+    stick(rod,bamboo,[0,39,19],[0,65,46],2.1);
+    stick(rod,bamboo,[0,65,46],[0,79,68],1.35);
+    stick(rod,bamboo,[0,79,68],[0,83,84],.83);
+    stick(rod,iron,[0,36,18],[0,31,24],1.6);
+    oval(rod,iron,0,31,25,4.4,5.4,5.1);
+    oval(rod,brass,3.2,31,25,1.5,4.3,4.2);
+    stick(rod,iron,[5,31,25],[7,28,28],.9);
+    oval(rod,grip,8,28,28,2.2,1.55,1.55);
+  }else{
+    stick(rod,bamboo,[0,0,0],[0,52,8],3);stick(rod,bamboo,[0,44,5],[0,83,84],2);
+  }
   const float=oval(rod,red,0,-52,103,3,4,3);
   oval(float,ivory,0,.7,0,.45,.65,.45);
   const line=keep(new T.BufferGeometry().setFromPoints([new T.Vector3(0,83,84),new T.Vector3(0,-50,103)]));
@@ -51,8 +69,21 @@ export function addShoreLife(T,scene,world,M,terr,keep,trial){
   let storage;
   try{storage=globalThis.localStorage;}catch{/* Use in-memory notes when storage is disabled. */}
   const notes=visit.notes ??= makeFieldNotes(storage);
-  let castAt=null,environment={},windAtShore=null,castSpecies='アジ';
+  let castAt=null,environment={},windAtShore=null,castSpecies='アジ',lure=null;
   const hasBite=()=>visitor?visitor.bite:performance.now()-castAt>=2500;
+  if(trial.beachLife)trial.fishingRig={
+    cast(target,name,lengthScale){
+      lure=target;castSpecies=name;castAt=performance.now();
+      float.position.x=target.x-pier.x;float.position.z=pier.z-target.z;
+      line.attributes.position.setXYZ(1,float.position.x,-50,float.position.z);
+      line.attributes.position.needsUpdate=true;line.computeBoundingSphere();
+      visitor?.cast(name,visitor.time,target,lengthScale);
+    },
+    get active(){return castAt!==null;},
+    get bite(){return castAt!==null && hasBite();},
+    get nibble(){return visitor?.nibble;},
+    cancel(){castAt=null;lure=null;visitor?.reset();}
+  };
   function update(seconds,player,env,air){
     environment=env||{};windAtShore=air;
     fireflies?.update(seconds,player,environment,air);
@@ -67,7 +98,7 @@ export function addShoreLife(T,scene,world,M,terr,keep,trial){
       const castSeconds=active?(performance.now()-castAt)/1000:0;
       visitor.update(seconds,nearRod,castSeconds);
     }
-    updateShoal(seconds,nearRod,active,environment);
+    updateShoal(seconds,nearRod,active,environment,lure);
     float.visible=thread.visible=active;
     if(active){
       float.position.y=-52+Math.sin(seconds*3)*1.2-(hasBite()?4+3*Math.sin(seconds*10):visitor?.nibble?2*Math.sin(seconds*6):0);

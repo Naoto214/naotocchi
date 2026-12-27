@@ -62,15 +62,16 @@ export function pierVisitor(T,scene,keep,pier,deckY){
   const geometries=new Map(),mat=keep(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
   const guest=new T.Mesh(keep(new T.BufferGeometry()),mat);guest.name='life:pier-visitor';guest.visible=false;
   scene.add(guest);
-  const floatX=pier.x,floatZ=-pier.z+103;
+  let floatX=pier.x,floatZ=-pier.z+103;
   let species=null,start=null,span=0,nibble=false,bitten=false,side=1,at=0;
   function reset(){
     start=null;nibble=false;bitten=false;guest.visible=false;
   }
-  function cast(name,now){
+  function cast(name,now,target,lengthScale=1){
+    floatX=target?.x??pier.x;floatZ=target ? -target.z : -pier.z+103;
     reset();species=name;start=now;at=now;
     side=Math.sin(now*1.7)<0?-1:1;
-    span=looks[name].span;
+    guest.scale.setScalar(lengthScale);span=looks[name].span*lengthScale;
     if(!geometries.has(name))geometries.set(name,keep(animal(T,name)));
     guest.geometry=geometries.get(name);
   }

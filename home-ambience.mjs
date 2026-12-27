@@ -154,6 +154,32 @@ export function startAmbience(ctx, output, read, departure = null) {
     voice.source.frequency.setTargetAtTime(58 + 19 * throttle, ctx.currentTime, .55);
     adjustLevel(voice, volume * (.032 + .045 * throttle), .38);
   }
+  // Only a nearby, lit fire in the private walking scene supplies this signal.
+  function campfire(strength, volume) {
+    if (!(strength > .004)) {
+      if (slots.has('campfire')) remove('campfire', .3);
+      return;
+    }
+    let voice = slots.get('campfire');
+    if (!voice) {
+      const rate = 16000, buffer = ctx.createBuffer(1, 4 * rate, rate), data = buffer.getChannelData(0);
+      let ember = 0, low = 0;
+      for (let i = 0; i < data.length; i++) {
+        const noise = 2 * Math.random() - 1;
+        if (Math.random() < .00046) ember = .24 + .58 * Math.random();
+        ember *= .967;
+        low += .07 * (noise - low);
+        data[i] = .065 * low + ember * noise;
+      }
+      const source = ctx.createBufferSource(), gain = ctx.createGain();
+      source.buffer = buffer; source.loop = true; gain.gain.value = 0;
+      source.connect(gain); gain.connect(output);
+      voice = {source, gain, level:0}; slots.set('campfire', voice);
+      source.onended = () => { source.disconnect(); gain.disconnect(); fading.delete(voice); };
+      source.start(0, Math.random() * buffer.duration);
+    }
+    adjustLevel(voice, .48 * strength * volume, .24);
+  }
   function clear() {
     if (window.homeSoundSignals === signals) {
       delete window.homeSoundSignals;
@@ -184,6 +210,7 @@ export function startAmbience(ctx, output, read, departure = null) {
     }
     const mix = soundscape(state, signals), volume = state.volume, now = ctx.currentTime;
     motor(state.air.engine, volume);
+    if (state.air.campfire || slots.has('campfire')) campfire(state.air.campfire, volume);
     layer('base', mix.base, volume * mix.level, mix.cutoff, mix.windBed);
     layer('breeze', mix.breezeLevel > .008 ? mix.breeze : null, volume * mix.breezeLevel, mix.rustleCutoff, true);
     layer('rain', mix.rain ? 'rain-' + mix.surface : null, volume * mix.rainLevel, mix.rainCutoff);
