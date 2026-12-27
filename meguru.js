@@ -2944,6 +2944,18 @@
       for(const post of obstacles.filter(o=>o.kind==='parasol-post')){
         const seed=Math.round(post.x*.69+post.z*.31);
         const permanent=seed%3===0;
+        const canopyRadius=ACTOR_SIZE*1.83*.66;
+        const clearsFabric=(x,z)=>art.parasolSites.every(s=>Math.hypot(s.x-x,s.z-z)>canopyRadius*2+14);
+        if(!clearsFabric(post.x,post.z)){
+          const source=world.props.find(p=>p.x===post.x && p.z===post.z && objectType3d(p)==='parasol');
+          // Move the same source prop and its physical post before building the spatial indexes.
+          let moved=false;
+          for(let ring=1;source && ring<=9 && !moved;ring++)for(let j=0;j<16;j++){
+            const a=seed*.41+j*Math.PI/8,x=post.x+ring*42*Math.cos(a),z=post.z+ring*42*Math.sin(a);
+            if(!clearsFabric(x,z)||!hasRoom(x,z,61,post)||!farFromRoads(world,x,z,20))continue;
+            post.x=source.x=x;post.z=source.z=z;moved=true;break;
+          }
+        }
         const site={x:post.x,z:post.z,permanent};
         art.parasolSites.push(site);
         post.r=post.hw=post.hd=permanent?16:7;

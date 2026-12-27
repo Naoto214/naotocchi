@@ -52,3 +52,11 @@ test('generated triangles agree with the original survey along each edge and sha
     assert.ok(Math.abs(a-b)<.03);
   }
 });
+
+test('independent parasol canopies leave daylight between their hems',()=>{
+  const posts=world.harbour.artStudy.parasolSites;
+  assert.ok(posts.length>7);
+  for(const [index,a] of posts.entries())for(const b of posts.slice(index+1)){
+    assert.ok(Math.hypot(a.x-b.x,a.z-b.z)>M.ACTOR_SIZE*1.83*.66*2);
+  }
+});
