@@ -12318,10 +12318,13 @@
         const shelf=room ? room.fixtures.findIndex(r => Math.hypot(
           Math.max(0,Math.abs(sim.player.x-r.x)-r.width/2),
           Math.max(0,Math.abs(sim.player.z-r.z)-r.depth/2))<75) : -1;
+        const shell=renderer.coastFind?.(sim.player);
         let venue=room?.label;
         if(!venue && renderer.is3D && seaLiving()){
           const study=sim.world.harbour.artStudy,stall=study.marketStall,court=study.beaconCourt;
-          if(court && Math.hypot(sim.player.x-court.x,sim.player.z-court.z)<court.radius-3)venue='灯台・灯守の部屋';
+          if(shell?.beach==='seller')venue='魚市場・じゃんけんの旗';
+          else if(shell?.beach==='grill')venue='外港の焚き火';
+          if(!venue && court && Math.hypot(sim.player.x-court.x,sim.player.z-court.z)<court.radius-3)venue='灯台・灯守の部屋';
           if(!venue && stall){
             const dx=sim.player.x-stall.x,dz=stall.z-sim.player.z;
             const c=Math.cos(stall.yaw),s=Math.sin(stall.yaw);
@@ -12350,7 +12353,6 @@
         lastCoastVenue=venue;
         lastInterior=room;
         const exhibits=room?.exhibits;
-        const shell=renderer.coastFind?.(sim.player);
         const inlandFind=sim.world.hinterland?.observations.find(p=>Math.hypot(p.x-sim.player.x,p.z-sim.player.z)<85 && (!p.available || p.available(renderer.soundscape?.()?.env)));
         const shoreFind=sim.world.expeditionWetland?.observations.find(p=>Math.hypot(p.x-sim.player.x,p.z-sim.player.z)<95);
         const sleeping = sim.player.coastBedRest;
