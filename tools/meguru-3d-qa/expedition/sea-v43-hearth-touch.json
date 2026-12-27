@@ -1,0 +1,30 @@
+{
+  "environment": "Local candidate, Linux Chromium with iPhone 13 mobile touch and software WebGL",
+  "fixture": "Used QA coordinates between landmarks and one purchased raw aji to start. All menus, the direction guide, seat, skewer, receipt, janken and pickup used trusted touch events.",
+  "cancelledAfterTurning": "Initial item counts preserved",
+  "result": {
+    "guide": "↑ 前 魚屋さんのじゃんけん旗",
+    "seat": {
+      "x": -466,
+      "z": 3204,
+      "occupied": false,
+      "y": 35.54013202976054,
+      "angle": -0.8773368222796695,
+      "neighbours": 2
+    },
+    "turned": {
+      "angle": 4.586725274241098,
+      "visible": true
+    },
+    "cooked": {
+      "grill|aji": 1
+    },
+    "janken": "魚屋さんはグー。今回は魚屋さんの勝ち。もう一度遊べるよ。",
+    "shell": {
+      "found": 1,
+      "removed": true
+    },
+    "errors": [],
+    "touches": 21
+  }
+}
