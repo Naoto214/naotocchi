@@ -5133,6 +5133,34 @@
       const terrace=span ? 4*Math.sin(d*.024+(z-shelf.z)*.017)+3.2*Math.tanh(3*Math.sin(.039*d-.028*(z-shelf.z))) : 0;
       return (17+terrace+3*Math.sin((d+27)/67)+1.7*Math.cos((z-shelf.z)/29+d/110)+bank*2)*join;
     }
+    // Follow the eroded lip in shore-relative depth. Clipping z changes the local
+    // shoreline x too. Keeping depth constant puts both checks on the same rock.
+    function slideOnReef(pt, world, shelf, ox, oz) {
+      const nx = pt.x, nz = pt.z;
+      const budget = Math.hypot(nx - ox, nz - oz);
+      const startDepth = shoreX(world, oz) - ox;
+      if (startDepth <= 0) return; // The player can slide along dry sand until the shelf opens.
+      const endDepth = Math.min(shelf.reach - 16, shoreX(world, nz) - nx);
+      function project(t) {
+        const depth = startDepth + (endDepth - startDepth) * t;
+        const span = shelf.spanAt(depth);
+        const z = clamp(oz + (nz - oz) * t, span[0] + 13, span[1] - 13);
+        return { x: shoreX(world, z) - depth, z };
+      }
+      let dest = project(1);
+      if (Math.hypot(dest.x - ox, dest.z - oz) > budget + 1e-7) {
+        // On a strongly curved lip, even a short input can span a longer arc.
+        // Find a point on that lip within this step's actual travel distance.
+        let lo = 0, hi = 1;
+        dest = { x: ox, z: oz };
+        for (let i = 0; i < 9; i++) {
+          const t = (lo + hi) * .5, p = project(t);
+          if (Math.hypot(p.x - ox, p.z - oz) <= budget) { lo = t; dest = p; }
+          else hi = t;
+        }
+      }
+      pt.x = dest.x; pt.z = dest.z;
+    }
     function shoreWalkInset(world) {
       return detailedBeach(world) ? 0 : 30;
     }
@@ -5178,7 +5206,9 @@
       const shelf=world.harbour?.artStudy?.reefWalk;
       if(shelf && Math.abs(pt.z-shelf.z)<shelf.half+80){
         const span=shelf.spanAt?.(sx-pt.x)??[shelf.z-shelf.half,shelf.z+shelf.half];
-        if(pt.z>=span[0]+13 && pt.z<=span[1]-13)lo=sx-shelf.reach+16;
+        // shoreX(z) - (shoreX(z) - depth) can differ by a few ulps at the lip.
+        const inset = detailedBeach(world) && shelf.spanAt ? 13 - 1e-7 : 13;
+        if(pt.z>=span[0]+inset && pt.z<=span[1]-inset)lo=sx-shelf.reach+16;
       }
       const dock = pierAtZ(world.harbour, pt.z);
       if (dock && Math.abs(pt.z - dock.z) <= dock.halfWidth - 8) lo = Math.min(lo, dock.end + 8);
@@ -5275,8 +5305,11 @@
       if (!noClamp) {
         const shelf=world.harbour?.artStudy?.reefWalk;
         if(shelf && reefShelfY(world,ox,oz)!==null && nx<shoreX(world,nz)+shoreWalkInset(world)){
-          const span=shelf.spanAt?.(shoreX(world,nz)-nx)??[shelf.z-shelf.half,shelf.z+shelf.half];
-          pt.z=clamp(nz,span[0]+13,span[1]-13);
+          if (shelf.spanAt && detailedBeach(world)) slideOnReef(pt,world,shelf,ox,oz);
+          else {
+            const span=shelf.spanAt?.(shoreX(world,nz)-nx)??[shelf.z-shelf.half,shelf.z+shelf.half];
+            pt.z=clamp(nz,span[0]+13,span[1]-13);
+          }
         }
         const dock = pierAtZ(world.harbour, oz);
         if (dock && harbourDeckY(dock, ox, oz) !== null && nx < shoreX(world, nz) + shoreWalkInset(world))
