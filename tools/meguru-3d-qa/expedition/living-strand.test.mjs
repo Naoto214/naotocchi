@@ -97,3 +97,20 @@ test('lighthouse and reef remain real all-sided geometry at normal ground scale'
   assert.equal(thickness(old,-237,110,4308),0);
   assert.equal(thickness(rock,-237,110,4308),0);
 });
+
+test('the beach label follows a real parasol and yields to both working piers',()=>{
+  const shade=art.parasolSites.find(site=>site.x===1050 && site.z===1180);
+  assert.ok(shade);
+  assert.equal(M.coastalParasolLabel(world,1072.48,1235),'パラソルの下');
+  const canopy=M.ACTOR_SIZE*1.83*.66;
+  assert.equal(M.coastalParasolLabel(world,shade.x+canopy+9,shade.z),'パラソルのそば');
+  assert.equal(M.coastalParasolLabel(world,shade.x+canopy+M.RULES.bodyRadius+1,shade.z),'');
+  for(const pier of world.harbour.piers){
+    const site={x:pier.end+52,z:pier.z};
+    const h={...world.harbour,artStudy:{...art,parasolSites:[site]}};
+    assert.equal(M.coastalParasolLabel({harbour:h},site.x,site.z),'');
+  }
+  const previous={harbour:{...world.harbour,artStudy:{...art,coastLiving:false}}};
+  assert.equal(M.coastalParasolLabel(previous,shade.x,shade.z),'');
+  assert.equal(M.coastalParasolLabel({},shade.x,shade.z),'');
+});
