@@ -68,31 +68,55 @@ export function strandParasol(T,face,coral) {
   }
 }
 
-// A cast pedestal with a ferrule on the maintained beach, or a short auger
-// socket and thumb handle for a portable parasol. Coordinates are in post units.
+// Low ballast is batched separately from the upright canopy: on a sloping
+// beach its feet follow the sand while the mast stays plumb.
 export function strandSocket(face,permanent) {
-  const lathe=(profile,colors,count)=>{
-    for(let i=0;i<count;i++){
-      const section=(k,j)=>[Math.cos(k*Math.PI*2/count)*profile[j][0],profile[j][1],
-        Math.sin(k*Math.PI*2/count)*profile[j][0]];
-      for(let j=0;j<profile.length-1;j++){
-        const p=section(i,j),q=section(i+1,j),r=section(i+1,j+1),s=section(i,j+1);
-        face(p,s,r,colors[j]);face(p,r,q,colors[j]);
-      }
+  const quad=(a,b,c,d,color)=>{face(a,b,c,color);face(a,c,d,color);};
+  function collar(r,y,top,h,tint){
+    for(let i=0;i<12;i++){
+      const ring=(j,rise,radius)=>[radius*Math.cos(j*Math.PI/6),rise,radius*Math.sin(j*Math.PI/6)];
+      const a=ring(i,y,r),b=ring(i+1,y,r),c=ring(i+1,h,top),d=ring(i,h,top);
+      quad(a,d,c,b,tint);face(d,[0,h,0],c,tint);
     }
-  };
+  }
+  function block(cx,cz,width,length,base,top,finish,edge,turn){
+    const point=(x,y,z)=>[cx+x*Math.cos(turn)-z*Math.sin(turn),y,cz+x*Math.sin(turn)+z*Math.cos(turn)];
+    const rim=(w,l,y)=>[[-w,-l],[w,-l],[w,l],[-w,l]].map(([x,z])=>point(x,y,z));
+    const foot=rim(width,length,base),lip=rim(width,length,top-.012),cap=rim(width-.007,length-.007,top);
+    quad(cap[3],cap[2],cap[1],cap[0],finish);
+    for(let i=0;i<4;i++){
+      const j=(i+1)%4;quad(foot[i],lip[i],lip[j],foot[j],edge);quad(lip[i],cap[i],cap[j],lip[j],finish);
+    }
+  }
   if(permanent){
-    lathe([[.087,-.08],[.084,.027],[.073,.042],[.031,.052],[.025,.095],[.020,.102],[.014,.102]],
-      ['#706d64','#a4a395','#b9afa0','#486c6f','#789599','#b9af93'],16);
-  }else{
-    lathe([[.039,-.04],[.046,.014],[.028,.025],[.021,.105],[.013,.11]],
-      ['#8d8264','#d7b182','#97876b','#e0c59a'],12);
-    // Sliding transverse T-handle in the socket, just visible above the sand.
-    for(let j=0;j<6;j++){
-      const p=(x,k)=>[x,.078+.006*Math.cos(k*Math.PI/3),.006*Math.sin(k*Math.PI/3)];
-      face(p(-.055,j),p(.055,j),p(.055,j+1),'#958f82');
-      face(p(-.055,j),p(.055,j+1),p(-.055,j+1),'#a4a197');
+    // A galvanized cross joins four removable, bevelled stone weights.
+    // Rails remain visible in the slots between weights.
+    block(0,0,.034,.264,-.078,.043,'#667d79','#495951',0);
+    block(0,0,.034,.264,-.078,.043,'#667d79','#495951',Math.PI/2);
+    for(const x of [-.131,.131])for(const z of [-.131,.131]){
+      block(x,z,.100,.100,-.085,.059,'#b7aa91','#938772',0);
+      // Recessed handhold with a lip on the seaward side of every slab.
+      block(x,z,.032,.012,.058,.062,'#776f60','#8c806c',0);
     }
+    collar(.071,.034,.050,.091,'#566d67');
+    collar(.040,.082,.027,.166,'#73918d');
+    collar(.035,.146,.033,.164,'#b5baab');
+  }else{
+    // A deep screw-in sand anchor with a broad, pegged canvas ballast apron.
+    // The top of the screw, carrying straps and fabric are above the sand.
+    for(const sign of [-1,1]){
+      const cx=.122*sign;
+      const ring=(i,r,y)=>[cx+Math.cos(i*Math.PI/4)*r*1.34,y,.01*sign+Math.sin(i*Math.PI/4)*r*.74];
+      for(let i=0;i<8;i++){
+        quad(ring(i,.080,-.067),ring(i,.091,.020),ring(i+1,.091,.020),ring(i+1,.080,-.067),'#97865f');
+        quad(ring(i,.091,.020),ring(i,.067,.046),ring(i+1,.067,.046),ring(i+1,.091,.020),'#bfaa7c');
+        face(ring(i,.067,.046),[cx,.053,.01*sign],ring(i+1,.067,.046),'#cdb784');
+      }
+      block(cx,0,.016,.087,.020,.052,'#6e8177','#526d64',0);
+      block(.060*sign,0,.051,.012,.021,.042,'#7b8b79','#586b60',0);
+    }
+    collar(.064,-.055,.043,.044,'#9d957c');collar(.041,.042,.026,.14,'#698582');
+    block(0,0,.081,.010,.103,.124,'#a7ada0','#777a6e',0);
   }
 }
 

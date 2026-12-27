@@ -1,3 +1,4 @@
+import {openCoastField} from './art/coast/coastal-uplands.mjs';
 import {configureHomeCamera,rotateWheelPoint,homeTrailPartition,homePartitionHeight} from './home-scenery.mjs';
 // なおとっち — めぐる 3D prototype(forest だけ・?meguru3d=1 の ときだけ よみこむ)。
 //
@@ -300,6 +301,28 @@ export function coastalRoomEye(room,player,yaw,pitch,result={},shoulderView=fals
   result.x=room.x+cs*ex+sn*ez;result.z=-room.z-sn*ex+cs*ez;
   result.y=(room.floorY||0)+height;result.near=3.5;result.blend=blend;
   result.focal=shoulderView ? .29+.23*smoothT(60,189,depth) : .32+Math.min(1,depth/175)*.255;
+  return result;
+}
+
+// The lower lighthouse is a round room. Intersect the camera boom with the
+// interior face of the actual ring, except for a view through the open door.
+export function keeperRoomEye(court,ground,player,yaw,pitch,result={}){
+  const x=player.x-court.x,z=court.z-player.z;
+  const co=Math.cos(court.bearing),si=Math.sin(court.bearing);
+  const along=x*co+z*si,across=z*co-x*si;
+  const inner=court.radius-court.thickness,range=Math.hypot(x,z);
+  const apron=along>inner-14 && Math.abs(across)<court.radius*Math.sin(court.doorHalfAngle)-14;
+  if(range>inner && (!apron || along>court.radius+49))return null;
+  const ux=-Math.sin(yaw),uz=Math.cos(yaw);
+  const dot=x*ux+z*uz,rr=inner-9;
+  const discriminant=dot*dot+rr*rr-x*x-z*z;
+  const edge=discriminant>=0?Math.max(0,-dot+Math.sqrt(discriminant)):0;
+  const crossX=x+ux*edge,crossZ=z+uz*edge;
+  const port=crossX*co+crossZ*si>0 && Math.abs(crossZ*co-crossX*si)<inner*Math.sin(court.doorHalfAngle)-12;
+  const boom=port?181:Math.min(181,edge),blend=apron?1-smoothT(inner-6,court.radius+49,along):1;
+  result.x=player.x+ux*boom;result.z=-player.z+uz*boom;
+  result.y=ground+Math.max(88,Math.min(155,115+Math.sin(pitch)*48));result.near=3.5;
+  result.blend=blend;result.focal=.32+.16*smoothT(25,165,boom);
   return result;
 }
 
@@ -1148,6 +1171,8 @@ function* sampleTerrain(world,M,objects,sliceRows) {
       const outside=Math.max(Math.abs(x-stall.x)-162,Math.abs(z-stall.z)-193);
       h*=smoothT(cell,cell+100,outside);
     }
+    const court=world.harbour?.artStudy?.beaconCourt;
+    if(court)h*=smoothT(court.radius+cell,court.radius+cell+108,Math.hypot(x-court.x,z-court.z));
     if(world.tidalGrotto){
       const eye=world.tidalGrotto;
       if(Math.abs(x-eye.x)<350 && Math.abs(z-eye.z)<350){
@@ -1169,14 +1194,17 @@ function* sampleTerrain(world,M,objects,sliceRows) {
   const sample = (x, z) => { const fx = Math.max(0, Math.min(nx - 1e-6, (x - x0) / cell)), fz = Math.max(0, Math.min(nz - 1e-6, (z - z0) / cell)), i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j, k = j * (nx + 1) + i; if(world.expeditionWetland || world.homeHabitat || world.harbour?.artStudy?.panorama)return u+v<=1?H[k]*(1-u-v)+H[k+1]*u+H[k+nx+1]*v:H[k+1]*(1-v)+H[k+nx+2]*(u+v-1)+H[k+nx+1]*(1-u); return H[k] * (1 - u) * (1 - v) + H[k + 1] * u * (1 - v) + H[k + nx + 1] * (1 - u) * v + H[k + nx + 2] * u * v; };
   const strand=coastalSandStrip(world,M,sample);
   const sandSurface=strand ? (x,z)=>Math.max(sample(x,z),strand.height(x,z)) : sample;
-  if(strand)world.harbour.wadeGround=sandSurface;
+  const openLand=world.hinterland&&world.harbour?.artStudy?.coastLiving
+    ? openCoastField(world,M,{x0,z0,cell,nx,nz,sample}) : null;
+  if(openLand)world.harbour.walkBeyond=openLand;
+  if(strand)world.harbour.wadeGround=(x,z)=>openLand?.outside(x,z)?openLand.height(x,z):sandSurface(x,z);
   function originalSpringGround(x,z){
     const fx=(x-x0)/cell,fz=(z-z0)/cell,i=Math.floor(fx),j=Math.floor(fz),u=fx-i,v=fz-j,k=j*(nx+1)+i;
     const at=ix=>springGround.get(ix)??H[ix];
     return u+v<=1 ? at(k)*(1-u-v)+at(k+1)*u+at(k+nx+1)*v : at(k+1)*(1-v)+at(k+nx+2)*(u+v-1)+at(k+nx+1)*(1-u);
   }
   const homePartition=world.homeTrail?homeTrailPartition(world,sample):null;
-  const surfaceY = (x, z) => { if(world.tidalGrotto && Math.abs(x-world.tidalGrotto.x)<330 && Math.abs(z-world.tidalGrotto.z)<330)return world.tidalGrotto.height(x,z,originalSpringGround(x,z)); if(homePartition)return homePartitionHeight(homePartition,x,z); if(world.expeditionWetland)return sample(x,z); const g = sandSurface(x, z), sd = sDist(x, z), b = sd.d < sd.w + 75 ? streamBedY(sd.d, sd.w, sd.river, sd.ditch) : null; return b == null ? g : Math.max(g, b); };
+  const surfaceY = (x, z) => { if(openLand?.outside(x,z))return openLand.height(x,z); if(world.tidalGrotto && Math.abs(x-world.tidalGrotto.x)<330 && Math.abs(z-world.tidalGrotto.z)<330)return world.tidalGrotto.height(x,z,originalSpringGround(x,z)); if(homePartition)return homePartitionHeight(homePartition,x,z); if(world.expeditionWetland)return sample(x,z); const g = sandSurface(x, z), sd = sDist(x, z), b = sd.d < sd.w + 75 ? streamBedY(sd.d, sd.w, sd.river, sd.ditch) : null; return b == null ? g : Math.max(g, b); };
   // キャラの 足もと: 道 / spot の 上は 0(橋の 上は 床の 高さ)、そと は 地形(池 / 小川の 中では 水面 ちかく まで)
   const decks = crossings.filter((c) => c.kind === 'bridge').concat(gullies);
   const walkY = (x, z) => {
@@ -1191,6 +1219,7 @@ function* sampleTerrain(world,M,objects,sliceRows) {
     }
     const shelfY=M.reefShelfY?.(world,x,z);
     if(shelfY!=null)return Math.max(surfaceY(x,z),shelfY);
+    if(openLand?.outside(x,z))return openLand.height(x,z);
     if(town && town.weight(x,z)>.85 && segD(x,z)<0)return surfaceY(x,z)+2.5;
     if(world.expeditionWetland || (world.hinterland && world.hinterland.mask(x,z)>.03)){
       for(const c of decks){
@@ -1333,6 +1362,9 @@ export function distToPolyline(pts, x, z) {
 }
 // この 池(water の spot)は 大きな 水(川の 帯 / 海・湖の 面)に かくれるか。かくれる 池は おかない(池の ならび 禁止)
 export function pondCovered(world, q, shoreXAt) {
+  // Coastal spot names describe stretches of beach. The actual water is
+  // rendered by the bay, surveyed rock shelves and tidal cave at sea level.
+  if(world.harbour?.artStudy?.coastLiving && ['tidepool','cove','bayhead','oysters','rockpool'].includes(q.id))return true;
   if(world.hinterland?.valley && q.id==='inland-home-pond')return true;
   const t = world.terrain; if (!t) return false;
   if (q.r >= 280) return false;   // 湖(大きな 水)は 川が そそいで いても じぶんの 面を もつ(川の 帯の 上に のる)
@@ -1893,7 +1925,7 @@ function create3DRenderer(M, o, onLost) {
       const ground = new THREE.Mesh(keep(new THREE.PlaneGeometry(hi - lo + 4000, world.len + 4000)), groundMat);
       ground.rotation.x = -Math.PI / 2; ground.position.set((lo + hi) / 2, 0, -world.len / 2);
       sc.add(ground);
-    } else if(!(o.home&&world.homeIsland)) {
+    } else if(!(o.home&&world.homeIsland) && !world.harbour?.walkBeyond) {
       // 地形の 格子の そとは 平らな わく(4 まい)。格子の 上には かさねない(掘った 谷 / 池 / 川を おおわない)
       const gx0 = terr.x0, gx1 = terr.x0 + terr.nx * terr.cell, gz0 = terr.z0, gz1 = terr.z0 + terr.nz * terr.cell, X0 = lo - 2000, X1 = hi + 2000, Z0 = -2000, Z1 = world.len + 2000;
       for (const [ax, bx, az, bz] of [[X0, X1, Z0, gz0], [X0, X1, gz1, Z1], [X0, gx0, gz0, gz1], [gx1, X1, gz0, gz1]]) {
@@ -2618,7 +2650,14 @@ function create3DRenderer(M, o, onLost) {
           return new THREE.Box3(new THREE.Vector3(r.x-r.width/2-18,-20,-r.z-r.depth/2-18),
             new THREE.Vector3(r.x+r.width/2+18,top+18,-r.z+r.depth/2+18));
         });
-        roomRoofs.push({f,roof,cameraBoxes,interior:coastRoom?{...f,sight:coastalRoomSight(f)}:null});
+        // The occupied loft and its gable rise well above the room walls.
+        // A chase lens in the neighbouring house can otherwise look out from
+        // inside its roof while the walker is shopping at the north hatch.
+        const loft=coastRoom && world.harbour.artStudy?.coastLiving ? new THREE.Box3(
+          new THREE.Vector3(f.x-f.roofWidth/2-22,eave-8,-f.z-f.roofDepth/2-24),
+          new THREE.Vector3(f.x+f.roofWidth/2+22,eave+70+f.width*.32,-f.z+f.roofDepth/2+24)) : null;
+        if(loft)cameraBoxes.push(loft);
+        roomRoofs.push({f,roof,cameraBoxes,loft,interior:coastRoom?{...f,sight:coastalRoomSight(f)}:null});
         if(world.regionId==='sea' && world.harbour.artStudy?.harborLife)roof.name='room:structural-roof-'+f.spot;
         for(const side of [-1,1]) {
           const wall=f.x+side*f.width/2;
@@ -2792,6 +2831,7 @@ function create3DRenderer(M, o, onLost) {
                 new THREE.Vector3(x-w/2,y-h/2,z-d/2),new THREE.Vector3(x+w/2,y+h/2,z+d/2));
               coast.pavilionSolids=[box(0,89,-88,304,178,10),box(0,184,-4,311,10,182),
                 box(-63,34,51,156,68,45)];
+              if(world.harbour.artStudy.coastLiving)coast.pavilionSolids.push(box(-88,59,-66,102,43,31));
               for(const x of [-145,145])for(const z of [-87,77])coast.pavilionSolids.push(box(x,95,z,14,182,14));
               coast.shedRoom.sight=coast.pavilionSolids.map(box=>box.clone().expandByScalar(7));
             }
@@ -2870,6 +2910,7 @@ function create3DRenderer(M, o, onLost) {
     if (cp && ci && cp.present(a, { ...ci, groundY: wy })) {
       m.visible = false;
       const fp = cp.footprint(a);
+      if(a.coastFireSeat)a.coastFireSeat.pose(cp.instanceOf(a),wy,animLv===0);
       if(a.coastBedRest || a.coastBedRise?.rest){
         settleOnBed(THREE,cp.instanceOf(a),a.coastBedRest||a.coastBedRise.rest,a,performance.now(),
           animLv===0,a.coastBedRise?.began);
@@ -2885,7 +2926,7 @@ function create3DRenderer(M, o, onLost) {
         }
         return t;
       }
-      if (fp) { tmp.position.set(a.x, wy, -a.z); tmp.rotation.set(0, 0, 0); const k = fp.hover > 0 ? 0.7 : 1; tmp.scale.set(Math.max(fp.w, fp.d) * 0.42 * k, 1, Math.min(fp.w, fp.d) * 0.42 * k + M.ACTOR_SIZE * 0.04); tmp.updateMatrix(); if (b.shadows.count < 256) b.shadows.setMatrixAt(b.shadows.count++, tmp.matrix); }
+      if (fp) { const seat=a.coastFireSeat?.seat;tmp.position.set(seat?.x??a.x,seat?.y??wy,-(seat?.z??a.z)); tmp.rotation.set(0, 0, 0); const k = fp.hover > 0 ? 0.7 : 1; tmp.scale.set(Math.max(fp.w, fp.d) * 0.42 * k, 1, Math.min(fp.w, fp.d) * 0.42 * k + M.ACTOR_SIZE * 0.04); tmp.updateMatrix(); if (b.shadows.count < 256) b.shadows.setMatrixAt(b.shadows.count++, tmp.matrix); }
       return t;
     }
     let tx = a.expr && a.expr.asset ? actorTexture(a) : glyph || actorTexture(a);
@@ -2900,6 +2941,10 @@ function create3DRenderer(M, o, onLost) {
     m.position.set(a.x, wy + lift - (tx ? tx.pad * size : 0), -a.z); m.rotation.set(0, -yaw, 0);
     m.scale.set(facing === 'left' ? -w : w, size * (facing === 'back' ? 0.95 : 1), 1);
     m.material.color.setScalar(light); m.visible = true;
+    if(a.coastFireSeat){
+      const seat=a.coastFireSeat.seat;
+      m.position.set(seat.x,seat.y,-seat.z);m.scale.y*=.79;
+    }
     if(a.coastBedRest){
       const bed=a.coastBedRest.fixture;
       m.position.set(bed.x,48,-bed.z);m.rotation.z=-.19;m.scale.y*=.75;
@@ -2922,6 +2967,7 @@ function create3DRenderer(M, o, onLost) {
   const trunkRayOffsets=[0,-1,1], centreRayOffset=[0];
   const boomMaterial = new THREE.MeshBasicMaterial({side: THREE.DoubleSide});
   const cabinBounds = new THREE.Box3(new THREE.Vector3(-1.09,.49,-2.89),new THREE.Vector3(1.09,2.9,.40));
+  const houseEnvelope=new THREE.Box3();
   const cabinRay=new THREE.Ray(), localShip=new THREE.Matrix4(), cabinHit=new THREE.Vector3();
   function clipForeground(b, player, groundY, now) {
     boomAnchor.set(player.x, groundY + M.ACTOR_SIZE * .5, -player.z);
@@ -3031,6 +3077,36 @@ function create3DRenderer(M, o, onLost) {
       for(const box of parcel.solids){
         if(box.containsPoint(boomAnchor)){safeLength=0;break;}
         if(rc.ray.intersectBox(box,cabinHit))safeLength=Math.min(safeLength,Math.max(0,boomAnchor.distanceTo(cabinHit)-camera.near));
+      }
+    }
+    if(b.coast?.harborLife && lastView?.world?.harbour?.artStudy?.coastLiving){
+      // In an open street the floor and entire silhouette of the next house
+      // can lie between the walker and the desired eye. Set the lens on the
+      // walker's side of that eave; the eye need never enter the neighbour.
+      let available=length;
+      for(const {f,loft} of b.roomRoofs){
+        if(!loft || Math.abs(player.x-f.x)<f.width/2+53 && Math.abs(player.z-f.z)<f.depth/2+53)continue;
+        if(Math.abs(player.x-f.x)>f.width/2+length+60 || Math.abs(player.z-f.z)>f.depth/2+length+60)continue;
+        houseEnvelope.min.set(loft.min.x,-16,loft.min.z);
+        houseEnvelope.max.copy(loft.max);
+        if(rc.ray.intersectBox(houseEnvelope,cabinHit)){
+          const border=boomAnchor.distanceTo(cabinHit);
+          if(border>74)available=Math.min(available,border-35);
+        }
+      }
+      if(available<length){
+        const fraction=Math.max(.23,available/length);
+        camera.position.copy(boomAnchor).addScaledVector(boomVector,length*fraction);
+        // A shorter lens keeps the animal framed while preserving heading.
+        const widen=Math.max(.69,fraction);
+        camera.fov=2*Math.atan(Math.tan(camera.fov*Math.PI/360)/widen)*180/Math.PI;
+        camera.getWorldDirection(cabinHit);
+        const cosine=Math.max(0,-cabinHit.dot(boomVector)),newLength=length*fraction;
+        const remaining=Math.max((newLength-safeLength)*cosine,frontageDepth-(length-newLength)*cosine);
+        camera.near=Math.max(5,Math.min(newLength*cosine-M.ACTOR_SIZE*.68,remaining));
+        b.foregroundNear=camera.near;
+        b.boomLength=newLength;b.boomTime=now;
+        return;
       }
     }
     const elapsed = Math.max(0, Math.min(.1, (now - (b.boomTime ?? now)) / 1000));
@@ -3151,6 +3227,11 @@ function create3DRenderer(M, o, onLost) {
           roomEye=coastalRoomEye(interior,view.player,c.yaw,pitch,eyeInRoom,!!world.harbour.artStudy.coastLiving);
           if(roomEye){roomId=interior.spot;break;}
         }
+        const court=world.harbour.artStudy.beaconCourt;
+        if(!roomEye && court){
+          roomEye=keeperRoomEye(court,built.terr.surfaceY(court.x,court.z),view.player,c.yaw,pitch,eyeInRoom);
+          if(roomEye)roomId='keeper';
+        }
         if(!roomEye && built.coast?.shedRoom){
           roomEye=coastalRoomEye(built.coast.shedRoom,view.player,c.yaw,pitch,eyeInRoom,!!world.harbour.artStudy.coastLiving);
           if(roomEye)roomId='auction';
@@ -3195,6 +3276,7 @@ function create3DRenderer(M, o, onLost) {
         lakeSurface.lakeWind.value=air.wind;
       }
       built.coast?.update?.(air,built.atmosphere.clock.value,view.player,env);
+      built.coast?.seatCompanions?.(view.player,view.party||[]);
       if(built.coast?.scenery){
         const coastSun=built.coast.scenery(air,built.atmosphere.clock.value,env,view.player,camera);
         built.hemi.color.set(env.time==='night'?'#839cc5':'#cfe5f3');

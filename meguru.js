@@ -2278,7 +2278,11 @@
       const h01 = (k) => (hash(rid + ':cov:' + k) % 10000) / 10000;
       const T = world.terrain;
       const riverDist = (x, z) => { let best = Infinity; if (T && (T.kind === 'river' || T.kind === 'chasm') && T.pts) for (let i = 0; i < T.pts.length - 1; i++) { const [ax, az] = T.pts[i], [bx, bz] = T.pts[i + 1], dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2)); best = Math.min(best, Math.hypot(x - ax - dx * t, z - az - dz * t)); } return best; };
+      const keepersYard=world.harbour?.artStudy?.beaconCourt;
       const free = (x, z, pad, bank) => {
+        // Scattered shore shells and drift cannot land on the room's paving.
+        if(keepersYard && Math.abs(x-keepersYard.x)<keepersYard.r && Math.abs(z-keepersYard.z)<keepersYard.r &&
+            Math.hypot(x-keepersYard.x,z-keepersYard.z)<keepersYard.radius+25)return false;
         if (x < lo + 60 || x > hi - 60 || z < 120 || z > world.len - 120) return false;
         const np = nearestPath({ x, z }, world); if (np && np.dist < np.half + 40 + pad) return false;
         for (const q of world.spots) if (Math.hypot(q.x - x, q.z - z) < q.r + 20) return false;
@@ -2406,7 +2410,7 @@
         const type = corridor ? corridorObjectType3d(p) : objectType3d(p), kind = p.landmark ? 'LM:' + p.landmark : p.struct || p.emoji;
         if (type === 'skip') { skipped[kind] = (skipped[kind] || 0) + 1; return; }
         if (type === 'unknown') { unresolved.push(kind); return; }   // production では 出さない(あたりも 3D では つけない: 下の 3D のおきなおしで solid を 外す)
-        const o = corridor ? (p.blocker ? { shape: 'circle', x: p.x, z: p.z, hw: 24, hd: 24, ang: 0, role: 'solid' } : null) : (byPi.get(i) || null);
+        const o = corridor ? (p.blocker ? { shape: 'circle', x: p.x, z: p.z, hw: 24, hd: 24, ang: 0, role: 'solid' } : null) : (byPi.get(i) || p.lighthouseSurvey || null);
         const solid = !!o && o.role === 'solid';
         if (!corridor && !o && !WALKABLE3D.has(type)) { unresolved.push(kind); return; }   // かたい 見た目で あたりが ない 物は おかない(corridor の 飾りは 帯の そと なので 可)
         const size = p.size || 160, box = (p.struct && OCCLUDER_BOX[p.struct]) || (p.landmark ? OCCLUDER_BOX.landmark : OCCLUDER_BOX.glyph);
@@ -2681,7 +2685,10 @@
         const panorama=query.get('seaScenery')==='1';
         artStudy={variant,panorama,harborLife:panorama && variant==='B' && query.get('harborLife')==='1',
           x:670,z:4450,rack:{x:market.x-market.width/2-(livingMarket?36:75),z:market.z-market.depth/2+(livingMarket?58:90),width:54,depth:150}};
-        if (artStudy.harborLife && query.get('coastLiving') === '1') artStudy.coastLiving = true;
+        if (artStudy.harborLife && query.get('coastLiving') === '1') {
+          artStudy.coastLiving = true;
+          artStudy.tackleShop={x:934,z:4498,width:170,depth:68};
+        }
         if (artStudy.harborLife && query.get('coastHinterland') === '1' && query.get('coastOuterPort') === '1') artStudy.outerPort = true;
       }
       if(artStudy?.harborLife){
@@ -2695,6 +2702,12 @@
         // Both its shelf mesh and traversable boundary use these dimensions.
         artStudy.reefWalk={z:7605,half:71,reach:570,inland:98};
         artStudy.fishing={x:dock.end+205,z:dock.z-28};
+        if(artStudy.coastLiving){
+          const x=-543,z=3140;
+          // An open swale beside the passenger quay keeps the house, rock outcrop and shore path clear.
+          artStudy.hearth={x,z,radius:55,seats:[[-78,45],[-24,-91],[77,-49],[77,64]].map(([dx,dz],i)=>
+            ({x:x+dx,z:z+dz,occupied:i===1||i===2}))};
+        }
         // The third laurel shades the eastern verge outside the market doorway.
         artStudy.shadeTrees=[{x:1270,z:5395,h:412},{x:1165,z:5510,h:439},{x:artStudy.coastLiving?1784:1475,z:artStudy.coastLiving?4728:4715,h:363}];
       }
@@ -2779,6 +2792,8 @@
     function onHarbourPlot(world,x,z,reach) {
       const study=world.harbour?.artStudy;
       const stall=study?.marketStall;
+      const shop=study?.tackleShop;
+      if(shop && Math.abs(x-shop.x)<shop.width/2+reach && Math.abs(z-shop.z)<shop.depth/2+reach+15)return true;
       if(stall && Math.abs(x-stall.x)<195+reach && Math.abs(z-stall.z)<208+reach)return true;
       if(study && ((Math.abs(x-study.x)<185+reach && Math.abs(z-study.z)<85+reach) ||
           (Math.abs(x-study.rack.x)<study.rack.width/2+reach && Math.abs(z-study.rack.z)<study.rack.depth/2+reach))) return true;
@@ -2856,10 +2871,44 @@
         }
         return height;
       };
+      // The mobile trial already has surveyed intertidal shelves. Old random pool
+      // stamps laid a blue platter and an invisible water collider on dry dunes.
+      art.strandDeposits=[];
+      for(const prop of world.props){
+        if(prop.hinterlandProp)continue;
+        if(prop.struct==='rockpool')prop.coastLandform=true;
+        if(prop.struct==='coralfan'){
+          prop.coastLandform=true;
+          const drowned=prop.x<shoreX(world,prop.z)-60;
+          art.strandDeposits.push({x:prop.x,z:prop.z,drowned});
+        }
+      }
+      world.obstacles=world.obstacles.filter(o=>!world.props[o.pi]?.coastLandform);
       const obstacles=world.obstacles,solids=obstacles.filter(o=>o.role==='solid');
       const beacon=solids.find(o=>o.kind==='LM:lighthouse');
-      if(beacon)art.beaconCourt={x:beacon.x,z:beacon.z,r:beacon.hw+49};
-      const inCourt=(x,z,r)=>beacon && Math.hypot(x-beacon.x,z-beacon.z)<beacon.hw+49+r;
+      if(beacon){
+        const radius=beacon.hw*2.15,bearing=2.28,thickness=13,doorHalfAngle=3*Math.PI/16;
+        const court=art.beaconCourt={x:beacon.x,z:beacon.z,r:radius+46,radius,bearing,thickness,doorHalfAngle};
+        const cx=Math.cos(bearing),cz=-Math.sin(bearing);
+        court.bell={x:court.x-cx*(radius-49)+27*cz,z:court.z-cz*(radius-49)-27*cx};
+        world.props[beacon.pi].lighthouseSurvey=beacon;
+        // Each chord matches the dressed stone in the renderer. The three
+        // panels either side of the doorway have no wall at walking height.
+        const count=32,step=2*Math.PI/count;
+        for(let j=3;j<count-3;j++){
+          const a=bearing+(j+.5)*step;
+          const core=radius-thickness/2,mid=core*Math.cos(step/2);
+          const hw=radius*Math.sin(step/2)+1,hd=thickness/2;
+          obstacles.push({kind:'lighthouse-wall',role:'solid',shape:'box',roundBody:true,
+            x:court.x+Math.cos(a)*mid,z:court.z-Math.sin(a)*mid,ang:a,hw,hd,r:Math.hypot(hw,hd)});
+        }
+        obstacles.push({kind:'harbour-bell',role:'solid',shape:'circle',ang:0,...court.bell,hw:29,hd:29,r:29});
+        obstacles.splice(obstacles.indexOf(beacon),1);
+        court.emblem={spot:'cape-bell',x:court.bell.x+cx*28,z:court.bell.z+cz*28,label:'霧鐘の銘板を読む',
+          note:'「帰り舟の鐘」。まだ灯台に灯がなかったころ、浜の人は霧の日にこの鐘を鳴らし、帰ってくる舟に港の方角を知らせました。'};
+        if(world.hinterland)world.hinterland.observations.push(court.emblem);
+      }
+      const inCourt=(x,z,r)=>beacon && Math.hypot(x-beacon.x,z-beacon.z)<art.beaconCourt.r+r;
       const hasRoom=(x,z,r,except)=>!inCourt(x,z,r) && x>=shoreX(world,z)+r+16 &&
         !onHarbourPlot(world,x,z,r) && !solids.some(o=>o!==except &&
           colliderPenetration(o,x,z,r)>0);
@@ -2899,7 +2948,8 @@
         art.parasolSites.push(site);
         post.r=post.hw=post.hd=permanent?16:7;
         for(let j=0;j<12;j++){
-          const a=seed*.81+j*2.39996,x=post.x+61*Math.cos(a),z=post.z+61*Math.sin(a);
+          const radius=permanent?111:88;
+          const a=seed*.81+j*2.39996,x=post.x+radius*Math.cos(a),z=post.z+radius*Math.sin(a);
           if(!hasRoom(x,z,34,null) || !farFromRoads(world,x,z,17))continue;
           const chair=permanent || seed%3===1;
           site.rest={x,z,yaw:Math.atan2(post.x-x,z-post.z),chair};
@@ -2937,6 +2987,16 @@
         for(const p of world.harbour.trailPosts)out.push({kind:'post',role:'solid',shape:'box',ang:0,x:p.x,z:p.z,hw:6,hd:6,r:9});
       }
       const stall=world.harbour?.artStudy?.marketStall;
+      const tackle=world.harbour?.artStudy?.tackleShop;
+      if(tackle){
+        const hw=tackle.depth/2,hd=tackle.width/2;
+        out.push({kind:'building',role:'solid',shape:'box',roundBody:true,ang:0,x:tackle.x,z:tackle.z,hw,hd,r:Math.hypot(hw,hd)});
+      }
+      const hearth=world.harbour?.artStudy?.hearth;
+      if(hearth){
+        out.push({kind:'stone',role:'solid',shape:'circle',x:hearth.x,z:hearth.z,ang:0,hw:hearth.radius-4,hd:hearth.radius-4,r:hearth.radius-4});
+        for(const s of hearth.seats)out.push({kind:'stool',role:'solid',shape:'circle',x:s.x,z:s.z,ang:0,hw:17,hd:17,r:17});
+      }
       const yard=world.harbour?.artStudy?.shipyard;
       if(yard)out.push(...yard.solids);
       for(const tree of world.harbour?.artStudy?.shadeTrees||[]){
@@ -2946,6 +3006,7 @@
       if(stall){
         // Apply the same shed rotation as the visible timbers.
         const solids=[[0,-87,304,9],[-63,51,156,45],[97,-114,28,18]]; // rear loading seat and basket
+        if(living)solids.push([-88,-66,102,31]); // sorting trays under the rear hatch
         if(stall.seller)solids.push([stall.seller.across,stall.seller.depth,22,18]);
         for(const u of [-145,145])for(const v of [-87,77])solids.push([u,v,14,14]);
         for(const [u,v,width,depth] of solids){
@@ -2967,6 +3028,21 @@
         // shoulders through the visible door opening and beside shelf ends.
         const margin = living ? 0 : ACTOR_SIZE * .26;
         for (const r of [...f.walls,...f.fixtures]) {
+          // A tall bookcase meets the face before the paws. Keep clearance
+          // on its exposed reading side; the bed and the doorway keep theirs.
+          if(living && f.use==='home' && r===f.fixtures[1]){
+            const frontLip=26,endCap=11,hw=(r.depth+frontLip)/2,hd=r.width/2+endCap;
+            out.push({kind:'bookcase',role:'solid',shape:'box',roundBody:true,ang:0,x:r.x,z:r.z-frontLip/2,hw,hd,r:Math.hypot(hw,hd)});
+            continue;
+          }
+          if(living && f.use==='fish' && r===f.walls[2]){
+            // The outside serving shelf projects 26 units beyond the rear wall.
+            // Include the actual counter without widening either corner.
+            const hw=(r.depth/2+26)/2,hd=r.width/2;
+            out.push({kind:'serving-window',role:'solid',shape:'box',roundBody:true,ang:0,
+              x:r.x,z:r.z+hw-r.depth/2,hw,hd,r:Math.hypot(hw,hd)});
+            continue;
+          }
           const alongX = r.width > r.depth;
           const hw = r.depth / 2 + (!living && closeCoast && !alongX ? 2 : margin);
           const hd = r.width / 2 + (!living && closeCoast && alongX ? 2 : margin);
@@ -3052,9 +3128,17 @@
       const openZoneIds = new Set(openSpots.map((q) => q.zone).filter(Boolean));
       for (const id of rec.visitedZones) openZoneIds.add(id);
       const denom = openSpots.length + foundSecrets;
+      const mapBounds=world.hinterland?{minX:world.harbour?.mapMinX ?? world.minX,maxX:world.maxX}:{};
+      if(world.harbour?.walkBeyond && rec.here){
+        const {x,z}=rec.here;
+        if(x<mapBounds.minX||x>mapBounds.maxX||z<0||z>world.len){
+          mapBounds.minX=Math.min(mapBounds.minX,x-180);mapBounds.maxX=Math.max(mapBounds.maxX,x+180);
+          mapBounds.minZ=Math.min(0,z-180);mapBounds.maxZ=Math.max(world.len,z+180);
+        }
+      }
       return {
         regionId: world.regionId, len: world.len, halfW: world.halfW,
-        ...(world.hinterland?{minX:world.harbour?.mapMinX ?? world.minX,maxX:world.maxX}:{}),
+        ...mapBounds,
         ground: world.ground, terrain: world.expeditionWetland ? {kind:'creek',half:56,pts:world.expeditionWetland.pts.map(p=>[p.x,p.z,p.w])} : world.terrain || null, streaming: L.streaming,
         zones, spots, spotsHidden, paths, landmarks, destinations: publicDestinations(world),
         here: rec.here || null,
@@ -3874,6 +3958,14 @@
           .map(([a,b,...rest]) => [a, b === berth.id ? apron.id : b, ...rest]);
         paths.push([apron.id, berth.id, 'narrow']);
         base = { ...base, spots: base.spots.map(q => q === berth ? { ...q, x: q.x - 505 } : q).concat(apron), paths };
+        const query=typeof URLSearchParams==='function' ? new URLSearchParams(globalThis.location?.search||'') : null;
+        if(query?.get('coastLiving')==='1' && query.get('coastArt')==='B' && query.get('harborLife')==='1'){
+          // Familiar coves are ordinary geographical features in this trial.
+          // Preserve spot IDs so the existing map can still read previous visits.
+          const names={cove:'潮風の入り江',palmcove:'ヤシの浜',cliffcave:'がけのどうくつ',wreckboat:'うちあげられたふね'};
+          base={...base,spots:base.spots.map(s=>s.secret?{...s,label:names[s.id]||s.label,secret:false,cam:'default'}:s),
+            paths:base.paths.map(([from,to,kind])=>[from,to,kind==='secret'?'narrow':kind])};
+        }
       } else if (regionId === 'jungle' && world3dOn(regionId, opts)) {
         const coast = [
           sp('islandPier','本土行きのりば',-1200,660,115,'path',0,{zone:'entry'}),
@@ -4490,6 +4582,16 @@
       if(world.hinterland?.lift)world.obstacles.push(...world.hinterland.lift.solids);
       if(world.tidalGrotto)world.obstacles.push(...world.tidalGrotto.solids);
       if (detailedBeach(world)) seatStrandTrees(world);
+      if(world.harbour?.artStudy?.coastLiving && world.hinterland){
+        // Inland parcels are private copies. Their spot references also belong
+        // to roads and the map, so update each copied place in situ.
+        const labels={'inland-city-obs':'港を望む展望台','inland-home-pond':'柳の池'};
+        for(const place of world.spots)if(place.id.startsWith('inland-')&&place.secret){
+          place.secret=false;place.label=labels[place.id]||place.label;
+        }
+        world.paths=world.paths.map(p=>p[2]==='secret'?[p[0],p[1],'narrow']:p);
+        for(const seg of world.segments)if(seg.kind==='secret')seg.kind='narrow';
+      }
       world.collision = buildCollisionGrid(world.obstacles);
       world.moodSpots = world.spots.filter((q) => q.mood);   // ばしょ ごとの きぶん(ふつうは 0〜3 こ)
       // あたりはんていは じゅうみんの あとに つくるので、うまれた ばしょが 木や
@@ -5249,7 +5351,13 @@
     // みずぎわの よこいち(z の ところの みずと りくの さかいめ)
     function shoreX(world, z) {
       const t = world.terrain; if (!t || t.kind !== 'coast') return null;
-      const pts = t.pts; if (z <= pts[0][1]) return pts[0][0]; if (z >= pts[pts.length - 1][1]) return pts[pts.length - 1][0];
+      const pts = t.pts;
+      if(world.harbour?.artStudy?.coastLiving && world.hinterland && (z<0 || z>world.len)){
+        const delta=z<0?z:z-world.len,origin=z<0?pts[0][0]:pts[pts.length-1][0];
+        const blend=Math.min(1,Math.abs(delta)/800);
+        return origin+blend*(270*Math.sin(delta/890)+130*Math.sin(delta/430));
+      }
+      if (z <= pts[0][1]) return pts[0][0]; if (z >= pts[pts.length - 1][1]) return pts[pts.length - 1][0];
       for (let i = 0; i < pts.length - 1; i++) { const [ax, az] = pts[i], [bx, bz] = pts[i + 1]; if (z >= az && z <= bz) return ax + (bx - ax) * ((z - az) / (bz - az || 1)); }
       return pts[pts.length - 1][0];
     }
@@ -5349,6 +5457,18 @@
         reefShelfY(world,x,z)!==null)return 0;
       return coastBedDepth(world,x,z,bank);
     }
+    function coastFootSurface(world,x,z,onPath){
+      const h=world.harbour;
+      if(harbourDeckY(pierAtZ(h,z),x,z)!==null || h.facilities?.some(f=>
+        Math.abs(x-f.x)<f.width/2 && Math.abs(z-f.z)<f.depth/2))return 'timber';
+      const court=h.artStudy?.beaconCourt;
+      if(reefShelfY(world,x,z)!==null || court && Math.hypot(x-court.x,z-court.z)<court.radius)return 'stone';
+      if(coastWadeDepth(world,x,z)>2)return 'splash';
+      const outer=h.walkBeyond;
+      if(outer?.outside(x,z))return x-shoreX(world,z)<280?'sand':onPath?'earth':'grass';
+      if(world.hinterland?.mask(x,z)>.45)return onPath?'earth':'grass';
+      return 'sand';
+    }
     function wadingShore(world,x,z,bank) {
       if(x>=bank || coastBedDepth(world,x,z,bank)<=COAST_WADING_DEPTH)return x;
       // Find the first walkable point on the actual triangulated seabed.
@@ -5370,10 +5490,12 @@
     function clampToWorld(pt, world) {
       const hw = world.halfW || RULES.xBound;
       let lo = world.minX != null ? world.minX : -hw, hi = world.maxX != null ? world.maxX : hw;
+      const openLand=!!(world.harbour?.artStudy?.coastLiving && world.hinterland);
+      if(openLand){lo=-Infinity;hi=Infinity;}
       const sx = shoreX(world, pt.z);
       if(world.hinterland){
         const h=world.hinterland;
-        hi=Math.min(hi,h.extent(pt.z));
+        if(!openLand)hi=Math.min(hi,h.extent(pt.z));
         if(h.dry){
           const dry=h.dry,dist=dry.poolRadius(pt.x,pt.z);
           if(dist<.84){
@@ -5420,7 +5542,7 @@
       }
       const dock = pierAtZ(world.harbour, pt.z);
       if (dock && Math.abs(pt.z - dock.z) <= dock.halfWidth - 8) lo = Math.min(lo, dock.end + 8);
-      pt.x = clamp(pt.x, lo, hi); pt.z = clamp(pt.z, RULES.zMargin, (world.hinterland?.northLimit(pt.x)??world.len) - RULES.zMargin); return pt;
+      pt.x = clamp(pt.x, lo, hi); if(!openLand)pt.z = clamp(pt.z, RULES.zMargin, (world.hinterland?.northLimit(pt.x)??world.len) - RULES.zMargin); return pt;
     }
     // 地区の きぶん(mood)を いちで まぜる: ちかい 地区ほど つよく(きょりの 2じょうの ぎゃくすう)。three.js でも おなじ 値で きり・あかるさを きめられる
     const MOOD_DEFAULT = { light: 1, fog: 0, tint: null, walls: 1, anim: null, open: 1 };
@@ -6011,6 +6133,9 @@
         }
         curZoneId = null;
         gates = world.landscapeWeight ? [] : regionGates(regionId, world);
+        // This coast already contains the mainland settlements on its terrain.
+        if(world.harbour?.artStudy?.coastLiving && world.hinterland)
+          gates=gates.filter(g=>g.way!=='walk');
         if (world.hinterland?.lift) {
           const station=world.hinterland.lift.platform;
           const original=regionGates('countryside',{spots:[{...station,id:'skyland'}]})
@@ -6111,22 +6236,16 @@
               player.moving=false;player.speed=0;
               if(!player.shoreLimitNoted){events.push({type:'wade-limit'});player.shoreLimitNoted=true;}
             }
-            const bank=shoreX(world,player.z);
-            const sand=player.x<bank+140 && !world.harbour.facilities?.some(f=>
-              Math.abs(player.x-f.x)<f.width/2 && Math.abs(player.z-f.z)<f.depth/2) &&
-              harbourDeckY(pierAtZ(world.harbour,player.z),player.x,player.z)===null &&
-              reefShelfY(world,player.x,player.z)===null;
-            if(sand){
-              player.coastStride=(player.coastStride||0)+travelled;
-              const stride=48+9*(player.runBlend||0);
-              if(player.coastStride>=stride){
-                player.coastStride%=stride;
-                const side=player.coastFoot?.side===1?-1:1;
-                const wet=coastWadeDepth(world,player.x,player.z)>2;
-                player.coastFoot={x:player.x+side*8*mz/m,z:player.z-side*8*mx/m,side,wet};
-                events.push({type:'strand-step',wet});
-              }
-            }else player.coastStride=0;
+            player.coastStride=(player.coastStride||0)+travelled;
+            const stride=48+9*(player.runBlend||0);
+            if(player.coastStride>=stride){
+              player.coastStride%=stride;
+              const side=player.coastFoot?.side===1?-1:1;
+              const surface=coastFootSurface(world,player.x,player.z,player.onPath);
+              const wet=surface==='splash';
+              player.coastFoot={x:player.x+side*8*mz/m,z:player.z-side*8*mx/m,side,wet};
+              events.push({type:'strand-step',wet,surface});
+            }
           }
           player.heading = Math.atan2(mx, mz); player.face = rx * mx + rz * mz < -0.2 ? -1 : rx * mx + rz * mz > 0.2 ? 1 : player.face;
           if(player.moving)player.bob += dt * (1 + .65 * (player.runBlend || 0));
@@ -10041,15 +10160,16 @@
     function mapLayout(md, W, H, zoom, panX, panY) {
       const P = MAP_TUNING.pad;
       const left=md.minX??-md.halfW,right=md.maxX??md.halfW;
-      const wW = right-left, wH = md.len;
+      const low=md.minZ??0,high=md.maxZ??md.len;
+      const wW = right-left, wH = high-low, middleZ=(low+high)/2;
       const base = Math.min((W - P * 2) / wW, (H - P * 2) / wH);
       const s = base * zoom;
       const cx = W / 2 + panX - (right+left)*s/2, cy = H / 2 + panY;
       // よこ: せかいの x そのまま。たて: おくへ いくほど うえ(あるいて きた ほうが した)
       const toX = (x) => cx + x * s;
-      const toY = (z) => cy + (wH / 2 - z) * s;
+      const toY = (z) => cy + (middleZ - z) * s;
       return { s, toX, toY, base, W, H,
-        fromX: (px) => (px - cx) / s, fromZ: (py) => wH / 2 - (py - cy) / s };
+        fromX: (px) => (px - cx) / s, fromZ: (py) => middleZ - (py - cy) / s };
     }
 
     // ちずを かく。もどり値は「タップで あたった スポット」を しらべる ための ひょう
@@ -12145,7 +12265,7 @@
         if(sim.player.coastBedRise && now-sim.player.coastBedRise.began>=360)delete sim.player.coastBedRise;
         const events = sim.step(dt, sim.player.coastBedRest ? {x:0,y:0} : pad.vector(), renderer.is3D);
         for(const event of events){
-          if(event.type==='strand-step')sfx(event.wet?'coastWade':'coastSand');
+          if(event.type==='strand-step')sfx('coast-step-'+event.surface);
           if(event.type==='wade-limit')showBanner('ここからは 水がふかいよ。浜にそって 歩けるよ。',2700);
         }
         if(destination?.waypoints || frame%6===0)updateGuide();
@@ -12200,8 +12320,9 @@
           Math.max(0,Math.abs(sim.player.z-r.z)-r.depth/2))<75) : -1;
         let venue=room?.label;
         if(!venue && renderer.is3D && seaLiving()){
-          const study=sim.world.harbour.artStudy,stall=study.marketStall;
-          if(stall){
+          const study=sim.world.harbour.artStudy,stall=study.marketStall,court=study.beaconCourt;
+          if(court && Math.hypot(sim.player.x-court.x,sim.player.z-court.z)<court.radius-3)venue='灯台・灯守の部屋';
+          if(!venue && stall){
             const dx=sim.player.x-stall.x,dz=stall.z-sim.player.z;
             const c=Math.cos(stall.yaw),s=Math.sin(stall.yaw);
             if(Math.abs(dx*c-dz*s)<178 && Math.abs(dx*s+dz*c)<196)venue='魚市場・浜の競り場';
@@ -12214,10 +12335,16 @@
               const hall=sim.world.harbour.facilities.find(f=>f.use==='fish'),p=sim.player;
               if(hall && Math.abs(p.x-hall.x)<hall.width*.5+32 && p.z<hall.z &&
                   p.z>hall.z-hall.depth*.5-156)venue='魚市場通り';
+              if(hall && Math.abs(p.x-hall.x)<hall.width*.5+21 && p.z>=hall.z+hall.depth*.5 &&
+                  p.z<hall.z+hall.depth*.5+182)venue='魚市場・浜の売り窓';
             }
           }
+          if(!venue && !ride && study.tackleShop && Math.abs(sim.player.x-study.tackleShop.x)<102 &&
+             Math.abs(sim.player.z-study.tackleShop.z)<107)venue='しおかぜ釣具店';
           if(!venue && !ride)venue=coastalParasolLabel(sim.world,sim.player.x,sim.player.z);
         }
+        const openLand=sim.world.harbour?.walkBeyond;
+        if(!venue && openLand?.outside(sim.player.x,sim.player.z))venue=openLand.biome(sim.player.x,sim.player.z);
         if(venue && spotEl.textContent!==venue) showSpot({label:venue});
         else if(!venue && lastCoastVenue) showSpot(sim.spot);
         lastCoastVenue=venue;
@@ -12244,7 +12371,7 @@
         const hint = sleeping ? 'すやすや……。「おきる」で また さんぽできるよ。' :
           bedside ? 'ふかふかの ベッド。ここで ひとやすみ できるよ。' : ride ? `【${(sim.spot && sim.spot.label) || ride.action}】${ride.verb || ride.action}`
           : shell ? (shell.hint || '波打ち際に貝が落ちている。')
-          : inlandFind ? '【'+(inlandFind.spot.startsWith('inland-city-')?sim.world.hinterland.city.label[sim.world.hinterland.city.roomAt(sim.player.x,sim.player.z)?.kind]||'庄内川のまち':sim.spot?.label||(inlandFind.spot==='repair-workbench'?'舟大工の浜':inlandFind.spot.startsWith('inland-dry-')?'雨陰の台地':'港の里山'))+'】'+inlandFind.label+'。'
+          : inlandFind ? '【'+(inlandFind.spot.startsWith('inland-city-')?sim.world.hinterland.city.label[sim.world.hinterland.city.roomAt(sim.player.x,sim.player.z)?.kind]||'庄内川のまち':venue||sim.spot?.label||(inlandFind.spot==='repair-workbench'?'舟大工の浜':inlandFind.spot.startsWith('inland-dry-')?'雨陰の台地':'港の里山'))+'】'+inlandFind.label+'。'
           : shoreFind ? '【'+(sim.spot?.label||'水源の道')+'】'+shoreFind.label+'。'
           : room ? '【'+room.label+'】'+(shelf>=0?'近くの品を調べられる。':'棚に近づいてみよう。')
           : nearest ? `${nearest.label}が ${VERBS[nearest.behavior] || 'いる'}` : venue ? `【${venue}】${HINT_DEFAULT}` : sim.spot ? `【${sim.spot.label}】${sim.spot.secret ? 'ひみつの ばしょ。' : ''}${HINT_DEFAULT}` : sim.zone ? `【${sim.zone.label}】${HINT_DEFAULT}` : HINT_DEFAULT;
@@ -12674,7 +12801,11 @@
         bagButton.style.cssText='position:absolute;right:8px;bottom:55px;z-index:4;min-height:42px;padding:5px 11px;border:1px solid #e4dbc578;border-radius:18px;color:#fff9ec;background:#293b32dc';
         bagButton.onclick=async()=>{
           const {openBeachSheet}=await import('./art/coast/beach-bag.mjs');
-          if(running && !document.querySelector('dialog.beach-sheet[open]'))openBeachSheet('bag',{signal:beachBagScope.signal,onEat:()=>window.dispatchEvent(new Event('meguru-beach-meal'))});
+          if(running && !document.querySelector('dialog.beach-sheet[open]'))openBeachSheet('bag',{
+            signal:beachBagScope.signal,onEat:()=>window.dispatchEvent(new Event('meguru-beach-meal')),
+            landmarks:sim.world.harbour?.artStudy?.shoreDirections?.(sim.player),
+            guide:place=>{destination={x:place.x,z:place.z,label:place.label,region:sim.world.regionId};guide.hidden=false;updateGuide();}
+          });
         };
         wrap.append(bagButton);
       }

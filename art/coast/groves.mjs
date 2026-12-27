@@ -553,7 +553,7 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
   }
   const trunks=[0,1,2].map(i=>palm(i,false)), silhouettes=[0,1,2].map(i=>palm(i,true));
   const plants=[0,1,2].map(groundKit), rows=new Map();
-  const shades=[], rests=[];
+  const shades=[], rests=[], bases=[];
   const crown=harborLife?[laurel(false),laurel(true),laurel(false,true),laurel(true,true)]:null;
   if(harborLife)plants.push(beachLily());
   if(living)for(const fern of [false,true]){
@@ -600,8 +600,12 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
         const variant=(coral?1:0)+(site?.permanent?2:0);
         if(!shades[variant]){
           const mesh=model();strandParasol(T,mesh.face,coral);
-          if(site)strandSocket(mesh.face,site.permanent);
           shades[variant]=mesh.finish();
+        }
+        if(site){
+          const key=site.permanent?1:0;
+          if(!bases[key]){const mesh=model();strandSocket(mesh.face,site.permanent);bases[key]=mesh.finish();}
+          record('ballast',key,ob.x,ob.z,(M.ACTOR_SIZE||90)*1.83,ob.rot||0);
         }
         if(site?.rest){
           const {x,z,yaw,chair}=site.rest,key=chair?1:0;
@@ -843,8 +847,8 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
         temp.scale.x*=width;temp.scale.z*=.96+.10*Math.cos(s.x*.061-s.z*.035);
       }
       temp.rotation.set(0,s.yaw,0);temp.updateMatrix();
-      if(row.type==='seating' && row.variant===0 || row.type==='grass' && row.variant===4){
-        // Shear only the height of this towel into the ground tangent.
+      if(row.type==='ballast' || row.type==='seating' && row.variant===0 || row.type==='grass' && row.variant===4){
+        // The towel, ballast feet and fallen leaves lie along the local ground tangent.
         const dx=(yAt(s.x+16,s.z)-yAt(s.x-16,s.z))/32;
         const dz=(yAt(s.x,s.z+16)-yAt(s.x,s.z-16))/32, e=temp.matrix.elements;
         e[1]=dx*e[0]-dz*e[2];e[9]=dx*e[8]-dz*e[10];e[13]+=.75;
@@ -887,6 +891,7 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
     if(living)for(const i of [4,5])batch('grass',i,plants[i],false);
     shades.forEach((geo,i)=>batch('parasol',i,geo,false));
     rests.forEach((geo,i)=>batch('seating',i,geo,false));
+    bases.forEach((geo,i)=>batch('ballast',i,geo,false));
   }
   let lastBand,lastColumn;
   const frustum=new T.Frustum(),projection=new T.Matrix4(),cameraPose=new T.Vector3(Infinity,0,0),orientation=new T.Quaternion();
@@ -933,7 +938,7 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
             row.fullLeaves=near;
           }
           if(b.type==='grass' && !near)continue;
-          if(b.type==='parasol'||b.type==='seating'){if(delta>4 || lateral>4)continue;}
+          if(b.type==='parasol'||b.type==='seating'||b.type==='ballast'){if(delta>4 || lateral>4)continue;}
           else if(b.type!=='grass' && (b.far ? near || delta>6 || lateral>5 : !near))continue;
         } else if(b.far ? delta<2||delta>7 : delta>1)continue;
         if(viewCull && !frustum.intersectsBox(row.bounds)){

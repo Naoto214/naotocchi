@@ -109,11 +109,6 @@
     }
     const N = (n) => 440 * Math.pow(2, (n - 69) / 12);
     const SFX = {
-      coastSand: () => noise(.085,{filter:'bandpass',freq:1250+Math.random()*380,freqEnd:620,vol:.042}),
-      coastWade: () => {
-        noise(.10,{filter:'bandpass',freq:610,freqEnd:340,vol:.105});
-        noise(.16,{filter:'bandpass',freq:2200+Math.random()*410,freqEnd:920,vol:.075,delay:.027});
-      },
       tap: () => tone(N(84), 0.05, { type: 'square', vol: 0.05 }),
       open: () => { tone(N(76), 0.07, { type: 'triangle', vol: 0.12 }); tone(N(83), 0.1, { type: 'triangle', vol: 0.12, delay: 0.06 }); },
       close: () => { tone(N(83), 0.07, { type: 'triangle', vol: 0.1 }); tone(N(76), 0.1, { type: 'triangle', vol: 0.1, delay: 0.06 }); },
@@ -139,8 +134,36 @@
       love: () => { [76, 79, 83, 88].forEach((n, i) => tone(N(n), 0.22, { type: 'sine', vol: 0.12, delay: i * 0.12 })); },
       tick: () => tone(N(96), 0.03, { type: 'square', vol: 0.04 }),
     };
+    // Six pairs of real surface contacts are loaded only while walking the private coast.
+    const stepRecordings=new Map(), stepTake=new Map();
+    const stepLevels={sand:.35,earth:.32,grass:.31,timber:.28,stone:.28,splash:.52};
+    async function coastalStep(surface){
+      const c=ctx;
+      if(!c || document.hidden || !unlocked || !sfxOn() || !Object.hasOwn(stepLevels,surface))return;
+      const began=performance.now();
+      let entry=stepRecordings.get(surface);
+      if(!entry || entry.failedUntil && began>=entry.failedUntil){
+        entry={};
+        entry.ready=fetch('art/coast/steps/'+surface+'.mp3').then(response=>{
+          if(!response.ok)throw Error('Footstep unavailable');
+          return response.arrayBuffer();
+        }).then(data=>c.decodeAudioData(data)).catch(()=>{entry.failedUntil=performance.now()+10000;return null;});
+        stepRecordings.set(surface,entry);
+      }
+      const buffer=await entry.ready;
+      if(!buffer || performance.now()-began>165 || document.hidden || c.state!=='running' || !sfxOn())return;
+      const take=1-(stepTake.get(surface)??1);
+      stepTake.set(surface,take);
+      const source=c.createBufferSource(),gain=c.createGain();
+      source.buffer=buffer;gain.gain.value=stepLevels[surface];source.connect(gain);gain.connect(sfxBus);
+      source.onended=()=>{source.disconnect();gain.disconnect();};
+      source.start(0,take*.8,.78);
+    }
     let lastSfxAt = {};
     function play(name) {
+      if(typeof name==='string' && name.startsWith('coast-step-')){
+        void coastalStep(name.slice(11)).catch(()=>{});return;
+      }
       const fn = SFX[name]; if (!fn || !unlocked || !sfxOn()) return;
       const now = performance.now();
       // おなじ おとの れんだは 40ms に 1かいまで
