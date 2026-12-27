@@ -1,0 +1,348 @@
+{
+  "startedUtc": "2026-12-27T02:55:53.631559+00:00",
+  "system": "Linux x86_64",
+  "cpuMax": "400000 100000",
+  "platform": "Linux WebKit, iPhone 13 viewport, software WebGL, DPR 1. Isolated fresh browser per leg. No physical iPhone.",
+  "routes": [
+    [
+      "market",
+      806,
+      994,
+      5290,
+      -143
+    ],
+    [
+      "strand-forest",
+      786,
+      974,
+      3090,
+      -54
+    ]
+  ],
+  "method": "ABBA. Each route has 5s plus 12 completed-frame warmup. Fixed normal-strength 0.49 stick at sim.step on its usual frame loop, dry level segment, normal gameplay camera, preset bearing and buffer size. No teleporting or extra render calls during sampling. Completed frames only. P95 is nearest rank. PSS is Linux WebKit content-process RAM after each leg, excludes other processes and GPU memory.",
+  "release": "Preserved v40 package and v41 with ordered camera frustum submission from dcb58fca. While the last pair ran, the shared character presenter was adjusted in 50579c69 for rest/meal paths. Both measured v41 routes use a walking character and the same coastal geometry, shading and camera-frustum implementation.",
+  "notes": "iPhone 13 layout and Linux WebKit with software rendering. The WebGL renderer name returned by mobile emulation is not a physical Apple GPU. Fresh local browser for each of four runs. CPU time was shared with development and touch verification. PSS is the proportional RAM of the Linux WebKit content process. It excludes separately hosted browser and GPU memory and is not a phone memory limit.",
+  "runs": [
+    {
+      "version": "v40",
+      "browser": "26.5",
+      "loadSec": 21.86,
+      "routes": [
+        {
+          "route": "market",
+          "elapsedSec": 20.11,
+          "submittedIntervals": 56,
+          "fps": 2.79,
+          "p95Ms": 505,
+          "medianDrawCalls": 116.0,
+          "medianTriangles": 165350,
+          "medianGpuGeometries": 142,
+          "medianTextures": 41,
+          "linuxContentPssMiB": [
+            840.4
+          ],
+          "gameDistance": 363,
+          "simulationSec": 2.85,
+          "laneOffset": 0,
+          "maxRunBlend": 0,
+          "turns": 1,
+          "skippedSubmissions": 0,
+          "buffers": [
+            [
+              338,
+              323
+            ],
+            [
+              338,
+              323
+            ]
+          ]
+        },
+        {
+          "route": "strand-forest",
+          "elapsedSec": 20.11,
+          "submittedIntervals": 65,
+          "fps": 3.23,
+          "p95Ms": 504,
+          "medianDrawCalls": 79,
+          "medianTriangles": 154186,
+          "medianGpuGeometries": 150,
+          "medianTextures": 42,
+          "linuxContentPssMiB": [
+            847.4
+          ],
+          "gameDistance": 420,
+          "simulationSec": 3.3,
+          "laneOffset": 0,
+          "maxRunBlend": 0,
+          "turns": 2,
+          "skippedSubmissions": 0,
+          "buffers": [
+            [
+              338,
+              323
+            ],
+            [
+              338,
+              323
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "version": "v41",
+      "browser": "26.5",
+      "loadSec": 22.7,
+      "routes": [
+        {
+          "route": "market",
+          "elapsedSec": 20.01,
+          "submittedIntervals": 58,
+          "fps": 2.9,
+          "p95Ms": 524,
+          "medianDrawCalls": 112,
+          "medianTriangles": 163463,
+          "medianGpuGeometries": 139,
+          "medianTextures": 43,
+          "linuxContentPssMiB": [
+            807.2
+          ],
+          "gameDistance": 376,
+          "simulationSec": 2.95,
+          "laneOffset": 0,
+          "maxRunBlend": 0,
+          "turns": 1,
+          "skippedSubmissions": 0,
+          "buffers": [
+            [
+              338,
+              323
+            ],
+            [
+              338,
+              323
+            ]
+          ]
+        },
+        {
+          "route": "strand-forest",
+          "elapsedSec": 20.2,
+          "submittedIntervals": 59,
+          "fps": 2.92,
+          "p95Ms": 593,
+          "medianDrawCalls": 82.5,
+          "medianTriangles": 158856,
+          "medianGpuGeometries": 149,
+          "medianTextures": 43,
+          "linuxContentPssMiB": [
+            821.5
+          ],
+          "gameDistance": 382,
+          "simulationSec": 3.0,
+          "laneOffset": 0,
+          "maxRunBlend": 0,
+          "turns": 1,
+          "skippedSubmissions": 0,
+          "buffers": [
+            [
+              338,
+              323
+            ],
+            [
+              338,
+              323
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "version": "v41",
+      "browser": "26.5",
+      "loadSec": 27.89,
+      "routes": [
+        {
+          "route": "market",
+          "elapsedSec": 20.28,
+          "submittedIntervals": 56,
+          "fps": 2.76,
+          "p95Ms": 514,
+          "medianDrawCalls": 113.0,
+          "medianTriangles": 163473,
+          "medianGpuGeometries": 139,
+          "medianTextures": 43,
+          "linuxContentPssMiB": [
+            866.6
+          ],
+          "gameDistance": 363,
+          "simulationSec": 2.85,
+          "laneOffset": 0,
+          "maxRunBlend": 0,
+          "turns": 1,
+          "skippedSubmissions": 0,
+          "buffers": [
+            [
+              338,
+              323
+            ],
+            [
+              338,
+              323
+            ]
+          ]
+        },
+        {
+          "route": "strand-forest",
+          "elapsedSec": 20.1,
+          "submittedIntervals": 70,
+          "fps": 3.48,
+          "p95Ms": 488,
+          "medianDrawCalls": 83.5,
+          "medianTriangles": 159018,
+          "medianGpuGeometries": 149,
+          "medianTextures": 44,
+          "linuxContentPssMiB": [
+            868.5
+          ],
+          "gameDistance": 452,
+          "simulationSec": 3.55,
+          "laneOffset": 0,
+          "maxRunBlend": 0,
+          "turns": 2,
+          "skippedSubmissions": 0,
+          "buffers": [
+            [
+              338,
+              323
+            ],
+            [
+              338,
+              323
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "version": "v40",
+      "browser": "26.5",
+      "loadSec": 18.92,
+      "routes": [
+        {
+          "route": "market",
+          "elapsedSec": 20.3,
+          "submittedIntervals": 56,
+          "fps": 2.76,
+          "p95Ms": 528,
+          "medianDrawCalls": 116.0,
+          "medianTriangles": 166588,
+          "medianGpuGeometries": 142,
+          "medianTextures": 41,
+          "linuxContentPssMiB": [
+            817.2
+          ],
+          "gameDistance": 363,
+          "simulationSec": 2.85,
+          "laneOffset": 0,
+          "maxRunBlend": 0,
+          "turns": 1,
+          "skippedSubmissions": 0,
+          "buffers": [
+            [
+              338,
+              323
+            ],
+            [
+              338,
+              323
+            ]
+          ]
+        },
+        {
+          "route": "strand-forest",
+          "elapsedSec": 20.18,
+          "submittedIntervals": 58,
+          "fps": 2.87,
+          "p95Ms": 591,
+          "medianDrawCalls": 78.5,
+          "medianTriangles": 154188,
+          "medianGpuGeometries": 150,
+          "medianTextures": 41,
+          "linuxContentPssMiB": [
+            820.0
+          ],
+          "gameDistance": 376,
+          "simulationSec": 2.95,
+          "laneOffset": 0,
+          "maxRunBlend": 0,
+          "turns": 1,
+          "skippedSubmissions": 0,
+          "buffers": [
+            [
+              338,
+              323
+            ],
+            [
+              338,
+              323
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "pooled": {
+    "v40": {
+      "market": {
+        "fps": 2.77,
+        "p95Ms": 516,
+        "medianDrawCalls": 116.0,
+        "medianTriangles": 165458,
+        "contentPssMiB": [
+          840.4,
+          817.2
+        ]
+      },
+      "strand-forest": {
+        "fps": 3.05,
+        "p95Ms": 569,
+        "medianDrawCalls": 79,
+        "medianTriangles": 154186,
+        "contentPssMiB": [
+          847.4,
+          820.0
+        ]
+      }
+    },
+    "v41": {
+      "market": {
+        "fps": 2.83,
+        "p95Ms": 514,
+        "medianDrawCalls": 113,
+        "medianTriangles": 163463,
+        "contentPssMiB": [
+          807.2,
+          866.6
+        ]
+      },
+      "strand-forest": {
+        "fps": 3.2,
+        "p95Ms": 538,
+        "medianDrawCalls": 83.0,
+        "medianTriangles": 159007,
+        "contentPssMiB": [
+          821.5,
+          868.5
+        ]
+      }
+    }
+  },
+  "hostLoad": {
+    "method": "4 s wall-clock observations while at least one content process was active. Four shared CPU cores. Median usage below is in equivalent cores.",
+    "samples": 68,
+    "medianRunnerCores": 1.085,
+    "medianOtherBrowserCores": 1.71,
+    "medianOtherBuildOrTestCores": 0.915
+  }
+}
