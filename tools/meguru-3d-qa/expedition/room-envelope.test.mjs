@@ -33,25 +33,27 @@ test('all six occupied ground floors have a continuously backed ceiling, clear d
       const player={x:f.x+f.width*px,z:f.z+f.depth*pz};
       for(const pitch of [-1.1,-.06,.42,1.28]){
         for(let n=0;n<16;n++){
-          const pose=coastalRoomEye(interior,player,n*Math.PI/8,pitch);
-          const localEye=new T.Vector3(pose.x-f.x,pose.y,pose.z+f.z);
-          const pivot=new T.Vector3(player.x-f.x,137,f.z-player.z);
-          if(!bounds.some(box=>box.containsPoint(pivot)))
-            assert.ok(!bounds.some(box=>box.containsPoint(localEye)),'camera entered furniture '+f.spot);
-          assert.equal(pose.blend,1);
-          assert.ok(pose.y+pose.near < f.eaveHeight-12);
-          assert.ok(Math.abs(pose.x-f.x)<=f.width/2-8);
-          const eyeZ=-pose.z;
-          assert.ok(eyeZ<f.z+f.depth/2);
-          if(eyeZ<front){
-            const t=(player.z-front)/(player.z-eyeZ);
-            const across=player.x+(pose.x-player.x)*t;
-            assert.ok(Math.abs(across-f.doorX)<f.opening/2-12);
-            assert.ok(pose.y+pose.near<161);
-          }else{
-            ray.set(new T.Vector3(pose.x,pose.y,pose.z),up);
-            assert.ok(ray.intersectObject(lining).some(hit=> hit.point.y<=f.eaveHeight+2),
-              'ceiling closure '+f.spot+' yaw '+n+' pitch '+pitch);
+          for(const shoulder of [false,true]){
+            const pose=coastalRoomEye(interior,player,n*Math.PI/8,pitch,{},shoulder);
+            const localEye=new T.Vector3(pose.x-f.x,pose.y,pose.z+f.z);
+            const pivot=new T.Vector3(player.x-f.x,137,f.z-player.z);
+            if(!bounds.some(box=>box.containsPoint(pivot)))
+              assert.ok(!bounds.some(box=>box.containsPoint(localEye)),'camera entered furniture '+f.spot);
+            assert.equal(pose.blend,1);
+            assert.ok(pose.y+pose.near < f.eaveHeight-12);
+            assert.ok(Math.abs(pose.x-f.x)<=f.width/2-8);
+            const eyeZ=-pose.z;
+            assert.ok(eyeZ<f.z+f.depth/2);
+            if(eyeZ<front){
+              const t=(player.z-front)/(player.z-eyeZ);
+              const across=player.x+(pose.x-player.x)*t;
+              assert.ok(Math.abs(across-f.doorX)<f.opening/2-12);
+              assert.ok(pose.y+pose.near<161);
+            }else{
+              ray.set(new T.Vector3(pose.x,pose.y,pose.z),up);
+              assert.ok(ray.intersectObject(lining).some(hit=> hit.point.y<=f.eaveHeight+2),
+                'ceiling closure '+f.spot+' yaw '+n+' pitch '+pitch);
+            }
           }
         }
       }

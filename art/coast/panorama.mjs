@@ -116,12 +116,13 @@ function skyField(T,renderer,keep,uniforms,skyLookup,waterOnly=false) {
   };
 }
 
-function harborSea(skyLookup,baked,facets) {
+function harborSea(skyLookup,baked,facets,wading) {
   // The atlas stores two independent horizontal slopes plus a cellular foam
   // mask. Its mip chain filters out distant ripples without shimmer.
   return `${facets?'#define FACET_SUN 1\n':''}varying float depthM; varying vec3 point;
     uniform sampler2D rippleAtlas, bayFloor, islandCrests;
     uniform float rainfall;
+    ${wading?'uniform vec3 footWash[3];':''}
     uniform vec4 ridgeBounds;
     uniform float ridgeHeight;
     #ifdef FACET_SUN
@@ -166,6 +167,19 @@ function harborSea(skyLookup,baked,facets) {
       vec2 uv=point.xz*.006;
       vec3 wave=texture2D(rippleAtlas,uv+elapsed*(wind*.017+vec2(.007,0.))).rgb;
       vec2 slope=wave.rg-.5;
+      float pawRing=0.;
+      ${wading?`
+      if(depthM<240. && dist<800. && elapsed-footWash[0].z<1.45){
+        for(int i=0;i<3;i++){
+          float age=elapsed-footWash[i].z;
+          if(age<0. || age>1.45)continue;
+          vec2 foot=point.xz-footWash[i].xy;
+          float radius=length(foot),band=(radius-5.-age*34.)*.27;
+          float pulse=exp(-band*band)*(1.-smoothstep(.15,1.45,age));
+          slope+=foot/max(1.,radius)*band*pulse*.85;
+          pawRing+=pulse*(.24+.19*wave.b);
+        }
+      }`:''}
       float raindrop=0.;
       if(rainfall>.01 && dist<950.){
         // Each raindrop expands within its own world-space cell and dies before
@@ -397,9 +411,45 @@ function harborSea(skyLookup,baked,facets) {
       #endif
       float haze=smoothstep(2100.,9700.,dist);
       col=mix(col,horizon,haze*.83);
+      ${wading?'col=mix(col,vec3(.79,.92,.85)*(1.-.82*dark),min(.56,pawRing));':''}
       gl_FragColor=vec4(col,coverage);
       #include <colorspace_fragment>
     }`;
+}
+
+// A few airborne drops share one draw while a paw is actually landing.
+function makeFootSpray(T,scene,keep,uniforms){
+  const count=18,positions=new Float32Array(count*3),geom=keep(new T.BufferGeometry());
+  const attribute=new T.BufferAttribute(positions,3).setUsage(T.DynamicDrawUsage);
+  geom.setAttribute('position',attribute);
+  const material=keep(new T.ShaderMaterial({
+    transparent:true,depthWrite:false,
+    uniforms:{night:uniforms.dark},
+    vertexShader:`void main(){vec4 p=modelViewMatrix*vec4(position,1.);
+      gl_Position=projectionMatrix*p;gl_PointSize=clamp(490./max(1.,-p.z),1.,3.);}`,
+    fragmentShader:`uniform float night;void main(){float r=length(gl_PointCoord-.5);
+      if(r>.5)discard;gl_FragColor=vec4(mix(vec3(.78,.93,.92),vec3(.30,.42,.49),night),.80*(1.-smoothstep(.17,.5,r)));
+      #include <colorspace_fragment>
+    }`
+  }));
+  const drops=new T.Points(geom,material);drops.name='strand:wading-spray';drops.frustumCulled=false;
+  drops.visible=false;drops.renderOrder=1100;scene.add(drops);
+  return now=>{
+    let n=0;
+    for(const mark of uniforms.footWash.value){
+      const age=now-mark.z;
+      if(age<0 || age>.39)continue;
+      for(let j=0;j<6;j++){
+        const angle=j*2.39996+mark.x*.13,velocity=48+18*Math.sin(angle*1.6);
+        const y=3+age*(velocity-age*151);
+        if(y<3)continue;
+        const r=3+age*(24+j*3);
+        attribute.setXYZ(n++,mark.x+r*Math.cos(angle),y,mark.y+r*Math.sin(angle));
+      }
+    }
+    drops.visible=n>0;
+    if(n){attribute.needsUpdate=true;geom.setDrawRange(0,n);}
+  };
 }
 
 export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,renderer,headlandCache) {
@@ -469,6 +519,8 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
     uniforms.starVisibility={value:0};
     uniforms.summerSky={value:null};
     uniforms.rainfall={value:0};
+    if(world.harbour.artStudy.coastLiving)
+      uniforms.footWash={value:Array.from({length:3},()=>new T.Vector3(0,0,-1000))};
     uniforms.vessel={value:new T.Vector4(1e7,1e7,0,1)};
     uniforms.vesselUnit={value:M.ACTOR_SIZE};
     uniforms.bayFloor={value:image(new URL('./surfaces/bay-floor.webp',import.meta.url),false,true)};
@@ -710,7 +762,7 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
           point.x-=surf*10.*exp(-abs(depthM)*.008);
           point.y+=sin(point.x*.009+point.z*.004+elapsed)*(1.+.7*length(gust));
           gl_Position=projectionMatrix*modelViewMatrix*vec4(point,1.);}`,
-      fragmentShader:harborLife ? harborSea(reflectedSky,baked,!!world.hinterland) : `varying float depthM;varying vec3 point;uniform vec2 gust;uniform float surf;
+      fragmentShader:harborLife ? harborSea(reflectedSky,baked,!!world.hinterland,!!uniforms.footWash) : `varying float depthM;varying vec3 point;uniform vec2 gust;uniform float surf;
         ${skyLookup}
         void main(){
           vec2 p=point.xz;
@@ -775,6 +827,8 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
   const cullSurfaces=harborLife && options.get('coastSurface')!=='whole';
   const pending=cullSurfaces ? ['terrain','far-beach:arch-and-stacks','foreshore:granite'] : [];
   const visibleSurfaces=[];
+  const spray=uniforms.footWash ? makeFootSpray(T,scene,keep,uniforms) : null;
+  let previousFoot=null;
   return (air,seconds,env,player,camera)=>{
     // The intertidal shelf and the headland arrive from independent modules.
     for(let i=pending.length-1;i>=0;i--){
@@ -784,6 +838,16 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
       pending.splice(i,1);
     }
     for(const update of visibleSurfaces)update(camera);
+    if(spray){
+      const foot=player.coastFoot,now=uniforms.elapsed.value,marks=uniforms.footWash.value;
+      if(foot!==previousFoot){
+        previousFoot=foot;
+        if(foot?.wet && player.deckHeight==null){
+          marks[2].copy(marks[1]);marks[1].copy(marks[0]);marks[0].set(foot.x,-foot.z,now);
+        }
+      }
+      spray(now);
+    }
     gondola?.(player,env,air,seconds);
     if(uniforms.liftAltitude)uniforms.liftAltitude.value=player.deckHeight==null?0:T.MathUtils.smoothstep(camera.position.y,1100,4400);
     inland?.(player,env,air,seconds);

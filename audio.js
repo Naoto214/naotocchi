@@ -109,6 +109,11 @@
     }
     const N = (n) => 440 * Math.pow(2, (n - 69) / 12);
     const SFX = {
+      coastSand: () => noise(.085,{filter:'bandpass',freq:1250+Math.random()*380,freqEnd:620,vol:.042}),
+      coastWade: () => {
+        noise(.10,{filter:'bandpass',freq:610,freqEnd:340,vol:.105});
+        noise(.16,{filter:'bandpass',freq:2200+Math.random()*410,freqEnd:920,vol:.075,delay:.027});
+      },
       tap: () => tone(N(84), 0.05, { type: 'square', vol: 0.05 }),
       open: () => { tone(N(76), 0.07, { type: 'triangle', vol: 0.12 }); tone(N(83), 0.1, { type: 'triangle', vol: 0.12, delay: 0.06 }); },
       close: () => { tone(N(83), 0.07, { type: 'triangle', vol: 0.1 }); tone(N(76), 0.1, { type: 'triangle', vol: 0.1, delay: 0.06 }); },
