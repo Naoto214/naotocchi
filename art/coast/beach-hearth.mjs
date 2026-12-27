@@ -40,6 +40,17 @@ export function buildBeachHearth(T,scene,terr,keep,camp,part,batch){
     return {...s,y:level+18,angle};
   });
 
+  // Travelling companions have their own places. Woven mats sit on the sand
+  // clear of the occupied seats, the public path and the skewers.
+  const mats=[[-99,-47],[13,111]].map(([dx,dz],i)=>{
+    const x=camp.x+dx,z=camp.z+dz,level=terr.surfaceY(x,z);
+    const angle=Math.atan2(camp.x-x,z-camp.z);
+    part('box',i?'#c29d74':'#bca378',0,1,0,47,1.7,54);
+    for(const k of [-21,-17,17,21])part('box',i?'#8e6354':'#677d71',0,2.1,k,47,.65,1.8);
+    for(let k=-20;k<=20;k+=4)for(const side of [-1,1])part('box','#b9a17b',k,1.4,side*28,1.2,1,3.8);
+    const rug=batch({x,z},'beach:companion-mat-'+i);rug.rotation.y=angle;
+    return {x,z,y:level+2.4,angle};
+  });
   function makeNeighbour(s,i){
     const shirt=i?'#9e6049':'#4f797c',skin=i?'#c58f62':'#e3b18a';
     const dark=i?'#564435':'#433d35',cloth=i?'#5b635e':'#465966';
@@ -91,7 +102,7 @@ export function buildBeachHearth(T,scene,terr,keep,camp,part,batch){
   glow.position.copy(flame.position);glow.position.y+=3;glow.rotation.x=-Math.PI/2;glow.scale.setScalar(118);scene.add(glow);
   const tmp=new T.Object3D(),updating=glow.material.uniforms.level;
   return {
-    seats,spit:{x:camp.x,y:ground+spitY,z:camp.z-spitZ},
+    seats,mats,spit:{x:camp.x,y:ground+spitY,z:camp.z-spitZ},
     update(t,player,env,air){
       const near=Math.hypot(player.x-camp.x,player.z-camp.z)<920;
       const wet=env.weather==='rain'||env.weather==='snow',wind=Math.min(2,air?.wind||0);
@@ -140,4 +151,26 @@ export function sitAtFire(T,player,camp,seats){
       }
       holder.position.set(from.x+(s.x-from.x)*mix,groundY+(s.y-support-groundY)*mix+Math.sin(mix*Math.PI)*4,-from.z-(s.z-from.z)*mix);
     }};
+}
+
+// Companions keep their simulation positions and relationship state. An
+// arriving animal settles only after it has actually walked up to the circle.
+export function campCompany(T,camp,mats){
+  const seated=new Map();
+  function release(actor){
+    if(actor.coastFireSeat===seated.get(actor)?.pose)delete actor.coastFireSeat;
+    seated.delete(actor);
+  }
+  function clear(){for(const a of seated.keys())release(a);}
+  function update(player,party){
+    if(!player.coastFireSeat){clear();return;}
+    for(const a of seated.keys())if(!party.includes(a))release(a);
+    for(const a of party){
+      if(seated.has(a) || a.coastFireSeat || Math.hypot(a.x-camp.x,a.z-camp.z)>270)continue;
+      const free=mats.filter(s=>![...seated.values()].some(v=>v.seat===s));
+      if(!free.length)break;
+      sitAtFire(T,a,camp,free);seated.set(a,{pose:a.coastFireSeat,seat:a.coastFireSeat.seat});
+    }
+  }
+  return {update,clear};
 }

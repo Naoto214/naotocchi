@@ -1,5 +1,5 @@
 import {mountShoreAngling} from './shore-angling.mjs';
-import {sitAtFire} from './beach-hearth.mjs';
+import {sitAtFire,campCompany} from './beach-hearth.mjs';
 import {fish,finds,shellIds,privatePantry,operationId,tideInterval} from './beach-pantry.mjs';
 import {openBeachSheet} from './beach-bag.mjs';
 import {lifeLayout,addBeachProps} from './beach-props.mjs';
@@ -25,6 +25,8 @@ export function mountBeachLife(T,scene,terr,keep,world,layout,pieces,trial,legac
   const pantry=privatePantry(),props=addBeachProps(T,scene,terr,keep,layout);
   const angler=mountShoreAngling(T,scene,world,M,terr,keep,trial,pantry,signal,banner,name=>legacy.notes.record(name));
   const pickups=[...props.debris,...props.shells];
+  const company=campCompany(T,layout.camp,props.mats);
+  trial.seatCompanions=company.update;
   const stall=world.harbour.artStudy.tackleShop;
   // Use only visible, currently harvestable shells for a bearing from the bag.
   world.harbour.artStudy.shoreDirections=player=>{
@@ -133,6 +135,7 @@ export function mountBeachLife(T,scene,terr,keep,world,layout,pieces,trial,legac
     if(performance.now()-lastStock>2500){lastStock=performance.now();displayStock();}
   }
   signal.addEventListener('abort',()=>{
+    company.clear();delete trial.seatCompanions;
     if(lastPlayer)delete lastPlayer.coastFireSeat;
     delete world.harbour.artStudy.shoreDirections;
   },{once:true});

@@ -4,7 +4,7 @@ import * as T from '../../../vendor/three-0.170.0/three.module.min.js';
 import {harness} from '../../../tests/helpers/runtime-harness.cjs';
 import {terrainGrid} from '../../../meguru-3d.mjs';
 import {lifeLayout,addBeachProps} from '../../../art/coast/beach-props.mjs';
-import {sitAtFire} from '../../../art/coast/beach-hearth.mjs';
+import {sitAtFire,campCompany} from '../../../art/coast/beach-hearth.mjs';
 
 const h=harness({deterministic:true,fullDisplay:true});
 h.sandbox.URLSearchParams=URLSearchParams;
@@ -60,4 +60,37 @@ test('people sit on actual supports around the fire and the trail remains open',
   assert.equal(scene.getObjectByName('beach:flame').visible,false);assert.equal(neighbour.visible,false);
   props.update(9,actor,{weather:'sunny',time:'evening'},{wind:1});
   assert.equal(scene.getObjectByName('beach:flame').visible,true);assert.equal(neighbour.visible,true);
+});
+
+test('receiving the fish is separated from turning it; the centre remains pierced by the spit on either face',async()=>{
+  const {worktopCatch}=await import('../../../art/coast/fish-counter.mjs');
+  const elements=new Map();
+  const fakeBatch=name=>({
+    quad(){},rod(){},tri(){},finish(){
+      const m=new T.Mesh(new T.BoxGeometry(33,6,9));
+      elements.set(name,m);return m;
+    }
+  });
+  const k=worktopCatch(T,new T.Scene(),v=>v,fakeBatch);
+  k.place('grill','kisu',12,51,20);
+  const m=elements.get('worktop-kisu'),centre=6*.55*.65;
+  const before=new T.Vector3(0,centre,0);
+  assert.ok(m.localToWorld(before).distanceTo(new T.Vector3(12,51,-20))<1e-5);
+  k.turn();await new Promise(resolve=>setTimeout(resolve,650));k.update();
+  assert.ok(m.rotation.x>Math.PI);
+  const after=new T.Vector3(0,centre,0);assert.ok(m.localToWorld(after).distanceTo(new T.Vector3(12,51,-20))<1e-5);
+  k.serve();k.clear();assert.equal(m.visible,false);
+});
+
+
+test('two existing companions share the circle on separate mats; absent or distant visitors keep walking',()=>{
+  const camp=layout.camp,player={x:camp.x+22,z:camp.z+118};
+  sitAtFire(T,player,camp,props.seats);
+  const group=campCompany(T,camp,props.mats);
+  const near={x:camp.x-69,z:camp.z+98},second={x:camp.x-146,z:camp.z-6},far={x:camp.x+600,z:camp.z+20};
+  group.update(player,[near,far]);assert.ok(near.coastFireSeat);assert.equal(far.coastFireSeat,undefined);
+  group.update(player,[near,second]);assert.notEqual(near.coastFireSeat.seat,second.coastFireSeat.seat);
+  assert.ok(props.mats.includes(near.coastFireSeat.seat));assert.ok(props.mats.includes(second.coastFireSeat.seat));
+  group.update(player,[second]);assert.equal(near.coastFireSeat,undefined);
+  delete player.coastFireSeat;group.update(player,[second]);assert.equal(second.coastFireSeat,undefined);
 });
