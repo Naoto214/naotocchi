@@ -27,8 +27,8 @@ with sync_playwright() as pw:
  for(let i=0;i<2;i++)await p.commit({kind:'buy',species:'aji'},operationId());}""")
     for method in ['grill','fillet']:
         pg.evaluate("""m=>{const r=__meguruRun,S=r.renderer.char3dPresenter.scene;
-    if(m==='grill'){const p=S.getObjectByName('beach:fire-ring').position;r.setPlayer(p.x-40,-p.z-57);
-      r.sim.camera.yaw=.49;r.sim.camera.pitch=.31;}
+    if(m==='grill'){const p=S.getObjectByName('beach:fire-ring').position;r.setPlayer(p.x+106,-p.z+78);
+      r.sim.camera.yaw=-2.18;r.sim.camera.pitch=.31;}
     else{const f=r.world.harbour.facilities.find(f=>f.use==='fish').fixtures[1];
       r.setPlayer(f.x-10,f.z-f.depth/2-43);r.sim.camera.yaw=.18;r.sim.camera.pitch=.25;}
     r.player.heading=r.sim.camera.yaw;r.sim.setCameraMotion(false);r.sim.placeParty();
@@ -41,7 +41,9 @@ with sync_playwright() as pw:
         wait_mesh('aji');before=purse();tap('調理をやめる');pg.wait_for_function("()=>!__meguruRun.renderer.char3dPresenter.scene.getObjectByName('coast:worktop-aji')?.visible")
         assert purse()==before
         row.first.tap(force=True);wait_mesh('aji');shot(method+'-before')
-        go='返して焼き上げる' if method=='grill' else '身を切り分ける'
+        if method=='grill':
+            pg.get_by_role('button',name='木串をくるっと回す').tap()
+        go='焼けた魚を受け取る' if method=='grill' else '身を切り分ける'
         pg.wait_for_function("t=>[...document.querySelectorAll('button')].some(b=>b.textContent===t&&!b.disabled)",arg=go);tap(go)
         pg.locator('.beach-receipt').wait_for();pg.wait_for_timeout(850)
         wait_mesh('aji' if method=='grill' else 'fillets');shot(method+'-served');tap('散歩にもどる')

@@ -25,6 +25,18 @@ export function mountBeachLife(T,scene,terr,keep,world,layout,pieces,trial,legac
   const pantry=privatePantry(),props=addBeachProps(T,scene,terr,keep,layout);
   const angler=mountShoreAngling(T,scene,world,M,terr,keep,trial,pantry,signal,banner,name=>legacy.notes.record(name));
   const pickups=[...props.debris,...props.shells];
+  const stall=world.harbour.artStudy.tackleShop;
+  // Use only visible, currently harvestable shells for a bearing from the bag.
+  world.harbour.artStudy.shoreDirections=player=>{
+    const shell=props.shells.filter(p=>p.mesh.visible).sort((a,b)=>
+      Math.hypot(a.x-player.x,a.z-player.z)-Math.hypot(b.x-player.x,b.z-player.z))[0];
+    return [
+      {...layout.gameFlag,label:'魚屋さんのじゃんけん旗'},
+      ...(shell?[{x:shell.x,z:shell.z,label:'貝の寄る波打ち際'}]:[]),
+      {x:stall.x,z:stall.z+stall.depth/2+32,label:'しおかぜ釣具店'},
+      {x:layout.camp.x,z:layout.camp.z,label:'外港の焚き火'}
+    ];
+  };
   const facilities=world.harbour.facilities.filter(f=>f.use==='fish'||f.spot==='hut');
   let env={},lastPlayer,lastStock=0,pending=false;
   const clock=()=>Date.now();
@@ -72,7 +84,7 @@ export function mountBeachLife(T,scene,terr,keep,world,layout,pieces,trial,legac
     if(shelf)return result(shelf,...sheetHint[shelf]);
     const sellerDist=Math.hypot(player.x-layout.seller.x,player.z-layout.seller.z);
     const marketDist=Math.hypot(player.x-layout.market.x,player.z-layout.market.z);
-    if(sellerDist<83 && (marketDist>=78 || sellerDist<marketDist))return result('seller',...sheetHint.seller);
+    if(near(player,layout.gameFlag,63) || sellerDist<83 && (marketDist>=78 || sellerDist<marketDist))return result('seller',...sheetHint.seller);
     if(marketDist<83)return result('market',...sheetHint.market);
     if(near(player,layout.camp,147))return result('grill',...sheetHint.grill);
     return angler.near(player);
@@ -120,6 +132,9 @@ export function mountBeachLife(T,scene,terr,keep,world,layout,pieces,trial,legac
     angler.update(t,player,env);
     if(performance.now()-lastStock>2500){lastStock=performance.now();displayStock();}
   }
-  signal.addEventListener('abort',()=>{if(lastPlayer)delete lastPlayer.coastFireSeat;},{once:true});
+  signal.addEventListener('abort',()=>{
+    if(lastPlayer)delete lastPlayer.coastFireSeat;
+    delete world.harbour.artStudy.shoreDirections;
+  },{once:true});
   return {near:here,act,update};
 }

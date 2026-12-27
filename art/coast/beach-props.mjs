@@ -1,16 +1,19 @@
+import {buildBeachHearth} from './beach-hearth.mjs';
+import {strandFinds,addStrandShells} from './strand-shells.mjs';
+import {paintHarborSign} from './seaside-lettering.mjs';
 // Independent batches for the little things that disappear when picked up.
 export function lifeLayout(world,M){
   const dry=(z,inset)=>({x:M.shoreX(world,z)+inset,z});
   const study=world.harbour.artStudy,stall=study.marketStall;
   const transform=(across,depth)=>({x:stall.x+across*Math.cos(stall.yaw)+depth*Math.sin(stall.yaw),
     z:stall.z+across*Math.sin(stall.yaw)-depth*Math.cos(stall.yaw)});
-  return {camp:dry(4250,120),seller:transform(stall.seller.across,stall.seller.depth),pier:study.fishing,
+  return {camp:study.hearth,sellerYaw:stall.yaw,gameFlag:transform(stall.seller.across+31,stall.seller.depth+101),seller:transform(stall.seller.across,stall.seller.depth),pier:study.fishing,
     market:study.counterFront,beach:[
       {id:'bottle',spot:'strand-glass',...dry(4520,44)},
       {id:'spool',spot:'strand-twine',...dry(4890,75)},
       {id:'bottle',spot:'strand-green',...dry(6050,24)},
       {id:'spool',spot:'strand-cord',...dry(3250,52)}],
-    shells:[dry(4360,37),dry(4560,12),dry(4770,-7)]};
+    shells:strandFinds(world,M,[dry(4360,37),dry(4560,12),dry(4770,-7)])};
 }
 export function addBeachProps(T,scene,terr,keep,layout){
   const material=keep(new T.MeshStandardMaterial({vertexColors:true,roughness:.78}));
@@ -49,46 +52,33 @@ export function addBeachProps(T,scene,terr,keep,layout){
     const mesh=batch(point,'beach:tideline-'+point.spot);mesh.rotation.y=i*.87+.51;
     return {...point,mesh};
   });
-  const camp=layout.camp;
-  for(let i=0;i<13;i++){
-    const a=i*2*Math.PI/13,r=35+2*Math.sin(4*i);
-    part('stone',i%3===0?'#746a59':i%3===1?'#81745e':'#655e51',Math.cos(a)*r,4,Math.sin(a)*r,9,5+i%3,8,.12*i,.7*i);
-  }
-  part('cyl','#53463a',0,1,0,33,2,32);
-  for(let i=0;i<5;i++)part('cyl',i%2?'#644431':'#80513a',Math.cos(i*2)*9,7+i*.75,Math.sin(i)*7,4.6,49,4.6,Math.PI/2,i*.8,i*.64);
-  // Folding grate stands above the fire, with room on the water side to cook.
-  for(const x of [-20,20])for(const z of [-16,16])part('cyl','#514e44',x,17,z,1.2,33,1.2);
-  for(const x of [-20,20])part('box','#615c4d',x,32,0,1.5,1.9,37);
-  for(let z=-17;z<18;z+=5)part('box','#615c4d',0,32,z,42,1.5,1.5);
-  batch(camp,'beach:fire-ring');
-  for(let i=0;i<6;i++){
-    const a=i*2.4;part('orb',i%2?'#ffbb4c':'#ee6a34',Math.cos(a)*9,12+i,Math.sin(a)*8,4+i%3,9+i,4,0,0,.14*Math.sin(i));
-    part('cone','#ffd478',Math.cos(a)*8,14+i*1.2,Math.sin(a)*8,2.6,13+i,3.6,0,0,.14);
-  }
-  const flame=batch(camp,'beach:flame',keep(new T.MeshBasicMaterial({vertexColors:true})));
-  const smokeGeo=keep(new T.IcosahedronGeometry(1,0)),smoke=new T.InstancedMesh(smokeGeo,keep(new T.MeshBasicMaterial({color:'#b3a99b',transparent:true,opacity:.16,depthWrite:false})),5);
-  smoke.name='beach:wood-smoke';smoke.position.copy(flame.position);smoke.boundingSphere=new T.Sphere(new T.Vector3(3,49,0),90);scene.add(keep(smoke));
-  const glow=new T.Mesh(keep(new T.CircleGeometry(1,32)),keep(new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,
-    uniforms:{level:{value:.22}},vertexShader:'varying vec2 v;void main(){v=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:'varying vec2 v;uniform float level;void main(){gl_FragColor=vec4(.95,.35,.09,level*pow(max(0.,1.-2.*length(v)),2.));}'})));
-  glow.position.copy(flame.position);glow.position.y+=2.5;glow.rotation.x=-Math.PI/2;glow.scale.setScalar(70);scene.add(glow);
-  const flash=glow.material.uniforms.level;
-  const tmp=new T.Object3D(),campGround=flame.position.y;
-  for(const geo of Object.values(shape))geo.dispose();
-  function update(t,player,env,air){
-    const nearby=Math.hypot(player.x-camp.x,player.z-camp.z)<670;
-    const rain=env.weather==='rain'||env.weather==='snow';
-    flame.visible=glow.visible=nearby&&!rain;smoke.visible=nearby;
-    if(!nearby)return;
-    const wind=Math.min(2,air?.wind||0);
-    flame.scale.y=.91+.13*Math.sin(t*7.4)+.07*Math.cos(t*11.8);flame.rotation.z=.04*wind;
-    flame.position.y=campGround;flash.value=(env.time==='night'?.8:.34)*flame.scale.y;
-    for(let i=0;i<5;i++){
-      const f=(t*(rain?.17:.28)+i*.2)%1;
-      tmp.position.set((8+13*wind)*f*f+Math.sin(i*4+t*.87)*f*3,20+f*51,Math.cos(i*1.9+t)*4*f);
-      tmp.scale.setScalar((rain?3:1.7)+f*4.3);tmp.rotation.y=t*.5+i;tmp.updateMatrix();smoke.setMatrixAt(i,tmp.matrix);
+  // The seller faces the beach approach. Hang a two-sided flag beside the
+  // counter rather than hovering text above the person's head.
+  if(globalThis.document){
+    const flag=layout.gameFlag;
+    part('cyl','#7f5b40',0,74,0,2.3,149,2.3);
+    part('cyl','#bda075',39,145,0,1.75,88,1.75,0,0,Math.PI/2);
+    const post=batch(flag,'beach:janken-flagpole');post.rotation.y=layout.sellerYaw;
+    const canvas=document.createElement('canvas');paintHarborSign(canvas,'じゃんけん');
+    const ink=canvas.getContext('2d');
+    ink.fillStyle='#e4c58b';ink.fillRect(23,22,137,151);
+    ink.fillStyle='#405e65';ink.strokeStyle='#405e65';ink.lineWidth=7;ink.lineCap='round';ink.lineJoin='round';
+    ink.beginPath();ink.moveTo(70,133);ink.lineTo(62,105);ink.quadraticCurveTo(45,77,56,69);ink.quadraticCurveTo(65,66,72,84);
+    ink.lineTo(68,56);ink.quadraticCurveTo(70,44,80,53);ink.lineTo(86,77);ink.lineTo(85,46);
+    ink.quadraticCurveTo(90,36,97,47);ink.lineTo(99,75);ink.lineTo(103,49);ink.quadraticCurveTo(109,42,114,52);
+    ink.lineTo(111,80);ink.lineTo(119,65);ink.quadraticCurveTo(129,59,128,71);ink.lineTo(122,106);
+    ink.quadraticCurveTo(122,128,106,136);ink.closePath();ink.stroke();
+    const tex=keep(new T.CanvasTexture(canvas));tex.colorSpace=T.SRGBColorSpace;
+    const face=keep(new T.MeshStandardMaterial({map:tex,roughness:.86,side:T.DoubleSide}));
+    const g=keep(new T.PlaneGeometry(91,35));
+    for(const side of [1,-1]){
+      const board=new T.Mesh(g,face);
+      board.name='beach:fishmonger-janken';board.position.set(41,123,side*.85);
+      board.rotation.y=side===1?0:Math.PI;post.add(board);
     }
-    smoke.instanceMatrix.needsUpdate=true;
   }
-  return {debris,update};
+  const hearth=buildBeachHearth(T,scene,terr,keep,layout.camp,part,batch);
+  const shells=addStrandShells(T,scene,terr,keep,layout.shells);
+  for(const geo of Object.values(shape))geo.dispose();
+  return {...hearth,debris,shells};
 }

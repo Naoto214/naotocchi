@@ -1,0 +1,96 @@
+// One draw per species along a stretch of coast. Each visible shell is also a
+// pickup; hiding one instance leaves the others on the same wrack line intact.
+const kinds=['sakura','takara','hotate'];
+
+export function strandFinds(world,M,original){
+  const entries=original.map((p,i)=>({...p,id:kinds[i],spot:'strand-shell-'+i}));
+  // Thin pink valves gather at the high-water line. Cowries sit on firm sand
+  // by the rocks. The low, broad scallops settle just inside the swash.
+  const beaches=[
+    [640,0,68],[1030,2,9],[1745,1,39],[2200,0,55],[2740,2,16],
+    [3380,1,28],[3740,0,71],[4070,0,47],[4350,2,18],[4820,1,40],
+    [5300,0,60],[5830,2,14],[6250,1,41],[6900,0,68],[7370,1,30]
+  ];
+  for(const [z,kind,inset] of beaches){
+    for(let i=0;i<3;i++){
+      const at=z+[0,29,68][i],bank=M.shoreX(world,at);
+      for(const d of [0,21,44,72]){
+        const x=bank+inset+[0,17,-7][i]+d;
+        if(M.harbourDeckY(M.pierAtZ(world.harbour,at),x,at)!=null || M.collidesAt(world,x,at,10))continue;
+        entries.push({x,z:at,id:kinds[kind],spot:'strand-shell-'+z+'-'+i});break;
+      }
+    }
+  }
+  return entries;
+}
+
+function shellGeometry(T,id){
+  const pos=[],cols=[],index=[],tint=new T.Color();
+  const vertex=(x,y,z,color,shade=1)=>{
+    pos.push(x,y,z);tint.set(color).multiplyScalar(shade);cols.push(tint.r,tint.g,tint.b);
+  };
+  function surface(rows,cols,fn){
+    const first=pos.length/3;
+    for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
+      fn(j/rows,i/cols);
+      if(i && j){const k=first+j*(cols+1)+i;index.push(k-cols-2,k-cols-1,k,k-cols-2,k,k-1);}
+    }
+  }
+  if(id==='takara'){
+    // A polished olive shell with a visible toothed slit and amber mottling.
+    surface(12,48,(u,v)=>{
+      const a=(u-.5)*Math.PI,b=v*Math.PI*2,j=Math.cos(a),slit=Math.cos(b);
+      const pigment=slit>.957?'#654333':slit>.83?'#ead5a1':
+        Math.sin(9*a+Math.sin(4*b))*Math.sin(12*b+a)>.43?'#9e653e':'#e0b681';
+      const tooth=slit>.90?1-.17*(.5+.5*Math.cos(a*43)):1;
+      vertex(18*Math.sin(a),6+j*(slit*7*tooth),10*j*Math.sin(b),pigment);
+    });
+  }else if(id==='hotate'){
+    surface(10,48,(r,u)=>{
+      const a=(u-.5)*2.38,flute=.5+.5*Math.cos(u*24*Math.PI),edge=r*(1+.042*flute*r);
+      vertex(18*edge*Math.sin(a),1.1+5*Math.sin(2.8*r)+2*flute*r,
+        -9+24*edge*Math.cos(a),flute>.45?'#ead1a1':'#b68253',.91+.09*r);
+    });
+    for(const s of [-1,1]){
+      const k=pos.length/3;
+      vertex(0,1.6,-10,'#ac7857');vertex(s*9,1,-12,'#d8aa7a');vertex(s*8,2,-5,'#e3c39a');index.push(k,k+1,k+2);
+    }
+  }else{
+    surface(14,36,(r,u)=>{
+      const a=u*Math.PI*2,growth=Math.cos(r*10*Math.PI),v=Math.sin(a),x=Math.cos(a);
+      vertex(15.7*r*x,1+5.4*(1-r*r)+.48*growth*r,10.3*r*v*(1-.23*x)+2*r*x,
+        r>.91?'#f3e1cd':growth>.2?'#df9e9c':'#eab8b0');
+    });
+  }
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(cols,3));g.setIndex(index);
+  g.computeVertexNormals();
+  return g;
+}
+
+export function addStrandShells(T,scene,terr,keep,entries){
+  const pickups=[],mat=keep(new T.MeshStandardMaterial({roughness:.42,vertexColors:true,side:T.DoubleSide}));
+  const hidden=new T.Matrix4().makeScale(0,0,0),pose=new T.Object3D();
+  for(const id of kinds){
+    const geometry=keep(shellGeometry(T,id));
+    const group=entries.filter(p=>p.id===id);
+    if(!group.length)continue;
+    const mesh=new T.InstancedMesh(geometry,mat,group.length);
+    mesh.name='beach:strand-'+id;mesh.receiveShadow=true;scene.add(keep(mesh));
+    group.forEach((p,i)=>{
+      const y=terr.surfaceY(p.x,p.z),dx=(terr.surfaceY(p.x+5,p.z)-terr.surfaceY(p.x-5,p.z))*.1;
+      const dz=(terr.surfaceY(p.x,p.z+5)-terr.surfaceY(p.x,p.z-5))*.1;
+      pose.position.set(p.x,y+.8,-p.z);
+      pose.rotation.set(Math.atan(dz),i*1.61+.32,Math.atan(dx),'ZXY');
+      pose.scale.setScalar(1.01+.18*Math.sin(p.z*.08));pose.updateMatrix();
+      const visibleMatrix=pose.matrix.clone();mesh.setMatrixAt(i,visibleMatrix);
+      let visible=true;
+      const handle={get visible(){return visible;},set visible(on){
+        if(on===visible)return;visible=on;mesh.setMatrixAt(i,on?visibleMatrix:hidden);mesh.instanceMatrix.needsUpdate=true;
+      }};
+      pickups.push({...p,mesh:handle});
+    });
+    mesh.computeBoundingSphere();mesh.instanceMatrix.needsUpdate=true;
+  }
+  return pickups;
+}

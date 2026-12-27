@@ -501,6 +501,17 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
       return [left+width*u,193+(foot-193)*v-4.1*slope+folds*v,
         95+(reach-95)*v+4.5*slope+folds*v*.35];
     }
+    if(root.userData.roofSight){
+      // The visitor's camera can pass above the eaves while still looking
+      // through a hanging curtain. Include the cloth and its lowest valance.
+      const hull=root.userData.roofSight;
+      for(let k=0;k<6;k++){
+        const a=k/6,b=(k+1)/6,topA=cloth(a,0),topB=cloth(b,0),lowA=cloth(a,1),lowB=cloth(b,1);
+        const vertex=p=>new T.Vector3(...p),p=vertex(topA),q=vertex(topB),r=vertex(lowB),u=vertex(lowA);
+        const rb=r.clone(),ub=u.clone();rb.y-=13;ub.y-=13;
+        hull.push([p,q,r],[p,r,u],[u,r,rb],[u,rb,ub]);
+      }
+    }
     for(let j=0;j<18;j++){
       const a=j/18,b=(j+1)/18;
       // Light follows the actual folded normals, with only a small undyed
