@@ -1,5 +1,6 @@
 import { coastGrain } from './groves.mjs';
-import { addMarketPavilion, belowEaves, fitMarketHall } from './market-pavilion.mjs';
+import { furnishCoastalRoom } from './room-carpentry.mjs';
+import { addMarketPavilion, fitMarketHall } from './market-pavilion.mjs';
 
 // Salt-tolerant groundcover grows along the dune contour. The free width
 // of the walking routes includes the whole spread of each rosette.
@@ -352,6 +353,7 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
   }
   const street=batch('port-facades'), lamps=batch('lantern-glass',scene,light);
   const roofs=[];
+  const roomFittings=[];
   let animateHall;
   const animatePavilion=harborLife ? addMarketPavilion(T,scene,world,terr,keep,batch,light) : null;
   const roofColors=harborLife ? {
@@ -501,6 +503,7 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
   for(const [i,f] of world.harbour.facilities.entries()) {
     const x=f.x,z=-f.z,w=f.width,d=f.depth,front=z+d/2,base=f.eaveHeight+13;
     const roof=batch('roof-'+f.spot);
+    if(harborLife && f.fixtures?.length===2)roomFittings.push({f,mesh:furnishCoastalRoom(batch,f)});
     if(harborLife && (f.spot==='capeHome'||f.use==='fish'))addMarketWorkfront(street,f,terr,world);
     if(harborLife && f.use==='fish')animateHall=fitMarketHall(T,scene,batch,keep,f);
     const upper=f.use==='fish'?52:f.use==='home'?35:19;
@@ -746,12 +749,12 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
     if(animatePavilion)animatePavilion(air,seconds,player,camera,env);
     light.emissiveIntensity=env?.time==='night'?.82:env?.time==='evening'?.34:.03;
     if(pennant)pennant.rotation.y=.16*Math.sin(seconds*(1.6+.23*(air?.wind??1)));
+    for(const {f,mesh} of roomFittings){
+      mesh.visible=!player || Math.abs(player.x-f.x)<f.width/2+390 && Math.abs(player.z-f.z)<f.depth/2+390;
+    }
     for(const {f,mesh} of roofs){
       const inside=player && Math.abs(player.x-f.x)<=f.width/2 && Math.abs(player.z-f.z)<=f.depth/2;
-      const eye=camera?.position;
-      mesh.visible=!inside || (harborLife && !!eye && belowEaves(
-        eye.x-f.x,eye.y+camera.near,-eye.z-f.z,player.x-f.x,player.z-f.z,
-        f.roofWidth/2+14,f.roofDepth/2+17,f.eaveHeight));
+      mesh.visible=harborLife || !inside;
     }
   };
 }

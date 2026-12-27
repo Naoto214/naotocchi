@@ -1,18 +1,5 @@
 import { coastGrain } from './groves.mjs';
 
-// Where does the boom's sightline enter the roof footprint? A camera on the
-// street may be higher than the eaves while still looking through the doorway.
-// Use the height at that edge, so the roof opens only for an overhead view.
-export function belowEaves(eyeX,eyeY,eyeZ,playerX,playerZ,halfW,halfD,eave){
-  const enter=(from,to,half)=>{
-    if(Math.abs(from)<=half)return 0;
-    return (from-Math.sign(from)*half)/(from-to);
-  };
-  const t=Math.max(enter(eyeX,playerX,halfW),enter(eyeZ,playerZ,halfD));
-  const subjectY=61; // Aim through the centre of the 110-unit actor.
-  return eyeY+(subjectY-eyeY)*Math.min(1,t)<eave;
-}
-
 // Both work surfaces are on the existing sales counter. Its public side stays
 // available for buying meals and for the fishmonger's stories throughout the day.
 export const quayCookPlace=Object.freeze({across:97,depth:-114});
@@ -77,42 +64,18 @@ export function fishmongerShift(T,seller){
 // the actual doorway and the through-view of the rear hatches unobstructed.
 export function fitMarketHall(T,scene,batch,keep,f){
   if(f.use!=='fish'||f.fixtures?.length<2)return null;
-  const grain=coastGrain(T,scene,keep),sun={value:new T.Vector3()},strength={value:0},inside={value:0};
+  const grain=coastGrain(T,scene,keep),sun={value:new T.Vector3()},strength={value:0};
   const light=scene.children.find(o=>o.isDirectionalLight);
   const surface=keep(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
   const room=new T.Vector4(f.x,-f.z,f.width/2,f.depth/2);
-  // The stable indoor boom can stand across the frontage. The small part of
-  // the beach under that camera must remain ground, even outside the floor.
-  const beach=scene.getObjectByName('terrain')?.material;
-  if(beach){
-    const original=beach.onBeforeCompile,cache=beach.customProgramCacheKey();
-    beach.customProgramCacheKey=()=>cache+':occupied-fish-hall-floor';
-    beach.onBeforeCompile=(shader,renderer)=>{
-      original.call(beach,shader,renderer);
-      shader.uniforms.hallBeachUnderfoot=inside;
-      shader.uniforms.hallBeachCenter={value:new T.Vector2(f.x,-f.z)};
-      shader.vertexShader='uniform float hallBeachUnderfoot;uniform vec2 hallBeachCenter;\n'+shader.vertexShader
-        .replace('#include <project_vertex>',`#include <project_vertex>
-          vec2 localGround=position.xz-hallBeachCenter;
-          float indoorCut=projectionMatrix[3][2]/(projectionMatrix[2][2]-1.);
-          if(hallBeachUnderfoot>.5 && dot(localGround,localGround)<1500.*1500.
-              && indoorCut>23. && gl_Position.w>1.)
-            gl_Position.z=max(gl_Position.z,-gl_Position.w+.009);`);
-    };
-    beach.needsUpdate=true;
-  }
-  surface.customProgramCacheKey=()=>'market-hall-joinery-1';
+  // With an eye inside the room the floor and beach use their normal depth:
+  // the near plane never slices the ground between the actor and the camera.
+  surface.customProgramCacheKey=()=>'market-hall-joinery-local-eye';
   surface.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,{hallWood:{value:grain},hallSun:sun,hallWarmth:strength,
-      hallUnderfoot:inside,hallBounds:{value:room},hallDoor:{value:new T.Vector2(f.doorX-f.x,f.opening*.5)}});
-    shader.vertexShader='varying vec3 hallPoint;uniform float hallUnderfoot;\n'+shader.vertexShader
-      .replace('#include <begin_vertex>','#include <begin_vertex>\nhallPoint=position;')
-      .replace('#include <project_vertex>',`#include <project_vertex>
-        // The fixed player boom uses its near plane to clear the near wall.
-        // Keep the actual floor between the camera and the actor opaque.
-        float cut=projectionMatrix[3][2]/(projectionMatrix[2][2]-1.);
-        if(hallUnderfoot>.5 && hallPoint.y<3. && cut>23. && gl_Position.w>1.)
-          gl_Position.z=max(gl_Position.z,-gl_Position.w+.0001);`);
+      hallBounds:{value:room},hallDoor:{value:new T.Vector2(f.doorX-f.x,f.opening*.5)}});
+    shader.vertexShader='varying vec3 hallPoint;\n'+shader.vertexShader
+      .replace('#include <begin_vertex>','#include <begin_vertex>\nhallPoint=position;');
     shader.fragmentShader='uniform sampler2D hallWood;uniform vec3 hallSun;uniform vec4 hallBounds;uniform vec2 hallDoor;uniform float hallWarmth;varying vec3 hallPoint;\n'+shader.fragmentShader
       .replace('#include <color_fragment>',`#include <color_fragment>
         vec3 p=hallPoint;p.xz-=hallBounds.xy;
@@ -202,7 +165,6 @@ export function fitMarketHall(T,scene,batch,keep,f){
     if(!player)return;
     const dx=Math.abs(player.x-f.x),dz=Math.abs(player.z-f.z);
     mesh.visible=dx<2400 && dz<2400;
-    inside.value=dx<w/2 && dz<d/2 ? 1 : 0;
     strength.value=env?.time==='night'?0:(env?.weather==='sunny'?1:.16)*(env?.time==='evening'?1:.67);
     if(light && mesh.visible)sun.value.copy(light.position).sub(light.target.position).normalize();
   };
@@ -776,7 +738,6 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
 
   // Painted cedar board spans the two center bays. Artwork is original, stays
   // legible at phone resolution, and never introduces a transparent surface.
-  let nameboard;
   const canvas=globalThis.document?.createElement('canvas');
   if(canvas){
     // The signwriter repeats one indigo shop seal at the street and receiving
@@ -816,10 +777,10 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
     const map=keep(new T.CanvasTexture(canvas));map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
     const geo=keep(new T.BufferGeometry());geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
     geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(ix);geo.computeVertexNormals();
-    nameboard=new T.Mesh(geo,keep(new T.MeshLambertMaterial({map})));
+    const nameboard=new T.Mesh(geo,keep(new T.MeshLambertMaterial({map})));
     nameboard.name='coast:market-signwritten-boards';root.add(nameboard);
   }
-  frame.finish();detail.finish();stock.finish();const roofMesh=roof.finish();
+  frame.finish();detail.finish();stock.finish();roof.finish();
   const canopyMesh=awning.finish(), points=canopyMesh.geometry.attributes.position;
   const clothUV=new Float32Array(points.count*2);
   for(let i=0;i<points.count;i++){
@@ -879,11 +840,6 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
     if(player){
       const dx=player.x-site.x,dz=site.z-player.z;
       const localX=dx*cos-dz*sin,localZ=dx*sin+dz*cos;
-      const eye=camera?.position;
-      const ex=eye?eye.x-site.x:0,ez=eye?eye.z+site.z:0;
-      roofMesh.visible=Math.abs(localX)>149 || Math.abs(localZ)>84 || (!!eye && belowEaves(
-        ex*cos-ez*sin,eye.y-root.position.y+camera.near,ex*sin+ez*cos,localX,localZ,170,106,eave-6));
-      if(nameboard)nameboard.visible=roofMesh.visible;
       if(Math.abs(localX)<900 && Math.abs(localZ)<900){
         const work=shift(seconds,env,localX,localZ);
         const dt=lastMove===null?.2:Math.min(.4,Math.max(0,seconds-lastMove));

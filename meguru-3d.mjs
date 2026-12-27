@@ -36,6 +36,46 @@ export function exposedMoundGeometry(source, withRockMap) {
 
 // Two distinct, indexed headlands share their rock material and the original
 // cliff footprints. Surface colour and bedding continue over the summit.
+// Rounded wave-cut toes give way to angular split crowns. Both variants keep
+// the radius of the simulated rock where it meets the sand.
+function strandBoulder(T,variant){
+  const positions=[],colors=[],uv=[],indices=[],sides=11,tint=new T.Color();
+  const phase=variant?2.17:.46;
+  const bands=[[-.19,1],[.06,.98],[.29,.93],[.54,.83],[.73,.67],[.82,.38],[.85,.14]];
+  for(const [j,[height,width]] of bands.entries()){
+    for(let k=0;k<sides;k++){
+      const a=2*Math.PI*k/sides,dx=Math.cos(a),dz=Math.sin(a);
+      const bulge=.95+.047*Math.cos(3*a+phase)+.034*Math.sin(4*a-2*phase);
+      const joint=.065*Math.cos(4*a+phase)+.04*Math.sin(6*a-phase);
+      const r=width*(bulge+joint*Math.max(0,height));
+      const x=r*dx+height*(variant?.18:-.12),z=r*dz+height*(variant?-.14:.22);
+      // A single bedding plane crosses both faces. Hard corners sit on the
+      // fractured crown; the intertidal base has gentler curvature.
+      const y=height*(1+.12*dx+.055*Math.cos(a*3+phase))+
+        Math.max(0,height)*.15*Math.sin(2*a+phase);
+      positions.push(x,y,z);uv.push((x*.74+z*.83)*.94,y*.97-.12*z);
+      const belt=.5+.5*Math.cos(9*y+.7*x-.8*z+phase);
+      tint.set(variant?'#aeaa96':'#b3ac9a').multiplyScalar(.86+.16*belt);
+      if(j<2)tint.multiplyScalar(.76);
+      colors.push(tint.r,tint.g,tint.b);
+      if(j){
+        const lower=(j-1)*sides+k,next=(j-1)*sides+(k+1)%sides;
+        indices.push(lower,lower+sides,next,next,lower+sides,next+sides);
+      }
+    }
+  }
+  const cap=positions.length/3,top=(bands.length-1)*sides;
+  positions.push(variant?.14:-.14,.86,variant?-.09:.17);uv.push(.5,.91);
+  tint.set('#b3af9d');colors.push(tint.r,tint.g,tint.b);
+  for(let k=0;k<sides;k++)indices.push(top+k,cap,top+(k+1)%sides);
+  const geometry=new T.BufferGeometry();
+  geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+  geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+  geometry.setIndex(indices);geometry.computeVertexNormals();
+  return geometry;
+}
+
 export function raisedBeachGeometry(T,variant){
   const pos=[],rgb=[],uv=[],indices=[],sides=19,colour=new T.Color(),moss=new T.Color('#929967');
   const strata=[[-.035,1],[.055,.99],[.15,.95],[.25,.98],[.36,.87],[.44,.89],
@@ -140,6 +180,75 @@ export function statueHeadGeometry() {
 
 const TAU = Math.PI * 2;
 const HOR_BASE = 0.30, FEET_FRAC = 0.80;   // 2D の createCanvasRenderer と おなじ
+
+const roomRay=new THREE.Ray(),roomHit=new THREE.Vector3();
+export function coastalRoomSight(f){
+  const box=(x,z,width,depth,bottom,top)=>new THREE.Box3(
+    new THREE.Vector3(x-width/2-7,bottom-7,z-depth/2-7),new THREE.Vector3(x+width/2+7,top+7,z+depth/2+7));
+  const [counter,shelf]=f.fixtures;
+  const tableY=f.use==='home'?72:f.use==='fish'?107:91;
+  const shelfY=f.use==='home'?153:f.use==='fish'?117:127;
+  return [
+    box(counter.x-f.x,f.z-counter.z,counter.width,counter.depth,0,tableY),
+    box(shelf.x-f.x,f.z-shelf.z,shelf.width,shelf.depth,0,shelfY),
+    box(counter.x-f.x-4,f.z-counter.z+(f.use==='home'?-18:22),32,32,f.eaveHeight-63,f.eaveHeight)
+  ];
+}
+
+// Work in the room's own horizontal axes, including the rotated auction shed.
+// A point on the swept sightline reaches the wall before its near plane does.
+// Taking a real photograph from below the roof keeps the entire envelope opaque.
+export function coastalRoomEye(room,player,yaw,pitch,result={}) {
+  const cs=room.cos??1, sn=room.sin??0, dx=player.x-room.x,dz=room.z-player.z;
+  const x=dx*cs-dz*sn,z=dx*sn+dz*cs;
+  const halfW=room.width*.5,halfD=room.depth*.5;
+  const laneWidth=room.opening*.5+27;
+  const approach=room.doorX!=null && Math.abs(player.x-room.doorX)<laneWidth &&
+    z>=halfD && z<halfD+93;
+  const aroundShed=room.doorX==null ? Math.hypot(Math.max(0,Math.abs(x)-halfW),Math.max(0,Math.abs(z)-halfD)):0;
+  if(room.doorX==null ? aroundShed>=93 : Math.abs(x)>halfW || (Math.abs(z)>halfD && !approach))return null;
+  const t=Math.max(0,Math.min(1,room.doorX==null?1-aroundShed/93:(halfD+93-z)/93));
+  const lateral=approach?Math.min(1,Math.max(0,(laneWidth-Math.abs(player.x-room.doorX))/26)):1;
+  const blend=approach || aroundShed>0 ? t*t*(3-2*t)*lateral*lateral*(3-2*lateral):1;
+  const bkX=-Math.sin(yaw),bkZ=Math.cos(yaw);
+  const ux=bkX*cs-bkZ*sn,uz=bkX*sn+bkZ*cs;
+  const edge=(at,direction,half)=>Math.abs(direction)<1e-6?Infinity:
+    Math.max(0,(Math.sign(direction)*(half-13)-at)/direction);
+  const orbit=Math.max(24,Math.cos(pitch)*189-Math.sin(pitch)*38);
+  let depth=Math.min(orbit,edge(x,ux,halfW),edge(z,uz,halfD));
+  // At the public door the lens can remain on the street, looking through
+  // the physical opening while the character steps across the flush sill.
+  if(room.doorX!=null && uz>.08){
+    const edgeAt=(halfD-z)/uz;
+    if(edgeAt>=-93 && Math.abs(room.x+x+ux*edgeAt-room.doorX)<room.opening*.5-16){
+      depth=Math.min(orbit,edge(x,ux,halfW));
+    }
+  }
+  // The eye must also clear tall bookshelves, the scale and hanging lamps.
+  // Trace in the local floor frame, so the rotated market uses its own posts.
+  let height=Math.max(64,Math.min(room.eaveHeight-28,113+Math.sin(pitch)*87));
+  height=Math.max(height,146-Math.min(60,depth));
+  if(room.doorX!=null && z+uz*depth>halfD-8)height=Math.min(height,147);
+  if(room.sight?.length){
+    const pivot=137;
+    roomRay.origin.set(x,pivot,z);roomRay.direction.set(ux*depth,height-pivot,uz*depth);
+    const length=roomRay.direction.length();
+    if(length>1){
+      roomRay.direction.multiplyScalar(1/length);
+      let safe=length;
+      for(const solid of room.sight){
+        if(roomRay.intersectBox(solid,roomHit))safe=Math.min(safe,Math.max(0,roomRay.origin.distanceTo(roomHit)-1));
+      }
+      depth*=safe/length;
+      height=pivot+(height-pivot)*safe/length;
+    }
+  }
+  const ex=x+ux*depth,ez=z+uz*depth;
+  result.x=room.x+cs*ex+sn*ez;result.z=-room.z-sn*ex+cs*ez;
+  result.y=(room.floorY||0)+height;result.near=3.5;result.blend=blend;
+  result.focal=.32+Math.min(1,depth/175)*.255;
+  return result;
+}
 
 // Visual Quality pass (2026-10-02): static ambient contact, not a new sun /
 // weather system. Only world silhouettes contribute. Reused by ground, paths
@@ -1860,6 +1969,7 @@ function create3DRenderer(M, o, onLost) {
       const mineral=keep(new THREE.MeshLambertMaterial({map:grain,vertexColors:true}));
       for(let i=0;i<2;i++){
         const name='shoreCrag'+i;GEO[name]=keep(raisedBeachGeometry(THREE,i));MAT[name]=mineral;
+        const boulder='strandBoulder'+i;GEO[boulder]=keep(strandBoulder(THREE,i));MAT[boulder]=mineral;
       }
     }
     const GEO_ALIAS = { flowerCenter: 'nut8', flowerStem: 'blade', wtrunk: 'trunk', wnut: 'nut', crownBig: 'crown', kelp: 'kelpblade', frond: 'frond', glowcap: 'cap', slab: 'plank', rail: 'log', leaf: 'litter', spark: 'nut', wbox: 'box', wdome: 'cap', wblade: 'blade', wcone: 'blade', wpost: 'post', wslab: 'plank', wstem: 'stem', wring: 'ring', glowcone: 'blade', glowboard: 'board', wroof: 'roof4', wcone4: 'wcone4', wcone6: 'wcone6', roof6: 'roof6', roof8: 'roof8' };
@@ -1927,6 +2037,7 @@ function create3DRenderer(M, o, onLost) {
           (world.props[ob.pi].hinterlandTree || ob.type==='house'))continue;
       // The private strand plants local dune flowers in these dry coral slots.
       if(world.harbour?.artStudy?.harborLife && ob.type==='coral' && ob.x-M.shoreX(world,ob.z)>40)continue;
+      if(panorama && world.harbour?.artStudy?.harborLife && ob.type==='parasol')continue;
       if(panorama && (['grass','flower'].includes(ob.type) || ['cover:grass','cover:flowers','cover:bushes'].includes(ob.kind))) continue;
       count++;
       // Geometry pass(HQ-2): かたい 物 + あたりの ない 高い 物(ヤシ・電柱・サボテン・鳥居 …・群生は のぞく)も すかしの 候補。
@@ -2063,7 +2174,14 @@ function create3DRenderer(M, o, onLost) {
           case 'slab': push('slab', { x: px, y: pt.y || 0, z: pz, sx: pt.len, sy: 10, sz: pt.w, ry: Math.PI / 2 - pt.ang, tint: t }); break;
           case 'rail': { const sdx = Math.cos(pt.ang) * pt.side, sdz = -Math.sin(pt.ang) * pt.side; push('rail', { x: px + sdx, y: pt.y, z: pz - sdz, sx: pt.len, sy: pt.r, sz: pt.r, ry: Math.PI / 2 - pt.ang, tint: t, color: pt.color }); break; }
           case 'pebble': push('pebble', { x: px, y: 0, z: pz, sx: pt.r, sy: pt.r * 0.7, sz: pt.r * 0.85, ry: t * TAU, tint: t }); break;
-          case 'mound': push('mound', { x: px, y: 0, z: pz, sx: pt.r, sy: pt.h, sz: pt.r, ry: t * TAU, tint: t, color: pt.color }); break;
+          case 'mound': {
+            const shoreRock=world.hinterland && (ob.kind==='bigrock'||ob.kind==='searock') &&
+              !world.props[ob.pi]?.hinterlandProp;
+            const variant=Math.abs(Math.floor(ob.x/47)+Math.floor(ob.z/61))%2;
+            push(shoreRock?'strandBoulder'+variant:'mound',{x:px,y:0,z:pz,sx:pt.r,sy:pt.h,sz:pt.r,
+              ry:t*TAU,tint:t,color:shoreRock?null:pt.color});
+            break;
+          }
           case 'box': push(pt.rz <= 2.6 && !pt.solidBox ? 'wpanel' : 'wbox', { x: px, y: pt.y || 0, z: pz, sx: pt.rx, sy: pt.h, sz: pt.rz, ry: Math.PI / 2 - (pt.ang || 0), tint: t, color: pt.color }); break;
           case 'roof': push(pt.seg === 6 ? 'roof6' : pt.seg === 8 ? 'roof8' : 'roof4', { x: px, y: pt.y, z: pz, sx: pt.r, sy: pt.h, sz: pt.r, ry: Math.PI / 4 - (pt.ang || 0), tint: t, color: pt.color }); break;
           case 'dome': push(pt.snow ? 'snowcap' : 'wdome', { x: px, y: pt.y || 0, z: pz, sx: pt.r, sy: pt.r * (pt.sy || 1), sz: pt.r, ry: t * TAU, tint: t, color: pt.color }); break;
@@ -2224,6 +2342,10 @@ function create3DRenderer(M, o, onLost) {
       water.ponds = discs.length;
     }
     const roomRoofs = [];
+    // Keep the ordinary stock in view during the private art import. Its two
+    // shared batches only retire when the detailed goods have really mounted.
+    const roomStandIns=world.regionId==='sea' && world.harbour?.artStudy?.harborLife && renderer.isWebGLRenderer?
+      new THREE.Group():null;
     let ferry=null;
     if (!o.home && world.harbour) {
       const { dock, berth, facilities } = world.harbour;
@@ -2303,16 +2425,29 @@ function create3DRenderer(M, o, onLost) {
           sc.add(face);
         }
       }
+      const waitingBoxes=[],waitingFish=[];
+      const stockBox=(x,y,z,w,h,d,color)=>{
+        if(roomStandIns)waitingBoxes.push({x,y:y+h*.5,z:-z,w,h,d,color});
+        else beam(x,y,z,w,h,d,color);
+      };
       for (const f of facilities) {
         // A room is occupied space. Its walls, floor and stock remain opaque.
         const front=f.z-f.depth/2, rear=front+f.depth, eave=f.eaveHeight;
         const wood='#946a4e', cream='#e4d2ad', trim='#634c40';
+        const coastRoom=world.regionId==='sea' && world.harbour.artStudy?.harborLife;
         for (const wall of f.walls){
           if(world.harbour.artStudy?.harborLife && f.use==='fish' && wall===f.walls[2]){
             beam(wall.x,0,wall.z,wall.width,68,wall.depth,cream);
             beam(wall.x,157,wall.z,wall.width,eave-157,wall.depth,cream);
             beam(wall.x,68,wall.z,8,89,wall.depth,wood);
-          } else beam(wall.x,0,wall.z,wall.width,eave,wall.depth,cream);
+          }else if(coastRoom && (wall===f.walls[3]||wall===f.walls[4])){
+            // Open sash with a solid waist-high wall and lintel. The same wall
+            // continues to stop the animal, and daylight can enter its opening.
+            const opening=f.depth*.39,end=(wall.depth-opening)/2;
+            beam(wall.x,0,wall.z,wall.width,83,wall.depth,cream);
+            beam(wall.x,148,wall.z,wall.width,eave-148,wall.depth,cream);
+            for(const side of [-1,1])beam(wall.x,83,wall.z+side*(opening+end)/2,wall.width,65,end,cream);
+          }else beam(wall.x,0,wall.z,wall.width,eave,wall.depth,cream);
         }
         // Open portal with a lintel. The sill stays flush with the lane.
         beam(f.doorX,161,front,f.opening,eave-161,9,cream);
@@ -2337,12 +2472,20 @@ function create3DRenderer(M, o, onLost) {
           return new THREE.Box3(new THREE.Vector3(r.x-r.width/2-18,-20,-r.z-r.depth/2-18),
             new THREE.Vector3(r.x+r.width/2+18,top+18,-r.z+r.depth/2+18));
         });
-        roomRoofs.push({f,roof,cameraBoxes});
+        roomRoofs.push({f,roof,cameraBoxes,interior:coastRoom?{...f,sight:coastalRoomSight(f)}:null});
+        if(world.regionId==='sea' && world.harbour.artStudy?.harborLife)roof.name='room:structural-roof-'+f.spot;
         for(const side of [-1,1]) {
           const wall=f.x+side*f.width/2;
-          beam(wall,83,f.z,12,69,f.depth*.4,trim);
-          beam(wall,88,f.z,13,59,f.depth*.4-9,'#98bab9');
-          beam(wall,86,f.z,14,64,4,trim);
+          if(coastRoom){
+            const ww=f.depth*.39;
+            for(const y of [81,146])beam(wall,y,f.z,13,5,ww+9,wood);
+            for(const q of [-.5,-1/6,1/6,.5])beam(wall,84,f.z+q*ww,12,64,3.2,wood);
+            beam(wall,114,f.z,10,2.6,ww,wood);
+          }else{
+            beam(wall,83,f.z,12,69,f.depth*.4,trim);
+            beam(wall,88,f.z,13,59,f.depth*.4-9,'#98bab9');
+            beam(wall,86,f.z,14,64,4,trim);
+          }
           for(const z of [rear-4,front+4]) beam(wall,0,z,12,eave,12,wood);
         }
         const counter=f.fixtures[0], shelf=f.fixtures[1];
@@ -2354,17 +2497,22 @@ function create3DRenderer(M, o, onLost) {
         if(f.use==='home') {
           beam(counter.x,34,counter.z,counter.width-4,7,counter.depth-5,'#739a91');
           beam(counter.x,41,counter.z+counter.depth*.32,counter.width-12,8,27,'#f1dfbd');
-          for(let i=0;i<7;i++) beam(shelf.x-45+i*12,60,shelf.z,9,20+i%3*5,15,['#6f9592','#ae715f','#ccac72'][i%3]);
+          for(let i=0;i<7;i++) stockBox(shelf.x-45+i*12,60,shelf.z,9,20+i%3*5,15,['#6f9592','#ae715f','#ccac72'][i%3]);
         } else {
           for(let i=0;i<4;i++) {
             const z=counter.z+(i-1.5)*counter.depth/4;
             beam(counter.x,60,z,50,4,27,'#d1b183');
             if(f.use==='fish'){
-              const fish=new THREE.Mesh(keep(new THREE.SphereGeometry(1,8,5)),keep(new THREE.MeshStandardMaterial({color:i%2?'#719ba3':'#bd8271'})));
-              fish.scale.set(17,6,7); fish.position.set(counter.x,69,-z); sc.add(fish);
-              beam(counter.x-17,65,z,8,5,13,'#698686');
-              beam(counter.x+10,70,z-5,3,3,3,'#283e44');
-            } else beam(counter.x,64,z,22,17,16,i%2?'#cc9158':'#86aaa3');
+              const color=i%2?'#719ba3':'#bd8271';
+              if(roomStandIns){
+                waitingFish.push({x:counter.x,y:69,z:-z,w:17,h:6,d:7,color});
+              }else{
+                const fish=new THREE.Mesh(keep(new THREE.SphereGeometry(1,8,5)),keep(new THREE.MeshStandardMaterial({color})));
+                fish.scale.set(17,6,7);fish.position.set(counter.x,69,-z);sc.add(fish);
+              }
+              stockBox(counter.x-17,65,z,8,5,13,'#698686');
+              stockBox(counter.x+10,70,z-5,3,3,3,'#283e44');
+            }else stockBox(counter.x,64,z,22,17,16,i%2?'#cc9158':'#86aaa3');
           }
           for(let i=-2;i<=2;i++) beam(shelf.x+i*25,60,shelf.z,19,14,22,i%2?'#d29a70':'#9aaf95');
         }
@@ -2373,6 +2521,18 @@ function create3DRenderer(M, o, onLost) {
         beam(windowX,80,front-8,f.width*.35-9,60,3,'#8eb1ae');
         for(let i=0;i<8;i++) beam(f.x+(i-3.5)*f.width/8,eave-10,front-10,f.width/8,5,28,i%2?cream:f.roof);
         putSign(f.label,windowX,eave-38,front-12,100);
+      }
+      if(roomStandIns){
+        const stockMaterial=keep(new THREE.MeshLambertMaterial({color:0xffffff}));
+        for(const [pieces,geometry] of [[waitingBoxes,new THREE.BoxGeometry(1,1,1)],[waitingFish,new THREE.SphereGeometry(1,8,5)]]){
+          const mesh=keep(new THREE.InstancedMesh(keep(geometry),stockMaterial,pieces.length));
+          pieces.forEach((piece,i)=>{
+            tmp.position.set(piece.x,piece.y,piece.z);tmp.rotation.set(0,0,0);tmp.scale.set(piece.w,piece.h,piece.d);tmp.updateMatrix();
+            mesh.setMatrixAt(i,tmp.matrix);mesh.setColorAt(i,new THREE.Color(piece.color));
+          });
+          mesh.computeBoundingSphere();roomStandIns.add(mesh);
+        }
+        sc.add(roomStandIns);
       }
       cur = null;
       const island=world.regionId==='jungle';
@@ -2411,7 +2571,7 @@ function create3DRenderer(M, o, onLost) {
       }
       meshes[shape]=m;
       const islandCover=islandArt && ['palmLeaf','palmStem','crownSmall','treeStem','crownBig','cliff','mound'].includes(shape);
-      if(islandCover || (packRocks && ['pebble','cliff','mound','shoreCrag0','shoreCrag1'].includes(shape))){
+      if(islandCover || (packRocks && ['pebble','cliff','mound','shoreCrag0','shoreCrag1','strandBoulder0','strandBoulder1'].includes(shape))){
         m.name=shape;
         const drift=islandCover && (shape==='palmLeaf' || CROWN_SHAPES.has(shape))?24:0;
         const group=visibleRockBatch(m,keep,drift);sc.add(group.mesh);rockBatches.push(group);
@@ -2471,16 +2631,21 @@ function create3DRenderer(M, o, onLost) {
           if(controller.signal.aborted)return;
           if(coast.harborLife && flags.get('coastHeadland')==='retained' && !shoreHeadlands)shoreHeadlands={key:null};
           coast.scenery=composeCoast(THREE,sc,world,M,terr,keep,objects,ferry,atmosphere,renderer,shoreHeadlands);
+          roomStandIns?.removeFromParent();
           if(coast.harborLife){
             const pavilion=sc.getObjectByName('coast:fish-auction-shed');
             if(pavilion){
               pavilion.updateWorldMatrix(true,true);
               coast.pavilion=pavilion;
+              const site=world.harbour.artStudy.marketStall;
+              coast.shedRoom={x:site.x,z:site.z,width:300,depth:171,eaveHeight:179,floorY:pavilion.position.y,
+                cos:Math.cos(site.yaw),sin:Math.sin(site.yaw)};
               const box=(x,y,z,w,h,d)=>new THREE.Box3(
                 new THREE.Vector3(x-w/2,y-h/2,z-d/2),new THREE.Vector3(x+w/2,y+h/2,z+d/2));
               coast.pavilionSolids=[box(0,89,-88,304,178,10),box(0,184,-4,311,10,182),
                 box(-63,34,51,156,68,45)];
               for(const x of [-145,145])for(const z of [-87,77])coast.pavilionSolids.push(box(x,95,z,14,182,14));
+              coast.shedRoom.sight=coast.pavilionSolids.map(box=>box.clone().expandByScalar(7));
             }
           }
           if(coast.harborLife){
@@ -2579,7 +2744,7 @@ function create3DRenderer(M, o, onLost) {
 
   const boomAnchor = new THREE.Vector3(), boomVector = new THREE.Vector3();
   const boomShapes = new Set(['box','wbox','wpanel','wslab','gable','roof4','roof6','roof8','wroof','slab','plank',
-    'palmStem','treeStem','rock','mound','post','wpost','log','rail','arch','wdome','wcone','trunk','trunk2','wtrunk','cone','palmLeaf','frond',...CROWN_SHAPES]);
+    'palmStem','treeStem','rock','mound','strandBoulder0','strandBoulder1','post','wpost','log','rail','arch','wdome','wcone','trunk','trunk2','wtrunk','cone','palmLeaf','frond',...CROWN_SHAPES]);
   // Trace from the actor toward the desired eye. Test both roof faces, including
   // the underside of open stalls. Ghosted instances retain their original transform.
   const trunkRayOffsets=[0,-1,1], centreRayOffset=[0];
@@ -2669,6 +2834,7 @@ function create3DRenderer(M, o, onLost) {
     b.boomTime=now;
   }
 
+  const eyeInRoom={};
   const rockFrustum=new THREE.Frustum(),rockProjection=new THREE.Matrix4(),previousRockProjection=new THREE.Matrix4();
   function draw(view, now) {
 
@@ -2763,11 +2929,38 @@ function create3DRenderer(M, o, onLost) {
       const inShaft=view.diving && view.diving.progress>=.16 && view.diving.progress<=.81;
       if (built.terr && !inShaft) camera.position.y = Math.max(camera.position.y, built.terr.walkY(camera.position.x, -camera.position.z) + camera.near);
       camera.rotation.set(-pitch, -c.yaw, 0, 'YXZ');
+      const occupiedCoast=world.regionId==='sea' && world.harbour?.artStudy?.harborLife;
+      let roomEye=null,roomId=null;
+      if(occupiedCoast && !view.sailing && !view.diving){
+        for(const {interior} of built.roomRoofs){
+          if(!interior)continue;
+          roomEye=coastalRoomEye(interior,view.player,c.yaw,pitch,eyeInRoom);
+          if(roomEye){roomId=interior.spot;break;}
+        }
+        if(!roomEye && built.coast?.shedRoom){
+          roomEye=coastalRoomEye(built.coast.shedRoom,view.player,c.yaw,pitch,eyeInRoom);
+          if(roomEye)roomId='auction';
+        }
+      }
       for(const {f,roof} of built.roomRoofs){
         const inside=Math.abs(view.player.x-f.x)<=f.width/2 && Math.abs(view.player.z-f.z)<=f.depth/2;
-        roof.visible=!inside || camera.position.y+camera.near<roof.position.y-6;
+        roof.visible=occupiedCoast || !inside || camera.position.y+camera.near<roof.position.y-6;
       }
-      if(!inShaft)clipForeground(built,view.player,pyT,now ?? t0);
+      built.coastRoom=roomId;
+      if(roomEye){
+        const t=roomEye.blend;
+        camera.position.x+=(roomEye.x-camera.position.x)*t;
+        camera.position.y+=(roomEye.y-camera.position.y)*t;
+        camera.position.z+=(roomEye.z-camera.position.z)*t;
+        camera.near+=(roomEye.near-camera.near)*t;
+        // The wider indoor lens preserves a usable view of the counter and
+        // character as the actual wall limits the available camera distance.
+        const focal=F+(Math.min(W,H*1.5)*roomEye.focal-F)*t;
+        camera.fov=2*Math.atan((Hv/2)/focal)*180/Math.PI;
+        built.foregroundNear=null;
+        built.boomLength=Math.hypot(view.player.x-camera.position.x,view.player.z+camera.position.z,
+          camera.position.y-pyT-M.ACTOR_SIZE*.5);
+      }else if(!inShaft)clipForeground(built,view.player,pyT,now ?? t0);
     }
     camera.updateProjectionMatrix();camera.updateMatrixWorld();
     if(o.home)alignHomeGround(camera,W,H,view.homeGroundY);
@@ -3418,6 +3611,7 @@ function create3DRenderer(M, o, onLost) {
         ferryCache:keepOppositeShore?{suspended:oppositeShore?1:0,restored:shoreRestores}:null,
         panorama:!!built?.coast?.scenery,
         cameraDistance: built?.boomLength,
+        ...(built?.coastRoom ? {coastRoom:built.coastRoom,roomEye:[camera.position.x,camera.position.y,camera.position.z,camera.near]} : {}),
         coastArt: built?.coast ? {variant:built.coast.variant,state:built.coast.state,found:built.coast.found,grotto:!!built.coast.grotto} : null,
         ghosts: built ? Object.assign({ hiddenObjects: built.hidden.size, owners: [...built.hidden].map((oc) => oc.ob.id) }, built.ghostStat) : null,
         water: built ? { kind: built.water.kind, meshes: built.water.meshes.map((m) => m.name), ponds: built.water.ponds || 0 } : null,

@@ -3,7 +3,7 @@ import test from 'node:test';
 import * as THREE from '../../../vendor/three-0.170.0/three.module.min.js';
 import { addGroves, coastGrain } from '../../../art/coast/groves.mjs';
 
-test('港の幹・建具で粒子テクスチャを共有し、小葉の揺れと季節を圧縮後も描画できる', () => {
+test('生きた幹と製材は専用の表面を持ち、小葉の揺れと季節を圧縮後も描画できる', () => {
   const images = [];
   class TestLoader {
     load(url) {
@@ -27,7 +27,10 @@ test('港の幹・建具で粒子テクスチャを共有し、小葉の揺れ�
   const update = addGroves(api, scene, world, shore, terrain, keep, []);
   const wood = coastGrain(api, scene, keep);
   assert.ok(resources.has(wood));
-  assert.equal(images.length, 1);
+  assert.equal(coastGrain(api,scene,keep),wood);
+  assert.equal(images.length, 2);
+  assert.ok(images.some(url=>url.endsWith('/strand-bark.webp')));
+  assert.ok(images.some(url=>url.endsWith('/cedar-grain.webp')));
   const canopy = scene.getObjectByName('groves:laurel');
   const attrs = canopy.geometry.attributes;
   assert.equal(attrs.leafCoordinates.count, attrs.position.count);
@@ -51,21 +54,15 @@ test('港の幹・建具で粒子テクスチャを共有し、小葉の揺れ�
   const sun = new THREE.Vector3(.2,.15,.65).normalize();
   update({ cover: .1 }, 0, { time:'evening', season:'summer' }, { x:800, z:5000 }, null, sun);
   assert.ok(shader.uniforms.groveLeafSun.value.equals(sun));
-  assert.equal(shader.uniforms.groveBark.value, wood);
+  assert.ok(resources.has(shader.uniforms.groveBark.value));
+  assert.notEqual(shader.uniforms.groveBark.value, wood);
   assert.equal(shader.uniforms.groveBloom.value, 1);
   update({ body:[0,1,0] }, 2, { time:'night', season:'winter' }, { x:800, z:5000 });
   assert.equal(shader.uniforms.groveLeafLight.value, 0);
   assert.equal(shader.uniforms.groveBloom.value, 0);
 });
 
-test('通りのカメラが軒より高くても、戸口から品物を見通せる角度なら屋根が残る', async () => {
-  const { belowEaves } = await import('../../../art/coast/market-pavilion.mjs');
-  assert.equal(belowEaves(0,250,-600,0,-85,170,130,195), true);
-  assert.equal(belowEaves(0,980,-60,0,-85,170,130,195), false);
-  assert.equal(belowEaves(600,250,-600,-20,-160,190,240,190), true);
-});
-
-test('室内では通常の目線に屋根が残り、屋根より高い俯瞰では店内を見渡せる', async () => {
+test('海の建物と競り小屋の屋根は屋内・屋外・見上げ・俯瞰で閉じたまま', async () => {
   const { addVillage } = await import('../../../art/coast/village.mjs');
   class Loader { load() { return new THREE.Texture(); } }
   const api = { ...THREE, TextureLoader: Loader };
@@ -90,7 +87,7 @@ test('室内では通常の目線に屋根が残り、屋根より高い俯瞰�
     assert.equal(roof.visible, true);
     camera.position.y = 360;
     draw({}, 0, {}, player, camera);
-    assert.equal(roof.visible, false);
+    assert.equal(roof.visible, true);
     draw({}, 0, {}, { x: -600, z: -600 }, camera);
     assert.equal(roof.visible, true);
   }

@@ -82,12 +82,13 @@ def main():
     parser.add_argument('report',type=Path)
     parser.add_argument('--webkit')
     parser.add_argument('--seconds',type=int,default=30)
+    parser.add_argument('--previous-entry',default='第37版の魚市場から歩く')
     args=parser.parse_args()
     assert urlsplit(args.base).hostname in ('localhost','127.0.0.1','::1')
     report={'platform':'Linux Playwright WebKit, iPhone 13 viewport, DPR 1, software WebGL, shared four-CPU allocation. Not a physical iPhone.',
-            'method':'Four independent clean contexts in one browser, v37/v38/v38/v37. Record only RAF timestamps with a new renderer.frames3d() submission after market art/panorama loaded and both 5 seconds and 12 game frames of warmup. Each run uses a stationary camera target and repeats a ±23° six-second bearing cycle for at least 30 seconds. No readback or synthetic render calls during sampling. Nearest-rank p95. Effective fps = intervals / duration.',
+            'method':f'Four independent clean contexts in one browser, previous/current/current/previous ({args.previous_entry}). Record only RAF timestamps with a new renderer.frames3d() submission after market art/panorama loaded and both 5 seconds and 12 game frames of warmup. Each run uses a stationary camera target and repeats a ±23° six-second bearing cycle for at least {args.seconds} seconds. No readback or synthetic render calls during sampling. Nearest-rank p95. Effective fps = intervals / duration.',
             'pose':[900,5290,-143,-.055],'environment':['summer','evening','sunny'],'runs':[]}
-    labels=['第37版の魚市場から歩く','魚市場から歩く','魚市場から歩く','第37版の魚市場から歩く']
+    labels=[args.previous_entry,'魚市場から歩く','魚市場から歩く',args.previous_entry]
     with sync_playwright() as pw:
         browser=pw.webkit.launch(**({'executable_path':args.webkit} if args.webkit else {}))
         report['browserVersion']=browser.version

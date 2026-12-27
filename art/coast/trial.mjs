@@ -1,3 +1,5 @@
+import {shorelinePulse} from '../../world-atmosphere.mjs';
+
 // World Z increases toward the bow of the pier map; Three uses -Z.
 
 const finds = [
@@ -6,9 +8,53 @@ const finds = [
   {x: -123, z: 45, name: 'ホタテガイ', color: '#f8d7a4', note: '扇の骨のような筋に、白い砂が残っている。'}
 ];
 
+// A tide pool has a stationary, visible bed. The lens of water above it
+// refracts quietly while pebbles near the rim stay legible in grazing views.
+function shadeTidepool(material,water,wholeShelf=false){
+  material.customProgramCacheKey=()=>wholeShelf?'strand-pool-bed-a':'strand-pool-bed-b';
+  material.onBeforeCompile=shader=>{
+    shader.uniforms.poolClock=water.clock;shader.uniforms.poolSwash=water.swash;
+    shader.uniforms.poolWind=water.wind;
+    shader.vertexShader='varying vec2 poolSite;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\npoolSite=position.xz;');
+    shader.fragmentShader='varying vec2 poolSite; uniform float poolClock,poolSwash,poolWind;\n'+shader.fragmentShader;
+    shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`
+      #include <color_fragment>
+      vec2 p=poolSite+vec2(31.,0.);
+      float rim=length(p/vec2(87.,50.));
+      float localDepth=1.-smoothstep(.32,1.04,rim+.063*sin(.10*p.x+.085*p.y));
+      float chop=.51+.18*min(poolWind,2.)+.12*poolSwash;
+      vec2 lens=p+localDepth*chop*vec2(sin(.11*p.y+.63*poolClock),cos(.089*p.x-.54*poolClock));
+      vec2 grid=(lens+vec2(17.,29.))*.095;
+      vec2 cell=floor(grid),grain=fract(grid)-.5;
+      vec2 seed=fract(sin(vec2(dot(cell,vec2(64.3,27.1)),dot(cell,vec2(19.7,81.2))))*1357.51);
+      vec2 pebble=(grain-.27*(seed-.5))*vec2(.82,1.23);
+      float stone=1.-smoothstep(.1,.25+.07*seed.x,length(pebble));
+      float silt=.5+.5*sin(.10*lens.x+.09*lens.y+.77*sin(.14*lens.x-.06*lens.y));
+      vec3 sand=mix(vec3(.32,.31,.202),vec3(.455,.424,.273),silt);
+      vec3 mineral=mix(vec3(.161,.195,.167),vec3(.32,.302,.238),seed.y);
+      vec3 bottom=mix(sand,mineral,stone*(1.-localDepth*.39));
+      vec3 body=mix(bottom*vec3(.60,.95,1.02),vec3(.045,.365,.354),.35+.45*localDepth);
+      float lines=sin(.20*lens.x+.088*lens.y-.54*poolClock+.79*sin(.13*lens.y+.22*poolClock));
+      float crosswave=sin(.051*lens.x-.162*lens.y+.31*poolClock);
+      float caustic=smoothstep(.72,.96,.57*lines+.43*crosswave);
+      body+=vec3(.125,.139,.091)*caustic*(.51+.38*localDepth);
+      float glance=pow(1.-abs(dot(normalize(vViewPosition),normalize(viewMatrix[1].xyz))),2.);
+      vec3 reflected=vec3(.29,.53,.57);
+      #ifdef USE_FOG
+        reflected=mix(reflected,fogColor,.32);
+      #endif
+      body=mix(body,reflected,.095+glance*(.32+.075*lines));
+      body=mix(body,diffuseColor.rgb,.16);
+      float poolMask=${wholeShelf?'1.-smoothstep(.91,1.02,rim)':'1.'};
+      diffuseColor.rgb=mix(diffuseColor.rgb,body,poolMask);
+    `);
+  };
+}
+
 // Cut a scalloped basin into a series of weathered ledges. Share the rings
 // between faces so the pool stays watertight at every viewing angle.
-function proceduralPool(T, parent, keep) {
+function proceduralPool(T, parent, keep, water) {
   const positions=[], colors=[], index=[];
   const color=new T.Color();
   const rings=[[.02,1,'#458779'], [.43,2,'#66a89b'], [.66,3,'#83c6af'],
@@ -32,6 +78,7 @@ function proceduralPool(T, parent, keep) {
   geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
   geo.setIndex(index); geo.computeVertexNormals();
   const mat=keep(new T.MeshStandardMaterial({vertexColors:true,roughness:.67,side:T.DoubleSide}));
+  if(water)shadeTidepool(mat,water,true);
   parent.add(new T.Mesh(geo,mat));
 
   // An overturned hand basket on the high side, built from bent hoops.
@@ -68,6 +115,7 @@ function strandShell(T, id, keep) {
 
 export async function mountCoast(T,scene,world,M,terr,keep,variant,trial,signal) {
   const site=world.harbour.artStudy;
+  const poolWater=world.hinterland && site.harborLife?{clock:{value:0},swash:{value:0},wind:{value:1}}:null;
   const {addForeshore}=await import('./foreshore.mjs');
   if(signal.aborted)return;
   const update=addForeshore(T,scene,world,M,terr,keep);
@@ -113,7 +161,13 @@ export async function mountCoast(T,scene,world,M,terr,keep,variant,trial,signal)
     trial.found++;
     return p.name+'　'+p.note+'（磯の貝 '+trial.found+'/3）';
   };
-  trial.update=(air,seconds,player,env)=>{update(air,seconds,env,player);activities?.update(seconds,player,env,air);};
+  trial.update=(air,seconds,player,env)=>{
+    update(air,seconds,env,player);activities?.update(seconds,player,env,air);
+    if(poolWater){
+      poolWater.clock.value=seconds;poolWater.swash.value=shorelinePulse(seconds);
+      poolWater.wind.value=air?.wind??1;
+    }
+  };
   const rack=new T.Group();
   rack.position.set(site.rack.x,height(site.rack.x,site.rack.z),-site.rack.z);
   rack.rotation.y=Math.PI/2;scene.add(rack);
@@ -132,12 +186,12 @@ export async function mountCoast(T,scene,world,M,terr,keep,variant,trial,signal)
     }
   }
   if(variant==='A'){
-    proceduralPool(T,bed,keep);basicRack();trial.state='ready';return;
+    proceduralPool(T,bed,keep,poolWater);basicRack();trial.state='ready';return;
   }
   const {GLTFLoader}=await import('../../vendor/three-0.170.0/loaders/GLTFLoader.js');
   const loader=new GLTFLoader();
   const models=[
-    {url:new URL('./tidepool.glb',import.meta.url),parent:bed,fallback:()=>proceduralPool(T,bed,keep)},
+    {url:new URL('./tidepool.glb',import.meta.url),parent:bed,fallback:()=>proceduralPool(T,bed,keep,poolWater)},
     {url:new URL('./drying-rack.glb',import.meta.url),parent:rack,fallback:basicRack}
   ];
   let failed=false;
@@ -149,7 +203,10 @@ export async function mountCoast(T,scene,world,M,terr,keep,variant,trial,signal)
       model.scene.traverse(node=>{
         if(!node.isMesh)return;
         if(signal.aborted){node.geometry.dispose();node.material.dispose();}
-        else {keep(node.geometry);keep(node.material);}
+        else {
+          keep(node.geometry);keep(node.material);
+          if(poolWater && node.material.name==='Clear jade shallows')shadeTidepool(node.material,poolWater);
+        }
       });
       if(!signal.aborted)parent.add(model.scene);
     }catch(error){

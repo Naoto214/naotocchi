@@ -613,6 +613,15 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
         contactPass(shader,renderer);
         shader.vertexShader='attribute float shoreInland; varying float sandInland;\n'+shader.vertexShader
           .replace('#include <begin_vertex>','#include <begin_vertex>\nsandInland=shoreInland;');
+        // The opaque-foreground camera can advance its near plane behind a
+        // tree. Sand closer than that plane still covers its true screen
+        // footprint. Preserve x/y/w and all lighting, without moving the eye
+        // or bringing the character closer when skirting a cottage or a palm.
+        shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>',
+          `#include <project_vertex>
+           float shoreNear=projectionMatrix[3][2]/(projectionMatrix[2][2]-1.);
+           if(shoreInland<2350. && shoreNear>20.01 && gl_Position.w>0.)
+             gl_Position.z=max(gl_Position.z,-gl_Position.w+.0001);`);
         shader.fragmentShader='varying float sandInland;\n'+shader.fragmentShader
           .replace('#include <map_fragment>',`
             #include <map_fragment>

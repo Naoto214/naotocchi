@@ -8,7 +8,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 
-def visit(browser, device, url, folder):
+def visit(browser, device, url, folder, building="fishmarket"):
     context = browser.new_context(**dict(device, device_scale_factor=1, service_workers='block'))
     page = context.new_page()
     session = context.new_cdp_session(page)
@@ -27,11 +27,11 @@ def visit(browser, device, url, folder):
         page.get_by_label(label, exact=True).select_option(value, force=True)
     # Initial placement at the street approach. Each following change of player
     # position, heading and camera angle must come from the visible controls.
-    hall = page.evaluate("""()=>{
-        const r=__meguruRun,f=r.world.harbour.facilities.find(f=>f.use==='fish');
+    hall = page.evaluate("""building=>{
+        const r=__meguruRun,f=r.world.harbour.facilities.find(f=>f.spot===building);
         r.setPlayer(f.doorX,f.z-f.depth/2-80);r.sim.camera.yaw=0;r.sim.camera.pitch=-.055;
         r.sim.setCameraMotion(false);r.sim.placeParty();return f;
-    }""")
+    }""", building)
     viewport, pad = page.locator('.mgr-wrap'), page.locator('.mg-pad-vector')
 
     def state():
@@ -87,9 +87,10 @@ def visit(browser, device, url, folder):
         record('戸口の内側')
         walk(hall['x']+5,hall['z'],28)
         walk(rack['x']-90,rack['z'],22)
-        record('魚棚の前')
-        page.get_by_role('button',name='鮮魚をみる',exact=True).tap(timeout=30000)
-        record('鮮魚をみる')
+        record('商品・家具の前')
+        item = hall['exhibits'][0][0]
+        page.get_by_role('button', name=item, exact=True).tap(timeout=30000)
+        record(item)
         # The item description can move the surrounding controls after a tap.
         # Photograph the rendered viewport at its current bounds without
         # waiting for the continuously updating game element to become stable.
@@ -113,6 +114,7 @@ if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--url', required=True, help='Local private game trial URL')
     parser.add_argument('--out', type=Path, required=True)
+    parser.add_argument('--building', choices=['fishmarket','portHome','hut','netHome','capeHome','warehouse'], default='fishmarket')
     parser.add_argument('--chromium', default='/usr/bin/chromium')
     options = parser.parse_args()
     options.out.mkdir(parents=True, exist_ok=True)
@@ -120,6 +122,6 @@ if __name__=='__main__':
         chromium = p.chromium.launch(executable_path=options.chromium,
             args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
         try:
-            visit(chromium, p.devices['iPhone 13'], options.url, options.out)
+            visit(chromium, p.devices['iPhone 13'], options.url, options.out, options.building)
         finally:
             chromium.close()

@@ -1,0 +1,97 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import * as T from '../../../vendor/three-0.170.0/three.module.min.js';
+import {addGroves} from '../../../art/coast/groves.mjs';
+
+const api={...T,TextureLoader:class{load(){return new T.Texture();}}};
+const shore={shoreX:()=>0,ACTOR_SIZE:110},ground={surfaceY:()=>34};
+const world={regionId:'sea',len:0,halfW:2100,terrain:{side:-1},harbour:{
+  facilities:[],dock:{z:4700,ramp:200},artStudy:{harborLife:true}
+}};
+const palm={type:'palm',x:320,z:750,parts:[{shape:'crown',y:442}]};
+const red={type:'parasol',x:302,z:730,parts:[{shape:'dome',color:'#e85a5a'}]};
+const blue={...red,x:480,parts:[{shape:'dome',color:'#4f9ad8'}]};
+
+test('the two tree LODs share a rooted trunk, wrapped bark and smooth radial normals',()=>{
+  const sc=new T.Scene();
+  const draw=addGroves(api,sc,world,shore,ground,x=>x,[palm]);
+  draw({},0,{season:'summer'},{x:palm.x,z:palm.z});
+  for(const name of ['groves:palm','groves:palm:far']){
+    const g=sc.getObjectByName(name).geometry;
+    const {position:p,normal:n,leafCoordinates:u,bladeFlex:w}=g.attributes;
+    assert.ok(g.index && g.index.count>p.count);
+    assert.ok(u.isFloat16BufferAttribute);
+    const rings=new Map(),v=new T.Vector3(),seamNormal=new T.Vector3();
+    for(let i=0;i<p.count;i++)if(u.getX(i)<=-16){
+      const key=u.getY(i), ring=rings.get(key)??[];
+      ring.push(i);rings.set(key,ring);
+      assert.equal(w.getX(i),0,'wind must start above the bole');
+    }
+    assert.ok([...rings.values()].flat().some(i=>p.getY(i)<-.025));
+    for(const indices of rings.values()){
+      indices.sort((a,b)=>u.getX(b)-u.getX(a));
+      const [first]=indices,last=indices.at(-1);
+      assert.ok(v.fromBufferAttribute(p,first).distanceTo(new T.Vector3().fromBufferAttribute(p,last))<1e-6);
+      assert.ok(v.fromBufferAttribute(n,first).dot(seamNormal.fromBufferAttribute(n,last))>.999);
+      const directions=new Set(indices.map(i=>n.getX(i).toFixed(2)+','+n.getZ(i).toFixed(2)));
+      assert.ok(directions.size>=7,'the ring cannot have the four normals of a square post');
+    }
+  }
+});
+
+test('shade cloth clears a standing actor and stays on both existing coloured parasol anchors',()=>{
+  const sc=new T.Scene();
+  const draw=addGroves(api,sc,world,shore,ground,x=>x,[red,blue]);
+  draw({},0,{season:'summer'},{x:red.x,z:red.z});
+  const shades=sc.children.filter(o=>o.name==='groves:parasol'), xs=[];
+  assert.equal(shades.length,2);
+  for(const mesh of shades){
+    const g=mesh.geometry,matrix=new T.Matrix4();
+    mesh.getMatrixAt(0,matrix);xs.push(matrix.elements[12]);
+    assert.equal(matrix.elements[13],34);
+    assert.ok(mesh.material.transparent===false && mesh.material.side===T.DoubleSide);
+    assert.ok(mesh.castShadow);
+    const p=g.getAttribute('position'),scale=matrix.elements[5];
+    const crown=[];
+    for(let i=0;i<p.count;i++)if(Math.hypot(p.getX(i),p.getZ(i))>.4)crown.push(p.getY(i)*scale);
+    assert.ok(Math.min(...crown)>shore.ACTOR_SIZE*1.4,'an avatar can stand under the hem');
+    assert.ok(Math.max(...crown)-Math.min(...crown)>12,'the sewn canopy has a valance');
+  }
+  assert.deepEqual(xs.sort((a,b)=>a-b),[red.x,blue.x]);
+  const fallback=new T.Scene(),legacy={...world,harbour:{...world.harbour,artStudy:{}}};
+  addGroves(api,fallback,legacy,shore,ground,x=>x,[red,blue]);
+  assert.equal(fallback.getObjectByName('groves:parasol'),undefined);
+});
+
+test('autumn and winter growth are driven by the existing season and stay opaque',()=>{
+  const sc=new T.Scene(),withLaurel={...world,harbour:{...world.harbour,
+    artStudy:{harborLife:true,shadeTrees:[{x:600,z:690,h:374}]}}};
+  const draw=addGroves(api,sc,withLaurel,shore,ground,x=>x,[]);
+  const tree=sc.getObjectByName('groves:laurel'), leaves=tree.geometry.getAttribute('isBlossom').array;
+  assert.ok(leaves.includes(2) && leaves.includes(4),'evergreen crown and an outer shoot cohort');
+  const shader={vertexShader:'',fragmentShader:'',uniforms:{}};
+  tree.material.onBeforeCompile(shader);
+  for(const [code,season] of ['spring','summer','autumn','winter'].entries()){
+    draw({},code,{season},{x:600,z:690});assert.equal(shader.uniforms.groveSeason.value,code);
+  }
+  assert.equal(tree.material.opacity,1);assert.equal(tree.material.transparent,false);
+});
+
+test('native groundcover does not grow through the freestanding market floor',()=>{
+  const sc=new T.Scene();
+  const stall={x:910,z:1300,yaw:-143*Math.PI/180};
+  const bay={...world,harbour:{...world.harbour,artStudy:{harborLife:true,marketStall:stall}}};
+  const plants=[{type:'coral',x:910,z:1300},{type:'coral',x:1120,z:1300}];
+  const draw=addGroves(api,sc,bay,shore,ground,x=>x,plants);
+  draw({},0,{season:'summer'},{x:910,z:1300});
+  const m=new T.Matrix4(),positions=[];
+  for(const row of sc.children.filter(o=>o.isInstancedMesh && o.name==='groves:grass')){
+    for(let i=0;i<row.count;i++){row.getMatrixAt(i,m);positions.push([m.elements[12],-m.elements[14]]);}
+  }
+  assert.ok(positions.some(([x,z])=>x===1120 && z===1300));
+  for(const [x,z] of positions){
+    const dx=x-stall.x,dz=stall.z-z;
+    assert.ok(Math.abs(dx*Math.cos(stall.yaw)-dz*Math.sin(stall.yaw))>=155 ||
+      Math.abs(dx*Math.sin(stall.yaw)+dz*Math.cos(stall.yaw))>=92);
+  }
+});

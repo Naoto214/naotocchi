@@ -2749,7 +2749,50 @@
       const flags=new URLSearchParams(globalThis.location?.search||'');
       return flags.get('coastArt')==='B' && ['seaScenery','harborLife','coastHinterland','coastOuterPort'].every(key=>flags.get(key)==='1');
     }
+    // Only the walkable, authored coast uses these measured footprints.
+    function detailedBeach(world) {
+      const art = world.harbour?.artStudy;
+      return world.regionId === 'sea' && art?.variant === 'B' && art.panorama && art.harborLife;
+    }
+    // A seeded rock and a seeded palm used to claim the same patch of sand.
+    // Adjust only intersecting trunks after road fitting, using the final
+    // anchors/footprints that are handed to both the renderer and the walkers.
+    function seatStrandTrees(world) {
+      const obstacles = world.obstacles;
+      const rocks = obstacles.filter(o => o.kind === 'searock' || o.kind === 'bigrock');
+      for (const trunk of obstacles) {
+        const prop = world.props[trunk.pi];
+        if (!prop || prop.hinterlandProp || objectType3d(prop) !== 'palm') continue;
+        if (trunk.x < shoreX(world,trunk.z)) continue;
+        const rock = rocks.find(o => colliderPenetration(o,trunk.x,trunk.z,trunk.hw) > 0);
+        if (!rock) continue;
+        const out = Math.atan2(trunk.z-rock.z,trunk.x-rock.x);
+        // Try the nearest free soil first, spreading out on either side of
+        // the old root. Keep the established path and the open water clear.
+        let moved = false;
+        for (let step=1; step<=18 && !moved; step++) {
+          for (const turn of [0,1,-1,2,-2,3,-3,4,-4,5,-5,6,-6,7,-7,8]) {
+            const angle = out + turn*Math.PI/8;
+            const x = trunk.x + 22*step*Math.cos(angle), z = trunk.z + 22*step*Math.sin(angle);
+            if (x < shoreX(world,z)+trunk.hw || !farFromRoads(world,x,z,trunk.hw+12)) continue;
+            if (obstacles.some(o => o!==trunk && colliderPenetration(o,x,z,trunk.hw+5)>0)) continue;
+            trunk.x = prop.x = x; trunk.z = prop.z = z;
+            moved = true;
+            break;
+          }
+        }
+      }
+    }
     function appendHarbourObstacles(world, out) {
+      const closeCoast = detailedBeach(world);
+      if (closeCoast) {
+        // The canopy is above an adult character. Its narrow shaft is the
+        // only solid at walking height; it shares the rendered prop anchor.
+        for (const p of world.props) {
+          if (objectType3d(p) !== 'parasol') continue;
+          out.push({kind:'parasol-post',role:'solid',shape:'circle',x:p.x,z:p.z,hw:3,hd:3,r:3,ang:0});
+        }
+      }
       if (islandFringeOn(world)) {
         world.harbour.trailPosts=[['islandBeach',-30,135],['clearing',-96,142]].map(([id,dx,dz])=>{
           const spot=world.spots.find(s=>s.id===id);
@@ -2780,10 +2823,15 @@
       if(rack)out.push({kind:'building',role:'solid',shape:'box',ang:0,x:rack.x,z:rack.z,
         hw:rack.depth/2+15,hd:rack.width/2+15,r:Math.hypot(rack.depth/2+15,rack.width/2+15)});
       for (const f of world.harbour?.facilities || []) {
-        // Allow for the muzzle, hindquarters and turning animation around solid furnishings.
-        const padding=ACTOR_SIZE*.26;
-        for (const r of [...f.walls,...f.fixtures]) out.push({ kind:'building',role:'solid',shape:'box',ang:0,
-          x:r.x,z:r.z,hw:r.depth/2+padding,hd:r.width/2+padding,r:Math.hypot(r.width/2+padding,r.depth/2+padding) });
+        // Keep room for a turning muzzle along a wall, while allowing the
+        // shoulders through the visible door opening and beside shelf ends.
+        const margin = ACTOR_SIZE * .26;
+        for (const r of [...f.walls,...f.fixtures]) {
+          const alongX = r.width > r.depth;
+          const hw = r.depth / 2 + (closeCoast && !alongX ? 2 : margin);
+          const hd = r.width / 2 + (closeCoast && alongX ? 2 : margin);
+          out.push({kind:'building',role:'solid',shape:'box',ang:0,x:r.x,z:r.z,hw,hd,r:Math.hypot(hw,hd)});
+        }
       }
     }
     function harbourDeckY(d, x, z) {
@@ -4301,6 +4349,7 @@
       if(world.hinterland?.valley)world.obstacles.push(...world.hinterland.valley.solids);
       if(world.hinterland?.lift)world.obstacles.push(...world.hinterland.lift.solids);
       if(world.tidalGrotto)world.obstacles.push(...world.tidalGrotto.solids);
+      if (detailedBeach(world)) seatStrandTrees(world);
       world.collision = buildCollisionGrid(world.obstacles);
       world.moodSpots = world.spots.filter((q) => q.mood);   // ばしょ ごとの きぶん(ふつうは 0〜3 こ)
       // あたりはんていは じゅうみんの あとに つくるので、うまれた ばしょが 木や
@@ -5084,6 +5133,9 @@
       const terrace=span ? 4*Math.sin(d*.024+(z-shelf.z)*.017)+3.2*Math.tanh(3*Math.sin(.039*d-.028*(z-shelf.z))) : 0;
       return (17+terrace+3*Math.sin((d+27)/67)+1.7*Math.cos((z-shelf.z)/29+d/110)+bank*2)*join;
     }
+    function shoreWalkInset(world) {
+      return detailedBeach(world) ? 0 : 30;
+    }
     // みずの ある 地域は あるける よこはばが せまい(うみの なかへは はいらない)
     function clampToWorld(pt, world) {
       const hw = world.halfW || RULES.xBound;
@@ -5111,7 +5163,11 @@
           if(pt.x<lake.x)hi=Math.min(hi,lake.x-w);else lo=Math.max(lo,lake.x+w);
         }
       }
-      if (sx != null) { if (world.terrain.side < 0) lo = world.hinterland?Math.max(lo,sx+30):sx+30; else hi = sx - 30; }
+      if (sx != null) {
+        const inset = shoreWalkInset(world);
+        if (world.terrain.side < 0) lo = world.hinterland ? Math.max(lo,sx+inset) : sx+inset;
+        else hi = sx-inset;
+      }
       if(world.expeditionWetland && pt.z>2020 && pt.z<SPRING_Z){
         const lake=world.expeditionWetland.section(pt.z);
         // Wading ends in the shallows. Both shores can be explored on foot.
@@ -5218,12 +5274,12 @@
       pt.x = nx; pt.z = nz;
       if (!noClamp) {
         const shelf=world.harbour?.artStudy?.reefWalk;
-        if(shelf && reefShelfY(world,ox,oz)!==null && nx<shoreX(world,nz)+30){
+        if(shelf && reefShelfY(world,ox,oz)!==null && nx<shoreX(world,nz)+shoreWalkInset(world)){
           const span=shelf.spanAt?.(shoreX(world,nz)-nx)??[shelf.z-shelf.half,shelf.z+shelf.half];
           pt.z=clamp(nz,span[0]+13,span[1]-13);
         }
         const dock = pierAtZ(world.harbour, oz);
-        if (dock && harbourDeckY(dock, ox, oz) !== null && nx < shoreX(world, nz) + 30)
+        if (dock && harbourDeckY(dock, ox, oz) !== null && nx < shoreX(world, nz) + shoreWalkInset(world))
           pt.z = clamp(nz, dock.z - dock.halfWidth + 8, dock.z + dock.halfWidth - 8);
         clampToWorld(pt, world);
       }

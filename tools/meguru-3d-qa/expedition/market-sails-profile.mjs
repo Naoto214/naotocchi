@@ -1,22 +1,40 @@
 import {execFileSync} from 'node:child_process';
-import {readFileSync} from 'node:fs';
-import {fileURLToPath} from 'node:url';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+import {mkdtempSync,writeFileSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 import * as THREE from '../../../vendor/three-0.170.0/three.module.min.js';
 import harnessModule from '../../../tests/helpers/runtime-harness.cjs';
 import {terrainGrid} from '../../../meguru-3d.mjs';
 
 const repo=fileURLToPath(new URL('../../../',import.meta.url));
 const art=new URL('../../../art/coast/',import.meta.url);
-const asModule=source=>'data:text/javascript;base64,'+Buffer.from(source).toString('base64');
 async function builders(revision){
-  const read=name=>revision?
-    execFileSync('git',['show',revision+':art/coast/'+name],{cwd:repo,encoding:'utf8'}):
-    readFileSync(new URL(name,art),'utf8');
-  const bark=new URL('surfaces/cedar-grain.webp',art).href;
-  const groves=asModule(read('groves.mjs').replace("new URL('./surfaces/cedar-grain.webp',import.meta.url)",'new URL('+JSON.stringify(bark)+')'));
-  const pavilion=asModule(read('market-pavilion.mjs').replace('./groves.mjs',groves));
-  const village=asModule(read('village.mjs').replace('./groves.mjs',groves).replace('./market-pavilion.mjs',pavilion));
-  return {addGroves:(await import(groves)).addGroves,addVillage:(await import(village)).addVillage};
+  const modules=async directory=>{
+    const groves=await import(new URL('groves.mjs',directory));
+    const village=await import(new URL('village.mjs',directory));
+    return {addGroves:groves.addGroves,addVillage:village.addVillage};
+  };
+  if(!revision)return modules(art);
+  // Populate just the archived module graph. Relative ES imports and texture
+  // URLs retain the same meaning as they have in a browser; no image is loaded
+  // by the measurement's mock TextureLoader.
+  const directory=mkdtempSync(join(tmpdir(),'meguru-coast-profile-')),written=new Set();
+  function materialize(name){
+    if(written.has(name))return;
+    written.add(name);
+    const source=execFileSync('git',['show',revision+':art/coast/'+name],{cwd:repo,encoding:'utf8'});
+    writeFileSync(join(directory,name),source);
+    for(const match of source.matchAll(/(?:from|import)\s*['"]\.\/([\w-]+\.mjs)['"]/g)){
+      materialize(match[1]);
+    }
+  }
+  try{
+    materialize('groves.mjs');materialize('village.mjs');
+    return await modules(pathToFileURL(directory+'/'));
+  }finally{
+    rmSync(directory,{recursive:true,force:true});
+  }
 }
 
 // Record out-of-range values just before Three writes them to normalized bytes.
@@ -49,7 +67,7 @@ function bytes(geometries){
   return [...arrays].reduce((n,a)=>n+a.byteLength,0);
 }
 const result={};
-for(const [label,revision] of [['v37',process.argv[2]??'c4af19ad'],['candidate',null]]){
+for(const [label,revision] of [[process.argv[2]??'v37',process.argv[2]??'c4af19ad'],['candidate',null]]){
   const {addGroves,addVillage}=await builders(revision);
   const scene=new THREE.Scene(),villageGeometry=new Set(),vegetationGeometry=new Set();
   const collect=set=>resource=>{if(resource.isBufferGeometry)set.add(resource);return resource;};

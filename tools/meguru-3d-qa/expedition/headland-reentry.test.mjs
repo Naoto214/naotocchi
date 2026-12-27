@@ -87,5 +87,24 @@ test('the vegetated market arch fits the same return cache with its harbour terr
   assert.equal(crown.getAttribute('color').normalized,true);
   assert.deepEqual(vertexSignature(first),vertexSignature(returnVisit));
   assert.ok(cache.key && cache.bytes<4*1024*1024);
+  // The fish-market spur was a narrow curtain when seen from the rock pool.
+  // Sample both abutments and the clear passage at the actor's eye level,
+  // then check that the basal talus stays off the dry strand.
+  const arch=first.getObjectByName('far-beach:arch-and-stacks');
+  const ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,0,1),0,900);
+  function depths(x,y){
+    ray.ray.origin.set(x,y,-4650);
+    return ray.intersectObject(arch).map(hit=>-hit.point.z);
+  }
+  for(const x of [-510,-90]){
+    const ends=depths(x,90);
+    assert.ok(Math.max(...ends)-Math.min(...ends)>148,'substantial depth on both rock piers');
+  }
+  assert.deepEqual(depths(-270,90),[],'clear opening from the working harbour');
+  for(const x of [-130,-50,30]){
+    const toes=depths(x,15);
+    assert.ok(toes.length>1 && toes.every(z=>(x-M.shoreX(world,z))*world.terrain.side>=0),
+      'the visible rock foot meets the waterline without entering dry sand');
+  }
   for(const resource of resources)resource.dispose();
 });

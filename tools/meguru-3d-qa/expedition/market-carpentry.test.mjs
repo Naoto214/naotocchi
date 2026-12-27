@@ -13,6 +13,7 @@ test('the occupied fish hall retains an opaque floor and the receiving counter l
   const scene=new T.Scene(),terrain=new T.Mesh(new T.PlaneGeometry(20,20),new T.MeshLambertMaterial());
   terrain.name='terrain';
   terrain.material.onBeforeCompile=shader=>{shader.uniforms.beachLighting={value:1};};
+  const ordinaryGround=terrain.material.onBeforeCompile;
   const sun=new T.DirectionalLight();sun.position.set(.35,.57,-.66);scene.add(terrain,sun);
   class Loader{load(){return new T.Texture();}}
   const update=addVillage({...T,TextureLoader:Loader},scene,world,M,{surfaceY:()=>0},item=>item);
@@ -24,12 +25,12 @@ test('the occupied fish hall retains an opaque floor and the receiving counter l
   const wood=probe(room.material),beach=probe(terrain.material);
   assert.equal(room.material.transparent,false);
   assert.equal(beach.beachLighting.value,1);
-  assert.equal(wood.hallUnderfoot,beach.hallBeachUnderfoot);
+  assert.equal(terrain.material.onBeforeCompile,ordinaryGround);
   update({},0,{time:'evening',weather:'sunny'},hall);
-  assert.equal(wood.hallUnderfoot.value,1);assert.equal(wood.hallWarmth.value,1);
+  assert.equal(wood.hallWarmth.value,1);
   assert.ok(wood.hallSun.value.dot(sun.position.clone().normalize())>.999);
   update({},1,{time:'night',weather:'rain'},site);
-  assert.equal(wood.hallUnderfoot.value,0);assert.equal(wood.hallWarmth.value,0);
+  assert.equal(wood.hallWarmth.value,0);
   assert.deepEqual(cook.position.toArray(),[97,0,-114]);
   assert.ok(cook.visible && cook.userData.activity.includes('待つ'));
   const body=cook.getObjectByName('coast:market-quay-cook');
