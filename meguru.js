@@ -6093,13 +6093,19 @@
             moveWithCollision(player, player.x + mx / m * distance / steps, player.z + mz / m * distance / steps, world);
           }
           if(world.harbour?.artStudy?.coastLiving){
+            const travelled=Math.hypot(player.x-originX,player.z-originZ);
+            if(depth<COAST_WADING_DEPTH*.78)player.shoreLimitNoted=false;
+            if(depth>COAST_WADING_DEPTH-.15 && travelled<distance*.10){
+              player.moving=false;player.speed=0;
+              if(!player.shoreLimitNoted){events.push({type:'wade-limit'});player.shoreLimitNoted=true;}
+            }
             const bank=shoreX(world,player.z);
             const sand=player.x<bank+140 && !world.harbour.facilities?.some(f=>
               Math.abs(player.x-f.x)<f.width/2 && Math.abs(player.z-f.z)<f.depth/2) &&
               harbourDeckY(pierAtZ(world.harbour,player.z),player.x,player.z)===null &&
               reefShelfY(world,player.x,player.z)===null;
             if(sand){
-              player.coastStride=(player.coastStride||0)+Math.hypot(player.x-originX,player.z-originZ);
+              player.coastStride=(player.coastStride||0)+travelled;
               const stride=48+9*(player.runBlend||0);
               if(player.coastStride>=stride){
                 player.coastStride%=stride;
@@ -6110,7 +6116,8 @@
               }
             }else player.coastStride=0;
           }
-          player.heading = Math.atan2(mx, mz); player.face = rx * mx + rz * mz < -0.2 ? -1 : rx * mx + rz * mz > 0.2 ? 1 : player.face; player.bob += dt * (1 + .65 * (player.runBlend || 0));
+          player.heading = Math.atan2(mx, mz); player.face = rx * mx + rz * mz < -0.2 ? -1 : rx * mx + rz * mz > 0.2 ? 1 : player.face;
+          if(player.moving)player.bob += dt * (1 + .65 * (player.runBlend || 0));
           player.mz = mz / m;                       // +z へ すすんだか(出口の はんてい に つかう)
           player.mx = mx / m;                       // よこの むき。1 つの spot に 出口が 2 つ ある ときに つかう
         }
@@ -12125,7 +12132,10 @@
         if (frame % 30 === 15 && (Math.abs(availHeight() - lastWant) > 6 || Math.abs(usedPx() - lastUsed) > 6)) layoutCanvas();
         if(sim.player.coastBedRise && now-sim.player.coastBedRise.began>=360)delete sim.player.coastBedRise;
         const events = sim.step(dt, sim.player.coastBedRest ? {x:0,y:0} : pad.vector(), renderer.is3D);
-        for(const event of events)if(event.type==='strand-step')sfx(event.wet?'coastWade':'coastSand');
+        for(const event of events){
+          if(event.type==='strand-step')sfx(event.wet?'coastWade':'coastSand');
+          if(event.type==='wade-limit')showBanner('ここからは 水がふかいよ。浜にそって 歩けるよ。',2700);
+        }
         if(destination?.waypoints || frame%6===0)updateGuide();
         if (frame % 6 === 0) {
           const inland=sim.world.hinterland;

@@ -2925,7 +2925,9 @@ function create3DRenderer(M, o, onLost) {
     boomVector.divideScalar(length);
     rc.set(boomAnchor, boomVector); rc.near = 0; rc.far = length;
     for (const [shape, i] of rayCandidates(b.rayGrid, boomAnchor.x, boomAnchor.z, camera.position.x, camera.position.z)) {
-      if (!boomShapes.has(shape)) continue;
+      const coastCrag=lastView?.world?.harbour?.artStudy?.coastLiving &&
+        (shape==='shoreCrag0'||shape==='shoreCrag1');
+      if (!boomShapes.has(shape) && !coastCrag) continue;
       const it = b.inst[shape][i], mesh = b.meshes[shape];
       if (!mesh?.visible) continue;
       tmp.position.set(it.x,it.y,it.z); tmp.rotation.set(it.rx || 0,it.ry,it.rz || 0);
@@ -2933,7 +2935,7 @@ function create3DRenderer(M, o, onLost) {
       probe.geometry = mesh.geometry; probe.material = boomMaterial; probe.matrixWorld.copy(tmp.matrix);
       // A trunk can cover half the character while missing a centre-line ray.
       const shoulder = M.ACTOR_SIZE*.33;
-      const testWidth=shape==='palmStem' || shape==='treeStem' || shape==='trunk' || shape==='trunk2' ||
+      const testWidth=coastCrag||shape==='palmStem' || shape==='treeStem' || shape==='trunk' || shape==='trunk2' ||
         (lastView?.world?.harbour?.artStudy?.coastLiving &&
           (shape==='strandBoulder0'||shape==='strandBoulder1'||shape==='mound'||shape==='post'||shape==='log'||shape==='strandDrift'));
       for(const offset of (testWidth ? trunkRayOffsets : centreRayOffset)){
@@ -2963,6 +2965,24 @@ function create3DRenderer(M, o, onLost) {
       for(const solid of b.coast.pavilionSolids){
         if(cabinRay.intersectBox(solid,cabinHit))
           rc.far=Math.min(rc.far,boomAnchor.distanceTo(cabinHit.applyMatrix4(shed.matrixWorld)));
+      }
+      const roofSight=shed.userData.roofSight;
+      if(roofSight){
+        // The boom can lie above the ceiling and still pass through the pitched
+        // tiles. Test the animal's shoulder width as well as the central ray.
+        const shoulder=M.ACTOR_SIZE*.31;
+        for(const side of trunkRayOffsets){
+          cabinRay.origin.set(boomAnchor.x+side*shoulder*Math.cos(camera.rotation.y),
+            boomAnchor.y+M.ACTOR_SIZE*.18,boomAnchor.z-side*shoulder*Math.sin(camera.rotation.y));
+          cabinRay.direction.subVectors(camera.position,cabinRay.origin).normalize();
+          cabinRay.applyMatrix4(localShip);
+          for(const [a,c,d] of roofSight){
+            if(cabinRay.intersectTriangle(a,c,d,false,cabinHit)){
+              const projected=cabinHit.applyMatrix4(shed.matrixWorld).sub(boomAnchor).dot(boomVector);
+              if(projected>=0)rc.far=Math.min(rc.far,projected);
+            }
+          }
+        }
       }
     }
     if(b.ferry) {

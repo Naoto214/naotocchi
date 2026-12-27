@@ -392,6 +392,26 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
   // Darker lower edges give the sawn timbers a shoulder in raking light.
   const eave=188,peak=302,halfRoof=179;
   const slope=t=>eave-3+(peak-eave+3)*t-7*Math.sin(t*Math.PI);
+  if(world.harbour.artStudy.coastLiving){
+    // A light sight-line hull follows the same ridge, lap courses and
+    // end gables as the drawn roof. Keep the open trading floor beneath it.
+    // Vertices live in the pavilion frame, so the rotating, two-sided shed
+    // needs no world-space hierarchy traversal or slate-triangle raycast.
+    const hull=[];
+    const vertex=(x,y,z)=>new T.Vector3(x,y,z);
+    for(const side of [-1,1]){
+      for(let row=0;row<9;row++){
+        const t=row/9,u=(row+1)/9;
+        const x=side*halfRoof*(1-t),next=side*halfRoof*(1-u);
+        const a=vertex(x,slope(t)-3,-113),b=vertex(x,slope(t)-3,113);
+        const c=vertex(next,slope(u)-3,113),d=vertex(next,slope(u)-3,-113);
+        hull.push([a,b,c],[a,c,d]);
+      }
+      const z=side*90;
+      hull.push([vertex(-153,eave-4,z),vertex(0,peak+4,z),vertex(153,eave-4,z)]);
+    }
+    root.userData.roofSight=hull;
+  }
   for(const z of [-84,-30,32,85]){
     roof.box(0,eave,z,310,12,8,'#805436');
     roof.box(0,eave-5,z,307,3.1,9,'#583e2c');
