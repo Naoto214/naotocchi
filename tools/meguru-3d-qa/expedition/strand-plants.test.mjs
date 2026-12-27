@@ -95,3 +95,33 @@ test('native groundcover does not grow through the freestanding market floor',()
       Math.abs(dx*Math.sin(stall.yaw)+dz*Math.cos(stall.yaw))>=92);
   }
 });
+
+test('wide ballast contacts the actual slope while the shade pole remains upright',()=>{
+  const sites=[{...red,permanent:true},{...blue,permanent:false}];
+  const slope=(x,z)=>25+.21*x-.32*z;
+  const layout={...world,harbour:{...world.harbour,artStudy:{harborLife:true,parasolSites:sites}}};
+  const scene=new T.Scene();
+  const draw=addGroves(api,scene,layout,shore,{surfaceY:slope},m=>m,sites);
+  draw({},0,{season:'summer'},{x:red.x,z:red.z});
+  const ballasts=scene.children.filter(o=>o.name==='groves:ballast');
+  assert.equal(ballasts.length,2);
+  for(const base of ballasts){
+    const matrix=new T.Matrix4(),point=new T.Vector3();base.getMatrixAt(0,matrix);
+    const pos=base.geometry.getAttribute('position'), buried=[], exposed=[];
+    for(let i=0;i<pos.count;i++){
+      point.fromBufferAttribute(pos,i).applyMatrix4(matrix);
+      const dx=point.x-matrix.elements[12],dz=point.z-matrix.elements[14];
+      if(Math.hypot(dx,dz)<30)continue;
+      const height=point.y-slope(point.x,-point.z);
+      if(height<0)buried.push([dx,dz]);
+      if(height>1)exposed.push([dx,dz]);
+    }
+    assert.ok(buried.some(([x])=>x < -30) && buried.some(([x])=>x > 30),'ballast bears on both sides of the mast');
+    assert.ok(exposed.length>20,'the weight and its fastening can be seen above the sand');
+    const shade=scene.children.filter(o=>o.name==='groves:parasol').find(o=>{
+      const m=new T.Matrix4();o.getMatrixAt(0,m);return Math.abs(m.elements[12]-matrix.elements[12])<1;
+    });
+    const mast=new T.Matrix4();shade.getMatrixAt(0,mast);
+    assert.equal(mast.elements[1],0);assert.equal(mast.elements[9],0);
+  }
+});

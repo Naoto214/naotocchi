@@ -1,3 +1,4 @@
+import {surveyRidgeHeight} from './coastal-uplands.mjs';
 import {coastGrain} from './groves.mjs';
 import {addWoodlandBirds} from './woodland-birds.mjs';
 import {woodlandLitter,forestFloorLight,woodlandCrown,woodlandForks,woodlandMaterial,summerGeometryRange} from './woodland-crowns.mjs';
@@ -130,21 +131,16 @@ function distantWatershed(T,scene,world,terrain,keep){
   const {x0,z0,nx,nz,cell}=terrain,east=x0+nx*cell,north=z0+nz*cell;
   const mat=keep(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
   const smooth=(a,b,v)=>{const t=Math.max(0,Math.min(1,(v-a)/(b-a)));return t*t*(3-2*t);};
-  function shoulder(x,z,d){
-    const angular=Math.abs(Math.sin(x*.00094+z*.00058+.32));
-    const timber=195+125*Math.sin(x*.00117+z*.00088)+68*Math.sin(x*.0022-z*.0017);
-    const first=850*Math.exp(-(((d-1570-210*Math.sin(x*.0018+z*.0015))/630)**2))*(.38+.62*angular);
-    const second=1210*Math.exp(-(((d-4030-490*Math.sin(x*.00074-z*.00093))/950)**2))*(.58+.42*Math.abs(Math.cos(x*.0013-z*.00087)));
-    const rock=65*Math.cos(x*.0046+z*.0018)+36*Math.sin(x*.008-z*.003);
-    return Math.max(38,timber+first+second+rock);
-  }
-  // Keep the shared north/east corner as a single-valued surface when the
-  // independently culled strips meet.
-  function height(x,z,d){
-    const base=terrain.sample(Math.min(x,east),Math.min(z,north));
-    const nearby=smooth(0,760,d),elevation=base+(shoulder(x,z,d)-base)*nearby;
-    const land=smooth(760,2450,x)*smooth(1950,3330,z);
-    return base+(elevation*land-18*(1-land)-base)*smooth(0,205,d);
+  const field=world.harbour?.walkBeyond;
+  // A distant drawing must disappear exactly where the walkable terrain starts.
+  if(field){
+    const bounds=new T.Vector4();
+    mat.onBeforeCompile=shader=>{
+      shader.uniforms.surveyRing={value:bounds};
+      shader.vertexShader='varying vec2 surveyXZ;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n surveyXZ=vec2(position.x,-position.z);');
+      shader.fragmentShader='uniform vec4 surveyRing;varying vec2 surveyXZ;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n if(all(greaterThanEqual(surveyXZ,surveyRing.xy))&&all(lessThan(surveyXZ,surveyRing.zw)))discard;');
+    };
+    mat.onBeforeRender=()=>{const r=field.coverage;if(r)bounds.set(r.left,r.low,r.right,r.high);else bounds.set(1,1,0,0);};
   }
   const palette={tree:new T.Color('#798780'),shale:new T.Color('#89959b'),ice:new T.Color('#c5d2d1')};
   for(const isNorth of [true,false]){
@@ -154,7 +150,7 @@ function distantWatershed(T,scene,world,terrain,keep){
     for(let j=0;j<rows.length;j++)for(let i=0;i<=along;i++){
       const d=rows[j],t=i/along,coord=start+(end-start)*t;
       const x=isNorth?coord+d*t:east+d,z=isNorth?north+d:coord+d*t;
-      const y=height(x,z,d),rock=smooth(230,900,y),snow=smooth(720,1340,y+68*Math.sin(x*.0021-z*.0014));
+      const y=field?field.vertex(x,z):surveyRidgeHeight(terrain.sample(Math.min(x,east),Math.min(z,north)),x,z,d),rock=smooth(230,900,y),snow=smooth(720,1340,y+68*Math.sin(x*.0021-z*.0014));
       const c=palette.tree.clone().lerp(palette.shale,rock).lerp(palette.ice,snow);
       positions.push(x,y,-z);colors.push(c.r,c.g,c.b);
       if(i && j){const i0=j*(along+1)+i,i1=i0-along-1;
