@@ -1,3 +1,4 @@
+import {continuousSeaRows} from './art/coast/continuous-sea.mjs';
 import {openCoastField} from './art/coast/coastal-uplands.mjs';
 import {configureHomeCamera,rotateWheelPoint,homeTrailPartition,homePartitionHeight} from './home-scenery.mjs';
 // なおとっち — めぐる 3D prototype(forest だけ・?meguru3d=1 の ときだけ よみこむ)。
@@ -2491,7 +2492,11 @@ function create3DRenderer(M, o, onLost) {
         shoreMaterial(foamMat, atmosphere, side, true);
       }
       water.meshes.push(stripMesh(stripGeometryData(fr, [{ o: -90, y: 1.0, c: wet }, { o: 4, y: 1.0, c: wet }], { along }), bankMat, 'water:wetsand'));
-      water.meshes.push(stripMesh(stripGeometryData(fr, [{ o: 0, y: 2.2, c: nearshore }, { o: 150, y: 2.2, c: nearshore }, { o: 520, y: 2.2, c: midC }, { o: 1400, y: 2.2, c: offshore }, { o: 9000, y: 2.2, c: offshore }, { o: camera.far * 2, y: 2.2, c: offshore }], { along }), surfMat, 'water:' + water.kind));
+      const continuation=world.hinterland && world.harbour?.artStudy?.coastLiving && continuousSeaRows(world,M,camera.far);
+      const waveFrames=continuation?polylineFrames(continuation.rows):fr;
+      const coastSea=stripMesh(stripGeometryData(waveFrames, [{ o: 0, y: 2.2, c: nearshore }, { o: 150, y: 2.2, c: nearshore }, { o: 520, y: 2.2, c: midC }, { o: 1400, y: 2.2, c: offshore }, { o: 9000, y: 2.2, c: offshore }, { o: camera.far * 2, y: 2.2, c: offshore }], { along }), surfMat, 'water:' + water.kind);
+      if(continuation)coastSea.userData.followShore=z=>continuation.follow(coastSea.geometry,z);
+      water.meshes.push(coastSea);
       water.meshes.push(stripMesh(stripGeometryData(fr, [{ o: -4, y: 3.0, c: [1, 1, 1] }, { o: 22, y: 3.0, c: [1, 1, 1] }], { along }), foamMat, 'water:foam'));
       waterAnim.push({ map: waveTex, dx: -side * 0.04, dy: 0 }, { foam: foamMat });
     }
