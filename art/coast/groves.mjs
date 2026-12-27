@@ -31,6 +31,7 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
   const clock={value:0}, breeze={value:new T.Vector2()}, bloom={value:1};
   const leafSun={value:new T.Vector3(-.70,.105,.70).normalize()}, leafLight={value:0};
   const growth={value:1};
+  const sight={value:new T.Vector4(0,0,0,0)};
   const foliage=keep(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
   let barkMap;
   if(harborLife){
@@ -126,6 +127,25 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
           reflectedLight.indirectDiffuse+=diffuseColor.rgb*groveLeafLight*
             (through*vec3(.55,.48,.13)+rim*vec3(.52,.31,.075));
         }`);
+      if(living){
+        // Close foliage and sewn canvas stay opaque everywhere except the
+        // small sightline between this eye and its traveller. A screen-door
+        // cut goes into depth, so there is no sorting or camera movement.
+        shader.uniforms.strandSight=sight;
+        shader.vertexShader='varying vec3 strandView;\n'+shader.vertexShader.replace(
+          '#include <project_vertex>','#include <project_vertex>\nstrandView=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz-cameraPosition;');
+        shader.fragmentShader='varying vec3 strandView; uniform vec4 strandSight;\n'+shader.fragmentShader.replace(
+          '#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+          float span=dot(strandView,strandSight.xyz);
+          if(span>0. && span<strandSight.w-12.){
+            float width=mix(79.,38.,clamp(span/max(1.,strandSight.w),0.,1.));
+            float radial=max(0.,dot(strandView,strandView)-span*span);
+            float opening=1.-smoothstep(width*width*.35,width*width,radial);
+            opening=max(opening,1.-smoothstep(22.,64.,length(strandView)));
+            float grain=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))));
+            if(grain<opening*.985)discard;
+          }`);
+      }
     }
   };
   // All geometry uses one shared material. Leaf folds, bark scars and growth tips
@@ -871,6 +891,11 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
   const frustum=new T.Frustum(),projection=new T.Matrix4(),cameraPose=new T.Vector3(Infinity,0,0),orientation=new T.Quaternion();
   let lastAspect;
   return (air,seconds,env,player,camera,solar)=>{
+    if(living && camera && player){
+      const dx=player.x-camera.position.x,dy=yAt(player.x,player.z)+(M.ACTOR_SIZE||110)*.54-camera.position.y;
+      const dz=-player.z-camera.position.z,d=Math.hypot(dx,dy,dz)||1;
+      sight.value.set(dx/d,dy/d,dz/d,d);
+    }
     clock.value=seconds;breeze.value.set((air?.x??1)*(air?.wind??.4),-(air?.z??0)*(air?.wind??.4));
     if(harborLife){
       if(solar)leafSun.value.copy(solar);
