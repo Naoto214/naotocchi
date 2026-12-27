@@ -1,0 +1,162 @@
+{
+  "siteVersion": 42,
+  "gameCommit": "d5ea7a4b4cdb32b885cbe42e47ac9a71241a6d3d",
+  "archiveGameCommit": "97c2e8ca17c1339cb8448a7113ce917588007df4",
+  "siteSourceCommit": "d0281e0821804a064375084554673911e621a79d",
+  "access": {
+    "accounts": 1,
+    "externalVisitors": 0,
+    "withoutSignIn": {
+      "/expedition/": 401,
+      "/harbor-v40/": 401,
+      "/evidence/expedition-living-catch.mp4": 401,
+      "/evidence/expedition-living-passages.webp": 401
+    }
+  },
+  "environment": "Owner-only deployed bytes. Linux browsers with iPhone 13 viewport, WebGL software rendering. The Chromium walk uses native touch input. WebKit uses a pointer on the pad and touch on the buttons.",
+  "routeNote": "Both versions open at the same door and are walked using the normal pad. The optional ferry run begins at the real market counter and the two dock approaches using fixture positions, then uses the game’s purchase, board, disembark and inventory actions.",
+  "chromium": {
+    "gallery": {
+      "current": "/expedition/",
+      "archive": "/harbor-v40/",
+      "scene": "beach-door"
+    },
+    "files": {
+      "/expedition/art/coast/beach-activities.mjs": 200,
+      "/expedition/art/coast/beach-bag.mjs": 200,
+      "/expedition/art/coast/beach-pantry.mjs": 200,
+      "/expedition/art/coast/beach-props.mjs": 200,
+      "/expedition/art/coast/bed-rest.mjs": 200,
+      "/expedition/art/coast/pier-visitor.mjs": 200,
+      "/expedition/home-ambience.mjs": 200,
+      "/harbor-v40/meguru.js": 200,
+      "/harbor-v40/art/coast/room-carpentry.mjs": 200,
+      "/harbor-v40/art/coast/pier-visitor.mjs": 200,
+      "/harbor-v40/art/coast/field-notes.mjs": 200
+    },
+    "walks": [
+      {
+        "edition": 42,
+        "initial": [
+          584,
+          3980,
+          0,
+          0.025
+        ],
+        "ending": [
+          584,
+          4036.4199999999996,
+          0,
+          0.025
+        ],
+        "distance": 56.4,
+        "openedBagAndDex": true
+      },
+      {
+        "edition": 40,
+        "initial": [
+          584,
+          3980,
+          0,
+          0.025
+        ],
+        "ending": [
+          584,
+          4039.0959199999998,
+          0,
+          0.025
+        ],
+        "distance": 59.1,
+        "openedBagAndDex": false
+      }
+    ],
+    "errors": [],
+    "video": {
+      "status": 206,
+      "range": "bytes 0-63/111230",
+      "size": 64
+    }
+  },
+  "webkit": {
+    "gallery": {
+      "current": "/expedition/",
+      "archive": "/harbor-v40/",
+      "scene": "beach-door"
+    },
+    "files": {
+      "/expedition/art/coast/beach-activities.mjs": 200,
+      "/expedition/art/coast/beach-bag.mjs": 200,
+      "/expedition/art/coast/beach-pantry.mjs": 200,
+      "/expedition/art/coast/beach-props.mjs": 200,
+      "/expedition/art/coast/bed-rest.mjs": 200,
+      "/expedition/art/coast/pier-visitor.mjs": 200,
+      "/expedition/home-ambience.mjs": 200,
+      "/harbor-v40/meguru.js": 200,
+      "/harbor-v40/art/coast/room-carpentry.mjs": 200,
+      "/harbor-v40/art/coast/pier-visitor.mjs": 200,
+      "/harbor-v40/art/coast/field-notes.mjs": 200
+    },
+    "walks": [
+      {
+        "edition": 42,
+        "initial": [
+          584,
+          3980,
+          0,
+          0.025
+        ],
+        "ending": [
+          584,
+          4020.2999999999997,
+          0,
+          0.025
+        ],
+        "distance": 40.3,
+        "openedBagAndDex": true
+      },
+      {
+        "edition": 40,
+        "initial": [
+          584,
+          3980,
+          0,
+          0.025
+        ],
+        "ending": [
+          584,
+          4020.2999999999997,
+          0,
+          0.025
+        ],
+        "distance": 40.3,
+        "openedBagAndDex": false
+      }
+    ],
+    "errors": [],
+    "video": {
+      "status": 206,
+      "range": "bytes 0-63/111230",
+      "size": 64
+    },
+    "roundtrip": {
+      "purchased": "アジ",
+      "tickets": 1,
+      "reopenedOnIsland": true,
+      "reopenedOnMainland": true,
+      "reloaded": true
+    }
+  },
+  "regression": {
+    "previousVersionTotal": 3944,
+    "previousVersionFailures": 1,
+    "affectedGroupsOnFinalGame": 100,
+    "passed": 100,
+    "parasolLocations": [
+      "魚市場・浜の競り場",
+      "魚市場の前",
+      "魚市場",
+      "ぼうはてい",
+      "みなと"
+    ]
+  }
+}
