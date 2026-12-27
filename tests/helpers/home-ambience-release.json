@@ -1,5 +1,5 @@
 {
-  "manifest": "a20bfbbfafb44d3c266671bf7e7d59e1f113b13e29527434a05eb60072b2281f",
+  "manifest": "e8ac06268a3d7c7c9a169daddca6d2504da15a83301b21a41d4ee971d387f456",
   "files": {
     "art/coast/beach-activities.mjs": "a5fd167abd9f0d13a4033d1b36a19131b01687a4e108aced71798d5782058002",
     "art/coast/beach-bag.mjs": "e960935337a481aee5c193d3be60464766953f60219ad886864a24b0ab38f463",
@@ -89,8 +89,8 @@
     "home-environment/v16/wildlife.mjs": "08997e75429432ff99511a0523951d118bfa3ef3631797f5735cfee2f1501d21",
     "home-production-diorama.js": "6ededf14e60e2fe8e66404b27088bf307ddcd411ed6761479ae5040999db8f07",
     "home-production-world.mjs": "536912fdce877d0c7568e5fc53f7cc8a9e9aa201063806c463f8ae20825b07cb",
-    "index.html": "e282d65b25c513fba9baec66931c5e35d7bd6cdd29dcb47e260f3f74d6d05ff5",
-    "meguru-3d.mjs": "5b20f33e93c2e054d9e44a1761de2285988fc351fed93dd0e204dff0b681fcce",
+    "index.html": "56f9d8d1ae3dd2340b1b503e748afd67ada2a39863015db4038792645bb428ce",
+    "meguru-3d.mjs": "2a4dc9dbbe0050388e0beb38ae0a1861993d129019155183b6e66a8f2034c84c",
     "meguru.js": "2a0d98f70cda2a748435e034364cb1eeb613412d28620463d9151fe11cb538a3",
     "script.js": "043f920f763ead739d04d13f7197fdb3fdf0d68ec709b4f78de83dde9d696204",
     "style.css": "ab51a308cc7bc8ef496426332a9dce95ad5d3cde7f079e74c6f7b534aa90d19b",

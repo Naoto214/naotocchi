@@ -1849,7 +1849,7 @@
   },
   "index.html": {
     "before": "50d8fc108d17e1056e6d5b06c40437c36e2a3270",
-    "after": "426f75d2fd348411a1f4a2720cecc227141bc6a3",
+    "after": "a734ec751db7aac4514bc0bac46391e9d0de4f14",
     "size": 73934,
     "reverse": [
       [
@@ -1871,292 +1871,292 @@
   },
   "meguru-3d.mjs": {
     "before": "77730cbcda43ecaed1a9c04a55177646553ccf06",
-    "after": "f7655f99b4fea5e3d2d33a364f4529b9c9d56ebc",
-    "size": 276086,
+    "after": "cb7e3be43da71df4aa6bc3077e3ede99f4d33135",
+    "size": 276083,
     "reverse": [
       [
-        275486,
-        275575,
+        275483,
+        275572,
         ""
       ],
       [
-        275382,
-        275456,
+        275379,
+        275453,
         ""
       ],
       [
-        272290,
-        272579,
+        272287,
+        272576,
         "        coastArt: built?.coast ? {variant:built.coast.variant,state:built.coast.state,found:built.coast.found} : null,\n"
       ],
       [
-        272109,
-        272205,
+        272106,
+        272202,
         ""
       ],
       [
-        269714,
-        269905,
+        269711,
+        269902,
         "        water, waterPan, shore: region === 'sea' && built.atmosphere ? .5 + .5 * built.atmosphere.pulse.value : null } };\n"
       ],
       [
-        268749,
-        269626,
+        268746,
+        269623,
         "        if(riparian)waterPan=.68*Math.sign(fen.x-player.x)*Math.cos(lastView.camera.yaw);\n"
       ],
       [
-        268575,
-        268708,
+        268572,
+        268705,
         ""
       ],
       [
-        267730,
-        268121,
+        267727,
+        268118,
         ""
       ],
       [
-        266507,
-        267446,
+        266504,
+        267443,
         "      const region = riparian ? 'river_lake' : islandShore ? 'sea' : air?.region || world.regionId;\n"
       ],
       [
-        265791,
-        266138,
+        265788,
+        266135,
         "      if(lastView?.sailing && built?.air) return {env:{...lastView.env,...qa?.state,region:\"sea\"},air:{...built.air,water:1,engine:lastView.sailing.speed,shore:null}};\n"
       ],
       [
-        265600,
-        265772,
+        265597,
+        265769,
         "    draw,\n"
       ],
       [
-        264916,
-        265035,
+        264913,
+        265032,
         "    if(b.sun.castShadow && renderer.shadowMap){renderer.shadowMap.enabled=false;b.sun.shadow.dispose();}\n"
       ],
       [
-        264832,
-        264832,
+        264829,
+        264829,
         "    if (charPresenter) charPresenter.reset();\n"
       ],
       [
-        263639,
-        264677,
+        263636,
+        264674,
         "  function disposeScene(b, retiringMaterials) {\n"
       ],
       [
-        246199,
-        246476,
+        246196,
+        246473,
         "        complete({picture:paper.toDataURL('image/jpeg',.82),env,x:view.sailing?.x??player.x,z:view.sailing?.z??player.z});\n"
       ],
       [
-        245061,
-        245500,
+        245058,
+        245497,
         "    if(frameProbe){\n"
       ],
       [
-        242586,
-        242992,
+        242583,
+        242989,
         ""
       ],
       [
-        241339,
-        241880,
+        241336,
+        241877,
         ""
       ],
       [
-        240691,
-        240907,
+        240688,
+        240904,
         ""
       ],
       [
-        239985,
-        240097,
+        239982,
+        240094,
         "          coat.customProgramCacheKey=()=>'coastal-coat-1';built.coatMaterial=coat;built.disposables.push(coat);\n"
       ],
       [
-        239496,
-        239948,
+        239493,
+        239945,
         "                totalEmissiveRadiance+=vColor.rgb*(.075+.12*furEdge);\n"
       ],
       [
-        239031,
-        239223,
+        239028,
+        239220,
         ""
       ],
       [
-        238854,
-        238990,
+        238851,
+        238987,
         ""
       ],
       [
-        238343,
-        238463,
+        238340,
+        238460,
         "    if(built.coast?.harborLife && built.sun.castShadow && cp){\n"
       ],
       [
-        238045,
-        238223,
+        237976,
+        238179,
         ""
       ],
       [
-        236896,
-        237574,
+        236848,
+        237546,
         "    const ci = (a, isP) => { if (!cp) return null; try { return charInfo(a, isP, dt); } catch (_) { return null; } };\n"
       ],
       [
-        236412,
-        236515,
+        236364,
+        236467,
         ""
       ],
       [
-        229158,
-        229465,
+        229110,
+        229417,
         ""
       ],
       [
-        226696,
-        226696,
+        226648,
+        226648,
         "          if(world.harbour?.artStudy?.harborLife && env.time==='evening')\n            built.sun.position.set(-.70,.105,.70).normalize();\n"
       ],
       [
-        225934,
-        226297,
+        225886,
+        226249,
         "          built.hemi.color.lerp(TMPC.set('#e0d9df'),clear);\n          built.hemi.groundColor.lerp(TMPC.set('#f2c899'),clear);\n          built.hemi.intensity*=1+.22*clear;\n          built.sun.color.lerp(TMPC.set('#ffd194'),clear);\n          built.sun.intensity*=1+.14*clear;\n"
       ],
       [
-        225795,
-        225887,
+        225747,
+        225839,
         "          // Warm sand bounce and a cooler fill reach the character and the shop.\n"
       ],
       [
-        225456,
-        225557,
+        225408,
+        225509,
         "        built.coast.scenery(air,built.atmosphere.clock.value,env,view.player,camera);\n"
       ],
       [
-        224968,
-        225133,
+        224920,
+        225085,
         "      built.wetland?.(air,built.atmosphere.clock.value,env);\n"
       ],
       [
-        223175,
-        224018,
+        223127,
+        223970,
         "      clipForeground(built,view.player,pyT,now ?? t0);\n"
       ],
       [
-        223069,
-        223167,
+        223021,
+        223119,
         "        roof.visible=!inside || camera.position.y+camera.near<roof.position.y-6;\n"
       ],
       [
-        222247,
-        222920,
+        222199,
+        222872,
         ""
       ],
       [
-        221949,
-        222194,
+        221901,
+        222146,
         "      if (built.terr) camera.position.y = Math.max(camera.position.y, built.terr.walkY(camera.position.x, -camera.position.z) + camera.near);\n"
       ],
       [
-        221244,
-        221358,
+        221196,
+        221310,
         "    built.camY = built.camY == null ? pyT : built.camY + (pyT - built.camY) * 0.15;\n"
       ],
       [
-        220452,
-        220759,
+        220404,
+        220711,
         "    const F = Math.min(W, H * 1.5) * (coastalView ? 1.03 : .95), HOR = Math.round(H * (HOR_BASE + 0.07 * ((height || 1) - 1)));\n    const camH = ((coastalView ? .76 : FEET_FRAC) - HOR / H) * H * distance / F;\n"
       ],
       [
-        219106,
-        219419,
+        219058,
+        219371,
         ""
       ],
       [
-        218464,
-        218519,
+        218416,
+        218471,
         "        renderer.compile(scene, camera);\n"
       ],
       [
-        217889,
-        218438,
+        217841,
+        218390,
         "        built = buildWorldScene(world);\n"
       ],
       [
-        217422,
-        217827,
+        217374,
+        217779,
         "        if (built) disposeScene(built, retiringMaterials);\n"
       ],
       [
-        216941,
-        217410,
+        216893,
+        217362,
         ""
       ],
       [
-        216285,
-        216338,
+        216237,
+        216290,
         ""
       ],
       [
-        216061,
-        216202,
+        216013,
+        216154,
         ""
       ],
       [
-        215630,
-        215759,
+        215582,
+        215711,
         "    const target=Math.max(camera.near,Math.min(playerDepth-M.ACTOR_SIZE*.7,(length-safeLength)*cosine));\n"
       ],
       [
-        214845,
-        215258,
+        214797,
+        215210,
         ""
       ],
       [
-        212145,
-        213860,
+        212097,
+        213812,
         ""
       ],
       [
-        211730,
-        211755,
+        211682,
+        211707,
         ""
       ],
       [
-        211434,
-        211696,
+        211386,
+        211648,
         ""
       ],
       [
-        210307,
-        210619,
+        210259,
+        210571,
         "      const testWidth=shape==='palmStem' || shape==='treeStem' || shape==='trunk' || shape==='trunk2';\n"
       ],
       [
-        209655,
-        209840,
+        209607,
+        209792,
         "      if (!boomShapes.has(shape)) continue;\n"
       ],
       [
-        208469,
-        208680,
+        208421,
+        208632,
         "    'palmStem','treeStem','rock','mound','post','wpost','log','rail','arch','wdome','wcone','trunk','trunk2','wtrunk','cone','palmLeaf','frond',...CROWN_SHAPES]);\n"
       ],
       [
-        207800,
-        207958,
+        207752,
+        207910,
         ""
       ],
       [
-        206689,
-        207139,
+        206641,
+        207091,
         "    const tx = a.expr && a.expr.asset ? actorTexture(a) : glyph || actorTexture(a);\n"
       ],
       [
-        205437,
-        206314,
+        205471,
+        206300,
         ""
       ],
       [
@@ -3195,7 +3195,7 @@
   },
   "tools/pages/allowlist.json": {
     "before": "d2fd038c629e519092b2b829689db5c88edbd041",
-    "after": "00481e7a0ca591be71202053f5ef9ec9300173a7",
+    "after": "3df36252ab3cd4386fe198af8127cf5ffa361b69",
     "size": 338264,
     "reverse": [
       [

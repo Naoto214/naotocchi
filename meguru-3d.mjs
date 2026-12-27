@@ -2869,22 +2869,22 @@ function create3DRenderer(M, o, onLost) {
     // Character 3D: えがけたら 立て看板は かくす(おなじ actor を 2D / 3D の どちらか 1 つ だけで)
     if (cp && ci && cp.present(a, { ...ci, groundY: wy })) {
       m.visible = false;
+      const fp = cp.footprint(a);
       if(a.coastBedRest || a.coastBedRise?.rest){
         settleOnBed(THREE,cp.instanceOf(a),a.coastBedRest||a.coastBedRise.rest,a,performance.now(),
           animLv===0,a.coastBedRise?.began);
         // A small contact patch follows the quilt while the room's sunlight
         // still casts the long shadow. Nothing is left in the walking aisle.
         if(a.coastBedRest && !a.coastBedRise && performance.now()-a.coastBedRest.began>550 && b.shadows.count<256){
-          const bed=a.coastBedRest.fixture, footprint=cp.footprint(a);
-          if(footprint){
+          const bed=a.coastBedRest.fixture;
+          if(fp){
             tmp.position.set(bed.x,49.6,-bed.z);tmp.rotation.set(0,0,0);
-            tmp.scale.set(Math.min(bed.width*.43,footprint.w*.44),1,Math.min(bed.depth*.42,footprint.d*.42));
+            tmp.scale.set(Math.min(bed.width*.43,fp.w*.44),1,Math.min(bed.depth*.42,fp.d*.42));
             tmp.updateMatrix();b.shadows.setMatrixAt(b.shadows.count++,tmp.matrix);
           }
         }
         return t;
       }
-      const fp = cp.footprint(a);
       if (fp) { tmp.position.set(a.x, wy, -a.z); tmp.rotation.set(0, 0, 0); const k = fp.hover > 0 ? 0.7 : 1; tmp.scale.set(Math.max(fp.w, fp.d) * 0.42 * k, 1, Math.min(fp.w, fp.d) * 0.42 * k + M.ACTOR_SIZE * 0.04); tmp.updateMatrix(); if (b.shadows.count < 256) b.shadows.setMatrixAt(b.shadows.count++, tmp.matrix); }
       return t;
     }
@@ -3353,7 +3353,7 @@ function create3DRenderer(M, o, onLost) {
         if(info && isP && a.coastBedRest){
           info.emotion='sleeping';info.moving=false;info.cue=null;info.accent=false;
           if((now||0)-a.coastBedRest.began>750)info.dt*=.13;
-        }else if(info && isP && a.coastMealUntil>(now||0)){
+        }else if(info && isP && a.coastMealUntil && a.coastMealUntil>(now||0)){
           info.emotion='positive';info.cue=null;
         }
         if(info && view.diving && !view.diving.reduced && (isP || (view.party||[]).includes(a))){
@@ -3365,11 +3365,11 @@ function create3DRenderer(M, o, onLost) {
     for (const a of view.party || []) placeActor(built, actorMesh(built, a), a, 0, c.yaw, charLight, null, cp, ci(a, false));
     for (const a of view.residents || []) { const d = Math.hypot(a.x - player.x, a.z - player.z); if (d < farCull) placeActor(built, actorMesh(built, a), a, 0, c.yaw, charLight, null, cp, d < near3d ? ci(a, false) : null); }
     const pg = typeof o.playerGlyph === 'function' ? o.playerGlyph() : '🐣';
-    const pm = actorMesh(built, player);
-    if(player.coastMealUntil>(now||0) && player.coastMealUntil!==built.coastMealSeen && cp){
+    if(player.coastMealUntil && player.coastMealUntil>(now||0) && player.coastMealUntil!==built.coastMealSeen && cp){
       cp.react(player,'hop');
       built.coastMealSeen=player.coastMealUntil;
     }
+    const pm = actorMesh(built, player);
     placeActor(built, pm, player, 0, c.yaw, charLight, glyphTexture(pg, o.wrapCtx || null, 'p'), cp, ci(player, true));
     if(cp && (built.coast?.harborLife && built.sun.castShadow || built.ferry?.updatePassage && view.sailing?.passage)){
       const holder=cp.instanceOf(player)?.holder;
