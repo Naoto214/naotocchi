@@ -1,0 +1,99 @@
+"""Walk a borrowed rod from the shore shop, drop beside a real shadow and play the fish."""
+import argparse
+import json
+import math
+from pathlib import Path
+from urllib.parse import urljoin
+from playwright.sync_api import sync_playwright
+from rock_submission import open_game
+
+parser=argparse.ArgumentParser()
+parser.add_argument('--base',required=True)
+parser.add_argument('--out',required=True,type=Path)
+args=parser.parse_args()
+args.out.mkdir(parents=True,exist_ok=True)
+with sync_playwright() as pw:
+    browser=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader'])
+    page=browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,device_scale_factor=1,service_workers='block')
+    page.set_default_timeout(60000)
+    errors=[]
+    page.on('pageerror',lambda e:(errors.append(str(e)),print('page error:',e,flush=True)))
+    page.add_init_script("""window.trustedTouches=0;document.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&e.isTrusted)trustedTouches++},true)""")
+    try:
+        page.goto(urljoin(args.base,'/expedition/'),wait_until='domcontentloaded')
+        href=page.get_by_role('link',name='魚市場から歩く',exact=True).first.get_attribute('href')
+        open_game(page,urljoin(args.base,href))
+        page.evaluate("""()=>{const r=__meguruRun;
+          window.place=(x,z,yaw)=>{r.setPlayer(x,z);r.sim.camera.yaw=r.player.heading=yaw;r.sim.camera.pitch=.23;r.sim.setCameraMotion(false);r.sim.placeParty()};
+          window.face=yaw=>{r.sim.camera.yaw=r.player.heading=yaw;r.sim.camera.pitch=.23;r.sim.setCameraMotion(false)};
+          window.snap=()=>({x:r.player.x,z:r.player.z,label:document.querySelector('#mgrTalk').innerText,rod:qaDraws.scene.getObjectByName('coast:borrowed-rod')?.visible});
+          window.fishTap=()=>{const {THREE:T,camera:c,scene:s}=qaDraws,m=s.getObjectByName('coast:swimming-shadows');
+            const rect=document.querySelector('.mgr-wrap').getBoundingClientRect(),mat=new T.Matrix4(),p=new T.Vector3();
+            for(let j=0;j<m.count;j++){m.getMatrixAt(j,mat);p.setFromMatrixPosition(mat);
+              const range=Math.hypot(p.x-r.player.x,p.z+r.player.z);if(range>285||range<45)continue;
+              p.project(c);if(Math.abs(p.x)>.78||p.y>.22||p.y<-.69)continue;
+              return [rect.left+(p.x+1)*.5*rect.width, rect.top+(1-p.y)*.5*rect.height,range];}return null;};}""")
+        def tap(label):
+            page.get_by_role('button',name=label,exact=True).tap(force=True)
+        def shot(name):
+            page.locator('.mgr-wrap').first.screenshot(path=str(args.out/(name+'.jpg')),type='jpeg',quality=86)
+        page.evaluate("()=>{const s=__meguruRun.world.harbour.artStudy.tackleShop;place(s.x,s.z+94,Math.PI)}")
+        page.wait_for_function("snap().label==='釣具店で竿を借りる'")
+        shot('shop');tap('釣具店で竿を借りる');tap('🎣 釣り竿を借りる（無料）');tap('散歩にもどる')
+        page.wait_for_function('snap().rod===true')
+        start=page.evaluate('snap()')
+        page.evaluate('()=>face(-Math.PI/2)')
+        pad=page.locator('.mg-pad-vector').last
+        pad.scroll_into_view_if_needed()
+        b=pad.bounding_box()
+        x=b['x']+b['width']*.5;y=b['y']+b['height']*.5
+        client=page.context.new_cdp_session(page)
+        def touch(typ,y_at):
+            client.send('Input.dispatchTouchEvent',{'type':typ,'touchPoints':[] if y_at is None else [{'x':x,'y':y_at,'radiusX':5,'radiusY':5,'force':.8,'id':1}]})
+        touch('touchStart',y)
+        try:
+            touch('touchMove',y-min(42,b['height']*.43))
+            page.wait_for_function("snap().x<695",timeout=110000)
+        finally:
+            touch('touchEnd',None)
+        end=page.evaluate('snap()')
+        assert start['x']-end['x']>180 and end['rod']
+        print('Borrowed and carried to the beach.',flush=True)
+        shot('carry')
+        if end['label']=='水面に糸を垂らす':
+            tap('水面に糸を垂らす')
+        else:
+            print('Shore action at the shared spot:',end,flush=True)
+            tap('もちもの・魚図鑑');tap('ここで竿を使う')
+        page.get_by_role('dialog',name='水面をねらう').wait_for()
+        page.wait_for_function('fishTap()!==null')
+        target=page.evaluate('fishTap()')
+        page.touchscreen.tap(*target[:2])
+        tap('竿を立てる');shot('fight')
+        panel=page.get_by_role('dialog',name='魚とのやりとり')
+        actions=[]
+        for _ in range(16):
+            if not panel.is_visible():break
+            cue=panel.inner_text()
+            label='糸を送る' if '魚が走った' in cue else '糸を巻く'
+            tap(label);actions.append(label)
+        key='meguru:private-coast:beach-life:v1'
+        page.wait_for_function("k=>Object.keys(JSON.parse(localStorage.getItem(k)).dex).length===1",arg=key)
+        bag=page.evaluate("k=>JSON.parse(localStorage.getItem(k))",key)
+        assert '糸を送る' in actions and any(k.startswith('caught|') for k in bag['items'])
+        shot('catch')
+        # The trip back uses a second shop approach fixture; the outward walk above is uninterrupted.
+        page.evaluate("()=>{const s=__meguruRun.world.harbour.artStudy.tackleShop;place(s.x,s.z+94,Math.PI)}")
+        tap('釣具店で竿を返す');tap('竿を返す');tap('はい、釣具店に貸し竿を返す');tap('散歩にもどる')
+        page.wait_for_function('snap().rod===false')
+        result={'start':start,'walkedTo':end,'castRange':round(target[2],1),'actions':actions,'bag':bag['items'],'dex':bag['dex'],
+                'returned':True,'trustedTouches':page.evaluate('trustedTouches'),'errors':errors}
+        assert not errors
+        (args.out/'result.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
+        print(result,flush=True)
+    except Exception:
+        print('Stopped at',page.evaluate("()=>window.snap?snap():document.title"),flush=True)
+        page.screenshot(path=str(args.out/'stopped.jpg'),type='jpeg',quality=80)
+        raise
+    finally:
+        browser.close()

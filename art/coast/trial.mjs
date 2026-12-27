@@ -1,3 +1,4 @@
+import {mountUplands} from './coastal-uplands.mjs';
 import {shorelinePulse} from '../../world-atmosphere.mjs';
 
 // World Z increases toward the bow of the pier map; Three uses -Z.
@@ -124,11 +125,12 @@ export async function mountCoast(T,scene,world,M,terr,keep,variant,trial,signal)
   const {addForeshore}=await import('./foreshore.mjs');
   if(signal.aborted)return;
   const update=addForeshore(T,scene,world,M,terr,keep);
+  const uplands=world.harbour.walkBeyond && mountUplands(T,scene,world.harbour.walkBeyond,world,M,keep,signal);
   const bed=new T.Group();
   const height=(x,z)=>terr.surfaceY(x,z);
   bed.position.set(site.x,height(site.x,site.z),-site.z);
   scene.add(bed);
-  const pieces=finds.map((find,id)=>{
+  const pieces=living?[]:finds.map((find,id)=>{
     const z=layout?.shells[id].z??site.z+find.z;
     // Leave a standing place between each shell and the boat-only water.
     const x=layout?.shells[id].x??Math.max(site.x+find.x,M.shoreX(world,z)+50);
@@ -140,7 +142,7 @@ export async function mountCoast(T,scene,world,M,terr,keep,variant,trial,signal)
   const life=site.harborLife ? await import('./shore-life.mjs') : null;
   if(signal.aborted)return;
   const activities=life?.addShoreLife(T,scene,world,M,terr,keep,trial);
-  const beach=living?.mountBeachLife(T,scene,terr,keep,world,layout,pieces,trial,activities,signal);
+  const beach=living?.mountBeachLife(T,scene,terr,keep,world,layout,pieces,trial,activities,signal,M);
   trial.notes=activities?.notes;
   trial.near=(player)=>{
     const action=beach?.near(player) || activities?.near(player);
@@ -161,7 +163,7 @@ export async function mountCoast(T,scene,world,M,terr,keep,variant,trial,signal)
     if(p.beach)return beach.act(p,player);
     if(p.life)return activities.act(p.life);
     if(p.rack)return trial.found===3 ? '拾った3種が揃った。市場ではサクラガイの薄桃色を「朝焼け色」と呼ぶ。' :
-      '潮風で魚の開きが乾いていく。桟橋の手前の磯に、形の違う貝が3種あるそうだ。';
+      '潮風で魚の開きが乾いていく。潮に洗われた砂の帯を見て。桜色の薄い貝、つやのある貝、ひだのある貝があるよ。';
     trial.notes?.record(p.name);
     trial.picked.add(p.id);
     p.shell.visible=false;
@@ -169,6 +171,7 @@ export async function mountCoast(T,scene,world,M,terr,keep,variant,trial,signal)
     return p.name+'　'+p.note+'（磯の貝 '+trial.found+'/3）';
   };
   trial.update=(air,seconds,player,env)=>{
+    uplands?.(player,env);
     update(air,seconds,env,player);activities?.update(seconds,player,env,air);beach?.update(seconds,player,env||{},air);
     if(poolWater){
       poolWater.clock.value=seconds;poolWater.swash.value=shorelinePulse(seconds);

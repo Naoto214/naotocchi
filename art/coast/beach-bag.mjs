@@ -1,8 +1,8 @@
 import {fish,finds,item,sourceName,privatePantry,operationId} from './beach-pantry.mjs';
 
-const titles={bag:'もちもの',dex:'浜の魚図鑑',market:'魚市場',seller:'浜の魚屋さん',exchange:'浜のおとどけ',rps:'魚屋さんとじゃんけん',fillet:'魚市場の調理台',grill:'浜の焚き火',dining:'海の家の食堂',rod:'桟橋の貸し竿'};
+const titles={bag:'もちもの',dex:'浜の魚図鑑',market:'魚市場',seller:'浜の魚屋さん',exchange:'浜のおとどけ',rps:'魚屋さんとじゃんけん',fillet:'魚市場の調理台',grill:'浜の焚き火',dining:'海の家の食堂',rod:'しおかぜ釣具店'};
 const seasons={spring:'春',summer:'夏',autumn:'秋',fall:'秋',winter:'冬'},times={day:'昼',morning:'朝',evening:'夕方',night:'夜'};
-const instructions='浜券は海辺の買い物に使うよ。最初は2枚。0枚でも、じゃんけん、魚釣り、貝やごみ拾いでまた集められるよ。';
+const instructions='浜券は海辺のお金。魚市場の外、競り場の「じゃんけん」の旗が魚屋さんの目印だよ。勝つと1枚。貝や漂着物も届けられるよ。';
 const css=`
 dialog.beach-sheet{color:#313d37;background:#fff9ec;border:1px solid #d4c5a8;border-radius:18px;padding:0;width:min(88vw,390px);max-height:min(78dvh,620px);box-shadow:0 14px 56px #152d3c44;font:inherit;overscroll-behavior:contain}
 dialog.beach-sheet.beach-cooking{inset:auto 0 max(10px,env(safe-area-inset-bottom)) 0;margin:0 auto;max-height:43dvh}
@@ -34,7 +34,7 @@ function fishPortrait(id){
   const c=element('canvas');c.width=100;c.height=66;c.style.width='48px';c.style.height='32px';
   const g=c.getContext('2d');
   if(!g)return element('i',fish[id].icon);
-  const depth=id==='suzuki'?8:id==='mebaru'?16:11;
+  const depth=({suzuki:8,kisu:6,hirame:9,mebaru:16,kasago:16,kawahagi:18,kurodai:15})[id]||11;
   g.fillStyle=fish[id].color;
   const poly=(p)=>{g.beginPath();for(const [x,y] of p)g.lineTo(x,y);g.closePath();g.fill();};
   if(id==='ika'){
@@ -45,7 +45,12 @@ function fishPortrait(id){
   }else{
     poly([[30,32],[7,18],[14,32],[7,47]]);g.beginPath();g.ellipse(53,33,33,depth,0,0,Math.PI*2);g.fill();
     poly([[35,34-depth],[45,16-depth*.45],[65,33-depth]]);
-    if(id==='mebaru')for(let i=0;i<6;i++)poly([[34+i*4,22],[36+i*4,11+i%2*2],[41+i*4,22]]);
+    if(['saba','kurodai','kasago','hirame'].includes(id)){
+      g.fillStyle=id==='kasago'?'#e6ad7f':'#485f56';
+      for(let i=0;i<6;i++){g.beginPath();g.ellipse(35+i*5,32-depth*.43+(i%2)*2,id==='hirame'?1.6:1.1,id==='hirame'?1.5:3.2,-.47,0,Math.PI*2);g.fill();}
+      g.fillStyle=fish[id].color;
+    }
+    if(id==='mebaru'||id==='kasago')for(let i=0;i<6;i++)poly([[34+i*4,22],[36+i*4,11+i%2*2],[41+i*4,22]]);
     g.strokeStyle='#d7d5a9';g.lineWidth=2;g.beginPath();g.moveTo(28,34);g.quadraticCurveTo(51,39,78,35);g.stroke();
   }
   g.fillStyle='#efddaa';g.beginPath();g.arc(id==='ika'?62:75,29,id==='mebaru'?5:3.8,0,7);g.fill();
@@ -150,8 +155,13 @@ export function openBeachSheet(start,options={}){
     if(page==='bag'){
       msg('この端末の試遊室に保存される、海辺のもちもの。');
       action('📖 魚図鑑をひらく',()=>navigate('dex'));
-      row('🎟️','浜券 × '+bag.tickets,'魚市場と海の家で使える。釣った魚、貝、拾ったごみを魚屋さんに届けると、浜券がもらえるよ。');
-      if(bag.rod)row('🎣','貸し竿 × 1','魚市場の釣り桟橋で使えるよ。返すときも同じ桟橋へ。');
+      row('🎟️','浜券 × '+bag.tickets,'魚市場と海の家で使えるよ。市場の海側、競り場の「じゃんけん」の旗にいる魚屋さんに、貝や釣った魚を届けてね。');
+      if(bag.rod){
+        row('🎣','貸し竿 × 1','魚影の見える砂浜・磯・桟橋へ持って行こう。返却は、浜辺の家と桟橋の間のしおかぜ釣具店へ。');
+        const shore={};
+        window.dispatchEvent(new CustomEvent('meguru-beach-ready-rod',{detail:shore}));
+        if(shore.use)action('ここで竿を使う',()=>{dialog.close();shore.use();});
+      }
       for(const [id,n] of Object.entries(bag.items)){
         const it=item(id);if(!it)continue;
         const species=id.split('|')[1],raw=!!it.source;
@@ -187,6 +197,7 @@ export function openBeachSheet(start,options={}){
     }
     if(page==='seller'){
       if(options.story)msg(options.story());
+      msg('魚屋さん「ここでじゃんけんしよう。勝ったら浜券1枚だよ」');
       action('✊ じゃんけんで遊ぶ',()=>navigate('rps'));
       action('🧺 魚・貝・ごみを届ける',()=>navigate('exchange'));return;
     }
@@ -207,15 +218,33 @@ export function openBeachSheet(start,options={}){
     }
     if(page==='grill'||page==='fillet'){
       const recipe=page,available=Object.entries(bag.items).filter(([id])=>Object.hasOwn(sourceName,id.split('|')[0]));
-      msg(recipe==='grill'?'焼き網にのせる魚を選んでね。':'まな板にのせる魚を選んでね。');
+      if(recipe==='grill'){
+        dialog.classList.add('beach-cooking');
+        if(options.seated)action('席を立って散歩にもどる',()=>{options.stand?.();dialog.close();});
+        else action('空いている席に座る',()=>{options.sit?.();dialog.close();});
+        if(options.campWet){msg('薪がぬれて今日は火がお休み。魚市場の屋根の下で調理できるよ。');return;}
+      }
+      msg(recipe==='grill'?'火を囲んで、木串に刺す魚を選んでね。':'まな板にのせる魚を選んでね。');
       if(!available.length)msg('生魚がないよ。魚市場で買うか、桟橋で釣ってみよう。');
       for(const [id,n] of available){
         const it=item(id);
         action(it.source+it.name+' × '+n,()=>{
           const stamp=++revision;page='prepare';main.replaceChildren();
           options.onPrepare?.(recipe,id.split('|')[1]);dialog.classList.add('beach-cooking');
-          msg(recipe==='grill'?'塩をふって、網の上へ。片面が焼けたら返そう。':'うろこを落としてまな板の上へ。身に沿って包丁を入れよう。');
-          const button=action(recipe==='grill'?'返して焼き上げる':'身を切り分ける',change({kind:'cook',id,recipe},options.onServe));
+          msg(recipe==='grill'?'魚に木串を通したよ。片面が色づいたら、串を回してね。':'うろこを落としてまな板の上へ。身に沿って包丁を入れよう。');
+          let button;
+          if(recipe==='grill'){
+            options.seated=true;
+            button=action('木串をくるっと回す',()=>{
+              if(options.canAct&&!options.canAct()){dialog.close();return;}
+              options.turnSkewer?.();button.disabled=true;button.textContent='裏側をあぶっているよ';
+              const done=change({kind:'cook',id,recipe},options.onServe);
+              setTimeout(()=>{
+                if(closed||revision!==stamp)return;
+                button.textContent='焼けた魚を受け取る';button.disabled=false;button.onclick=done;
+              },850);
+            });
+          }else button=action('身を切り分ける',change({kind:'cook',id,recipe},options.onServe));
           button.disabled=true;setTimeout(()=>{if(!closed&&revision===stamp)button.disabled=false;},650);
           action('調理をやめる',()=>navigate(recipe));
         });
@@ -223,11 +252,10 @@ export function openBeachSheet(start,options={}){
       return;
     }
     if(page==='rod'){
-      if(!bag.rod){msg('魚市場の桟橋で使える貸し竿。無料で、何度でも借りられるよ。');action('🎣 釣り竿を借りる（無料）',change({kind:'rod',borrow:true}));}
+      if(!bag.rod){msg('ここで借りた竿は、砂浜・岬の磯・桟橋へ持って行けるよ。返すときはこのお店へ。');action('🎣 釣り竿を借りる（無料）',change({kind:'rod',borrow:true}));}
       else{
-        msg('糸を投げたら、浮きが沈むまで待ってね。');
-        action('水面をねらう',()=>{dialog.close();options.startCast?.();});
-        action('竿を返す',()=>confirm('桟橋に貸し竿を返す',{kind:'rod',borrow:false}));
+        msg('竿を持っているよ。魚影の見える水辺に立って「水面に糸を垂らす」を選ぼう。');
+        action('竿を返す',()=>confirm('釣具店に貸し竿を返す',{kind:'rod',borrow:false}));
       }
     }
   }

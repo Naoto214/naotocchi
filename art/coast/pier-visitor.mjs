@@ -5,10 +5,16 @@ const looks={
   'アジ':{span:21,girth:4.1,height:5.8,back:'#577b79',belly:'#e5ddb6',stripe:'#c7af66'},
   'スズキ':{span:32,girth:5.3,height:7.1,back:'#4c7166',belly:'#d7d4b1',stripe:'#819a89'},
   'メバル':{span:19,girth:6.8,height:8.1,back:'#745342',belly:'#b7a16e',stripe:'#7a7059'},
-  'アオリイカ':{span:23,girth:5.4,height:4.2,back:'#987d74',belly:'#e3d0a6',stripe:'#a4ac9b'}
+  'アオリイカ':{span:23,girth:5.4,height:4.2,back:'#987d74',belly:'#e3d0a6',stripe:'#a4ac9b'},
+  'シロギス':{span:21,girth:3.0,height:3.9,back:'#a89c73',belly:'#eee3c6',stripe:'#c4af86'},
+  'ヒラメ':{span:28,girth:10.9,height:2.7,back:'#726d45',belly:'#ddd9bf',stripe:'#99916d'},
+  'クロダイ':{span:27,girth:6.1,height:10.2,back:'#46565b',belly:'#bcc3ae',stripe:'#75857e'},
+  'マサバ':{span:27,girth:4.5,height:5.4,back:'#356f75',belly:'#d3d9bd',stripe:'#6a9a97'},
+  'カサゴ':{span:19,girth:6.5,height:8,back:'#914f3d',belly:'#e7bb87',stripe:'#b8764b'},
+  'カワハギ':{span:19,girth:3.7,height:10,back:'#8a8056',belly:'#d7c594',stripe:'#ac9765'}
 };
 
-function animal(T,species){
+export function fishBody(T,species){
   const {span,girth,height,back,belly,stripe}=looks[species];
   const squid=species==='アオリイカ';
   const pos=[],rgb=[],tone=new T.Color();
@@ -72,7 +78,7 @@ export function pierVisitor(T,scene,keep,pier,deckY){
     reset();species=name;start=now;at=now;
     side=Math.sin(now*1.7)<0?-1:1;
     guest.scale.setScalar(lengthScale);span=looks[name].span*lengthScale;
-    if(!geometries.has(name))geometries.set(name,keep(animal(T,name)));
+    if(!geometries.has(name))geometries.set(name,keep(fishBody(T,name)));
     guest.geometry=geometries.get(name);
   }
   function lift(player){

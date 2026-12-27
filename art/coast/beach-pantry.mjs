@@ -5,7 +5,13 @@ export const fish = {
   aji: {name:'アジ',icon:'🐟',price:1,cm:[12,32],note:'群れで泳ぐ。日中は桟橋の影で小さな餌を探す。',color:'#4b9586'},
   suzuki: {name:'スズキ',icon:'🐟',price:3,cm:[32,78],note:'細長い体で流れに乗る。雨の浅場や夕暮れの沖に現れる。',color:'#5a7987'},
   mebaru: {name:'メバル',icon:'🐠',price:2,cm:[13,29],note:'大きな目で岩の陰から餌を見上げる。冬には浅場にも集まる。',color:'#a15c40'},
-  ika: {name:'アオリイカ',icon:'🦑',price:2,cm:[16,43],note:'透明なひれを波打たせて進む。夜の灯りに集まる小魚を追う。',color:'#bb8c79'}
+  ika: {name:'アオリイカ',icon:'🦑',price:2,cm:[16,43],note:'透明なひれを波打たせて進む。夜の灯りに集まる小魚を追う。',color:'#bb8c79'},
+  kisu: {name:'シロギス',icon:'🐟',price:1,cm:[12,29],note:'砂に鼻先を向けて小さな虫を探す。明るい浅瀬が好き。',color:'#b69e74'},
+  hirame: {name:'ヒラメ',icon:'🐟',price:3,cm:[27,65],note:'平たい体を砂に隠す。朝夕に砂地から小魚を追う。',color:'#78704a'},
+  kurodai: {name:'クロダイ',icon:'🐟',price:3,cm:[23,53],note:'太い尾でぐっと走る。岩と砂が出合う岸辺で貝を探す。',color:'#697b7d'},
+  saba: {name:'マサバ',icon:'🐟',price:2,cm:[21,44],note:'背中の波模様が目印。深めの水を群れで素早く泳ぐ。',color:'#38878d'},
+  kasago: {name:'カサゴ',icon:'🐠',price:2,cm:[13,32],note:'赤褐色のまだら模様。岩のすき間で餌が通るのを待つ。',color:'#b9684a'},
+  kawahagi: {name:'カワハギ',icon:'🐠',price:2,cm:[14,31],note:'とがった小さな口でついばむ。暖かい季節は磯の藻場に寄る。',color:'#a49360'}
 };
 export const finds = {
   sakura:{name:'サクラガイ',icon:'🐚',note:'薄い桃色の二枚貝。魚屋さんが浜券1枚と交換してくれる。'},
@@ -73,10 +79,10 @@ export function trade(bag,op,now){
     case 'buy':spend(bag,fish[species].price);adjustment(bag,rawId('bought',species),1);return fish[species].name+'を1尾、もちものに入れたよ。';
     case 'order':spend(bag,fish[species].price+1);if(!op.eatHere)adjustment(bag,dishId('grill',species),1);return op.eatHere?'いただきます。焼きたてを食べたよ！':'焼きたてを包んでもらったよ。';
     case 'catch':{
-      if(!bag.rod)throw Error('桟橋で釣り竿を借りてね。無料だよ。');
+      if(!bag.rod)throw Error('港のしおかぜ釣具店で竿を借りてね。無料だよ。');
       if(!Number.isFinite(op.cm)||op.cm<fish[species].cm[0]||op.cm>fish[species].cm[1])throw Error('魚の長さを確認してね。');
       adjustment(bag,rawId('caught',species),1);
-      const entry=bag.dex[species]??={count:0,best:0,first:new Date(now).toISOString(),place:'魚市場の釣り桟橋',season:op.season,time:op.time};
+      const entry=bag.dex[species]??={count:0,best:0,first:new Date(now).toISOString(),place:['浜の浅瀬','岬の磯','沖向きの浜','魚市場の釣り桟橋','外港の桟橋'].includes(op.place)?op.place:'魚市場の釣り桟橋',season:op.season,time:op.time};
       entry.count++;entry.best=Math.max(entry.best,op.cm);
       return fish[species].name+'が釣れた！ '+op.cm+'cm。'+(entry.count===1?'魚図鑑に初めて記録したよ。':'もちものに入れたよ。');
     }

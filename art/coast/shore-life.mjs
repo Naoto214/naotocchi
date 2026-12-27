@@ -20,9 +20,9 @@ export function addShoreLife(T,scene,world,M,terr,keep,trial){
   const sellerSpot=seller && marketSpot(seller.across,seller.depth);
   const cookSpot=stall && marketSpot(quayCookPlace.across,quayCookPlace.depth);
   let cook;
-  const visitor=world.hinterland && new URLSearchParams(globalThis.location?.search).get('coastFishing')==='shoal' &&
+  const visitor=!trial.beachLife && world.hinterland && new URLSearchParams(globalThis.location?.search).get('coastFishing')==='shoal' &&
     pierVisitor(T,scene,keep,pier,world.harbour.dock.height);
-  const updateShoal=addPierShoal(T,scene,keep,pier);
+  const updateShoal=!trial.beachLife && addPierShoal(T,scene,keep,pier);
   const watchFlight=trial.wetlandFlight && makeFlightWatch(T,trial.wetlandFlight);
   const fireflies=world.hinterland && addMarshFireflies(T,scene,keep,world.hinterland,
     (x,z)=>terr.surfaceY(x,z),trial.wetlandFlight?.camera);
@@ -65,31 +65,18 @@ export function addShoreLife(T,scene,world,M,terr,keep,trial){
   const float=oval(rod,red,0,-52,103,3,4,3);
   oval(float,ivory,0,.7,0,.45,.65,.45);
   const line=keep(new T.BufferGeometry().setFromPoints([new T.Vector3(0,83,84),new T.Vector3(0,-50,103)]));
-  const thread=new T.Line(line,keep(new T.LineBasicMaterial({color:'#bcbda9'})));rod.add(thread);scene.add(rod);
+  const thread=new T.Line(line,keep(new T.LineBasicMaterial({color:'#bcbda9'})));rod.add(thread);if(!trial.beachLife)scene.add(rod);
   let storage;
   try{storage=globalThis.localStorage;}catch{/* Use in-memory notes when storage is disabled. */}
   const notes=visit.notes ??= makeFieldNotes(storage);
   let castAt=null,environment={},windAtShore=null,castSpecies='アジ',lure=null;
   const hasBite=()=>visitor?visitor.bite:performance.now()-castAt>=2500;
-  if(trial.beachLife)trial.fishingRig={
-    cast(target,name,lengthScale){
-      lure=target;castSpecies=name;castAt=performance.now();
-      float.position.x=target.x-pier.x;float.position.z=pier.z-target.z;
-      line.attributes.position.setXYZ(1,float.position.x,-50,float.position.z);
-      line.attributes.position.needsUpdate=true;line.computeBoundingSphere();
-      visitor?.cast(name,visitor.time,target,lengthScale);
-    },
-    get active(){return castAt!==null;},
-    get bite(){return castAt!==null && hasBite();},
-    get nibble(){return visitor?.nibble;},
-    lift(player){castAt=null;lure=null;visitor?.lift(player);},
-    cancel(){castAt=null;lure=null;visitor?.reset();}
-  };
   function update(seconds,player,env,air){
     environment=env||{};windAtShore=air;
     fireflies?.update(seconds,player,environment,air);
     plovers.update(seconds,player,environment);
     crab.update(seconds,player,environment,air);
+    if(trial.beachLife)return;
     const nearRod=Math.hypot(player.x-pier.x,player.z-pier.z)<720;
     rod.visible=nearRod;
     if(!nearRod || Math.hypot(player.x-pier.x,player.z-pier.z)>106)castAt=null;
@@ -110,7 +97,7 @@ export function addShoreLife(T,scene,world,M,terr,keep,trial){
     const shelf=study.reefWalk;
     if(shelf && Math.abs(p.z-shelf.z)<shelf.half && p.x<M.shoreX(world,p.z)-215 && p.x>M.shoreX(world,p.z)-440)
       return {life:'cave',label:'岩の壁をしらべる',hint:'岩棚の北側に扇の形をした化石が見える。'};
-    if(Math.hypot(p.x-pier.x,p.z-pier.z)<84){
+    if(!trial.beachLife && Math.hypot(p.x-pier.x,p.z-pier.z)<84){
       let label='釣り糸をたらす',hint='小魚が光る水面のそばで、桟橋の竿を借りられる。';
       if(castAt!==null){
         const bite=hasBite();
