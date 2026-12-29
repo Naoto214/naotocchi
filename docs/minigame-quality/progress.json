@@ -75,8 +75,8 @@
     "Q-UQ-3"
    ],
    "pr": "#644",
-   "deploy": "pr",
-   "verification": "自動テスト（npm test・ハーネス：上手に遊ぶと90点以上・連打や放置は8点で放置は記録しない・でたらめな操作は平均50点未満（測定では約37）、ことばの長さ）・手元ブラウザ（Chromium、スマホ幅、2倍のスクリーンショットで見た目確認・ドラッグ操作で開始→点数→報酬まで通し）。本番操作：公開後に実施。WebKitでの本番操作・スマートフォン実機：未実施。本人のプレイ：未"
+   "deploy": "live",
+   "verification": "自動テスト（npm test・ハーネス：上手に遊ぶと90点以上・連打や放置は8点で放置は記録しない・でたらめな操作は平均50点未満（測定では約37）、ことばの長さ）・手元ブラウザ（Chromium、スマホ幅、2倍のスクリーンショットで見た目確認・ドラッグ操作で開始→点数→報酬まで通し）。本番操作（Chromium・スマホ幅・タッチ）：開始→終了→点数→コイン・記録まで確認、版と配信中の中身の一致も確認。WebKitでの本番操作・スマートフォン実機：未実施。本人のプレイ：未"
   }
  ],
  "games": [
@@ -177,10 +177,10 @@
    "autoTest": "pass",
    "browserTest": "pass",
    "pr": "#636・#638・#644",
-   "deploy": "pr",
+   "deploy": "live",
    "ownerFinal": "recheck",
    "notes": [],
-   "prodTest": "none",
+   "prodTest": "pass",
    "uniqueness": "redesigned",
    "similarTo": [
     "stack-themed",
