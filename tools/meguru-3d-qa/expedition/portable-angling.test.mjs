@@ -152,7 +152,9 @@ test('a delayed frame lands on the next visible pace cue before paying damage fo
   const line=startFight(fish.suzuki.cm[1],'suzuki');
   setReel(line,'wind');
   advanceDrawnContest(line,8);assert.equal(line.running,false);assert.ok(line.elapsed<=1.12);
-  advanceDrawnContest(line,8);assert.equal(line.running,true);assert.ok(line.phaseTime<.002);
+  const remainingRest=line.phaseLength-line.phaseTime;
+  for(let i=0;i<Math.ceil(remainingRest/1.12);i++)advanceDrawnContest(line,8);
+  assert.equal(line.running,true);assert.ok(line.phaseTime<.002);
   assert.equal(line.outcome,'playing');assert.ok(line.tension<.65);
   const elapsed=line.elapsed;advanceDrawnContest(line,0);assert.equal(line.elapsed,elapsed);
   setReel(line,'ease');advanceDrawnContest(line,8);assert.equal(line.outcome,'playing');

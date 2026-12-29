@@ -7,7 +7,7 @@ import {makeSwimmers,swimmerDepth} from './shoal-optics.mjs';
 import {startCoastGesture} from './action-pose.mjs';
 import {aimLine,watchFloat,playLine,landingNotice,showCatch,walkingTool} from './shore-fishing-controls.mjs';
 
-import {createLineContest,advanceDrawnContest,setReel} from './line-contest.mjs';
+import {biteWindowMs,createLineContest,advanceDrawnContest,setReel} from './line-contest.mjs';
 
 const reach=335;
 const gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -607,12 +607,15 @@ export function mountShoreAngling(T,scene,world,M,terrain,keep,trial,pantry,sign
     }
     if(action==='line-hook'&&cast){
       if(cast.phase==='wait'||cast.phase==='approach'){
-        escapeLine('まだ浮きが沈む前だったよ。次は水の中に消える瞬間にひこう。');return;
+        if(options.assisted)return;
+        escapeLine('浮きがしずんだら ↓ でひこう。もう一度なげられるよ。');return;
       }
       if(cast.phase!=='bite')return;
       pose('hook',cast);effects.sound('hook');
       watch?.close();watch=null;cast.phase='fight';cast.fight=startFight(cast.cm,cast.swimmer.id,options.assisted);
       cast.fightAt=performance.now();
+      // The matching hook press also starts the first wind in assisted play.
+      if(options.assisted)setReel(cast.fight,'wind');
       play=playLine(wrap(),move,cancel,signal,options.assisted);play.update(cast.fight);
     }
   }
@@ -651,14 +654,14 @@ export function mountShoreAngling(T,scene,world,M,terrain,keep,trial,pantry,sign
         }
         if(outcome==='landed')land(cast);
         else if(outcome==='snapped'||outcome==='slipped'){
-          escapeLine(outcome==='snapped'?'ぷつん！ 糸が切れた。魚が走る間はゆるめてみよう。':'糸がたるんで魚がすり抜けた。魚が休んだら巻いてみよう。');
+          escapeLine(outcome==='snapped'?'ぷつん！ 糸が切れたよ。魚が走ったら ↑ でゆるめよう。':'糸がたるんで魚が逃げたよ。魚が休んだら ↓ でひこう。');
           return;
         }else play?.update(fight);
       }
       if(cast.phase==='bite'){
         if(!globalThis.document?.hidden)cast.biteRemaining-=Math.min(650,Math.max(0,now-cast.biteFrame));
         cast.biteFrame=now;
-        if(cast.biteRemaining<=0){escapeLine('魚が餌をはなしたよ。浮きが沈んだら「ひく・巻く」。');return;}
+        if(cast.biteRemaining<=0){escapeLine('魚がえさをはなしたよ。つぎは浮きがしずんだら ↓ でひこう。');return;}
       }
       if(cast.phase==='wait'){
         const arriving=shoals.nearest(cast);
@@ -673,7 +676,7 @@ export function mountShoreAngling(T,scene,world,M,terrain,keep,trial,pantry,sign
         const yaw=Math.atan2(cast.z-f.z,cast.x-f.x);
         if(cast.phase==='approach'&&progress===1){
           cast.phase='bite';cast.biteFrame=now;
-          cast.biteRemaining=(options.assisted?5100:2100)/(tackle[f.id].pull*.66+.34);
+          cast.biteRemaining=biteWindowMs(tackle[f.id],options.assisted);
           effects.sound('bite');
         }
         if(watch)watch.update(cast.phase,cast.nibble);

@@ -1,18 +1,18 @@
 // Water, silhouette, bite and line cues share this species table in both the water and the notebook.
-// Each number is the length of the next run, in gentle releases of the reel. Zero is a second quiet wind.
+// The run pattern varies the length of each burst. Rarity also guides the encounter and reel timing.
 export const tackle = {
-  aji:      {runs:[1,0,1],   pull:1.00, pace:.72, burst:3.2, track:'sweep', run:'横へ弧を描いて走った', tip:'横に泳ぐ影。ひと走りしたら、ひと巻きずつ。'},
-  suzuki:   {runs:[2,0,1],   pull:1.28, pace:.57, burst:4.7, track:'leap',  run:'水面へ跳ねて、沖へ走った', tip:'水面にはねたら糸を送ろう。二度走る大物もいるよ。'},
-  mebaru:   {runs:[0,1,0,1], pull:.92,  pace:.32, burst:3.4, track:'rise',  run:'浮きを下から押し上げた', tip:'岩陰から上を向くよ。浮きが戻ったところで巻こう。'},
-  ika:      {runs:[2,0,0,1], pull:.98,  pace:.49, burst:3.6, track:'jet',   run:'後ろへ、もうひと噴き', tip:'すうっと後ろに引く間は糸を送る。止まったら近づけよう。'},
-  kisu:     {runs:[1,0,0],   pull:.77,  pace:.68, burst:2.4, track:'dart',  run:'砂の上をさっと走った', tip:'砂をかすめる小さな影。短く走ったあとが巻きどき。'},
-  hirame:   {runs:[0,2,0,0], pull:1.16, pace:.25, burst:4.0, track:'dive',  run:'砂底へぐっともぐった', tip:'平たい影の少し先に。底につっこむ間は張りすぎに気をつけて。'},
-  kurodai:  {runs:[1,2,0],   pull:1.19, pace:.43, burst:4.5, track:'dive',  run:'尾を振り、岩のほうへもぐった', tip:'尾を振って引き返すよ。引きが続くときはもう一度送ろう。'},
-  saba:     {runs:[2,1,0],   pull:1.14, pace:1.23,burst:4.8, track:'sweep', run:'水面を大きく横切った', tip:'速い群れの少し先をねらおう。横走りは最後まで見送って。'},
-  kasago:   {runs:[1,0,0,1], pull:1.03, pace:.22, burst:2.8, track:'dive',  run:'岩陰をめざしてもぐった', tip:'岩ぎわで待つ影。潜りきって動きが止まったら巻こう。'},
-  iwashi:   {runs:[0,1,0],   pull:.72,  pace:1.08,burst:2.3, track:'dart',  run:'きらっと光って向きを変えた', tip:'群れの端にそっと。細かく走ってからすぐに落ち着くよ。'},
-  tachiuo:  {runs:[1,0,2],   pull:1.17, pace:.46, burst:4.3, track:'rise',  run:'銀の帯が水面へ伸びた', tip:'港の夕暮れ、細い銀の影を探そう。浮きが上がる間は糸を送るよ。'},
-  kawahagi: {runs:[0,1,1,0], pull:.84,  pace:.35, burst:2.9, track:'peck',  run:'こつこつと糸をつついた', tip:'小さく何度もついばむよ。浮きが深く沈むのを待ってね。'}
+  aji:      {rarity:'common', runs:[1,0,1],   pull:1.00, pace:.72, burst:3.2, track:'sweep', run:'横へ弧を描いて走った', tip:'横に泳ぐ影。ひと走りしたら、ひと巻きずつ。'},
+  suzuki:   {rarity:'rare', runs:[2,0,1],   pull:1.28, pace:.57, burst:4.7, track:'leap',  run:'水面へ跳ねて、沖へ走った', tip:'水面にはねたら糸を送ろう。二度走る大物もいるよ。'},
+  mebaru:   {rarity:'common', runs:[0,1,0,1], pull:.92,  pace:.32, burst:3.4, track:'rise',  run:'浮きを下から押し上げた', tip:'岩陰から上を向くよ。浮きが戻ったところで巻こう。'},
+  ika:      {rarity:'uncommon', runs:[2,0,0,1], pull:.98,  pace:.49, burst:3.6, track:'jet',   run:'後ろへ、もうひと噴き', tip:'すうっと後ろに引く間は糸を送る。止まったら近づけよう。'},
+  kisu:     {rarity:'common', runs:[1,0,0],   pull:.77,  pace:.68, burst:2.4, track:'dart',  run:'砂の上をさっと走った', tip:'砂をかすめる小さな影。短く走ったあとが巻きどき。'},
+  hirame:   {rarity:'uncommon', runs:[0,2,0,0], pull:1.16, pace:.25, burst:4.0, track:'dive',  run:'砂底へぐっともぐった', tip:'平たい影の少し先に。底につっこむ間は張りすぎに気をつけて。'},
+  kurodai:  {rarity:'uncommon', runs:[1,2,0],   pull:1.19, pace:.43, burst:4.5, track:'dive',  run:'尾を振り、岩のほうへもぐった', tip:'尾を振って引き返すよ。引きが続くときはもう一度送ろう。'},
+  saba:     {rarity:'uncommon', runs:[2,1,0],   pull:1.14, pace:1.23,burst:4.8, track:'sweep', run:'水面を大きく横切った', tip:'速い群れの少し先をねらおう。横走りは最後まで見送って。'},
+  kasago:   {rarity:'uncommon', runs:[1,0,0,1], pull:1.03, pace:.22, burst:2.8, track:'dive',  run:'岩陰をめざしてもぐった', tip:'岩ぎわで待つ影。潜りきって動きが止まったら巻こう。'},
+  iwashi:   {rarity:'common', runs:[0,1,0],   pull:.72,  pace:1.08,burst:2.3, track:'dart',  run:'きらっと光って向きを変えた', tip:'群れの端にそっと。細かく走ってからすぐに落ち着くよ。'},
+  tachiuo:  {rarity:'rare', runs:[1,0,2],   pull:1.17, pace:.46, burst:4.3, track:'rise',  run:'銀の帯が水面へ伸びた', tip:'港の夕暮れ、細い銀の影を探そう。浮きが上がる間は糸を送るよ。'},
+  kawahagi: {rarity:'rare', runs:[0,1,1,0], pull:.84,  pace:.35, burst:2.9, track:'peck',  run:'こつこつと糸をつついた', tip:'小さく何度もついばむよ。浮きが深く沈むのを待ってね。'}
 };
 export const habitatLabels={sand:'砂の浅瀬',reef:'岬の磯',pier:'釣り桟橋',port:'外港の水路',outer:'沖向きの浜'};
 // Every habitat retains four possible occupants. Common forage fish take more passages,
@@ -22,8 +22,7 @@ const schools={
   pier:['aji','iwashi','saba','kurodai'],port:['saba','suzuki','aji','kurodai'],outer:['saba','suzuki','hirame','kurodai']
 };
 const tideSlots=[0,1,2,3,0,2,0,1,0,2,1,0];
-export function shoalSpecies(habitat,env,seed){
-  const pass=Math.abs(seed)%tideSlots.length,slot=tideSlots[pass];
+function visitorAt(habitat,env,slot){
   const warm=env.season==='summer'||env.season==='autumn'||env.season==='fall';
   if(slot===3 && warm && (habitat==='port'||habitat==='outer') && (env.time==='evening'||env.time==='night'))return 'tachiuo';
   if(slot===1 && env.season==='winter')return 'mebaru';
@@ -31,6 +30,13 @@ export function shoalSpecies(habitat,env,seed){
   if(env.time==='night' && (slot===0||slot===2))return slot===0?'ika':'mebaru';
   if(habitat==='reef' && slot===1 && !warm)return 'kurodai';
   return schools[habitat][slot];
+}
+export function shoalSpecies(habitat,env,seed){
+  const pass=Math.abs(seed)%tideSlots.length;
+  const id=visitorAt(habitat,env,tideSlots[pass]);
+  // A rare visitor gets its own passage in suitable water. Repeated shoals in
+  // the same tide belong to the regular school the visitor was following.
+  return pass>=4 && tackle[id].rarity==='rare'?visitorAt(habitat,env,0):id;
 }
 const seasonNames={spring:'春',summer:'夏',autumn:'秋',fall:'秋',winter:'冬'};
 const timeNames={morning:'朝',day:'昼',evening:'夕方',night:'夜'};

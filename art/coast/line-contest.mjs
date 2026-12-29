@@ -1,20 +1,31 @@
-// The fish spends its own energy while swimming. Inputs choose a reel setting;
-// only elapsed simulation time moves the line. The model has no DOM or coast dependency.
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-export function createLineContest(cm,range,trait,assisted=true){
-  const relative=clamp((cm-range[0])/(range[1]-range[0]),0,1);
-  const power=trait.pull*(.82+.43*relative);
-  return {cm,trait,power,assisted,tension:.49,progress:0,elapsed:0,running:false,
-    lastYield:0,phaseTime:0,phaseLength:1.15+.4*(1-relative),turn:0,control:'rest',stroke:0,held:false,
-    duration:3.1+cm*.076+relative*1.6+power*1.25,slackTime:0,excessPayout:0,overpull:0,outcome:'playing'};
+// Inputs set the reel. Distance and line tension change with foreground play time.
+const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
+const difficulty={
+  common:   {winding:4.5, rest:3.75, run:3.7, pullLimit:3.35, slackLimit:3.6, bite:10},
+  uncommon: {winding:6.8, rest:3.25, run:3.25,pullLimit:2.85, slackLimit:3.1, bite:8},
+  rare:     {winding:9.0, rest:2.65, run:2.8, pullLimit:2.35, slackLimit:2.5, bite:6.5}
+};
+
+export function biteWindowMs(trait,assisted){
+  return difficulty[trait.rarity].bite*(assisted?1000:650);
 }
+
+export function createLineContest(cm,range,trait,assisted=true){
+  const size=clamp((cm-range[0])/(range[1]-range[0]),0,1);
+  const pace=difficulty[trait.rarity];
+  const power=trait.pull*(.82+.43*size);
+  return {cm,trait,pace,power,assisted,tension:.49,progress:0,elapsed:0,running:false,
+    phaseTime:0,phaseLength:pace.rest-.35*size,turn:0,control:'rest',stroke:0,held:false,
+    duration:pace.winding+1.5*size+cm*.026,
+    pullSeconds:pace.pullLimit*(assisted?1:.82)/(.92+.14*size+.08*(trait.pull-1)),
+    slackSeconds:pace.slackLimit*(assisted?1:.85),outcome:'playing'};
+}
+
 export function setReel(fight,control,event='tap'){
   if(fight.outcome!=='playing')return false;
   if(event==='up'){
     if(control===fight.control){
       fight.held=false;
-      // A deliberate hold stops when the finger lifts. A quick tap still earns
-      // a small winding stroke for a player who cannot comfortably hold a button.
       if(!fight.assisted && fight.elapsed-fight.heldAt>=.16){fight.control='rest';fight.stroke=0;}
     }
     return false;
@@ -23,59 +34,44 @@ export function setReel(fight,control,event='tap'){
   fight.control=control;fight.held=event==='down';fight.heldAt=fight.elapsed;fight.stroke=.66;
   return changed;
 }
+
 function changePace(fight){
-  const {trait,turn,power}=fight;
+  const {trait,turn,pace}=fight;
   fight.running=!fight.running;fight.phaseTime=0;
   if(fight.running){
-    const span=trait.runs[turn%trait.runs.length];
-    fight.phaseLength=(.72+span*.29+trait.burst*.16)*(.80+power*.24);
+    fight.phaseLength=pace.run+trait.runs[turn%trait.runs.length]*.24+trait.burst*.05;
     fight.turn++;
   }else{
-    // The closer a tired fish gets to shore, the longer it rests between bursts.
-    fight.phaseLength=1.48+fight.progress*.86+(1.4-power)*.53+trait.runs[turn%trait.runs.length]*.23;
+    // Tired fish linger near the shore, giving a new angler a longer last wind.
+    fight.phaseLength=pace.rest+fight.progress*.65+trait.runs[turn%trait.runs.length]*.16;
   }
 }
+
 function step(fight,dt){
-  fight.phaseTime+=dt;fight.elapsed+=dt;
-  if(fight.phaseTime>=fight.phaseLength)changePace(fight);
-  const {power,assisted,running}=fight;
-  const mode=fight.control;
-  if(!assisted && !fight.held){
+  if(!fight.assisted && !fight.held){
     fight.stroke-=dt;if(fight.stroke<=0)fight.control='rest';
   }
-  const wind=mode==='wind',ease=mode==='ease';
-  const relaxed=1-fight.progress*.24;
-  if(running&&ease&&fight.phaseTime>.18)fight.lastYield=fight.turn;
-  // On a properly played line the bending rod absorbs the start of the next
-  // surge. Leave a young angler time to see it and move their thumb.
-  const shock=assisted&&running&&fight.lastYield===fight.turn-1&&fight.phaseTime<.82?.21:1;
-  let force;
-  if(running){
-    // Giving line during a run lets the fish pull against the drag; a loose
-    // spool on a resting fish instead keeps shedding tension until it escapes.
-    force=wind ? (.36+.16*power)*power*relaxed*shock*(.36+.64*Math.min(1,fight.phaseTime/.85)) : ease ? (.46-fight.tension)*1.7 : (.80-fight.tension)*.85;
+  const wind=fight.control==='wind',ease=fight.control==='ease';
+  if(wind && fight.running){
+    fight.tension+=.55*dt/fight.pullSeconds;
+  }else if(ease && !fight.running){
+    fight.tension-=.55*dt/fight.slackSeconds;
   }else{
-    force=wind ? (.60-fight.tension)*1.1 : ease ? -.27 : (.46-fight.tension)*.65;
+    // A timely change gently brings the line back to its working tension.
+    const target=fight.running && !ease?.63:.50;
+    fight.tension+=(target-fight.tension)*Math.min(1,dt*1.7);
   }
-  fight.tension=clamp(fight.tension+force*dt*(assisted?.81:1),0,1);
-  fight.excessPayout=Math.max(0,fight.excessPayout+dt*(ease&&!running?1:wind?-2.5:0));
-  if(fight.tension<=.08)fight.slackTime+=dt;
-  else fight.slackTime=Math.max(0,fight.slackTime-dt*2);
-  // Even a small fish weakens the line when several successive runs are forced.
-  // Yielding during a burst takes that strain off the leader.
-  fight.overpull=Math.max(0,fight.overpull+dt*(wind&&running?(.75+.55*power)*shock:ease?-1.85:wind?-.035:-.40));
-  const workingLimit=assisted && (fight.lastYield>0||fight.turn===1)?1.85:1.5,looseLimit=assisted?3.2:2.6;
-  if(running && wind && fight.overpull>workingLimit*.55){
-    // Load left in the rod from a previous pull is visible at the next surge.
-    fight.tension=Math.max(fight.tension,clamp(fight.overpull/workingLimit,0,1));
+  fight.tension=clamp(fight.tension,0,1);
+  if(fight.tension>=1)fight.outcome='snapped';
+  else if(fight.tension<=0)fight.outcome='slipped';
+  else if(wind && !fight.running){
+    fight.progress=Math.min(1,fight.progress+dt/fight.duration);
+    if(fight.progress===1)fight.outcome='landed';
   }
-  if(ease && !running && fight.excessPayout>1)fight.tension=Math.min(fight.tension,.40*clamp((looseLimit-fight.excessPayout)/(looseLimit-1),0,1));
-  if(fight.tension>=.998){fight.outcome='snapped';return;}
-  if(fight.slackTime>(assisted?.82:.43)||fight.excessPayout>looseLimit){fight.outcome='slipped';return;}
-  const speed=wind?(running?.08:1)/fight.duration:ease?(running?-.012:-.024):0;
-  fight.progress=clamp(fight.progress+speed*dt,0,1);
-  if(fight.progress>=1)fight.outcome='landed';
+  fight.elapsed+=dt;fight.phaseTime+=dt;
+  if(fight.phaseTime>=fight.phaseLength && fight.outcome==='playing')changePace(fight);
 }
+
 export function advanceContest(fight,seconds){
   if(!Number.isFinite(seconds)||seconds<=0)return fight.outcome;
   let time=seconds;
@@ -85,8 +81,7 @@ export function advanceContest(fight,seconds){
   return fight.outcome;
 }
 
-// A slow device may draw fewer frames. Pay ordinary foreground time up to the
-// next change of pace, then show the new cue before applying its consequences.
+// On a slow device every new cue gets a frame before the line reacts to it.
 export function advanceDrawnContest(fight,elapsedSeconds){
   const toNextCue=Math.max(0,fight.phaseLength-fight.phaseTime)+.0001;
   return advanceContest(fight,Math.min(elapsedSeconds,1.12,toNextCue));
