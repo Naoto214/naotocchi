@@ -35,8 +35,22 @@ export function catchMaterial(T,keep){
       catchFlank=abs(normal.z)*(.55+.45*sin(catchPhase*.27+normal.y*2.2));
     `).replace('#include <project_vertex>',submerged);
     program.fragmentShader='uniform float catchNight,catchGlint,catchFill;varying float catchFlank,catchLength;\n'+program.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-      totalEmissiveRadiance+=diffuseColor.rgb*(.21*catchNight+.036*catchFlank+catchFill*(.61+.39*catchFlank))+vec3(.012,.016,.014)*catchFlank;
+      totalEmissiveRadiance+=diffuseColor.rgb*(.21*catchNight+.036*catchFlank+catchFill*.14*(.61+.39*catchFlank))+vec3(.012,.016,.014)*catchFlank;
       totalEmissiveRadiance+=vec3(.35,.32,.24)*catchFlank*(1.-smoothstep(.015,.13,abs(catchLength-catchGlint)));
+    `).replace('#include <opaque_fragment>',`
+      if(catchFill>0.){
+        // A wet flank above the water catches cool skylight along its back
+        // and a broad silver reflection at its cheek. Keep the eye and
+        // pigment dark, even against the white foam of a sunny shore.
+        float facing=clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.);
+        float cheek=clamp(dot(normal,normalize(vec3(-.36,.56,.77))),0.,1.);
+        vec3 pigment=diffuseColor.rgb;
+        float silver=smoothstep(.08,.56,dot(pigment,vec3(.26,.59,.15)));
+        vec3 foil=pigment*(.86+.27*cheek)+vec3(.47,.55,.58)*silver*pow(cheek,3.);
+        foil=mix(vec3(.045,.082,.095)+pigment*.12,foil,smoothstep(.05,.65,facing));
+        outgoingLight=mix(outgoingLight,foil,catchFill);
+      }
+      #include <opaque_fragment>
     `);
   };
   return {mat,phase,amplitude,jaw,squid,night,glint,fill};
@@ -198,33 +212,47 @@ export function mountCatchEffects(T,scene,keep,animal,skin,terrain,trial,signal,
   function rise(species,cm,player,heading,ground,now,badges={}){
     const special=!!(badges.first||badges.best),forwardX=Math.sin(heading),forwardZ=-Math.cos(heading);
     start.copy(animal.position);
-    award={player,heading,ground,at:now,special,swimYaw:animal.rotation.y};
+    award={player,heading,ground,at:now,special,swimYaw:animal.rotation.y,painted:0,settled:false};
     fallback.set(player.x+forwardX*36,ground+42,-player.z+forwardZ*36);
     award.anchor=fallback.clone();
     view={phase:'show',at:now,x:player.x,z:player.z,heading};
     const g=animal.geometry.boundingBox;
     // Grip just behind the head. The tail extends out of the sitter's silhouette
     // and the near cheek of the fish faces the camera rather than the dog's legs.
-    localContact.set(skin.jaw.value*(species==='ika'?.76:.64),g.max.y*.37,-g.max.z*.54);
+    localContact.set(skin.jaw.value*(species==='ika'?.84:.86),g.max.y*.37,-g.max.z*.54);
     if(player.coastGesture?.kind==='land')player.coastGesture.showCatch=true;
     spray.burst(start.x,4,start.z,Math.min(1,.5+cm/100),now);
     shadow.visible=false;heldAt=now;
   }
+  animal.onAfterRender=(_renderer,_scene,camera)=>{
+    if(!award || !camera.isPerspectiveCamera)return;
+    award.painted++;
+    if(award.arrived)award.settled=true;
+  };
   function placeAward(socket,now){
     if(!award)return;
     if(socket)award.anchor.copy(socket);
-    const elapsed=(now-award.at)/1000,f=ease(elapsed/(reduced?.42:.88));
+    const duration=reduced?.42:.88;
+    // A slow first draw must show both the lift above water and the transfer
+    // to the real grip before the postcard can be taken.
+    const age=Math.max(0,(now-award.at)/1000);
+    // When a bank occludes the first arc, finish transferring it to the
+    // camera's focus at the grip. Only the actual submitted portrait unlocks
+    // its shutter; the walk-away control is available throughout the lift.
+    const elapsed=reduced || age>1.6?age:Math.min(age,award.painted===0?.29:award.painted===1?.65:Infinity);
+    const f=ease(elapsed/duration);
+    award.arrived=f===1;
     const tailBeat=reduced?0:Math.exp(-Math.max(0,elapsed-.85)*2.6)*Math.sin(elapsed*12)+.14*Math.sin(elapsed*3);
     // The jaw/hand meets the upper gill plate; the tail extends across the player's front.
     const yaw=-award.heading-portraitTurn;
     const turn=Math.atan2(Math.sin(yaw-award.swimYaw),Math.cos(yaw-award.swimYaw));
-    animal.rotation.set(.12*tailBeat,award.swimYaw+turn*f,.075+tailBeat*.12,'YXZ');
-    skin.fill.value=f*.16;
+    animal.rotation.set(.12*tailBeat,award.swimYaw+turn*f,-.22+tailBeat*.11,'YXZ');
+    skin.fill.value=f*.83;
     target.copy(localContact).multiplyScalar(animal.scale.x).applyQuaternion(animal.quaternion);
     target.multiplyScalar(-1).add(award.anchor);
     const bounds=animal.geometry.boundingBox;
     // Very low creatures brace their heavy catches on the bank instead of pushing them through it.
-    const support=award.ground+2+(-bounds.min.y+Math.abs(Math.sin(animal.rotation.z))*-bounds.min.x)*animal.scale.y;
+    const support=award.ground+2+(-bounds.min.y+Math.abs(Math.sin(animal.rotation.z))*Math.max(-bounds.min.x,bounds.max.x))*animal.scale.y;
     target.y=Math.max(target.y,support);
     animal.position.lerpVectors(start,target,f);
     animal.position.y+=(reduced?7:42+Math.min(20,length*.17))*Math.sin(Math.PI*f);
@@ -319,5 +347,5 @@ export function mountCatchEffects(T,scene,keep,animal,skin,terrain,trial,signal,
   }
   signal.addEventListener('abort',()=>{clear();delete trial.fishingFrame;},{once:true});
   return {choose,castView,swimming,sound,rise,clear,releaseWater,release,swimAway,awardFrame:now=>placeAward(null,now),
-    get holding(){return !!award;},socket:point=>placeAward(point,heldAt)};
+    get portraitReady(){return !!award?.settled;},get holding(){return !!award;},socket:point=>placeAward(point,heldAt)};
 }

@@ -5,7 +5,7 @@ import {catchMaterial,mountCatchEffects,closeWaterFish} from './tideline-catch.m
 import {mountTackleShop} from './tackle-shop.mjs';
 import {makeSwimmers,swimmerDepth} from './shoal-optics.mjs';
 import {startCoastGesture} from './action-pose.mjs';
-import {aimLine,watchFloat,playLine,showCatch,walkingTool} from './shore-fishing-controls.mjs';
+import {aimLine,watchFloat,playLine,landingNotice,showCatch,walkingTool} from './shore-fishing-controls.mjs';
 
 import {createLineContest,advanceDrawnContest,setReel} from './line-contest.mjs';
 
@@ -231,9 +231,11 @@ export function makeShoals(T,scene,keep,world,M){
   // A passage changes on a subsequent visit to the beach, never while aiming at a visible fish.
   const visit=Math.floor(Date.now()/900000);
   const landedSpots=new Map();
+  let commotion=null;
   // Remember only recent catches, including when the player briefly leaves the local shore band.
 
-  function taken(spot,t){
+  function taken(spot,t,player=spot){
+    commotion={x:player.x,z:player.z,at:performance.now(),cooling:null};
     if(landedSpots.size>=56)landedSpots.delete(landedSpots.keys().next().value);
     landedSpots.set(spot.key,t);
   }
@@ -265,7 +267,15 @@ export function makeShoals(T,scene,keep,world,M){
     }
   }
   let lastFoot;
-  function update(t,player,env,reserved){
+  function update(t,player,env,reserved,celebrating=false){
+    let retreat=0;
+    if(commotion){
+      const now=performance.now();
+      if(!celebrating)commotion.cooling??=now;
+      const fade=commotion.cooling===null?1:Math.max(0,1-(now-commotion.cooling)/2400);
+      retreat=Math.min(1,(now-commotion.at)/950)*fade;
+      if(!fade)commotion=null;
+    }
     let changedForms=false;
     active.length=0;light(t,env);
     const foot=player.coastFoot;
@@ -309,6 +319,15 @@ export function makeShoals(T,scene,keep,world,M){
         const back=1-u,offset=9.4815*u*back**3,velocity=9.4815/1.6*back**2*(1-4*u);
         x+=spot.dashX*offset;z+=spot.dashZ*offset;
         vx+=spot.dashX*velocity;vz+=spot.dashZ*velocity;
+      }
+      if(commotion && retreat>0){
+        const distance=Math.hypot(spot.x-commotion.x,spot.z-commotion.z);
+        // The landing splash sends nearby shoalmates out to deeper water,
+        // away from the held catch. They circle back after the photograph.
+        if(distance<245){
+          const away=retreat*Math.min(1,(245-distance)/65);
+          x-=away*177;z+=away*(spot.z>commotion.z?48:-48);vx-=away*20;
+        }
       }
       const depth=M.coastWadeDepth(world,x,z);
       if(depth<6)continue;
@@ -427,7 +446,7 @@ export function mountShoreAngling(T,scene,world,M,terrain,keep,trial,pantry,sign
   let cast=null,aim=null,watch=null,play=null,landed=null,player=null,env={},saving=false,waterClock=0;
   const wrap=()=>globalThis.document?.querySelector('.mgr-wrap');
   const options={assisted:true};
-  let resultPanel=null,preparing=false,activeScene=true;
+  let liftPanel=null,resultPanel=null,preparing=false,activeScene=true;
   const carry=carryController(pantry,signal,()=>({
     use:player && !player.coastBedRest && nearWater(player)?()=>act('line-aim'):undefined,
     canRelease:()=>!!player && nearWater(player) && !!effects.releaseWater(player),
@@ -449,7 +468,7 @@ export function mountShoreAngling(T,scene,world,M,terrain,keep,trial,pantry,sign
   function cancel(){
     if(gesture && player?.coastGesture===gesture)delete player.coastGesture;
     gesture=null;origin=null;gear.stow();effects.clear();delete trial.catchPortrait;
-    resultPanel?.close();resultPanel=null;
+    liftPanel?.close();liftPanel=null;resultPanel?.close();resultPanel=null;
     cast=null;landed=null;animal.visible=false;aim?.close();aim=null;watch?.close();watch=null;play?.close();play=null;
   }
   trial.setRodSceneActive=active=>{activeScene=active;carry.setActive(active);if(!active)cancel();};
@@ -489,18 +508,17 @@ export function mountShoreAngling(T,scene,world,M,terrain,keep,trial,pantry,sign
     saving=false;
     if(signal.aborted)return;
     if(result.ok){
-      shoals.taken(current.swimmer.spot,waterClock);
+      shoals.taken(current.swimmer.spot,waterClock,player);
       record(fish[id].name);
       if(current===cast){
         pose('land',current);
         const at=performance.now();
         const portrait={species:id,name:fish[id].name,cm:current.cm,first:!!result.firstCatch,best:!!result.newBest};
-        trial.catchPortrait=portrait;
-        landed={at};
+        landed={at,portrait,receipt:result};
         effects.rise(id,current.cm,player,gesture.heading,footHeight(player),at,portrait);
         effects.sound('win');cast=null;
-        resultPanel=showCatch(wrap(),portrait.name,portrait.cm,result,
-          ()=>{cancel();act('line-aim');},cancel,()=>wrap()?.dispatchEvent(new Event('meguru-catch-postcard')),signal);
+        liftPanel=landingNotice(wrap(),cancel,signal);
+
       }
     }else if(current===cast){cancel();announce(result.message);}
   }
@@ -603,7 +621,7 @@ export function mountShoreAngling(T,scene,world,M,terrain,keep,trial,pantry,sign
     kiosk.visible=gap(player,shop)<2600;
     if(gesture && (!pantry.current.rod||!nearWater(p)||p.coastBedRest||p.coastBedRise||p.coastDiningSeat||p.coastFireSeat||
        p.coastGesture!==gesture||gap(p,origin)>8))cancel();
-    shoals.update(t,p,env,cast?.swimmer?.spot);
+    shoals.update(t,p,env,cast?.swimmer?.spot,!!landed);
     const now=performance.now();
     aim?.follow(now);
     const feet=footHeight(p);
@@ -700,6 +718,13 @@ export function mountShoreAngling(T,scene,world,M,terrain,keep,trial,pantry,sign
       }
     }else if(landed){
       effects.awardFrame(now);
+      if(!resultPanel && effects.portraitReady){
+        liftPanel?.close();liftPanel=null;
+        const {portrait,receipt}=landed;
+        trial.catchPortrait=portrait;
+        resultPanel=showCatch(wrap(),portrait.name,portrait.cm,receipt,
+          ()=>{cancel();act('line-aim');},cancel,()=>wrap()?.dispatchEvent(new Event('meguru-catch-postcard')),signal);
+      }
     }else effects.swimAway(now);
     const leader=landed?{x:animal.position.x,y:animal.position.y,z:-animal.position.z,landed:true}:cast?.float||cast;
     const walking=carry.frame(p,!!(aim||cast||landed),now,nearWater(p));

@@ -169,6 +169,12 @@ export function playLine(wrap,action,cancel,signal,assisted){
     }
   }};
 }
+export function landingNotice(wrap,cancel,signal){
+  const ui=fieldPanel(wrap,'魚を引き上げる'),life=bindLifetime(ui,signal,cancel);
+  ui.status.textContent='釣れた！　魚を引き上げているよ。';
+  ui.button('散歩をつづける',cancel);
+  return {close:life.close};
+}
 export function showCatch(wrap,name,cm,receipt,again,walk,photo,signal){
   const ui=fieldPanel(wrap,'釣った魚'),life=bindLifetime(ui,signal,walk);
   const record=receipt.firstCatch?'初めての一尾！':receipt.newBest?'自己最高を更新！':'また会えたね';

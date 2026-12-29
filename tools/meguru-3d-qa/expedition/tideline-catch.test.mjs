@@ -34,8 +34,21 @@ test('the fish stays at the creature’s changing grip during the photo, then re
   const {effect,trial,animal,player}=scene(),now=performance.now();
   effect.choose('suzuki',65);animal.position.set(-85,2,23);
   player.coastGesture={kind:'land'};effect.rise('suzuki',65,player,0,2,now,{first:true,best:true});
+  const lens=new T.PerspectiveCamera();
+  assert.equal(effect.portraitReady,false);
+  // Even a very long delay cannot expose the photo control on the first
+  // submitted frame. The fish must reach the grip and actually be drawn there.
+  for(const offset of [1100,1250]){
+    effect.awardFrame(now+offset);
+    animal.onAfterRender(null,null,lens);
+    assert.equal(effect.portraitReady,false);
+  }
   effect.awardFrame(now+1470);const grip=new T.Vector3(17,81,4);
   effect.socket(grip);const first=animal.position.clone();
+  assert.equal(effect.portraitReady,false);
+  animal.onAfterRender(null,null,new T.OrthographicCamera());
+  assert.equal(effect.portraitReady,false);
+  animal.onAfterRender(null,null,lens);assert.equal(effect.portraitReady,true);
   // Move the posed jaw. The whole held fish must follow that real mesh attachment.
   effect.socket(grip.clone().addScalar(5));assert.ok(animal.position.distanceTo(first.clone().addScalar(5))<1e-6);
   assert.equal(player.coastGesture.showCatch,true);
