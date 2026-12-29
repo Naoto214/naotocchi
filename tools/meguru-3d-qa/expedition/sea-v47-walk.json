@@ -1,0 +1,519 @@
+{
+  "edition": 47,
+  "scope": "Sea exploration trial only; Linux Chromium with trusted touch emulation and software WebGL. No physical phone. World distances use engine units.",
+  "continuousWalk": {
+    "mode": "Chromium with software WebGL at iPhone viewport 390x844. One continuous touch-steered walk. Start position set once. Free canvas orbit stays north for steering.",
+    "elapsed": 1099.2,
+    "distance": 755.1,
+    "steeringSamples": 115,
+    "heapStart": 43333252,
+    "heapEnd": 43615308,
+    "start": {
+      "x": -610,
+      "z": 120,
+      "wet": false,
+      "area": "すなはま",
+      "frames": 11,
+      "geom": 182,
+      "textures": 48,
+      "triangles": 299346,
+      "calls": 154,
+      "heading": 0
+    },
+    "end": {
+      "x": -524.4531976978731,
+      "z": 909.3034662634489,
+      "wet": false,
+      "area": "しおだまりのあたり",
+      "frames": 102,
+      "geom": 209,
+      "textures": 51,
+      "triangles": 297423,
+      "calls": 160,
+      "heading": 0.07795757189204355
+    },
+    "errors": []
+  },
+  "routeSimulation": {
+    "version": "v47",
+    "input": "actual simulation step, deterministic onscreen-pad axes, no teleports after initial placement, no renderer",
+    "from": [
+      -610,
+      120
+    ],
+    "intended": [
+      530,
+      7890
+    ],
+    "to": [
+      529.9889881346195,
+      7888.682636008539
+    ],
+    "steps": 2327,
+    "waypoints": 46,
+    "travelled": 9235.134558818063,
+    "simulatedSeconds": 53.005225268353676,
+    "wadingUnits": 1179.735451107318,
+    "maxWaterDepth": 13.955637246320414,
+    "maxPermitted": 27,
+    "wetFootfalls": 24,
+    "dryFootfalls": 168,
+    "maxPenetration": 0,
+    "stalls": [],
+    "stations": [
+      [
+        -610,
+        179
+      ],
+      [
+        -580,
+        1259
+      ],
+      [
+        -610,
+        2158
+      ],
+      [
+        -550,
+        2968
+      ],
+      [
+        -610,
+        3899
+      ],
+      [
+        529,
+        4439
+      ],
+      [
+        890,
+        5340
+      ],
+      [
+        830,
+        6750
+      ],
+      [
+        500,
+        7738
+      ]
+    ]
+  },
+  "doorWalks": {
+    "engine": "Chromium SwiftShader, 390x844, trusted touch pad inputs. Visual sampling every 24 frames for this functional navigation test, normal camera/collisions. Starts outside each door.",
+    "touches": 12,
+    "errors": [],
+    "buildings": [
+      {
+        "id": "hut",
+        "building": "海の家",
+        "inside": true,
+        "outside": true
+      },
+      {
+        "id": "fishmarket",
+        "building": "魚市場",
+        "inside": true,
+        "outside": true
+      },
+      {
+        "id": "netHome",
+        "building": "網元の家",
+        "inside": true,
+        "outside": true
+      },
+      {
+        "id": "capeHome",
+        "building": "岬の家",
+        "inside": true,
+        "outside": true
+      },
+      {
+        "id": "portHome",
+        "building": "浜辺の家",
+        "inside": true,
+        "outside": true
+      },
+      {
+        "id": "warehouse",
+        "building": "港の家",
+        "inside": true,
+        "outside": true
+      }
+    ]
+  },
+  "supperTouch": {
+    "views": {
+      "initial": {
+        "tickets": 2,
+        "items": {},
+        "picked": [],
+        "seated": false
+      },
+      "supper": {
+        "at": [
+          1145,
+          2196
+        ],
+        "cook": [
+          51,
+          0,
+          -113
+        ],
+        "cookAction": null,
+        "boat": "帰港",
+        "market": null,
+        "service": "broth",
+        "env": {
+          "time": "night",
+          "weather": "snow",
+          "weatherSource": "manual",
+          "season": "winter",
+          "region": "sea"
+        },
+        "registered": 1021.2746866037694,
+        "plate": "aji",
+        "load": false,
+        "job": "沖から帰ってくる漁船を見守る",
+        "draw": {
+          "frame": 8,
+          "calls": 87,
+          "triangles": 122422,
+          "points": 193,
+          "lines": 0
+        }
+      },
+      "brothBefore": {
+        "tickets": 0,
+        "items": {},
+        "picked": [],
+        "seated": false
+      },
+      "strand-glass": {
+        "surface": [
+          694.1739130434783,
+          4520
+        ],
+        "choices": [
+          {
+            "label": "流れついた空きびんを拾う",
+            "player": [
+              694.1739130434783,
+              4502
+            ]
+          }
+        ],
+        "item": "bottle",
+        "prior": 0,
+        "count": 1,
+        "removedFromShore": true
+      },
+      "strand-twine": {
+        "surface": [
+          825.7351118125642,
+          4890
+        ],
+        "choices": [
+          {
+            "label": "古い糸巻きを拾う",
+            "player": [
+              825.7351118125642,
+              4872
+            ]
+          }
+        ],
+        "item": "spool",
+        "prior": 0,
+        "count": 1,
+        "removedFromShore": true
+      },
+      "strand-can": {
+        "surface": [
+          769.7692307692307,
+          4675
+        ],
+        "choices": [
+          {
+            "label": "波に洗われた空き缶を拾う",
+            "player": [
+              769.7692307692307,
+              4657
+            ]
+          }
+        ],
+        "item": "can",
+        "prior": 0,
+        "count": 1,
+        "removedFromShore": true
+      },
+      "brothBasket": {
+        "tickets": 0,
+        "items": {
+          "bottle": 1,
+          "spool": 1,
+          "can": 1
+        },
+        "picked": [
+          "strand-glass",
+          "strand-twine",
+          "strand-can"
+        ],
+        "seated": false
+      },
+      "brothVoucher": 3,
+      "brothDelivered": {
+        "tickets": 3,
+        "items": {},
+        "picked": [
+          "strand-glass",
+          "strand-twine",
+          "strand-can"
+        ],
+        "seated": false
+      },
+      "broth-table": {
+        "at": [
+          1145,
+          2196
+        ],
+        "cook": [
+          51,
+          0,
+          -113
+        ],
+        "cookAction": "水揚げに籠を差し出す",
+        "boat": "水揚げ",
+        "market": "タイを氷台に並べる",
+        "service": "broth",
+        "env": {
+          "time": "night",
+          "weather": "snow",
+          "weatherSource": "manual",
+          "season": "winter",
+          "region": "sea"
+        },
+        "registered": 1021.2746866037694,
+        "plate": "aji",
+        "load": true,
+        "job": "水揚げに籠を差し出す",
+        "draw": {
+          "frame": 20,
+          "calls": 75,
+          "triangles": 129317,
+          "points": 121,
+          "lines": 0
+        }
+      },
+      "brothPaid": {
+        "tickets": 0,
+        "items": {},
+        "picked": [
+          "strand-glass",
+          "strand-twine",
+          "strand-can"
+        ],
+        "seated": true
+      },
+      "brothStood": {
+        "tickets": 0,
+        "items": {},
+        "picked": [
+          "strand-glass",
+          "strand-twine",
+          "strand-can"
+        ],
+        "seated": false
+      },
+      "riceBefore": {
+        "tickets": 0,
+        "items": {},
+        "picked": [
+          "strand-glass",
+          "strand-twine",
+          "strand-can"
+        ],
+        "seated": false
+      },
+      "strand-green": {
+        "surface": [
+          -609.4481705246171,
+          6050
+        ],
+        "choices": [
+          {
+            "label": "流れついた空きびんを拾う",
+            "player": [
+              -605.9126366186844,
+              6053.535533905932
+            ]
+          }
+        ],
+        "item": "bottle",
+        "prior": 0,
+        "count": 1,
+        "removedFromShore": true
+      },
+      "strand-cord": {
+        "surface": [
+          -625.5533778929461,
+          3250
+        ],
+        "choices": [
+          {
+            "label": "古い糸巻きを拾う",
+            "player": [
+              -620.5533778929461,
+              3250
+            ]
+          }
+        ],
+        "item": "spool",
+        "prior": 0,
+        "count": 1,
+        "removedFromShore": true
+      },
+      "strand-amber": {
+        "surface": [
+          -632.3223819695842,
+          3790
+        ],
+        "choices": [
+          {
+            "label": "流れついた空きびんを拾う",
+            "player": [
+              -630.0120159450314,
+              3796
+            ]
+          }
+        ],
+        "item": "bottle",
+        "prior": 1,
+        "count": 2,
+        "removedFromShore": true
+      },
+      "riceBasket": {
+        "tickets": 0,
+        "items": {
+          "bottle": 2,
+          "spool": 1
+        },
+        "picked": [
+          "strand-glass",
+          "strand-twine",
+          "strand-can",
+          "strand-green",
+          "strand-cord",
+          "strand-amber"
+        ],
+        "seated": false
+      },
+      "riceVoucher": 3,
+      "riceDelivered": {
+        "tickets": 3,
+        "items": {},
+        "picked": [
+          "strand-glass",
+          "strand-twine",
+          "strand-can",
+          "strand-green",
+          "strand-cord",
+          "strand-amber"
+        ],
+        "seated": false
+      },
+      "rice-table": {
+        "at": [
+          1145,
+          2196
+        ],
+        "cook": [
+          81.99167768975269,
+          0,
+          -113.67373212369029
+        ],
+        "cookAction": "水揚げに籠を差し出す",
+        "boat": "港で網を繕う",
+        "market": "タイを氷台に並べる",
+        "service": "rice",
+        "env": {
+          "time": "morning",
+          "weather": "rain",
+          "weatherSource": "manual",
+          "season": "spring",
+          "region": "sea"
+        },
+        "registered": 996.9290943984095,
+        "plate": "aji",
+        "load": true,
+        "job": "魚を仕込み台へ届ける",
+        "draw": {
+          "frame": 30,
+          "calls": 76,
+          "triangles": 132255,
+          "points": 121,
+          "lines": 0
+        }
+      },
+      "ricePaid": {
+        "tickets": 0,
+        "items": {},
+        "picked": [
+          "strand-glass",
+          "strand-twine",
+          "strand-can",
+          "strand-green",
+          "strand-cord",
+          "strand-amber"
+        ],
+        "seated": true
+      },
+      "riceStood": {
+        "tickets": 0,
+        "items": {},
+        "picked": [
+          "strand-glass",
+          "strand-twine",
+          "strand-can",
+          "strand-green",
+          "strand-cord",
+          "strand-amber"
+        ],
+        "seated": false
+      },
+      "touches": 35,
+      "afterMeal": {
+        "seat": false,
+        "tickets": 0
+      }
+    },
+    "errors": []
+  },
+  "sleepWake": {
+    "scene": "portHome",
+    "wake": true,
+    "errors": []
+  },
+  "geometryBuffers": {
+    "previous": "039d61b6 pre-index art",
+    "before": {
+      "geometryCount": 26,
+      "bytes": 3368064,
+      "storedVertices": 93011,
+      "triangleCorners": 102288,
+      "orderedAttributes": "99d607aa52dc9c4cbbd62a98831cb072d9bab5781748e6f2b8d78e098d3e8a60"
+    },
+    "after": {
+      "geometryCount": 26,
+      "bytes": 1434636,
+      "storedVertices": 34273,
+      "triangleCorners": 102288,
+      "orderedAttributes": "99d607aa52dc9c4cbbd62a98831cb072d9bab5781748e6f2b8d78e098d3e8a60"
+    },
+    "bytesSaved": 1933428
+  },
+  "phone": {
+    "frameRate": null,
+    "battery": null,
+    "skinTemperature": null
+  }
+}
