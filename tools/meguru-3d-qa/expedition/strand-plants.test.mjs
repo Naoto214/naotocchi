@@ -289,3 +289,27 @@ test('sea oat spikelets follow the same winter visibility as their supporting st
   assert.equal(spikelets.length,32);
   assert.ok(spikelets.every(s=>s.cohort===4 && s.a[3]===s.b[3] && s.b[3]===s.c[3]));
 });
+
+test('市場の張り出した枝だけが、カメラが葉の中に入ると幹から先まで一緒に透ける',()=>{
+  const scene=new T.Scene();
+  const coast={...world,harbour:{...world.harbour,artStudy:{
+    harborLife:true,coastLiving:true,shadeTrees:[{x:1270,z:5395,h:412},{x:1165,z:5510,h:439}]
+  }}};
+  const draw=addGroves(api,scene,coast,shore,{surfaceY:()=>7.8},value=>value,[]);
+  const marked=scene.children.filter(m=>m.geometry?.getAttribute('shoreBough'));
+  assert.equal(marked.length,2,'both near and far geometries belong to the same shoreward branch');
+  for(const mesh of marked){
+    const mask=mesh.geometry.attributes.shoreBough.array;
+    assert.ok(mask.includes(0)&&mask.includes(1),'the bole is present and only the old overhang clears');
+    assert.ok(mesh.castShadow && mesh.customDepthMaterial,'the complete model still casts its shade');
+  }
+  const shader={uniforms:{},vertexShader:'',fragmentShader:''};
+  marked[0].material.onBeforeCompile(shader);
+  const cam=new T.PerspectiveCamera(),actor={x:687.28,z:5410},opening=shader.uniforms.shoreBoughOpening;
+  cam.position.set(1076.99,291.72,-5410);cam.lookAt(actor.x,60,-actor.z);cam.updateMatrixWorld();
+  draw({},1,{season:'summer'},actor,cam);
+  assert.equal(opening.value,1,'the close bough was previously seen across the fishing water');
+  cam.position.set(630,100,-5400);cam.updateMatrixWorld();
+  draw({},2,{season:'summer'},actor,cam);
+  assert.equal(opening.value,0,'the same bough is solid again when seen from outside its canopy');
+});

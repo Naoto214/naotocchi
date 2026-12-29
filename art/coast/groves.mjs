@@ -34,6 +34,7 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
   const leafSun={value:new T.Vector3(-.70,.105,.70).normalize()}, leafLight={value:0};
   const growth={value:1}, flowering={value:1}, dampAndSnow={value:new T.Vector2()};
   const sight={value:new T.Vector4(0,0,0,0)};
+  const boughOpening={value:0}, shoreBranches=[],branchBounds=new T.Box3(),nearBranch=new T.Vector3();
   const foliage=keep(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
   // A cached sun map must lose precisely the shoots that the winter canopy
   // sheds. Share one depth program for both species and both distances.
@@ -44,7 +45,7 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
   if(living){
     crownDepth=keep(new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide}));
     crownDepth.defaultAttributeValues={rootSink:[0]};
-    foliage.defaultAttributeValues={rootSink:[-1]};
+    foliage.defaultAttributeValues={rootSink:[-1],shoreBough:[0]};
     crownDepth.onBeforeCompile=shader=>{
       shader.uniforms.groveSeason=growth;
       shader.vertexShader='attribute float isBlossom,rootSink; uniform float groveSeason;\n'+shader.vertexShader
@@ -216,8 +217,8 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
         // A palm across the eye-to-player segment must clear as a single
         // stem. Cutting a disc out of the middle leaves an apparent floating
         // log and a stump. Sprays outside that stem still clear locally.
-        shader.uniforms.strandSight=sight;
-        shader.vertexShader='varying vec3 strandView; varying float stemOpening; uniform vec4 strandSight;\n'+shader.vertexShader.replace(
+        shader.uniforms.strandSight=sight;shader.uniforms.shoreBoughOpening=boughOpening;
+        shader.vertexShader='varying vec3 strandView; varying float stemOpening; uniform vec4 strandSight; uniform float shoreBoughOpening; attribute float shoreBough;\n'+shader.vertexShader.replace(
           '#include <project_vertex>',`#include <project_vertex>
           strandView=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz-cameraPosition;
           stemOpening=-1.;
@@ -235,7 +236,7 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
             float radius=mix(57.,32.,t)+height*.042;
             float between=smoothstep(-.10,.03,along)*(1.-smoothstep(.92,1.07,along));
             float level=smoothstep(-19.,9.,atHeight)*(1.-smoothstep(height*.92,height*1.15,atHeight));
-            stemOpening=(1.-smoothstep(radius*.72,radius,clearance))*between*level;
+            stemOpening=max((1.-smoothstep(radius*.72,radius,clearance))*between*level,shoreBough*shoreBoughOpening);
             // In a crowded stand the walking camera may move its near
             // plane far beyond the eye to remove another obstacle. Keep
             // physically visible stems standing beside that sightline.
@@ -285,8 +286,14 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
         flex.push(p[3]??weight);blossom.push(flower);
       }
     }
+    let boughStart=-1;
+    function markBough(){boughStart=xyz.length/3;}
     function finish(){
       const g=new T.BufferGeometry();
+      if(boughStart>=0){
+        const mask=new Uint8Array(xyz.length/3);mask.fill(1,boughStart);
+        g.setAttribute('shoreBough',new T.Uint8BufferAttribute(mask,1));
+      }
       g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));
       if(harborLife){
         if(indices.length>xyz.length/3)g.setIndex(indices);
@@ -311,7 +318,7 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
       }
       g.computeBoundingSphere();return keep(g);
     }
-    return {face,finish};
+    return {face,finish,markBough};
   }
   function palm(seed,far) {
     const {face,finish}=model(), rootTips=[];
@@ -443,7 +450,7 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
   // Broadleaf sea laurels frame the old market. Each leaf pair grows from
   // a real branch; large close-up boughs make shade above the walking lane.
   function laurel(far,marketBough=false) {
-    const {face,finish}=model(),rootTips=[];
+    const {face,finish,markBough}=model(),rootTips=[],branchLines=[];
     function limb(a,b,r0,r1,sides=7) {
       const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2], len=Math.hypot(dx,dy,dz);
       const across=Math.hypot(dx,dz)||1;
@@ -581,20 +588,26 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
     if(marketBough){
       // An old sea laurel has grown outward over the lane. Every leaf cluster
       // is attached to a tapered bough; this silhouette is shared by both LODs.
+      if(living)markBough();
       const sweep=[crotch,[-.16,.50,.038],[-.32,.55,.09],[-.46,.57,.14],[-.63,.59,.205]];
       barkSweep(T,face,sweep.map((p,i)=>[...p,.035-i*.0062]),{sides:far?6:9,subdivisions:far?1:2,phase:1.7});
       for(let j=1;j<sweep.length;j++){
         const joint=sweep[j];
+        if(living && !far)branchLines.push([sweep[j-1],joint]);
         for(const direction of [-1,1]){
           const lateral=[joint[0]-.048,joint[1]+.035,joint[2]+.083*direction];
           const tip=[lateral[0]-.073,lateral[1]+.045,lateral[2]+.057*direction];
           limb(joint,lateral,.012,.007);limb(lateral,tip,.007,.002);
           const hanging=[tip[0]-.035,tip[1]-.078,tip[2]+.009*direction];
+          if(living && !far)branchLines.push([joint,lateral],[lateral,tip],[tip,hanging]);
           limb(tip,hanging,.0035,.002,4);leaves(...hanging,j+direction);
         }
       }
     }
-    const g=finish();if(rootTips.length)g.userData.rootTips=rootTips;return g;
+    const g=finish();
+    if(rootTips.length)g.userData.rootTips=rootTips;
+    if(branchLines.length)g.userData.branchLines=branchLines;
+    return g;
   }
   function beachLily() {
     const {face,finish}=model();
@@ -1087,6 +1100,15 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
         temp.scale.x*=width;temp.scale.z*=.96+.10*Math.cos(s.x*.061-s.z*.035);
       }
       temp.rotation.set(0,s.yaw,0);temp.updateMatrix();
+      if(living && row.type==='laurel' && row.variant===1){
+        // Use the actual centreline of the old market tree's shoreward
+        // bough, including its terminal twigs. Bark, tips and leaves clear
+        // the eye together and the unbroken crown still casts its shade.
+        for(const [a,b] of crown[2].userData.branchLines||[]){
+          const start=new T.Vector3(...a).applyMatrix4(temp.matrix),end=new T.Vector3(...b).applyMatrix4(temp.matrix);
+          shoreBranches.push(new T.Line3(start,end));branchBounds.expandByPoint(start);branchBounds.expandByPoint(end);
+        }
+      }
       if(row.type==='ballast' || row.type==='seating' && row.variant===0 || row.type==='grass' && (row.variant===4 || row.variant===6)){
         // The towel, ballast feet and fallen leaves lie along the local ground tangent.
         const dx=(yAt(s.x+16,s.z)-yAt(s.x-16,s.z))/32;
@@ -1195,6 +1217,15 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
       const dx=player.x-camera.position.x,dy=yAt(player.x,player.z)+(M.ACTOR_SIZE||110)*.54-camera.position.y;
       const dz=-player.z-camera.position.z,d=Math.hypot(dx,dy,dz)||1;
       sight.value.set(dx/d,dy/d,dz/d,d);
+      boughOpening.value=0;
+      if(shoreBranches.length && branchBounds.distanceToPoint(camera.position)<154){
+        let distance=154;
+        for(const line of shoreBranches){
+          line.closestPointToPoint(camera.position,true,nearBranch);
+          distance=Math.min(distance,nearBranch.distanceTo(camera.position));
+        }
+        boughOpening.value=1-T.MathUtils.smoothstep(distance,102,154);
+      }
     }
     clock.value=seconds;breeze.value.set((air?.x??1)*(air?.wind??.4),-(air?.z??0)*(air?.wind??.4));
     if(harborLife){
