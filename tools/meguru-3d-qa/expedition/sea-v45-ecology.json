@@ -1,0 +1,320 @@
+{
+  "trial": "v45",
+  "retainedBaseline": "9dc43b276b781e1c047ce000af5d96af7615b967",
+  "ecologyRuntime": "90f46969f7fab476a9c3d3f27f7045da696ef08b",
+  "environment": "Chromium, SwiftShader, touch viewport 390 × 844. Individual stations use fixed initial poses. The software renderer cannot measure phone GPU frame time or thermal throttling.",
+  "unitTests": {
+    "files": [
+      "grove-lod",
+      "plover-walk",
+      "rockpool-crab",
+      "portable-angling",
+      "strand-plants"
+    ],
+    "passed": 28
+  },
+  "bindweedGeometry": {
+    "fixture": "The same 18 nearby plants. Counts are submitted triangles, independent of other models, rather than frame rates.",
+    "measurements": [
+      {
+        "edition": 44,
+        "season": "spring",
+        "time": "day",
+        "weather": "sunny",
+        "triangles": 4320,
+        "vineTrianglesPerPlant": 240,
+        "nearPlants": 18
+      },
+      {
+        "edition": 44,
+        "season": "summer",
+        "time": "evening",
+        "weather": "sunny",
+        "triangles": 4320,
+        "vineTrianglesPerPlant": 240,
+        "nearPlants": 18
+      },
+      {
+        "edition": 44,
+        "season": "autumn",
+        "time": "day",
+        "weather": "rain",
+        "triangles": 4320,
+        "vineTrianglesPerPlant": 240,
+        "nearPlants": 18
+      },
+      {
+        "edition": 44,
+        "season": "winter",
+        "time": "morning",
+        "weather": "snow",
+        "triangles": 0,
+        "vineTrianglesPerPlant": 240,
+        "nearPlants": 0
+      },
+      {
+        "edition": 44,
+        "seasonSwitches": 100,
+        "newResources": 0
+      },
+      {
+        "edition": 45,
+        "season": "spring",
+        "time": "day",
+        "weather": "sunny",
+        "triangles": 3780,
+        "vineTrianglesPerPlant": 210,
+        "nearPlants": 18
+      },
+      {
+        "edition": 45,
+        "season": "summer",
+        "time": "evening",
+        "weather": "sunny",
+        "triangles": 2520,
+        "vineTrianglesPerPlant": 140,
+        "nearPlants": 18
+      },
+      {
+        "edition": 45,
+        "season": "autumn",
+        "time": "day",
+        "weather": "rain",
+        "triangles": 2340,
+        "vineTrianglesPerPlant": 130,
+        "nearPlants": 18
+      },
+      {
+        "edition": 45,
+        "season": "winter",
+        "time": "morning",
+        "weather": "snow",
+        "triangles": 0,
+        "vineTrianglesPerPlant": 0,
+        "nearPlants": 0
+      },
+      {
+        "edition": 45,
+        "seasonSwitches": 100,
+        "newResources": 0
+      }
+    ]
+  },
+  "baselineMatchedViews": {
+    "samples": {
+      "bindweed-day": {
+        "x": -533,
+        "z": 845,
+        "season": "spring",
+        "time": "morning",
+        "weather": "sunny",
+        "calls": 62,
+        "triangles": 141632
+      },
+      "bindweed-dusk": {
+        "x": -533,
+        "z": 845,
+        "season": "summer",
+        "time": "evening",
+        "weather": "sunny",
+        "calls": 62,
+        "triangles": 141632
+      },
+      "arc-rain": {
+        "x": 125,
+        "z": 3910,
+        "season": "autumn",
+        "time": "day",
+        "weather": "rain",
+        "calls": 66,
+        "triangles": 150137
+      },
+      "plovers": {
+        "x": 549.6314857773266,
+        "z": 5390,
+        "season": "spring",
+        "time": "day",
+        "weather": "sunny",
+        "calls": 67,
+        "triangles": 178588
+      }
+    },
+    "errors": []
+  },
+  "finalMatchedViews": {
+    "samples": {
+      "bindweed-day": {
+        "x": -533,
+        "z": 845,
+        "season": "spring",
+        "time": "morning",
+        "weather": "sunny",
+        "calls": 60,
+        "triangles": 100666
+      },
+      "bindweed-dusk": {
+        "x": -533,
+        "z": 845,
+        "season": "summer",
+        "time": "evening",
+        "weather": "sunny",
+        "calls": 60,
+        "triangles": 100316
+      },
+      "arc-rain": {
+        "x": 125,
+        "z": 3910,
+        "season": "autumn",
+        "time": "day",
+        "weather": "rain",
+        "calls": 65,
+        "triangles": 109201
+      },
+      "plovers": {
+        "x": 549.6314857773266,
+        "z": 5390,
+        "season": "spring",
+        "time": "day",
+        "weather": "sunny",
+        "calls": 69,
+        "triangles": 136440
+      }
+    },
+    "errors": []
+  },
+  "walks": {
+    "input": "Trusted touchscreen pad. Positions are not teleported during each listed walk. The shaded rocks, sand, and flowers were examined at separate stations.",
+    "moves": [
+      {
+        "name": "shorebird-approach",
+        "from": [
+          703.3357290316083,
+          5335
+        ],
+        "to": [
+          693.5413786407539,
+          5375.623827859061
+        ],
+        "wet": false,
+        "length": 41.79
+      },
+      {
+        "name": "crab-crevice",
+        "from": [
+          832.1337384176121,
+          4839
+        ],
+        "to": [
+          820.563670526335,
+          4877.603413437045
+        ],
+        "wet": false,
+        "length": 40.3
+      },
+      {
+        "name": "sand-to-shallows",
+        "from": [
+          685.0215003389314,
+          5450
+        ],
+        "to": [
+          636.6615003389318,
+          5450
+        ],
+        "wet": false,
+        "length": 48.36
+      },
+      {
+        "name": "shallows-to-sand",
+        "from": [
+          636.6615003389318,
+          5450
+        ],
+        "to": [
+          668.9015003389316,
+          5450
+        ],
+        "wet": false,
+        "length": 32.24
+      }
+    ],
+    "renderErrors": [],
+    "trustedPointerDown": 4
+  },
+  "habitatObservations": {
+    "ploverPositionsBeforeAfterApproach": [
+      [
+        677.203934667119,
+        5443.386311858177
+      ],
+      [
+        658.1273761516936,
+        5424.048325034926
+      ]
+    ],
+    "crabVisibleBeforeAfterApproach": [
+      true,
+      false
+    ],
+    "crabFeedingClaw": 0.5143816199137511,
+    "butterfliesOnSunnyMorning": 1,
+    "butterfliesAfterRain": 0,
+    "actualBirdFlightFramesNearTidalPatch": 10,
+    "swimmersAtCove": 9
+  },
+  "butterflyObservation": {
+    "journey": {
+      "ベニシジミ": 1
+    },
+    "actionInRain": false,
+    "trustedPointerDown": 1,
+    "errors": []
+  },
+  "wadingTouch": {
+    "paths": [
+      {
+        "name": "sand-to-water",
+        "from": [
+          619.0215003389314,
+          5450
+        ],
+        "to": [
+          557.2160674687003,
+          5450
+        ],
+        "wet": true,
+        "length": 61.81
+      },
+      {
+        "name": "water-to-sand",
+        "from": [
+          557.2160674687003,
+          5450
+        ],
+        "to": [
+          660.4358636477781,
+          5450
+        ],
+        "wet": false,
+        "length": 103.22
+      }
+    ],
+    "trustedPointerDown": 2,
+    "errors": []
+  },
+  "inGameDetailPhoto": {
+    "location": [
+      -509.5608825683594,
+      53.07583999633789,
+      -858.3049926757812
+    ],
+    "flower": [
+      -509.56088707418337,
+      51.96936604626253,
+      -858.304964149619
+    ],
+    "distance": 1.1064739504522547,
+    "fold": 1.3304976224899292,
+    "method": "Perspective close-up of the two existing actors rendered together in the loaded sea scene."
+  }
+}
