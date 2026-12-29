@@ -75,6 +75,7 @@ export function closeBeachSheet(){activeSheet?.close();}
 export function openBeachSheet(start,options={}){
   if(typeof document==='undefined')return;
   closeBeachSheet();
+  globalThis.dispatchEvent?.(new Event('meguru-beach-open-sheet'));
   const pantry=options.pantry||privatePantry(),previous=document.activeElement;
   let page=start,notice='',round=null,busy=false,closed=false,revision=0;
   const dialog=element('dialog',null,'beach-sheet'),style=element('style',css),header=element('header');
@@ -110,8 +111,9 @@ export function openBeachSheet(start,options={}){
       busy=true;
       const receipt=await pantry.commit(op,token);
       busy=false;
-      if(receipt.ok && !closed && !options.signal?.aborted)done?.();
-      if(closed)return;
+      if(closed||!dialog.open||options.signal?.aborted)return;
+      if(receipt.ok)done?.(receipt);
+      if(!dialog.open)return;
       notice=receipt.message;
       if(op.kind==='rps'&&receipt.ok){round={player:op.hand,seller:op.opponent};page='rps-result';}
       else page='receipt';
@@ -156,7 +158,7 @@ export function openBeachSheet(start,options={}){
       action('浜券の使い方・出入りをみる',()=>navigate('wallet'));
       row('🎟️','浜券 × '+bag.tickets,'魚市場と海の家で使えるよ。市場の海側、競り場の「じゃんけん」の旗にいる魚屋さんに、貝や釣った魚を届けてね。');
       if(bag.rod){
-        row('🎣','貸し竿 × 1','魚影の見える砂浜・磯・桟橋へ持って行こう。返却は、浜辺の家と桟橋の間のしおかぜ釣具店へ。');
+        row('🎣','貸し竿 × 1','竿はもちものにしまってあるよ。魚影の見える水辺で取り出そう。返すときは、しおかぜ釣具店へ。');
         const shore={};
         window.dispatchEvent(new CustomEvent('meguru-beach-ready-rod',{detail:shore}));
         if(shore.use)action('ここで竿を使う',()=>{dialog.close();shore.use();});
@@ -166,7 +168,12 @@ export function openBeachSheet(start,options={}){
         const species=id.split('|')[1],raw=!!it.source;
         const icon=raw?fishPortrait(species):['takara','sakura','hotate'].includes(id)?findPortrait(id):it.icon;
         row(icon,it.name+' × '+n,(it.source?it.source+'魚。':'')+it.note);
-        if(it.edible)action(it.name+'を食べる',()=>confirm(it.name+'を1食たべる',{kind:'eat',id},options.onEat));
+        if(it.edible){
+          if(options.resting)msg('起き上がったら、ゆっくり食べよう。');
+          else action(it.name+'を食べる',()=>confirm(it.name+'を1食たべる',{kind:'eat',id},receipt=>{
+            if(options.onEat?.(receipt.message))dialog.close();
+          }));
+        }
       }
       return;
     }
@@ -306,7 +313,7 @@ export function openBeachSheet(start,options={}){
     if(page==='rod'){
       if(!bag.rod){msg('ここで借りた竿は、砂浜・岬の磯・桟橋へ持って行けるよ。返すときはこのお店へ。');action('🎣 釣り竿を借りる（無料）',change({kind:'rod',borrow:true}));}
       else{
-        msg('竿を持っているよ。魚影の見える水辺に立って「水面に糸を垂らす」を選ぼう。');
+        msg('貸し竿はもちものの中だよ。魚影の見える水辺に立って「水面に糸を垂らす」を選ぼう。');
         action('竿を返す',()=>confirm('釣具店に貸し竿を返す',{kind:'rod',borrow:false}));
       }
     }

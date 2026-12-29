@@ -98,7 +98,8 @@ def visit(browser, device, url, output):
         assert state()['items']['caught|aji']==1
         tap('釣ったアジ × 1');tap('返して焼き上げる');assert 'できた' in receipt();log('焚き火で釣った魚を塩焼きに')
         tap('もちもの・魚図鑑');shot('beach-life-bag')
-        tap('アジの塩焼きを食べる');tap('はい、アジの塩焼きを1食たべる');assert '食べた' in receipt()
+        tap('アジの塩焼きを食べる');tap('はい、アジの塩焼きを1食たべる')
+        page.wait_for_function("!document.querySelector('dialog.beach-sheet[open]') && document.querySelector('#mgrBanner').textContent.includes('食べた')")
         tap('もちもの・魚図鑑');tap('📖 魚図鑑をひらく');assert '最大' in page.locator('.beach-sheet').inner_text()
         shot('beach-life-journal');tap('閉じる');log('食後も図鑑の初釣りと最大長を保持')
         hall=coords['fish'];shelf=hall['fixtures'][1];enter(shelf['x'],shelf['z']-shelf['depth']/2-45)

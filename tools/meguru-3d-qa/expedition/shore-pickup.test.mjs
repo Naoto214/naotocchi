@@ -1,0 +1,49 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as T from '../../../vendor/three-0.170.0/three.module.min.js';
+import {harness} from '../../../tests/helpers/runtime-harness.cjs';
+import {lifeLayout,mountBeachLife} from '../../../art/coast/beach-activities.mjs';
+import {privatePantry} from '../../../art/coast/beach-pantry.mjs';
+
+test('a collected shore find stays in place until contact, with one reward and one gesture',async t=>{
+  const saved=new Map();
+  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{
+    getItem:key=>saved.get(key),setItem:(key,val)=>saved.set(key,val)
+  }});
+  t.after(()=>{delete globalThis.localStorage;});
+  const h=harness({deterministic:true,fullDisplay:true});
+  h.sandbox.URLSearchParams=URLSearchParams;
+  h.sandbox.location.search='?coastArt=B&seaScenery=1&harborLife=1&coastHinterland=1&coastOuterPort=1&coastLiving=1';
+  const M=h.api.meguruMod,sim=M.createSimulation({world3d:true,regionId:'sea',registry:M.buildRegistry()});
+  const layout=lifeLayout(sim.world,M),pantry=privatePantry(),terrain={surfaceY:()=>1},scope=new AbortController();
+  const calls=[],trial={},legacy={notes:{entries:()=>[],record:name=>calls.push(name)}};
+  const beach=mountBeachLife(T,new T.Scene(),terrain,v=>v,sim.world,layout,[],trial,legacy,scope.signal,M);
+  const environment={season:'spring',time:'day',weather:'sunny'},player=sim.player;
+  for(const point of [layout.beach[0],layout.shells[0]]){
+    player.x=point.x-12;player.z=point.z-5;
+    beach.update(0,player,environment,{wind:0});
+    const found=beach.near(player);
+    assert.equal(found.point.spot,point.spot);
+    beach.act(found,player);beach.act(found,player);
+    await new Promise(resolve=>setImmediate(resolve));
+    const gesture=player.coastGesture;
+    assert.equal(gesture?.kind,'pickup',pantry.fault || JSON.stringify(pantry.current));
+    assert.ok(Math.abs(gesture.heading-Math.atan2(12,5))<.001);
+    assert.equal(found.point.mesh.visible,true);
+    assert.notEqual(beach.near(player)?.point,found.point);
+    assert.equal(pantry.current.items[point.id],1);
+    gesture.began-=390;
+    beach.update(.39,player,environment,{wind:0});
+    assert.equal(found.point.mesh.visible,false);
+    beach.act(found,player);
+    assert.equal(pantry.current.items[point.id],1);
+    assert.equal(player.coastGesture,gesture);
+  }
+  assert.equal(calls.length,1);
+  const meal=sim.world.harbour.artStudy.eatBeachMeal;
+  assert.equal(meal(player,'いただきます'),true);
+  assert.equal(player.coastGesture.kind,'eat');
+  scope.abort();
+  assert.equal(sim.world.harbour.artStudy.eatBeachMeal,undefined);
+  assert.equal(meal(player,'いただきます'),false);
+});

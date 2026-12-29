@@ -11388,10 +11388,6 @@
         }
         return nearest;
       }
-      const mealReaction = () => {
-        if (seaLiving() && !sim.player.coastBedRest) sim.player.coastMealUntil = performance.now() + 1150;
-      };
-      globalThis.addEventListener?.('meguru-beach-meal', mealReaction);
       const setAct = (next) => {
         const key = next ? `${next.kind}:${next.label}` : '';
         if (key === actKey) return;
@@ -12924,7 +12920,9 @@
           const {openBeachSheet}=await import('./art/coast/beach-bag.mjs');
           if(running && !document.querySelector('dialog.beach-sheet[open]'))openBeachSheet('bag',{
             environment:sim.view().env,
-            signal:beachBagScope.signal,onEat:()=>window.dispatchEvent(new Event('meguru-beach-meal')),
+            signal:beachBagScope.signal,
+            resting:!!sim.player.coastBedRest && !['bench','chair'].includes(sim.player.coastBedRest.kind),
+            onEat:message=>sim.world.harbour?.artStudy?.eatBeachMeal?.(sim.player,message),
             landmarks:sim.world.harbour?.artStudy?.shoreDirections?.(sim.player),
             guide:place=>{destination={...place,region:sim.world.regionId};guide.hidden=false;updateGuide();}
           });
@@ -13006,7 +13004,6 @@
       if(surveyedCoast)document.addEventListener('visibilitychange',resetPassageClock);
       function stop() {
         beachBagScope?.abort();
-        globalThis.removeEventListener?.('meguru-beach-meal', mealReaction);
         delete sim.player.coastBedRest;
         if(surveyedCoast)document.removeEventListener('visibilitychange',resetPassageClock);
         if (!running) return; closePassageMap?.(); sim.endAccompany('exit'); running = false; if (rafId) cancelAnimationFrame(rafId);

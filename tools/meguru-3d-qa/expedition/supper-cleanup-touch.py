@@ -88,7 +88,8 @@ with sync_playwright() as pw:
     page.wait_for_function("window.__meguruRun?.renderer?.stats3d()?.coastArt?.state==='ready'",timeout=260000)
     tap('もちもの・魚図鑑');tap('浜券の使い方・出入りをみる')
     wallet=page.locator('.beach-sheet').inner_text();assert '浜そうじ　＋3枚' in wallet and '浜の食堂　−3枚' in wallet
-    tap('もちものに戻る');tap('メバルの浜汁を食べる');tap('はい、メバルの浜汁を1食たべる');receipt()
+    tap('もちものに戻る');tap('メバルの浜汁を食べる');tap('はい、メバルの浜汁を1食たべる')
+    page.wait_for_function("!document.querySelector('dialog.beach-sheet[open]') && document.querySelector('#mgrBanner').textContent.includes('食べた')")
     assert bag()['items']=={} and bag()['dex']=={}
     result={'dineIn':True,'litterPaid':3,'wallet':bag()['purse'],'storedDiscoveries':bag()['discovered'],'finalTickets':bag()['tickets'],'errors':errors}
     assert not errors,errors

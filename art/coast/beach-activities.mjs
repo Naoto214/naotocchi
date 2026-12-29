@@ -1,10 +1,10 @@
 import {mountShoreAngling} from './shore-angling.mjs';
 import {sitAtFire,campCompany} from './beach-hearth.mjs';
 import {fish,finds,shellIds,privatePantry,operationId,tideInterval} from './beach-pantry.mjs';
+import {startCoastGesture} from './action-pose.mjs';
 import {openBeachSheet} from './beach-bag.mjs';
 import {lifeLayout,addBeachProps} from './beach-props.mjs';
 export {lifeLayout};
-const meal=()=>globalThis.dispatchEvent?.(new Event('meguru-beach-meal'));
 const near=(a,b,d)=>Math.hypot(a.x-b.x,a.z-b.z)<d;
 const result=(beach,label,hint,extra={})=>({beach,label,hint,...extra});
 const sheetHint={
@@ -43,6 +43,10 @@ export function mountBeachLife(T,scene,terr,keep,world,layout,pieces,trial,legac
   const pantry=privatePantry(),props=addBeachProps(T,scene,terr,keep,layout,trial.packShoreFinds);
   const angler=mountShoreAngling(T,scene,world,M,terr,keep,trial,pantry,signal,banner,name=>legacy.notes.record(name));
   const pickups=[...props.debris,...props.shells];
+  // A collected item is already in the ledger. Leave its one mesh on the sand
+  // until the paw or beak reaches it, but never offer it for collection again.
+  let reaching=null,lastBite=null;
+  const available=point=>point.mesh.visible && point!==reaching?.point;
   const company=campCompany(T,layout.camp,props.mats);
   trial.seatCompanions=company.update;
   const stall=world.harbour.artStudy.tackleShop;
@@ -52,7 +56,7 @@ export function mountBeachLife(T,scene,terr,keep,world,layout,pieces,trial,legac
       let best=null,distance=Infinity;
       for(const point of points){
         const d=Math.hypot(point.x-player.x,point.z-player.z);
-        if(point.mesh.visible && d<distance){best=point;distance=d;}
+        if(available(point) && d<distance){best=point;distance=d;}
       }
       return best;
     }
@@ -64,7 +68,7 @@ export function mountBeachLife(T,scene,terr,keep,world,layout,pieces,trial,legac
         const available=here(p);
         return available?.beach===action && (action!=='gather'||available.point===point);
       }});
-    const pickup=(point,label)=>landmark(point,label,'gather',{available:()=>point.mesh.visible});
+    const pickup=(point,label)=>landmark(point,label,'gather',{available:()=>available(point)});
     const dining=facilities.find(f=>f.spot==='hut');
     return [
       ...(layout.supper?[landmark(layout.supper.table,'海の家の波音食堂','dining',{room:dining})]:[]),
@@ -81,7 +85,7 @@ export function mountBeachLife(T,scene,terr,keep,world,layout,pieces,trial,legac
   const clock=()=>Date.now();
   function displayStock(){
     const bag=pantry.current,now=clock();
-    for(const point of pickups)point.mesh.visible=bag.picked[point.spot]===undefined || now-bag.picked[point.spot]>=tideInterval;
+    for(const point of pickups)point.mesh.visible=point===reaching?.point || bag.picked[point.spot]===undefined || now-bag.picked[point.spot]>=tideInterval;
     trial.found=shellIds.filter(id=>bag.discovered[id]).length;
   }
   function refresh(){pantry.refresh();displayStock();}
@@ -112,20 +116,29 @@ export function mountBeachLife(T,scene,terr,keep,world,layout,pieces,trial,legac
     const r=facilities.find(f=>f.spot==='hut');
     return r&&Math.abs(player.x-r.x)<r.width/2-4&&Math.abs(player.z-r.z)<r.depth/2-4;
   }
-  function leaveTable(player){delete player.coastDiningSeat;scene.userData.hotSupper=false;props.supper?.clear();}
+  function eat(player){
+    startCoastGesture(player,'eat');
+  }
+  function leaveTable(player){lastBite=null;delete player.coastDiningSeat;scene.userData.hotSupper=false;props.supper?.clear();}
+  world.harbour.artStudy.eatBeachMeal=(player,message)=>{
+    if(signal.aborted)return false;
+    eat(player);
+    banner(message);
+    return true;
+  };
   function serviceAction(id){
     return result(id,sheetHint[id][0],scene.userData.quayService?.[id] || sheetHint[id][1]);
   }
   function here(player){
     if(!player||player.coastBedRest)return null;
     const fishing=angler.near(player,true);if(fishing)return fishing;
-    if(player.coastDiningSeat)return result('dining',props.supper?.served?'食堂でゆっくり食べる・席を立つ':'食堂の席を立つ・献立をみる','海の音を聞きながら、好きなだけ休めるよ。');
+    if(player.coastDiningSeat)return result('dining',props.supper?.served&&!lastBite?'食堂でゆっくり食べる・席を立つ':'食堂の席を立つ・献立をみる','海の音を聞きながら、好きなだけ休めるよ。');
     if(layout.cleanup&&near(player,layout.cleanup,83))return result('cleanup',...sheetHint.cleanup);
     if(layout.supper&&inDiningRoom(player)&&near(player,layout.supper.table,99))return serviceAction('dining');
     if(player.coastFireSeat)return result('grill','焚き火で焼く・立ち上がる','木串で魚を焼けるよ。歩き出すと席を立つよ。');
     let nearest=null,range=69;
     for(const point of pickups){
-      if(!point.mesh.visible)continue;
+      if(!available(point))continue;
       const d=Math.hypot(player.x-point.x,player.z-point.z);
       if(d<range){range=d;nearest=point;}
     }
@@ -139,31 +152,41 @@ export function mountBeachLife(T,scene,terr,keep,world,layout,pieces,trial,legac
     if(near(player,layout.camp,147))return result('grill',...sheetHint.grill);
     return angler.near(player);
   }
-  async function gather(p){
-    if(pending)return;
+  async function gather(p,player){
+    if(pending||!available(p)||!near(player,p,69))return;
     pending=true;
     const op=await pantry.commit({kind:'gather',id:p.id,spot:p.spot},operationId());
     pending=false;if(signal.aborted)return;
+    if(op.ok){
+      const dx=p.x-player.x,dz=p.z-player.z;
+      const heading=Math.hypot(dx,dz)>1?Math.atan2(dx,dz):player.heading;
+      startCoastGesture(player,'pickup',heading);
+      reaching={point:p,gesture:player.coastGesture};
+      if(shellIds.includes(p.id))legacy.notes.record(finds[p.id].name);
+    }
     displayStock();
-    if(op.ok && shellIds.includes(p.id))legacy.notes.record(finds[p.id].name);
     banner(op.message);
   }
   function act(found,player){
-    if(found.beach==='gather'){gather(found.point);return;}
+    if(found.beach==='gather'){gather(found.point,player);return;}
     if(found.beach.startsWith('line-'))return angler.act(found.beach);
 
     const marketRoom=facilities.find(f=>f.use==='fish'),counter=marketRoom?.fixtures[0];
     const tray=counter&&Math.abs(player.x-marketRoom.x)<marketRoom.width/2&&Math.abs(player.z-marketRoom.z)<marketRoom.depth/2
       ? Math.max(0,Math.min(3,Math.floor((counter.z-player.z)/counter.depth*4+2))) : -1;
-    openBeachSheet(found.beach,{pantry,signal,onEat:meal,featured:['aji','mebaru','ika','suzuki'][tray],
+    openBeachSheet(found.beach,{pantry,signal,featured:['aji','mebaru','ika','suzuki'][tray],
       atTable:!!player.coastDiningSeat,recommendation:scene.userData.quayService?.menu,
-      served:!!props.supper?.served,
-      finishMeal(){scene.userData.hotSupper=false;props.supper?.finish();meal();banner('ごちそうさま。湯のみを手に、海風でひと休み。');},
+      served:!!props.supper?.served&&!lastBite,
+      finishMeal(){
+        if(!player.coastDiningSeat||!props.supper?.served||lastBite)return;
+        eat(player);lastBite=player.coastGesture;
+        banner('ごちそうさま。湯のみを手に、海風でひと休み。');
+      },
       nearTable:!!props.supper && near(player,props.supper.seat,109),
       leaveTable:()=>leaveTable(player),
       onDine(recipe,species){
         sitAtFire(T,player,layout.supper.table,[props.supper.seat],'coastDiningSeat');
-        props.supper.serve(recipe,species);scene.userData.hotSupper=recipe==='broth'||recipe==='rice';meal();banner(fish[species].name+'の料理ができたよ。いただきます！');
+        lastBite=null;props.supper.serve(recipe,species);scene.userData.hotSupper=recipe==='broth'||recipe==='rice';eat(player);banner(fish[species].name+'の料理ができたよ。いただきます！');
       },
       seated:!!player.coastFireSeat,campWet:env.weather==='rain'||env.weather==='snow',
       sit(){sitAtFire(T,player,layout.camp,props.seats);},
@@ -187,6 +210,13 @@ export function mountBeachLife(T,scene,terr,keep,world,layout,pieces,trial,legac
     });
   }
   function update(t,player,environment,air){
+    const now=performance.now();
+    if(reaching && (player.coastGesture!==reaching.gesture || now-reaching.gesture.began>=380)){
+      reaching.point.mesh.visible=false;reaching=null;
+    }
+    if(lastBite && (player.coastGesture!==lastBite || now-lastBite.began>=440)){
+      props.supper.finish();scene.userData.hotSupper=false;lastBite=null;
+    }
     if(player.coastDiningSeat && !near(player,player.coastDiningSeat.from,3))leaveTable(player);
     const seat=player.coastFireSeat;
     if(seat && !near(player,seat.from,3))delete player.coastFireSeat;
@@ -199,7 +229,7 @@ export function mountBeachLife(T,scene,terr,keep,world,layout,pieces,trial,legac
   signal.addEventListener('abort',()=>{
     company.clear();delete trial.seatCompanions;
     if(lastPlayer){delete lastPlayer.coastFireSeat;leaveTable(lastPlayer);}
-    delete world.harbour.artStudy.shoreDirections;
+    delete world.harbour.artStudy.shoreDirections;delete world.harbour.artStudy.eatBeachMeal;
   },{once:true});
   return {near:here,act,update};
 }
