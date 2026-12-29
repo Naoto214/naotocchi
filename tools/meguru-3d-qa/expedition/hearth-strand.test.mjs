@@ -25,7 +25,15 @@ test('every new shell lies at its visible position on an accessible strand; one 
     set.forEach((p,i)=>{
       batch.getMatrixAt(i,matrix);
       assert.ok(Math.abs(matrix.elements[12]-p.x)<.01 && Math.abs(matrix.elements[14]+p.z)<.01);
-      assert.ok(Math.abs(matrix.elements[13]-terr.surfaceY(p.x,p.z))<1);
+      // Turned valves rest on their lip. Measure the mesh against the ground
+      // under its own vertices rather than comparing its pivot to the sand.
+      const vertex=new T.Vector3(),positions=batch.geometry.getAttribute('position');
+      let lowest=Infinity;
+      for(let j=0;j<positions.count;j++){
+        vertex.fromBufferAttribute(positions,j).applyMatrix4(matrix);
+        lowest=Math.min(lowest,vertex.y-terr.surfaceY(vertex.x,-vertex.z));
+      }
+      assert.ok(lowest>=-1.1 && lowest<=.45,p.spot+' ground clearance '+lowest);
       assert.ok(M.coastWadeDepth(world,p.x,p.z)<M.COAST_WADING_DEPTH);
       if(i>0)assert.equal(M.collidesAt(world,p.x,p.z,10),false);
     });

@@ -92,7 +92,7 @@ export function addStrandShells(T,scene,terr,keep,entries,packShoreFinds){
     const mesh=new T.InstancedMesh(geometry,mat,group.length);
     mesh.name='beach:strand-'+id;mesh.receiveShadow=true;scene.add(keep(mesh));
     group.forEach((p,i)=>{
-      const y=terr.surfaceY(p.x,p.z),dx=(terr.surfaceY(p.x+5,p.z)-terr.surfaceY(p.x-5,p.z))*.1;
+      const dx=(terr.surfaceY(p.x+5,p.z)-terr.surfaceY(p.x-5,p.z))*.1;
       const dz=(terr.surfaceY(p.x,p.z+5)-terr.surfaceY(p.x,p.z-5))*.1;
       sandNormal.set(-dx,1,dz).normalize();
       pose.quaternion.setFromUnitVectors(up,sandNormal);
@@ -102,15 +102,22 @@ export function addStrandShells(T,scene,terr,keep,entries,packShoreFinds){
       pose.quaternion.multiply(turn).multiply(roll);
       const size=1.01+.18*Math.sin(p.z*.08);
       pose.scale.setScalar(size);
-      // Rest the actual lowest ridge against the tangent of the damp sand,
-      // including the shells turned over by the last wave.
+      // A seam between two sand slopes can sit higher than the tangent at
+      // the centre. Sample the turned shell's footprint on the real beach.
       const points=geometry.getAttribute('position');
-      let lowest=Infinity;
+      const contacts=new Map();
       for(let j=0;j<points.count;j++){
-        support.fromBufferAttribute(points,j).applyQuaternion(pose.quaternion);
-        lowest=Math.min(lowest,support.dot(sandNormal));
+        support.fromBufferAttribute(points,j).applyQuaternion(pose.quaternion).multiplyScalar(size);
+        // Only the underside of each small patch can touch the ground.
+        const column=Math.floor(support.x/4)+32*Math.floor(support.z/4);
+        const depth=support.dot(sandNormal),prior=contacts.get(column);
+        if(!prior || depth<prior.depth)contacts.set(column,{x:support.x,y:support.y,z:support.z,depth});
       }
-      pose.position.set(p.x,y-.35-lowest*size/sandNormal.y,-p.z);pose.updateMatrix();
+      let restingY=-Infinity;
+      for(const v of contacts.values()){
+        restingY=Math.max(restingY,terr.surfaceY(p.x+v.x,p.z-v.z)-v.y);
+      }
+      pose.position.set(p.x,restingY-.3,-p.z);pose.updateMatrix();
       const visibleMatrix=pose.matrix.clone();mesh.setMatrixAt(i,visibleMatrix);
       let visible=true;
       const handle={get visible(){return visible;},set visible(on){
