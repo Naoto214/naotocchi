@@ -205,7 +205,9 @@ export function openBeachSheet(start,options={}){
       }
       if(page==='dining'){
         msg(options.nearTable===false&&!options.atTable?'こちらはお弁当のお渡し口。中で食べるなら、窓辺の丸いテーブルへどうぞ。':'波音食堂　おしながき。窓辺の席でいただく？　お弁当にする？');
-        for(const course of houseMenu)offer(course.species,course.recipe,course.price,course.detail);
+        const first=houseMenu.find(course=>course.recipe===options.recommendation);
+        if(first)offer(first.species,first.recipe,first.price,'今のおすすめ。'+first.detail);
+        for(const course of houseMenu)if(course!==first)offer(course.species,course.recipe,course.price,course.detail);
         action('ほかの魚の塩焼きをみる',()=>navigate('grilled-menu'));
       }else{
         for(const [id,sp] of Object.entries(fish))offer(id,'grill',sp.price+1,sp.note);
