@@ -76,7 +76,8 @@ export function dunePollinators(T,scene,keep,pairs) {
     const moving=Math.hypot(player.x-previousX,player.z-previousZ)>Math.max(.25,dt*10);
     previousX=player.x;previousZ=player.z;
     mesh.count=0;mesh.visible=false;
-    if(!open || wind>1.0)return;
+    if(!open)return;
+    const shelter=Math.max(0,Math.min(1,(wind-.91)/.34));
     const band=Math.floor(player.z/256);
     for(let k=band-2;k<=band+2;k++){
       const patch=bands.get(k);if(!patch)continue;
@@ -87,6 +88,19 @@ export function dunePollinators(T,scene,keep,pairs) {
         pair.alarm=Math.max(0,(pair.alarm||0)-dt*.55);
         if(moving && distance<45**2)pair.alarm=Math.min(1,pair.alarm+dt*4);
         flowerVisitor(t,pair,pair.alarm,p);
+        // Ordinary gusts can cross the mean wind strength in clear weather.
+        // Settle on a blossom during a gust instead of abruptly despawning.
+        if(shelter>0 && pair.shelteredAt==null){
+          const distance=flower=>(flower.x-p.x)**2+(flower.z-p.z)**2;
+          pair.shelteredAt=distance(pair[0])<distance(pair[1])?0:1;
+        }
+        pair.shelter??=shelter;
+        pair.shelter+=(shelter-pair.shelter)*(1-Math.exp(-dt*1.6));
+        if(pair.shelter>.002){
+          const flower=pair[pair.shelteredAt??0],hold=pair.shelter;
+          p.x+=(flower.x-p.x)*hold;p.z+=(flower.z-p.z)*hold;
+          p.y+=(flower.y+1.1-p.y)*hold;p.fold+=(1.38-p.fold)*hold;
+        } else if(shelter===0)pair.shelteredAt=null;
         dummy.position.set(p.x,p.y,-p.z);dummy.rotation.y=p.yaw;dummy.updateMatrix();
         mesh.setMatrixAt(mesh.count,dummy.matrix);folds.setX(mesh.count++,p.fold);
       }

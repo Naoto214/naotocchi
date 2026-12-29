@@ -214,3 +214,18 @@ test('day visitors land in real flower mouths while unopened parts and winter le
   if(laurel)assert.ok(!tags(laurel.geometry).has(4));
   climate('day');assert.deepEqual(tags(runner.geometry),new Set([9,6]));
 });
+
+
+test('a clear-weather gust settles the butterfly without removing the observation',async()=>{
+  const {dunePollinators}=await import('../../../art/coast/dune-pollinators.mjs');
+  const flowers=[{x:110,y:9,z:320},{x:117,y:13,z:334}];flowers.phase=.1;
+  const scene=new T.Scene(),walk={x:120,z:350};
+  const step=dunePollinators(T,scene,v=>v,[flowers]),m=scene.getObjectByName('life:dune-coppers');
+  for(let frame=0;frame<250;frame++){
+    step(frame/30,walk,true,frame<24?.8:1.4);
+    assert.ok(m.visible);assert.ok(scene.userData.butterflyNearby(walk));
+  }
+  assert.ok(m.geometry.attributes.foldAngle.getX(0)>1.37);
+  const rest=flowers[flowers.shelteredAt],xyz=m.instanceMatrix.array;
+  assert.ok(Math.hypot(xyz[12]-rest.x,xyz[13]-rest.y-1.1,-xyz[14]-rest.z)<.01);
+});
