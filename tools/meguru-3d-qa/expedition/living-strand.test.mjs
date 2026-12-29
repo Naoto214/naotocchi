@@ -15,6 +15,14 @@ const tower=objects.find(o=>o.type==='lm_lighthouse');
 const visibleProps=objects.filter(o=>o.pi!=null && !world.props[o.pi]?.hinterlandProp);
 const T={...THREE,TextureLoader:class{load(){return new THREE.Texture();}}};
 
+test('legacy plank decks stay off dry dunes while both surveyed working piers remain',()=>{
+  const legacy=world.props.map((p,i)=>({p,i})).filter(({p})=>p.struct==='pier' && p.x-M.shoreX(world,p.z)>p.size);
+  assert.ok(legacy.length>=3);
+  assert.ok(legacy.every(({i})=>!objects.some(o=>o.pi===i) && !world.obstacles.some(o=>o.pi===i)));
+  assert.equal(world.harbour.piers.length,2);
+  for(const pier of world.harbour.piers)assert.equal(M.harbourDeckY(pier,pier.end+10,pier.z),pier.height);
+});
+
 test('mainland roots stand on real land, clear of the lighthouse stone and stranded logs',()=>{
   const roots=visibleProps.filter(o=>o.type==='palm');
   assert.ok(roots.length>40);

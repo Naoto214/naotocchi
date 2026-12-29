@@ -2413,6 +2413,14 @@
       world.props.forEach((p, i) => {
         const type = corridor ? corridorObjectType3d(p) : objectType3d(p), kind = p.landmark ? 'LM:' + p.landmark : p.struct || p.emoji;
         if (type === 'skip') { skipped[kind] = (skipped[kind] || 0) + 1; return; }
+        if (type === 'pier' && world.harbour?.artStudy?.coastLiving && !byPi.has(i)) {
+          // The old scenery generator also scattered plank decks on dry dunes.
+          // Retain any deck whose footprint can meet the surveyed shoreline.
+          const reach = (p.size || 160) / 2, left = p.x - reach, near = p.z - reach, far = p.z + reach;
+          const dry = left > shoreX(world, near) && left > shoreX(world, far) &&
+            !world.terrain.pts.some(([x, z]) => z >= near && z <= far && x >= left);
+          if (dry) { skipped[kind] = (skipped[kind] || 0) + 1; return; }
+        }
         if (type === 'unknown') { unresolved.push(kind); return; }   // production では 出さない(あたりも 3D では つけない: 下の 3D のおきなおしで solid を 外す)
         const o = corridor ? (p.blocker ? { shape: 'circle', x: p.x, z: p.z, hw: 24, hd: 24, ang: 0, role: 'solid' } : null) : (byPi.get(i) || p.lighthouseSurvey || null);
         const solid = !!o && o.role === 'solid';
