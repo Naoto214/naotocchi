@@ -5453,14 +5453,14 @@
     "art/coast/roof-tiles.mjs": "8681bb628874bb1426ad3a1309bfb8ec10a8d39c1979c2035c48f3d78fb54ba8",
     "art/coast/seaside-lettering.mjs": "fe7403cd7daff1d43b0855143db8fac2e2b96b1aa92b456b8835cd5a13dd7bb0",
     "art/coast/shoal-optics.mjs": "2ccd120921700fc63f0e6941f2b5acc19becfda50e0ef4875341715f5a6f4592",
-    "art/coast/shore-angling.mjs": "718a7f01000c33a97a8fe75c6b38c4c7044741c6a4d4783bd4168d68e409e4ad",
-    "art/coast/shore-fishing-controls.mjs": "4885533b38ad2ba11928e7c819f59f1a2d9ac653b0b84a40644a4cb76f23d42e",
+    "art/coast/shore-angling.mjs": "dd5dbebe5ccb1b2a6b97224599cf54dc54ac2ea08fa0b3ba84e3314ca46a0dee",
+    "art/coast/shore-fishing-controls.mjs": "e51f080b86a828dde930d51f05feb9548785fecf549d875b035ff3113d790a55",
     "art/coast/strand-canopy.mjs": "65dd6d3a658ebe59d6dba8b877800519d5fe8156031be735ededdb0e43ba644c",
     "art/coast/strand-masonry.mjs": "8c5cdea4a773a232bfda3ece236ebae41b214e0e2e4223a0c3cb903f23141105",
     "art/coast/strand-shells.mjs": "eafb65dda321b568960b70a4073b3c62c535f14fc207dffca2f152a1f140432d",
     "art/coast/subject-light.mjs": "d8f1fdc09cdb3902b3f261b7465a04768e64186807213bfaf8d6aff5f118921c",
     "art/coast/tackle-shop.mjs": "cd6653fff8685836e1b2301f2ed5ff0b076158142003638f905f8f21cbefc146",
-    "art/coast/tideline-catch.mjs": "5c1ea20f29df724241f16cf736e214706b4bc7babbd172e1310d9abf78cce996"
+    "art/coast/tideline-catch.mjs": "8206aa0fbfb65768a1ad284de44549ce0ff8e3d4b174b00a02dad6c5b3a6dfb6"
   },
   "forbidden_patterns": [
     "^(?:docs|tests|tools|\\.github)/",

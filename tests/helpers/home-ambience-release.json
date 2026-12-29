@@ -1,5 +1,5 @@
 {
-  "manifest": "533bcb916af95ac560de7a51deba3f486a68c858f291928668d4750bf8974553",
+  "manifest": "c7de738b80693d205c47beabc7deb3e84a5a3c76af3925296e1e55b352a03d5f",
   "files": {
     "art/coast/action-pose.mjs": "c0d0f24e2a1c5c5af1ab2d3662b060e6115c6b9cd043a80f80730343ed5f3f15",
     "art/coast/beach-activities.mjs": "9bc51555d1b35d9fbbe2a71927d54fcd0aaabe5efd7ed218f78a2b914c3bc4b0",
@@ -69,8 +69,8 @@
     "art/coast/room-carpentry.mjs": "6bedec6354ebca55224148bffb17be291593da28bef2137f1ab26dc81d6e231b",
     "art/coast/seaside-lettering.mjs": "fe7403cd7daff1d43b0855143db8fac2e2b96b1aa92b456b8835cd5a13dd7bb0",
     "art/coast/shoal-optics.mjs": "2ccd120921700fc63f0e6941f2b5acc19becfda50e0ef4875341715f5a6f4592",
-    "art/coast/shore-angling.mjs": "718a7f01000c33a97a8fe75c6b38c4c7044741c6a4d4783bd4168d68e409e4ad",
-    "art/coast/shore-fishing-controls.mjs": "4885533b38ad2ba11928e7c819f59f1a2d9ac653b0b84a40644a4cb76f23d42e",
+    "art/coast/shore-angling.mjs": "dd5dbebe5ccb1b2a6b97224599cf54dc54ac2ea08fa0b3ba84e3314ca46a0dee",
+    "art/coast/shore-fishing-controls.mjs": "e51f080b86a828dde930d51f05feb9548785fecf549d875b035ff3113d790a55",
     "art/coast/shore-life.mjs": "6303991bb3ec2946418f9afb4e3a90e3003c8f7c0aacddad92feab0af9ff1292",
     "art/coast/steps/earth.mp3": "a173b8963046bdf61e0a3089ff287277c80e96f459ad55f9947bba62b73ecc89",
     "art/coast/steps/grass.mp3": "4347a1b435e7ec8a6bef03b905edb3cdca966fa746c94375a1fa9a6c5abeb2f0",
@@ -93,7 +93,7 @@
     "art/coast/surfaces/strand-bark.webp": "647cc82ec1d4903f17ebd5af28354afde9945780801b4140e508eff727cdd0f8",
     "art/coast/surfaces/strand-canopy.webp": "7266f5a8dc8d24eedaedeead902d81b4b3c292da7a3ca2a46935a6aabdb7d305",
     "art/coast/tackle-shop.mjs": "cd6653fff8685836e1b2301f2ed5ff0b076158142003638f905f8f21cbefc146",
-    "art/coast/tideline-catch.mjs": "5c1ea20f29df724241f16cf736e214706b4bc7babbd172e1310d9abf78cce996",
+    "art/coast/tideline-catch.mjs": "8206aa0fbfb65768a1ad284de44549ce0ff8e3d4b174b00a02dad6c5b3a6dfb6",
     "art/coast/trial.mjs": "a1ec0e556ec4098ebb1f1cc7aa8ae6fb0b6f9f09e184e1db0d0aa0f06c7e5887",
     "art/coast/village.mjs": "7ebe40761890c438470cb9b7140aed4005955b917d6336b4032a5576b29b235f",
     "art/coast/visible-surface.mjs": "59f295b080c8a32ca1199d8799fff09313313cd0e2c6068e107a52c1fe37080b",
