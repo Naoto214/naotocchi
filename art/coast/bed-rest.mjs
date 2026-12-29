@@ -122,6 +122,9 @@ export function settleOnBed(T,instance,bed,player,now,reduced,riseAt=null,surfac
     turn(bones.tail,'y',tailTurn);
     const headTurn=curled?(inBed?.43:1.09):(cat?.57:.27);
     turn(bones.head,'y',headTurn);
+    // The curled kitten and elder already tuck their chins in the source rig.
+    // Lift the cheek off the percale just enough to see the closed eyes.
+    if(curled && inBed)turn(bones.head,'x',-.62);
     turn(bones.head,'z',curled?.28:cat?.17:.10);
     const chinDrop=puppy || bed.kind==='mat' ? .78 : haunches ? .34 : .47;
     if(bones.head)bones.head.position.y-=(instance.meta?.bodyR??.35)*chinDrop*blend;
