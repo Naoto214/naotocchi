@@ -126,6 +126,15 @@ test('eight beach finds share three instanced batches and the removed item leave
   assert.ok(M.collidesAt(world,site.x,site.z,2));
   const batches=scene.children.filter(o=>o.name.startsWith('beach:strand-debris-'));
   assert.equal(batches.length,3);
+  for(const find of layout.beach){
+    const accessible=[0,1,2,3,4,5,6,7].some(i=>{
+      const a=i*Math.PI/4;
+      sim.setPlayer(find.x+25*Math.sin(a),find.z+25*Math.cos(a));
+      const distance=Math.hypot(sim.player.x-find.x,sim.player.z-find.z);
+      return distance<69 && !layout.shells.some(s=>Math.hypot(sim.player.x-s.x,sim.player.z-s.z)<=distance);
+    });
+    assert.ok(accessible,find.spot+' must be within reach from a walkable side');
+  }
   const footprint=new T.Matrix4(),vertex=new T.Vector3();
   for(const group of batches){
     const points=group.geometry.getAttribute('position');

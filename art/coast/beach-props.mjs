@@ -16,7 +16,7 @@ export function lifeLayout(world,M){
       {id:'spool',spot:'strand-cord',...dry(3250,52)},
       {id:'can',spot:'strand-can',...dry(4675,44)},
       {id:'bottle',spot:'strand-amber',...dry(3790,58)},
-      {id:'can',spot:'strand-wrack',...dry(6860,45)},
+      {id:'can',spot:'strand-wrack',...dry(6785,39)},
       {id:'spool',spot:'strand-reel',...dry(5510,29)}],
     shells:strandFinds(world,M,[dry(4360,37),dry(4560,12),dry(4770,-7)])};
 }
