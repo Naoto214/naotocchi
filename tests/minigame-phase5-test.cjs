@@ -70,7 +70,8 @@ test('スマホの 押しやすさ・れんさパズル・ブロックくずし�
   const has = (s, msg) => assert.ok(SRC.includes(s), msg || s);
   has('BH = clamp(Math.floor((BASE_Y - 34) / 17), 16, 24), BW = Math.round(BH * 2.125)', 'ジェンガ: 画面に あわせた 大きさ');
   has('let best = near((d) => !d.present || d.placed, 24); if (best < 0) best = near(() => true, 22);', 'ドミノ: 置ける すきまを さきに さがす');
-  has("outline: 'rgba(40,70,120,.6)'", 'ゆきだるま: ふちどり');
+  // 2026-12-29 ゆきだるまは「雪玉ころがし」へ 再設計(Q-UQ-1)。白い 雪玉の ふちどりは 新しい 描画にも ある
+  has("ctx.strokeStyle = 'rgba(40,70,120,.55)'", 'ゆきだるま: ふちどり');
   has("createMgCanvas(canvas, 300, { grow: true, maxGrow: 1.3 })", 'ソリティア: 画面に あきが あれば 高く');
   has('const fanOf = (col) =>', 'ソリティア: 長い 列を つめる');
   has('maxChain = Math.max(maxChain, chainNow);', 'れんさパズル: 時間切れの れんさも 数える');

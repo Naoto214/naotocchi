@@ -305,7 +305,8 @@ test('Q-FN-4 stack tower: the pet rides a flying car beside the tower, climbs wi
 test('Q-RG-8 stack tower: stacking blocks and toppling within a few seconds is still a recorded play; doing nothing is not', () => {
   const {play} = require('../tools/minigame-audit/p3/probe.cjs');
   const tapper = (r, t) => { if (t >= 1200 && t % 300 === 0) r.tap(r.q('#stDrop')); };
-  for (const id of ['stack-themed', 'stack-snowman', 'stack-harvest', 'stack-acorn', 'stack-sakura', 'stack-leaves']) {
+  // stack-snowman は 2026-12-29 に「雪玉ころがし」へ 再設計(Q-UQ-1)。参加判定は Q-UQ-1 の テストで みる
+  for (const id of ['stack-themed', 'stack-harvest', 'stack-acorn', 'stack-sakura', 'stack-leaves']) {
     for (const seed of [1, 3]) {
       const x = play(id, {seed, bot: tapper});
       assert.ok(x.endedMs < 8000, `${id}: the tower falls early in this check (${x.endedMs})`);

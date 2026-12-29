@@ -77,7 +77,8 @@ test('bento is always solvable: copying the shown preview scores 100 within the 
 });
 
 // ---------------- 通常 stack 系: ゆれの はじめの いち・むきが 毎回 かわる ----------------
-const STACK_IDS = ['stack-themed', 'stack-snowman', 'stack-harvest', 'stack-acorn', 'stack-sakura', 'stack-leaves'];
+// stack-snowman は 2026-12-29 に「雪玉ころがし」へ 再設計(ゆれる ブロックが ない)
+const STACK_IDS = ['stack-themed', 'stack-harvest', 'stack-acorn', 'stack-sakura', 'stack-leaves'];
 // 1フレーム ぶんの 描画から、土台の まんなか と クレーン(ゆれる ブロック)の まんなか を よむ
 function stackFrame(g) {
   g.log.length = 0; g.h.advance(16);

@@ -15,6 +15,7 @@ on:
       - 'docs/minigame-quality/**'
       - 'tools/minigame-quality/**'
       - 'tests/minigame-quality-*.cjs'
+      - 'tests/minigame-uniqueness-test.cjs'
       - 'tests/road-run-quality-browser.cjs'
       - 'package*.json'
       - '.github/workflows/minigame-quality.yml'
@@ -46,7 +47,7 @@ jobs:
       - run: npx playwright install --with-deps chromium webkit
       - name: Standards regressions and progress ledger (harness)
         run: |
-          node --test tests/minigame-quality-standards-test.cjs
+          node --test tests/minigame-quality-standards-test.cjs tests/minigame-uniqueness-test.cjs
           node tools/minigame-quality/progress.cjs --check
       - name: Real page, phone size, touch and mouse (Chromium and WebKit)
         run: |

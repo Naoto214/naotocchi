@@ -89,7 +89,7 @@ test('pending, failed, wrong-size and drawing-error atlases retain the original 
 });
 
 test('unmapped stack themes keep their own symbols instead of a different illustration',()=>{
-  for(const [id,emoji] of [['stack-acorn','🌰'],['stack-snowman','⚪'],['stack-themed','🥞']]){
+  for(const [id,emoji] of [['stack-acorn','🌰'],['stack-themed','🥞']]){ // stack-snowman は 雪玉ころがしへ 再設計(ブロックが ない)
     const {h,calls}=start(id);h.advance(32);
     assert.equal(calls.some(c=>c[0]==='drawImage'),false,id);
     assert.ok(calls.some(c=>c[0]==='fillText'&&c[1]===emoji),id);
