@@ -1,0 +1,526 @@
+{
+  "method": {
+    "observations": "Matched in-world cameras watch fish cross a real patch of coastal water. Each edition uses the same physical camera for each light condition and the same visit bucket. Swimmers and wave phases remain live. The broader initial survey also included quiet water with no fish crossing the frame.",
+    "contrast": "For each live frame, render again with only the swimmer batch hidden. Samples within 41 × 29 px around actual projected swimmers count pixels changing by at least 5 in an sRGB channel and their median maximum-channel change. This is a local visibility measure, not a playability score.",
+    "play": "390 × 844 Linux Chromium with trusted emulated touch, software WebGL and an isolated private-room store. Borrowed at the real shop, carried the rod by pad, cast, hooked, played the fish and opened its journal. Distant beach and shop return approaches start at surveyed positions. Direct baseline uses projected in-world target; assisted candidate uses the fishing UI on a real swimmer. Manual candidate uses a visually chosen screen position.",
+    "device": "No physical iPhone, Android GPU, battery, thermals or frame-rate target measured."
+  },
+  "scenes": {
+    "46": {
+      "scenes": [
+        {
+          "pin": [
+            676.447265625,
+            2.2,
+            -5324.80859375
+          ],
+          "drawPasses": [
+            {
+              "calls": 60,
+              "triangles": 102901
+            },
+            {
+              "calls": 58,
+              "triangles": 102613
+            }
+          ],
+          "school": 9,
+          "fish": [
+            {
+              "index": 6,
+              "pos": [
+                676.447265625,
+                1.5,
+                -5324.80859375
+              ],
+              "form": 3,
+              "range": 91.43568930882726,
+              "screen": [
+                230,
+                160.7628376422236
+              ]
+            }
+          ],
+          "waterShaderCount": 2,
+          "scene": "night",
+          "patches": [
+            {
+              "x": 230,
+              "y": 161,
+              "changedPixels": 270,
+              "contrast": 24.0
+            }
+          ]
+        },
+        {
+          "pin": [
+            660.1673583984375,
+            2.2,
+            -5318.85986328125
+          ],
+          "drawPasses": [
+            {
+              "calls": 60,
+              "triangles": 104291
+            },
+            {
+              "calls": 58,
+              "triangles": 104003
+            }
+          ],
+          "school": 9,
+          "fish": [
+            {
+              "index": 6,
+              "pos": [
+                733.98388671875,
+                1.5,
+                -5303.2685546875
+              ],
+              "form": 3,
+              "range": 109.4864467563093,
+              "screen": [
+                347.2963299520024,
+                295.8781781889954
+              ]
+            },
+            {
+              "index": 7,
+              "pos": [
+                660.1673583984375,
+                1.5,
+                -5318.85986328125
+              ],
+              "form": 3,
+              "range": 103.70477361450365,
+              "screen": [
+                229.99999999999903,
+                160.76283764222265
+              ]
+            }
+          ],
+          "waterShaderCount": 2,
+          "scene": "day",
+          "patches": [
+            {
+              "x": 347,
+              "y": 296,
+              "changedPixels": 531,
+              "contrast": 45
+            },
+            {
+              "x": 230,
+              "y": 161,
+              "changedPixels": 303,
+              "contrast": 57
+            }
+          ]
+        },
+        {
+          "pin": [
+            660.2747802734375,
+            2.2,
+            -5322.89697265625
+          ],
+          "drawPasses": [
+            {
+              "calls": 60,
+              "triangles": 102917
+            },
+            {
+              "calls": 58,
+              "triangles": 102629
+            }
+          ],
+          "school": 9,
+          "fish": [
+            {
+              "index": 6,
+              "pos": [
+                719.6337890625,
+                1.5,
+                -5309.87890625
+              ],
+              "form": 3,
+              "range": 100.63145725838831,
+              "screen": [
+                319.7823600306372,
+                265.87036065086477
+              ]
+            },
+            {
+              "index": 7,
+              "pos": [
+                660.2747802734375,
+                1.5,
+                -5322.89697265625
+              ],
+              "form": 4,
+              "range": 100.12232082731359,
+              "screen": [
+                230,
+                160.7628376422236
+              ]
+            }
+          ],
+          "waterShaderCount": 2,
+          "scene": "rain",
+          "patches": [
+            {
+              "x": 320,
+              "y": 266,
+              "changedPixels": 461,
+              "contrast": 30
+            },
+            {
+              "x": 230,
+              "y": 161,
+              "changedPixels": 453,
+              "contrast": 45
+            }
+          ]
+        }
+      ],
+      "errors": []
+    },
+    "47": {
+      "scenes": [
+        {
+          "pin": [
+            676.447265625,
+            2.2,
+            -5324.80859375
+          ],
+          "drawPasses": [
+            {
+              "calls": 59,
+              "triangles": 106425
+            },
+            {
+              "calls": 58,
+              "triangles": 106155
+            }
+          ],
+          "school": 9,
+          "fish": [
+            {
+              "index": 6,
+              "pos": [
+                679.6995849609375,
+                -12.62674617767334,
+                -5333.05615234375
+              ],
+              "form": 3,
+              "range": 83.51783309299283,
+              "screen": [
+                245.84345375718635,
+                163.9675169799968
+              ]
+            }
+          ],
+          "waterShaderCount": 2,
+          "scene": "night",
+          "patches": [
+            {
+              "x": 246,
+              "y": 164,
+              "changedPixels": 235,
+              "contrast": 33
+            }
+          ]
+        },
+        {
+          "pin": [
+            660.1673583984375,
+            2.2,
+            -5318.85986328125
+          ],
+          "drawPasses": [
+            {
+              "calls": 59,
+              "triangles": 108007
+            },
+            {
+              "calls": 58,
+              "triangles": 107737
+            }
+          ],
+          "school": 9,
+          "fish": [
+            {
+              "index": 7,
+              "pos": [
+                670.0762329101562,
+                -16.52773666381836,
+                -5320.5888671875
+              ],
+              "form": 3,
+              "range": 99.1539185895021,
+              "screen": [
+                247.46634287302567,
+                183.18748311526647
+              ]
+            }
+          ],
+          "waterShaderCount": 2,
+          "scene": "day",
+          "patches": [
+            {
+              "x": 247,
+              "y": 183,
+              "changedPixels": 282,
+              "contrast": 34.0
+            }
+          ]
+        },
+        {
+          "pin": [
+            660.2747802734375,
+            2.2,
+            -5322.89697265625
+          ],
+          "drawPasses": [
+            {
+              "calls": 60,
+              "triangles": 106887
+            },
+            {
+              "calls": 59,
+              "triangles": 106617
+            }
+          ],
+          "school": 9,
+          "fish": [
+            {
+              "index": 6,
+              "pos": [
+                726.1734008789062,
+                -12.17224407196045,
+                -5306.31591796875
+              ],
+              "form": 3,
+              "range": 105.69982536177167,
+              "screen": [
+                323.18737158747956,
+                289.0335253245504
+              ]
+            },
+            {
+              "index": 7,
+              "pos": [
+                661.7911376953125,
+                -11.437552452087402,
+                -5326.40478515625
+              ],
+              "form": 4,
+              "range": 96.9892168539904,
+              "screen": [
+                237.01471433853126,
+                167.3363553833342
+              ]
+            }
+          ],
+          "waterShaderCount": 2,
+          "scene": "rain",
+          "patches": [
+            {
+              "x": 323,
+              "y": 289,
+              "changedPixels": 549,
+              "contrast": 14
+            },
+            {
+              "x": 237,
+              "y": 167,
+              "changedPixels": 405,
+              "contrast": 28
+            }
+          ]
+        }
+      ],
+      "errors": []
+    }
+  },
+  "sessions": [
+    {
+      "castRange": 246.4,
+      "actions": [
+        "糸を巻く",
+        "糸を巻く",
+        "糸を巻く",
+        "糸を巻く"
+      ],
+      "bag": {
+        "caught|ika": 1
+      },
+      "dex": {
+        "ika": {
+          "count": 1,
+          "best": 20,
+          "first": "2026-12-29T06:37:05.151Z",
+          "place": "釣り桟橋わきの浜",
+          "habitat": "pier",
+          "season": "autumn",
+          "time": "night",
+          "weather": "cloudy"
+        }
+      },
+      "returned": true,
+      "season": "autumn",
+      "time": "night",
+      "weather": "cloudy",
+      "trustedTouches": 23,
+      "errors": [],
+      "jawToFloat": {
+        "frames": 14,
+        "max": 1.1102230246251565e-16,
+        "minFloatY": 0.41104957523288066,
+        "maxFloatY": 4.80768984372396
+      },
+      "assisted": false,
+      "cancelledFirstCast": false,
+      "edition": 46,
+      "selection": "direct",
+      "walked": 274.4
+    },
+    {
+      "castRange": 267.9,
+      "actions": [
+        "糸を巻く",
+        "糸を巻く",
+        "糸を巻く",
+        "糸を送る",
+        "糸を巻く",
+        "糸を送る",
+        "糸を巻く"
+      ],
+      "bag": {
+        "caught|ika": 1
+      },
+      "dex": {
+        "ika": {
+          "count": 1,
+          "best": 38,
+          "first": "2026-12-29T09:31:33.855Z",
+          "place": "釣り桟橋わきの浜",
+          "habitat": "pier",
+          "season": "autumn",
+          "time": "night",
+          "weather": "cloudy"
+        }
+      },
+      "returned": true,
+      "season": "autumn",
+      "time": "night",
+      "weather": "cloudy",
+      "trustedTouches": 27,
+      "errors": [],
+      "jawToFloat": {
+        "frames": 23,
+        "max": 8.881784197001252e-16,
+        "minFloatY": 2.2155907692758303,
+        "maxFloatY": 4.389968788205934
+      },
+      "calmCueWaitedMs": 10200,
+      "assisted": true,
+      "cancelledFirstCast": false,
+      "edition": 47,
+      "selection": "assist",
+      "walked": 266.6
+    },
+    {
+      "actions": [
+        "糸を巻く",
+        "糸を巻く",
+        "糸を巻く",
+        "糸を巻く"
+      ],
+      "bag": {
+        "caught|kisu": 1
+      },
+      "dex": {
+        "kisu": {
+          "count": 1,
+          "best": 23,
+          "first": "2026-12-29T09:33:46.140Z",
+          "place": "浜の浅瀬",
+          "habitat": "sand",
+          "season": "summer",
+          "time": "day",
+          "weather": "sunny"
+        }
+      },
+      "returned": true,
+      "season": "summer",
+      "time": "day",
+      "weather": "sunny",
+      "trustedTouches": 29,
+      "errors": [],
+      "jawToFloat": {
+        "frames": 16,
+        "max": 8.881784197001252e-16,
+        "minFloatY": 1.1225269710785621,
+        "maxFloatY": 4.773307335141782
+      },
+      "exchange": {
+        "offer": "🐟 シロギス × 1 → 浜券1枚",
+        "receipt": "シロギスを届けたよ。浜券 ＋1枚。",
+        "before": 2,
+        "after": 3,
+        "keptJournal": true,
+        "remainingFish": {},
+        "cancelKeptFish": true
+      },
+      "assisted": false,
+      "manualScreenSelection": true,
+      "cancelledFirstCast": false,
+      "edition": 47,
+      "selection": "manual",
+      "walked": 147.3
+    }
+  ],
+  "comparisonNotes": "In the matched nighttime patch the median channel difference rose from 24 to 33, while day/rain shading blends more closely with water. These differ by orientation and weather, not all fish or devices. Runtime keeps 56 slots max; each local school here added one WebGL call with fish visible.",
+  "controlChecks": {
+    "renderer": "Linux WebKit touch emulation, control fixture only",
+    "emptyWaterCast": true,
+    "landBlocked": true,
+    "escapeClosed": true,
+    "previewBeforeDropping": true,
+    "cancelDuringWait": true,
+    "hookOnlyOnBite": true,
+    "trustedTouches": 7
+  },
+  "opaqueWater": {
+    "initial": {
+      "low": {
+        "pixels": 0,
+        "largest": 0
+      },
+      "above": {
+        "pixels": 0,
+        "largest": 0
+      },
+      "rock": {
+        "pixels": 0,
+        "largest": 0
+      }
+    },
+    "revised": {
+      "low": {
+        "pixels": 612,
+        "largest": 42
+      },
+      "above": {
+        "pixels": 606,
+        "largest": 49
+      },
+      "rock": {
+        "pixels": 0,
+        "largest": 0
+      }
+    },
+    "errors": [],
+    "method": "Before/after the grazing-ray correction within v47. Same 320 × 210 WebGL frame, swimmer at y=-22 under an opaque plane at y=2.2. Difference with swimmer hidden, threshold 5 in any sRGB channel. Solid foreground must keep the subject occluded."
+  },
+  "scope": "v46 and v47 play sessions use live waves, fish and UI. The guided night and manual summer trials began before the final offshore depth correction. Matched three-light water frames below use the corrected build."
+}
