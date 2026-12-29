@@ -236,6 +236,12 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
             float between=smoothstep(-.10,.03,along)*(1.-smoothstep(.92,1.07,along));
             float level=smoothstep(-19.,9.,atHeight)*(1.-smoothstep(height*.92,height*1.15,atHeight));
             stemOpening=(1.-smoothstep(radius*.72,radius,clearance))*between*level;
+            // In a crowded stand the walking camera may move its near
+            // plane far beyond the eye to remove another obstacle. Keep
+            // physically visible stems standing beside that sightline.
+            float walkNear=projectionMatrix[3][2]/(projectionMatrix[2][2]-1.);
+            if(walkNear>20.01 && gl_Position.w>0.)
+              gl_Position.z=max(gl_Position.z,-gl_Position.w+.0002);
           }`);
         shader.fragmentShader='varying vec3 strandView; varying float stemOpening; uniform vec4 strandSight;\n'+shader.fragmentShader.replace(
           '#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
