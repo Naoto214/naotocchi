@@ -14,6 +14,26 @@ function recent(){
   for(const item of [...saved(),...memory])byId.set(item.id,item);
   return [...byId.values()].sort((a,b)=>a.id-b.id).slice(-6);
 }
+// Leave the full catch visible. The species, size and date go on the paper
+// below the frame so that a downloaded photo carries its identification, too.
+async function printCatch(frame,date){
+  const fish=frame.catchPortrait, image=new Image();
+  image.src=frame.picture;await image.decode();
+  const card=document.createElement('canvas'),width=Math.min(820,Math.max(440,image.naturalWidth));
+  const scale=width/480, height=Math.round(width*image.naturalHeight/image.naturalWidth);
+  const ink=card.getContext('2d');
+  card.width=width;card.height=height+Math.ceil(61*scale);
+  ink.drawImage(image,0,0,width,height);ink.translate(0,height);ink.scale(scale,scale);
+  ink.fillStyle='#fbf5e8';ink.fillRect(0,0,480,62);
+  ink.fillStyle='#39716d';ink.fillRect(0,0,480,3);ink.fillStyle='#193c3d';
+  ink.font='bold 23px system-ui,sans-serif';ink.fillText(fish.name,15,31);
+  ink.textAlign='right';ink.fillText(fish.cm+' cm',464,31);
+  ink.font='13px system-ui,sans-serif';ink.fillStyle='#375955';
+  ink.fillText(date.getFullYear()+'年'+(date.getMonth()+1)+'月'+date.getDate()+'日',464,51);
+  ink.textAlign='left';ink.fillText(fish.first?'初めて釣った一尾':fish.best?'自己最高の一尾':'浜で釣った一尾',16,51);
+  return card.toDataURL('image/jpeg',.90);
+}
+
 export function openCameraRoll(host,shutter,where,onClose,revisit){
   const sheet=document.createElement('section');
   sheet.setAttribute('aria-label','浜の写真帳');
@@ -64,8 +84,12 @@ export function openCameraRoll(host,shutter,where,onClose,revisit){
     try{
       const frame=await shutter();if(!frame){tip.textContent='散歩の画面に戻ってから、もう一度撮ってください。';return;}
       const place=frame.place || where();
-      const label=[place,frame.env.season,frame.env.time,frame.env.weather].map(k=>labels[k]||k).filter(Boolean).join('・');
-      const item={id:Date.now(),label,picture:frame.picture,x:Math.round(frame.x),z:Math.round(frame.z)};
+      const scene=[place,frame.env.season,frame.env.time,frame.env.weather].map(k=>labels[k]||k).filter(Boolean).join('・');
+      const catchInfo=frame.catchPortrait;
+      const label=catchInfo ? catchInfo.name+' '+catchInfo.cm+' cm'+(catchInfo.first?'（初めての一匹）':catchInfo.best?'（自己記録）':'')+'・'+scene : scene;
+      const now=new Date();
+      const picture=catchInfo ? await printCatch(frame,now).catch(()=>frame.picture) : frame.picture;
+      const item={id:now.getTime(),label,picture,x:Math.round(frame.x),z:Math.round(frame.z)};
       if(frame.chart && Number.isFinite(frame.yaw))Object.assign(item,{chart:frame.chart,yaw:frame.yaw,place});
       if(item.chart && Number.isFinite(frame.pitch))item.pitch=frame.pitch;
       const items=[...recent(),item].slice(-6);memory.splice(0,memory.length,...items);

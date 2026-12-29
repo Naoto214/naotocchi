@@ -12913,6 +12913,10 @@
       wrap.appendChild(seaChart);
       const beachBagScope=livingRoomRequested && /[?&]harborLife=1(?:&|$)/.test(q) ? new AbortController() : null;
       if(beachBagScope){
+        window.addEventListener('meguru-angler-sound',event=>{
+          const cue=event.detail?.kind;
+          if(['cast','hook','wind','ease','splash','strain','lost','win'].includes(cue))sfx('coast-fish-'+cue);
+        },{signal:beachBagScope.signal});
         const bagButton=document.createElement('button');
         bagButton.type='button';bagButton.textContent='もちもの';bagButton.setAttribute('aria-label','もちもの・魚図鑑');
         bagButton.style.cssText='position:absolute;right:8px;bottom:55px;z-index:4;min-height:42px;padding:5px 11px;border:1px solid #e4dbc578;border-radius:18px;color:#fff9ec;background:#293b32dc';

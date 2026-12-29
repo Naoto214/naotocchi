@@ -2929,6 +2929,20 @@ function create3DRenderer(M, o, onLost) {
           mountCoast(THREE,sc,world,M,terr,keep,variant,coast,controller.signal)
         ).catch(error => { if (!controller.signal.aborted) { coast.state='error'; console.warn('Coast trial',error); } });
     }
+    // The shore's loan can travel through connected charts without installing
+    // a fishing spot, a shop or a new set of fish in those regions.
+    let travellingKit=null;
+    if(!o.home && !world.harbour?.artStudy?.coastLiving && flags.get('coastLiving')==='1' && flags.get('harborLife')==='1'){
+      const controller=new AbortController();
+      travellingKit={controller};
+      import('./art/coast/shore-angling.mjs').then(({mountTravellingRod})=>{
+        if(!controller.signal.aborted){
+          const rod=mountTravellingRod(THREE,sc,keep,travellingKit,controller.signal,p=>terr.walkY(p.x,p.z));
+          travellingKit.update=rod.update;
+          if(travellingKit.active===false)travellingKit.setRodSceneActive?.(false);
+        }
+      }).catch(error=>{if(!controller.signal.aborted)console.warn('Travelling fishing rod',error);});
+    }
     let wetland=world.expeditionWetland?wetlandLife(sc,world,terr,keep,objects):null;
     if(world.hinterland){
       const h=world.hinterland, survey=h.survey, interior=new THREE.Group();
@@ -2952,7 +2966,7 @@ function create3DRenderer(M, o, onLost) {
         if(!retired)addUpperGondola(THREE,sc,stop,terr,keep);
       }).catch(error=>{ if(!retired)console.warn('Gondola station',error); });
     }
-    return { coast, roomRoofs, rockBatches, ferry, wetland, leaves: atmosphere ? createLeafFall(THREE, sc, keep) : null, atmosphere, climate, roofSnow, aquatic, livingClock, homeCars, homeWheels, homeWindowMaterial:MAT.homewindowwpanel, rid: world.regionId, motion: world.motion || null, sc, hemi, sun, amb, meshes, boards, actorGeo, shadows, actors: new Map(), disposables, objects: count, lastYaw: null, seasonKey: null, refreshGround, water, waterAnim,
+    return { coast, travellingKit, roomRoofs, rockBatches, ferry, wetland, leaves: atmosphere ? createLeafFall(THREE, sc, keep) : null, atmosphere, climate, roofSnow, aquatic, livingClock, homeCars, homeWheels, homeWindowMaterial:MAT.homewindowwpanel, rid: world.regionId, motion: world.motion || null, sc, hemi, sun, amb, meshes, boards, actorGeo, shadows, actors: new Map(), disposables, objects: count, lastYaw: null, seasonKey: null, refreshGround, water, waterAnim,
       setGroundColors: (cols) => { const k = cols ? cols.join(',') : ''; if ((groundOverride ? groundOverride.join(',') : '') === k) return; groundOverride = cols; paintGround(); gt.needsUpdate = true; if (gt2) gt2.needsUpdate = true; },
       occluders, hidden: new Set(), ghostPool: [], ghostTint: new Map(), rayGrid: buildRayGrid(inst, NO_FADE), inst, terr, camY: null, ghostStat: { visible: 0, attached: 0, total: 0 }, ghostMat, ghostGeo, inst, anim: { fall: MAT.fall.map, foam: MAT.foam, mist: MAT.mist, spark: MAT.spark }, prof };
   }
@@ -3274,6 +3288,15 @@ function create3DRenderer(M, o, onLost) {
       lastNow3 = 0;
     }
     const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
+    const rodScene=built.travellingKit || built.coast;
+    if(rodScene){
+      const active=!view.sailing && !view.diving;
+      if(rodScene.active!==active){
+        rodScene.active=active;
+        rodScene.setRodSceneActive?.(active);
+      }
+      if(active)built.travellingKit?.update?.(t0/1000,view.player,view.env);
+    }
     if ((view.frame || 0) % 30 === 0) refreshGlyphs();
     if (charPresenter && charPresenter.scene !== built.sc) charPresenter.setScene(built.sc);
     if(built.ferry) {
@@ -3293,6 +3316,7 @@ function create3DRenderer(M, o, onLost) {
     let c=view.camera;
     const env=view.env||{},mood=view.mood||{};
     const resting=view.player.coastBedRest||view.player.coastBedRise?.rest;
+    if(!resting && built.coast?.fishingFrame)c=built.coast.fishingFrame(c,view.player,now??performance.now());
     let roomAnchor=view.player;
     if(resting?.kind){
       // Follow the reclining body without taking the orbit gesture away from the player.
@@ -3316,7 +3340,7 @@ function create3DRenderer(M, o, onLost) {
     // The existing off-axis horizon/feet anchors provide the box-garden view.
     // Do not add pitch: that pushes the horizon above a short landscape canvas.
     camera.near=20;
-    const distance=o.home ? c.dist : M.CAM_PROFILES.default.dist;
+    const distance=o.home ? c.dist : c.fishDistance??M.CAM_PROFILES.default.dist;
     const height=o.home ? c.height : M.CAM_PROFILES.default.height;
     const coastalView = !o.home && (world.regionId === 'sea' || world.regionId === 'jungle');
     const waterProfile=view.diving ? 1-view.diving.depth/view.diving.span : coastalView?1:0;
@@ -3569,7 +3593,7 @@ function create3DRenderer(M, o, onLost) {
     }
     const pm = actorMesh(built, player);
     placeActor(built, pm, player, 0, c.yaw, charLight, glyphTexture(pg, o.wrapCtx || null, 'p'), cp, ci(player, true),gesture);
-    built.coast?.fitRodGrip?.(cp?.instanceOf(player));
+    if(rodScene?.active)rodScene.fitRodGrip?.(cp?.instanceOf(player));
     if(cp && (built.coast?.harborLife && built.sun.castShadow || built.ferry?.updatePassage && view.sailing?.passage)){
       const holder=cp.instanceOf(player)?.holder;
       if(holder && !holder.userData.coastCasts){
@@ -3700,7 +3724,7 @@ function create3DRenderer(M, o, onLost) {
         paper.width=Math.max(1,Math.round(gl.width*ratio));paper.height=Math.max(1,Math.round(gl.height*ratio));
         paper.getContext('2d').drawImage(gl,0,0,paper.width,paper.height);
         complete({
-          picture:paper.toDataURL('image/jpeg',.82), env,
+          picture:paper.toDataURL('image/jpeg',.82), env, catchPortrait:built.coast?.catchPortrait,
           x:view.sailing?.x??player.x, z:view.sailing?.z??player.z,
           chart:view.sailing?null:world.regionId+(world.hinterland?'-watershed':''),
           yaw:c.yaw, pitch:c.pitch
@@ -3904,6 +3928,8 @@ function create3DRenderer(M, o, onLost) {
   }
 
   function suspendShore(b) {
+    const rodScene=b.travellingKit || b.coast;
+    if(rodScene){rodScene.active=false;rodScene.setRodSceneActive?.(false);}
     // These Three resources retain their CPU arrays and decoded images after
     // dispose(). Only visible meshes upload them again on a return visit.
     charPresenter?.reset();
@@ -3934,6 +3960,7 @@ function create3DRenderer(M, o, onLost) {
       else resource.dispose();
     }
     if(b.ferry)b.ferry.root.userData.retired=true;
+    b.travellingKit?.controller.abort();
     b.coast?.controller.abort();
     if(b.sun.castShadow && renderer.shadowMap){if(!suspended)renderer.shadowMap.enabled=false;b.sun.shadow.dispose();}
     for (const m of b.actors.values()) { b.sc.remove(m); dispose(m.material); }
