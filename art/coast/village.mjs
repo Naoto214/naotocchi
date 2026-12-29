@@ -1,3 +1,4 @@
+import {addFishingRounds,quayService,supperKitchen} from './harbor-day.mjs';
 import { worktopCatch } from './fish-counter.mjs';
 import { counterCards } from './seaside-lettering.mjs';
 import { coastGrain } from './groves.mjs';
@@ -358,6 +359,11 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
     scene.userData.coastKitchen=worktopCatch(T,scene,keep,batch,rack);
   }
   const street=batch('port-facades'), lamps=batch('lantern-glass',scene,light);
+  const fishing=addFishingRounds(T,scene,world.harbour,batch,street,keep);
+  const diningRoom=world.harbour.facilities.find(f=>f.spot==='hut');
+  const supper=world.harbour.artStudy?.supper;
+  const kitchen=supper && diningRoom && supperKitchen(T,scene,diningRoom,supper.table,batch,keep);
+  let lastWatch,lastWeather,lastSeason,lastRound;
   const roofs=[];
   const roomFittings=[];
   let animateHall;
@@ -779,8 +785,14 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
   for(const mesh of normalBatches)packHarborNormals(T,mesh,mat);
 
   return (air,seconds,env,player,camera)=>{
+    const round=fishing?.update(seconds,player,env,air);
+    if(round && (round.phase!==lastRound||env.time!==lastWatch||env.weather!==lastWeather||env.season!==lastSeason)){
+      scene.userData.quayService=quayService(env,round);
+      lastRound=round.phase;lastWatch=env.time;lastWeather=env.weather;lastSeason=env.season;
+    }
+    kitchen?.(seconds,player,env,!!player?.coastDiningSeat && scene.userData.hotSupper===true);
     if(animateHall)animateHall(env,player);
-    if(animatePavilion)animatePavilion(air,seconds,player,camera,env);
+    if(animatePavilion)animatePavilion(air,seconds,player,camera,env,round);
     light.emissiveIntensity=env?.time==='night'?.82:env?.time==='evening'?.34:.03;
     if(pennant)pennant.rotation.y=.16*Math.sin(seconds*(1.6+.23*(air?.wind??1)));
     for(const {f,mesh} of roomFittings){

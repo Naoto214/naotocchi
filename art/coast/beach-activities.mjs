@@ -80,13 +80,16 @@ export function mountBeachLife(T,scene,terr,keep,world,layout,pieces,trial,legac
     const r=facilities.find(f=>f.spot==='hut');
     return r&&Math.abs(player.x-r.x)<r.width/2-4&&Math.abs(player.z-r.z)<r.depth/2-4;
   }
-  function leaveTable(player){delete player.coastDiningSeat;props.supper?.clear();}
+  function leaveTable(player){delete player.coastDiningSeat;scene.userData.hotSupper=false;props.supper?.clear();}
+  function serviceAction(id){
+    return result(id,sheetHint[id][0],scene.userData.quayService?.[id] || sheetHint[id][1]);
+  }
   function here(player){
     if(!player||player.coastBedRest)return null;
     const fishing=angler.near(player,true);if(fishing)return fishing;
     if(player.coastDiningSeat)return result('dining',props.supper?.served?'食堂でゆっくり食べる・席を立つ':'食堂の席を立つ・献立をみる','海の音を聞きながら、好きなだけ休めるよ。');
     if(layout.cleanup&&near(player,layout.cleanup,83))return result('cleanup',...sheetHint.cleanup);
-    if(layout.supper&&inDiningRoom(player)&&near(player,layout.supper.table,99))return result('dining',...sheetHint.dining);
+    if(layout.supper&&inDiningRoom(player)&&near(player,layout.supper.table,99))return serviceAction('dining');
     if(player.coastFireSeat)return result('grill','焚き火で焼く・立ち上がる','木串で魚を焼けるよ。歩き出すと席を立つよ。');
     let nearest=null,range=69;
     for(const point of pickups){
@@ -96,11 +99,11 @@ export function mountBeachLife(T,scene,terr,keep,world,layout,pieces,trial,legac
     }
     if(nearest)return result('gather',finds[nearest.id].name+'を拾う',finds[nearest.id].note,{point:nearest});
     const shelf=nextToShelf(player);
-    if(shelf)return result(shelf,...sheetHint[shelf]);
+    if(shelf)return serviceAction(shelf);
     const sellerDist=Math.hypot(player.x-layout.seller.x,player.z-layout.seller.z);
     const marketDist=Math.hypot(player.x-layout.market.x,player.z-layout.market.z);
     if(near(player,layout.gameFlag,63) || sellerDist<83 && (marketDist>=78 || sellerDist<marketDist))return result('seller',...sheetHint.seller);
-    if(marketDist<83)return result('market',...sheetHint.market);
+    if(marketDist<83)return serviceAction('market');
     if(near(player,layout.camp,147))return result('grill',...sheetHint.grill);
     return angler.near(player);
   }
@@ -121,14 +124,14 @@ export function mountBeachLife(T,scene,terr,keep,world,layout,pieces,trial,legac
     const tray=counter&&Math.abs(player.x-marketRoom.x)<marketRoom.width/2&&Math.abs(player.z-marketRoom.z)<marketRoom.depth/2
       ? Math.max(0,Math.min(3,Math.floor((counter.z-player.z)/counter.depth*4+2))) : -1;
     openBeachSheet(found.beach,{pantry,signal,onEat:meal,featured:['aji','mebaru','ika','suzuki'][tray],
-      atTable:!!player.coastDiningSeat,
+      atTable:!!player.coastDiningSeat,recommendation:scene.userData.quayService?.menu,
       served:!!props.supper?.served,
-      finishMeal(){props.supper?.finish();meal();banner('ごちそうさま。湯のみを手に、海風でひと休み。');},
+      finishMeal(){scene.userData.hotSupper=false;props.supper?.finish();meal();banner('ごちそうさま。湯のみを手に、海風でひと休み。');},
       nearTable:!!props.supper && near(player,props.supper.seat,109),
       leaveTable:()=>leaveTable(player),
       onDine(recipe,species){
         sitAtFire(T,player,layout.supper.table,[props.supper.seat],'coastDiningSeat');
-        props.supper.serve(recipe);meal();banner(fish[species].name+'の料理ができたよ。いただきます！');
+        props.supper.serve(recipe);scene.userData.hotSupper=recipe==='broth'||recipe==='rice';meal();banner(fish[species].name+'の料理ができたよ。いただきます！');
       },
       seated:!!player.coastFireSeat,campWet:env.weather==='rain'||env.weather==='snow',
       sit(){sitAtFire(T,player,layout.camp,props.seats);},

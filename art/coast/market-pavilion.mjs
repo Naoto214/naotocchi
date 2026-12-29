@@ -13,10 +13,11 @@ export function fishmongerShift(T,seller){
   const fish=new T.Vector3().fromArray(breamPlaces.basket),hand=fish.clone(),target=new T.Vector3(),source=new T.Vector3(),reachFrom=new T.Vector3();
   const state={fish,hand,action:'入荷かごを整える',lookX:fish.x,lookZ:fish.z,serving:false,lift:0};
   let load='basket',job=null,started=0,previous=null,attending=false;
-  return (time,environment,nearX,nearZ)=>{
+  return (time,environment,nearX,nearZ,round)=>{
     const hour=environment?.time||'day',inside=environment?.weather==='rain'||environment?.weather==='storm';
     const closing=inside||hour==='night'||hour==='evening';
-    const desired=closing?'basket':'tray';
+    const unloading=round?.phase==='landing';
+    const desired=unloading?'tray':closing?'basket':'tray';
     const atSeller=Math.hypot(nearX-seller.across,nearZ-seller.depth);
     const atCounter=Math.hypot(nearX+63,nearZ-104);
     const distance=Math.min(atSeller,atCounter);
@@ -51,7 +52,7 @@ export function fishmongerShift(T,seller){
       }else{
         const t=.5+.5*Math.sin((time-started)*(closing?.82:1.13));
         target.set(fish.x+4+5*t,fish.y+5+3*Math.sin(t*Math.PI),fish.z-3+6*t);
-        state.action=closing?'入荷かごを整える':'氷台の魚を整える';state.lookX=target.x;state.lookZ=target.z;
+        state.action=unloading?'水揚げに合わせて氷台をならす':closing?'入荷かごを整える':'氷台の魚を整える';state.lookX=target.x;state.lookZ=target.z;
       }
       hand.lerp(target,1-Math.exp(-dt*5.5));
     }
@@ -866,7 +867,7 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
     col.needsUpdate=true;
   });
   const cos=Math.cos(site.yaw),sin=Math.sin(site.yaw);
-  return (air,seconds,player,camera,env)=>{
+  return (air,seconds,player,camera,env,round)=>{
     const sunny=env?.weather==='sunny';
     rainOnBoards.value=env?.weather==='rain'||env?.weather==='storm'?1:0;
     warmExposure.value=(!env || env.time==='night')?0:(sunny?1:.22)*(env.time==='evening'?1:.62);
@@ -875,7 +876,7 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
       const dx=player.x-site.x,dz=site.z-player.z;
       const localX=dx*cos-dz*sin,localZ=dx*sin+dz*cos;
       if(Math.abs(localX)<900 && Math.abs(localZ)<900){
-        const work=shift(seconds,env,localX,localZ);
+        const work=shift(seconds,env,localX,localZ,round);
         const dt=lastMove===null?.2:Math.min(.4,Math.max(0,seconds-lastMove));
         lastMove=seconds;vendor.userData.activity=work.action;
         const shelter=env?.weather==='storm'||env?.weather==='rain',late=env?.time==='night';
@@ -885,13 +886,19 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
         if(buyerSpot.userData.greet){cookGreeting=1.6;buyerSpot.userData.greet=false;}
         cookGreeting=Math.max(0,cookGreeting-dt);
         const bow=cookGreeting>0 ? Math.sin(Math.PI*cookGreeting/1.6)**2 : 0;
-        cookMesh.morphTargetInfluences[0]=Math.max(bow,(curious?.14:checking)*(shelter?.84:.65));
+        const receiving=round?.phase==='landing' ? .24+.68*Math.sin(Math.PI*round.delivery)**2 : 0;
+        cookMesh.morphTargetInfluences[0]=Math.max(bow,curious?.14:Math.max(receiving,checking*(shelter?.84:.65)));
         // Her creel normally faces the loading sill. A walker arrives from the
         // opposite side: turn to meet them instead of bowing into the wall.
-        const cookBearing=curious?Math.atan2(localX-cookX,localZ-cookZ):-.23+.14*Math.sin(seconds*.42);
+        let cookBearing=-.23+.14*Math.sin(seconds*.42);
+        if(round?.phase==='returning'||round?.phase==='landing'){
+          const bx=round.position.x-site.x,bz=round.position.z+site.z;
+          cookBearing=Math.atan2(bx*cos-bz*sin-cookX,bx*sin+bz*cos-cookZ);
+        }
+        if(curious)cookBearing=Math.atan2(localX-cookX,localZ-cookZ);
         const cookTurn=Math.atan2(Math.sin(cookBearing-buyerSpot.rotation.y),Math.cos(cookBearing-buyerSpot.rotation.y));
         buyerSpot.rotation.y+=T.MathUtils.clamp(cookTurn,-2.65*dt,2.65*dt);
-        buyerSpot.userData.activity=cookGreeting>0?'浜の食卓の話をする':curious?'籠を抱いて会釈する':late?'荷受け口で明日の仕込みを待つ':'荷受け口で魚籠を確かめる';
+        buyerSpot.userData.activity=cookGreeting>0?'浜の食卓の話をする':curious?'籠を抱いて会釈する':round?.phase==='landing'?'水揚げに籠を差し出す':round?.phase==='returning'?'沖から帰ってくる漁船を見守る':late?'荷受け口で明日の仕込みを待つ':'荷受け口で魚籠を確かめる';
         bream.position.copy(work.fish);bream.rotation.z=.13*work.lift;
         const bearing=Math.atan2(work.lookX-seller.across,work.lookZ-seller.depth);
         const delta=Math.atan2(Math.sin(bearing-vendor.rotation.y),Math.cos(bearing-vendor.rotation.y));
