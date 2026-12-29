@@ -2723,7 +2723,8 @@ function create3DRenderer(M, o, onLost) {
               stockBox(counter.x+10,70,z-5,3,3,3,'#283e44');
             }else stockBox(counter.x,64,z,22,17,16,i%2?'#cc9158':'#86aaa3');
           }
-          for(let i=-2;i<=2;i++) beam(shelf.x+i*25,60,shelf.z,19,14,22,i%2?'#d29a70':'#9aaf95');
+          const shelfStock=f.use==='hut' && world.harbour.artStudy?.coastLiving ? stockBox : beam;
+          for(let i=-2;i<=2;i++)shelfStock(shelf.x+i*25,60,shelf.z,19,14,22,i%2?'#d29a70':'#9aaf95');
         }
         const windowX=f.x+f.width*.23;
         beam(windowX,75,front-4,f.width*.35,70,6,trim);

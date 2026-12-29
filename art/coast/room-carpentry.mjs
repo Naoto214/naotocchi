@@ -24,6 +24,47 @@ function turned(part,x,y,z,profile,tones,n=12){
   }
 }
 
+// A working shelf has a place for hot crockery, packed lunches and the
+// tea things. The lower shelf begins at the actual 60-unit counter surface.
+function supperShelf(part,shelf,z){
+  const x=shelf.x,w=shelf.width,upper=104.5;
+  const lacquer=['#895240','#9f6750','#bb8767','#5f4136'];
+  const celadon=['#a4b6a6','#81a49b','#658b87','#e4d5b4'];
+  function bowl(cx,y,cz,r,tones){
+    turned(part,cx,y,cz,[[0,r*.37],[1.2,r*.4],[2,r*.51],[r*.63,r],[r*.73,r*1.02],[r*.75,r*.9],[2.8,r*.45]],tones,12);
+  }
+  for(let j=0;j<3;j++)bowl(x-w*.31+j*.42,upper+j*2.65,z+3-j*.25,9.1,celadon);
+  bowl(x-w*.30+14,upper,z+7,7.1,lacquer);
+  for(let j=0;j<2;j++)bowl(x+w*.24,60+j*2.6,z+2,9.7,lacquer);
+  bowl(x+w*.26+15,60,z+6,7.7,celadon);
+  // Pale washi folds meet along a real diagonal seam. A knot and two loose
+  // ends lie on the top face rather than intersecting the next parcel.
+  for(const [u,v,wid,depth,tilt,tone] of [[-.27,3,23,13,.14,'#dbc6a4'],[-.08,-2,21,13,-.19,'#9cae9a']]){
+    const cx=x+w*u,c=Math.cos(tilt),sn=Math.sin(tilt);
+    const pt=(u,h,v0)=>[cx+u*c-v0*sn,60+h,z+v+u*sn+v0*c];
+    const hw=wid*.5,hd=depth*.5;
+    const shape=[[-hw+2,-hd],[hw-1,-hd],[hw,-hd+2],[hw,hd-2],[hw-2,hd],[-hw+1,hd],[-hw,hd-2],[-hw,-hd+1]];
+    const ring=(k,h,shrink)=>pt(shape[k%8][0]*shrink,h,shape[k%8][1]*shrink);
+    for(let j=0;j<8;j++){
+      part.quad(ring(j,0,.9),ring(j+1,0,.9),ring(j+1,5.4,1),ring(j,5.4,1),tone);
+      part.tri(ring(j,5.4,1),ring(j+1,5.4,1),pt(-1.2,6.7,.4),j%4===0?'#bbab8c':tone);
+    }
+    part.rod(pt(-1.3,6.7,-depth*.44),pt(-1.3,6.7,depth*.46),.54,'#9a7954',5);
+    part.rod(pt(-1.3,6.8,.3),pt(2.6,8.3,1.2),.7,'#a5815e',5);
+    part.rod(pt(-1.3,6.8,.3),pt(-4.1,6.6,2.2),.53,'#a5815e',5);
+  }
+  for(const [u,v,rad,hi,tone] of [[.12,-2,7.2,17,'#9c8b60'],[.26,-5,6.6,13.5,'#768e85']]){
+    const cx=x+w*u;
+    turned(part,cx,upper,z+v,[[0,rad*.88],[1,rad],[hi-2,rad],[hi-1,rad*1.04],[hi,rad*1.04],[hi+.15,.01]],
+      [tone,tone,'#bfab85','#685f4c',tone],12);
+    part.quad([cx-3,upper+4,z+v+rad],[cx+3,upper+4,z+v+rad],[cx+3,upper+hi-4,z+v+rad],[cx-3,upper+hi-4,z+v+rad],'#d5c9aa');
+  }
+  // A striped tenugui and a scooping spoon overlap at their own thickness.
+  for(let i=0;i<3;i++)part.box(x+w*.03+i*.2,61+i*1.4,z+4,14,1.3,12,i%2?'#cbcfb6':'#56827f');
+  part.rod([x+w*.39,upper+1,z+1],[x+w*.33,upper+2.4,z+10],1.0,'#ab875e',6);
+  bowl(x+w*.33,upper+1,z+11,3,['#9d7f58','#a78c63','#b7976d']);
+}
+
 function bookcase(part,s,back,palette){
   const x=s.x,z=-s.z,w=s.width,d=s.depth,base=61,top=122;
   const wall=z-d*.43,front=z+d*.35;
@@ -431,7 +472,8 @@ export function furnishCoastalRoom(batch,f,living=false){
         part.box(xx-(face?1.4:0),34,zz+(face?0:1.4),face?3:span/4-7,35,face?span/4-7:3,'#a4ad98');
       }
     }
-    for(let i=0;i<5;i++){
+    if(living)supperShelf(part,shelf,rz);
+    else for(let i=0;i<5;i++){
       const cx=shelf.x+(i-2)*shelf.width*.18,cy=105;
       turned(part,cx,cy,rz,[[0,4],[2,6],[14+i%3*2,7],[16+i%3*2,7.6],[17+i%3*2,4]],['#c5b494','#8aabab','#678e91','#d3c09c']);
       turned(part,cx,cy,rz+14,[[0,3],[1,4],[5,6.5],[6,6.6],[5,5.5],[2,2.5]],['#cfbc98','#b88269','#ddd1b2']);
