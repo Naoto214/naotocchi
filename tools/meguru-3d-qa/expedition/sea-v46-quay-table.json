@@ -393,7 +393,105 @@
         "tickets": 0
       }
     },
-    "repeatPickup": "2回目の別地点の回収ルートは、タッチ後に狙った拾得物が消えたことを時間内に確認できず未検証。最初の3地点は消失・3枚への交換・浜汁の注文を確認。"
+    "repeatPickup": {
+      "method": "最終版のChromiumで390×780のタッチ画面とソフトウェアWebGLを使用。各漂着物の近くから開始し、通常の操作ボタンに正しい品名が出る側へ回って、タッチ後の手持ち、地点別の拾得記録、該当メッシュの消失を照合した。回収所では通常の確認ボタンで交換した。",
+      "initialFinding": "びんと貝が近い場所では、びんの南側から立つと「サクラガイを拾う」が先に表示された。北側へ回ると同じびんを拾えた。もう一つの缶は修正前の地点では立てる位置から約79.9単位離れ、拾える距離69単位を超えていた。近くの開けた砂へ移し、地点の保存IDは引き継いだ。",
+      "initialThree": [
+        "strand-glass",
+        "strand-twine",
+        "strand-can"
+      ],
+      "initialThreeExchange": "最初の試遊でびん・糸巻き・缶をひとつずつ取得し、浜券3枚に交換してメバルの浜汁を注文した。",
+      "finalFive": {
+        "strand-green": {
+          "surface": [
+            -609.4481705246171,
+            6050
+          ],
+          "player": [
+            -605.9126366186844,
+            6053.535533905932
+          ],
+          "action": "流れついた空きびんを拾う",
+          "before": 0,
+          "after": 1,
+          "picked": true,
+          "visible": false,
+          "distanceFromPlayer": 5.0
+        },
+        "strand-cord": {
+          "surface": [
+            -625.5533778929461,
+            3250
+          ],
+          "player": [
+            -620.5533778929461,
+            3250
+          ],
+          "action": "古い糸巻きを拾う",
+          "before": 0,
+          "after": 1,
+          "picked": true,
+          "visible": false,
+          "distanceFromPlayer": 5.0
+        },
+        "strand-amber": {
+          "surface": [
+            -632.3223819695842,
+            3790
+          ],
+          "player": [
+            -630.0120159450314,
+            3796
+          ],
+          "action": "流れついた空きびんを拾う",
+          "before": 1,
+          "after": 2,
+          "picked": true,
+          "visible": false,
+          "distanceFromPlayer": 6.43
+        },
+        "strand-wrack": {
+          "surface": [
+            -530.921539543817,
+            6785
+          ],
+          "player": [
+            -527.3860056378842,
+            6788.535533905932
+          ],
+          "action": "波に洗われた空き缶を拾う",
+          "before": 0,
+          "after": 1,
+          "picked": true,
+          "visible": false,
+          "distanceFromPlayer": 5.0
+        },
+        "strand-reel": {
+          "surface": [
+            315.7575086781995,
+            5510
+          ],
+          "player": [
+            319.2930425841322,
+            5513.535533905932
+          ],
+          "action": "古い糸巻きを拾う",
+          "before": 1,
+          "after": 2,
+          "picked": true,
+          "visible": false,
+          "distanceFromPlayer": 5.0
+        }
+      },
+      "collectorExchange": {
+        "ticketsBefore": 2,
+        "delivered": 5,
+        "ticketsAfter": 7
+      },
+      "pageErrors": 0,
+      "directions": "実際に立てる側へ回って対象を拾う点検。これら5地点間の移動距離やスマートフォン実機性能は計測していない。"
+    }
   },
   "laterInspection": {
     "45": {
