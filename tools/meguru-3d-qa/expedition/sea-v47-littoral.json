@@ -1,0 +1,151 @@
+{
+  "version": 47,
+  "units": "world units unless specified",
+  "captures": "Local Chromium with SwiftShader and trusted emulated touch at a 390 by 844 viewport.",
+  "phoneHardwareMeasured": false,
+  "shelfSurvey": {
+    "reference": "Height of the sand used for wading at each sampled point",
+    "points": 3690,
+    "sampledWorldZ": [
+      104,
+      8693
+    ],
+    "stationSpacingZ": 21,
+    "crossShoreOffsets": [
+      12,
+      30,
+      47,
+      75,
+      105,
+      135,
+      163,
+      217,
+      300
+    ],
+    "absoluteDepthError": {
+      "firstV47Pass": {
+        "median": 0.392,
+        "p95": 6.666,
+        "maximum": 22.672
+      },
+      "v47": {
+        "median": 0.354,
+        "p95": 6.578,
+        "maximum": 9.907
+      }
+    },
+    "packedDepthBytes": 11808
+  },
+  "wading": {
+    "beachBankX": 609.022,
+    "input": "Two successive touch-pad holds. Reversed heading between holds.",
+    "waterDepthSource": "Rendered walking sand relative to water height 2.2; both endpoints clear of decks.",
+    "lastFootfallWetSource": "State recorded by the last footstep event.",
+    "walks": [
+      {
+        "name": "wade-in",
+        "distance": 119.49,
+        "from": {
+          "x": 643.02,
+          "z": 5450,
+          "waterDepth": 0,
+          "lastFootfallWet": null
+        },
+        "to": {
+          "x": 523.53,
+          "z": 5450,
+          "waterDepth": 8.312,
+          "lastFootfallWet": true
+        }
+      },
+      {
+        "name": "wade-out",
+        "distance": 210.97,
+        "from": {
+          "x": 523.53,
+          "z": 5450,
+          "waterDepth": 8.312,
+          "lastFootfallWet": true
+        },
+        "to": {
+          "x": 734.49,
+          "z": 5450,
+          "waterDepth": 0,
+          "lastFootfallWet": false
+        }
+      }
+    ]
+  },
+  "cape": {
+    "images": "sea-v47-cape.webp",
+    "inspectedViews": [
+      "seaward-back",
+      "end-on",
+      "from-above",
+      "inner-vault",
+      "opening"
+    ],
+    "geometryBatches": [
+      3,
+      3
+    ],
+    "versions": [
+      46,
+      47
+    ],
+    "capeTriangles": [
+      18106,
+      19352
+    ],
+    "cachedVertexBytes": [
+      3031008,
+      2686176
+    ]
+  },
+  "offshoreRidge": {
+    "image": "sea-v47-offshore-haze.webp",
+    "pose": {
+      "x": 548,
+      "z": 5450,
+      "headingDegrees": -66,
+      "pitchRadians": 0.23
+    },
+    "season": "summer",
+    "weather": "sunny",
+    "surface": "far-beach:offshore-ridges",
+    "raysHit": 8,
+    "ridgeDistanceRange": [
+      4211,
+      4769
+    ],
+    "comparison": "Two renders in one animation frame. Only the distant rock material switched. Pixel comparisons use the decoded JPEG captures.",
+    "day": {
+      "size": [
+        390,
+        373
+      ],
+      "samplePixelXY": [
+        210,
+        36
+      ],
+      "sampleRgbBefore": [
+        199,
+        216,
+        226
+      ],
+      "sampleRgbAfter": [
+        143,
+        158,
+        161
+      ]
+    },
+    "evening": {
+      "size": [
+        338,
+        477
+      ],
+      "maxChannelDifference": 0
+    }
+  },
+  "webglOrPageErrors": []
+}
