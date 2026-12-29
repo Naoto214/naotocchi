@@ -1,11 +1,13 @@
 import {shoalSpecies,tackle} from './fish-journal.mjs';
 export {shoalSpecies};
-import {fish,operationId,fishingPlaces} from './beach-pantry.mjs';
-import {fishBody} from './pier-visitor.mjs';
+import {fish,operationId,fishingPlaces,privatePantry} from './beach-pantry.mjs';
+import {catchMaterial,mountCatchEffects} from './tideline-catch.mjs';
 import {mountTackleShop} from './tackle-shop.mjs';
 import {makeSwimmers,swimmerDepth} from './shoal-optics.mjs';
 import {startCoastGesture} from './action-pose.mjs';
-import {aimLine,watchFloat,playLine} from './shore-fishing-controls.mjs';
+import {aimLine,watchFloat,playLine,showCatch,walkingTool} from './shore-fishing-controls.mjs';
+
+import {createLineContest,advanceContest,setReel} from './line-contest.mjs';
 
 const reach=335;
 const gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -34,34 +36,8 @@ export function swimmerLength(id,positionSeed,visit=0){
   const sample=angle=>{const n=Math.sin(angle)*43571.611;return n-Math.floor(n);};
   return Math.round(lo+(hi-lo)*(sample(phase+13.53)+sample(phase*2.37+51.09))*.5);
 }
-export function startFight(cm,id){
-  const [lo,hi]=fish[id].cm,trait=tackle[id],size=clamp((cm-lo)/(hi-lo),0,1);
-  return {id,tension:.17,progress:0,power:trait.pull*(.82+.46*size),turn:0,running:false,
-    releases:0,burstLength:trait.burst,changedAt:0};
-}
-function nextRun(fight){
-  const pattern=tackle[fight.id].runs;
-  fight.releases=pattern[fight.turn%pattern.length];
-  fight.turn++;
-  fight.running=fight.releases>0;
-}
-export function workLine(fight,move){
-  if(move==='ease'){
-    fight.tension=Math.max(.035,fight.tension-(fight.running?.32:.23));
-    fight.progress=Math.max(0,fight.progress-(fight.running?.009:.028));
-    fight.releases=Math.max(0,fight.releases-1);
-    fight.running=fight.releases>0;
-  }else if(move==='wind'){
-    if(fight.running){
-      fight.tension+=fight.power*.49;
-      fight.progress+=.018;
-    }else{
-      fight.tension+=fight.power*.15;
-      fight.progress+=.27/fight.power;
-      nextRun(fight);
-    }
-  }
-  return fight.tension>=1?'lost':fight.progress>=1?'landed':'playing';
+export function startFight(cm,id,assisted=true){
+  return Object.assign(createLineContest(cm,fish[id].cm,tackle[id],assisted),{id});
 }
 // Position the mouth on the float while the fish turns and rolls to pull the line.
 // The model's snout always points along local +X.
@@ -144,7 +120,7 @@ function rodAndFloat(T,scene,keep){
   line.name='coast:running-line';line.frustumCulled=false;scene.add(line);
   const start=new T.Vector3(),end=new T.Vector3(),surfaceEnd=new T.Vector3(),socket=new T.Vector3(),gripOffset=new T.Vector3();
   const localGrip=new T.Vector3(1,7.5,-6);
-  let slack=1,flight=1,lastRig,gripBone;
+  let slack=1,flight=1,lastRig,gripBone,carryFloor=null;
   function stow(){
     rod.visible=false;line.visible=false;float.visible=false;ring.visible=false;
   }
@@ -161,8 +137,8 @@ function rodAndFloat(T,scene,keep){
     }
     coords.needsUpdate=true;
   }
-  function fitGrip(rig){
-    if(!rod.visible||!rig)return;
+  function fitGrip(rig,onContact){
+    if((!rod.visible&&!onContact)||!rig)return;
     if(lastRig!==rig){
       lastRig=rig;gripBone=null;
       if(rig.meta.handEnds?.right && rig.bones.armR){
@@ -192,20 +168,34 @@ function rodAndFloat(T,scene,keep){
     }
     if(!gripBone)return;
     gripBone.localToWorld(rod.position.copy(socket));
-    rod.position.sub(gripOffset.copy(localGrip).applyQuaternion(rod.quaternion));
+    if(onContact)onContact(rod.position);
+    if(!rod.visible)return;
+    gripOffset.copy(localGrip).applyQuaternion(rod.quaternion);
+    if(carryFloor!==null){
+      // A ground-hugging rosette or larva grips nearer the butt of the cork.
+      // Keep the grip on the same mouth vertex and leave room for the ferrule.
+      const allowance=Math.max(0,rod.position.y-carryFloor-2.6);
+      if(gripOffset.y>allowance)gripOffset.multiplyScalar(allowance/gripOffset.y);
+    }
+    rod.position.sub(gripOffset);
     trace();
   }
   function draw(player,y,gesture,target,t,strain,phase,env,now){
     if(!gesture){stow();return;}
-    rod.visible=true;line.visible=!!target;float.visible=line.visible&&!target?.landed;
+    const transferred=gesture.kind==='land' && target?.landed && now-gesture.began>900;
+    rod.visible=!transferred;line.visible=!!target&&!transferred;float.visible=line.visible&&!target?.landed;
     const seconds=Math.max(0,(now-gesture.began)/1000),kind=gesture.kind;
+    carryFloor=kind==='carry'?y:null;
     const beat=(duration)=>Math.sin(Math.PI*clamp(seconds/duration,0,1));
     const castSwing=kind==='cast'?(seconds<.17?.50*beat(.17):-.36*Math.sin(Math.PI*clamp((seconds-.17)/.41,0,1))):0;
     const lift=kind==='hook'?.63*beat(.62):kind==='land'?.49*beat(1.3):kind==='reel'?.15*beat(.52):kind==='give'?-.17*beat(.55):0;
     const yaw=gesture.heading??player.heading??0;
     rod.position.set(player.x+Math.cos(yaw)*9+Math.sin(yaw)*26,y+39,-player.z+Math.sin(yaw)*9-Math.cos(yaw)*26);
-    rod.rotation.set(-.17+castSwing+lift+strain*.08,-yaw,.07,'YXZ');
-    for(let i=1;i<joints.length;i++)joints[i].rotation.x=-strain*(.04+.025*i)-lift*.045*i;
+    // Rest a carried pole up and out beside the cheek. In a fight the tip drops
+    // forward while the rigid cork grip keeps the same contact on the character.
+    if(kind==='carry')rod.rotation.set(.60,-yaw+.54,-.18,'YXZ');
+    else rod.rotation.set(-.17+castSwing+lift+strain*.08,-yaw,.07,'YXZ');
+    for(let i=1;i<joints.length;i++)joints[i].rotation.x=-strain*(.062+.064*i)-lift*.045*i;
     crank.rotation.x=kind==='reel'?Math.PI*2*clamp(seconds/.48,0,1):0;
     flight=kind==='cast'?clamp((seconds-.16)/.39,0,1):1;
     ring.visible=float.visible&&flight===1;
@@ -367,16 +357,71 @@ export function makeShoals(T,scene,keep,world,M){
   }};
 }
 
+// Borrowing and carrying are distinct persisted choices. A fishing encounter can
+// close (or move to another chart) without putting away a manually equipped rod.
+function carryController(pantry,signal,extras=()=>({})){
+  let button=null,activeScene=true;
+  const carry={kind:'carry',began:0,heading:0};
+  async function setEquipped(value){
+    if(signal.aborted||!activeScene)return {ok:false};
+    const state=pantry.refresh();
+    if(value&&!state.rod)return {ok:false,message:'釣具屋で竿を借りてね。'};
+    if(!!state.rodEquipped===value)return {ok:true};
+    const receipt=await pantry.commit({kind:'equip-rod',equipped:value},operationId());
+    return receipt;
+  }
+  globalThis.addEventListener?.('meguru-beach-ready-rod',e=>{
+    if(!activeScene)return;
+    Object.assign(e.detail,extras());
+    if(!pantry.current.rod)return;
+    Object.assign(e.detail,{equipped:!!pantry.current.rodEquipped,equip:()=>setEquipped(true),stow:()=>setEquipped(false)});
+  },{signal});
+  signal.addEventListener('abort',()=>{button?.close();button=null;},{once:true});
+  return {setEquipped,setActive(value){
+    activeScene=value;
+    if(!value){button?.close();button=null;}
+  },frame(player,active,now){
+    if(!activeScene)return null;
+    const equipped=pantry.current.rod && pantry.current.rodEquipped;
+    if(equipped&&!active&&!button)button=walkingTool(globalThis.document?.querySelector('.mgr-wrap'),()=>setEquipped(false));
+    if((!equipped||active)&&button){button.close();button=null;}
+    if(!equipped || player.coastBedRest || player.coastBedRise || player.coastFireSeat || player.coastDiningSeat)return null;
+    carry.heading=player.heading;carry.began=now;return carry;
+  }};
+}
+
+export function mountTravellingRod(T,scene,keep,trial,signal,footHeight){
+  const carry=carryController(privatePantry(),signal);
+  let gear=null;
+  const fit=rig=>gear?.fitGrip(rig);
+  trial.fitRodGrip=fit;trial.setRodSceneActive=active=>{carry.setActive(active);if(!active)gear?.stow();};
+  signal.addEventListener('abort',()=>{gear?.stow();if(trial.fitRodGrip===fit){delete trial.fitRodGrip;delete trial.setRodSceneActive;}},{once:true});
+  return {update(t,player,env){
+    const now=performance.now(),pose=carry.frame(player,false,now);
+    if(!pose){gear?.stow();return;}
+    if(!gear)gear=rodAndFloat(T,scene,keep);
+    gear.draw(player,footHeight(player),pose,null,t,0,'carry',env,now);
+  }};
+}
+
 export function mountShoreAngling(T,scene,world,M,terrain,keep,trial,pantry,signal,announce,record){
   const h=world.harbour,shop=h.artStudy.tackleShop;
   const kiosk=mountTackleShop(T,scene,terrain,keep,shop);
   const gear=rodAndFloat(T,scene,keep);
-  trial.fitRodGrip=gear.fitGrip;
   const shoals=makeShoals(T,scene,keep,world,M);
-  const cache=new Map(),catchMat=keep(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
+  const skin=catchMaterial(T,keep),catchMat=skin.mat;
   const animal=new T.Mesh(keep(new T.BufferGeometry()),catchMat);animal.visible=false;animal.name='coast:hooked-fish';scene.add(animal);
+  const effects=mountCatchEffects(T,scene,keep,animal,skin,terrain,trial,signal,(x,z)=>M.coastWadeDepth(world,x,z));
+  trial.fitRodGrip=rig=>gear.fitGrip(rig,effects.holding?effects.socket:null);
   let cast=null,aim=null,watch=null,play=null,landed=null,player=null,env={},saving=false,waterClock=0;
-  const wrap=()=>document.querySelector('.mgr-wrap');
+  const wrap=()=>globalThis.document?.querySelector('.mgr-wrap');
+  const options={assisted:true};
+  let resultPanel=null,preparing=false,activeScene=true;
+  const carry=carryController(pantry,signal,()=>({
+    use:player && !player.coastBedRest && nearWater(player)?()=>act('line-aim'):undefined,
+    canRelease:()=>!!player && nearWater(player) && !!effects.releaseWater(player),
+    released:id=>{if(player && nearWater(player))effects.release(id,player,footHeight(player));}
+  }));
   const footHeight=p=>terrain.walkY?terrain.walkY(p.x,p.z):
     (M.harbourDeckY(M.pierAtZ(h,p.z),p.x,p.z)??terrain.surfaceY(p.x,p.z));
   const pointAtShop=p=>Math.abs(p.x-shop.x)<shop.width*.5+16 && p.z>shop.z+shop.depth*.5-3 && p.z<shop.z+shop.depth*.5+90;
@@ -392,17 +437,16 @@ export function mountShoreAngling(T,scene,world,M,terrain,keep,trial,pantry,sign
   }
   function cancel(){
     if(gesture && player?.coastGesture===gesture)delete player.coastGesture;
-    gesture=null;origin=null;gear.stow();
+    gesture=null;origin=null;gear.stow();effects.clear();delete trial.catchPortrait;
+    resultPanel?.close();resultPanel=null;
     cast=null;landed=null;animal.visible=false;aim?.close();aim=null;watch?.close();watch=null;play?.close();play=null;
   }
-  signal.addEventListener('abort',()=>{cancel();delete trial.fitRodGrip;},{once:true});
+  trial.setRodSceneActive=active=>{activeScene=active;carry.setActive(active);if(!active)cancel();};
+  signal.addEventListener('abort',()=>{cancel();delete trial.fitRodGrip;delete trial.setRodSceneActive;},{once:true});
   globalThis.addEventListener?.('meguru-beach-open-sheet',cancel,{signal});
   function approach(f){
     cast.swimmer={...f};cast.begin=performance.now();cast.phase='approach';
-    if(!cache.has(f.id))cache.set(f.id,keep(fishBody(T,fish[f.id].name)));
-    animal.geometry=cache.get(f.id);animal.visible=true;
-    const [lo,hi]=fish[f.id].cm;
-    cast.cm=f.cm;animal.scale.setScalar(cast.cm/((lo+hi)/2));
+    cast.cm=f.cm;effects.choose(f.id,cast.cm);
     cast.jaw=animal.geometry.userData.jawX*animal.scale.x;
     cast.side=f.spot.seed%2?1:-1;
     cast.lastVisual=cast.begin;cast.heading=f.yaw;cast.pullVisual=0;cast.sideVisual=0;cast.dipVisual=0;
@@ -413,7 +457,7 @@ export function mountShoreAngling(T,scene,world,M,terrain,keep,trial,pantry,sign
   function begin(target){
     aim?.close();aim=null;
     if(signal.aborted||!pantry.refresh().rod || !nearWater(player)){cancel();return;}
-    pose('cast',target);
+    pose('cast',target);effects.sound('cast');
     cast={...target,origin:{x:player.x,z:player.z},phase:'wait',begin:performance.now(),castFrame:0,token:operationId(),env:{season:env.season,time:env.time,weather:env.weather}};
     const visible=shoals.nearest(target);
     if(visible)approach(visible);
@@ -431,27 +475,32 @@ export function mountShoreAngling(T,scene,world,M,terrain,keep,trial,pantry,sign
       shoals.taken(current.swimmer.spot,waterClock);
       record(fish[id].name);
       if(current===cast){
-        const dx=animal.position.x-player.x,dz=animal.position.z+player.z,len=Math.hypot(dx,dz)||1;
-        const y=footHeight(player);
-        if(!animal.geometry.boundingSphere)animal.geometry.computeBoundingSphere();
-        const clearance=24+animal.geometry.boundingSphere.radius*animal.scale.x;
         pose('land',current);
-        landed={from:animal.position.clone(),to:new T.Vector3(player.x+clearance*dx/len,y+34,-player.z+clearance*dz/len),at:performance.now()};
-        cast=null;
+        const at=performance.now();
+        const portrait={species:id,name:fish[id].name,cm:current.cm,first:!!result.firstCatch,best:!!result.newBest};
+        trial.catchPortrait=portrait;
+        landed={at};
+        effects.rise(id,current.cm,player,gesture.heading,footHeight(player),at,portrait);
+        effects.sound('win');cast=null;
+        resultPanel=showCatch(wrap(),portrait.name,portrait.cm,result,
+          ()=>{cancel();act('line-aim');},cancel,()=>wrap()?.querySelector('button[aria-label="浜の写真帳"]')?.click(),signal);
       }
-    }else if(current===cast)cancel();
-    announce(result.message);
+    }else if(current===cast){cancel();announce(result.message);}
   }
-  function move(which){
+  function move(which,input){
     if(!cast||cast.phase!=='fight'||saving)return;
-    pose(which==='wind'?'reel':'give',cast);
-    const current=cast,step=workLine(current.fight,which);current.fight.changedAt=performance.now();
-    if(step==='lost'){cancel();announce('糸が張りすぎて魚が逃げた。走ったときは「糸を送る」で休ませよう。');}
-    else if(step==='landed')land(current);
-    else play?.update(current.fight,current.fight.running);
+    const fight=cast.fight;
+    if(setReel(fight,which,input)){
+      pose(which==='wind'?'reel':'give',cast);
+      effects.sound(which,fight.power);fight.lastStroke=performance.now();
+    }
+    play?.update(fight);
+  }
+  function escapeLine(message){
+    effects.sound('lost');cancel();announce(message);
   }
   function near(p,onlyActive=false){
-    if(!p||p.coastBedRest)return null;
+    if(!activeScene||!p||p.coastBedRest)return null;
     const item=(beach,label,hint)=>({beach,label,hint});
     if(aim)return item('line-cancel','ねらいをやめる','魚影のそばの水面にタップしてね。');
     if(cast){
@@ -459,7 +508,7 @@ export function mountShoreAngling(T,scene,world,M,terrain,keep,trial,pantry,sign
       if(cast.phase==='fight')return item('line-cancel','釣りをやめる','魚の動きを見て、巻いたり糸を送ったりしよう。');
       return item('line-cancel','糸を巻き戻す',cast.phase==='approach'?(cast.nibble||'魚が寄ってきた。浮きが沈むのを待とう。'):'流れてくる魚を待つか、魚影のそばに投げ直そう。');
     }
-    if(landed)return item('line-cancel','竿をしまう','魚をそっと引き上げたよ。');
+    if(landed)return item('line-cancel','散歩をつづける','釣れた魚といっしょに写真が撮れるよ。');
     if(onlyActive)return null;
     if(pointAtShop(p))return item('rod',pantry.current.rod?'釣具店で竿を返す':'釣具店で竿を借りる','しおかぜ釣具店。無料の竿を借りて好きな水辺まで運べるよ。');
     if(nearWater(p)&&pantry.current.rod)return item('line-aim','水面に糸を垂らす','泳ぐ魚影を見つけたら、そばの水面に糸を垂らそう。');
@@ -493,12 +542,8 @@ export function mountShoreAngling(T,scene,world,M,terrain,keep,trial,pantry,sign
     }
     return best;
   }
-  function act(action){
-    if(action==='line-guide')return '桟橋を浜へ歩いて右手、浜辺の家と桟橋の間に「しおかぜ釣具店」があるよ。竿は無料だよ。';
-    if(action==='line-cancel'){cancel();return 'そっと糸を巻き戻した。';}
-    if(action==='line-aim'){
-      if(aim||cast||landed)return;
-      if(!player||!pantry.refresh().rod||!nearWater(player)||!trial.camera||!wrap())return '釣具店で竿を借りて水際に立ってみよう。';
+  function startAim(){
+      if(signal.aborted||!activeScene||aim||cast||landed||!player||!nearWater(player)||!pantry.current.rodEquipped||!wrap())return;
       const camera=trial.camera;
       camera.getWorldDirection(projection);
       origin={x:player.x,z:player.z};
@@ -507,19 +552,30 @@ export function mountShoreAngling(T,scene,world,M,terrain,keep,trial,pantry,sign
         const water=fishingWater(world,M,player,x,z);
         if(!water.error && !seesWater(camera,x,z))return {error:'手前に岩や桟橋があるよ。見えている水面に垂らそう。'};
         return water;
-      },visibleShadow,begin,cancel,signal);
+      },visibleShadow,begin,cancel,signal,options);
+  }
+  function act(action){
+    if(action==='line-guide')return '桟橋を浜へ歩いて右手、浜辺の家と桟橋の間に「しおかぜ釣具店」があるよ。竿は無料だよ。';
+    if(action==='line-cancel'){cancel();return 'そっと糸を巻き戻した。';}
+    if(action==='line-aim'){
+      if(aim||cast||landed||preparing)return;
+      if(!player||!pantry.refresh().rod||!nearWater(player)||!trial.camera||!wrap())return '釣具店で竿を借りて水際に立ってみよう。';
+      if(pantry.current.rodEquipped){startAim();return;}
+      preparing=true;
+      carry.setEquipped(true).then(result=>{if(result.ok)startAim();else if(result.message)announce(result.message);}).finally(()=>{preparing=false;});
+      return;
     }
-    if(action==='line-hook'&&cast?.phase==='bite'){
-      pose('hook',cast);
-      watch?.close();watch=null;cast.phase='fight';cast.fight=startFight(cast.cm,cast.swimmer.id);cast.fight.changedAt=performance.now();
-      play=playLine(wrap(),move,cancel,signal);play.update(cast.fight,false);
+    if(action==='line-hook'&&cast){
+      if(cast.phase==='wait'||cast.phase==='approach'){
+        escapeLine('まだ浮きが沈む前だったよ。次は水の中に消える瞬間にひこう。');return;
+      }
+      if(cast.phase!=='bite')return;
+      pose('hook',cast);effects.sound('hook');
+      watch?.close();watch=null;cast.phase='fight';cast.fight=startFight(cast.cm,cast.swimmer.id,options.assisted);
+      cast.fightAt=performance.now();
+      play=playLine(wrap(),move,cancel,signal,options.assisted);play.update(cast.fight);
     }
   }
-  globalThis.addEventListener?.('meguru-beach-ready-rod',event=>{
-    if(!cast&&!aim&&!landed&&player&&!player.coastBedRest&&nearWater(player))event.detail.use=()=>{
-      if(!signal.aborted&&nearWater(player)&&!cast&&!aim&&!landed)act('line-aim');
-    };
-  },{signal});
   function update(t,p,environment){
     player=p;env=environment;waterClock=t;
     kiosk.visible=gap(player,shop)<2600;
@@ -530,6 +586,7 @@ export function mountShoreAngling(T,scene,world,M,terrain,keep,trial,pantry,sign
     aim?.follow(now);
     const feet=footHeight(p);
     if(cast){
+      effects.castView(cast,now);
       // First use can compile the swimmer's material on a slow GPU. Make the
       // preparation and forward stroke land on drawn frames before retiring
       // the short clip. The bite window and accepted reel inputs keep their clocks.
@@ -545,11 +602,22 @@ export function mountShoreAngling(T,scene,world,M,terrain,keep,trial,pantry,sign
       }
       if(cast.phase==='fight'){
         const fight=cast.fight;
-        // A tired fish rests until the next reel stroke. A calm cue must remain
-        // true while a player reads it or moves their thumb to the button.
-        if(fight.running && now-fight.changedAt>fight.burstLength*1000){
-          fight.releases=0;fight.running=false;fight.changedAt=now;play?.update(fight,false);
+        // Do not advance several seconds of peril for a single dropped frame.
+        // The player must be able to see a turn before being asked to answer it.
+        const dt=Math.min(.32,Math.max(0,(now-cast.fightAt)/1000));cast.fightAt=now;
+        const outcome=advanceContest(fight,dt);
+        if(outcome==='playing' && fight.control==='wind' && now-(fight.lastStroke??now)>720){
+          pose('reel',cast);fight.lastStroke=now;
         }
+        if(outcome==='landed')land(cast);
+        else if(outcome==='snapped'||outcome==='slipped'){
+          escapeLine(outcome==='snapped'?'ぷつん！ 糸が切れた。魚が走る間はゆるめてみよう。':'糸がたるんで魚がすり抜けた。魚が休んだら巻いてみよう。');
+          return;
+        }else play?.update(fight);
+      }
+      if(cast.phase==='bite'){
+        cast.biteRemaining-=Math.min(350,Math.max(0,now-cast.biteFrame));cast.biteFrame=now;
+        if(cast.biteRemaining<=0){escapeLine('魚が餌をはなしたよ。浮きが沈んだら「ひく・巻く」。');return;}
       }
       if(cast.phase==='wait'){
         const arriving=shoals.nearest(cast);
@@ -562,10 +630,21 @@ export function mountShoreAngling(T,scene,world,M,terrain,keep,trial,pantry,sign
         const progress=baitApproach(track,approachTime);
         cast.nibble=approachTime>.48&&approachTime<1?nibbleHint[track]:null;
         const yaw=Math.atan2(cast.z-f.z,cast.x-f.x);
-        if(cast.phase==='approach'&&progress===1)cast.phase='bite';
+        if(cast.phase==='approach'&&progress===1){
+          cast.phase='bite';cast.biteFrame=now;
+          cast.biteRemaining=(options.assisted?5100:2100)/(tackle[f.id].pull*.66+.34);
+          effects.sound('bite');
+        }
         if(watch)watch.update(cast.phase,cast.nibble);
         const fight=cast.fight,active=fight?.running;
-        const motion=hookedMotion(tackle[f.id].track,t,active,cast.side);
+        const motion=hookedMotion(track,t,active,cast.side);
+        const scale=.78+Math.min(.78,cast.cm/95);
+        motion.offset*=scale;
+        if(active && track==='leap'){
+          const breach=Math.max(0,Math.sin(t*4.5-.65));
+          motion.dip+=breach*breach*24*scale;
+          motion.pitch-=.38*Math.cos(t*4.5-.65)*breach;
+        }
         const dt=Math.max(0,(now-cast.lastVisual)/1000);
         cast.lastVisual=now;
         const follow=1-Math.exp(-dt*6);
@@ -590,19 +669,18 @@ export function mountShoreAngling(T,scene,world,M,terrain,keep,trial,pantry,sign
         const diff=desired-cast.heading;
         cast.heading+=Math.atan2(Math.sin(diff),Math.cos(diff))*follow;
         const turning=cast.heading;
-        const pitch=fight?motion.pitch:0;
-        animal.rotation.set(0,turning,pitch,'YXZ');
+        const pitch=fight?motion.pitch:Math.sin(t*3)*.035*(1-progress);
+        animal.rotation.set(active?.16*Math.sin(t*4):.03*Math.sin(t*2),turning,pitch,'YXZ');
         animal.position.set(f.x+(x-cast.jaw*Math.cos(turning)*Math.cos(pitch)-f.x)*progress,
           f.y+(y-cast.jaw*Math.sin(pitch)-f.y)*progress,-f.z+(-z+cast.jaw*Math.sin(turning)*Math.cos(pitch)+f.z)*progress);
+        effects.swimming(cast,p,env,now);
       }
     }else if(landed){
-      const f=clamp((now-landed.at)/950,0,1);
-      animal.position.lerpVectors(landed.from,landed.to,f);animal.position.y+=53*Math.sin(f*Math.PI);
-      animal.rotation.z=-.4+Math.sin(f*13)*.23;
-      if(now-landed.at>1300)cancel();
-    }
+      effects.awardFrame(now);
+    }else effects.swimAway(now);
     const leader=landed?{x:animal.position.x,y:animal.position.y,z:-animal.position.z,landed:true}:cast?.float||cast;
-    gear.draw(p,feet,gesture,leader,t,cast?.fight?.tension||(cast?.phase==='bite'?.75:0),cast?.phase,env,now);
+    const walking=carry.frame(p,!!(aim||cast||landed),now);
+    gear.draw(p,feet,gesture||walking,leader,t,cast?.fight?.tension||(cast?.phase==='bite'?.75:0),cast?.phase,env,now);
   }
   return {near,act,update};
 }
