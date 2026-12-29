@@ -1713,32 +1713,32 @@
   },
   "art/coast/strand-plovers.mjs": {
     "before": "5cd6a71fc8de34ab34d46e3bf7714fe461628a53",
-    "after": "36d63919546db8bfb246e88070c31cc23323e5a3",
-    "size": 9834,
+    "after": "5c1247332ee953f8e4fe56eea8e05b2bbad66f77",
+    "size": 10386,
     "reverse": [
       [
-        9059,
-        9286,
+        9611,
+        9838,
         "      const {bird,step}=member, p=member.pose=step(seconds,player);\n      bird.position.set(p.x,surfaceY(p.x,p.z)+p.height,-p.z);\n"
       ],
       [
-        8961,
-        8994,
+        9513,
+        9546,
         ""
       ],
       [
-        8646,
-        8716,
+        9198,
+        9268,
         "    return {bird,step:createPloverWalk(patches,i),pose:null};\n"
       ],
       [
-        8079,
-        8260,
+        8631,
+        8812,
         "export function addStrandPlovers(T, scene, keep, patches, surfaceY) {\n  const {stamps,tip} = addFootprints(T,scene,keep,patches[0],surfaceY);\n"
       ],
       [
         6010,
-        8076,
+        8628,
         "  const geometry=keep(new T.BufferGeometry());\n  geometry.setAttribute('position',new T.Float32BufferAttribute(path,3));\n  geometry.computeVertexNormals();\n  const material=keep(new T.MeshLambertMaterial({color:'#a08b6e', side:T.DoubleSide, polygonOffset:true, polygonOffsetFactor:-2}));\n  const stamps = new T.Mesh(geometry,material);\n  stamps.name = 'life:plover-tracks'; scene.add(stamps);\n  return {stamps, tip:{x:patch.x+139,z:patch.z-86}};\n"
       ],
       [
@@ -3551,7 +3551,7 @@
   },
   "tools/pages/allowlist.json": {
     "before": "d2fd038c629e519092b2b829689db5c88edbd041",
-    "after": "f264f2938786c8e8939b22425c05d6ef83f91b7d",
+    "after": "81d4a7e13e15d87a0380d7ad52d6816f8775e24d",
     "size": 341662,
     "reverse": [
       [

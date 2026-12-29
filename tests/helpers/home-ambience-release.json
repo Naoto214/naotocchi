@@ -1,5 +1,5 @@
 {
-  "manifest": "350bf4400dfaf2b41aff2fe622362b041c63664deb4ee08cffbdea962fb0cf5b",
+  "manifest": "7b9595933f05b1a5b100c8d9c82dc4025e1f5dda346bf13b8b7f000518b9a08b",
   "files": {
     "art/coast/beach-activities.mjs": "901c1b4d34f0a33fa50b00bdf065def43428027a05dc900f8912405004f5de07",
     "art/coast/beach-bag.mjs": "42c79068a7f879124a9784068766dbce6dc5267c9ea0f8dd86496ed2a01d890e",
@@ -70,7 +70,7 @@
     "art/coast/steps/timber.mp3": "70ba001cee07fbd56f0ef1e18bf0b8850d6ac3368fd8348b77e57bf3fafaec5b",
     "art/coast/strand-masonry.mjs": "8c5cdea4a773a232bfda3ece236ebae41b214e0e2e4223a0c3cb903f23141105",
     "art/coast/strand-plants.mjs": "e970d8529db3730560ffc3767cb05325845ff87f6c5ee13f2e4302b393a02038",
-    "art/coast/strand-plovers.mjs": "a707737511dd8fa6e47c8687accf612fffd6ec758ac1000b421aa507d3440d33",
+    "art/coast/strand-plovers.mjs": "51fe5cfb0a2712abd5626a5018e96c8443fd84b0d1415a6d715d08be0986400c",
     "art/coast/strand-shells.mjs": "40ce4a406372dd580d9a3f80b5f4c17de17d4671390ae59a24d1839cc322770a",
     "art/coast/surfaces/strand-bark.webp": "647cc82ec1d4903f17ebd5af28354afde9945780801b4140e508eff727cdd0f8",
     "art/coast/tackle-shop.mjs": "cd6653fff8685836e1b2301f2ed5ff0b076158142003638f905f8f21cbefc146",
