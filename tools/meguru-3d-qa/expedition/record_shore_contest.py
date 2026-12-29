@@ -31,7 +31,7 @@ SOUND_TAP = """(() => {
         reader.onload=()=>resolve(reader.result.split(',')[1]);reader.readAsDataURL(blob);};rec.stop();
     });
     rec.ondataavailable=e=>chunks.push(e.data);rec.start(100);
-    return Date.now()/1000;
+    return (performance.timeOrigin+performance.now())/1000;
   };
 })()"""
 
@@ -48,7 +48,7 @@ def encode(folder, frames, started, ended):
         f.write("file '"+chronological[-1][1].name+"'\n")
     subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-f','concat','-safe','0','-i',str(timeline),
                     '-i',str(folder/'sound.webm'),'-t',str(ended-started),'-vf','fps=24,scale=trunc(iw/2)*2:trunc(ih/2)*2',
-                    '-c:v','libx264','-preset','medium','-crf','27','-pix_fmt','yuv420p','-c:a','aac','-ac','1','-ar','32000','-b:a','40k',
+                    '-threads','2','-c:v','libx264','-preset','fast','-crf','18','-pix_fmt','yuv420p','-c:a','aac','-ac','1','-ar','32000','-b:a','96k',
                     '-movflags','+faststart',str(folder/'sea-v50-fishing.mp4')],check=True)
 
 def run(opts):
@@ -62,6 +62,9 @@ def run(opts):
         p.on('pageerror',lambda exc:report['errors'].append(str(exc)))
         p.on('response',lambda r: report['sounds'].append(r.url.split('/')[-1].split('?')[0]) if '/assets/ambience/' in r.url and r.status in (200,206) else None)
         p.add_init_script(SOUND_TAP)
+        if opts.encounter_epoch:
+            # Select a known shoal passage. The simulation and recorder continue at wall speed.
+            p.add_init_script("const initialNow=Date.now();Date.now=()=>"+str(opts.encounter_epoch)+"+(initialNow%900000)+Math.floor(performance.now());")
         if opts.software_width:
             p.add_init_script(f'''const warm=setInterval(()=>{{const r=window.__meguruRun;
               if(!r?.renderer?.char3dPresenter?.scene)return;const c=document.querySelector('#mgrCanvas');
@@ -83,18 +86,23 @@ def run(opts):
         }""")
         def tap(label):
             print('touch',label,flush=True)
+            # The phone user touches a visible control immediately. Waiting for
+            # two idle layout frames can miss an entire fish turn on software GL.
             button=p.get_by_role('button',name=label,exact=True).first
-            button.wait_for(state='visible')
-            button.scroll_into_view_if_needed()
-            position=button.evaluate('''b=>{const a=b.getBoundingClientRect(),x=a.x+a.width/2,y=a.y+a.height/2;
-              return b.contains(document.elementFromPoint(x,y)) ? [x,y] : null;}''')
-            if position:p.touchscreen.tap(*position)
-            else:button.tap()
+            coords=button.evaluate("""b=>{
+              let a=b.getBoundingClientRect();
+              if(a.top<0 || a.bottom>innerHeight){b.scrollIntoView({block:'nearest',behavior:'instant'});a=b.getBoundingClientRect();}
+              const x=a.left+a.width/2,y=a.top+a.height/2;
+              return {x,y,hit:b.contains(document.elementFromPoint(x,y))};
+            }""")
+            if not coords['hit']:
+                raise RuntimeError('Touch target covered: '+label)
+            p.touchscreen.tap(coords['x'],coords['y'])
             report['touches'].append(label)
         for label in ('釣具店で竿を借りる','🎣 釣り竿を借りる（無料）','散歩にもどる','もちもの・魚図鑑','竿を持って歩く'):
             tap(label)
         p.wait_for_function("!document.querySelector('dialog.beach-sheet[open]')")
-        at=[-672.934,885,-1.6125] if opts.shore=='outer' else [689.74,5410,-math.pi/2]
+        at={'outer':[-672.934,885,-1.6125],'sand':[-642.1047,2860,-1.5827893],'market':[689.74,5410,-math.pi/2]}[opts.shore]
         p.evaluate('at=>go(...at)',at)
         p.wait_for_function("""document.querySelector('#mgrTalk')?.textContent==='水面に糸を垂らす' ||
             [...document.querySelectorAll('button')].some(b=>b.textContent==='釣りをする' && b.offsetWidth)""")
@@ -107,14 +115,16 @@ def run(opts):
           window.visibleFishPoint=()=>{const m=scene.getObjectByName('coast:swimming-shadows'),r=__meguruRun.player;
             const rect=document.querySelector('.mgr-wrap').getBoundingClientRect(),mat=new T.Matrix4(),p=new T.Vector3();
             const pool=[];for(let i=0;i<(m?.count||0);i++){m.getMatrixAt(i,mat);p.setFromMatrixPosition(mat);
-              const d=Math.hypot(p.x-r.x,p.z+r.z);if(d<48||d>230)continue;
+              const d=Math.hypot(p.x-r.x,p.z+r.z),targetDistance=window.expectedShadow?Math.hypot(p.x-expectedShadow[0],p.z+expectedShadow[1]):Math.abs(d-148);if(d<48||d>230)continue;
               p.project(stripCamera);if(Math.abs(p.x)>.79||p.y<-.65||p.y>.31)continue;
               const x=rect.left+(1+p.x)*rect.width/2,y=rect.top+(1-p.y)*rect.height/2;
               const hit=document.elementFromPoint(x,y);
-              if(hit?.closest('.mgr-wrap')&&!hit.closest('button,[role=button],dialog,section'))pool.push({x,y,range:d});}
-            return pool.sort((a,b)=>Math.abs(a.range-148)-Math.abs(b.range-148))[0];};
+              if(hit?.closest('.mgr-wrap')&&!hit.closest('button,[role=button],dialog,section'))pool.push({x,y,range:d,rank:targetDistance});}
+            return pool.sort((a,b)=>a.rank-b.rank)[0];};
         }""")
+        if opts.shore=='sand':p.evaluate('window.expectedShadow=[-808.86,2858]')
         p.wait_for_function('window.shoreDraws>=3')
+        p.wait_for_timeout(500)
         report['shore']=opts.shore
         p.locator('.mgr-wrap').evaluate("x=>x.scrollIntoView({block:'start'})")
         p.wait_for_function("window.filmAudio?.context.state==='running'")
@@ -140,24 +150,35 @@ def run(opts):
         p.get_by_text('浮きが沈んだ！　いま、ひく！',exact=True).wait_for()
         tap('ひく・巻く')
         result=p.get_by_role('group',name='釣った魚',exact=True)
-        deadline=time.monotonic()+160
+        deadline=time.monotonic()+230
         selected=''
-        while not result.count():
-            if time.monotonic()>deadline:raise RuntimeError('Fishing encounter timed out')
-            hints=p.locator('[role="group"] [role="status"]').all_text_contents()
-            if not hints:raise RuntimeError('Encounter closed before landing')
-            hint=hints[-1]
-            action='糸をゆるめる' if 'ゆるめよう' in hint else 'ひく・巻く'
-            if selected!=action:tap(action);selected=action
-            p.wait_for_timeout(120)
+        p.wait_for_function("document.querySelector('[aria-label=魚とのやりとり]') || document.querySelector('[aria-label=釣った魚]')")
+        report['lineInputs']=[]
+        while time.monotonic()<deadline:
+            state=p.evaluate("""()=>{const g=document.querySelector('[aria-label=魚とのやりとり]');
+              if(!g)return null;
+              const hint=g.querySelector('[role=status]').textContent;
+              const move=hint.includes('糸をゆるめよう')?'糸をゆるめる':'ひく・巻く';
+              const b=[...g.querySelectorAll('button')].find(b=>b.textContent===move);
+              if(!b)return null;
+              const r=b.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
+              return {hint,move,x,y,hit:b.contains(document.elementFromPoint(x,y))};}""")
+            if not state:break
+            if selected!=state['move'] and state['hit']:
+                p.touchscreen.tap(state['x'],state['y']);selected=state['move']
+                report['touches'].append(selected);report['lineInputs'].append({'signal':state['hint'],'button':selected})
+                print('line',selected,state['hint'],flush=True)
+            else:p.wait_for_timeout(50)
+        result.wait_for(timeout=14000)
         report['result']=result.inner_text()
         p.wait_for_timeout(2200)
         p.screenshot(path=str(out/'landing.png'))
-        ended=p.evaluate('Date.now()/1000')
+        ended=p.evaluate('(performance.timeOrigin+performance.now())/1000')
         audio=p.evaluate('finishCoastFilm()')
         cdp.send('Page.stopScreencast')
         (out/'sound.webm').write_bytes(base64.b64decode(audio))
         report.update(duration=ended-started,frames=len(frames),trustedTouches=p.evaluate('trustedTouches'))
+        (out/'recording.json').write_text(json.dumps({'started':started,'ended':ended,'frames':[(t,f.name) for t,f in frames]})+'\n')
         encode(out,frames,started,ended)
         tap('写真に残す')
         p.get_by_text('写真を残しました。',exact=True).wait_for()
@@ -174,7 +195,8 @@ def run(opts):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--base',required=True);parser.add_argument('--out',required=True,type=Path)
-    parser.add_argument('--shore',choices=['market','outer'],default='market')
+    parser.add_argument('--shore',choices=['market','outer','sand'],default='market')
     parser.add_argument('--software-width',type=int,default=0,help='Optional lower 3D buffer width on software GL; UI stays at phone resolution.')
     parser.add_argument('--season',default='autumn');parser.add_argument('--time',default='evening');parser.add_argument('--weather',default='sunny')
+    parser.add_argument('--encounter-epoch',type=int,help='Optional fixed fifteen-minute shoal passage at normal playback speed')
     run(parser.parse_args())

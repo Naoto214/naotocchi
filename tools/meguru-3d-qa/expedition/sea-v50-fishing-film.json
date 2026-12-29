@@ -1,0 +1,131 @@
+{
+  "build": "v50",
+  "scenario": "Real-time summer morning on the sandy inlet. Initialized a known passage of the resident school and starting position on natural sand. Borrowed the free rod in the shop and equipped it through the inventory with real touch input before filming. Started recording in the shore exploration UI before starting to fish. No changes to fish state, catch progress, player stats, reward or playback speed.",
+  "device": {
+    "platform": "Chromium, SwiftShader software WebGL, Playwright trusted touchscreen input",
+    "viewportCssPixels": [
+      390,
+      706
+    ],
+    "sceneBufferWidthPixels": 210,
+    "physicalPhonePerformanceMeasured": false
+  },
+  "gameRevision": "344ecf1c16272071ff384fadfcf6754853e03453",
+  "recordedWallSeconds": 45.9704,
+  "originalBrowserFramesReceived": 142,
+  "trustedTouchDowns": 27,
+  "touchOrder": [
+    "釣具店で竿を借りる",
+    "🎣 釣り竿を借りる（無料）",
+    "散歩にもどる",
+    "もちもの・魚図鑑",
+    "竿を持って歩く",
+    "釣りをする",
+    "画面の魚影",
+    "魚影をさがす",
+    "なげる",
+    "ひく・巻く",
+    "ひく・巻く",
+    "糸をゆるめる",
+    "ひく・巻く",
+    "糸をゆるめる",
+    "ひく・巻く",
+    "糸をゆるめる",
+    "ひく・巻く",
+    "糸をゆるめる",
+    "ひく・巻く",
+    "糸をゆるめる",
+    "ひく・巻く",
+    "糸をゆるめる",
+    "ひく・巻く",
+    "糸をゆるめる",
+    "ひく・巻く",
+    "糸をゆるめる",
+    "ひく・巻く",
+    "写真に残す",
+    "閉じる",
+    "散歩をつづける"
+  ],
+  "firstCatch": "初めての一尾！　シロギス　19 cm\n魚図鑑 新しく登録　1尾目　自己最高 19 cm\n写真に残す\nもう一度なげる\n散歩をつづける",
+  "gameAlbumLabel": "シロギス 19 cm（初めての一匹）・いりえ・夏・朝・晴れ",
+  "afterReturningToWalk": {
+    "tickets": 2,
+    "rodBorrowed": true,
+    "equipped": true,
+    "inventory": {
+      "caught|kisu": 1
+    },
+    "fishJournal": {
+      "kisu": {
+        "count": 1,
+        "best": 19,
+        "first": "2026-12-29T15:33:13.520Z",
+        "place": "浜の浅瀬",
+        "habitat": "sand",
+        "season": "summer",
+        "time": "morning",
+        "weather": "sunny",
+        "bestDate": "2026-12-29T15:33:13.520Z",
+        "last": "2026-12-29T15:33:13.520Z"
+      }
+    }
+  },
+  "gameErrors": [],
+  "audio": {
+    "source": "The game audio output captured directly from the Web Audio mixer with music disabled. No new soundtrack or overdub.",
+    "requestedAmbientFiles": [
+      "surf.mp3",
+      "ridge.mp3",
+      "gull1.mp3",
+      "shore-b.mp3",
+      "shore-a.mp3",
+      "gull0.mp3"
+    ],
+    "meanVolumeDbfs": -32.4,
+    "peakDbfs": -4.0
+  },
+  "roomMovie": {
+    "path": "sea-v50-fishing.mp4",
+    "sha256": "6957ba92db4e974e12a867137f4ca3ec7c0f87649483c005147b00439f69f41f",
+    "probe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 390,
+          "height": 706,
+          "time_base": "1/12288",
+          "duration": "45.954020",
+          "bit_rate": "132025",
+          "nb_frames": "168"
+        },
+        {
+          "codec_name": "aac",
+          "sample_rate": "32000",
+          "channels": 1,
+          "time_base": "1/32000",
+          "duration": "45.954000",
+          "bit_rate": "30043",
+          "nb_frames": "1335"
+        }
+      ],
+      "format": {
+        "duration": "45.954020",
+        "size": "952892"
+      }
+    },
+    "encoding": "Two-pass H.264 and mono AAC (32 kbps). mpdecimate removes repeated images while keeping the source presentation timestamps. Fit the last frame duration to the recorded audio endpoint."
+  },
+  "roomPhoto": {
+    "path": "sea-v50-landing.jpg",
+    "source": "The matching JPEG read directly from the in-game camera roll after touching 写真に残す. No crop or color retouch.",
+    "sha256": "56373143ba9aeb7b5672267d58e45bd197cc10f408f662a024f3687da997e190",
+    "bytes": 53397,
+    "pixels": [
+      440,
+      516
+    ]
+  },
+  "qualityReview": "The player, shore rod, float and taps are visible throughout the encounter. The framed result shows the smiling character and small fish in the foreground. This photograph does not verify physical contact at the mouth or paws."
+}
