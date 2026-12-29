@@ -1,6 +1,6 @@
 // Rings follow a centreline in a transported frame. The radial derivative also
 // includes the widening roots so highlights flow down the bole into the soil.
-export function barkSweep(T,face,knots,{sides=10,subdivisions=1,palm=false,root=0,phase=0,color='#897662',rootTips,footRing}={}) {
+export function barkSweep(T,face,knots,{sides=10,subdivisions=1,palm=false,root=0,phase=0,fluted=false,color='#897662',rootTips,footRing}={}) {
   const curve=new T.CatmullRomCurve3(knots.map(([x,y,z])=>new T.Vector3(x,y,z)));
   const segments=knots.length-1,steps=segments*subdivisions,rounds=[],frames=[];
   let axis=new T.Vector3(1,0,0),arc=0,prev;
@@ -19,7 +19,10 @@ export function barkSweep(T,face,knots,{sides=10,subdivisions=1,palm=false,root=
       const a=j*2*Math.PI/sides;
       const ribs=.5+.5*Math.cos(5*a+phase+.4*Math.sin(2*a-phase));
       const knurl=1+.028*Math.sin(3*a+phase+.8*t)+.018*Math.sin(5*a-1.4*t);
-      const radius=r*knurl+flare*ribs**3;
+      // Mature wood carries its flutings well above the root plate. As the
+      // bole tapers they become shallow and twist towards the next fork.
+      const ridges=fluted?(Math.sin(3*a+phase+1.8*t)+.46*Math.sin(5*a-.93*phase-2.1*t))*(.032+.062*Math.exp(-t*4.5)):0;
+      const radius=r*(knurl+ridges)+flare*ribs**3;
       const p=centre.clone().addScaledVector(axis,radius*Math.cos(a)).addScaledVector(side,radius*Math.sin(a));
       ring.push(p);
     }
