@@ -106,6 +106,10 @@ test('broad growth stages settle on the mattress with their outermost branches o
     const bounds=new T.Box3().setFromObject(rig.root,true);
     assert.ok(Math.abs(bounds.min.y-49.5)<.001,id+' mattress contact');
     assert.ok(bounds.max.x<=fixture.x+fixture.width/2+5.01,id+' wall clearance');
+    if(id==='cat' && (stage===1 || stage===8)){
+      const nose=rig.bones.head.getWorldDirection(new T.Vector3());
+      assert.ok(nose.x<-.65 && nose.y>-.32,'curled cheek clear of pillow at stage '+stage);
+    }
     rig.root.traverse(part=>part.geometry?.dispose());
   }
 });
