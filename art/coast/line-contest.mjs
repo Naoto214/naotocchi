@@ -6,7 +6,7 @@ export function createLineContest(cm,range,trait,assisted=true){
   const power=trait.pull*(.82+.43*relative);
   return {cm,trait,power,assisted,tension:.49,progress:0,elapsed:0,running:false,
     phaseTime:0,phaseLength:1.15+.4*(1-relative),turn:0,control:'rest',stroke:0,held:false,
-    duration:3.1+cm*.076+relative*1.6+power*1.25,slackTime:0,excessPayout:0,outcome:'playing'};
+    duration:3.1+cm*.076+relative*1.6+power*1.25,slackTime:0,excessPayout:0,overpull:0,outcome:'playing'};
 }
 export function setReel(fight,control,event='tap'){
   if(fight.outcome!=='playing')return false;
@@ -52,8 +52,17 @@ function step(fight,dt){
   fight.excessPayout=Math.max(0,fight.excessPayout+dt*(ease&&!running?1:wind?-2.5:0));
   if(fight.tension<=.08)fight.slackTime+=dt;
   else fight.slackTime=Math.max(0,fight.slackTime-dt*2);
+  // Even a small fish weakens the line when several successive runs are forced.
+  // Yielding during a burst takes that strain off the leader.
+  fight.overpull=Math.max(0,fight.overpull+dt*(wind&&running?.75+.55*power:ease?-1.85:wind?-.035:-.40));
+  const workingLimit=assisted?1.85:1.5,looseLimit=assisted?3.2:2.6;
+  if(running && wind && fight.overpull>workingLimit*.55){
+    // Load left in the rod from a previous pull is visible at the next surge.
+    fight.tension=Math.max(fight.tension,clamp(fight.overpull/workingLimit,0,1));
+  }
+  if(ease && !running && fight.excessPayout>1)fight.tension=Math.min(fight.tension,.40*clamp((looseLimit-fight.excessPayout)/(looseLimit-1),0,1));
   if(fight.tension>=.998){fight.outcome='snapped';return;}
-  if(fight.slackTime>(assisted?.82:.43)||fight.excessPayout>(assisted?3.2:2.6)){fight.outcome='slipped';return;}
+  if(fight.slackTime>(assisted?.82:.43)||fight.excessPayout>looseLimit){fight.outcome='slipped';return;}
   const speed=wind?(running?.08:1)/fight.duration:ease?(running?-.012:-.024):0;
   fight.progress=clamp(fight.progress+speed*dt,0,1);
   if(fight.progress>=1)fight.outcome='landed';

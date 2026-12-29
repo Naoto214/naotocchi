@@ -108,8 +108,8 @@ test('twelve discoverable animals have a renderable body and persistent sizes ac
 
 test('reel input spends time against a moving fish and does not pay out for button mashing',()=>{
   for(const [id,s] of Object.entries(fish)){
-    for(const move of ['wind','ease']){
-      const line=startFight(s.cm[1],id);
+    for(const cm of [s.cm[0],Math.round((s.cm[0]+s.cm[1])/2),s.cm[1]])for(const move of ['wind','ease']){
+      const line=startFight(cm,id);
       for(let i=0;i<600;i++)setReel(line,move);
       assert.equal(line.progress,0);assert.equal(line.elapsed,0);
       while(line.elapsed<50&&line.outcome==='playing')advanceContest(line,.05);

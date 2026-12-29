@@ -6,9 +6,17 @@ function fieldPanel(wrap,name){
   const layer=document.createElement('div');layer.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:5';wrap.append(layer);
   const panel=document.createElement('div');panel.style.cssText=panelStyle;
   panel.setAttribute('role','group');panel.setAttribute('aria-label',name);
-  const row=wrap.parentElement?.querySelector('.mg-pad-row'),prior=row?.style.display;
-  if(row){row.style.display='none';row.before(panel);}
-  else{panel.style.cssText+=';position:absolute;bottom:0;left:0;pointer-events:auto';layer.append(panel);}
+  const row=wrap.parentElement?.querySelector('.mg-pad-row');
+  const position=row?.style.position,minHeight=row?.style.minHeight;
+  const padChildren=row?Array.from(row.children,element=>({element,hidden:element.style.visibility,inert:element.inert})):[];
+  if(row){
+    // Keep the actual walking pad in layout. Collapsing it between cast, bite and
+    // fight makes the next button move under a thumb and changes the canvas framing.
+    row.style.position='relative';row.style.minHeight='134px';
+    for(const {element} of padChildren){element.style.visibility='hidden';element.inert=true;}
+    panel.style.cssText+=';position:absolute;inset:0;z-index:6;pointer-events:auto;align-content:center';
+    row.append(panel);
+  }else{panel.style.cssText+=';position:absolute;bottom:0;left:0;pointer-events:auto';layer.append(panel);}
   const status=document.createElement('div');status.setAttribute('role','status');status.style.minHeight='1.4em';panel.append(status);
   const keys=document.createElement('div');keys.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(82px,44%),1fr));gap:5px;margin-top:5px';panel.append(keys);
   function button(label,run){
@@ -18,7 +26,10 @@ function fieldPanel(wrap,name){
   let closed=false;
   function close(){
     if(closed)return;closed=true;
-    panel.remove();layer.remove();if(row)row.style.display=prior;
+    panel.remove();layer.remove();
+    if(row){row.style.position=position;row.style.minHeight=minHeight;}
+    for(const {element,hidden,inert} of padChildren){element.style.visibility=hidden;element.inert=inert;}
+
   }
   return {layer,panel,status,keys,button,close};
 }
@@ -29,12 +40,24 @@ function bindLifetime(ui,signal,cancel){
   signal.addEventListener('abort',close,{once:true});
   return {events:events.signal,close};
 }
-export function walkingTool(wrap,stow){
+export function walkingTool(wrap,stow,start){
   const row=wrap?.parentElement?.querySelector('.mg-pad-actions');
   if(!row)return null;
   const btn=document.createElement('button');btn.type='button';btn.className='mg-tap-btn';btn.textContent='竿をしまう';
   btn.style.cssText='min-height:44px;color:#244e49';btn.onclick=stow;
-  row.prepend(btn);return {close(){btn.remove();}};
+  row.prepend(btn);
+  let cast=null;
+  if(start){
+    cast=document.createElement('button');cast.type='button';cast.textContent='釣りをする';cast.hidden=true;
+    cast.style.cssText='position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:4;min-height:44px;padding:3px 10px;border:1px solid #b7cec3;border-radius:16px;color:#fff9e9;background:#28595b';
+    cast.onclick=start;wrap.append(cast);
+  }
+  const context=row.querySelector('#mgrTalk');
+  return {shore(available){
+    // A nearby shell, resident or counter keeps its ordinary contextual action.
+    // The rod can still cast there without opening the bag a second time.
+    if(cast)cast.hidden=!available||context?.textContent==='水面に糸を垂らす';
+  },close(){btn.remove();cast?.remove();}};
 }
 export function aimLine(T,wrap,camera,waterAt,visibleShadow,drop,cancel,signal,options){
   const ui=fieldPanel(wrap,'水面をねらう'),life=bindLifetime(ui,signal,cancel);
