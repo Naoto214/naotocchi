@@ -24,15 +24,22 @@ const schools={
 const tideSlots=[0,1,2,3,0,2,0,1,0,2,1,0];
 export function shoalSpecies(habitat,env,seed){
   const pass=Math.abs(seed)%tideSlots.length,slot=tideSlots[pass];
-  if(slot===3 && (habitat==='port'||habitat==='outer') && (env.time==='evening'||env.time==='night'))return 'tachiuo';
+  const warm=env.season==='summer'||env.season==='autumn'||env.season==='fall';
+  if(slot===3 && warm && (habitat==='port'||habitat==='outer') && (env.time==='evening'||env.time==='night'))return 'tachiuo';
   if(slot===1 && env.season==='winter')return 'mebaru';
   if(slot===1 && env.weather==='rain')return 'suzuki';
   if(env.time==='night' && (slot===0||slot===2))return slot===0?'ika':'mebaru';
+  if(habitat==='reef' && slot===1 && !warm)return 'kurodai';
   return schools[habitat][slot];
 }
 const seasonNames={spring:'春',summer:'夏',autumn:'秋',fall:'秋',winter:'冬'};
 const timeNames={morning:'朝',day:'昼',evening:'夕方',night:'夜'};
 const skyNames={sunny:'晴れ',cloudy:'くもり',rain:'雨',snow:'雪',clear:'晴れ'};
+function catchDate(value){
+  if(!value)return '';
+  const date=new Date(value);
+  return Number.isFinite(+date)?date.toLocaleString('ja-JP',{year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+}
 export function presentWaters(id,env){
   if(!env?.time)return [];
   return Object.keys(schools).filter(h=>schools[h].some((_,i)=>shoalSpecies(h,env,i)===id)).map(h=>habitatLabels[h]);
@@ -122,8 +129,10 @@ export function renderFishBook(main,bag,fish,habitats,env,back){
       summary.append(fishSketch(id,!e),caption);entry.append(summary);
       const body=make('div');body.className='fish-book-page';
       if(e){const large=fishSketch(id);large.style.width='min(90%, 220px)';body.append(large,make('p',plates[id][1]));
-        const first=e.first&&new Date(e.first);
-        body.append(make('p',first&&Number.isFinite(+first)?'初めて釣った日　'+first.toLocaleDateString('ja-JP')+'　'+[e.place,seasonNames[e.season],timeNames[e.time],skyNames[e.weather]].filter(Boolean).join('・'):'以前の浜の手帳から引き継いだ記録。最初の日付は未記録。'));
+        const first=catchDate(e.first),last=catchDate(e.last),bestDate=catchDate(e.bestDate);
+        body.append(make('p',first?'初めて釣った日時　'+first+'　'+[e.place,seasonNames[e.season],timeNames[e.time],skyNames[e.weather]].filter(Boolean).join('・'):'以前の浜の手帳から引き継いだ記録。最初の日付は未記録。'));
+        if(e.count>1 && last)body.append(make('p','いちばん最近　'+last));
+        if(e.best && bestDate)body.append(make('p','自己最高　'+e.best+'cm　'+bestDate));
         if(habitats[e.habitat])body.append(make('p','魚がいたところ　'+habitats[e.habitat]));
       }
       body.append(make('p',sp.note),make('p','竿の使い方　'+tackle[id].tip));

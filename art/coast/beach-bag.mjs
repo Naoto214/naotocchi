@@ -1,5 +1,5 @@
 import {fishSketch as fishPortrait,renderFishBook} from './fish-journal.mjs';
-import {houseMenu,litterIds,fish,finds,item,sourceName,privatePantry,operationId,fishHabitats} from './beach-pantry.mjs';
+import {houseMenu,litterIds,fish,finds,item,dishId,sourceName,privatePantry,operationId,fishHabitats} from './beach-pantry.mjs';
 
 const titles={wallet:'浜券のさいふ',cleanup:'浜そうじ回収所',bag:'もちもの',dex:'浜の魚図鑑',market:'魚市場',seller:'浜の魚屋さん',exchange:'浜のおとどけ',rps:'魚屋さんとじゃんけん',fillet:'魚市場の調理台',grill:'浜の焚き火',dining:'海の家の食堂',rod:'しおかぜ釣具店'};
 const instructions='浜券は海辺のお金。魚市場の外、競り場の「じゃんけん」の旗が魚屋さんの目印だよ。勝つと1枚。貝や漂着物も届けられるよ。';
@@ -77,7 +77,7 @@ export function openBeachSheet(start,options={}){
   closeBeachSheet();
   globalThis.dispatchEvent?.(new Event('meguru-beach-open-sheet'));
   const pantry=options.pantry||privatePantry(),previous=document.activeElement;
-  let page=start,notice='',round=null,busy=false,closed=false,revision=0;
+  let page=start,notice='',round=null,busy=false,closed=false,revision=0,chefFish=null;
   const dialog=element('dialog',null,'beach-sheet'),style=element('style',css),header=element('header');
   const title=element('h2'),balance=element('small'),close=element('button','閉じる'),main=element('main');
   dialog.setAttribute('aria-label',titles[start]||'浜辺');
@@ -103,11 +103,14 @@ export function openBeachSheet(start,options={}){
     body.append(element('b',name),element('span',detail,'beach-note'));
     el.append(typeof image==='string'?element('i',image):image,body);main.append(el);
   }
-  function change(op,done){
+  function change(op,done,available){
     const token=operationId();
     return async()=>{
       if(busy||closed)return;
       if(options.canAct && !options.canAct()){dialog.close();return;}
+      if(available&&!available()){
+        notice='海へ逃がすときは、水面に届く岸辺に立ってね。';page='receipt';render();return;
+      }
       busy=true;
       const receipt=await pantry.commit(op,token);
       busy=false;
@@ -120,7 +123,7 @@ export function openBeachSheet(start,options={}){
       render();
     };
   }
-  function confirm(label,op,done,ticketChange=0){
+  function confirm(label,op,done,ticketChange=0,available){
     const back=page;page='confirm';
     revision++;main.replaceChildren();title.textContent='たしかめる';
     msg(label);
@@ -132,7 +135,7 @@ export function openBeachSheet(start,options={}){
       }
       msg('いま '+now+'枚　→　'+(ticketChange>0?'受け取り後 ':'支払い後 ')+next+'枚');
     }
-    action('はい、'+label,change(op,done));
+    action('はい、'+label,change(op,done,available));
     action('やめて戻る',()=>navigate(back));
   }
   function render(){
@@ -153,14 +156,24 @@ export function openBeachSheet(start,options={}){
     }
     if(page==='bag'){
       msg('この端末の試遊室に保存される、海辺のもちもの。');
+      const shore={};
+      window.dispatchEvent(new CustomEvent('meguru-beach-ready-rod',{detail:shore}));
       action('📖 魚図鑑をひらく',()=>navigate('dex'));
       if(options.landmarks?.length && options.guide)action('浜の案内をひらく',()=>navigate('directions'));
       action('浜券の使い方・出入りをみる',()=>navigate('wallet'));
       row('🎟️','浜券 × '+bag.tickets,'魚市場と海の家で使えるよ。市場の海側、競り場の「じゃんけん」の旗にいる魚屋さんに、貝や釣った魚を届けてね。');
       if(bag.rod){
-        row('🎣','貸し竿 × 1','竿はもちものにしまってあるよ。魚影の見える水辺で取り出そう。返すときは、しおかぜ釣具店へ。');
-        const shore={};
-        window.dispatchEvent(new CustomEvent('meguru-beach-ready-rod',{detail:shore}));
+        row('🎣','貸し竿 × 1',bag.rodEquipped?'いま持っているよ。歩いて魚を探そう。返すときは釣具店へ。':'もちものに入っているよ。好きなところで取り出して歩けるよ。');
+        action(bag.rodEquipped?'竿をしまう':'竿を持って歩く',async()=>{
+          busy=true;
+          try{
+            const select=bag.rodEquipped?shore.stow:shore.equip;
+            const receipt=select?await select():await pantry.commit({kind:'equip-rod',equipped:!bag.rodEquipped},operationId());
+            if(closed||!dialog.open)return;
+            if(receipt?.ok===false){notice=receipt.message;page='receipt';render();}
+            else dialog.close();
+          }finally{busy=false;}
+        });
         if(shore.use)action('ここで竿を使う',()=>{dialog.close();shore.use();});
       }
       for(const [id,n] of Object.entries(bag.items)){
@@ -168,6 +181,10 @@ export function openBeachSheet(start,options={}){
         const species=id.split('|')[1],raw=!!it.source;
         const icon=raw?fishPortrait(species):['takara','sakura','hotate'].includes(id)?findPortrait(id):it.icon;
         row(icon,it.name+' × '+n,(it.source?it.source+'魚。':'')+it.note);
+        if(id.startsWith('caught|')&&shore.canRelease?.()){
+          action(it.name+'を海へ逃がす',()=>confirm(it.name+'を1尾、海へ逃がす',
+            {kind:'release',species},()=>shore.released?.(species),0,shore.canRelease));
+        }
         if(it.edible){
           const prefix=options.resting?'起きて':'';
           action(prefix+it.name+'を食べる',()=>confirm(prefix+it.name+'を1食たべる',{kind:'eat',id},receipt=>{
@@ -211,7 +228,32 @@ export function openBeachSheet(start,options={}){
       }
       return;
     }
-    if(page==='dining'||page==='grilled-menu'){
+    if(page==='dining'||page==='grilled-menu'||page==='chef-fish'||page==='chef-menu'){
+      if(page==='chef-fish'){
+        title.textContent='釣った魚の持ち込み';
+        msg('今日の釣果を一尾預けてね。料理代は無料だよ。');
+        for(const [id,n] of Object.entries(bag.items).filter(([id])=>id.startsWith('caught|'))){
+          const species=id.split('|')[1];
+          row(fishPortrait(species),fish[species].name+' × '+n,'一尾で一食。浜券は使わないよ。');
+          action(fish[species].name+'を料理してもらう',()=>{chefFish=species;navigate('chef-menu');});
+        }
+        action('食堂の献立に戻る',()=>navigate('dining'));return;
+      }
+      if(page==='chef-menu'){
+        title.textContent=fish[chefFish].name+'をどう食べる？';
+        for(const [recipe,note] of [['grill','炭で香ばしく、皮まで焼くよ。'],['broth','魚と根菜を煮て、みそをとくよ。'],['rice','ほぐした身に、あついだしをかけるよ。']]){
+          const dish=item(dishId(recipe,chefFish));
+          row(dish.icon,dish.name,note);
+          const choices=element('div',null,'beach-choices');main.append(choices);
+          for(const eatHere of options.nearTable===false&&!options.atTable?[false]:[true,false]){
+            const where=eatHere?'席で食べる':'持ち帰る';
+            action(where,()=>confirm('釣った'+fish[chefFish].name+'1尾を'+dish.name+'にして'+where,
+              {kind:'bring-catch',species:chefFish,recipe,eatHere},
+              eatHere?()=>{options.onDine?.(recipe,chefFish);dialog.close();}:undefined),choices);
+          }
+        }
+        action('魚を選び直す',()=>navigate('chef-fish'));return;
+      }
       if(options.atTable && options.served)action('最後のひとくちを味わう',()=>{options.finishMeal?.();dialog.close();});
       if(options.atTable)action('ごちそうさま・席を立つ',()=>{options.leaveTable?.();dialog.close();});
       function offer(species,recipe,price,detail){
@@ -227,6 +269,7 @@ export function openBeachSheet(start,options={}){
       }
       if(page==='dining'){
         msg(options.nearTable===false&&!options.atTable?'こちらはお弁当のお渡し口。中で食べるなら、窓辺の丸いテーブルへどうぞ。':'波音食堂　おしながき。窓辺の席でいただく？　お弁当にする？');
+        if(Object.keys(bag.items).some(id=>id.startsWith('caught|')))action('釣った魚を料理してもらう（無料）',()=>navigate('chef-fish'));
         const first=houseMenu.find(course=>course.recipe===options.recommendation);
         if(first)offer(first.species,first.recipe,first.price,'今のおすすめ。'+first.detail);
         for(const course of houseMenu)if(course!==first)offer(course.species,course.recipe,course.price,course.detail);
@@ -311,9 +354,9 @@ export function openBeachSheet(start,options={}){
       return;
     }
     if(page==='rod'){
-      if(!bag.rod){msg('ここで借りた竿は、砂浜・岬の磯・桟橋へ持って行けるよ。返すときはこのお店へ。');action('🎣 釣り竿を借りる（無料）',change({kind:'rod',borrow:true}));}
+      if(!bag.rod){msg('竿は無料で貸すよ。もちものから取り出すと、そのまま散歩できるよ。返すときはこのお店へ。');action('🎣 釣り竿を借りる（無料）',change({kind:'rod',borrow:true}));}
       else{
-        msg('貸し竿はもちものの中だよ。魚影の見える水辺に立って「水面に糸を垂らす」を選ぼう。');
+        msg('水辺で魚影を見つけたら「水面に糸を垂らす」を選ぼう。浮きがぐっと沈んだら引いてね。');
         action('竿を返す',()=>confirm('釣具店に貸し竿を返す',{kind:'rod',borrow:false}));
       }
     }

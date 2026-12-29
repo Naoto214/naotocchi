@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {makePantry,pantryKey,fish,tideInterval,catchSpecies} from '../../../art/coast/beach-pantry.mjs';
+import {shoalSpecies,presentWaters} from '../../../art/coast/fish-journal.mjs';
 
 function fixture(){
   const rows=new Map([['pet.save','existing pet data']]);
@@ -114,4 +115,65 @@ test('old balances open unchanged, sorted litter pays once, and restaurant recei
   assert.deepEqual(open().current.items,{});assert.deepEqual(open().current.dex,{});
   assert.deepEqual(open().current.discovered,{can:2,spool:1,bottle:1});
   assert.equal(rows.get('pet.save'),'existing pet data');
+});
+
+test('a v49 loan opens packed, can be equipped away from water, and returns with the loan',async()=>{
+  const {rows,pantry,open,doIt}=fixture();
+  await doIt({kind:'rod',borrow:true});
+  const old=JSON.parse(rows.get(pantryKey));delete old.rodEquipped;rows.set(pantryKey,JSON.stringify(old));
+  assert.equal(open().current.rodEquipped,false);
+  assert.equal(JSON.parse(rows.get(pantryKey)).rodEquipped,undefined,'opening old data is read-only');
+  await doIt({kind:'equip-rod',equipped:true});
+  assert.equal(open().current.rodEquipped,true);assert.equal(pantry.current.tickets,2);
+  await doIt({kind:'equip-rod',equipped:false});assert.ok(open().current.rod);
+  await doIt({kind:'equip-rod',equipped:true});await doIt({kind:'rod',borrow:false});
+  assert.equal(open().current.rodEquipped,false);
+  assert.equal((await pantry.commit({kind:'equip-rod',equipped:true},'without-loan')).ok,false);
+});
+
+test('the same saved catch supplies the celebration, inventory and dated book, including after a reload',async()=>{
+  const {pantry,open,doIt,advance}=fixture();await doIt({kind:'rod',borrow:true});
+  const fish=(cm)=>({kind:'catch',species:'aji',cm,habitat:'port',place:'外港の桟橋',season:'summer',time:'evening',weather:'rain'});
+  const first=await pantry.commit(fish(17),'first-cast');
+  assert.deepEqual([first.ok,first.firstCatch,first.newBest,first.previousBest,first.count],[true,true,true,0,1]);
+  assert.equal(pantry.current.dex.aji.first,first.date);
+  await Promise.all([pantry.commit(fish(17),'first-cast'),open().commit(fish(17),'first-cast')]);
+  advance();const second=await open().commit(fish(23),'second-cast');advance();
+  const tied=await pantry.commit(fish(23),'third-cast');
+  assert.deepEqual([second.firstCatch,second.newBest,second.previousBest,second.count],[false,true,17,2]);
+  assert.deepEqual([tied.firstCatch,tied.newBest,tied.best,tied.count],[false,false,23,3]);
+  const journal=open().current.dex.aji;
+  assert.deepEqual([journal.first,journal.bestDate,journal.last],[first.date,second.date,tied.date]);
+  assert.equal(open().current.items['caught|aji'],3);
+});
+
+test('shore release, restaurant service, resale and cooking consume the right stock once and retain discoveries',async()=>{
+  const {pantry,open,doIt,rows}=fixture();await doIt({kind:'rod',borrow:true});
+  await doIt({kind:'buy',species:'aji'});
+  for(let index=0;index<5;index++)await doIt({kind:'catch',species:'aji',cm:20+index});
+  const journal=structuredClone(pantry.current.dex);
+  const release={kind:'release',species:'aji'},takeaway={kind:'bring-catch',species:'aji',recipe:'broth',eatHere:false};
+  await doIt(release,'one-release');await doIt(takeaway,'one-plate');
+  assert.equal((await open().commit(release,'one-release')).ok,false);
+  assert.equal((await open().commit(takeaway,'one-plate')).ok,false);
+  await doIt({...takeaway,recipe:'rice',eatHere:true});
+  assert.equal(pantry.current.items['rice|aji'],undefined);assert.equal(pantry.current.tickets,1);
+  await doIt({kind:'eat',id:'broth|aji'});
+  await doIt({kind:'cook',id:'caught|aji',recipe:'fillet'});await doIt({kind:'eat',id:'fillet|aji'});
+  await doIt({kind:'deliver',id:'caught|aji'});assert.equal(pantry.current.tickets,2);
+  for(const op of [takeaway,release])assert.equal((await open().commit(op,op.kind+'-empty')).ok,false);
+  assert.deepEqual(open().current.items,{'bought|aji':1});assert.deepEqual(open().current.dex,journal);
+  assert.equal(rows.get('pet.save'),'existing pet data');
+});
+
+test('the seasonal notebook hints point to a real visitor within one twelve-slot passage',()=>{
+  for(const season of ['winter','spring','summer','autumn']){
+    const warm=season==='summer'||season==='autumn';
+    const day={season,time:'day',weather:'sunny'},dusk={...day,time:'evening'};
+    const group=(water,env)=>Array.from({length:12},(_,slot)=>shoalSpecies(water,env,slot));
+    assert.equal(group('outer',dusk).filter(id=>id==='tachiuo').length,warm?1:0);
+    assert.equal(group('reef',day).includes('kawahagi'),warm);
+    assert.equal(presentWaters('tachiuo',dusk).includes('沖向きの浜'),warm);
+    assert.equal(presentWaters('kawahagi',day).includes('岬の磯'),warm);
+  }
 });
