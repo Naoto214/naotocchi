@@ -536,7 +536,7 @@ export function mountShoreAngling(T,scene,world,M,terrain,keep,trial,pantry,sign
       if(gesture?.kind==='cast' && cast.castFrame<2){
         const elapsed=now-gesture.began;
         if(cast.castFrame===0 && elapsed>=85){
-          if(elapsed>150)gesture.began=now-150;
+          if(elapsed>122)gesture.began=now-100;
           cast.castFrame=1;
         }else if(cast.castFrame===1 && elapsed>=320){
           if(elapsed>390)gesture.began=now-345;
