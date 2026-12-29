@@ -28,5 +28,23 @@
     "shapeAndScaleLinkedToCatch": true,
     "sprayCapacity": 48,
     "ripplesCapacity": 7
+  },
+  "activeMotionSurvey": {
+    "moments": [
+      "aim at 260ms",
+      "cast at 345ms",
+      "hook at 115ms",
+      "ease at 180ms",
+      "wind at 145ms",
+      "lift at 225ms"
+    ],
+    "previouslyBelowPlane": [
+      "dandelion 3 aim, hook, wind and lift (as much as 1.42 units)"
+    ],
+    "after": {
+      "count": 1488,
+      "subground": [],
+      "deepest": 0
+    }
   }
 }

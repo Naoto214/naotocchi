@@ -7,7 +7,7 @@ import {makeSwimmers,swimmerDepth} from './shoal-optics.mjs';
 import {startCoastGesture} from './action-pose.mjs';
 import {aimLine,watchFloat,playLine,showCatch,walkingTool} from './shore-fishing-controls.mjs';
 
-import {createLineContest,advanceContest,setReel} from './line-contest.mjs';
+import {createLineContest,advanceDrawnContest,setReel} from './line-contest.mjs';
 
 const reach=335;
 const gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -120,7 +120,7 @@ function rodAndFloat(T,scene,keep){
   line.name='coast:running-line';line.frustumCulled=false;scene.add(line);
   const start=new T.Vector3(),end=new T.Vector3(),surfaceEnd=new T.Vector3(),socket=new T.Vector3(),gripOffset=new T.Vector3();
   const localGrip=new T.Vector3(1,7.5,-6);
-  let slack=1,flight=1,lastRig,gripBone,carryFloor=null;
+  let slack=1,flight=1,lastRig,gripBone,gripFloor=0;
   function stow(){
     rod.visible=false;line.visible=false;float.visible=false;ring.visible=false;
   }
@@ -171,12 +171,10 @@ function rodAndFloat(T,scene,keep){
     if(onContact)onContact(rod.position);
     if(!rod.visible)return;
     gripOffset.copy(localGrip).applyQuaternion(rod.quaternion);
-    if(carryFloor!==null){
-      // A ground-hugging rosette or larva grips nearer the butt of the cork.
-      // Keep the grip on the same mouth vertex and leave room for the ferrule.
-      const allowance=Math.max(0,rod.position.y-carryFloor-2.6);
-      if(gripOffset.y>allowance)gripOffset.multiplyScalar(allowance/gripOffset.y);
-    }
+    // A low rosette or larva grips nearer the butt of the cork, even during
+    // a stroke. Keep the same mouth contact and leave room for the ferrule.
+    const allowance=Math.max(0,rod.position.y-gripFloor-2.6);
+    if(gripOffset.y>allowance)gripOffset.multiplyScalar(allowance/gripOffset.y);
     rod.position.sub(gripOffset);
     trace();
   }
@@ -185,7 +183,7 @@ function rodAndFloat(T,scene,keep){
     const transferred=gesture.kind==='land' && target?.landed && now-gesture.began>900;
     rod.visible=!transferred;line.visible=!!target&&!transferred;float.visible=line.visible&&!target?.landed;
     const seconds=Math.max(0,(now-gesture.began)/1000),kind=gesture.kind;
-    carryFloor=kind==='carry'?y:null;
+    gripFloor=y;
     const beat=(duration)=>Math.sin(Math.PI*clamp(seconds/duration,0,1));
     const castSwing=kind==='cast'?(seconds<.17?.50*beat(.17):-.36*Math.sin(Math.PI*clamp((seconds-.17)/.41,0,1))):0;
     const lift=kind==='hook'?.63*beat(.62):kind==='land'?.49*beat(1.3):kind==='reel'?.15*beat(.52):kind==='give'?-.17*beat(.55):0;
@@ -457,6 +455,12 @@ export function mountShoreAngling(T,scene,world,M,terrain,keep,trial,pantry,sign
   trial.setRodSceneActive=active=>{activeScene=active;carry.setActive(active);if(!active)cancel();};
   signal.addEventListener('abort',()=>{cancel();delete trial.fitRodGrip;delete trial.setRodSceneActive;},{once:true});
   globalThis.addEventListener?.('meguru-beach-open-sheet',cancel,{signal});
+  globalThis.document?.addEventListener?.('visibilitychange',()=>{
+    if(!cast)return;
+    const now=performance.now();
+    if(cast.phase==='fight')cast.fightAt=now;
+    if(cast.phase==='bite')cast.biteFrame=now;
+  },{signal});
   function approach(f){
     cast.swimmer={...f};cast.begin=performance.now();cast.phase='approach';
     cast.cm=f.cm;effects.choose(f.id,cast.cm);
@@ -617,8 +621,8 @@ export function mountShoreAngling(T,scene,world,M,terrain,keep,trial,pantry,sign
         const fight=cast.fight;
         // Do not advance several seconds of peril for a single dropped frame.
         // The player must be able to see a turn before being asked to answer it.
-        const dt=Math.min(.32,Math.max(0,(now-cast.fightAt)/1000));cast.fightAt=now;
-        const outcome=advanceContest(fight,dt);
+        const dt=globalThis.document?.hidden?0:Math.max(0,(now-cast.fightAt)/1000);cast.fightAt=now;
+        const outcome=advanceDrawnContest(fight,dt);
         if(outcome==='playing' && fight.control==='wind' && now-(fight.lastStroke??now)>720){
           pose('reel',cast);fight.lastStroke=now;
         }
@@ -629,7 +633,8 @@ export function mountShoreAngling(T,scene,world,M,terrain,keep,trial,pantry,sign
         }else play?.update(fight);
       }
       if(cast.phase==='bite'){
-        cast.biteRemaining-=Math.min(350,Math.max(0,now-cast.biteFrame));cast.biteFrame=now;
+        if(!globalThis.document?.hidden)cast.biteRemaining-=Math.min(650,Math.max(0,now-cast.biteFrame));
+        cast.biteFrame=now;
         if(cast.biteRemaining<=0){escapeLine('魚が餌をはなしたよ。浮きが沈んだら「ひく・巻く」。');return;}
       }
       if(cast.phase==='wait'){
