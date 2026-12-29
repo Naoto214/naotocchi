@@ -18,7 +18,7 @@ export function crabRefuge(bank,surfaceY,studyZ,wading=false) {
 }
 
 export function roughCrabShore(env,air){
-  return env.weather==='snow' || env.weather==='storm' || env.weather==='rain' && (air?.wind??0)>1.38;
+  return env.weather==='snow' || env.weather==='storm' || env.weather==='thunder' || env.weather==='rain' && (air?.wind??0)>1.38;
 }
 
 // An undisturbed individual is already feeding when a walker first sees it.

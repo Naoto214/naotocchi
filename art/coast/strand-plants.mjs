@@ -260,7 +260,7 @@ export function strandForestFloor(face,fern) {
 // Beach morning-glory grows on long salt-tolerant runners above the wrack line.
 // Kidney-shaped folded leaves stay close to the sand. The flared pink corollas
 // open by daylight, leaving folded buds at dusk and papery seed cases in autumn.
-export function beachBindweed(face) {
+export function beachBindweed(face, flowers) {
   const tau=Math.PI*2;
   function blade(x,y,z,a,size) {
     const c=Math.cos(a),s=Math.sin(a);
@@ -279,6 +279,7 @@ export function beachBindweed(face) {
       z+scale*(r*Math.sin(theta)+.28*s*h)];
     const bowl=(i,neck)=>local(neck?.023:(i%2?.142:.162),angle+tau*i/10,neck?.104:(i%2?.266:.284));
     const throat=local(0,0,.122),stem=local(0,0,.024);
+    flowers?.push(local(0,0,.218));
     for(let i=0;i<10;i++){
       const neck=bowl(i,true),next=bowl(i+1,true),rim=bowl(i,false),other=bowl(i+1,false);
       face(stem,neck,next,'#83945b',0,6);face(throat,neck,next,'#ead486',0,6);

@@ -174,11 +174,15 @@ export function addForeshore(THREE, scene, world, M, terr, keep) {
     // Keep the original single opaque submission. Wet toes and sunlit,
     // scoured tops share a continuous material across the joined beds.
     const material=granite.material;
-    material.customProgramCacheKey=()=>'salt-strand-granite-1';
+    const living=!!world.harbour.artStudy.coastLiving;
+    material.customProgramCacheKey=()=>living?'salt-strand-granite-2':'salt-strand-granite-1';
+    const showers={value:0};
+    material.userData.showers=showers;
     material.onBeforeCompile=shader=>{
+      shader.uniforms.reefRain=showers;shader.uniforms.reefSurge=pulse;
       shader.vertexShader='varying vec3 shoreStone;\n'+shader.vertexShader
         .replace('#include <begin_vertex>','#include <begin_vertex>\nshoreStone=position;');
-      shader.fragmentShader='varying vec3 shoreStone;\n'+shader.fragmentShader
+      shader.fragmentShader='varying vec3 shoreStone; uniform float reefRain,reefSurge;\n'+shader.fragmentShader
         .replace('#include <color_fragment>',`#include <color_fragment>
           vec3 p=shoreStone;
           float bed=p.y*.20+p.z*.052-p.x*.028+.52*sin(p.z*.055+p.x*.031);
@@ -186,6 +190,15 @@ export function addForeshore(THREE, scene, world, M, terr, keep) {
           float cleavage=(1.-smoothstep(.035,.22,abs(sin(bed))))*antialias;
           float quartz=smoothstep(.952,.998,cos(bed*.56+.7*sin(p.x*.033)+.5*sin(p.z*.108)))*antialias;
           float stain=1.-smoothstep(4.,13.+3.*sin(p.z*.079+p.x*.044),p.y);
+          ${living?`
+          // Brown-green algae take hold in connected joints under the splash
+          // line. High, convex faces stay pale and show drying runnels.
+          float joint=.55*sin(p.z*.093+p.x*.056+.63*sin(p.x*.049))+.45*cos(p.x*.067-p.z*.037);
+          float coat=(1.-smoothstep(7.,17.,p.y+joint*5.))*smoothstep(.26,.79,joint);
+          float film=1.-smoothstep(2.,6.,abs(p.y-6.-reefSurge*1.4-3.*joint));
+          stain=max(stain,max(.32*film,.36*reefRain));
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.160,.197,.103),.47*coat);
+          `:''}
           diffuseColor.rgb*=mix(vec3(.98,.98,1.),vec3(.60,.71,.69),stain)*(1.-.17*cleavage);
           diffuseColor.rgb+=vec3(.19,.17,.14)*quartz*(1.-.6*stain);`)
         .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.28,stain);');
@@ -230,6 +243,7 @@ export function addForeshore(THREE, scene, world, M, terr, keep) {
   const buoys=coloredMesh(markerPos,markerCol,'buoys');
   return (air,seconds,env,player) => {
     updateSedge?.(air,seconds,env,player);
+    if(granite.material.userData.showers)granite.material.userData.showers.value=air?.rain??0;
     t.value=seconds;
     wind.value=air?.wind ?? 1;
     pulse.value=shorelinePulse(seconds);

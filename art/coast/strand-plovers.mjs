@@ -1,42 +1,53 @@
+import {shorelinePulse} from '../../world-atmosphere.mjs';
+
 // The two feeding grounds are on dry sand along the same coastal walk.
 // The bird runs upshore when a walker closes in, then flies to the other patch.
 const feedingZ = 5435;
 const turn = 2 * Math.PI;
 
-export function ploverPatches(bank) {
+export function ploverPatches(bank,tidal=false) {
   return [0, 1].map(side => {
     const z = feedingZ + side * 52;
-    return {x: bank(z) + 87 + side * 26, z};
+    return {x: bank(z) + (tidal ? 22 + side * 14 : 87 + side * 26), z};
   });
 }
 
 export function spendsDayOnStrand(env) {
-  return env.time !== 'night' && env.weather !== 'snow' && env.weather !== 'storm';
+  return env.time !== 'night' && env.weather !== 'snow' && env.weather !== 'storm' && env.weather !== 'thunder';
 }
 
 export function createPloverWalk(patches, individual) {
   let side = individual, elapsed = 0, airborne = false, previous = null, walked = 0;
   let perchedSince = 0, from = null, to = null;
   const pose = {x: 0, z: 0, height: 0, yaw: 0, peck: 0, flying: false, phase: 0};
-  function feed(seconds) {
+  function feed(seconds,waterClock=0,env) {
     const phase = seconds * .34 + individual * 2.6;
     pose.x = patches[side].x + 12 * Math.sin(phase);
     pose.z = patches[side].z + individual * 16 + 16 * Math.cos(phase * .64);
-    pose.yaw = Math.atan2(-10.24 * Math.sin(phase * .64), 12 * Math.cos(phase));
+    let vx=4.08*Math.cos(phase),vz=-3.48*Math.sin(phase*.64);
+    let surge=0;
+    if(env){
+      // Run up as the film arrives. Probe the newly exposed sand on the ebb.
+      const age=waterClock-.14*individual,stretch=env.weather==='rain'?17:13;
+      surge=shorelinePulse(age);
+      pose.x+=stretch*surge;
+      vx+=stretch*(shorelinePulse(age+.035)-surge)/.035;
+    }
+    pose.yaw=Math.atan2(vz,vx);
     pose.height = .25 * Math.abs(Math.sin(phase * 4.8));
-    pose.peck = Math.pow(Math.max(0, Math.sin(phase * 2.6)), 5);
+    pose.peck = Math.pow(Math.max(0, Math.sin(phase * 2.6)), 5)*(1-Math.max(0,surge));
   }
-  return function step(seconds, player) {
+  return function step(seconds, player, env) {
     const dt = previous === null ? 0 : Math.min(.35, Math.max(0, seconds - previous));
     previous = seconds;
     walked += dt;
     if (!airborne) {
-      feed(walked);
+      feed(walked,seconds,env);
       if (walked - perchedSince > 1.1 && Math.hypot(player.x - pose.x, player.z - pose.z) < 53) {
         from = {x: pose.x, z: pose.z};
         side = 1 - side;
         // Use the foraging pose at landing time so the last wingbeat joins the walk.
-        feed(walked + 2.65);
+        feed(walked + 2.65,seconds+2.65,env);
         to = {x: pose.x, z: pose.z};
         airborne = true;
         elapsed = 0;
@@ -52,7 +63,7 @@ export function createPloverWalk(patches, individual) {
       pose.height = 59 * arc;
       pose.peck = 0;
       pose.phase = elapsed * 3.6 * turn + individual;
-      if (u === 1) { airborne = false; perchedSince = walked; feed(walked); }
+      if (u === 1) { airborne = false; perchedSince = walked; feed(walked,seconds,env); }
     }
     pose.flying = airborne;
     return pose;
@@ -108,7 +119,7 @@ function plumage(T, keep) {
 }
 
 // Pale, forked impressions lead from the dry beach down to the feeding birds.
-function addFootprints(T, scene, keep, patch, surfaceY) {
+function addFootprints(T, scene, keep, patch, surfaceY, tidal) {
   const path = [];
   for (let step = 0; step < 22; step++) {
     const u = step/21, x = patch.x + 141 - 116*u + 5*Math.sin(step*.84);
@@ -121,17 +132,49 @@ function addFootprints(T, scene, keep, patch, surfaceY) {
       }
     }
   }
-  const geometry=keep(new T.BufferGeometry());
-  geometry.setAttribute('position',new T.Float32BufferAttribute(path,3));
-  geometry.computeVertexNormals();
-  const material=keep(new T.MeshLambertMaterial({color:'#a08b6e', side:T.DoubleSide, polygonOffset:true, polygonOffsetFactor:-2}));
-  const stamps = new T.Mesh(geometry,material);
-  stamps.name = 'life:plover-tracks'; scene.add(stamps);
-  return {stamps, tip:{x:patch.x+139,z:patch.z-86}};
+  const geometry=keep(new T.BufferGeometry()),trackVertices=path.length/3;
+  const shadeVertices=tidal?2*8*3:0;
+  const pos=new T.Float32BufferAttribute(path.concat(Array(shadeVertices*3).fill(0)),3);
+  geometry.setAttribute('position',pos);
+  let colors;
+  const material=tidal?keep(new T.MeshBasicMaterial({
+    vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide,
+    polygonOffset:true,polygonOffsetFactor:-2
+  })):keep(new T.MeshLambertMaterial({color:'#a08b6e',side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2}));
+  if(tidal){
+    colors=new T.Uint8BufferAttribute(new Uint8Array((trackVertices+shadeVertices)*4),4,true);
+    const tone=new T.Color('#6d5845');
+    for(let i=0;i<trackVertices;i++)colors.setXYZW(i,tone.r,tone.g,tone.b,.46+.1*Math.sin(i/9));
+    geometry.setAttribute('color',colors.setUsage(T.DynamicDrawUsage));
+    pos.setUsage(T.DynamicDrawUsage);
+    // Dynamic contact patches remain inside the same small walkable beach.
+    const centre=new T.Vector3(patch.x,surfaceY(patch.x,patch.z),-patch.z);
+    geometry.boundingSphere=new T.Sphere(centre,300);
+  }else geometry.computeVertexNormals();
+  const stamps=new T.Mesh(geometry,material);
+  stamps.name='life:plover-tracks';scene.add(stamps);
+  function contact(index,p,y){
+    if(!tidal)return;
+    const softness=Math.max(.16,1-p.height/72),rx=10+4*(1-softness),rz=5.4+3*(1-softness);
+    let at=trackVertices+index*24;
+    for(let k=0;k<8;k++){
+      pos.setXYZ(at,p.x,y+.55,-p.z);colors.setXYZW(at++, .094,.080,.060,.28*softness);
+      for(let side=0;side<2;side++){
+        const a=(k+side)*turn/8,u=rx*Math.cos(a),v=rz*Math.sin(a);
+        const x=p.x+u*Math.cos(p.yaw)-v*Math.sin(p.yaw),z=p.z+u*Math.sin(p.yaw)+v*Math.cos(p.yaw);
+        pos.setXYZ(at,x,y+.56,-z);colors.setXYZW(at++,.094,.080,.060,0);
+      }
+    }
+    pos.needsUpdate=true;colors.needsUpdate=true;
+  }
+  function showContacts(on){
+    if(tidal)geometry.setDrawRange(0,trackVertices+(on?shadeVertices:0));
+  }
+  return {stamps,contact,showContacts,tip:{x:patch.x+139,z:patch.z-86}};
 }
 
-export function addStrandPlovers(T, scene, keep, patches, surfaceY) {
-  const {stamps,tip} = addFootprints(T,scene,keep,patches[0],surfaceY);
+export function addStrandPlovers(T, scene, keep, patches, surfaceY,tidal=false) {
+  const {stamps,tip,contact,showContacts} = addFootprints(T,scene,keep,patches[0],surfaceY,tidal);
   const geometry = plumage(T,keep);
   const material = keep(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
   const group = new T.Group();
@@ -140,15 +183,18 @@ export function addStrandPlovers(T, scene, keep, patches, surfaceY) {
     const bird = new T.Mesh(geometry,material);
     bird.scale.setScalar(i ? 1.05 : 1.17);
     group.add(bird);
-    return {bird,step:createPloverWalk(patches,i),pose:null};
+    return {bird,index:i,step:createPloverWalk(patches,i),pose:null};
   });
   function update(seconds,player,env){
     stamps.visible = Math.hypot(player.x-tip.x,player.z-tip.z)<530 && env.weather!=='snow';
     group.visible = spendsDayOnStrand(env) && Math.hypot(player.x-patches[0].x,player.z-patches[0].z)<1000;
+    showContacts(group.visible);
     if (!group.visible) return;
     for(const member of flock) {
-      const {bird,step}=member, p=member.pose=step(seconds,player);
-      bird.position.set(p.x,surfaceY(p.x,p.z)+p.height,-p.z);
+      const {bird,step}=member, p=member.pose=step(seconds,player,tidal?env:undefined);
+      const sand=surfaceY(p.x,p.z);
+      bird.position.set(p.x,sand+p.height,-p.z);
+      if(stamps.visible)contact(member.index,p,sand);
       bird.rotation.set(0,p.yaw,-.24*p.peck,'YXZ');
       const weight = p.flying ? Math.min(1,p.height*.15) : 0;
       const sweep = .5+.5*Math.sin(p.phase);

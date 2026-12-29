@@ -1,4 +1,5 @@
 import { barkSweep, strandParasol, strandGroundcover, strandSocket, strandRest, strandForestFloor, beachBindweed } from './strand-plants.mjs';
+import {dunePollinators} from './dune-pollinators.mjs';
 import {addStrandLighthouse,addStrandDeposits} from './strand-masonry.mjs';
 
 // Coastal palms keep the existing trunk anchors used by navigation and camera collision.
@@ -589,8 +590,9 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
   if(living)for(const fern of [false,true]){
     const mesh=model();strandForestFloor(mesh.face,fern);plants.push(mesh.finish());
   }
+  const flowerMouths=[],pollinatorPatches=[];
   if(living){
-    const mesh=model();beachBindweed(mesh.face);plants.push(mesh.finish());
+    const mesh=model();beachBindweed(mesh.face,flowerMouths);plants.push(mesh.finish());
   }
   const marketFloor=harborLife?world.harbour.artStudy.marketStall:null;
   const marketCos=Math.cos(marketFloor?.yaw??0),marketSin=Math.sin(marketFloor?.yaw??0);
@@ -939,6 +941,14 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
         const dz=(yAt(s.x,s.z+16)-yAt(s.x,s.z-16))/32, e=temp.matrix.elements;
         e[1]=dx*e[0]-dz*e[2];e[9]=dx*e[8]-dz*e[10];e[13]+=.75;
       }
+      if(row.type==='grass' && row.variant===6 && i===0){
+        // Nectar and wings share the same sloping transform as the visible flower.
+        const pair=flowerMouths.map(([x,y,z])=>{
+          const p=new T.Vector3(x,y,z).applyMatrix4(temp.matrix);
+          return {x:p.x,y:p.y,z:-p.z};
+        });
+        pair.phase=(Math.abs(s.x*.13+s.z*.017)%2);pollinatorPatches.push(pair);
+      }
       temp.matrix.toArray(row.matrices,i*16);
       const reach=s.scale*.95+12;
       if(row.type==='palm' || row.type==='laurel'){
@@ -980,6 +990,32 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
     rests.forEach((geo,i)=>batch('seating',i,geo,false));
     bases.forEach((geo,i)=>batch('ballast',i,geo,false));
   }
+  // Store contiguous index ranges once. A hidden leaf or petal then costs
+  // neither a vertex invocation nor a shadow triangle. Switches reuse the
+  // same GPU buffers, even after many changes of season or weather.
+  const seasonalMeshes=[];
+  if(living && crown)for(const g of [...crown,plants[6]]){
+    const tag=g.getAttribute('isBlossom'),source=g.index?.array;
+    const leaf=[],shed=[],petal=[],bud=[],seed=[];
+    for(let i=0,n=source?.length??tag.count;i<n;i+=3){
+      const a=source?source[i]:i,b=source?source[i+1]:i+1,c=source?source[i+2]:i+2;
+      const type=tag.getX(a);
+      const row=type===4?shed:type===6?petal:type===7?bud:type===8?seed:leaf;
+      row.push(a,b,c);
+    }
+    let ranges;
+    if(petal.length){
+      const closedAt=leaf.length+petal.length,seedAt=closedAt+leaf.length+bud.length;
+      g.setIndex(leaf.concat(petal,leaf,bud,leaf,seed));
+      ranges=[[0,closedAt],[closedAt,leaf.length+bud.length],[seedAt,leaf.length+seed.length],[0,0]];
+    }else if(shed.length){
+      g.setIndex(leaf.concat(shed));
+      ranges=[[0,leaf.length+shed.length],[0,leaf.length+shed.length],[0,leaf.length+shed.length],[0,leaf.length]];
+    }
+    if(ranges)seasonalMeshes.push({g,ranges});
+  }
+  const updateInsects=dunePollinators(T,scene,keep,pollinatorPatches);
+  let previousBloom;
   let lastBand,lastColumn,lastWinter;
   const frustum=new T.Frustum(),projection=new T.Matrix4(),cameraPose=new T.Vector3(Infinity,0,0),orientation=new T.Quaternion();
   let lastAspect;
@@ -1000,7 +1036,13 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
     if(living){
       dampAndSnow.value.set(Math.max(0,Math.min(1,air?.rain??0)),env?.season==='winter' && env?.weather==='snow'?1:0);
       flowering.value=growth.value<2 && (env?.time==='morning'||env?.time==='day') &&
-        env?.weather!=='rain' && env?.weather!=='storm' && env?.weather!=='snow'?1:0;
+        env?.weather!=='rain' && env?.weather!=='storm' && env?.weather!=='snow' && env?.weather!=='thunder'?1:0;
+      const show=growth.value===3?3:growth.value===2?2:flowering.value?0:1;
+      if(previousBloom!==show){
+        previousBloom=show;
+        for(const {g,ranges} of seasonalMeshes)g.setDrawRange(...ranges[show]);
+      }
+      if(player)updateInsects(seconds,player,flowering.value,air?.wind??0,camera);
     }
     const band=Math.floor((player?.z??4450)/650);
     const column=harborLife?Math.floor((player?.x??1050)/480):0;

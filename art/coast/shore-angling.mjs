@@ -118,16 +118,24 @@ function makeShoals(T,scene,keep,world,M){
   const forms=new T.InstancedBufferAttribute(new Float32Array(56),1).setUsage(T.DynamicDrawUsage);
   geo.setAttribute('fishForm',forms);
   const mat=keep(new T.MeshBasicMaterial({color:'#234e51',transparent:true,opacity:.70,side:T.DoubleSide,depthWrite:false}));
-  const waterTime={value:0};
+  const waterTime={value:0},sunOnWater={value:1};
   mat.onBeforeCompile=shader=>{
-    shader.uniforms.shoreTime=waterTime;
-    shader.vertexShader='uniform float shoreTime; attribute float fishForm; attribute vec3 shape1,shape2,shape3,shape4;\n'+shader.vertexShader.replace(
+    shader.uniforms.shoreTime=waterTime;shader.uniforms.shoalLight=sunOnWater;
+    shader.vertexShader='varying vec3 fishSkin; uniform float shoreTime; attribute float fishForm; attribute vec3 shape1,shape2,shape3,shape4;\n'+shader.vertexShader.replace(
       '#include <begin_vertex>', `#include <begin_vertex>
       if(fishForm>.5)transformed=fishForm<1.5?shape1:fishForm<2.5?shape2:fishForm<3.5?shape3:shape4;
+      float broadside=abs(normalize(instanceMatrix[0].xz).y);
+      fishSkin=vec3(transformed.x/17.,transformed.z/7.,smoothstep(.69,.98,broadside)*step(2.5,fishForm)*(1.-step(3.5,fishForm)));
       float beat=shoreTime * (fishForm>2.5?4.0:2.9) + instanceMatrix[3].z * .043;
       float tail=smoothstep(0.0,1.0,-transformed.x/17.0);
       if(fishForm>1.5&&fishForm<2.5)transformed.z*=1.+.08*sin(beat);
       else transformed.z+=tail*tail*1.7*sin(beat+tail*.9);`);
+    shader.fragmentShader='varying vec3 fishSkin; uniform float shoalLight;\n'+shader.fragmentShader.replace(
+      '#include <color_fragment>',`#include <color_fragment>
+      float shoulder=smoothstep(-.62,-.23,fishSkin.x)*(1.-smoothstep(.52,.88,fishSkin.x));
+      float silver=(1.-smoothstep(.055,.24,abs(fishSkin.y-.15)))*shoulder*fishSkin.z*shoalLight;
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.27,.46,.40),.59*silver);
+      diffuseColor.a*=.88+.12*shoulder;`);
   };
   const mesh=new T.InstancedMesh(geo,mat,56);mesh.name='coast:swimming-shadows';mesh.frustumCulled=false;
   mesh.renderOrder=4;mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);scene.add(keep(mesh));
@@ -154,15 +162,28 @@ function makeShoals(T,scene,keep,world,M){
           const seed=band*17+j*7,z=band*165+32+j*21;
           if(!world.harbour.walkBeyond && (z<0||z>world.len))continue;
           const across=48+((band%4+4)%4)*12+j*96;
-          group.push({x:M.shoreX(world,z)-across,z,seed,phase:seed*1.63});
+          const x=M.shoreX(world,z)-across,phase=seed*1.63;
+          group.push({x,z,seed,phase});
+          // Along open stretches small silver fish travel together. Each
+          // follower is separately hookable and keeps its own escape response.
+          if(j===0 && band%3===0)for(const follower of [-1,1]){
+            group.push({x:x-16+3*follower,z:z+follower*18,seed,
+              phase:phase+follower*.32,follower:true});
+          }
         }
         bands.set(band,group);
       }
       nearby.push(...bands.get(band));
     }
   }
+  let lastFoot;
   function update(t,player,env,reserved){
+    let changedForms=false;
     active.length=0;waterTime.value=t;
+    sunOnWater.value=env.time==='night'?.04:env.weather==='rain'||env.weather==='storm'||env.weather==='thunder'?.3:1;
+    const foot=player.coastFoot;
+    const splash=foot!==lastFoot && foot?.wet && player.deckHeight==null;
+    lastFoot=foot;
     if((!world.harbour.walkBeyond && (player.z<0||player.z>world.len)) || Math.abs(player.x-M.shoreX(world,player.z))>1050){
       mesh.visible=false;mesh.count=0;return;
     }
@@ -172,21 +193,45 @@ function makeShoals(T,scene,keep,world,M){
       if(!spot.water)spot.water=fishingWater(world,M,spot,spot.x,spot.z);
       if(spot.water.error)continue;
       const id=shoalSpecies(spot.water.zone,env,spot.seed),form=formsBySpecies[id]||0;
+      if(spot.follower && id!=='iwashi' && id!=='aji' && id!=='saba')continue;
       const t0=t*speeds[form],a=t0+spot.phase+(form===1||form===4?.72:.24)*Math.sin(t0+spot.phase);
       const sweep=form===1?10:form===4?14:form===3?31:23,side=form===1?6:13;
-      const x=spot.x+sweep*Math.sin(a),z=spot.z+side*Math.cos(a)+3*Math.sin(2*a);
+      let x=spot.x+sweep*Math.sin(a),z=spot.z+side*Math.cos(a)+3*Math.sin(2*a);
+      const rate=speeds[form]*(1+(form===1||form===4?.72:.24)*Math.cos(t0+spot.phase));
+      let vx=rate*sweep*Math.cos(a),vz=rate*(-side*Math.sin(a)+6*Math.cos(2*a));
+      if(splash && (spot.dashedAt===undefined || t-spot.dashedAt>1.6)){
+        const dx=x-foot.x,dz=z-foot.z,d=Math.hypot(dx,dz);
+        if(d<82){
+          // Flee a nearby splash in a short arc out to water. A dry foot,
+          // a still angler, and a rod above a pier leave this shoal alone.
+          const distance=(1-d/82)*(form===1?20:35);
+          spot.dashedAt=t;spot.dashX=-Math.max(.28,Math.abs(dx)/(d||1))*distance;
+          spot.dashZ=dz/(d||1)*distance;
+        }
+      }
+      const u=(t-spot.dashedAt)/1.6;
+      if(u>=0 && u<1){
+        const back=1-u,offset=9.4815*u*back**3,velocity=9.4815/1.6*back**2*(1-4*u);
+        x+=spot.dashX*offset;z+=spot.dashZ*offset;
+        vx+=spot.dashX*velocity;vz+=spot.dashZ*velocity;
+      }
       if(M.coastWadeDepth(world,x,z)<6)continue;
-      const length=id==='tachiuo'?1.86:id==='iwashi'?.73:id==='suzuki'||id==='saba'?1.32:id==='kasago'?.88:1;
+      const length=(id==='tachiuo'?1.86:id==='iwashi'?.73:id==='suzuki'||id==='saba'?1.32:id==='kasago'?.88:1)*(spot.follower?.83:1);
       pose.position.set(x,1.5,-z);
-      pose.rotation.y=Math.atan2(-side*Math.sin(a)+6*Math.cos(2*a),sweep*Math.cos(a));
+      pose.rotation.y=Math.atan2(vz,vx);
       pose.scale.set(length,1,id==='tachiuo'?.65:id==='kurodai'?1.15:1);pose.updateMatrix();
-      forms.setX(active.length,form);mesh.setMatrixAt(active.length,pose.matrix);
+      if(forms.getX(active.length)!==form){forms.setX(active.length,form);changedForms=true;}
+      mesh.setMatrixAt(active.length,pose.matrix);
       const sample=samples[active.length];
       sample.x=x;sample.z=z;sample.id=id;sample.spot=spot;sample.water=spot.water;
       active.push(sample);
       if(active.length===56)break;
     }
-    mesh.count=active.length;mesh.visible=mesh.count>0;mesh.instanceMatrix.needsUpdate=true;forms.needsUpdate=true;
+    mesh.count=active.length;mesh.visible=mesh.count>0;
+    if(mesh.visible){
+      mesh.instanceMatrix.clearUpdateRanges();mesh.instanceMatrix.addUpdateRange(0,16*mesh.count);mesh.instanceMatrix.needsUpdate=true;
+      if(changedForms){forms.clearUpdateRanges();forms.addUpdateRange(0,mesh.count);forms.needsUpdate=true;}
+    }
   }
   return {update,nearest(target){
     let found=null,distance=95;

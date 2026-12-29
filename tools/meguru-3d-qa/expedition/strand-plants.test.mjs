@@ -185,3 +185,32 @@ test('living strand runners follow the slope, close flowers at dusk or in rain a
   assert.equal(runner.visible,true);
   assert.ok(runner.count>0);
 });
+
+test('day visitors land in real flower mouths while unopened parts and winter leaves leave the GPU draw range',()=>{
+  const scene=new T.Scene(),layout={...world,harbour:{...world.harbour,artStudy:{harborLife:true,coastLiving:true}}};
+  const draw=addGroves(api,scene,layout,shore,{surfaceY:(x,z)=>19+.06*x+.035*z},v=>v,[palm]);
+  const runner=scene.children.find(o=>o.isInstancedMesh && o.geometry.attributes.isBlossom?.array.includes(6));
+  const butterflies=scene.getObjectByName('life:dune-coppers');
+  const laurel=scene.children.find(o=>o.name==='groves:laurel');
+  function climate(time,season='spring',weather='sunny'){draw({wind:.3},2,{season,time,weather},{x:116,z:370});}
+  function tags(g){
+    const t=g.attributes.isBlossom,ix=g.index.array,r=g.drawRange;
+    return new Set(ix.slice(r.start,r.start+r.count).map(v=>t.getX(v)));
+  }
+  climate('morning');
+  assert.deepEqual(tags(runner.geometry),new Set([9,6]));
+  assert.ok(butterflies.isInstancedMesh && butterflies.visible && butterflies.count>0);
+  const m=new T.Matrix4();butterflies.getMatrixAt(0,m);
+  const [x,y,z]=m.elements.slice(12,15);
+  assert.equal(scene.userData.butterflyNearby({x,z:-z}),true);
+  assert.equal(scene.userData.butterflyNearby({x:x+10000,z:-z}),false);
+  assert.ok(y>(19+.06*x-.035*z) && y<70+.06*x-.035*z,'the butterfly is above the tilted dune');
+  climate('evening');
+  assert.equal(butterflies.visible,false);assert.equal(scene.userData.butterflyNearby({x,z:-z}),false);
+  assert.deepEqual(tags(runner.geometry),new Set([9,7]));
+  climate('day','summer','rain');assert.equal(butterflies.visible,false);
+  climate('day','autumn');assert.deepEqual(tags(runner.geometry),new Set([9,8]));
+  climate('day','winter','snow');assert.equal(runner.geometry.drawRange.count,0);
+  if(laurel)assert.ok(!tags(laurel.geometry).has(4));
+  climate('day');assert.deepEqual(tags(runner.geometry),new Set([9,6]));
+});

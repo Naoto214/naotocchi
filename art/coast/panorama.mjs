@@ -686,6 +686,16 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
            float shoreNear=projectionMatrix[3][2]/(projectionMatrix[2][2]-1.);
            if(shoreInland<2350. && shoreNear>20.01 && gl_Position.w>0.)
              gl_Position.z=max(gl_Position.z,-gl_Position.w+.0001);`);
+        const tidalBed=world.harbour.artStudy.coastLiving;
+        if(tidalBed){
+          shader.uniforms.coastRain=uniforms.rainfall;
+          shader.uniforms.coastSwash=uniforms.surf;
+          shader.vertexShader='varying vec2 seaBedXY;\n'+shader.vertexShader.replace(
+            '#include <begin_vertex>','#include <begin_vertex>\nseaBedXY=position.xz;');
+          shader.fragmentShader='varying vec2 seaBedXY; uniform float coastRain,coastSwash;\n'+shader.fragmentShader;
+          if(!baked)shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>',
+            '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.53,clamp((1.-smoothstep(4.,72.,sandInland))*.64+coastRain*.23,0.,1.));');
+        }
         shader.fragmentShader='varying float sandInland;\n'+shader.fragmentShader
           .replace('#include <map_fragment>',`
             #include <map_fragment>
@@ -695,6 +705,17 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
             shell*=.966+.050*sandRipple;
             float moisture=1.-smoothstep(7.,104.,sandInland);
             vec3 sand=mix(vec3(.99,.795,.55),vec3(.55,.392,.258),moisture);
+            ${tidalBed?`
+              // The heavier mineral fraction settles in thin, broken arcs as
+              // the swash drains. Keep this contour on the sand underfoot.
+              float bend=8.*sin(seaBedXY.y*.019)+4.*sin(seaBedXY.y*.057+seaBedXY.x*.012);
+              float runout=sandInland-bend;
+              float fringe=1.-smoothstep(1.2,5.5,abs(runout-31.));
+              float islands=smoothstep(.31,.81,grit+.17*sin(seaBedXY.y*.041));
+              float damp=1.-smoothstep(5.+coastSwash*2.,36.,runout);
+              sand*=1.-.105*damp-.079*coastRain;
+              sand=mix(sand,vec3(.32,.278,.219),.24*fringe*islands);
+            `:''}
             diffuseColor.rgb=sand*shell;
             ${world.hinterland?`
               float fleck=.88+.12*sin(vMapUv.x*4.1+1.9*sin(vMapUv.y*2.8));

@@ -121,3 +121,30 @@ test('a carried rod finds a bounded batch of moving fish past both chart ends an
   }
   signal.abort();
 });
+
+test('a wading splash scatters a passing fish; standing still lets it rejoin its original path',()=>{
+  function observer(){
+    const scene=new T.Scene(),controller=new AbortController();
+    const rig=mountShoreAngling(T,scene,world,M,terr,x=>x,{}, {current:{rod:false}},controller.signal,()=>{},()=>{});
+    return {rig,mesh:scene.getObjectByName('coast:swimming-shadows'),controller};
+  }
+  const normal=observer(),splash=observer(),z=5410,start={x:M.shoreX(world,z)+12,z};
+  const matrix=new T.Matrix4();
+  for(const o of [normal,splash])o.rig.update(500,start,sun);
+  const scores=[];
+  for(let i=0;i<normal.mesh.count;i++){
+    normal.mesh.getMatrixAt(i,matrix);
+    scores.push({i,x:matrix.elements[12],z:-matrix.elements[14]});
+  }
+  scores.sort((a,b)=>Math.hypot(a.x-start.x,a.z-start.z)-Math.hypot(b.x-start.x,b.z-start.z));
+  const swimmer=scores[0],p={...start,coastFoot:{x:swimmer.x+4,z:swimmer.z,wet:true}};
+  const dry={...start,coastFoot:{...p.coastFoot,wet:false}};
+  const sample=(m,i)=>[m.instanceMatrix.array[i*16+12],m.instanceMatrix.array[i*16+14]];
+  for(const [t,dashes] of [[500.01,false],[500.36,true],[502,false],[505,false]]){
+    normal.rig.update(t,dry,sun);splash.rig.update(t,p,sun);
+    const [x,z]=sample(normal.mesh,swimmer.i),[dx,dz]=sample(splash.mesh,swimmer.i);
+    if(dashes){assert.ok(dx<x-12);assert.ok(M.coastWadeDepth(world,dx,-dz)>=6);}
+    else assert.ok(Math.hypot(dx-x,dz-z)<.001,'no teleport, and one footfall is never replayed');
+  }
+  normal.controller.abort();splash.controller.abort();
+});

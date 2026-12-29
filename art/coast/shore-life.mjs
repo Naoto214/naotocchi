@@ -67,8 +67,8 @@ export function addShoreLife(T,scene,world,M,terr,keep,trial){
   const watchFlight=trial.wetlandFlight && makeFlightWatch(T,trial.wetlandFlight);
   const fireflies=world.hinterland && addMarshFireflies(T,scene,keep,world.hinterland,
     (x,z)=>terr.surfaceY(x,z),trial.wetlandFlight?.camera);
-  const patches=ploverPatches(z=>M.shoreX(world,z));
-  const plovers=addStrandPlovers(T,scene,keep,patches,(x,z)=>terr.surfaceY(x,z));
+  const patches=ploverPatches(z=>M.shoreX(world,z),!!study.coastLiving);
+  const plovers=addStrandPlovers(T,scene,keep,patches,(x,z)=>terr.surfaceY(x,z),!!study.coastLiving);
   const crab=addRockpoolCrab(T,scene,keep,study.z,z=>M.shoreX(world,z),(x,z)=>terr.surfaceY(x,z),!!study.coastLiving);
   if(crab.walkHeight)world.harbour.crabSurface=crab.walkHeight;
   const gear=trial.beachLife?null:fixedJettyGear(T,scene,keep,study,pier,world.harbour.dock.height);
@@ -134,6 +134,7 @@ export function addShoreLife(T,scene,world,M,terr,keep,trial){
     if(plovers.atTracks(p))return {life:'tracks',label:'砂の足あとをたどる',hint:'三つ指の小さな跡が水際へ続いている。'};
     if(plovers.watchable(p))return {life:'plover',label:'浜の小鳥を観察する',hint:'波のあとを走る小鳥が足を止めた。少し離れると、くちばしで砂を探る様子が見える。'};
     if(fireflies?.watchable())return {life:'fireflies',label:'ホタルの光を見守る',hint:'先に光った草むらから少し遅れて、川下の一群が灯った。'};
+    if(scene.userData.butterflyNearby?.(p))return {life:'butterfly',label:'花のチョウをみる',hint:'ハマヒルガオの花のそばで、だいだい色のはねがゆれている。'};
     if(watchFlight?.(p))return {life:'dragonfly',label:'水辺のトンボを観察する',hint:'青緑の細い体が、水の上でふっと向きを変えた。'};
     return null;
   }
@@ -142,6 +143,11 @@ export function addShoreLife(T,scene,world,M,terr,keep,trial){
       if(!visit.firefliesSeen)notes.record('川辺のホタル');
       visit.firefliesSeen=true;
       return '水際を低く飛ぶ小さな光。しばらく待つと向こうの岸辺にも、呼び交わすように灯った。';
+    }
+    if(action==='butterfly'){
+      if(!visit.butterflySeen)notes.record('ベニシジミ');
+      visit.butterflySeen=true;
+      return 'ベニシジミ。花の奥へ細い口をのばし、はねをそっと閉じた。';
     }
     if(action==='dragonfly'){
       if(visit.dragonflySeen)return '水面すれすれを飛んでは、また同じ流れに戻ってくる。四枚の翅がちらりと光った。';

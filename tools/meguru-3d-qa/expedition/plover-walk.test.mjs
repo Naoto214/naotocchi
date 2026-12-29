@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createPloverWalk, ploverPatches, spendsDayOnStrand} from '../../../art/coast/strand-plovers.mjs';
+import {shorelinePulse} from '../../../world-atmosphere.mjs';
 import {makeFieldNotes, fishmongerStory} from '../../../art/coast/field-notes.mjs';
 
 test('strand birds move continuously to the other beach when approached and resume feeding',()=>{
@@ -44,4 +45,17 @@ test('the fishmonger recognises either order of exploring the cave and watching 
   assert.match(fishmongerStory([bird],night),/洞の北壁/);
   assert.equal(fishmongerStory([bird,cave],night),fishmongerStory([cave,bird],night));
   assert.match(fishmongerStory([cave,bird],night),/今日の浜/);
+});
+
+test('tidal plovers forage in the swash band, follow the visible wave and feed on the ebb',()=>{
+  const patches=ploverPatches(()=>710,true),visitor={x:0,z:0};
+  const still=createPloverWalk(patches,0),tidal=createPloverWalk(patches,0);
+  assert.ok(patches[0].x-ploverPatches(()=>710)[0].x<-50);
+  for(let frame=0;frame<480;frame++){
+    const t=frame/30,wave=shorelinePulse(t);
+    const a=still(t,visitor),b=tidal(t,visitor,{time:'day',weather:'sunny'});
+    assert.ok(Math.abs(b.x-a.x-13*wave)<1e-9);
+    assert.ok(Math.abs(b.peck-a.peck*(1-Math.max(0,wave)))<1e-9);
+  }
+  assert.equal(spendsDayOnStrand({time:'day',weather:'thunder'}),false);
 });
