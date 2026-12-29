@@ -11,11 +11,16 @@ export function createLineContest(cm,range,trait,assisted=true){
 export function setReel(fight,control,event='tap'){
   if(fight.outcome!=='playing')return false;
   if(event==='up'){
-    if(control===fight.control)fight.held=false;
+    if(control===fight.control){
+      fight.held=false;
+      // A deliberate hold stops when the finger lifts. A quick tap still earns
+      // a small winding stroke for a player who cannot comfortably hold a button.
+      if(!fight.assisted && fight.elapsed-fight.heldAt>=.16){fight.control='rest';fight.stroke=0;}
+    }
     return false;
   }
   const changed=control!==fight.control || !fight.held && fight.stroke<=0;
-  fight.control=control;fight.held=event==='down';fight.stroke=.66;
+  fight.control=control;fight.held=event==='down';fight.heldAt=fight.elapsed;fight.stroke=.66;
   return changed;
 }
 function changePace(fight){

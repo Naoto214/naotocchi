@@ -127,6 +127,15 @@ test('reel input spends time against a moving fish and does not pay out for butt
   }
 });
 
+test('a held manual crank stops on finger-up, and a short tap turns it only briefly',()=>{
+  const fight=startFight(20,'kisu',false);
+  setReel(fight,'wind','down');advanceContest(fight,.38);setReel(fight,'wind','up');
+  assert.equal(fight.control,'rest');const reached=fight.progress;
+  advanceContest(fight,.40);assert.equal(fight.progress,reached);
+  setReel(fight,'wind','down');setReel(fight,'wind','up');advanceContest(fight,.68);
+  assert.ok(fight.progress>reached);assert.equal(fight.control,'rest');
+});
+
 test('a delayed frame lands on the next visible pace cue before paying damage for the next run',()=>{
   const line=startFight(fish.suzuki.cm[1],'suzuki');
   setReel(line,'wind');
