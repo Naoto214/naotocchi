@@ -15,7 +15,7 @@ const world=M.createSimulation({world3d:true,regionId:'sea',registry:M.buildRegi
 const terr={surfaceY:(x,z)=>2.2-M.coastWadeDepth(world,x,z)};
 const sun={season:'summer',time:'day',weather:'sunny'};
 
-test('the surveyed store lends and accepts rods and the same rod follows the player to any shore',()=>{
+test('a rod on loan stays packed throughout an ordinary walk and remains usable at every shore',()=>{
   const scene=new T.Scene(),signal=new AbortController(),pantry={current:{rod:false}};
   const angler=mountShoreAngling(T,scene,world,M,terr,x=>x,{},pantry,signal.signal,()=>{},()=>{});
   const kiosk=world.harbour.artStudy.tackleShop,clerk={x:kiosk.x,z:kiosk.z+65};
@@ -30,7 +30,9 @@ test('the surveyed store lends and accepts rods and the same rod follows the pla
     const p={x:M.shoreX(world,z)+15,z,heading:-Math.PI/2};
     angler.update(181,p,sun);
     assert.equal(angler.near(p).beach,'line-aim');
-    assert.ok(rod.visible&&Math.hypot(rod.position.x-p.x,rod.position.z+p.z)<35);
+    assert.equal(rod.visible,false);
+    assert.equal(scene.getObjectByName('coast:running-line').visible,false);
+    assert.equal(scene.getObjectByName('coast:fishing-float').visible,false);
     assert.ok(shadow.count>=2&&shadow.count<=56);
     const initial=Array.from(shadow.instanceMatrix.array.slice(0,16));
     angler.update(183,p,sun);
@@ -38,6 +40,35 @@ test('the surveyed store lends and accepts rods and the same rod follows the pla
   }
   pantry.current.rod=false;angler.update(185,clerk,sun);assert.equal(rod.visible,false);
   signal.abort();
+});
+
+test('using a loan brings out the rod, and stopping or walking stores all tackle without returning it',()=>{
+  const scene=new T.Scene(),controller=new AbortController();
+  const pantry={current:{rod:true},refresh(){return this.current;}};
+  const trial={camera:new T.PerspectiveCamera()},signal=controller.signal;
+  const tool=mountShoreAngling(T,scene,world,M,terr,v=>v,trial,pantry,signal,()=>{},()=>{});
+  class Control extends EventTarget {
+    style={};setAttribute(){} append(){} prepend(){} remove(){}
+  }
+  const wrap=new Control(),savedDoc=globalThis.document,savedWindow=globalThis.window;
+  globalThis.document={querySelector:()=>wrap,createElement:()=>new Control()};
+  globalThis.window=new EventTarget();
+  try{
+    const player={x:M.shoreX(world,5410)+9,z:5410,heading:-Math.PI/2};
+    const visible=name=>scene.getObjectByName('coast:'+name).visible;
+    const stowed=()=>assert.deepEqual(
+      ['borrowed-rod','running-line','fishing-float','float-ripple'].map(visible),[false,false,false,false]);
+    tool.update(1,player,sun);stowed();
+    tool.act('line-aim');tool.update(1.1,player,sun);
+    assert.equal(player.coastGesture.kind,'aim');assert.equal(visible('borrowed-rod'),true);
+    assert.equal(visible('running-line'),false);
+    tool.act('line-cancel');stowed();assert.equal(player.coastGesture,undefined);
+    tool.act('line-aim');tool.update(1.2,player,sun);
+    player.z+=12;tool.update(1.3,player,sun);stowed();
+    assert.equal(pantry.current.rod,true);
+    tool.act('line-aim');tool.update(1.4,player,sun);
+    controller.abort();stowed();assert.equal(trial.fitRodGrip,undefined);
+  }finally{globalThis.document=savedDoc;globalThis.window=savedWindow;controller.abort();}
 });
 
 test('casts use real shoal depth and reject sand, decks, rock shelves and unreachable water',()=>{

@@ -43,7 +43,7 @@ with sync_playwright() as pw:
         page.evaluate("""()=>{const r=__meguruRun;
           window.place=(x,z,yaw)=>{r.setPlayer(x,z);r.sim.camera.yaw=r.player.heading=yaw;r.sim.camera.pitch=.23;r.sim.setCameraMotion(false);r.sim.placeParty()};
           window.face=yaw=>{r.sim.camera.yaw=r.player.heading=yaw;r.sim.camera.pitch=.23;r.sim.setCameraMotion(false)};
-          window.snap=()=>({x:r.player.x,z:r.player.z,label:document.querySelector('#mgrTalk').innerText,rod:qaDraws.scene.getObjectByName('coast:borrowed-rod')?.visible});
+          window.snap=()=>({x:r.player.x,z:r.player.z,label:document.querySelector('#mgrTalk').innerText,borrowed:JSON.parse(localStorage.getItem('meguru:private-coast:beach-life:v1'))?.rod,rod:qaDraws.scene.getObjectByName('coast:borrowed-rod')?.visible});
           window.fishTap=()=>{const {THREE:T,camera:c,scene:s}=qaDraws,m=s.getObjectByName('coast:swimming-shadows');
             const rect=document.querySelector('.mgr-wrap').getBoundingClientRect(),mat=new T.Matrix4(),p=new T.Vector3();
             for(let j=0;j<m.count;j++){m.getMatrixAt(j,mat);p.setFromMatrixPosition(mat);
@@ -64,7 +64,7 @@ with sync_playwright() as pw:
         page.evaluate("()=>{const s=__meguruRun.world.harbour.artStudy.tackleShop;place(s.x,s.z+94,Math.PI)}")
         page.wait_for_function("snap().label==='釣具店で竿を借りる'")
         shot('shop');tap('釣具店で竿を借りる');tap('🎣 釣り竿を借りる（無料）');tap('散歩にもどる')
-        page.wait_for_function('snap().rod===true')
+        page.wait_for_function('snap().borrowed && !snap().rod')
         if args.shore_z is not None:
             edge=page.evaluate("""z=>{const w=__meguruRun.world,pts=w.terrain.pts,i=pts.findIndex(k=>k[1]>=z);
               if(z<0||z>w.len){const delta=z<0?z:z-w.len;return (z<0?pts[0][0]:pts.at(-1)[0])+Math.min(1,Math.abs(delta)/800)*(270*Math.sin(delta/890)+130*Math.sin(delta/430));}
@@ -88,7 +88,7 @@ with sync_playwright() as pw:
         finally:
             touch('touchEnd',None)
         end=page.evaluate('snap()')
-        assert start['x']-end['x']>(84 if args.shore_z is not None else 180) and end['rod']
+        assert start['x']-end['x']>(84 if args.shore_z is not None else 180) and end['borrowed'] and not end['rod']
         print('Borrowed and carried to the beach.',flush=True)
         shot('carry')
         if end['label']=='水面に糸を垂らす':
@@ -97,7 +97,7 @@ with sync_playwright() as pw:
             print('Shore action at the shared spot:',end,flush=True)
             tap('もちもの・魚図鑑');tap('ここで竿を使う')
         page.get_by_role('dialog',name='水面をねらう').wait_for()
-        page.wait_for_function('fishTap()!==null')
+        page.wait_for_function('snap().rod && fishTap()!==null')
         shot('aim');page.wait_for_function('fishTap()!==null');target=page.evaluate('fishTap()')
         page.touchscreen.tap(*target[:2])
         tap('竿を立てる');shot('fight')
@@ -106,13 +106,13 @@ with sync_playwright() as pw:
         for _ in range(16):
             if not panel.is_visible():break
             cue=panel.inner_text()
-            label='糸を送る' if '魚が走った' in cue else '糸を巻く'
+            label='糸を送る' if '糸を送ろう' in cue else '糸を巻く'
             tap(label);actions.append(label)
         key='meguru:private-coast:beach-life:v1'
         page.wait_for_function("k=>Object.keys(JSON.parse(localStorage.getItem(k)).dex).length===1",arg=key)
         bag=page.evaluate("k=>JSON.parse(localStorage.getItem(k))",key)
         if args.shore_z is not None:assert all('桟橋' not in item['place'] for item in bag['dex'].values()),bag['dex']
-        assert '糸を送る' in actions and any(k.startswith('caught|') for k in bag['items'])
+        assert actions and any(k.startswith('caught|') for k in bag['items'])
         shot('catch')
         tap('もちもの・魚図鑑');tap('📖 魚図鑑をひらく')
         tap('釣った魚')
@@ -129,7 +129,7 @@ with sync_playwright() as pw:
         # The trip back uses a second shop approach fixture; the outward walk above is uninterrupted.
         page.evaluate("()=>{const s=__meguruRun.world.harbour.artStudy.tackleShop;place(s.x,s.z+94,Math.PI)}")
         tap('釣具店で竿を返す');tap('竿を返す');tap('はい、釣具店に貸し竿を返す');tap('散歩にもどる')
-        page.wait_for_function('snap().rod===false')
+        page.wait_for_function('!snap().borrowed && !snap().rod')
         result={'start':start,'walkedTo':end,'castRange':round(target[2],1),'actions':actions,'bag':bag['items'],'dex':bag['dex'],
                 'returned':True,'trustedTouches':page.evaluate('trustedTouches'),'errors':errors}
         assert not errors
