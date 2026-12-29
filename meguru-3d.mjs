@@ -2980,7 +2980,7 @@ function create3DRenderer(M, o, onLost) {
       const phase=coastRestProgress(rest,performance.now(),animLv===0,a.coastBedRise?.began);
       const weight=phase*phase*(3-2*phase), seat=rest.fixture;
       const sitting=rest.kind==='chair'||rest.kind==='bench',tilt=rest.kind==='mat'?-.61:0;
-      // The approved sleeping art already contains its posture and proportions.
+      // The approved original art already contains its posture and proportions.
       const lift=coastRestSurface(rest,b.terr)-(tx?.pad||0)*size+Math.abs(Math.sin(tilt))*w*.35;
       m.position.set(a.x+(seat.x-a.x)*weight,m.position.y+(lift-m.position.y)*weight,
         -a.z+(a.z-seat.z)*weight);

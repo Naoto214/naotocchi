@@ -1968,7 +1968,7 @@
   },
   "index.html": {
     "before": "50d8fc108d17e1056e6d5b06c40437c36e2a3270",
-    "after": "055028ae8a55689c9cf383d102066332cc88e1c8",
+    "after": "93ffe337a3409551c3a3c7447f169dd4ee8fd045",
     "size": 73934,
     "reverse": [
       [
@@ -1990,7 +1990,7 @@
   },
   "meguru-3d.mjs": {
     "before": "77730cbcda43ecaed1a9c04a55177646553ccf06",
-    "after": "948d205191f46f5d95f0fafebdc8eb7b841bfbe5",
+    "after": "6c41e1c48645cba9a040e09895a9f26bc76eab5b",
     "size": 284570,
     "reverse": [
       [
@@ -3419,7 +3419,7 @@
   },
   "tools/pages/allowlist.json": {
     "before": "d2fd038c629e519092b2b829689db5c88edbd041",
-    "after": "ec89acfbddc46adfecb7c3266ec12f2f77cefbfd",
+    "after": "b2b2dcd623d1bfd59e7ccf5b8d785077e3f6a327",
     "size": 341254,
     "reverse": [
       [
