@@ -1,0 +1,236 @@
+{
+  "lastGameRevision": "12122b125f5ecf2dd82c774c1d89b8e58d356a72",
+  "diningGuide": {
+    "baselineOutside": {
+      "label": "海の家の波音食堂に到着",
+      "action": "💬 はなす",
+      "overlap": 0,
+      "x": 1004,
+      "z": 2164
+    },
+    "repeatedAfterViewUpdate": {
+      "outsideWall": {
+        "label": "← 左 海の家の表へ",
+        "action": "💬 はなす",
+        "overlap": 0,
+        "x": 1004,
+        "z": 2164
+      },
+      "atDoor": {
+        "label": "→ 右 海の家の戸口",
+        "action": "💬 はなす",
+        "overlap": 0,
+        "x": 1152.2,
+        "z": 1958
+      },
+      "inside": {
+        "label": "海の家の波音食堂に到着",
+        "action": "食堂の献立をみる",
+        "overlap": 0,
+        "x": 1131,
+        "z": 2222
+      }
+    }
+  },
+  "camera": {
+    "method": "同一位置と向き、通常の第三者視点。地形による視点制御とは別に、追従カメラの前景処理が静的形状の三角形に対して行ったレイ判定を計数。CPU時間・FPSの測定ではない。",
+    "points": [
+      {
+        "place": "海食洞の横",
+        "xz": [
+          125,
+          3910
+        ],
+        "rays45": 5,
+        "rays46": 0,
+        "draws45": 64,
+        "draws46": 64
+      },
+      {
+        "place": "浜辺の家の前",
+        "xz": [
+          584,
+          3980
+        ],
+        "rays45": 5,
+        "rays46": 0,
+        "draws45": 133,
+        "draws46": 132
+      },
+      {
+        "place": "魚市場の裏道",
+        "xz": [
+          1202,
+          4827
+        ],
+        "rays45": 24,
+        "rays46": 0,
+        "draws45": 102,
+        "draws46": 103
+      },
+      {
+        "place": "砂丘の林縁",
+        "xz": [
+          1028,
+          3100
+        ],
+        "rays45": 11,
+        "rays46": 3,
+        "draws45": 94,
+        "draws46": 94
+      },
+      {
+        "place": "岬の木立",
+        "xz": [
+          755,
+          6010
+        ],
+        "rays45": 10,
+        "rays46": 3,
+        "draws45": 64,
+        "draws46": 64
+      },
+      {
+        "place": "外港の桟橋",
+        "xz": [
+          900,
+          5290
+        ],
+        "rays45": 27,
+        "rays46": 0,
+        "draws45": 127,
+        "draws46": 127
+      }
+    ],
+    "sum45": 82,
+    "sum46": 6
+  },
+  "shorelineSimulation": {
+    "version": "v46",
+    "input": "actual simulation step, deterministic onscreen-pad axes, no teleports after initial placement, no renderer",
+    "from": [
+      -610,
+      120
+    ],
+    "intended": [
+      530,
+      7890
+    ],
+    "to": [
+      529.9889881346195,
+      7888.682636008539
+    ],
+    "steps": 2327,
+    "waypoints": 46,
+    "travelled": 9235.134558818063,
+    "simulatedSeconds": 53.005225268353676,
+    "wadingUnits": 1179.735451107318,
+    "maxWaterDepth": 13.955637246320414,
+    "maxPermitted": 27,
+    "wetFootfalls": 24,
+    "dryFootfalls": 168,
+    "maxPenetration": 0,
+    "stalls": [],
+    "stations": [
+      [
+        -610,
+        179
+      ],
+      [
+        -580,
+        1259
+      ],
+      [
+        -610,
+        2158
+      ],
+      [
+        -550,
+        2968
+      ],
+      [
+        -610,
+        3899
+      ],
+      [
+        529,
+        4439
+      ],
+      [
+        890,
+        5340
+      ],
+      [
+        830,
+        6750
+      ],
+      [
+        500,
+        7738
+      ]
+    ]
+  },
+  "beachFindsSandContact": {
+    "before": {
+      "strand-glass": -2.05,
+      "strand-green": -2.04,
+      "strand-amber": -1.97,
+      "strand-twine": -2.94,
+      "strand-cord": -3.05,
+      "strand-reel": -3.11,
+      "strand-can": -1.3,
+      "strand-wrack": -1.37
+    },
+    "after": {
+      "strand-glass": -0.55,
+      "strand-green": -0.55,
+      "strand-amber": -0.55,
+      "strand-twine": -0.55,
+      "strand-cord": -0.55,
+      "strand-reel": -0.55,
+      "strand-can": -0.55,
+      "strand-wrack": -0.55
+    },
+    "unit": "軸の中心ではなく、各漂着物の描画頂点から、直下の砂面までの最小高さ。負の値は砂に入っている深さ。"
+  },
+  "doorTouch": {
+    "engine": "Chromium SwiftShader, 390x844 tap / movement pad. Survey begins just outside each entrance.",
+    "walks": [
+      {
+        "id": "hut",
+        "building": "海の家",
+        "inside": true,
+        "outside": true,
+        "initial": {
+          "x": 1152.2,
+          "z": 1983,
+          "action": "💬 はなす",
+          "place": "浜辺の家の前",
+          "camera": "portHome",
+          "near": 12.679692599181706,
+          "frame": 11
+        },
+        "went": {
+          "x": 1152.2,
+          "z": 2063.5999999999995,
+          "action": "💬 はなす",
+          "place": "海の家",
+          "camera": "hut",
+          "near": 3.5,
+          "frame": 28
+        },
+        "back": {
+          "x": 1152.2,
+          "z": 1966.88,
+          "action": "💬 はなす",
+          "place": "海の家の前",
+          "camera": "hut",
+          "near": 12.180954606693266,
+          "frame": 45
+        },
+        "front": 2015
+      }
+    ],
+    "errors": []
+  }
+}
