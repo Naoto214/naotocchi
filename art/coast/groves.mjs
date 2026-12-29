@@ -34,6 +34,18 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
   const growth={value:1}, flowering={value:1}, dampAndSnow={value:new T.Vector2()};
   const sight={value:new T.Vector4(0,0,0,0)};
   const foliage=keep(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
+  // A cached sun map must lose precisely the shoots that the winter canopy
+  // sheds. Share one depth program for both species and both distances.
+  let crownDepth;
+  if(living){
+    crownDepth=keep(new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide}));
+    crownDepth.onBeforeCompile=shader=>{
+      shader.uniforms.groveSeason=growth;
+      shader.vertexShader='attribute float isBlossom; uniform float groveSeason;\n'+shader.vertexShader
+        .replace('#include <begin_vertex>','#include <begin_vertex>\nif(groveSeason==3. && isBlossom==4.)transformed=vec3(0.);');
+    };
+    crownDepth.customProgramCacheKey=()=>'coast-seasonal-crown-depth-1';
+  }
   let barkMap;
   if(harborLife){
     barkMap=keep(new T.TextureLoader().load(new URL('./surfaces/strand-bark.webp',import.meta.url).href));
@@ -915,6 +927,7 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
     if(!total)return;
     const instances=keep(new T.InstancedMesh(geometry,foliage,total));
     instances.name='groves:'+type+(far?':far':'');
+    if(crownDepth && (type==='palm'||type==='laurel'))instances.customDepthMaterial=crownDepth;
     // Cloth shades the sand underneath; the shadow map is already cached
     // with the specimen tree as the player moves through the site.
     if(harborLife && (type==='parasol' || type==='laurel' && variant===1))instances.castShadow=true;
@@ -967,6 +980,9 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
       camera.quaternion.angleTo(orientation)>.044 || lastAspect!==camera.aspect);
     const winter=env?.season==='winter';
     if(band===lastBand && column===lastColumn && !moved && winter===lastWinter)return;
+    if(living && lastWinter!==undefined && winter!==lastWinter){
+      for(const light of scene.children)if(light.isDirectionalLight && light.castShadow)light.shadow.needsUpdate=true;
+    }
     lastWinter=winter;
     if(viewCull){
       cameraPose.copy(camera.position);orientation.copy(camera.quaternion);lastAspect=camera.aspect;

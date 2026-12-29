@@ -129,7 +129,8 @@ test('wide ballast contacts the actual slope while the shade pole remains uprigh
 test('living strand runners follow the slope, close flowers at dusk or in rain and disappear in winter without moving the camera',()=>{
   const scene=new T.Scene(),layout={...world,harbour:{...world.harbour,artStudy:{harborLife:true,coastLiving:true}}};
   const surfaceY=(x,z)=>19+.06*x+.035*z;
-  const draw=addGroves(api,scene,layout,shore,{surfaceY},v=>v,[]);
+  const sun=new T.DirectionalLight();sun.castShadow=true;scene.add(sun);
+  const draw=addGroves(api,scene,layout,shore,{surfaceY},v=>v,[palm]);
   const runner=scene.children.find(o=>o.isInstancedMesh && o.geometry.attributes.isBlossom?.array.includes(6));
   assert.ok(runner);
   const stages=new Set(runner.geometry.attributes.isBlossom.array);
@@ -150,7 +151,15 @@ test('living strand runners follow the slope, close flowers at dusk or in rain a
   climate('summer','day','rain',.83);
   assert.equal(program.uniforms.strandFlowering.value,0);
   assert.equal(program.uniforms.strandWeather.value.x,.83);
+  const near=scene.getObjectByName('groves:palm'),far=scene.getObjectByName('groves:palm:far');
+  assert.ok(near.customDepthMaterial.isMeshDepthMaterial);
+  assert.equal(near.customDepthMaterial,far.customDepthMaterial);
+  const depth={uniforms:{},vertexShader:'#include <begin_vertex>'};
+  near.customDepthMaterial.onBeforeCompile(depth);
+  assert.equal(depth.uniforms.groveSeason,program.uniforms.groveSeason);
+  sun.shadow.needsUpdate=false;
   climate('winter','morning','snow');
+  assert.equal(sun.shadow.needsUpdate,true);
   assert.equal(program.uniforms.strandWeather.value.y,1);
   assert.equal(runner.visible,false);
   assert.equal(runner.count,0);
