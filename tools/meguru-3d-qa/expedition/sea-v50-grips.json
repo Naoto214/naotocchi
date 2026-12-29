@@ -1,0 +1,32 @@
+{
+  "edition": 50,
+  "method": "Three.js in Node with the real render rig, all 31 player species and eight stages at walking yaw 0. A level support plane, scale 92 and an equipped rental. Traverse each physical rod vertex after fitting it to the moving character. This does not establish clearance for every slope, animation frame or physical phone.",
+  "physicalDevice": false,
+  "rigs": {
+    "hand": 29,
+    "decal": 219,
+    "geometry": 0,
+    "unresolved": [],
+    "species": 31,
+    "stages": 248
+  },
+  "supportPlane": {
+    "count": 248,
+    "mostBuried": 0,
+    "marginal": [],
+    "unsupported": [],
+    "lineDuringWalk": false
+  },
+  "retestedRegression": {
+    "rig": "dandelion stage 3",
+    "oldMinimumY": -2.2,
+    "fixed": "Grip the same mouth surface nearer the butt on low-bodied walkers; after correction, no rod vertex fell below the level support plane."
+  },
+  "nearbySchool": {
+    "closeFullBodiesAtOnce": 3,
+    "distantSchoolDrawCalls": 1,
+    "shapeAndScaleLinkedToCatch": true,
+    "sprayCapacity": 48,
+    "ripplesCapacity": 7
+  }
+}
