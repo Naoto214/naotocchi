@@ -81,3 +81,25 @@ test('a larva at its sand pit and a beetle with long mandibles gather above the 
     assert.ok(inst.holder.position.y-34<inst.tpl.size.y*92*.12,id);
   }
 });
+
+test('holding the line preserves grip and heading after every stroke, without surveying feet again',()=>{
+  for (const kind of ['cast','hook','reel','give']) {
+    const waiting=sample(kind,12000), stroke=sample(kind,0);
+    assert.equal(waiting.kind,'aim');
+    assert.equal(stroke.weight,1);
+    assert.equal(waiting.heading,stroke.heading);
+    assert.equal(waiting.weight,1);
+    assert.equal(waiting.reach,sample('aim',12000).reach);
+  }
+  const inst=instantiate(getTemplate('dog',3)), player=actor('cast');
+  animate(inst,idle);
+  applyCoastGesture(inst,sampleCoastGesture(player,12000));
+  const expected=inst.holder.position.y;
+  // A soup, bed or canceled cast cannot reuse a stale held pose.
+  inst.root.updateWorldMatrix=()=>{throw Error('unnecessary geometry survey while waiting');};
+  inst.holder.position.y=0;
+  applyCoastGesture(inst,sampleCoastGesture(player,13000));
+  assert.equal(inst.holder.position.y,expected);
+  delete player.coastGesture;
+  assert.equal(sampleCoastGesture(player,14000),null);
+});

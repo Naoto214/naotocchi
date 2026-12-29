@@ -7,11 +7,12 @@ const clips = {
            [1320,0,.10,.31,0,-.04], [1540,0,0,0,0,0]],
   aim:    [[0,0,0,0,0,0], [200,.18,.75,.10,0,-.07]],
   cast:   [[0,.18,.75,.10,0,-.07], [155,0,.44,.93,0,-.72], [345,.79,1,0,0,.65], [510,.48,.86,0,0,.26], [760,.18,.75,.10,0,-.07]],
-  hook:   [[0,.23,.76,0,0,.04], [115,0,.92,1,0,-.32], [300,0,.95,.72,0,-.24], [620,.16,.76,.18,0,-.06]],
-  reel:   [[0,.16,.76,.18,0,-.06], [145,0,1,.76,0,.23], [305,.25,.42,.18,0,-.31], [475,.05,.93,.45,0,.16], [650,.16,.76,.18,0,-.06]],
-  give:   [[0,.16,.76,.18,0,-.06], [180,.58,1,0,0,.35], [365,.44,.93,0,0,.22], [650,.16,.76,.18,0,-.06]],
+  hook:   [[0,.23,.76,0,0,.04], [115,0,.92,1,0,-.32], [300,0,.95,.72,0,-.24], [620,.18,.75,.10,0,-.07]],
+  reel:   [[0,.16,.76,.18,0,-.06], [145,0,1,.76,0,.23], [305,.25,.42,.18,0,-.31], [475,.05,.93,.45,0,.16], [650,.18,.75,.10,0,-.07]],
+  give:   [[0,.16,.76,.18,0,-.06], [180,.58,1,0,0,.35], [365,.44,.93,0,0,.22], [650,.18,.75,.10,0,-.07]],
   land:   [[0,.16,.76,.18,0,-.06], [225,0,.96,1,0,-.38], [525,0,.54,.61,0,-.17], [850,0,0,0,0,0]],
 };
+const fishing=new Set(['aim','cast','hook','reel','give','land']);
 const smooth = t => t*t*(3-2*t);
 
 // Only the sea interaction controllers call this. Neither the borrowed-tool
@@ -27,9 +28,15 @@ export function sampleCoastGesture(player, now, reduced=false) {
   if (!gesture || !Object.hasOwn(clips,gesture.kind)) return null;
   const {kind,began,heading}=gesture, frames=clips[kind], end=frames.at(-1)[0];
   const age=now-began;
-  if (!Number.isFinite(age) || age<0 || (age>=end && kind!=='aim')) return null;
+  const fishingNow=fishing.has(kind);
+  const holding=fishingNow && kind!=='land' && age>=end;
+  if (!Number.isFinite(age) || age<0 || (!holding && age>=(kind==='land'?1300:end))) return null;
   const rest=player.coastBedRest || player.coastBedRise?.rest;
   if (rest && (kind!=='eat' || (rest.kind!=='bench' && rest.kind!=='chair'))) return null;
+  // From the last authored key until the next input, the line is still in
+  // the water. Preserve both the grip and the angler's view of that float.
+  if (holding) return {kind:'aim', heading, source:gesture, weight:1, bow:reduced?.12:.18,
+    reach:reduced?.50:.75, pull:reduced?0:.10, mouth:0, twist:reduced?0:-.07};
   let i=1;
   while (i<frames.length-1 && age>frames[i][0]) i++;
   const a=frames[i-1], b=frames[i], t=smooth(Math.min(1,(age-a[0])/(b[0]-a[0])));
@@ -37,11 +44,12 @@ export function sampleCoastGesture(player, now, reduced=false) {
   // A small settled pose lets reduced-motion players see the action without
   // the repeated mouth movements, twist or recoil of the full clip.
   if (reduced) {
-    const weight=smooth(Math.min(1,age/150,kind==='aim'?1:(end-age)/150));
+    const weight=fishingNow && kind!=='aim'?1:smooth(Math.min(1,age/150,fishingNow?1:(end-age)/150));
     return {kind, heading, weight, bow:(kind==='pickup'?.42:.12)*weight,
       reach:.50*weight, pull:0, mouth:0, twist:0};
   }
-  return {kind, heading, weight:smooth(Math.min(1,age/160,kind==='aim'?1:(end-age)/175)),
+  const weight=fishingNow && kind!=='aim'?1:smooth(Math.min(1,age/160,fishingNow?1:(end-age)/175));
+  return {kind, heading, weight,
     bow:channel(1), reach:channel(2), pull:channel(3), mouth:channel(4), twist:channel(5)};
 }
 
@@ -58,7 +66,7 @@ export function coastGestureExpression(info, pose) {
 
 // Read just the parts whose posed bounds intersect the support plane. Sampling
 // their vertex heights avoids lifting a long curved horn for an empty box corner.
-const rigSurfaces=new WeakMap();
+const rigSurfaces=new WeakMap(), holdSupports=new WeakMap();
 function lowestAtRestSurface(instance,plane) {
   instance.root.updateWorldMatrix(true,true);
   let surfaces=rigSurfaces.get(instance);
@@ -88,7 +96,9 @@ function lowestAtRestSurface(instance,plane) {
 export function applyCoastGesture(instance,pose,seated=false) {
   const {bones,holder,tpl,locomotion}=instance;
   const {kind,bow,reach,pull,mouth,twist}=pose;
-  const floor=seated ? null : lowestAtRestSurface(instance,holder.position.y);
+  const cached=pose.source && holdSupports.get(instance);
+  const held=cached && cached.source===pose.source;
+  const floor=seated || held ? null : lowestAtRestSurface(instance,holder.position.y);
   const body=bones.body || bones.root;
   const head=bones.head || bones[tpl.rig.faceSpec?.bone];
   const size=tpl.size.y;
@@ -146,7 +156,13 @@ export function applyCoastGesture(instance,pose,seated=false) {
   angle(bones.earL,'x',-.10*pull+.12*bow);
   angle(bones.earR,'x',-.13*pull+.08*bow);
   angle(bones.tail,'y',.40*twist+.16*pull);
-  if (!seated) holder.position.y+=floor-lowestAtRestSurface(instance,floor);
+  if (!seated) {
+    // Only the first frame of a held fishing pose needs the ground survey.
+    // The character presenter sets the holder back on its current slab every frame.
+    const lift=held?cached.lift:floor-lowestAtRestSurface(instance,floor);
+    holder.position.y+=lift;
+    if (pose.source && !held) holdSupports.set(instance,{source:pose.source,lift});
+  }
 }
 
 export function applyCoastSpriteGesture(sprite,pose,facing) {
