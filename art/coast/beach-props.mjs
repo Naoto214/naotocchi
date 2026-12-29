@@ -20,7 +20,7 @@ export function lifeLayout(world,M){
       {id:'spool',spot:'strand-reel',...dry(5510,29)}],
     shells:strandFinds(world,M,[dry(4360,37),dry(4560,12),dry(4770,-7)])};
 }
-export function addBeachProps(T,scene,terr,keep,layout){
+export function addBeachProps(T,scene,terr,keep,layout,packShoreFinds){
   const material=keep(new T.MeshStandardMaterial({vertexColors:true,roughness:.78}));
   const shape={box:new T.BoxGeometry(1,1,1),stone:new T.IcosahedronGeometry(1,1),cyl:new T.CylinderGeometry(1,1,1,14),ring:new T.TorusGeometry(1,.11,5,24),cone:new T.ConeGeometry(1,1,9),orb:new T.SphereGeometry(1,12,8)};
   const cube=new T.Object3D(),p=new T.Vector3(),n=new T.Vector3(),color=new T.Color(),normal=new T.Matrix3();
@@ -66,7 +66,7 @@ export function addBeachProps(T,scene,terr,keep,layout){
     const points=layout.beach.filter(point=>point.id===id);
     const proto=batch(points[0],'beach:tideline-prototype');scene.remove(proto);
     const instanced=new T.InstancedMesh(proto.geometry,material,points.length);
-    instanced.name='beach:strand-debris-'+id;instanced.receiveShadow=true;scene.add(instanced);
+    instanced.name='beach:strand-debris-'+id;instanced.receiveShadow=true;scene.add(keep(instanced));
     points.forEach((point,i)=>{
       const anchor=new T.Object3D();anchor.name='beach:tideline-'+point.spot;
       anchor.position.set(point.x,terr.surfaceY(point.x,point.z),-point.z);
@@ -79,6 +79,7 @@ export function addBeachProps(T,scene,terr,keep,layout){
       debris.push({...point,mesh:handle});
     });
     instanced.computeBoundingSphere();instanced.instanceMatrix.needsUpdate=true;
+    packShoreFinds?.(instanced);
   }
   // The seller faces the beach approach. Hang a two-sided flag beside the
   // counter rather than hovering text above the person's head.
@@ -108,7 +109,7 @@ export function addBeachProps(T,scene,terr,keep,layout){
   const supper=layout.supper ? buildSupperRoom(T,scene,terr,keep,layout.supper,part,batch) : null;
   if(layout.cleanup)buildCleanup(T,terr,keep,layout.cleanup,part,batch);
   const hearth=buildBeachHearth(T,scene,terr,keep,layout.camp,part,batch);
-  const shells=addStrandShells(T,scene,terr,keep,layout.shells);
+  const shells=addStrandShells(T,scene,terr,keep,layout.shells,packShoreFinds);
   for(const geo of Object.values(shape))geo.dispose();
   return {...hearth,debris,shells,supper};
 }

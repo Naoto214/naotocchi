@@ -1824,10 +1824,10 @@ function create3DRenderer(M, o, onLost) {
   }
   // Rock colliders and camera ghosts retain their original per-instance IDs.
   // Send only the visible stones to WebGL, in the same order and material.
-  function visibleRockBatch(source,keep,windMargin=0){
+  function visibleRockBatch(source,keep,windMargin=0,removable=false){
     const count=source.count,mesh=keep(new THREE.InstancedMesh(source.geometry,source.material,count));
-    mesh.instanceColor=source.instanceColor.clone();
-    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
+    mesh.instanceColor=source.instanceColor?.clone()??null;
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);mesh.instanceColor?.setUsage(THREE.DynamicDrawUsage);
     mesh.frustumCulled=false;mesh.name='strand:'+source.name;
     const bounds=[],matrix=new THREE.Matrix4(),ids=new Int32Array(count);
     source.geometry.computeBoundingSphere();
@@ -1837,21 +1837,26 @@ function create3DRenderer(M, o, onLost) {
       sphere.radius+=.01+windMargin;bounds.push(sphere);
     }
     let lastCount=-1,lastMatrix=-1,lastColor=-1,lastVisible,lastCaster;
-    const dirty=()=>lastMatrix!==source.instanceMatrix.version || lastColor!==source.instanceColor.version ||
+    const dirty=()=>lastMatrix!==source.instanceMatrix.version || lastColor!==source.instanceColor?.version ||
       lastVisible!==source.visible || lastCaster!==mesh.castShadow;
     function update(frustum){
       let used=0,changed=false;
       for(let i=0;i<count;i++){
         // A caster outside the eye frustum may still shadow the deck or beach.
         if(!mesh.castShadow && !frustum.intersectsSphere(bounds[i]))continue;
+        if(removable){
+          const a=source.instanceMatrix.array,k=i*16;
+          if(a[k]===0 && a[k+1]===0 && a[k+2]===0)continue;
+        }
         if(ids[used]!==i)changed=true;
         ids[used++]=i;
       }
       mesh.visible=source.visible && used>0;
       if(!changed && used===lastCount && !dirty())return;
       lastVisible=source.visible;lastCaster=mesh.castShadow;
-      lastCount=mesh.count=used;lastMatrix=source.instanceMatrix.version;lastColor=source.instanceColor.version;
+      lastCount=mesh.count=used;lastMatrix=source.instanceMatrix.version;lastColor=source.instanceColor?.version;
       for(const [from,to] of [[source.instanceMatrix,mesh.instanceMatrix],[source.instanceColor,mesh.instanceColor]]){
+        if(!from)continue;
         const width=from.itemSize,original=from.array,packed=to.array;
         for(let i=0;i<used;i++)for(let j=0;j<width;j++)packed[i*width+j]=original[ids[i]*width+j];
         from.clearUpdateRanges();to.clearUpdateRanges();
@@ -2826,6 +2831,13 @@ function create3DRenderer(M, o, onLost) {
         renderer.setSize(W,H,false);
       }
       coast = { variant, harborLife:!!world.harbour.artStudy.harborLife, state:'loading', found:shoreFinds.size, picked:shoreFinds, marketVisit, controller, camera };
+      if(world.harbour.artStudy.coastLiving){
+        coast.packShoreFinds=source=>{
+          const batch=visibleRockBatch(source,keep,0,true);
+          batch.mesh.name=source.name;batch.mesh.receiveShadow=source.receiveShadow;
+          sc.remove(source);sc.add(batch.mesh);rockBatches.push(batch);
+        };
+      }
       if(world.tidalGrotto)import('./art/coast/tidal-grotto.mjs').then(({mountGrotto})=>{
         if(!controller.signal.aborted)coast.grotto=mountGrotto(THREE,sc,world.tidalGrotto,terr,keep,atmosphere);
       }).catch(error=>{if(!controller.signal.aborted)console.warn('Tidal spring',error);});

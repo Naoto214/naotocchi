@@ -23,7 +23,7 @@ function banner(text){
   setTimeout(()=>{if(line.textContent===text)line.classList.add('hidden');},3700);
 }
 export function mountBeachLife(T,scene,terr,keep,world,layout,pieces,trial,legacy,signal,M){
-  const pantry=privatePantry(),props=addBeachProps(T,scene,terr,keep,layout);
+  const pantry=privatePantry(),props=addBeachProps(T,scene,terr,keep,layout,trial.packShoreFinds);
   const angler=mountShoreAngling(T,scene,world,M,terr,keep,trial,pantry,signal,banner,name=>legacy.notes.record(name));
   const pickups=[...props.debris,...props.shells];
   const company=campCompany(T,layout.camp,props.mats);

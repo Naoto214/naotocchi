@@ -68,7 +68,7 @@ function shellGeometry(T,id){
   return g;
 }
 
-export function addStrandShells(T,scene,terr,keep,entries){
+export function addStrandShells(T,scene,terr,keep,entries,packShoreFinds){
   const pickups=[],mat=keep(new T.MeshStandardMaterial({roughness:.42,vertexColors:true,side:T.DoubleSide}));
   const hidden=new T.Matrix4().makeScale(0,0,0),pose=new T.Object3D();
   for(const id of kinds){
@@ -91,6 +91,7 @@ export function addStrandShells(T,scene,terr,keep,entries){
       pickups.push({...p,mesh:handle});
     });
     mesh.computeBoundingSphere();mesh.instanceMatrix.needsUpdate=true;
+    packShoreFinds?.(mesh);
   }
   return pickups;
 }
