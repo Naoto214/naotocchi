@@ -153,22 +153,32 @@ function addFootprints(T, scene, keep, patch, surfaceY, tidal) {
   }else geometry.computeVertexNormals();
   const stamps=new T.Mesh(geometry,material);
   stamps.name='life:plover-tracks';scene.add(stamps);
+  const rim=tidal?Array.from({length:9},(_,i)=>[Math.cos(i*turn/8),Math.sin(i*turn/8)]):null;
   function contact(index,p,y){
     if(!tidal)return;
     const softness=Math.max(.16,1-p.height/72),rx=10+4*(1-softness),rz=5.4+3*(1-softness);
+    const along=Math.cos(p.yaw),across=Math.sin(p.yaw);
+    // Keep the soft footprint attached to the sloping berm. The two local
+    // height samples are shared by all corners of this small contact patch.
+    const dx=(surfaceY(p.x+6,p.z)-y)/6,dz=(surfaceY(p.x,p.z+6)-y)/6;
     let at=trackVertices+index*24;
     for(let k=0;k<8;k++){
       pos.setXYZ(at,p.x,y+.55,-p.z);colors.setXYZW(at++, .094,.080,.060,.28*softness);
       for(let side=0;side<2;side++){
-        const a=(k+side)*turn/8,u=rx*Math.cos(a),v=rz*Math.sin(a);
-        const x=p.x+u*Math.cos(p.yaw)-v*Math.sin(p.yaw),z=p.z+u*Math.sin(p.yaw)+v*Math.cos(p.yaw);
-        pos.setXYZ(at,x,y+.56,-z);colors.setXYZW(at++,.094,.080,.060,0);
+        const dir=rim[k+side],u=rx*dir[0],v=rz*dir[1];
+        const x=u*along-v*across,z=u*across+v*along;
+        pos.setXYZ(at,p.x+x,y+.56+x*dx+z*dz,-p.z-z);colors.setXYZW(at++,.094,.080,.060,0);
       }
     }
     pos.needsUpdate=true;colors.needsUpdate=true;
   }
   function showContacts(on){
-    if(tidal)geometry.setDrawRange(0,trackVertices+(on?shadeVertices:0));
+    if(!tidal)return;
+    geometry.setDrawRange(0,trackVertices+(on?shadeVertices:0));
+    if(on && stamps.visible){
+      pos.clearUpdateRanges();pos.addUpdateRange(trackVertices*3,shadeVertices*3);
+      colors.clearUpdateRanges();colors.addUpdateRange(trackVertices*4,shadeVertices*4);
+    }
   }
   return {stamps,contact,showContacts,tip:{x:patch.x+139,z:patch.z-86}};
 }

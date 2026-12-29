@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createPloverWalk, ploverPatches, spendsDayOnStrand} from '../../../art/coast/strand-plovers.mjs';
+import * as T from '../../../vendor/three-0.170.0/three.module.min.js';
+import {addStrandPlovers,createPloverWalk, ploverPatches, spendsDayOnStrand} from '../../../art/coast/strand-plovers.mjs';
 import {shorelinePulse} from '../../../world-atmosphere.mjs';
 import {makeFieldNotes, fishmongerStory} from '../../../art/coast/field-notes.mjs';
 
@@ -58,4 +59,19 @@ test('tidal plovers forage in the swash band, follow the visible wave and feed o
     assert.ok(Math.abs(b.peck-a.peck*(1-Math.max(0,wave)))<1e-9);
   }
   assert.equal(spendsDayOnStrand({time:'day',weather:'thunder'}),false);
+});
+
+
+test('contact shadows follow the beach slope without uploading the static trail again',()=>{
+  const sc=new T.Scene(),sand=(x,z)=>12+.18*x-.09*z;
+  const patches=ploverPatches(()=>550,true);
+  const birds=addStrandPlovers(T,sc,x=>x,patches,sand,true),p=patches[0];
+  birds.update(7,p,{time:'morning',weather:'sunny'});
+  const pos=sc.getObjectByName('life:plover-tracks').geometry.attributes.position;
+  const [{start,count}]=pos.updateRanges;
+  assert.equal(count,48*3);
+  for(let i=start/3;i<(start+count)/3;i++){
+    const clearance=pos.getY(i)-sand(pos.getX(i),-pos.getZ(i));
+    assert.ok(clearance>.54&&clearance<.57);
+  }
 });
