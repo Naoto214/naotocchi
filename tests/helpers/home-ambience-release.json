@@ -1,11 +1,11 @@
 {
-  "manifest": "4badfe8fbacd50eb5d7c930ed4486eb03e2d4d49853e9780951e36eb807c667f",
+  "manifest": "cc429ec9faf43b55018548a35bd3d73cdb73752f05057971bd494de5c7e2cc41",
   "files": {
     "art/coast/beach-activities.mjs": "4262cdc160e5fce1de8265321b00bce5645783949183f1257cc6f4d8eb844bf9",
     "art/coast/beach-bag.mjs": "39501415dc40771ac39758807058bb60a84231e68583692cbf4f5c3af7f92403",
     "art/coast/beach-hearth.mjs": "018536d00b5c0e73bad3bc92d87dc352baa3dc2614fef5442f5be9a0277931ac",
     "art/coast/beach-pantry.mjs": "342b2885bbbc67a1e2f7605e4a6ea803f340a334a61c029d7ed21ba93dc43363",
-    "art/coast/beach-props.mjs": "81588fabdc217fdedaa50aaf4d3395c369da2b552deb70e9e89cfaff3a741a5a",
+    "art/coast/beach-props.mjs": "85dc66e27a798776679d00971721121e1730bcf8ab1d349745383fe5f5aebced",
     "art/coast/bed-rest.mjs": "80a8cfbe72543fa33e70bd684f2ed13803b3c00f09eee70d7cee31a5c99b1326",
     "art/coast/camera-sweep.mjs": "82980df4ab8805b68a41735dc68cdf2995fcead32a6778c58e97bbafae4f61dc",
     "art/coast/coastal-uplands.mjs": "57455a541ea9f1bb1b69721e6d0dcff5f364741d815c23aa6023960e0be980f9",
