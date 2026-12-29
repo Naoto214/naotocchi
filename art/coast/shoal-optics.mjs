@@ -44,8 +44,14 @@ const waterProjection=`
   float column=max(0.,2.2-swimWorld.y);
   mvPosition+=viewMatrix[1]*(column*.28);
   gl_Position=projectionMatrix*mvPosition;
-  vec4 surfaceClip=projectionMatrix*(mvPosition+viewMatrix[1]*(column*.72+2.8));
-  gl_Position.z=min(gl_Position.z,surfaceClip.z/surfaceClip.w*gl_Position.w);
+  float apparentY=swimWorld.y+column*.28;
+  if(cameraPosition.y>4.8 && apparentY<4.8){
+    // The surface lies on the eye-to-fish ray. A vertical offset tests a
+    // different pixel at grazing angles and buries fish behind opaque water.
+    float surfaceT=(cameraPosition.y-4.8)/(cameraPosition.y-apparentY);
+    vec4 surfaceClip=projectionMatrix*vec4(mvPosition.xyz*surfaceT,1.);
+    gl_Position.z=min(gl_Position.z,surfaceClip.z/surfaceClip.w*gl_Position.w);
+  }
 `;
 
 export function swimmerDepth(id,depth,phase){
