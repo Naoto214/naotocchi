@@ -302,6 +302,60 @@
     "trustedPointerDown": 2,
     "errors": []
   },
+  "fishingTouch": {
+    "start": {
+      "x": 749.0215003389314,
+      "z": 5450,
+      "label": "釣具店で竿を返す",
+      "rod": true
+    },
+    "walkedTo": {
+      "x": 583.6548422129608,
+      "z": 5450,
+      "label": "水面に糸を垂らす",
+      "rod": true
+    },
+    "castRange": 142.2,
+    "actions": [
+      "糸を巻く",
+      "糸を送る",
+      "糸を巻く",
+      "糸を巻く",
+      "糸を送る",
+      "糸を巻く",
+      "糸を送る",
+      "糸を巻く"
+    ],
+    "cues": [
+      "糸の張り 20％　引き寄せ 0％\n魚がひと休み。糸を巻こう。\n糸を巻く糸を送る糸をしまう",
+      "糸の張り 40％　引き寄せ 20％\n魚が走った！ 糸を送ろう。\n糸を巻く糸を送る糸をしまう",
+      "糸の張り 0％　引き寄せ 20％\n魚がひと休み。糸を巻こう。\n糸を巻く糸を送る糸をしまう",
+      "糸の張り 20％　引き寄せ 50％\n魚がひと休み。糸を巻こう。\n糸を巻く糸を送る糸をしまう",
+      "糸の張り 40％　引き寄せ 70％\n魚が走った！ 糸を送ろう。\n糸を巻く糸を送る糸をしまう",
+      "糸の張り 0％　引き寄せ 70％\n魚がひと休み。糸を巻こう。\n糸を巻く糸を送る糸をしまう",
+      "糸の張り 20％　引き寄せ 100％\n魚が走った！ 糸を送ろう。\n糸を巻く糸を送る糸をしまう",
+      "糸の張り 0％　引き寄せ 100％\n魚がひと休み。糸を巻こう。\n糸を巻く糸を送る糸をしまう"
+    ],
+    "bag": {
+      "caught|aji": 1
+    },
+    "dex": {
+      "aji": {
+        "count": 1,
+        "best": 27,
+        "first": "2026-12-29T05:33:24.962Z",
+        "place": "浜の浅瀬",
+        "habitat": "sand",
+        "season": "summer",
+        "time": "morning",
+        "weather": "sunny"
+      }
+    },
+    "returned": true,
+    "trustedTouches": 26,
+    "errors": [],
+    "priorCast": "Line too tight during the first separate visit. Later visit used the visible tension reading and fish-running cue, caught one aji and returned the borrowed rod."
+  },
   "inGameDetailPhoto": {
     "location": [
       -509.5608825683594,
