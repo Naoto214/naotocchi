@@ -40,11 +40,11 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
   let crownDepth;
   // One scalar per detailed tree extends its lowest root section to the
   // actual sand without shifting the crown, collision anchor or LOD.
-  const seatRoots='transformed.y-=rootSink*smoothstep(.010,.028,-position.y);';
+  const seatRoots='transformed.y-=max(0.,rootSink)*smoothstep(.010,.028,-position.y);';
   if(living){
     crownDepth=keep(new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide}));
     crownDepth.defaultAttributeValues={rootSink:[0]};
-    foliage.defaultAttributeValues={rootSink:[0]};
+    foliage.defaultAttributeValues={rootSink:[-1]};
     crownDepth.onBeforeCompile=shader=>{
       shader.uniforms.groveSeason=growth;
       shader.vertexShader='attribute float isBlossom,rootSink; uniform float groveSeason;\n'+shader.vertexShader
@@ -175,6 +175,12 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
             diffuseColor.rgb*=1.+(.10*lip-.24*scar)*(1.-smoothstep(.12,.49,width));`}
           }
           ${living?`float collar=1.-smoothstep(.022,.162,crownLight.x+.025*(tissue.g-.5));
+          // Wind and wet sand scour the exposed fibres while moss gathers
+          // between the ribs on the sheltered foot of a woody tree.
+          float fleck=smoothstep(.43,.71,tissue.b)*smoothstep(.41,.68,tissue.g);
+          float foot=1.-smoothstep(.09,.38,crownLight.x);
+          float scarLight=smoothstep(.38,.74,tissue.r);
+          diffuseColor.rgb*=mix(vec3(1.),vec3(1.27,1.16,.99),foot*scarLight*(palmStem?.57:.26));
           float damp=(.30+.48*collar)*strandWeather.x;
           diffuseColor.rgb*=mix(vec3(1.),vec3(.60,.68,.64),damp);
           diffuseColor.rgb*=1.-.17*collar*(.52+.48*tissue.b);
@@ -182,7 +188,9 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
             // Salt-tolerant crusts settle in patches between vertical fissures.
             // No additional map or overlaid detail geometry is required.
             float crust=smoothstep(.60,.80,tissue.b)*(1.-smoothstep(.58,.77,tissue.g));
-            diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.23,.24,.16),crust*.43);
+            diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.251,.269,.172),crust*.54);
+            diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.113,.146,.065),foot*fleck*(.34+.27*strandWeather.x));
+            barkRelief+=(crust*.32+foot*fleck*.28);
           }`:''}
         }`).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
         // A shallow height field catches grazing evening light. Derivatives
@@ -205,22 +213,45 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
             (through*vec3(.55,.48,.13)+rim*vec3(.52,.31,.075));
         }`);
       if(living){
-        // Close foliage and sewn canvas stay opaque everywhere except the
-        // small sightline between this eye and its traveller. A screen-door
-        // cut goes into depth, so there is no sorting or camera movement.
+        // A palm across the eye-to-player segment must clear as a single
+        // stem. Cutting a disc out of the middle leaves an apparent floating
+        // log and a stump. Sprays outside that stem still clear locally.
         shader.uniforms.strandSight=sight;
-        shader.vertexShader='varying vec3 strandView;\n'+shader.vertexShader.replace(
-          '#include <project_vertex>','#include <project_vertex>\nstrandView=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz-cameraPosition;');
-        shader.fragmentShader='varying vec3 strandView; uniform vec4 strandSight;\n'+shader.fragmentShader.replace(
+        shader.vertexShader='varying vec3 strandView; varying float stemOpening; uniform vec4 strandSight;\n'+shader.vertexShader.replace(
+          '#include <project_vertex>',`#include <project_vertex>
+          strandView=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz-cameraPosition;
+          stemOpening=-1.;
+          if(rootSink>=0. && strandSight.w>1.){
+            vec3 foot=(modelMatrix*instanceMatrix[3]).xyz-cameraPosition;
+            vec3 ray=strandSight.xyz*strandSight.w;
+            float height=instanceMatrix[1][1];
+            // Compare the actual shaft at traveller height. Broadleaf forks
+            // lean far less at this height than at their terminal growth.
+            vec2 shaft=foot.xz+mat2(instanceMatrix[0].xz,instanceMatrix[2].xz)*vec2(.020,-.008);
+            float along=dot(shaft,ray.xz)/max(dot(ray.xz,ray.xz),1.);
+            float t=clamp(along,0.,1.);
+            float clearance=length(shaft-t*ray.xz);
+            float atHeight=t*ray.y-foot.y;
+            float radius=mix(57.,32.,t)+height*.042;
+            float between=smoothstep(-.10,.03,along)*(1.-smoothstep(.92,1.07,along));
+            float level=smoothstep(-19.,9.,atHeight)*(1.-smoothstep(height*.92,height*1.15,atHeight));
+            stemOpening=(1.-smoothstep(radius*.72,radius,clearance))*between*level;
+          }`);
+        shader.fragmentShader='varying vec3 strandView; varying float stemOpening; uniform vec4 strandSight;\n'+shader.fragmentShader.replace(
           '#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
-          float span=dot(strandView,strandSight.xyz);
-          if(span>0. && span<strandSight.w-12.){
-            float width=mix(79.,38.,clamp(span/max(1.,strandSight.w),0.,1.));
-            float radial=max(0.,dot(strandView,strandView)-span*span);
-            float opening=1.-smoothstep(width*width*.35,width*width,radial);
-            opening=max(opening,1.-smoothstep(22.,64.,length(strandView)));
+          float opening=max(0.,stemOpening);
+          if(stemOpening<0. || leafVeins.x>=0.){
+            float span=dot(strandView,strandSight.xyz);
+            if(span>0. && span<strandSight.w-12.){
+              float width=mix(79.,38.,clamp(span/max(1.,strandSight.w),0.,1.));
+              float radial=max(0.,dot(strandView,strandView)-span*span);
+              opening=max(opening,1.-smoothstep(width*width*.35,width*width,radial));
+              opening=max(opening,1.-smoothstep(22.,64.,length(strandView)));
+            }
+          }
+          if(opening>0.){
             float grain=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))));
-            if(grain<opening*.985)discard;
+            if(grain<opening)discard;
           }`);
       }
     }
@@ -371,10 +402,21 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
             // Each pinna has a curved leading rib and a trailing edge folded
             // underneath. Its base meets the rachis as the crown moves.
             const step=1/steps;
-            const heel=point(t+step*.43,s*w);
-            const keel=point(t+step*.36,s*span*.54,.006+.009*t);
-            const rim=point(t+step*.92,s*span*.43,.016+.010*t);
-            const end=point(t+step*1.29,s*span,.031+.051*t);
+            // Inner pinnae stand up alongside the centre shoot. Outer
+            // pinnae progressively twist and separate as an older fan falls.
+            const curl=living?Math.sin(f*1.73+i*2.34+s*.87):0;
+            const sweep=living?(.19*curl+(old?.15:young?-.12:0)):0;
+            const lean=living?1+.15*curl:1;
+            const sag=living?(young?.61:old?1.19:1):1;
+            const heel=point(t+step*(.43+sweep*.24),s*w);
+            const keel=point(t+step*(.36+sweep*.46),s*span*.54*lean,(.006+.009*t)*sag);
+            const rim=point(t+step*(.92+sweep),s*span*.43*lean,(.016+.010*t)*sag);
+            const end=point(t+step*(1.29+sweep),s*span*lean,(.031+.051*t+.009*curl)*sag);
+            if(living){
+              const ageTone=old?.89:young?1.05:1;
+              for(const p of [start,heel])p[6]=.77*ageTone;
+              keel[6]=.98*ageTone;rim[6]=(.85+.07*curl)*ageTone;end[6]=1.07*ageTone;
+            }
             for(const [p,u,v] of [[start,0,0],[heel,.06,1],[keel,.51,0],[rim,.49,1],[end,1,0]]){p[4]=u;p[5]=living?v+2:v;}
             face(start,keel,heel,dark);face(keel,rim,heel,light);face(keel,end,rim,light);
             continue;
@@ -936,24 +978,36 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
       }
       ground.geometry.setAttribute('strandCover',new T.Uint8BufferAttribute(cover,1,true));
       const soil=ground.material,previous=soil.onBeforeCompile,key=soil.customProgramCacheKey();
-      soil.customProgramCacheKey=()=>key+'-strand-leafmould';
+      const duff=keep(new T.TextureLoader().load(new URL('./surfaces/grove-duff.webp',import.meta.url).href));
+      duff.wrapS=duff.wrapT=T.RepeatWrapping;
+      soil.customProgramCacheKey=()=>key+'-strand-duff-1';
       soil.onBeforeCompile=(shader,renderer)=>{
         previous(shader,renderer);
         shader.uniforms.strandSeason=growth;shader.uniforms.strandWeather=dampAndSnow;
+        shader.uniforms.strandDuff={value:duff};
         shader.vertexShader='attribute float strandCover; varying vec3 forestFloor;\n'+shader.vertexShader
           .replace('#include <begin_vertex>','#include <begin_vertex>\nforestFloor=vec3(position.xz,strandCover);');
-        shader.fragmentShader='varying vec3 forestFloor; uniform float strandSeason; uniform vec2 strandWeather;\n'+shader.fragmentShader
+        shader.fragmentShader='varying vec3 forestFloor; uniform float strandSeason; uniform vec2 strandWeather; uniform sampler2D strandDuff;\n'+shader.fragmentShader
           .replace('diffuseColor.rgb=sand*shell;',`diffuseColor.rgb=sand*shell;
             if(forestFloor.z>.007){
               vec2 p=forestFloor.xy;
               float cluster=.5+.25*sin(dot(p,vec2(.038,.025))+.9*sin(p.y*.012))+.25*sin(dot(p,vec2(-.022,.049)));
               float autumn=1.-step(.4,abs(strandSeason-2.));
-              vec3 mulch=mix(vec3(.395,.335,.210),vec3(.475,.324,.182),autumn);
+              // Fallen blades, salt-carried fibres and moss are the size of
+              // real groundcover. Warp the tile slowly across the understory.
+              vec2 duffUV=p*.0073+vec2(.27*sin(p.y*.009),.21*cos(p.x*.011));
+              vec3 duff=texture2D(strandDuff,duffUV).rgb;
+              float relief=duff.r-.42;
+              float moss=duff.b*smoothstep(.13,.76,forestFloor.z);
+              vec3 soilColor=mix(vec3(.238,.187,.129),vec3(.291,.194,.117),autumn);
+              vec3 peat=mix(soilColor,vec3(.221,.269,.114),moss*(.63+.16*strandWeather.x));
+              vec3 blades=mix(vec3(.452,.353,.194),vec3(.517,.312,.151),autumn);
+              vec3 mulch=mix(peat,blades,duff.g*(.83+.17*autumn))*(.94+.80*relief);
               mulch*=mix(vec3(1.),vec3(.68,.73,.65),strandWeather.x);
               // Only broken sky along a crown edge admits snow to the litter.
               float snow=strandWeather.y*smoothstep(.38,.80,cluster)*(1.-smoothstep(.55,.94,forestFloor.z));
               mulch=mix(mulch,vec3(.71,.73,.67),snow*.72);
-              float litter=clamp(forestFloor.z*(.75+.65*cluster),0.,.87);
+              float litter=smoothstep(.02,.72,forestFloor.z*(.81+.60*cluster))*.92;
               diffuseColor.rgb=mix(diffuseColor.rgb,mulch*shell*(.89+.19*cluster),litter);
             }`);
       };

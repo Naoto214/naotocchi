@@ -213,22 +213,34 @@ export function strandGroundcover(face,shrub) {
     const h=.50+.21*Math.cos(i+.3),base=.09+.04*(i%2);
     const joint=t=>[co*(base+t*length),-.045+t*h+.09*Math.sin(Math.PI*t),
       si*(base+t*length)+.036*Math.sin(t*Math.PI+i),.006*t];
-    const lower=joint(0),upper=joint(1);
-    face([lower[0]-.02,lower[1],lower[2]-.012],upper,[lower[0]+.02,lower[1],lower[2]+.012],'#89794c');
-    for(let rank=0;rank<4;rank++)for(const side of [-1,1]){
-      const t=.26+rank*.23,p=joint(t),yaw=a+side*(1.03+.18*Math.sin(rank+i));
-      const u=Math.cos(yaw),v=Math.sin(yaw),len=.24+.047*Math.cos(i+rank);
-      const angle=.2+.24*Math.cos(i*2+rank+side);
-      const leaf=(f,w)=>{
-        const s=w*len*.32;
-        return [p[0]+u*f*len-v*s,p[1]+len*(f*angle+.13*Math.sin(f*Math.PI))-.06*Math.abs(w),
-          p[2]+v*f*len+u*s,.008*f,f,w,.65+.33*f+.07*w];
+    // The shoot is bent, so its nodes must lie on the same polyline as the
+    // leaf stalks. Alternating ages break up the repeated pairs at the tip.
+    const nodes=[0,.26,.50,.74,.97];
+    for(let j=1;j<nodes.length;j++){
+      const lo=joint(nodes[j-1]),hi=joint(nodes[j]);
+      const half=.012*(1-.73*nodes[j-1]);
+      const rim=(p,w)=>[p[0]-si*w,p[1],p[2]+co*w,p[3]];
+      face(rim(lo,-half),rim(lo,half),rim(hi,-half*.78),'#8a7853');
+      face(rim(lo,half),rim(hi,half*.78),rim(hi,-half*.78),'#8a7853');
+    }
+    for(let j=1;j<nodes.length;j++)for(const side of [-1,1]){
+      if(j===4 && (side===1 || i%2===1))continue;
+      const p=joint(nodes[j]),yaw=a+side*(1.02+.26*Math.sin(j*2.14+i));
+      const u=Math.cos(yaw),v=Math.sin(yaw),length=(.252+.033*Math.cos(i+j))*(j===4?.68:1);
+      const tilt=.16+.27*Math.cos(i*2+j+side),roll=.17*Math.sin(i*1.7+j*2.31);
+      const leaf=(f,width)=>{
+        const w=width*length*.31;
+        return [p[0]+u*f*length-v*w,p[1]+length*(f*tilt+.15*Math.sin(f*Math.PI))+
+          roll*w-Math.abs(w)*.31,p[2]+v*f*length+u*w,p[3]+.008*f,f,width,.70+.29*f+.075*width];
       };
-      const b=leaf(0,0),l=leaf(.55,-1),r=leaf(.57,1),tip=leaf(1,0);
-      const cohort=rank===3?4:2,paint=rank===3?'#97a554':rank===2?'#7d9855':i%2?'#5b8052':'#648652';
-      // The two broad planes overlap and catch light differently as the
-      // player circles a plant. The silhouette remains closed in winter.
-      face(b,l,tip,paint,0,cohort);face(b,tip,r,paint,0,cohort);
+      const base=leaf(0,0),tip=leaf(1,0),bud=j===4,cohort=bud?4:2;
+      const paint=bud?'#a5aa65':j===3?'#82995b':i%2?'#587b4c':'#69854e';
+      // Rounded shoulders taper into the drip tip. A continuous midrib
+      // and rolled edges read even when looking from beneath a small shrub.
+      for(const w of [-1,1]){
+        const shoulder=leaf(.29,w*.80),blade=leaf(.67,w);
+        face(base,shoulder,blade,paint,0,cohort);face(base,blade,tip,paint,0,cohort);
+      }
     }
   }
 }
@@ -236,30 +248,70 @@ export function strandGroundcover(face,shrub) {
 // Salt-forest litter and living understory occupy different height bands. A
 // fallen frond follows the ground, its rachis twists and the dry pinnae curl.
 export function strandForestFloor(face,fern) {
-  const sides=9,columns=fern?4:2;
+  if(fern){
+    // A tuft has one furled central frond, upright inner blades and older
+    // leathery blades bending back towards the dune. Every leaflet meets
+    // the rib and has a sun-facing fold and a cooler underside.
+    for(let j=0;j<5;j++){
+      const a=j*2.39996+.26*Math.sin(1.72*j),c=Math.cos(a),s=Math.sin(a);
+      const radius=[.47,.73,.62,.89,.67][j],height=[.65,.55,.54,.43,.62][j];
+      const rows=j===0?5:7;
+      function blade(t,offset=0,lift=0){
+        const arc=height*Math.sin(t*(1.64+.18*j))+.01*t;
+        const sweep=radius*(.67*t+.33*t*t);
+        const turn=offset+.066*t*t*Math.sin(j*3.3+1.2);
+        return [c*sweep-s*turn,arc+lift,s*sweep+c*turn,.007*t*t];
+      }
+      for(let i=0;i<rows;i++){
+        const t=i/rows,n=(i+1)/rows,w=.011*(1-t)+.005;
+        face(blade(t,-w),blade(t,w),blade(n,-w*.9),'#999756');
+        face(blade(t,w),blade(n,w*.9),blade(n,-w*.9),'#929251');
+        for(const side of [-1,1]){
+          const fraction=.22+.09*side,b=t+fraction/rows;
+          const fan=Math.sin(Math.PI*(.12+.86*b))**.76;
+          const span=side*(j===0?.128:.236)*fan*(1+.14*Math.sin(i*1.64+j*2.7+side));
+          const reach=(.11+.019*j)*(1-.45*t);
+          const lowerJoint=blade(t),upperJoint=blade(n);
+          const base=lowerJoint.map((v,k)=>v+fraction*(upperJoint[k]-v));
+          const spine=blade(b+reach*.49,span*.50,.028);
+          const upper=blade(b+reach*.49+.06*fan,span*.47,.014);
+          const lower=blade(b+reach*.42-.046*fan,span*.45,.007);
+          const tip=blade(b+reach,span,-.027);
+          for(const [point,u,v,shade] of [[base,0,0,.74],[spine,.52,0,1.0],[upper,.5,1,.93],[lower,.5,-1,.81],[tip,1,0,1.05]]){
+            point[4]=u;point[5]=v;point[6]=shade;
+          }
+          const tint=j===0?'#9baa62':j===3?'#637447':side===1?'#759454':'#789556';
+          face(base,spine,upper,tint,0,2);face(spine,tip,upper,tint,0,2);
+          face(base,lower,spine,tint,0,2);face(spine,lower,tip,tint,0,2);
+        }
+      }
+    }
+    return;
+  }
+  const sides=9,columns=2;
   for(let j=0;j<columns;j++){
-    const a=(fern?j*2.40:j*1.66)+.43,c=Math.cos(a),s=Math.sin(a);
-    const radius=fern?.66+.21*Math.cos(j):.76+.13*j;
-    const origin=fern?.03:-.25,level=t=>fern?.01+.62*Math.sin(t*2.14):
+    const a=(j*1.66)+.43,c=Math.cos(a),s=Math.sin(a);
+    const radius=.76+.13*j;
+    const origin=-.25,level=t=>
       .025+.078*Math.sin(t*Math.PI)+.022*Math.sin(t*11+j);
     const local=(along,left,up=0)=>{const v=along*radius+origin;
       return [c*v-s*left,level(along)+up,s*v+c*left];};
-    const paint=fern?['#527b48','#688951','#849f58']:['#b3a077','#998861','#b19a71'];
+    const paint=['#b3a077','#998861','#b19a71'];
     for(let i=0;i<sides;i++){
       const u=i/sides,n=(i+1)/sides,r=.009*(1-u)+.004;
-      face(local(u,-r),local(n,-r*.8),local(u,r),fern?'#899858':'#a69370');
-      face(local(u,r),local(n,-r*.8),local(n,r*.8),fern?'#899858':'#a69370');
+      face(local(u,-r),local(n,-r*.8),local(u,r),'#a69370');
+      face(local(u,r),local(n,-r*.8),local(n,r*.8),'#a69370');
       for(const side of [-1,1]){
-        const t=(i+.55)/sides,spread=side*(fern?.25:.24)*Math.sin(Math.PI*(.10+.86*t))**.70;
-        const reach=(fern?.13:.17)*(1-.45*t),m=t+reach*.53;
-        const base=local(t,0),fold=local(m,spread*.53,fern?.033:.022),tip=local(t+reach,spread,fern?-.041:.008);
-        const flank=local(m+.034,spread*.48,fern?.012:-.012);
-        face(base,fold,tip,paint[(i+j)%3],0,fern?2:0);
-        face(base,tip,flank,paint[(i+j+1)%3],0,fern?2:0);
+        const t=(i+.55)/sides,spread=side*.24*Math.sin(Math.PI*(.10+.86*t))**.70;
+        const reach=.17*(1-.45*t),m=t+reach*.53;
+        const base=local(t,0),fold=local(m,spread*.53,.022),tip=local(t+reach,spread,.008);
+        const flank=local(m+.034,spread*.48,-.012);
+        face(base,fold,tip,paint[(i+j)%3]);
+        face(base,tip,flank,paint[(i+j+1)%3]);
       }
     }
   }
-  if(!fern)for(let i=0;i<10;i++){
+  for(let i=0;i<10;i++){
     const a=i*2.4,c=Math.cos(a),s=Math.sin(a),u=.11+(i%4)*.105,len=.095+.03*(i%3);
     const b=[u*c,.024,u*s],tip=[(u+len)*c,.043,(u+len)*s];
     const mid=[(u+len*.54)*c,.056,(u+len*.54)*s];
