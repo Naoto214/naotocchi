@@ -31,7 +31,9 @@ function supperShelf(part,shelf,z){
   const lacquer=['#895240','#9f6750','#bb8767','#5f4136'];
   const celadon=['#a4b6a6','#81a49b','#658b87','#e4d5b4'];
   function bowl(cx,y,cz,r,tones){
+    part.finishAs?.(3);
     turned(part,cx,y,cz,[[0,r*.37],[1.2,r*.4],[2,r*.51],[r*.63,r],[r*.73,r*1.02],[r*.75,r*.9],[2.8,r*.45]],tones,12);
+    part.finishAs?.(0);
   }
   for(let j=0;j<3;j++)bowl(x-w*.31+j*.42,upper+j*2.65,z+3-j*.25,9.1,celadon);
   bowl(x-w*.30+14,upper,z+7,7.1,lacquer);
@@ -53,19 +55,41 @@ function supperShelf(part,shelf,z){
     part.rod(pt(-1.3,6.8,.3),pt(2.6,8.3,1.2),.7,'#a5815e',5);
     part.rod(pt(-1.3,6.8,.3),pt(-4.1,6.6,2.2),.53,'#a5815e',5);
   }
-  for(const [u,v,rad,hi,tone] of [[.12,-2,7.2,17,'#9c8b60'],[.26,-5,6.6,13.5,'#768e85']]){
-    const cx=x+w*u;
-    turned(part,cx,upper,z+v,[[0,rad*.88],[1,rad],[hi-2,rad],[hi-1,rad*1.04],[hi,rad*1.04],[hi+.15,.01]],
-      [tone,tone,'#bfab85','#685f4c',tone],12);
-    part.quad([cx-3,upper+4,z+v+rad],[cx+3,upper+4,z+v+rad],[cx+3,upper+hi-4,z+v+rad],[cx-3,upper+hi-4,z+v+rad],'#d5c9aa');
+  // A lidded earthenware pot rests on a cork trivet. The handles are hollow,
+  // the rim sits proud of the shoulder and the vent is offset from the knob.
+  const potX=x+w*.12,potZ=z-.3;
+  turned(part,potX,upper,potZ,[[0,7.7],[1.1,8.3],[1.4,.01]],['#967e58','#b19b72']);
+  part.finishAs?.(3);
+  turned(part,potX,upper+1.4,potZ,[[0,5.8],[1.6,7.6],[4.3,10.3],[7.2,11.5],[9,11.2],
+    [9.5,11.6],[10.4,11.5],[10.9,10.7],[12.1,9.5],[14.0,5.3],[14.6,1.6],
+    [15.6,1.5],[16.4,2.3],[17.1,1.8],[17.4,.05]],
+    ['#7c6954','#8b7763','#ac8974','#b89d86','#675c50','#9a8873','#b1a28b','#768c83','#85998b','#a3aa93','#7a897c','#72796b','#808679','#8e9989'],18);
+  for(const sign of [-1,1]){
+    const at=a=>[potX+sign*(10.2+4.3*Math.sin(a)),upper+8.1+.64*Math.sin(a),potZ+3.7*Math.cos(a)];
+    for(let j=0;j<5;j++)part.rod(at(j*Math.PI/5),at((j+1)*Math.PI/5),1.02,'#9a826a',6);
   }
+  part.finishAs?.(0);
+  const tinX=x+w*.34;
+  turned(part,tinX,upper,z-4,[[0,5.2],[1.2,6],[16,6],[17.2,6.3],[18,6.3],[18.2,.01]],
+    ['#907752','#ab9269','#a28c63','#776b53','#b7a47c'],12);
+  part.quad([tinX-2,upper+4,z+2.05],[tinX+2,upper+4,z+2.05],[tinX+2,upper+14,z+2.05],[tinX-2,upper+14,z+2.05],'#ddd0b4');
+  part.finishAs?.(2);
+  const cloth=(u,row)=>{
+    const reach=[shelf.depth*.26,shelf.depth*.47,shelf.depth*.48,shelf.depth*.48],
+      y=[60.7,60.8,55.4,39.1],wave=Math.sin(u*Math.PI*3.6);
+    return [x-w*.31+u*14.3,y[row]+(row===3?1.3*wave:0),z+reach[row]+wave*row*.51+1.15];
+  };
+  for(let j=0;j<8;j++)for(let k=0;k<3;k++)
+    part.quad(cloth(j/8,k),cloth((j+1)/8,k),cloth((j+1)/8,k+1),cloth(j/8,k+1),
+      j===1||j===6?'#7a9a94':j%2?'#dfd2ad':'#e1d6b7');
+  part.finishAs?.(0);
   // A striped tenugui and a scooping spoon overlap at their own thickness.
   for(let i=0;i<3;i++)part.box(x+w*.03+i*.2,61+i*1.4,z+4,14,1.3,12,i%2?'#cbcfb6':'#56827f');
   part.rod([x+w*.39,upper+1,z+1],[x+w*.33,upper+2.4,z+10],1.0,'#ab875e',6);
   bowl(x+w*.33,upper+1,z+11,3,['#9d7f58','#a78c63','#b7976d']);
 }
 
-function bookcase(part,s,back,palette){
+function bookcase(part,s,back,palette,living){
   const x=s.x,z=-s.z,w=s.width,d=s.depth,base=61,top=122;
   const wall=z-d*.43,front=z+d*.35;
   part.box(x,(base+top)/2,wall,w-5,top-base,4,'#695746');
@@ -82,6 +106,25 @@ function bookcase(part,s,back,palette){
       if(i%3!==0)part.box(xx+bw*.5,yy+bh*.65,z0+depth/2+.2,bw*.7,1.3,.7,'#c8b793');
       xx+=bw+(i%4===0?4:1);
     }
+  }
+  // A tide log waits open on the upper shelf. Pages curl toward the gutter
+  // and a fading strip of binding cloth hangs slightly over the front edge.
+  if(living){
+    const cx=x-w*.20,cz=z+2,level=top+2.4;
+    part.finishAs?.(2);part.box(cx,level,cz,32,1.7,18,'#766856');
+    part.finishAs?.(1);
+    const page=(u,v)=>[cx+u*14.8,level+1.35+1.75*Math.sin(Math.PI*Math.abs(u))+.48*Math.abs(u),cz+v*8.1];
+    for(const sign of [-1,1])for(let i=0;i<4;i++){
+      const a=sign*i/4,b=sign*(i+1)/4;
+      part.quad(page(a,-1),page(b,-1),page(b,1),page(a,1),'#ddcba9');
+      for(let j=0;j<4;j++){
+        const v=-.65+j*.30,l=page(a,v),h=page(b,v);
+        l[1]+=.07;h[1]+=.07;
+        part.quad(l,h,[h[0],h[1],h[2]+.24],[l[0],l[1],l[2]+.24],'#a69476');
+      }
+    }
+    part.quad([cx-1,level+1.55,cz-2],[cx+1,level+1.55,cz-2],[cx+1.3,level+1.5,cz+8.9],[cx-.7,level+1.5,cz+8.9],'#987762');
+    part.finishAs?.(0);
   }
   // Two framed cupboard doors below the open books. Their bead, stop and
   // pulls project just inside the original shelf footprint.
@@ -102,6 +145,7 @@ function quilt(part,bed,p,living){
   const x=bed.x,z=-bed.z,w=bed.width,d=bed.depth;
   const shades=[p.linen,p.paint,p.linen], end=z+d*.47,start=z-d*.21;
   const across=t=>x-w*.49+t*w*.98;
+  part.finishAs?.(2);
   const quiltTop=t=>43+6*Math.sin(Math.PI*t)**.65;
   for(let j=0;j<6;j++){
     const lo=start+(end-start)*j/6,hi=start+(end-start)*(j+1)/6;
@@ -111,6 +155,16 @@ function quilt(part,bed,p,living){
       part.quad([xx(u),h(u),lo],[xx(v),h(v),lo],[xx(v),h(v),hi],[xx(u),h(u),hi],tone);
       if(j===4 || !living && j===1)part.quad([xx(u),h(u)+.38,lo+1],[xx(v),h(v)+.38,lo+1],
         [xx(v),h(v)+.38,lo+2.2],[xx(u),h(u)+.38,lo+2.2],p.seam);
+    }
+  }
+  if(living){
+    // Sashiko running stitches follow the duvet's crown. Broken indigo waves
+    // of different heights remain legible along the folded foot of each bed.
+    for(let band=0;band<2;band++)for(let i=0;i<29;i++){
+      const mark=u=>[across(u),quiltTop(u)+.46,
+        end-d*(.10+band*.046)-3.1*Math.abs(Math.sin(u*Math.PI*3))];
+      const a=mark((i+.22)/29),b=mark((i+.83)/29);
+      part.quad(a,b,[b[0],b[1],b[2]+.83],[a[0],a[1],a[2]+.83],p.seam);
     }
   }
   for(const side of [-1,1]){
@@ -140,13 +194,14 @@ function quilt(part,bed,p,living){
       part.rod(pillow(.91,a),pillow(.91,b),.48,p.seam,4);
     }
   }else part.box(x,47,z-d*.33,w*.77,12,24,'#eadcbb');
+  part.finishAs?.(0);
   part.box(x,51,z-d*.46,w*.96,40,5,p.wood);
   for(const dx of [-.35,0,.35])part.box(x+dx*w,58,z-d*.438,3,18,2,endgrain);
 }
 
-function servingList(part,x,y,z){
+function servingList(part,x,y,z,living){
   part.box(x,y-15,z,76,44,3,timber);part.box(x,y-15,z+2,69,37,2,'#d8c8a8');
-  for(let i=0;i<6;i++)part.box(x-3+i%2*4,y-3-i*4,z+3.6,48-i%3*7,.85,.7,'#9f8a6b');
+  if(!living)for(let i=0;i<6;i++)part.box(x-3+i%2*4,y-3-i*4,z+3.6,48-i%3*7,.85,.7,'#9f8a6b');
 }
 
 // The fish lie inside their wicker-edged ice trays. Give the red sea bream
@@ -419,14 +474,16 @@ export function furnishCoastalRoom(batch,f,living=false){
     }
     // Rear elevation: warm lime above a boxed dado. Neither occupies the
     // entry or the sides of the existing readable shelf.
+    part.finishAs?.(1);
     part.box(x,(h+58)/2,back+5.5,w-12,h-58,2.2,plaster[f.spot.length%3]);
+    part.finishAs?.(0);
     part.box(x,30,back+6,w-10,55,3,painted);
     part.box(x,59,back+8,w-9,5,6,endgrain);
     part.box(x,h-20,back+8,w-10,10,7,timber);
   }
   const counter=f.fixtures[0],shelf=f.fixtures[1];
   if(p){
-    bookcase(part,shelf,back,p);quilt(part,counter,p,living);
+    bookcase(part,shelf,back,p,living);quilt(part,counter,p,living);
     householdWall(part,f,back);
     cabinBelongings(part,f,p);
     householdFloor(part,f);
@@ -478,7 +535,7 @@ export function furnishCoastalRoom(batch,f,living=false){
       turned(part,cx,cy,rz,[[0,4],[2,6],[14+i%3*2,7],[16+i%3*2,7.6],[17+i%3*2,4]],['#c5b494','#8aabab','#678e91','#d3c09c']);
       turned(part,cx,cy,rz+14,[[0,3],[1,4],[5,6.5],[6,6.6],[5,5.5],[2,2.5]],['#cfbc98','#b88269','#ddd1b2']);
     }
-    servingList(part,x+w*.21,157,back+10);
+    servingList(part,x+w*.21,157,back+10,living);
   }else{
     // The market's rear hatches and trays are working openings. Hang the
     // scales and price slates at the worktop, clear of the wet aisle.

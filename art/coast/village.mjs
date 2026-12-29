@@ -1,3 +1,6 @@
+import {paintedBoard} from './harbor-supper.mjs';
+import {dressWindowBay} from './house-fronts.mjs';
+import {roomSurface} from './house-light.mjs';
 import {addFishingRounds,quayService,supperKitchen} from './harbor-day.mjs';
 import { worktopCatch } from './fish-counter.mjs';
 import { counterCards } from './seaside-lettering.mjs';
@@ -304,12 +307,18 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
     vertexColors:true,roughness:.48,emissive:'#ffb453',emissiveIntensity:0
   }));
   const normalBatches=[];
+  const coastLiving=world.harbour.artStudy?.coastLiving===true;
+  const indoorClimate={value:new T.Vector2(1,0)};
+  const indoorGrain=coastLiving ? coastGrain(T,scene,keep) : null;
   function batch(name, owner=scene, paint=mat, mapFaceUV=null) {
     const p=[], c=[], indices=[], uv=mapFaceUV?[]:null;
+    const finishes=paint.userData?.coastFinishes ? [] : null;
+    let finishKind=0;
     function vertices(points,color) {
       if(!colors.has(color)) colors.set(color,new T.Color(color));
       const rgb=colors.get(color),first=p.length/3;
       if(mapFaceUV)mapFaceUV(points,uv);
+      if(finishes)for(let i=0;i<points.length;i++)finishes.push(finishKind);
       for(const pt of points){p.push(...pt);c.push(rgb.r,rgb.g,rgb.b);}
       return first;
     }
@@ -342,6 +351,7 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
       if(!p.length)return null;
       const geometry=keep(new T.BufferGeometry());
       geometry.setAttribute('position',new T.Float32BufferAttribute(p,3));
+      if(finishes)geometry.setAttribute('finishKind',new T.Uint8BufferAttribute(finishes,1));
       if(uv)geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
       if(harborLife){
         geometry.setIndex(indices);
@@ -352,7 +362,7 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
       if(harborLife)normalBatches.push(mesh);
       return mesh;
     }
-    return {tri,quad,box,rod,finish};
+    return {tri,quad,box,rod,finish,finishAs(kind){finishKind=kind;}};
   }
   if(world.harbour.artStudy?.coastLiving){
     const rack=world.harbour.facilities.find(f=>f.use==='fish')?.fixtures[1];
@@ -515,7 +525,15 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
   for(const [i,f] of world.harbour.facilities.entries()) {
     const x=f.x,z=-f.z,w=f.width,d=f.depth,front=z+d/2,base=f.eaveHeight+13;
     const roof=batch('roof-'+f.spot);
-    if(harborLife && f.fixtures?.length===2)roomFittings.push({f,mesh:furnishCoastalRoom(batch,f,world.harbour.artStudy?.coastLiving===true)});
+    if(harborLife && f.fixtures?.length===2){
+      const furnishing=coastLiving ? roomSurface(T,keep,indoorGrain,f,indoorClimate) : mat;
+      const mesh=furnishCoastalRoom(name=>batch(name,scene,furnishing),f,coastLiving);
+      roomFittings.push({f,mesh});
+      if(coastLiving && f.spot==='hut'){
+        paintedBoard(T,keep,mesh,x+w*.21,142,z-d/2+13.4,68,36,
+          ['浜汁のしたく','魚・だいこん・ねぎ'],'#d7c9a6','#4c5a50');
+      }
+    }
     if(world.harbour.artStudy?.coastLiving && f.use==='home'){
       // An opal diffuser under the physical bedroom pendant uses the same
       // evening/night emission schedule as the port's existing lanterns.
@@ -635,9 +653,33 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
       }
       const sillX=f.x+f.width*.23,span=f.width*.39;
       street.box(sillX,76,front+6,span,7,16,wood);
+      if(coastLiving)dressWindowBay(street,f,sillX,front,span);
       for(let j=-1;j<=1;j++)street.box(sillX+j*span*.23,111,front+10,3,58,3,'#75644e');
       street.box(sillX,124,front+10,span-12,3,3,'#75644e');
       street.box(f.doorX,162.5,front+8,f.opening+18,9,18,wood);
+    }
+    if(coastLiving && f.spot==='hut'){
+      // A pair of dyed curtains hangs against the jambs. Even the point of
+      // deepest drape stays on the solid side of the registered opening.
+      const edge=f.opening*.5+4,rodY=155,poleZ=front+13;
+      street.rod([f.doorX-edge-28,rodY,poleZ],[f.doorX+edge+28,rodY,poleZ],1.55,'#99815b',8);
+      for(const side of [-1,1]){
+        const cx=f.doorX+side*(edge+13);
+        street.rod([cx+side*9,rodY+1,front+4],[cx+side*9,rodY+1,poleZ],1.8,'#716951',6);
+        const hem=(u,v)=>{
+          const fold=Math.cos(u*Math.PI*4);
+          return [cx+side*(u-.5)*25.5,rodY-2-v*(36+.9*Math.sin(5*u)+1.7*u),
+            poleZ+1+fold*(1.6+1.3*v)+2.4*v*v];
+        };
+        for(let j=0;j<9;j++){
+          const a=j/9,b=(j+1)/9;
+          street.quad(hem(a,0),hem(b,0),hem(b,1),hem(a,1),j%3?'#487981':'#537f80');
+          for(const row of [.74,.88]){
+            const hemPoint=(u,dy)=>{const q=hem(u,row+.036*Math.cos(u*Math.PI*3)+dy);q[2]+=.35;return q;};
+            street.quad(hemPoint(a,0),hemPoint(b,0),hemPoint(b,.025),hemPoint(a,.025),'#e2d4ae');
+          }
+        }
+      }
     }
     // Side-board siding, frame bands and quay-facing shutters. Keep it flush
     // with the physics shell; the lower side windows remain clear.
@@ -785,6 +827,11 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
   for(const mesh of normalBatches)packHarborNormals(T,mesh,mat);
 
   return (air,seconds,env,player,camera)=>{
+    if(coastLiving){
+      const night=env.time==='night',evening=env.time==='evening';
+      const overcast=['rain','storm','snow'].includes(env.weather);
+      indoorClimate.value.set((night?.06:evening?.6:1)*(overcast?.66:1),night?1.25:evening?.83:overcast?.34:.10);
+    }
     const round=fishing?.update(seconds,player,env,air);
     if(round && (round.phase!==lastRound||env.time!==lastWatch||env.weather!==lastWeather||env.season!==lastSeason)){
       scene.userData.quayService=quayService(env,round);

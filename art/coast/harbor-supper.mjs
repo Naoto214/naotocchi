@@ -1,6 +1,6 @@
 import {houseMenu} from './beach-pantry.mjs';
 // Furniture dimensions are also used by the coastal walking colliders.
-function paintedBoard(T,keep,parent,x,y,z,width,height,lines,dark,light,back=false,menu=false){
+export function paintedBoard(T,keep,parent,x,y,z,width,height,lines,dark,light,back=false,menu=false){
   if(!globalThis.document)return;
   const paper=document.createElement('canvas');paper.width=512;paper.height=Math.round(512*height/width);
   const ctx=paper.getContext('2d');
@@ -112,8 +112,18 @@ export function buildSupperRoom(T,scene,terr,keep,layout,part,batch){
   part('box','#587d82',0,45.4,-1,22,.7,41);
   for(const x of [-9,9])part('box','#cccab0',x,45.9,-1,1,.3,41);
   part('cyl','#c8c1a2',-14,46.5,10,5.3,.9,5.3);
-  part('cyl','#62938c',-14,49.8,10,3.2,6.3,3.2);
-  part('cyl','#876944',-14,53.1,10,2.55,.34,2.55);
+  part('teacup','#759d91',-14,50.0,10,3.65,6.3,3.65);
+  part('cyl','#9a8054',-14,52.13,10,2.98,.12,2.98);
+  part('ring','#d6ceb0',-14,52.88,10,3.49,3.49,.79,Math.PI/2);
+  // Slip-trailed plum blossoms sit under the glaze on the aisle-facing side.
+  for(let i=0;i<3;i++){
+    const a=.52+i*.94;
+    for(let j=0;j<5;j++){
+      const petal=j*Math.PI*.4,arc=a+.14*Math.cos(petal);
+      part('orb','#c5c7a5',-14+3.21*Math.cos(arc),50.55+.46*Math.sin(petal),10+3.21*Math.sin(arc),
+        .23,.26,.23);
+    }
+  }
   part('orb','#aa755b',12,49.7,12,3.9,4.2,3.9);
   for(let j=0;j<3;j++){
     part('cyl','#879073',12+j*1.1,54.6,12,0.42,7.8,0.42,0,0,j*.21-.21);

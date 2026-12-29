@@ -932,7 +932,25 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
     clothUV[i*2+1]=(points.getZ(i)-95)/54;
   }
   canopyMesh.geometry.setAttribute('uv',new T.BufferAttribute(clothUV,2));
-  const lightGlass=glow.finish();clerk.finish();arm.finish();
+  const lightGlass=glow.finish(),sellerMesh=clerk.finish();arm.finish();
+  // When sorting, the merchant looks down at his own wrist before looking
+  // back to the visitor. The cap, nose and eyes turn together about the neck.
+  // Lower cloth and the separate working arm retain their working positions.
+  if(walkShift){
+    const rest=sellerMesh.geometry.getAttribute('position'),studying=new Float32Array(rest.array);
+    for(let i=0;i<rest.count;i++){
+      const y=rest.getY(i),weight=T.MathUtils.smoothstep(y,73,81);
+      if(!weight)continue;
+      const pitch=.235*weight,turn=.23*weight;
+      const x=rest.getX(i)+1,z=rest.getZ(i)-10,dy=y-76;
+      const zx=z*Math.cos(pitch)+dy*Math.sin(pitch);
+      studying[i*3]=x*Math.cos(turn)+zx*Math.sin(turn)-1;
+      studying[i*3+1]=76+dy*Math.cos(pitch)-z*Math.sin(pitch);
+      studying[i*3+2]=10+zx*Math.cos(turn)-x*Math.sin(turn);
+    }
+    sellerMesh.geometry.morphAttributes.position=[new T.Float32BufferAttribute(studying,3)];
+    sellerMesh.updateMorphTargets();
+  }
   const bream=working.finish();bream.position.fromArray(breamPlaces.basket);
   const seller=site.seller||{across:31,depth:51},shift=fishmongerShift(T,seller);
   const shoulder=new T.Vector3(5,71,6),wrist=new T.Vector3(4,-13,21),wristLength=wrist.length();
@@ -1028,6 +1046,10 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
         buyerSpot.userData.activity=cookGreeting>0?'浜の食卓の話をする':curious?'籠を抱いて会釈する':round?.phase==='landing'?'水揚げに籠を差し出す':round?.phase==='returning'?'沖から帰ってくる漁船を見守る':late?'荷受け口で明日の仕込みを待つ':'荷受け口で魚籠を確かめる';
         if(duty && !curious && !cookGreeting)tag.activity=duty.walk>.2?'魚籠を抱えて歩く':duty.duty;
         bream.position.copy(work.fish);bream.rotation.z=.13*work.lift;
+        if(walkShift){
+          const inspecting=work.serving?.04:work.lift>.02?.92:.46+.29*Math.sin(seconds*.53);
+          sellerMesh.morphTargetInfluences[0]+=(inspecting-sellerMesh.morphTargetInfluences[0])*(1-Math.exp(-dt*3));
+        }
         const bearing=Math.atan2(work.lookX-seller.across,work.lookZ-seller.depth);
         const delta=Math.atan2(Math.sin(bearing-vendor.rotation.y),Math.cos(bearing-vendor.rotation.y));
         vendor.rotation.y+=delta*(1-Math.exp(-dt*4));

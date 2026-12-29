@@ -23,6 +23,11 @@ export function lifeLayout(world,M){
 export function addBeachProps(T,scene,terr,keep,layout,packShoreFinds){
   const material=keep(new T.MeshStandardMaterial({vertexColors:true,roughness:.78}));
   const shape={box:new T.BoxGeometry(1,1,1),stone:new T.IcosahedronGeometry(1,1),cyl:new T.CylinderGeometry(1,1,1,14),ring:new T.TorusGeometry(1,.11,5,24),cone:new T.ConeGeometry(1,1,9),orb:new T.SphereGeometry(1,12,8)};
+  // Hollow wheel-thrown tea cup with a recessed foot and a rolled lip.
+  if(layout.supper)shape.teacup=new T.LatheGeometry([
+    [.48,-.50],[.62,-.50],[.64,-.40],[.60,-.36],[.78,-.23],[.90,.04],
+    [.98,.39],[1,.46],[.96,.50],[.86,.48],[.84,.39],[.71,-.18],[.49,-.31],[0,-.31]
+  ].map(([x,y])=>new T.Vector2(x,y)),18);
   shape.bowl=new T.CylinderGeometry(1,.46,1,20,1,true);
   const cube=new T.Object3D(),p=new T.Vector3(),n=new T.Vector3(),color=new T.Color(),normal=new T.Matrix3();
   let positions=[],normals=[],colors=[];
