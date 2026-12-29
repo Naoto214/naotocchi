@@ -136,6 +136,18 @@ test('a held manual crank stops on finger-up, and a short tap turns it only brie
   assert.ok(fight.progress>reached);assert.equal(fight.control,'rest');
 });
 
+test('assisted drag gives a child time to change grip on each of a large bass’s cues',()=>{
+  const fight=startFight(63,'suzuki',true);
+  let seen=false,respondAt=0;
+  while(fight.outcome==='playing' && fight.elapsed<60){
+    if(fight.running!==seen){seen=fight.running;respondAt=fight.elapsed+.80;}
+    if(fight.elapsed>=respondAt)setReel(fight,seen?'ease':'wind');
+    advanceContest(fight,.04);
+  }
+  assert.equal(fight.outcome,'landed');
+  assert.ok(fight.turn>3);
+});
+
 test('a delayed frame lands on the next visible pace cue before paying damage for the next run',()=>{
   const line=startFight(fish.suzuki.cm[1],'suzuki');
   setReel(line,'wind');
