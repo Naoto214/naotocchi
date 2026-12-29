@@ -1,0 +1,37 @@
+{
+  "errors": [],
+  "rounds": [
+    {
+      "hand": "✊ グー",
+      "shown": "あなた\n✊ グー\n魚屋さん\n✊ グー",
+      "message": "魚屋さんはグー。あいこ！",
+      "tickets": 2
+    },
+    {
+      "hand": "✌️ チョキ",
+      "shown": "あなた\n✌️ チョキ\n魚屋さん\n✋ パー",
+      "message": "魚屋さんはパー。勝ったね！ 浜券 ＋1枚。",
+      "tickets": 3
+    },
+    {
+      "hand": "✋ パー",
+      "shown": "あなた\n✋ パー\n魚屋さん\n✊ グー",
+      "message": "魚屋さんはグー。勝ったね！ 浜券 ＋1枚。",
+      "tickets": 4
+    }
+  ],
+  "startBalance": 2,
+  "flagPosition": [
+    853.0087148579565,
+    5144.080066091762
+  ],
+  "afterPosition": [
+    853.0087148579565,
+    5163.080066091762
+  ],
+  "afterLabel": "魚屋さんとじゃんけん・お届け",
+  "touches": 8,
+  "balance": 4,
+  "restoredWorld": true,
+  "method": "Mobile desktop Chromium touch emulation. The start fixture is next to the painted fishmonger pennant. All three hands, rematches and the exit to the same outdoor position used touch."
+}
