@@ -594,7 +594,36 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
   }
   const marketFloor=harborLife?world.harbour.artStudy.marketStall:null;
   const marketCos=Math.cos(marketFloor?.yaw??0),marketSin=Math.sin(marketFloor?.yaw??0);
+  // Furnished cloth is on sand, at the terrain height. Test actual leaf triangles
+  // in the cloth's plane when planting, preserving neighbours outside its edge.
+  const mats=(world.harbour.artStudy?.parasolSites??[]).map(site=>site.rest)
+    .filter(seat=>seat && !seat.chair && Number.isFinite(seat.width)).map(seat=>({
+      ...seat,c:Math.cos(seat.yaw),s:Math.sin(seat.yaw),
+      footprint:new T.Box3(new T.Vector3(-seat.width/2,-1,-seat.depth/2),new T.Vector3(seat.width/2,1,seat.depth/2))
+    }));
+  const leafTriangle=new T.Triangle();
+  function growsThroughMat(geometry,x,z,scale,yaw){
+    if(!mats.length)return false;
+    if(!geometry.boundingSphere)geometry.computeBoundingSphere();
+    const bounds=geometry.boundingSphere, reach=scale*(bounds.radius+bounds.center.length());
+    const coord=geometry.getAttribute('position'),index=geometry.index;
+    for(const mat of mats){
+      const dx=x-mat.x,dz=mat.z-z,u=dx*mat.c-dz*mat.s,v=dx*mat.s+dz*mat.c;
+      if(Math.abs(u)>mat.width/2+reach || Math.abs(v)>mat.depth/2+reach)continue;
+      const c=Math.cos(yaw-mat.yaw)*scale,s=Math.sin(yaw-mat.yaw)*scale;
+      const project=(point,i)=>{
+        const j=index?index.getX(i):i,px=coord.getX(j),pz=coord.getZ(j);
+        point.set(u+px*c+pz*s,0,v-px*s+pz*c);
+      };
+      for(let i=0;i<(index?.count??coord.count);i+=3){
+        project(leafTriangle.a,i);project(leafTriangle.b,i+1);project(leafTriangle.c,i+2);
+        if(mat.footprint.intersectsTriangle(leafTriangle))return true;
+      }
+    }
+    return false;
+  }
   function record(type,variant,x,z,scale,yaw) {
+    if(type==='grass' && growsThroughMat(plants[variant],x,z,scale,yaw))return;
     const yard=world.harbour.artStudy?.beaconCourt;
     if(type==='grass' && yard && Math.hypot(x-yard.x,z-yard.z)<yard.r+scale*.32)return;
     if(type==='grass' && marketFloor){

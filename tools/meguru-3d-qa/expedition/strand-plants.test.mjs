@@ -96,6 +96,24 @@ test('native groundcover does not grow through the freestanding market floor',()
   }
 });
 
+test('the laid-out cloth clears intersecting leaves and retains planted neighbours beside it',()=>{
+  const scene=new T.Scene(),mat={x:1120,z:1300,yaw:.59,width:69,depth:126,chair:false};
+  const bay={...world,len:1500,harbour:{...world.harbour,artStudy:{
+    harborLife:true,coastLiving:true,parasolSites:[{x:mat.x-97,z:mat.z,rest:mat}]
+  }}};
+  const anchors=[{type:'coral',x:mat.x,z:mat.z},{type:'coral',x:mat.x+125,z:mat.z}];
+  const draw=addGroves(api,scene,bay,shore,ground,x=>x,anchors);
+  draw({},0,{season:'summer'},{x:mat.x,z:mat.z});
+  const matrix=new T.Matrix4(),locations=[];
+  for(const mesh of scene.children.filter(o=>o.name==='groves:grass')){
+    for(let i=0;i<mesh.count;i++){
+      mesh.getMatrixAt(i,matrix);locations.push([matrix.elements[12],-matrix.elements[14]]);
+    }
+  }
+  assert.ok(locations.some(([x,z])=>x===mat.x+125 && z===mat.z));
+  assert.ok(!locations.some(([x,z])=>x===mat.x && z===mat.z));
+});
+
 test('wide ballast contacts the actual slope while the shade pole remains upright',()=>{
   const sites=[{...red,permanent:true},{...blue,permanent:false}];
   const slope=(x,z)=>25+.21*x-.32*z;
