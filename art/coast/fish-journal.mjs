@@ -38,6 +38,7 @@ export function shoalSpecies(habitat,env,seed){
   // the same tide belong to the regular school the visitor was following.
   return pass>=4 && tackle[id].rarity==='rare'?visitorAt(habitat,env,0):id;
 }
+const difficultyNotes={common:'はじめての一尾におすすめ。ゆっくり引いてみよう。',uncommon:'何度か魚が走るよ。休んだら引こう。',rare:'めずらしい魚。何度も走るから、糸のはりを見てね。'};
 const seasonNames={spring:'春',summer:'夏',autumn:'秋',fall:'秋',winter:'冬'};
 const timeNames={morning:'朝',day:'昼',evening:'夕方',night:'夜'};
 const skyNames={sunny:'晴れ',cloudy:'くもり',rain:'雨',snow:'雪',clear:'晴れ'};
@@ -141,7 +142,7 @@ export function renderFishBook(main,bag,fish,habitats,env,back){
         if(e.best && bestDate)body.append(make('p','自己最高　'+e.best+'cm　'+bestDate));
         if(habitats[e.habitat])body.append(make('p','魚がいたところ　'+habitats[e.habitat]));
       }
-      body.append(make('p',sp.note),make('p','竿の使い方　'+tackle[id].tip));
+      body.append(make('p',sp.note),make('p','釣りのめやす　'+difficultyNotes[tackle[id].rarity]),make('p','竿の使い方　'+tackle[id].tip));
       if(env?.time){
         const now=presentWaters(id,env);
         body.append(make('p',(timeNames[env.time]||'今')+'の手掛かり　'+(now.length?now.join('、')+'をのぞいてみよう。':'今は見つけにくいよ。時間や天気が変わったら、また水辺へ。')));
