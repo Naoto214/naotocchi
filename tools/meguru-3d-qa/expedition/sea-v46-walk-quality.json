@@ -193,6 +193,366 @@
     },
     "unit": "軸の中心ではなく、各漂着物の描画頂点から、直下の砂面までの最小高さ。負の値は砂に入っている深さ。"
   },
+  "continuousTouch": {
+    "mode": "Chromium with software WebGL at iPhone viewport 390x844. One continuous touch-steered walk. Start position set once. Free canvas orbit stays north for steering.",
+    "checks": [
+      {
+        "seconds": 69.0,
+        "arc": 0.0,
+        "waypoint": 1,
+        "view": {
+          "x": -610,
+          "z": 120,
+          "wet": false,
+          "area": "すなはま",
+          "frames": 16,
+          "geom": 182,
+          "textures": 45,
+          "triangles": 294972,
+          "calls": 155,
+          "heading": 0
+        }
+      },
+      {
+        "seconds": 129.8,
+        "arc": 27.4,
+        "waypoint": 1,
+        "view": {
+          "x": -610,
+          "z": 147.36766998291017,
+          "wet": false,
+          "area": "すなはま",
+          "frames": 23,
+          "geom": 183,
+          "textures": 45,
+          "triangles": 294844,
+          "calls": 155,
+          "heading": 0
+        }
+      },
+      {
+        "seconds": 174.9,
+        "arc": 43.5,
+        "waypoint": 1,
+        "view": {
+          "x": -610,
+          "z": 163.53981597900392,
+          "wet": false,
+          "area": "すなはま",
+          "frames": 28,
+          "geom": 183,
+          "textures": 45,
+          "triangles": 294598,
+          "calls": 155,
+          "heading": 0
+        }
+      },
+      {
+        "seconds": 223.6,
+        "arc": 49.2,
+        "waypoint": 2,
+        "view": {
+          "x": -610,
+          "z": 169.18181597900391,
+          "wet": false,
+          "area": "すなはま",
+          "frames": 30,
+          "geom": 183,
+          "textures": 45,
+          "triangles": 294598,
+          "calls": 155,
+          "heading": 0
+        }
+      },
+      {
+        "seconds": 277.2,
+        "arc": 64.2,
+        "waypoint": 2,
+        "view": {
+          "x": -604.4260513385968,
+          "z": 182.40777646399633,
+          "wet": false,
+          "area": "すなはま",
+          "frames": 34,
+          "geom": 184,
+          "textures": 45,
+          "triangles": 309584,
+          "calls": 165,
+          "heading": 0.096406390059252
+        }
+      },
+      {
+        "seconds": 342.4,
+        "arc": 72.7,
+        "waypoint": 2,
+        "view": {
+          "x": -598.9007957290733,
+          "z": 188.79963649369128,
+          "wet": false,
+          "area": "すなはま",
+          "frames": 36,
+          "geom": 188,
+          "textures": 47,
+          "triangles": 326888,
+          "calls": 174,
+          "heading": 0.1901647475125663
+        }
+      },
+      {
+        "seconds": 391.5,
+        "arc": 87.9,
+        "waypoint": 2,
+        "view": {
+          "x": -589.9962690579314,
+          "z": 201.17394070021763,
+          "wet": false,
+          "area": "すなはま",
+          "frames": 41,
+          "geom": 201,
+          "textures": 48,
+          "triangles": 350164,
+          "calls": 190,
+          "heading": 0.3349082679789883
+        }
+      },
+      {
+        "seconds": 451.4,
+        "arc": 99.2,
+        "waypoint": 3,
+        "view": {
+          "x": -583.9978254610107,
+          "z": 210.72818591427713,
+          "wet": false,
+          "area": "すなはま",
+          "frames": 45,
+          "geom": 209,
+          "textures": 48,
+          "triangles": 349636,
+          "calls": 197,
+          "heading": 0.39887004154435335
+        }
+      },
+      {
+        "seconds": 517.2,
+        "arc": 131.5,
+        "waypoint": 3,
+        "view": {
+          "x": -585.0745119182559,
+          "z": 242.94491160010588,
+          "wet": false,
+          "area": "すなはま",
+          "frames": 49,
+          "geom": 209,
+          "textures": 48,
+          "triangles": 339932,
+          "calls": 180,
+          "heading": 0.27694799343429066
+        }
+      },
+      {
+        "seconds": 581.6,
+        "arc": 163.7,
+        "waypoint": 3,
+        "view": {
+          "x": -583.9564845797754,
+          "z": 275.153808061987,
+          "wet": false,
+          "area": "すなはま",
+          "frames": 53,
+          "geom": 209,
+          "textures": 48,
+          "triangles": 330540,
+          "calls": 177,
+          "heading": 0.2094806842008703
+        }
+      },
+      {
+        "seconds": 646.4,
+        "arc": 195.9,
+        "waypoint": 3,
+        "view": {
+          "x": -580.4549275611287,
+          "z": 307.20108434201677,
+          "wet": false,
+          "area": "すなはま",
+          "frames": 57,
+          "geom": 209,
+          "textures": 48,
+          "triangles": 323761,
+          "calls": 173,
+          "heading": 0.18144784699924932
+        }
+      },
+      {
+        "seconds": 710.2,
+        "arc": 241.9,
+        "waypoint": 3,
+        "view": {
+          "x": -574.155403043794,
+          "z": 352.72682179724325,
+          "wet": false,
+          "area": "すなはま",
+          "frames": 61,
+          "geom": 209,
+          "textures": 48,
+          "triangles": 322067,
+          "calls": 173,
+          "heading": 0.16909023876324802
+        }
+      },
+      {
+        "seconds": 771.9,
+        "arc": 297.4,
+        "waypoint": 3,
+        "view": {
+          "x": -566.1203292542775,
+          "z": 407.6647456545878,
+          "wet": false,
+          "area": "しおだまりのあたり",
+          "frames": 65,
+          "geom": 209,
+          "textures": 48,
+          "triangles": 318163,
+          "calls": 171,
+          "heading": 0.16239096942947473
+        }
+      },
+      {
+        "seconds": 823.1,
+        "arc": 355.8,
+        "waypoint": 3,
+        "view": {
+          "x": -557.7787326013997,
+          "z": 465.46851933097287,
+          "wet": false,
+          "area": "しおだまりのあたり",
+          "frames": 69,
+          "geom": 209,
+          "textures": 48,
+          "triangles": 314169,
+          "calls": 169,
+          "heading": 0.1570032867376181
+        }
+      },
+      {
+        "seconds": 870.9,
+        "arc": 415.1,
+        "waypoint": 3,
+        "view": {
+          "x": -549.7575017057738,
+          "z": 524.1932542789771,
+          "wet": false,
+          "area": "しおだまりのあたり",
+          "frames": 73,
+          "geom": 209,
+          "textures": 48,
+          "triangles": 312120,
+          "calls": 167,
+          "heading": 0.15099762567540598
+        }
+      },
+      {
+        "seconds": 931.0,
+        "arc": 474.6,
+        "waypoint": 3,
+        "view": {
+          "x": -542.1128746338484,
+          "z": 583.2316080771325,
+          "wet": false,
+          "area": "しおだまりのあたり",
+          "frames": 77,
+          "geom": 209,
+          "textures": 48,
+          "triangles": 307227,
+          "calls": 167,
+          "heading": 0.144697956198375
+        }
+      },
+      {
+        "seconds": 978.7,
+        "arc": 534.2,
+        "waypoint": 3,
+        "view": {
+          "x": -535.0302663414461,
+          "z": 642.4192340715981,
+          "wet": false,
+          "area": "しおだまりのあたり",
+          "frames": 81,
+          "geom": 209,
+          "textures": 48,
+          "triangles": 305079,
+          "calls": 166,
+          "heading": 0.1374431415098183
+        }
+      },
+      {
+        "seconds": 1030.6,
+        "arc": 683.3,
+        "waypoint": 3,
+        "view": {
+          "x": -520.4477749200476,
+          "z": 790.7951098734397,
+          "wet": false,
+          "area": "しおだまりのあたり",
+          "frames": 91,
+          "geom": 210,
+          "textures": 48,
+          "triangles": 303245,
+          "calls": 165,
+          "heading": 0.11419546615532594
+        }
+      },
+      {
+        "seconds": 1077.3,
+        "arc": 862.3,
+        "waypoint": 3,
+        "view": {
+          "x": -511.0846742930768,
+          "z": 969.4557108614247,
+          "wet": false,
+          "area": "しおだまりのあたり",
+          "frames": 103,
+          "geom": 211,
+          "textures": 48,
+          "triangles": 288358,
+          "calls": 159,
+          "heading": 0.07238989371305182
+        }
+      }
+    ],
+    "errors": [],
+    "start": {
+      "x": -610,
+      "z": 120,
+      "wet": false,
+      "area": "すなはま",
+      "frames": 13,
+      "geom": 182,
+      "textures": 45,
+      "triangles": 294972,
+      "calls": 155,
+      "heading": 0
+    },
+    "heapStart": 43014564,
+    "elapsed": 1094.6,
+    "end": {
+      "x": -510.29438792035415,
+      "z": 1023.5342299100639,
+      "wet": false,
+      "area": "しおだまりのあたり",
+      "frames": 109,
+      "geom": 211,
+      "textures": 48,
+      "triangles": 285628,
+      "calls": 156,
+      "heading": 0.04275112495945255
+    },
+    "distance": 882.1,
+    "steeringSamples": 287,
+    "wetSamples": 0,
+    "waypoint": 3,
+    "heapEnd": 43229716
+  },
   "doorTouch": {
     "engine": "Chromium SwiftShader, 390x844 tap / movement pad. Survey begins just outside each entrance.",
     "walks": [
@@ -229,6 +589,40 @@
           "frame": 45
         },
         "front": 2015
+      },
+      {
+        "id": "fishmarket",
+        "building": "魚市場",
+        "inside": true,
+        "outside": true,
+        "initial": {
+          "x": 1436.7,
+          "z": 4833,
+          "action": "💬 はなす",
+          "place": "海の家の前",
+          "camera": "hut",
+          "near": 12.180954606693266,
+          "frame": 45
+        },
+        "went": {
+          "x": 1436.7,
+          "z": 4913.495999999996,
+          "action": "💬 はなす",
+          "place": "魚市場",
+          "camera": "fishmarket",
+          "near": 3.5,
+          "frame": 60
+        },
+        "back": {
+          "x": 1436.7,
+          "z": 4803.255999999994,
+          "action": "💬 はなす",
+          "place": "魚市場通り",
+          "camera": "fishmarket",
+          "near": 15.661538745429311,
+          "frame": 76
+        },
+        "front": 4865
       }
     ],
     "errors": []
