@@ -68,7 +68,16 @@ export function settleOnBed(T,instance,bed,player,now,reduced,riseAt=null,surfac
   const stuffed=id==='plush',crawling=locomotion==='crawl';
   holder.rotation.order='YXZ';
   const yaw=holder.rotation.y;
-  const target=bed.kind && bed.kind!=='bed'?bed.fixture.yaw:Math.PI;
+  const inBed=!bed.kind || bed.kind==='bed';
+  // Give broad wings, petals and faces the open side of the bed. Long bodies still
+  // follow the quilt, with the head turned a little towards the aisle.
+  let target=bed.fixture.yaw;
+  if(inBed){
+    if(human)target=.06;
+    else if(locomotion==='swimHover')target=Math.PI+.18;
+    else if(quad || crawling || locomotion==='insectWalk' || locomotion==='inchCrawl')target=Math.PI+.58;
+    else target=-1.90;
+  }
   holder.rotation.y=yaw+Math.atan2(Math.sin(target-yaw),Math.cos(target-yaw))*blend;
   let roll=restingTilt[locomotion]??-.13, pitch=0;
   if(quad){
@@ -78,7 +87,11 @@ export function settleOnBed(T,instance,bed,player,now,reduced,riseAt=null,surfac
     else if(curled)roll=-.65;
     else if(haunches)roll=-.17;
     else if(puppy)roll=-.14;
-  }else if(human){roll=-.10;pitch=1.27;}
+  }else if(human){
+    // Roll the cheek toward the room and recline on the back. Positive pitch
+    // presses the eyes into the pillow on a rig whose face points along local +Z.
+    roll=inBed?.07:-.10;pitch=inBed?-1.33:1.27;
+  }
   else if(stuffed){roll=-.09;pitch=.19;}
   else if(bird){roll=-.18;pitch=.39;}
   holder.rotation.z=sitting?0:roll*blend;
@@ -104,8 +117,11 @@ export function settleOnBed(T,instance,bed,player,now,reduced,riseAt=null,surfac
       if(limb)limb.rotation.x+=(limb.userData.rest.r.x+amount-limb.rotation.x)*blend;
     }
     turn(bones.body,'y',cat?.24:.11);
-    turn(bones.tail,'y',curled?1.88:cat?1.19:.72);
-    turn(bones.head,'y',curled?1.09:cat?.57:.27);
+    // These two stages already have a tail modelled around the front paws.
+    const tailTurn=curled?(inBed?.04:1.88):(cat?1.19:.72);
+    turn(bones.tail,'y',tailTurn);
+    const headTurn=curled?(inBed?.43:1.09):(cat?.57:.27);
+    turn(bones.head,'y',headTurn);
     turn(bones.head,'z',curled?.28:cat?.17:.10);
     const chinDrop=puppy || bed.kind==='mat' ? .78 : haunches ? .34 : .47;
     if(bones.head)bones.head.position.y-=(instance.meta?.bodyR??.35)*chinDrop*blend;
@@ -113,7 +129,7 @@ export function settleOnBed(T,instance,bed,player,now,reduced,riseAt=null,surfac
     turn(bones.legL,'x',.19);turn(bones.legR,'x',.33);
     turn(bones.armL,'x',-.65);turn(bones.armR,'x',-.70);
     turn(bones.armL,'z',.24);turn(bones.armR,'z',-.24);
-    turn(bones.head,'y',.23);
+    turn(bones.head,'y',inBed?-.68:.23);
   }else if(stuffed || crawling){
     turn(bones.head,'x',.23);turn(bones.head,'z',stuffed && stage===7?-.21:-.08);
     turn(bones.armL,'x',-.36);turn(bones.armR,'x',-.40);

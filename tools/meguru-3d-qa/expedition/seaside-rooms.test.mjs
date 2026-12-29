@@ -111,6 +111,24 @@ test('broad growth stages settle on the mattress with their outermost branches o
 });
 
 
+test('a resting human faces up toward the aisle and a petal presents its open side',()=>{
+  const fixture={x:1895,z:3704,width:65,depth:152};
+  for(const [id,stage] of [['man',5],['woman',7],['ren',3],['dandelion',6],['butterfly',7]]){
+    const rig=buildRig(id,stage),holder=new T.Group();
+    holder.add(rig.root);
+    settleOnBed(T,{...rig,holder,tpl:{id,stage},accent:{visible:false}},
+      {kind:'bed',fixture,began:0},{x:1820,z:3704},1000,true);
+    holder.updateMatrixWorld(true);
+    if(rig.locomotion==='humanWalk'){
+      const forward=rig.bones.head.getWorldDirection(new T.Vector3());
+      assert.ok(forward.y>.55 && forward.x<-.35,id+' face must clear the pillow');
+    }else{
+      assert.ok(holder.getWorldDirection(new T.Vector3()).x<-.75,id+' visible from aisle');
+    }
+    rig.root.traverse(part=>part.geometry?.dispose());
+  }
+});
+
 test('the reclining body and the woven mat follow the same sloping dune',()=>{
   const holder=new T.Group(),root=new T.Group(),body=new T.Mesh(new T.SphereGeometry(12,20,12));
   holder.add(root);root.add(body);body.position.y=15;

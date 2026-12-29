@@ -60,14 +60,15 @@ function bookcase(part,s,back,palette){
 function quilt(part,bed,p,living){
   const x=bed.x,z=-bed.z,w=bed.width,d=bed.depth;
   const shades=[p.linen,p.paint,p.linen], end=z+d*.47,start=z-d*.21;
+  const across=t=>x-w*.49+t*w*.98;
+  const quiltTop=t=>43+6*Math.sin(Math.PI*t)**.65;
   for(let j=0;j<6;j++){
     const lo=start+(end-start)*j/6,hi=start+(end-start)*(j+1)/6;
     for(let k=0;k<8;k++){
-      const u=k/8,v=(k+1)/8,xx=t=>x-w*.49+t*w*.98;
-      const h=t=>43+6*Math.sin(Math.PI*t)**.65;
-      const tone=shades[(j+k)%3];
+      const u=k/8,v=(k+1)/8,xx=across,h=quiltTop;
+      const tone=living?(j===4?p.paint:p.linen):shades[(j+k)%3];
       part.quad([xx(u),h(u),lo],[xx(v),h(v),lo],[xx(v),h(v),hi],[xx(u),h(u),hi],tone);
-      if(j===1||j===4)part.quad([xx(u),h(u)+.38,lo+1],[xx(v),h(v)+.38,lo+1],
+      if(j===4 || !living && j===1)part.quad([xx(u),h(u)+.38,lo+1],[xx(v),h(v)+.38,lo+1],
         [xx(v),h(v)+.38,lo+2.2],[xx(u),h(u)+.38,lo+2.2],p.seam);
     }
   }
@@ -77,6 +78,15 @@ function quilt(part,bed,p,living){
   }
   // Pillow and headboard stand inside the original bed footprint.
   if(living){
+    // The turned-down sheet rests on the duvet. Its hem is slightly askew and
+    // follows the curved flanks of the mattress all the way to the side seam.
+    const fold=(u,edge,height)=>[across(u),quiltTop(u)+height,
+      start+edge*(d*.091+1.7*Math.sin(4.8*u)-2.6*u)];
+    for(let k=0;k<8;k++){
+      const u=k/8,v=(k+1)/8;
+      part.quad(fold(u,0,.13),fold(v,0,.13),fold(v,.83,.43),fold(u,.83,.43),'#e5d8bc');
+      part.quad(fold(u,.83,.43),fold(v,.83,.43),fold(v,1,.16),fold(u,1,.16),'#d8c6ab');
+    }
     // Stitched percale, with a pinched hem and a soft domed crown on both sides.
     const pillow=(radius,a)=>{
       const co=Math.cos(a),si=Math.sin(a),square=t=>Math.sign(t)*Math.abs(t)**.69;
