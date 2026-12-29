@@ -80,6 +80,31 @@ function shellGeometry(T,id){
   return g;
 }
 
+// Shared by shell valves and the bottles, cans and spools on the wrack line.
+export function sandNormalAt(terr,x,z,out){
+  const dx=(terr.surfaceY(x+5,z)-terr.surfaceY(x-5,z))*.1;
+  const dz=(terr.surfaceY(x,z+5)-terr.surfaceY(x,z-5))*.1;
+  return out.set(-dx,1,dz).normalize();
+}
+export function sandSupportY(terr,x,z,pose,geometry,sandNormal,support){
+  // A seam between two sand slopes can sit higher than the tangent at
+  // the centre. Sample the turned object's footprint on the real beach.
+  const points=geometry.getAttribute('position');
+  const contacts=new Map();
+  for(let j=0;j<points.count;j++){
+    support.fromBufferAttribute(points,j).applyQuaternion(pose.quaternion).multiply(pose.scale);
+    // Only the underside of each small patch can touch the ground.
+    const column=Math.floor(support.x/4)+32*Math.floor(support.z/4);
+    const depth=support.dot(sandNormal),prior=contacts.get(column);
+    if(!prior || depth<prior.depth)contacts.set(column,{x:support.x,y:support.y,z:support.z,depth});
+  }
+  let restingY=-Infinity;
+  for(const v of contacts.values()){
+    restingY=Math.max(restingY,terr.surfaceY(x+v.x,z-v.z)-v.y);
+  }
+  return restingY;
+}
+
 export function addStrandShells(T,scene,terr,keep,entries,packShoreFinds){
   const pickups=[],mat=keep(new T.MeshStandardMaterial({roughness:.42,vertexColors:true,side:T.DoubleSide}));
   const hidden=new T.Matrix4().makeScale(0,0,0),pose=new T.Object3D();
@@ -92,9 +117,7 @@ export function addStrandShells(T,scene,terr,keep,entries,packShoreFinds){
     const mesh=new T.InstancedMesh(geometry,mat,group.length);
     mesh.name='beach:strand-'+id;mesh.receiveShadow=true;scene.add(keep(mesh));
     group.forEach((p,i)=>{
-      const dx=(terr.surfaceY(p.x+5,p.z)-terr.surfaceY(p.x-5,p.z))*.1;
-      const dz=(terr.surfaceY(p.x,p.z+5)-terr.surfaceY(p.x,p.z-5))*.1;
-      sandNormal.set(-dx,1,dz).normalize();
+      sandNormalAt(terr,p.x,p.z,sandNormal);
       pose.quaternion.setFromUnitVectors(up,sandNormal);
       turn.setFromAxisAngle(up,i*1.61+.32);
       const insideUp=(i+Math.floor(p.z/400))%3===1;
@@ -102,21 +125,7 @@ export function addStrandShells(T,scene,terr,keep,entries,packShoreFinds){
       pose.quaternion.multiply(turn).multiply(roll);
       const size=1.01+.18*Math.sin(p.z*.08);
       pose.scale.setScalar(size);
-      // A seam between two sand slopes can sit higher than the tangent at
-      // the centre. Sample the turned shell's footprint on the real beach.
-      const points=geometry.getAttribute('position');
-      const contacts=new Map();
-      for(let j=0;j<points.count;j++){
-        support.fromBufferAttribute(points,j).applyQuaternion(pose.quaternion).multiplyScalar(size);
-        // Only the underside of each small patch can touch the ground.
-        const column=Math.floor(support.x/4)+32*Math.floor(support.z/4);
-        const depth=support.dot(sandNormal),prior=contacts.get(column);
-        if(!prior || depth<prior.depth)contacts.set(column,{x:support.x,y:support.y,z:support.z,depth});
-      }
-      let restingY=-Infinity;
-      for(const v of contacts.values()){
-        restingY=Math.max(restingY,terr.surfaceY(p.x+v.x,p.z-v.z)-v.y);
-      }
+      const restingY=sandSupportY(terr,p.x,p.z,pose,geometry,sandNormal,support);
       pose.position.set(p.x,restingY-.3,-p.z);pose.updateMatrix();
       const visibleMatrix=pose.matrix.clone();mesh.setMatrixAt(i,visibleMatrix);
       let visible=true;

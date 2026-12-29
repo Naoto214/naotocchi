@@ -126,6 +126,19 @@ test('eight beach finds share three instanced batches and the removed item leave
   assert.ok(M.collidesAt(world,site.x,site.z,2));
   const batches=scene.children.filter(o=>o.name.startsWith('beach:strand-debris-'));
   assert.equal(batches.length,3);
+  const footprint=new T.Matrix4(),vertex=new T.Vector3();
+  for(const group of batches){
+    const points=group.geometry.getAttribute('position');
+    for(let i=0;i<group.count;i++){
+      group.getMatrixAt(i,footprint);
+      let lowest=Infinity;
+      for(let k=0;k<points.count;k++){
+        vertex.fromBufferAttribute(points,k).applyMatrix4(footprint);
+        lowest=Math.min(lowest,vertex.y-terr.surfaceY(vertex.x,-vertex.z));
+      }
+      assert.ok(lowest>=-1 && lowest<=0,group.name+' clearance '+lowest);
+    }
+  }
   const p=props.debris.find(p=>p.spot==='strand-can'),batch=scene.getObjectByName('beach:strand-debris-can');
   const matrix=new T.Matrix4(),read=i=>{batch.getMatrixAt(i,matrix);return matrix.elements.slice();};
   const old=read(0),untouched=read(1);

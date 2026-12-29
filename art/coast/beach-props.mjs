@@ -1,6 +1,6 @@
 import {buildSupperRoom,buildCleanup} from './harbor-supper.mjs';
 import {buildBeachHearth} from './beach-hearth.mjs';
-import {strandFinds,addStrandShells} from './strand-shells.mjs';
+import {strandFinds,addStrandShells,sandNormalAt,sandSupportY} from './strand-shells.mjs';
 import {paintHarborSign} from './seaside-lettering.mjs';
 // Independent batches for the little things that disappear when picked up.
 export function lifeLayout(world,M){
@@ -43,6 +43,7 @@ export function addBeachProps(T,scene,terr,keep,layout,packShoreFinds){
     m.receiveShadow=true;scene.add(m);return m;
   }
   const debris=[],hidden=new T.Matrix4().makeScale(0,0,0);
+  const up=new T.Vector3(0,1,0),sandNormal=new T.Vector3(),turn=new T.Quaternion();
   for(const id of new Set(layout.beach.map(point=>point.id))){
     if(id==='bottle'){
       const a=1.24;
@@ -69,8 +70,11 @@ export function addBeachProps(T,scene,terr,keep,layout,packShoreFinds){
     instanced.name='beach:strand-debris-'+id;instanced.receiveShadow=true;scene.add(keep(instanced));
     points.forEach((point,i)=>{
       const anchor=new T.Object3D();anchor.name='beach:tideline-'+point.spot;
-      anchor.position.set(point.x,terr.surfaceY(point.x,point.z),-point.z);
-      anchor.rotation.y=point.z*.014;anchor.updateMatrix();scene.add(anchor);
+      sandNormalAt(terr,point.x,point.z,sandNormal);
+      anchor.quaternion.setFromUnitVectors(up,sandNormal);
+      anchor.quaternion.multiply(turn.setFromAxisAngle(up,point.z*.014));
+      const restY=sandSupportY(terr,point.x,point.z,anchor,proto.geometry,sandNormal,p);
+      anchor.position.set(point.x,restY-.55,-point.z);anchor.updateMatrix();scene.add(anchor);
       const matrix=anchor.matrix.clone();instanced.setMatrixAt(i,matrix);
       const handle={get visible(){return anchor.visible;},set visible(on){
         if(on===anchor.visible)return;
