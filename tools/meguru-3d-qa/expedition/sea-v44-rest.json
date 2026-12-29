@@ -1,0 +1,281 @@
+{
+  "version": 44,
+  "scope": "海・本人限定試遊。各家具の手前だけをQAで初期配置し、入る・出る・見回す・起きて歩く操作にはタッチ入力を使用。",
+  "device": "Linux Chromium / SwiftShader、iPhone 13相当の画面とタッチ入力。実機の速度は未測定。",
+  "sourceArtwork": {
+    "species": 31,
+    "stages": 248,
+    "reference": "pet-expression.js assetFor(..., sleeping)",
+    "specialCase": "assets/characters/expressions/cat/06-sleeping-v3.png",
+    "repositoryAtlasBytes": 2417146,
+    "sourceAlphaAndVisibleColorsMatched": 248,
+    "onDemandFallback": {
+      "errors": [],
+      "atlases": [
+        [
+          "dog.webp",
+          200
+        ]
+      ],
+      "touches": 2,
+      "coast": "ready"
+    }
+  },
+  "rigs": {
+    "actualStageRigs": 248,
+    "quiltHeight": 49.5,
+    "maxSupportError": 0.0,
+    "maxWallSideOverhang": 5.0,
+    "note": "各段階の試遊モデルを本来の大きさに合わせて測定。画面での全248段階の個別承認を示す数値ではありません。"
+  },
+  "rodAtFurniture": {
+    "matchedFurniture": 9,
+    "gridStep": 2,
+    "overlapWithCastOrPier": 0,
+    "nearestInteractionPointToBank": 495.3,
+    "castFromShoreLimit": 130
+  },
+  "matGroundcover": {
+    "beforeClumps": 6,
+    "beforeIntersectingVertices": 959,
+    "afterIntersectingVertices": 0,
+    "highestBefore": 39.11,
+    "centreXZ": [
+      87.64,
+      427.99
+    ],
+    "currentMats": [
+      {
+        "x": 87.6383689519947,
+        "z": 427.9891797946949,
+        "intersectingVertices": 0
+      },
+      {
+        "x": 1922.1051746664998,
+        "z": 4566.666041393066,
+        "intersectingVertices": 0
+      },
+      {
+        "x": 960.1132959014325,
+        "z": 925.6762915036159,
+        "intersectingVertices": 0
+      },
+      {
+        "x": 1991.1509641361085,
+        "z": 5642.480327512917,
+        "intersectingVertices": 0
+      },
+      {
+        "x": 1243.4196418538622,
+        "z": 2786.8789782034864,
+        "intersectingVertices": 0
+      }
+    ]
+  },
+  "touch": {
+    "trace": [
+      {
+        "name": "bed",
+        "id": "dog",
+        "stage": 6,
+        "emotion": "sleeping",
+        "position": [
+          1911.7025915785684,
+          32.111194778650045,
+          -3714.565650240432
+        ],
+        "min": [
+          1870.2548058598966,
+          49.239987181117506,
+          -3772.552217835976
+        ],
+        "max": [
+          1919.6016040898085,
+          104.0144169658266,
+          -3662.5675940637957
+        ],
+        "kind": "bed",
+        "rotation": [
+          0,
+          3.141592653589793,
+          -0.35,
+          "YXZ"
+        ],
+        "touches": 1,
+        "exprApi": true
+      },
+      {
+        "after": "bed",
+        "walk": {
+          "x": 1840.5,
+          "z": 3719.87,
+          "emotion": "normal",
+          "touches": 3
+        }
+      },
+      {
+        "name": "bench",
+        "id": "dog",
+        "stage": 6,
+        "emotion": "normal",
+        "position": [
+          744.7746949860051,
+          74.8625936412938,
+          -565.446474406833
+        ],
+        "min": [
+          688.1769843926133,
+          78.7526148150948,
+          -586.2388534921512
+        ],
+        "max": [
+          798.3290731009884,
+          167.87794195662715,
+          -544.6540953215148
+        ],
+        "kind": "bench",
+        "rotation": [
+          0,
+          -1.5707963267948966,
+          0,
+          "YXZ"
+        ],
+        "touches": 4,
+        "exprApi": true
+      },
+      {
+        "after": "bench",
+        "walk": {
+          "x": 729.5848311141788,
+          "z": 607.446474406833,
+          "emotion": "normal",
+          "touches": 6
+        }
+      },
+      {
+        "name": "chair",
+        "id": "dog",
+        "stage": 6,
+        "emotion": "normal",
+        "position": [
+          -31.33715365924887,
+          41.333712706440835,
+          -1840.1263260734204
+        ],
+        "min": [
+          -72.07506116899617,
+          45.118880510935014,
+          -1884.8542246021755
+        ],
+        "max": [
+          2.1689407631712356,
+          134.4744535820827,
+          -1792.650089683718
+        ],
+        "kind": "chair",
+        "rotation": [
+          0,
+          -8.701447018853612,
+          0,
+          "YXZ"
+        ],
+        "touches": 7,
+        "exprApi": true
+      },
+      {
+        "after": "chair",
+        "walk": {
+          "x": -50.81568402245431,
+          "z": 1883.6594368832043,
+          "emotion": "normal",
+          "touches": 9
+        }
+      },
+      {
+        "name": "mat",
+        "id": "dog",
+        "stage": 6,
+        "emotion": "normal",
+        "position": [
+          -37.00764364946609,
+          87.41683694133786,
+          -536.7216616660623
+        ],
+        "min": [
+          -101.4284622745516,
+          106.90104029060049,
+          -547.4162792648253
+        ],
+        "max": [
+          7.2835993525881335,
+          165.416357877899,
+          -495.8362464919891
+        ],
+        "kind": "mat",
+        "rotation": [
+          0,
+          -14.372021659874335,
+          -0.35,
+          "YXZ"
+        ],
+        "touches": 10,
+        "exprApi": true
+      },
+      {
+        "after": "mat",
+        "walk": {
+          "x": -85.34830595583539,
+          "z": 529.0313212953001,
+          "emotion": "normal",
+          "touches": 13
+        }
+      }
+    ],
+    "errors": []
+  },
+  "nightMat": {
+    "mat": {
+      "rest": {
+        "species": "dog",
+        "stage": 6,
+        "emotion": "normal",
+        "kind": "mat",
+        "time": "night",
+        "season": "summer",
+        "weather": "sunny",
+        "pitch": -0.095,
+        "yaw": -1.4267963267948964
+      },
+      "after": {
+        "time": "night",
+        "emotion": "normal"
+      }
+    },
+    "trustedTouches": 3
+  },
+  "bedsideCamera": {
+    "bed": {
+      "rest": {
+        "species": "dog",
+        "stage": 6,
+        "emotion": "sleeping",
+        "kind": "bed",
+        "time": "evening",
+        "season": "summer",
+        "weather": "sunny",
+        "pitch": 0.055,
+        "yaw": 3.141592653589793
+      },
+      "after": {
+        "time": "evening",
+        "emotion": "normal"
+      }
+    },
+    "trustedTouches": 2
+  },
+  "reproduce": {
+    "atlas": "tools/meguru-3d-qa/expedition/pack-sleep-art.py",
+    "postures": "tools/meguru-3d-qa/expedition/seaside-rooms.test.mjs",
+    "touch": "tools/meguru-3d-qa/expedition/coast-rest-touch.py"
+  }
+}
