@@ -1,0 +1,81 @@
+{
+  "units": "world units; positive offsets are above the rendered triangulated terrain surface",
+  "mesh": "Detailed sea-grove trees. For each instance, transform the individual lowest root-ring vertices and sample the drawn ground triangles beneath their exact XZ. The JSON gives the worst vertical offset per tree.",
+  "stages": [
+    {
+      "stage": "First shape pass",
+      "species": {
+        "palm": {
+          "trees": 68,
+          "treesWithExposedPoint": 3,
+          "highestOffset": 6.8273,
+          "worstTreeWorldXZ": [
+            1482.32,
+            3981.661
+          ],
+          "sampledVerticesOnThatTree": 20
+        },
+        "laurel": {
+          "trees": 18,
+          "treesWithExposedPoint": 4,
+          "highestOffset": 32.1185,
+          "worstTreeWorldXZ": [
+            69.457,
+            3147.284
+          ],
+          "sampledVerticesOnThatTree": 31
+        }
+      }
+    },
+    {
+      "stage": "After measuring low root tips",
+      "species": {
+        "palm": {
+          "trees": 68,
+          "treesWithExposedPoint": 0,
+          "highestOffset": -0.25,
+          "worstTreeWorldXZ": [
+            1925.855,
+            5261.979
+          ],
+          "sampledVerticesOnThatTree": 20
+        },
+        "laurel": {
+          "trees": 18,
+          "treesWithExposedPoint": 2,
+          "highestOffset": 5.0851,
+          "worstTreeWorldXZ": [
+            68.264,
+            2846.976
+          ],
+          "sampledVerticesOnThatTree": 31
+        }
+      }
+    },
+    {
+      "stage": "After also measuring the flared trunk collar",
+      "species": {
+        "palm": {
+          "trees": 68,
+          "treesWithExposedPoint": 0,
+          "highestOffset": -2.5892,
+          "worstTreeWorldXZ": [
+            616.292,
+            6481.252
+          ],
+          "sampledVerticesOnThatTree": 20
+        },
+        "laurel": {
+          "trees": 18,
+          "treesWithExposedPoint": 0,
+          "highestOffset": -0.25,
+          "worstTreeWorldXZ": [
+            68.264,
+            2846.976
+          ],
+          "sampledVerticesOnThatTree": 34
+        }
+      }
+    }
+  ]
+}
