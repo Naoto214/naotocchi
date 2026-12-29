@@ -2,20 +2,23 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../../../vendor/three-0.170.0/three.module.min.js';
 import {fish,trade} from '../../../art/coast/beach-pantry.mjs';
-import {startFight,workLine,swimmerLength,hookedMotion,baitApproach} from '../../../art/coast/shore-angling.mjs';
+import {startFight,swimmerLength,hookedMotion,baitApproach} from '../../../art/coast/shore-angling.mjs';
 import {shoalSpecies,tackle} from '../../../art/coast/fish-journal.mjs';
 import {fishBody} from '../../../art/coast/pier-visitor.mjs';
+
+import {advanceContest,setReel} from '../../../art/coast/line-contest.mjs';
 
 const distribution = (values) => Object.fromEntries([...new Set(values)].map(value => [value,values.filter(v=>v===value).length]));
 function fishRound(id,size) {
   const fight=startFight(size,id),moves=[];
   let outcome='playing';
-  for(let i=0;i<40 && outcome==='playing';i++){
-    const action=fight.running||fight.tension>.64?'ease':'wind';
-    moves.push(action);
-    outcome=workLine(fight,action);
+  for(let i=0;i<1800 && outcome==='playing';i++){
+    const action=fight.running?'ease':'wind';
+    if(action!==fight.control){moves.push(action);setReel(fight,action);}
+    outcome=advanceContest(fight,.04);
   }
-  return {outcome,moves};
+  return {outcome,moves,seconds:fight.elapsed};
+
 }
 
 test('all twelve visitors have visible size before casting; records are less common than typical catches',()=>{
@@ -37,10 +40,10 @@ test('a patient child can finish every size, with a species-specific visible fig
   const patterns=new Set(),strokes={};
   for(const [id,species] of Object.entries(fish)){
     for(const cm of [species.cm[0],Math.round((species.cm[0]+species.cm[1])/2),species.cm[1]]){
-      const {moves,outcome}=fishRound(id,cm);
-      assert.equal(outcome,'landed',id);assert.ok(moves.length>=3 && moves.length<=15,id);
+      const {moves,outcome,seconds}=fishRound(id,cm);
+      assert.equal(outcome,'landed',id);assert.ok(moves.length>=3 && moves.length<=37,id);
       assert.ok(moves.includes('wind')&&moves.includes('ease'),id);
-      if(cm===species.cm[1]){patterns.add(moves.join());strokes[id]=moves.length;}
+      if(cm===species.cm[1]){patterns.add(seconds.toFixed(1));strokes[id]=seconds;}
     }
     const bag={items:{},tickets:0,rod:false,dex:{}};
     trade(bag,{kind:'rod',borrow:true},1000);

@@ -1,0 +1,68 @@
+// The fish spends its own energy while swimming. Inputs choose a reel setting;
+// only elapsed simulation time moves the line. The model has no DOM or coast dependency.
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+export function createLineContest(cm,range,trait,assisted=true){
+  const relative=clamp((cm-range[0])/(range[1]-range[0]),0,1);
+  const power=trait.pull*(.82+.43*relative);
+  return {cm,trait,power,assisted,tension:.49,progress:0,elapsed:0,running:false,
+    phaseTime:0,phaseLength:1.15+.4*(1-relative),turn:0,control:'rest',stroke:0,held:false,
+    duration:3.1+cm*.076+relative*1.6+power*1.25,slackTime:0,excessPayout:0,outcome:'playing'};
+}
+export function setReel(fight,control,event='tap'){
+  if(fight.outcome!=='playing')return false;
+  if(event==='up'){
+    if(control===fight.control)fight.held=false;
+    return false;
+  }
+  const changed=control!==fight.control || !fight.held && fight.stroke<=0;
+  fight.control=control;fight.held=event==='down';fight.stroke=.66;
+  return changed;
+}
+function changePace(fight){
+  const {trait,turn,power}=fight;
+  fight.running=!fight.running;fight.phaseTime=0;
+  if(fight.running){
+    const span=trait.runs[turn%trait.runs.length];
+    fight.phaseLength=(.72+span*.29+trait.burst*.16)*(.80+power*.24);
+    fight.turn++;
+  }else{
+    // The closer a tired fish gets to shore, the longer it rests between bursts.
+    fight.phaseLength=1.48+fight.progress*.86+(1.4-power)*.53+trait.runs[turn%trait.runs.length]*.23;
+  }
+}
+function step(fight,dt){
+  fight.phaseTime+=dt;fight.elapsed+=dt;
+  if(fight.phaseTime>=fight.phaseLength)changePace(fight);
+  const {power,assisted,running}=fight;
+  const mode=fight.control;
+  if(!assisted && !fight.held){
+    fight.stroke-=dt;if(fight.stroke<=0)fight.control='rest';
+  }
+  const wind=mode==='wind',ease=mode==='ease';
+  const relaxed=1-fight.progress*.24;
+  let force;
+  if(running){
+    // Giving line during a run lets the fish pull against the drag; a loose
+    // spool on a resting fish instead keeps shedding tension until it escapes.
+    force=wind ? (.36+.16*power)*power*relaxed*(.36+.64*Math.min(1,fight.phaseTime/.85)) : ease ? (.46-fight.tension)*1.7 : (.80-fight.tension)*.85;
+  }else{
+    force=wind ? (.60-fight.tension)*1.1 : ease ? -.27 : (.46-fight.tension)*.65;
+  }
+  fight.tension=clamp(fight.tension+force*dt*(assisted?.81:1),0,1);
+  fight.excessPayout=Math.max(0,fight.excessPayout+dt*(ease&&!running?1:wind?-2.5:0));
+  if(fight.tension<=.08)fight.slackTime+=dt;
+  else fight.slackTime=Math.max(0,fight.slackTime-dt*2);
+  if(fight.tension>=.998){fight.outcome='snapped';return;}
+  if(fight.slackTime>(assisted?.82:.43)||fight.excessPayout>(assisted?3.2:2.6)){fight.outcome='slipped';return;}
+  const speed=wind?(running?.08:1)/fight.duration:ease?(running?-.012:-.024):0;
+  fight.progress=clamp(fight.progress+speed*dt,0,1);
+  if(fight.progress>=1)fight.outcome='landed';
+}
+export function advanceContest(fight,seconds){
+  if(!Number.isFinite(seconds)||seconds<=0)return fight.outcome;
+  let time=seconds;
+  while(time>.00001 && fight.outcome==='playing'){
+    const dt=Math.min(.04,time);step(fight,dt);time-=dt;
+  }
+  return fight.outcome;
+}

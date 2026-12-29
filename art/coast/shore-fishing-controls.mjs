@@ -1,144 +1,154 @@
 import {tackle} from './fish-journal.mjs';
 
-const panelStyle='background:#193e40ed;color:#fffaf0;padding:7px 10px;border:1px solid #adcec2;border-radius:12px;max-width:100%;box-sizing:border-box;box-shadow:0 2px 8px #1235;font:600 13px/1.4 system-ui,sans-serif;text-align:center;pointer-events:auto';
+const panelStyle='box-sizing:border-box;width:100%;color:#233f41;background:#f7f3e8;border:1px solid #b5c6b8;border-radius:13px;padding:7px 9px;font:600 13px/1.4 system-ui,sans-serif;text-align:center;box-shadow:0 2px 7px #213a3320';
+const buttonStyle='min-width:0;min-height:44px;border-radius:9px;border:1px solid #b0c0b4;border-bottom:3px solid #97aca2;background:#fffdf6;color:#294844;font:inherit;touch-action:manipulation;padding:4px 6px';
 function fieldPanel(wrap,name){
-  const layer=document.createElement('div');
-  layer.setAttribute('role','dialog');layer.setAttribute('aria-label',name);
-  layer.style.cssText='position:absolute;inset:0;z-index:9;pointer-events:none;display:flex;align-items:flex-start;justify-content:center;padding:5px 4px';
-  const panel=document.createElement('div');panel.style.cssText=panelStyle;layer.append(panel);wrap.append(layer);
-  const status=document.createElement('div');panel.append(status);
+  const layer=document.createElement('div');layer.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:5';wrap.append(layer);
+  const panel=document.createElement('div');panel.style.cssText=panelStyle;
+  panel.setAttribute('role','group');panel.setAttribute('aria-label',name);
+  const row=wrap.parentElement?.querySelector('.mg-pad-row'),prior=row?.style.display;
+  if(row){row.style.display='none';row.before(panel);}
+  else{panel.style.cssText+=';position:absolute;bottom:0;left:0;pointer-events:auto';layer.append(panel);}
+  const status=document.createElement('div');status.setAttribute('role','status');status.style.minHeight='1.4em';panel.append(status);
+  const keys=document.createElement('div');keys.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(82px,44%),1fr));gap:5px;margin-top:5px';panel.append(keys);
   function button(label,run){
-    const el=document.createElement('button');el.type='button';el.textContent=label;
-    el.style.cssText='background:#fff1cf;color:#244843;border:0;border-radius:7px;margin:4px 2px 0;padding:2px 10px;min-height:44px;font:inherit;touch-action:manipulation';
-    el.onclick=e=>{e.stopPropagation();run();};panel.append(el);return el;
+    const el=document.createElement('button');el.type='button';el.textContent=label;el.style.cssText=buttonStyle;
+    el.onclick=e=>{e.stopPropagation();run();};keys.append(el);return el;
   }
-  return {layer,panel,status,button};
+  let closed=false;
+  function close(){
+    if(closed)return;closed=true;
+    panel.remove();layer.remove();if(row)row.style.display=prior;
+  }
+  return {layer,panel,status,keys,button,close};
 }
-
-export function aimLine(T,wrap,camera,waterAt,visibleShadow,drop,cancel,signal){
-  const ui=fieldPanel(wrap,'水面をねらう');
-  ui.status.textContent='魚影のそばの水面をタップ。なぞると見回せるよ。';
+function bindLifetime(ui,signal,cancel){
+  const events=new AbortController();
+  function close(){events.abort();ui.close();signal.removeEventListener('abort',close);}
+  window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('section[aria-label="浜の写真帳"]'))cancel();},{signal:events.signal});
+  signal.addEventListener('abort',close,{once:true});
+  return {events:events.signal,close};
+}
+export function walkingTool(wrap,stow){
+  const row=wrap?.parentElement?.querySelector('.mg-pad-actions');
+  if(!row)return null;
+  const btn=document.createElement('button');btn.type='button';btn.className='mg-tap-btn';btn.textContent='竿をしまう';
+  btn.style.cssText='min-height:44px;color:#244e49';btn.onclick=stow;
+  row.prepend(btn);return {close(){btn.remove();}};
+}
+export function aimLine(T,wrap,camera,waterAt,visibleShadow,drop,cancel,signal,options){
+  const ui=fieldPanel(wrap,'水面をねらう'),life=bindLifetime(ui,signal,cancel);
   const ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),-2.2);
-  const ndc=new T.Vector2(),hit=new T.Vector3(),scope=new AbortController();
-  let touch=null,selected=null,lastTrack=0,castAhead=false;
+  const ndc=new T.Vector2(),hit=new T.Vector3(),project=new T.Vector3();
+  let touch=null,selected=null,lastTrack=0;
   const marker=document.createElement('span');marker.hidden=true;marker.setAttribute('aria-hidden','true');
-  marker.style.cssText='position:absolute;pointer-events:none;width:31px;height:22px;border:1.5px dashed #ffe6a9;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 1px #163c4690';
+  marker.style.cssText='position:absolute;pointer-events:none;width:29px;height:17px;border:2px solid #fff0b5;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 2px #124b56bd,0 0 0 6px #fff1c42b';
   ui.layer.prepend(marker);
-  function pointAt(f){
-    selected=f;marker.hidden=!f;
-    if(f){marker.style.left=(f.u*100)+'%';marker.style.top=(f.v*100)+'%';}
-  }
   function waterOnScreen(x,y){
     ray.setFromCamera(ndc.set(x,y),camera);
     return ray.ray.intersectPlane(plane,hit)?waterAt(hit.x,-hit.z):{error:'沖の水面を見てみよう。'};
   }
-  function resetGuide(){
-    pointAt(null);castAhead=!waterOnScreen(0,-.22).error;
-    assist.textContent=castAhead?'正面へ垂らす':'魚影をさがす';
-    ui.status.textContent=castAhead?'魚影は見えないけれど、正面の水面で待てるよ。':'沖のほうを見回して、もう一度さがしてね。';
+  function mark(target){
+    selected=target;marker.hidden=!target;
+    if(!target)return;
+    project.set(target.x,2.2,-target.z).project(camera);
+    marker.hidden=Math.abs(project.x)>.98||Math.abs(project.y)>.98||project.z<0||project.z>1;
+    marker.style.left=(50+project.x*50)+'%';marker.style.top=(50-project.y*50)+'%';
   }
-  function at(x,y){
-    const target=waterOnScreen(x,y);
+  function choose(target){
     if(target.error){ui.status.textContent=target.error;return;}
-    drop(target);
+    mark(target);ui.status.textContent='この水面をねらうよ。よければ「なげる」。';
   }
-  const assist=ui.button('魚影をさがす',()=>{
-    if(castAhead){castAhead=false;assist.textContent='魚影をさがす';at(0,-.22);return;}
-    if(selected){
-      const f=visibleShadow(selected.key);
-      if(!f){resetGuide();return;}
-      const target=waterAt(f.x,f.z);
-      if(target.error){resetGuide();return;}
-      drop(target);return;
-    }
+  function find(){
     const f=visibleShadow();
-    if(!f){resetGuide();return;}
-    pointAt(f);assist.textContent='この魚影に垂らす';
-    ui.status.textContent='点線の中を魚が泳いでいるよ。';
+    if(f){const target=waterAt(f.x,f.z);if(!target.error)target.key=f.key;choose(target);return;}
+    const candidate=waterOnScreen(0,-.22);
+    if(candidate.error){ui.status.textContent='魚影が見えないよ。景色をなぞって沖を向いてね。';return;}
+    choose(candidate);
+  }
+  ui.status.textContent='魚影の少し先をタップして、「なげる」。';
+  ui.button('なげる',()=>{
+    if(!selected){find();if(!selected)return;}
+    let target=selected;
+    if(selected.key){const f=visibleShadow(selected.key);if(f){const fresh=waterAt(f.x,f.z);if(!fresh.error)target=fresh;}}
+    drop(target);
   });
-  ui.button('やめる',cancel);
+  ui.button('魚影をさがす',find);
+  const assist=ui.button('',()=>{options.assisted=!options.assisted;refreshHelp();});
+  function refreshHelp(){
+    assist.textContent='おたすけ '+(options.assisted?'入':'切');assist.setAttribute('aria-pressed',String(options.assisted));
+    assist.title=options.assisted?'広い合わせ時間。ボタンは一回押して切り替えるよ。':'魚に合わせてボタンを押すあいだ巻くよ。';
+  }
+  refreshHelp();ui.button('釣りをやめる',cancel);
   wrap.addEventListener('pointerdown',e=>{
     if(e.target.closest('button')||ui.panel.contains(e.target))return;
     touch=e.isPrimary?{id:e.pointerId,x:e.clientX,y:e.clientY}:null;
-  },{capture:true,signal:scope.signal});
-  wrap.addEventListener('pointercancel',()=>{touch=null;},{capture:true,signal:scope.signal});
+  },{capture:true,signal:life.events});
+  wrap.addEventListener('pointercancel',()=>{touch=null;},{capture:true,signal:life.events});
   wrap.addEventListener('pointerup',e=>{
     const start=touch;touch=null;
-    if(!start||start.id!==e.pointerId)return;
-    if(Math.hypot(e.clientX-start.x,e.clientY-start.y)>8){
-      if(castAhead){
-        castAhead=false;assist.textContent='魚影をさがす';ui.status.textContent='泳いでいる影をさがしてみよう。';
-      }
-      return;
-    }
-    const r=wrap.getBoundingClientRect();
-    at(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height);
-  },{capture:true,signal:scope.signal});
-  const esc=e=>{if(e.key==='Escape')cancel();};
-  window.addEventListener('keydown',esc,{signal:scope.signal});
-  const close=()=>{scope.abort();ui.layer.remove();signal.removeEventListener('abort',close);};
-  signal.addEventListener('abort',close,{once:true});
-  return {close,follow(now){
-    if(!selected || now-lastTrack<110)return;
-    lastTrack=now;const f=visibleShadow(selected.key);
-    if(f)pointAt(f);else resetGuide();
+    if(!start||start.id!==e.pointerId||Math.hypot(e.clientX-start.x,e.clientY-start.y)>8)return;
+    const r=wrap.getBoundingClientRect();choose(waterOnScreen(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height));
+  },{capture:true,signal:life.events});
+  return {close:life.close,follow(now){
+    if(!selected||now-lastTrack<90)return;lastTrack=now;
+    const f=selected.key&&visibleShadow(selected.key);
+    if(f){selected.x=f.x;selected.z=f.z;}
+    mark(selected);
   }};
 }
-
 export function watchFloat(wrap,hook,cancel,signal){
-  const ui=fieldPanel(wrap,'浮きを見る');
-  ui.status.setAttribute('role','status');
-  const lift=ui.button('浮きが沈んだ！ 竿を立てる',hook);lift.hidden=true;
-  ui.button('糸をしまう',cancel);
-  function close(){ui.layer.remove();window.removeEventListener('keydown',escape);signal.removeEventListener('abort',close);}
-  function escape(e){if(e.key==='Escape')cancel();}
-  window.addEventListener('keydown',escape);
-  signal.addEventListener('abort',close,{once:true});
-  return {close,update(phase,nibble){
+  const ui=fieldPanel(wrap,'浮きを見る'),life=bindLifetime(ui,signal,cancel);
+  const lift=ui.button('ひく・巻く',hook);ui.button('釣りをやめる',cancel);
+  return {close:life.close,update(phase,nibble){
     const bite=phase==='bite';
-    const cue=bite?'今だよ。ゆっくりで大丈夫。':nibble||
-      (phase==='approach'?'魚が近づいた。浮きの先を見てね。':'浮きが沈むまで待とう。');
-    if(ui.status.textContent!==cue)ui.status.textContent=cue;
-    if(lift.hidden===bite)lift.hidden=!bite;
+    const cue=bite?'浮きが沈んだ！　いま、ひく！':nibble||
+      (phase==='approach'?'魚が近づいた。浮きが沈むまで待とう。':'浮きを見よう。あわてず待ってね。');
+    if(ui.status.textContent!==cue){ui.status.textContent=cue;lift.style.background=bite?'#ffe19a':'#fffdf6';}
   }};
 }
-
-export function playLine(wrap,action,cancel,signal){
-  const ui=fieldPanel(wrap,'魚とのやりとり');
-  const message=document.createElement('div');message.setAttribute('role','status');ui.panel.prepend(message);
-  const gauges=document.createElement('div');gauges.style.cssText='display:flex;gap:2px;margin:3px 0 1px;height:4px';
-  ui.status.before(gauges);
-  function gauge(color){
-    const track=document.createElement('span'),fill=document.createElement('span');
-    track.style.cssText='flex:1;overflow:hidden;background:#8ea9a061;border-radius:3px';
-    fill.style.cssText='display:block;height:100%;transform-origin:left;transition:transform .2s;background:'+color;
-    track.append(fill);gauges.append(track);return fill;
+export function playLine(wrap,action,cancel,signal,assisted){
+  const ui=fieldPanel(wrap,'魚とのやりとり'),life=bindLifetime(ui,signal,cancel);
+  const tension=document.createElement('div'),filled=document.createElement('span'),read=document.createElement('span');
+  tension.style.cssText='height:6px;background:#c3d2c9;border-radius:4px;overflow:hidden;margin:4px 2px';
+  filled.style.cssText='display:block;height:100%;background:#478980;transform-origin:left;transition:transform .1s linear';
+  read.style.cssText='font-size:12px;color:#455c57;font-variant-numeric:tabular-nums';
+  tension.append(filled);ui.panel.insertBefore(tension,ui.keys);ui.panel.insertBefore(read,ui.keys);
+  function control(label,kind){
+    const button=ui.button(label,()=>action(kind,'tap'));let pointer=null,skipClick=false;
+    button.onclick=e=>{e.stopPropagation();if(!skipClick||e.detail===0)action(kind,'tap');skipClick=false;};
+    button.onpointerdown=e=>{
+      if(!e.isPrimary)return;pointer=e.pointerId;skipClick=true;
+      button.setPointerCapture?.(e.pointerId);action(kind,'down');
+    };
+    function end(e){if(pointer===e.pointerId){pointer=null;action(kind,'up');}}
+    button.onpointerup=end;button.onpointercancel=end;button.onlostpointercapture=end;return button;
   }
-  const tensionFill=gauge('#eab47b'),reachFill=gauge('#87d6bd');
-  ui.status.style.cssText='font-size:12px;font-variant-numeric:tabular-nums;color:#eef2e5';
-  const wind=ui.button('糸を巻く',()=>action('wind')),ease=ui.button('糸を送る',()=>action('ease'));
-  const stow=ui.button('糸をしまう',cancel);
-  stow.style.cssText+=';background:transparent;color:#e5ede7;text-decoration:underline;font-size:12px;padding-inline:5px';
-  const esc=e=>{if(e.key==='Escape')cancel();};
-  window.addEventListener('keydown',esc);
-  function close(){ui.layer.remove();window.removeEventListener('keydown',esc);signal.removeEventListener('abort',close);}
-  signal.addEventListener('abort',close,{once:true});
-  return {close,update(fight,running){
-    const tension=Math.round(fight.tension*100),reach=Math.min(99,Math.floor(fight.progress*100));
-    const stat='糸の張り '+tension+'％　引き寄せ '+reach+'％';
-    const tight=fight.tension>.64,send=running||tight;
-    const cue=running?tackle[fight.id].run+'。糸を送ろう。':
-      tight?'竿がしなる。少し糸を送ろう。':'浮きが落ち着いた。糸を巻こう。';
-    if(stat!==ui.status.textContent){
-      ui.status.textContent=stat;tensionFill.style.transform='scaleX('+fight.tension+')';reachFill.style.transform='scaleX('+fight.progress+')';
-      tensionFill.style.background=tight?'#f39a79':'#edc58a';
-    }
-    if(cue!==message.textContent){
-      message.textContent=cue;
-      for(const [button,suggested] of [[wind,!send],[ease,send]]){
-        button.style.background=suggested?'#e2f0bb':'#f0eee4';
-        button.style.boxShadow=suggested?'inset 0 -3px #94ae6e':'none';
-      }
+  const wind=control('ひく・巻く','wind'),ease=control('糸をゆるめる','ease');ui.button('釣りをやめる',cancel);
+  let lastHint='',lastControl='';
+  return {close:life.close,update(fight){
+    const tight=fight.tension>.76,loose=fight.tension<.27;
+    const hint=fight.running?tackle[fight.id].run+'！　糸をゆるめよう。':
+      loose?'糸がたるんだよ。巻いて近づけよう。':'魚がひと休み。いま巻こう。';
+    if(lastHint!==hint){ui.status.textContent=hint;lastHint=hint;}
+    const fraction=Math.min(99,Math.floor(fight.progress*100)),strain=Math.round(fight.tension*100);
+    const text='糸の張り '+strain+'％　岸まで あと'+(100-fraction)+'％'+(assisted?'　押すと切り替え':'　押している間 巻く');
+    if(read.textContent!==text){read.textContent=text;filled.style.transform='scaleX('+fight.tension+')';filled.style.background=tight?'#b44d3d':loose?'#6a80ab':'#478980';}
+    if(lastControl===fight.control)return;lastControl=fight.control;
+    for(const [b,k] of [[wind,'wind'],[ease,'ease']]){
+      const on=fight.control===k;
+      b.style.background=on?'#205f5d':'#fffdf6';b.style.color=on?'#fff9e9':'#294844';b.setAttribute('aria-pressed',String(on));
     }
   }};
+}
+export function showCatch(wrap,name,cm,receipt,again,walk,photo,signal){
+  const ui=fieldPanel(wrap,'釣った魚'),life=bindLifetime(ui,signal,walk);
+  const record=receipt.firstCatch?'初めての一尾！':receipt.newBest?'自己最高を更新！':'また会えたね';
+  ui.status.textContent=record+'　'+name+'　'+cm+' cm';
+  ui.status.style.cssText+=';font-size:17px;color:#255951';
+  const entry=document.createElement('div');entry.style.cssText='font-size:12px;color:#45615c';
+  entry.textContent='魚図鑑 '+(receipt.firstCatch?'新しく登録':'記録ずみ')+'　'+(receipt.count??1)+'尾目　自己最高 '+(receipt.best??cm)+' cm';
+  ui.panel.insertBefore(entry,ui.keys);
+  ui.button('写真に残す',photo);ui.button('もう一度なげる',again);ui.button('散歩をつづける',walk);
+  return {close:life.close};
 }

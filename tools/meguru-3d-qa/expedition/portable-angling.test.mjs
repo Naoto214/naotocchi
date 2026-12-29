@@ -3,9 +3,11 @@ import assert from 'node:assert/strict';
 import harness from '../../../tests/helpers/runtime-harness.cjs';
 import * as T from '../../../vendor/three-0.170.0/three.module.min.js';
 import {fish,trade} from '../../../art/coast/beach-pantry.mjs';
-import {shoalSpecies,fishingWater,startFight,workLine,mountShoreAngling,makeShoals} from '../../../art/coast/shore-angling.mjs';
+import {shoalSpecies,fishingWater,startFight,mountShoreAngling,makeShoals} from '../../../art/coast/shore-angling.mjs';
 import {presentWaters,habitatLabels} from '../../../art/coast/fish-journal.mjs';
 import {fishBody} from '../../../art/coast/pier-visitor.mjs';
+
+import {advanceContest,setReel} from '../../../art/coast/line-contest.mjs';
 
 const host=harness.harness({deterministic:true,fullDisplay:true});
 host.sandbox.URLSearchParams=URLSearchParams;
@@ -42,13 +44,14 @@ test('a rod on loan stays packed throughout an ordinary walk and remains usable 
   signal.abort();
 });
 
-test('using a loan brings out the rod, and stopping or walking stores all tackle without returning it',()=>{
+test('a manually equipped rod stays in the grip on dry ground, after cancel, and until explicitly stowed',()=>{
   const scene=new T.Scene(),controller=new AbortController();
-  const pantry={current:{rod:true},refresh(){return this.current;}};
+  const pantry={current:{rod:true,rodEquipped:true},refresh(){return this.current;},
+    async commit(op){this.current.rodEquipped=op.equipped;return {ok:true};}};
   const trial={camera:new T.PerspectiveCamera()},signal=controller.signal;
   const tool=mountShoreAngling(T,scene,world,M,terr,v=>v,trial,pantry,signal,()=>{},()=>{});
   class Control extends EventTarget {
-    style={};setAttribute(){} append(){} prepend(){} remove(){}
+    style={};setAttribute(){} append(){} prepend(){} remove(){} insertBefore(){}
   }
   const wrap=new Control(),savedDoc=globalThis.document,savedWindow=globalThis.window;
   globalThis.document={querySelector:()=>wrap,createElement:()=>new Control()};
@@ -56,18 +59,19 @@ test('using a loan brings out the rod, and stopping or walking stores all tackle
   try{
     const player={x:M.shoreX(world,5410)+9,z:5410,heading:-Math.PI/2};
     const visible=name=>scene.getObjectByName('coast:'+name).visible;
-    const stowed=()=>assert.deepEqual(
-      ['borrowed-rod','running-line','fishing-float','float-ripple'].map(visible),[false,false,false,false]);
-    tool.update(1,player,sun);stowed();
+    const held=()=>assert.deepEqual(
+      ['borrowed-rod','running-line','fishing-float','float-ripple'].map(visible),[true,false,false,false]);
+    tool.update(1,player,sun);held();
     tool.act('line-aim');tool.update(1.1,player,sun);
-    assert.equal(player.coastGesture.kind,'aim');assert.equal(visible('borrowed-rod'),true);
-    assert.equal(visible('running-line'),false);
-    tool.act('line-cancel');stowed();assert.equal(player.coastGesture,undefined);
-    tool.act('line-aim');tool.update(1.2,player,sun);
-    player.z+=12;tool.update(1.3,player,sun);stowed();
-    assert.equal(pantry.current.rod,true);
-    tool.act('line-aim');tool.update(1.4,player,sun);
-    controller.abort();stowed();assert.equal(trial.fitRodGrip,undefined);
+    assert.equal(player.coastGesture.kind,'aim');held();
+    tool.act('line-cancel');tool.update(1.2,player,sun);held();assert.equal(player.coastGesture,undefined);
+    tool.act('line-aim');tool.update(1.23,player,sun);
+    player.x+=700;tool.update(1.3,player,sun);held();assert.equal(player.coastGesture,undefined);
+    trial.setRodSceneActive(false);assert.equal(visible('borrowed-rod'),false);
+    trial.setRodSceneActive(true);tool.update(1.35,player,sun);held();
+    pantry.current.rodEquipped=false;tool.update(1.4,player,sun);
+    assert.equal(visible('borrowed-rod'),false);assert.equal(pantry.current.rod,true);
+    controller.abort();assert.equal(trial.fitRodGrip,undefined);
   }finally{globalThis.document=savedDoc;globalThis.window=savedWindow;controller.abort();}
 });
 
@@ -102,18 +106,24 @@ test('twelve discoverable animals have a renderable body and persistent sizes ac
   }
 });
 
-test('line tension allows a large fish to escape or be landed by responding to each run',()=>{
-  const lost=startFight(fish.suzuki.cm[1],'suzuki');
-  let state='playing';
-  for(let i=0;i<15&&state==='playing';i++)state=workLine(lost,'wind');
-  assert.equal(state,'lost');
+test('reel input spends time against a moving fish and does not pay out for button mashing',()=>{
   for(const [id,s] of Object.entries(fish)){
-    const line=startFight(s.cm[1],id);let result='playing',eased=false;
-    for(let i=0;i<24&&result==='playing';i++){
-      const move=line.running?'ease':'wind';if(move==='ease')eased=true;
-      result=workLine(line,move);
+    for(const move of ['wind','ease']){
+      const line=startFight(s.cm[1],id);
+      for(let i=0;i<600;i++)setReel(line,move);
+      assert.equal(line.progress,0);assert.equal(line.elapsed,0);
+      while(line.elapsed<50&&line.outcome==='playing')advanceContest(line,.05);
+      assert.equal(line.outcome,move==='wind'?'snapped':'slipped',id);
     }
-    assert.ok(eased);assert.equal(result,'landed',id);
+    for(const assisted of [true,false]){
+      const line=startFight(s.cm[1],id,assisted);
+      while(line.elapsed<65&&line.outcome==='playing'){
+        const key=line.running?'ease':'wind';
+        if(line.control!==key){setReel(line,line.control,'up');setReel(line,key,assisted?'tap':'down');}
+        advanceContest(line,.05);
+      }
+      assert.equal(line.outcome,'landed',id);
+    }
   }
 });
 
