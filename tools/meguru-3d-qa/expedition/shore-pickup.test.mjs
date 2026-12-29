@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import * as T from '../../../vendor/three-0.170.0/three.module.min.js';
 import {harness} from '../../../tests/helpers/runtime-harness.cjs';
 import {lifeLayout,mountBeachLife} from '../../../art/coast/beach-activities.mjs';
+import {sampleCoastGesture,markCoastGestureDrawn} from '../../../art/coast/action-pose.mjs';
 import {privatePantry} from '../../../art/coast/beach-pantry.mjs';
 
 test('a collected shore find stays in place until contact, with one reward and one gesture',async t=>{
@@ -32,8 +33,17 @@ test('a collected shore find stays in place until contact, with one reward and o
     assert.equal(found.point.mesh.visible,true);
     assert.notEqual(beach.near(player)?.point,found.point);
     assert.equal(pantry.current.items[point.id],1);
-    gesture.began-=390;
-    beach.update(.39,player,environment,{wind:0});
+    // A slow first render is the reported failure: the ledger already holds
+    // the find, but this update runs before the character's GPU submission.
+    gesture.began-=1611;
+    beach.update(1.611,player,environment,{wind:0});
+    assert.equal(found.point.mesh.visible,true);
+    const contact=sampleCoastGesture(player,performance.now());
+    assert.equal(contact.age,380);
+    beach.update(1.612,player,environment,{wind:0});
+    assert.equal(found.point.mesh.visible,true);
+    markCoastGestureDrawn(contact);
+    beach.update(1.629,player,environment,{wind:0});
     assert.equal(found.point.mesh.visible,false);
     beach.act(found,player);
     assert.equal(pantry.current.items[point.id],1);

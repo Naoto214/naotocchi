@@ -1,7 +1,7 @@
 import {mountShoreAngling} from './shore-angling.mjs';
 import {sitAtFire,campCompany} from './beach-hearth.mjs';
 import {fish,finds,shellIds,privatePantry,operationId,tideInterval} from './beach-pantry.mjs';
-import {startCoastGesture} from './action-pose.mjs';
+import {startCoastGesture,presentedCoastGestureAge} from './action-pose.mjs';
 import {openBeachSheet} from './beach-bag.mjs';
 import {lifeLayout,addBeachProps} from './beach-props.mjs';
 export {lifeLayout};
@@ -216,11 +216,12 @@ export function mountBeachLife(T,scene,terr,keep,world,layout,pieces,trial,legac
     });
   }
   function update(t,player,environment,air){
-    const now=performance.now();
-    if(reaching && (player.coastGesture!==reaching.gesture || now-reaching.gesture.began>=380)){
+    // These two mesh changes follow a pose that reached a rendered frame.
+    // A delayed first frame must still show the shell or the meal at contact.
+    if(reaching && (player.coastGesture!==reaching.gesture || presentedCoastGestureAge(reaching.gesture)>=380)){
       reaching.point.mesh.visible=false;reaching=null;
     }
-    if(lastBite && (player.coastGesture!==lastBite || now-lastBite.began>=440)){
+    if(lastBite && (player.coastGesture!==lastBite || presentedCoastGestureAge(lastBite)>=390)){
       props.supper.finish();scene.userData.hotSupper=false;lastBite=null;
     }
     if(player.coastDiningSeat && !near(player,player.coastDiningSeat.from,3))leaveTable(player);
