@@ -15,12 +15,23 @@ function fieldPanel(wrap,name){
   return {layer,panel,status,button};
 }
 
-export function aimLine(T,wrap,camera,waterAt,drop,cancel,signal){
+export function aimLine(T,wrap,camera,waterAt,visibleShadow,drop,cancel,signal){
   const ui=fieldPanel(wrap,'水面をねらう');
   ui.status.textContent='魚影のそばの水面をタップ。なぞると見回せるよ。';
   const ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),-2.2);
   const ndc=new T.Vector2(),hit=new T.Vector3(),scope=new AbortController();
-  let touch=null;
+  let touch=null,selected=null,lastTrack=0;
+  const marker=document.createElement('span');marker.hidden=true;marker.setAttribute('aria-hidden','true');
+  marker.style.cssText='position:absolute;pointer-events:none;width:31px;height:22px;border:1.5px dashed #ffe6a9;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 1px #163c4690';
+  ui.layer.prepend(marker);
+  function pointAt(f){
+    selected=f;marker.hidden=!f;
+    if(f){marker.style.left=(f.u*100)+'%';marker.style.top=(f.v*100)+'%';}
+  }
+  function resetGuide(){
+    pointAt(null);assist.textContent='魚影をさがす';
+    ui.status.textContent='沖のほうを見回して、もう一度さがしてね。';
+  }
   function at(x,y){
     ray.setFromCamera(ndc.set(x,y),camera);
     if(!ray.ray.intersectPlane(plane,hit)){ui.status.textContent='魚が泳いでいる水面を見てみよう。';return;}
@@ -28,7 +39,20 @@ export function aimLine(T,wrap,camera,waterAt,drop,cancel,signal){
     if(target.error){ui.status.textContent=target.error;return;}
     drop(target);
   }
-  ui.button('正面へ垂らす',()=>at(0,-.22));ui.button('やめる',cancel);
+  const assist=ui.button('魚影をさがす',()=>{
+    if(selected){
+      const f=visibleShadow(selected.key);
+      if(!f){resetGuide();return;}
+      const target=waterAt(f.x,f.z);
+      if(target.error){resetGuide();return;}
+      drop(target);return;
+    }
+    const f=visibleShadow();
+    if(!f){resetGuide();return;}
+    pointAt(f);assist.textContent='この魚影に垂らす';
+    ui.status.textContent='点線の中を魚が泳いでいるよ。';
+  });
+  ui.button('やめる',cancel);
   wrap.addEventListener('pointerdown',e=>{
     if(e.target.closest('button')||ui.panel.contains(e.target))return;
     touch=e.isPrimary?{id:e.pointerId,x:e.clientX,y:e.clientY}:null;
@@ -43,7 +67,30 @@ export function aimLine(T,wrap,camera,waterAt,drop,cancel,signal){
   const esc=e=>{if(e.key==='Escape')cancel();};
   window.addEventListener('keydown',esc,{signal:scope.signal});
   const close=()=>{scope.abort();ui.layer.remove();signal.removeEventListener('abort',close);};
-  signal.addEventListener('abort',close,{once:true});return close;
+  signal.addEventListener('abort',close,{once:true});
+  return {close,follow(now){
+    if(!selected || now-lastTrack<110)return;
+    lastTrack=now;const f=visibleShadow(selected.key);
+    if(f)pointAt(f);else resetGuide();
+  }};
+}
+
+export function watchFloat(wrap,hook,cancel,signal){
+  const ui=fieldPanel(wrap,'浮きを見る');
+  ui.status.setAttribute('role','status');
+  const lift=ui.button('浮きが沈んだ！ 竿を立てる',hook);lift.hidden=true;
+  ui.button('糸をしまう',cancel);
+  function close(){ui.layer.remove();window.removeEventListener('keydown',escape);signal.removeEventListener('abort',close);}
+  function escape(e){if(e.key==='Escape')cancel();}
+  window.addEventListener('keydown',escape);
+  signal.addEventListener('abort',close,{once:true});
+  return {close,update(phase,nibble){
+    const bite=phase==='bite';
+    const cue=bite?'今だよ。ゆっくりで大丈夫。':nibble||
+      (phase==='approach'?'魚が近づいた。浮きの先を見てね。':'浮きが沈むまで待とう。');
+    if(ui.status.textContent!==cue)ui.status.textContent=cue;
+    if(lift.hidden===bite)lift.hidden=!bite;
+  }};
 }
 
 export function playLine(wrap,action,cancel,signal){
