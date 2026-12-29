@@ -141,3 +141,21 @@ test('a freely rendering player follows the original input clock',()=>{
     assert.equal(sampleCoastGesture(player,g.began+length+1),null);
   }
 });
+
+test('returning from a hidden view abandons the old bite and a new tap is still visible',()=>{
+  const oldDocument=globalThis.document, doc=new EventTarget(), player={};
+  try {
+    globalThis.document=doc;
+    startCoastGesture(player,'eat');
+    const first=player.coastGesture;
+    doc.hidden=true;doc.dispatchEvent(new Event('visibilitychange'));
+    doc.hidden=false;doc.dispatchEvent(new Event('visibilitychange'));
+    assert.equal(sampleCoastGesture(player,first.began+1200),null);
+    assert.equal(presentedCoastGestureAge(first,first.began+1200),Infinity);
+    startCoastGesture(player,'eat');
+    assert.equal(sampleCoastGesture(player,player.coastGesture.began+390).age,390);
+  } finally {
+    if(oldDocument)globalThis.document=oldDocument;
+    else delete globalThis.document;
+  }
+});
