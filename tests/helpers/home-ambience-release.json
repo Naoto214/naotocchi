@@ -1,5 +1,5 @@
 {
-  "manifest": "da7068c4e89bad99f06c7efc29e9682660e813a221c753980dfa70240825952a",
+  "manifest": "35b00d201b3e42b1d99da801f5667e7a4a5cf592e1e872bd16bf2cdc8d1e1d58",
   "files": {
     "art/coast/beach-activities.mjs": "4262cdc160e5fce1de8265321b00bce5645783949183f1257cc6f4d8eb844bf9",
     "art/coast/beach-bag.mjs": "39501415dc40771ac39758807058bb60a84231e68583692cbf4f5c3af7f92403",
@@ -15,10 +15,10 @@
     "art/coast/fish-counter.mjs": "57fe65a8c79662f677422f5e06b4b561d169b86183804a5abf115492cee40334",
     "art/coast/fish-journal.mjs": "da97077b425b1adb6b0e7a20cc397ae124f15a66742772188108df020583c52e",
     "art/coast/foreshore.mjs": "2a90bcba97a0bc8e4f102c8b3bcb1fff9afb315d6462083eaa6fb209b2e91cc7",
-    "art/coast/groves.mjs": "6403b14b8d5267e69def136c11258bd3937e5d904077d592460cbe6fcd7e8356",
+    "art/coast/groves.mjs": "ae18fc7f5f238420052ac952e7fc63541e237e6b08c6aadd0c1cdc9d364d8b73",
     "art/coast/harbor-day.mjs": "6ae19350cc52666970e1c21ac1c473956e70b74cf1d249d32b5facdfa5dd5c54",
     "art/coast/harbor-supper.mjs": "2b058e55c1a4a86e7fbe3f71704e46963bc3e0241d32e607646aa7098c437116",
-    "art/coast/headland.mjs": "9cfdf89449c4643187a793ae13287240838df1a1f39dd582bfcff2495698d810",
+    "art/coast/headland.mjs": "ecfa063d7cc51f38cac46499d2a1d0684f7f26bb095c43afcec69697f375451f",
     "art/coast/hinterland.mjs": "7e9856330dd841e75e36085f3d18ea57e165d20023b6e532a86b95526b0b9dd4",
     "art/coast/house-fronts.mjs": "331d2a9cb121abd5a951d1c49d82b59dd44b5a3f26cd11ebb42c3cf5571ef3a5",
     "art/coast/house-light.mjs": "f72fc1b07a23b4dbc1856c127902a772cb8b843721b5a0f62665d816dc4d78f7",
