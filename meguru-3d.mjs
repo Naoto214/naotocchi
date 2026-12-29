@@ -1540,7 +1540,10 @@ function create3DRenderer(M, o, onLost) {
     import('./art/coast/reef-passage.mjs').then(mod=>{reefModule=mod;})
       .catch(()=>{/* The authored dive remains available if the experiment cannot load. */});
   }
-  const mobileBudget=!o.home && flags.get('harborLife')==='1' && flags.get('coastBudget')==='mobile';
+  const touchTrial=flags.get('coastLiving')==='1' &&
+    doc.defaultView?.matchMedia?.('(pointer: coarse) and (max-width: 700px)').matches;
+  const mobileBudget=!o.home && flags.get('harborLife')==='1' &&
+    (flags.get('coastBudget')==='mobile' || (!flags.has('coastBudget') && touchTrial));
   const qa = !o.home && query && new URLSearchParams(query).get('meguruEnvQA') === '1'
     ? environmentControls(doc, canvas2d.parentNode) : null;
   let renderer = null, released = false;
