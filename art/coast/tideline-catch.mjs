@@ -249,7 +249,16 @@ export function mountCatchEffects(T,scene,keep,animal,skin,terrain,trial,signal,
       return {...camera,x:camera.x+q.dx*weight,z:camera.z+q.dz*weight,yaw:camera.yaw+q.dyaw*weight,
         pitch:camera.pitch+q.dpitch*weight,fishDistance:430+q.zoom*weight};
     }
-    const show=view.phase==='show',dx=view.x-player.x,dz=view.z-player.z;
+    const show=view.phase==='show';
+    let dx=view.x-player.x,dz=view.z-player.z;
+    if(show){
+      // With the whole flank shown, a long tail can extend past the edge of a
+      // portrait frame centered on the player. Place the eye line between the
+      // two real silhouettes only once the catch arrives at the hands/mouth.
+      const transfer=ease((now-view.at-350)/600);
+      dx=(animal.position.x-player.x)*transfer;
+      dz=(-animal.position.z-player.z)*transfer;
+    }
     const reach=Math.hypot(dx,dz);
     const offset=show?portraitTurn:(dx*Math.cos(camera.yaw)-dz*Math.sin(camera.yaw)>0?-.39:.39);
     const desired=show?view.heading+offset:Math.atan2(dx,dz)+offset;
@@ -260,9 +269,12 @@ export function mountCatchEffects(T,scene,keep,animal,skin,terrain,trial,signal,
     const f=reduced?1:ease((now-view.at)/(show?770:620));
     const yaw=camera.yaw+Math.atan2(Math.sin(angle-camera.yaw),Math.cos(angle-camera.yaw))*f;
     const pitch=(show?.07:.29)-camera.pitch;
-    const zoom=(show?Math.max(201,190+length*.58):Math.max(295,220+reach*.54))-430;
+    const bounds=animal.geometry.boundingBox;
+    const span=show&&bounds?(bounds.max.x-bounds.min.x)*animal.scale.x:0;
+    const zoom=(show?Math.max(218,39+1.52*(reach+span*.5+43)):Math.max(295,220+reach*.54))-430;
+    const shift=(show?.57:.32)*f;
     lastFrame??={};
-    Object.assign(lastFrame,{dx:dx*.32*f,dz:dz*.32*f,dyaw:yaw-camera.yaw,dpitch:pitch*f,zoom:zoom*f});
+    Object.assign(lastFrame,{dx:dx*shift,dz:dz*shift,dyaw:yaw-camera.yaw,dpitch:pitch*f,zoom:zoom*f});
     return {...camera,yaw,pitch:camera.pitch+lastFrame.dpitch,x:camera.x+lastFrame.dx,z:camera.z+lastFrame.dz,
       fishDistance:430+lastFrame.zoom};
   }
