@@ -147,6 +147,23 @@
           "rod": false
         }
       ]
+    },
+    "catch": {
+      "trustedTouches": 19,
+      "pageErrors": [],
+      "moves": [
+        "糸を巻く",
+        "糸を送る",
+        "糸を巻く",
+        "糸を巻く"
+      ],
+      "catch": "シロギス",
+      "place": "浜の浅瀬",
+      "sizeCm": 15,
+      "numberCaught": 1,
+      "items": {
+        "caught|kisu": 1
+      }
     }
   }
 }
