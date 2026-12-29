@@ -80,7 +80,7 @@ export function aimLine(T,wrap,camera,waterAt,visibleShadow,drop,cancel,signal,o
   }
   function choose(target){
     if(target.error){ui.status.textContent=target.error;return;}
-    mark(target);ui.status.textContent='この水面をねらうよ。よければ「なげる」。';
+    mark(target);ui.status.textContent=target.key?'この魚影をねらうよ。「なげる」で糸を届けよう。':'この水面をねらうよ。よければ「なげる」。';
   }
   function find(){
     const f=visibleShadow();

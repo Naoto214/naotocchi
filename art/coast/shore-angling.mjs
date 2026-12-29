@@ -567,7 +567,12 @@ export function mountShoreAngling(T,scene,world,M,terrain,keep,trial,pantry,sign
       pose('aim',{x:player.x+projection.x,z:player.z-projection.z});
       aim=aimLine(T,wrap(),camera,(x,z)=>{
         const water=fishingWater(world,M,player,x,z);
-        if(!water.error && !seesWater(camera,x,z))return {error:'手前に岩や桟橋があるよ。見えている水面に垂らそう。'};
+        if(water.error)return water;
+        if(!seesWater(camera,x,z))return {error:'手前に岩や桟橋があるよ。見えている水面に垂らそう。'};
+        if(options.assisted){
+          const swimmer=shoals.nearest(water);
+          if(swimmer && gap(swimmer,water)<29)water.key=swimmer.spot.key;
+        }
         return water;
       },visibleShadow,begin,cancel,signal,options);
   }
