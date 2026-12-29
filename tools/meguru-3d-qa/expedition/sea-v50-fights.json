@@ -111,13 +111,32 @@
   "access": {
     "medium": "Opened もちもの・魚図鑑 and tapped ここで竿を使う at the shoreline shared with the deep-sea travel interaction."
   },
-  "additionalRound": {
-    "fish": "aji",
-    "controls": "hold, assistance off",
-    "changes": 6,
-    "elapsedWallSeconds": 20.74,
-    "outcome": "ぷつん！ 糸が切れた。魚が走る間はゆるめてみよう。",
-    "inventoryDelta": 0,
-    "fishBookDelta": 0
-  }
+  "additionalManualRounds": [
+    {
+      "fish": "aji",
+      "controls": "hold, assistance off",
+      "changes": 6,
+      "elapsedWallSeconds": 20.74,
+      "outcome": "ぷつん！ 糸が切れた。魚が走る間はゆるめてみよう。",
+      "inventoryDelta": 0,
+      "fishBookDelta": 0
+    },
+    {
+      "fish": "aji",
+      "controls": "hold, assistance off",
+      "technique": "A short deliberate wind during rests; feed line briefly during a run, then lift the finger.",
+      "changes": 21,
+      "elapsedWallSeconds": 43.69,
+      "result": [
+        "初めての一尾！　アジ　26 cm",
+        "魚図鑑 新しく登録　1尾目　自己最高 26 cm"
+      ],
+      "afterReturningToWalk": {
+        "equipped": true,
+        "visibleRodOnPlayerAfterNextFrame": true,
+        "caughtFish": 1,
+        "fishBookCount": 1
+      }
+    }
+  ]
 }
