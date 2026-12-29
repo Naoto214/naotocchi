@@ -1,5 +1,5 @@
 {
-  "lastGameRevision": "12122b125f5ecf2dd82c774c1d89b8e58d356a72",
+  "lastGameRevision": "bd9107270c2f7210c36bbb0486a98e5978834ec2",
   "diningGuide": {
     "baselineOutside": {
       "label": "海の家の波音食堂に到着",
@@ -623,8 +623,146 @@
           "frame": 76
         },
         "front": 4865
+      },
+      {
+        "id": "netHome",
+        "building": "網元の家",
+        "inside": true,
+        "outside": true,
+        "initial": {
+          "x": 1695.6,
+          "z": 3518,
+          "action": "💬 はなす",
+          "place": "魚市場通り",
+          "camera": "fishmarket",
+          "near": 15.661538745429311,
+          "frame": 76
+        },
+        "went": {
+          "x": 1695.6,
+          "z": 3598.5999999999995,
+          "action": "💬 はなす",
+          "place": "網元の家",
+          "camera": "netHome",
+          "near": 3.5,
+          "frame": 93
+        },
+        "back": {
+          "x": 1695.6,
+          "z": 3496.5120400000114,
+          "action": "💬 はなす",
+          "place": "網元の家の前",
+          "camera": "netHome",
+          "near": 13.595699409748178,
+          "frame": 112
+        },
+        "front": 3550
+      },
+      {
+        "id": "capeHome",
+        "building": "岬の家",
+        "inside": true,
+        "outside": true,
+        "initial": {
+          "x": 1378.9,
+          "z": 5608,
+          "action": "💬 はなす",
+          "place": "網元の家の前",
+          "camera": "netHome",
+          "near": 13.595699409748178,
+          "frame": 112
+        },
+        "went": {
+          "x": 1378.9,
+          "z": 5688.600000000004,
+          "action": "💬 はなす",
+          "place": "岬の家",
+          "camera": "capeHome",
+          "near": 3.5,
+          "frame": 128
+        },
+        "back": {
+          "x": 1378.9,
+          "z": 5591.879999999999,
+          "action": "💬 はなす",
+          "place": "岬の家の前",
+          "camera": "capeHome",
+          "near": 12.18095460669351,
+          "frame": 146
+        },
+        "front": 5640
+      },
+      {
+        "id": "portHome",
+        "building": "浜辺の家",
+        "inside": true,
+        "outside": true,
+        "initial": {
+          "x": 583.95,
+          "z": 3998,
+          "action": "💬 はなす",
+          "place": "岬の家の前",
+          "camera": "capeHome",
+          "near": 12.18095460669351,
+          "frame": 146
+        },
+        "went": {
+          "x": 583.95,
+          "z": 4078.5999999999995,
+          "action": "💬 はなす",
+          "place": "浜辺の家",
+          "camera": "portHome",
+          "near": 3.5,
+          "frame": 162
+        },
+        "back": {
+          "x": 583.95,
+          "z": 3981.88,
+          "action": "💬 はなす",
+          "place": "浜辺の家の前",
+          "camera": "portHome",
+          "near": 12.180954606693266,
+          "frame": 180
+        },
+        "front": 4030
+      },
+      {
+        "id": "warehouse",
+        "building": "港の家",
+        "inside": true,
+        "outside": true,
+        "initial": {
+          "x": 1910.55,
+          "z": 4138,
+          "action": "💬 はなす",
+          "place": "浜辺の家の前",
+          "camera": "portHome",
+          "near": 12.180954606693266,
+          "frame": 180
+        },
+        "went": {
+          "x": 1910.55,
+          "z": 4218.600000000004,
+          "action": "💬 はなす",
+          "place": "港の家",
+          "camera": "warehouse",
+          "near": 3.5,
+          "frame": 196
+        },
+        "back": {
+          "x": 1910.55,
+          "z": 4121.879999999999,
+          "action": "💬 はなす",
+          "place": "港の家の前",
+          "camera": "warehouse",
+          "near": 12.18095460669351,
+          "frame": 214
+        },
+        "front": 4170
       }
     ],
-    "errors": []
+    "errors": [],
+    "seconds": 903.7,
+    "touches": 12
   }
 }
