@@ -83,7 +83,13 @@ def run(opts):
         }""")
         def tap(label):
             print('touch',label,flush=True)
-            p.get_by_role('button',name=label,exact=True).first.tap(force=True)
+            button=p.get_by_role('button',name=label,exact=True).first
+            button.wait_for(state='visible')
+            button.scroll_into_view_if_needed()
+            position=button.evaluate('''b=>{const a=b.getBoundingClientRect(),x=a.x+a.width/2,y=a.y+a.height/2;
+              return b.contains(document.elementFromPoint(x,y)) ? [x,y] : null;}''')
+            if position:p.touchscreen.tap(*position)
+            else:button.tap()
             report['touches'].append(label)
         for label in ('釣具店で竿を借りる','🎣 釣り竿を借りる（無料）','散歩にもどる','もちもの・魚図鑑','竿を持って歩く'):
             tap(label)
@@ -103,7 +109,9 @@ def run(opts):
             const pool=[];for(let i=0;i<(m?.count||0);i++){m.getMatrixAt(i,mat);p.setFromMatrixPosition(mat);
               const d=Math.hypot(p.x-r.x,p.z+r.z);if(d<48||d>230)continue;
               p.project(stripCamera);if(Math.abs(p.x)>.79||p.y<-.65||p.y>.31)continue;
-              pool.push({x:rect.left+(1+p.x)*rect.width/2,y:rect.top+(1-p.y)*rect.height/2,range:d});}
+              const x=rect.left+(1+p.x)*rect.width/2,y=rect.top+(1-p.y)*rect.height/2;
+              const hit=document.elementFromPoint(x,y);
+              if(hit?.closest('.mgr-wrap')&&!hit.closest('button,[role=button],dialog,section'))pool.push({x,y,range:d});}
             return pool.sort((a,b)=>Math.abs(a.range-148)-Math.abs(b.range-148))[0];};
         }""")
         p.wait_for_function('window.shoreDraws>=3')
@@ -124,7 +132,10 @@ def run(opts):
         target=p.evaluate('visibleFishPoint()')
         if target:
             p.touchscreen.tap(target['x'],target['y']);report['touches'].append('画面の魚影');report['dropRange']=target['range']
-        if not p.get_by_text('この水面をねらうよ。よければ「なげる」。',exact=True).count():tap('魚影をさがす')
+        if not target:tap('魚影をさがす')
+        else:
+            p.wait_for_timeout(250)
+            if not p.get_by_text('この水面をねらうよ。よければ「なげる」。',exact=True).count():tap('魚影をさがす')
         tap('なげる')
         p.get_by_text('浮きが沈んだ！　いま、ひく！',exact=True).wait_for()
         tap('ひく・巻く')
