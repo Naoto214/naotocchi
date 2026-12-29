@@ -107,5 +107,36 @@
         "釣りをやめる"
       ]
     }
-  ]
+  ],
+  "winterCasting": {
+    "context": "Desktop Chromium with a 390×844 touch viewport. Normal private-room environment controls selected winter, night and either snow or rain. Player was placed at the beach approach and aimed using the visible-shoal finder. Contrast values use the controls’ computed colors.",
+    "trustedTouches": 10,
+    "checks": [
+      {
+        "winterNight": "snow",
+        "panelText": "rgb(35, 63, 65)",
+        "panelFill": "rgb(247, 243, 232)",
+        "buttonText": "rgb(41, 72, 68)",
+        "buttonFill": "rgb(255, 253, 246)",
+        "width": 156.5,
+        "height": 44,
+        "signal": "浮きを見よう。あわてず待ってね。",
+        "panelContrast": 10.19,
+        "buttonContrast": 9.8
+      },
+      {
+        "winterNight": "rain",
+        "panelText": "rgb(35, 63, 65)",
+        "panelFill": "rgb(247, 243, 232)",
+        "buttonText": "rgb(41, 72, 68)",
+        "buttonFill": "rgb(255, 253, 246)",
+        "width": 156.5,
+        "height": 44,
+        "signal": "浮きを見よう。あわてず待ってね。",
+        "panelContrast": 10.19,
+        "buttonContrast": 9.8
+      }
+    ],
+    "pageErrors": []
+  }
 }
