@@ -69,7 +69,8 @@ export function addShoreLife(T,scene,world,M,terr,keep,trial){
     (x,z)=>terr.surfaceY(x,z),trial.wetlandFlight?.camera);
   const patches=ploverPatches(z=>M.shoreX(world,z));
   const plovers=addStrandPlovers(T,scene,keep,patches,(x,z)=>terr.surfaceY(x,z));
-  const crab=addRockpoolCrab(T,scene,keep,study.z,z=>M.shoreX(world,z),(x,z)=>terr.surfaceY(x,z));
+  const crab=addRockpoolCrab(T,scene,keep,study.z,z=>M.shoreX(world,z),(x,z)=>terr.surfaceY(x,z),!!study.coastLiving);
+  if(crab.walkHeight)world.harbour.crabSurface=crab.walkHeight;
   const gear=trial.beachLife?null:fixedJettyGear(T,scene,keep,study,pier,world.harbour.dock.height);
   let storage;
   try{storage=globalThis.localStorage;}catch{/* Use in-memory notes when storage is disabled. */}

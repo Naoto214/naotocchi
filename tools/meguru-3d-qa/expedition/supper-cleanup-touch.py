@@ -1,5 +1,6 @@
 """Touch the sea trial's shoreline litter, public exchange, restaurant and wallet in a disposable profile."""
 import argparse
+import base64
 import json
 from io import BytesIO
 from pathlib import Path
@@ -14,22 +15,46 @@ args.out.mkdir(parents=True,exist_ok=True)
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
     page=browser.new_page(**dict(pw.devices['iPhone 13'],device_scale_factor=1,service_workers='block'))
-    page.set_default_timeout(85000)
-    errors=[];page.on('pageerror',lambda error:errors.append(str(error)))
+    page.set_default_timeout(180000)
+    errors=[];page.on('pageerror',lambda error:(errors.append(str(error)),print('pageerror',error,flush=True)))
     page.on('console',lambda msg:print(msg.text[:210],flush=True) if msg.type=='error' else None)
     page.add_init_script("window.trustedCoastTouches=0;document.addEventListener('pointerdown',e=>{if(e.isTrusted && e.pointerType==='touch')trustedCoastTouches++},true)")
     page.goto(args.url,wait_until='domcontentloaded')
     page.wait_for_function("window.__meguruRun?.renderer?.stats3d()?.coastArt?.state==='ready'")
-    def tap(text,idx=0):print('tap',text,flush=True);page.get_by_role('button',name=text,exact=True).nth(idx).tap(force=True)
+    client=page.context.new_cdp_session(page)
+    def press(button):
+        button.wait_for(state='visible')
+        x,y=button.evaluate('b=>{b.scrollIntoView({block:"nearest"});const r=b.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}')
+        client.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y,'id':8,'force':.8,'radiusX':4,'radiusY':4}]})
+        client.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]})
+    def tap(text,idx=0):
+        print('tap',text,flush=True);press(page.get_by_role('button',name=text,exact=True).nth(idx))
     def photo(name):
-        image=page.locator('.mgr-wrap').screenshot(scale='css')
-        Image.open(BytesIO(image)).convert('RGB').save(args.out/(name+'.webp'),quality=85)
+        bounds=page.locator('.mgr-wrap').first.bounding_box()
+        shot=client.send('Page.captureScreenshot',{'format':'jpeg','quality':91})
+        image=Image.open(BytesIO(base64.b64decode(shot['data']))).convert('RGB')
+        x=max(0,round(bounds['x']));y=max(0,round(bounds['y']))
+        image.crop((x,y,min(image.width,round(bounds['x']+bounds['width'])),min(image.height,round(bounds['y']+bounds['height'])))).save(args.out/(name+'.webp'),quality=88)
     def survey(pos,dx=45,dz=12,yaw=0,pitch=.24):
         page.evaluate("([x,z,y,p])=>{const r=__meguruRun;r.setPlayer(x,z);r.player.heading=r.sim.camera.yaw=y;r.sim.camera.pitch=p;r.sim.setCameraMotion(false);r.sim.placeParty()}",[pos['x']+dx,pos['z']+dz,yaw,pitch])
+    def approach(site,within):
+        # Hold the ordinary movement pad until the actor reaches the stall.
+        client=page.context.new_cdp_session(page);pad=page.locator('.mg-pad-vector').last
+        pad.scroll_into_view_if_needed();box=pad.bounding_box()
+        x=box['x']+box['width']/2;y=box['y']+box['height']/2
+        def touch(kind,height=None):
+            points=[] if height is None else [{'x':x,'y':height,'id':1,'radiusX':5,'radiusY':5,'force':.8}]
+            client.send('Input.dispatchTouchEvent',{'type':kind,'touchPoints':points})
+        touch('touchStart',y)
+        try:
+            touch('touchMove',y-min(41,box['height']*.43))
+            page.wait_for_function("([x,z,d])=>Math.hypot(__meguruRun.player.x-x,__meguruRun.player.z-z)<d",arg=[site['x'],site['z'],within])
+        finally:
+            touch('touchEnd');client.detach()
     def near(text):
         print('looking for',text,flush=True)
         page.wait_for_function("s=>document.querySelector('#mgrTalk')?.textContent.includes(s)",arg=text)
-    def talk(text):near(text);page.locator('#mgrTalk').tap(force=True)
+    def talk(text):near(text);press(page.locator('#mgrTalk'))
     def bag():return page.evaluate("JSON.parse(localStorage.getItem('meguru:private-coast:beach-life:v1'))")
     def point(mesh):
         return page.evaluate("n=>{const p=__meguruRun.renderer.char3dPresenter.scene.getObjectByName(n).position;return {x:p.x,z:-p.z}}",mesh)
@@ -52,13 +77,15 @@ with sync_playwright() as pw:
         talk(action)
         page.wait_for_function("n=>!__meguruRun.renderer.char3dPresenter.scene.getObjectByName(n).visible",arg=mesh)
         assert bag()['items'].get(key)==1
-    survey(art['cleanup'],-56,-34,1.02,.16);near('かご');photo('shore-cleanup-station')
+    survey(art['cleanup'],-97,-58,1.02,.16);approach(art['cleanup'],71);near('かご');photo('shore-cleanup-station')
     talk('かご');tap('まとめて 3個 届ける');tap('やめて戻る');count(0)
     tap('まとめて 3個 届ける');tap('はい、3個を届けて浜券3枚を受け取る');receipt();count(3);assert bag()['items']=={}
     survey(table,52,32,-1.85,.27);talk('献立')
     tap('持ち帰る',1);tap('はい、メバルの浜汁を浜券3枚で持ち帰る');receipt();count(0)
     assert bag()['items']=={'broth|mebaru':1}
-    page.reload(wait_until='domcontentloaded');page.wait_for_function("window.__meguruRun?.renderer?.stats3d()?.coastArt?.state==='ready'")
+    print('reopening the trial',flush=True)
+    page.reload(wait_until='domcontentloaded')
+    page.wait_for_function("window.__meguruRun?.renderer?.stats3d()?.coastArt?.state==='ready'",timeout=260000)
     tap('もちもの・魚図鑑');tap('浜券の使い方・出入りをみる')
     wallet=page.locator('.beach-sheet').inner_text();assert '浜そうじ　＋3枚' in wallet and '浜の食堂　−3枚' in wallet
     tap('もちものに戻る');tap('メバルの浜汁を食べる');tap('はい、メバルの浜汁を1食たべる');receipt()

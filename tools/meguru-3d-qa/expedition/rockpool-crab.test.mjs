@@ -90,3 +90,20 @@ test('all three pre-existing shell pickups on the surveyed shore retain their ow
     assert.equal(life.near(here),null,'the new watching action does not mask this shell');
   }
 });
+
+test('the wading trial matches the rendered crevice underfoot and leaves the old pier approach clear',()=>{
+  const scene=new T.Scene(),life=addRockpoolCrab(T,scene,v=>v,z,bank,ground,true);
+  const site=crabRefuge(bank,ground,z,true),reef=scene.getObjectByName('life:crab-crevice');
+  assert.equal(life.walkHeight(habitat.x,habitat.z),null);
+  const ray=new T.Raycaster();reef.updateMatrixWorld(true);let samples=0;
+  for(let dx=-47;dx<=49;dx+=4.7)for(let dz=-36;dz<=37;dz+=4.3){
+    const x=site.x+dx,pz=site.z+dz;
+    ray.set(new T.Vector3(x,128,-pz),new T.Vector3(0,-1,0));
+    const hit=ray.intersectObject(reef,false)[0],y=life.walkHeight(x,pz);
+    if(!hit){assert.equal(y,null);continue;}
+    assert.ok(Math.abs(hit.point.y-y)<1e-4);assert.ok(y-ground(x,pz)<24);
+    samples++;
+  }
+  assert.ok(samples>75);
+  const [x,pz]=site.point(140,9);life.update(0,{x,z:pz},calm);assert.equal(life.near({x,z:pz}),'crab');
+});

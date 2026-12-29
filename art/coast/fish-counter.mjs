@@ -9,6 +9,8 @@ const kinds=[
 ];
 
 const localColours={
+  iwashi:{skin:'#6f939f',edge:'#486777',belly:'#d1d0bb',fin:'#92a39a'},
+  tachiuo:{skin:'#9fb2bf',edge:'#899ca7',belly:'#d6ddd5',fin:'#99aab3'},
   saba:{skin:'#527f87',edge:'#38565f',belly:'#d2ceba',fin:'#708f8c'},
   hirame:{skin:'#8c8668',edge:'#6b6e55',belly:'#b2aa83',fin:'#938e6b'},
   kisu:{skin:'#bca988',edge:'#9e937c',belly:'#e8d7b7',fin:'#d7c49f'},
@@ -21,6 +23,25 @@ function wholeCatch(part,kind,x,z,angle,scale,species=null){
   const point=(u,v,h)=>[x+scale*(u*c-v*sn),65.8+h*scale,z+scale*(u*sn+v*c)];
   const face=(a,b,c,color)=>part.tri(point(...a),point(...b),point(...c),color);
   const line=(a,b,r,color)=>part.rod(point(...a),point(...b),r*scale,color,6);
+  if(species==='tachiuo'){
+    // A single silver ribbon tapers to a whip tip. The dorsal edge follows
+    // the slight curve that lets this long catch fit the cutting board.
+    function ringAt(i,j){
+      const t=i/12,u=22-45*t,curve=4*Math.sin(t*Math.PI*1.5)-1;
+      const girth=i===0?.52:Math.max(.05,1-Math.pow(t,1.7)),a=j*Math.PI*.25;
+      return [u,curve+Math.cos(a)*4.1*girth,3.3+Math.sin(a)*2.7*girth];
+    }
+    for(let i=1;i<=12;i++)for(let j=0;j<8;j++){
+      part.quad(point(...ringAt(i-1,j)),point(...ringAt(i,j)),point(...ringAt(i,j+1)),point(...ringAt(i-1,j+1)),j<2?s.belly:j<5?s.skin:s.edge);
+    }
+    for(let i=2;i<11;i++){
+      const edge=ringAt(i,4),next=ringAt(i+1,4);
+      face(edge,[edge[0]-1.7,edge[1]-2,edge[2]+.45],next,s.fin);
+    }
+    line([19,-1,5.1],[19,-1,5.7],1.25,'#485d67');
+    line([16,2,4.5],[21,1,3.6],.35,'#657782');
+    return;
+  }
   // Belly, cheek and caudal peduncle have distinct cross sections.
   const squid=kind===2;
   const sections=squid?[[.51,.04],[.34,.65],[.04,1],[-.22,.83],[-.33,.48],[-.43,.55],[-.49,.27]]:
@@ -64,7 +85,11 @@ function wholeCatch(part,kind,x,z,angle,scale,species=null){
     for(let j=0;j<6;j++){const u=-8+j*2.9;line([u,-3.2,5.55],[u+.25,-2.7,5.75],.42,s.edge);}
     line([17,1.9,4.9],[20.6,.65,3.4],.57,s.edge);
   }
-  if(species==='hirame'){
+  if(species==='iwashi'){
+    for(let i=0;i<6;i++){
+      const u=-9+i*3.5;line([u,1.5,5.8],[u+.1,1.5,6.1],.67,'#41596d');
+    }
+  }else if(species==='hirame'){
     line([eyeX+2,1.6,4.9],[eyeX+2,1.6,6.4],1.4,'#ddc69a');
     line([eyeX+2,1.6,6.4],[eyeX+2,1.6,6.8],.85,'#38483f');
     for(let i=0;i<8;i++){const u=-8+i*2.5,v=Math.sin(i*2)*2.4;line([u,v,5.8],[u+.5,v,6.2],.94,'#b0a483');}
@@ -111,8 +136,8 @@ export function fitFilletingBench(part,rack){
   for(let j=0;j<3;j++)part.box(x+44+j*.5,119.3+j*2,z-1,21,1.7,24,j%2?'#c8c9ad':'#527d7d');
 }
 
-const kitchenFish={aji:0,mebaru:1,ika:2,suzuki:3,kisu:0,hirame:3,kurodai:3,saba:0,kasago:1,kawahagi:3};
-const proportions={kisu:[1.04,.76,.65],hirame:[1.1,1.6,.48],kurodai:[.87,1.35,1.23],saba:[1.12,1,.92],kasago:[.98,1.18,1.17],kawahagi:[.77,1.25,1.23]};
+const kitchenFish={iwashi:0,tachiuo:3,aji:0,mebaru:1,ika:2,suzuki:3,kisu:0,hirame:3,kurodai:3,saba:0,kasago:1,kawahagi:3};
+const proportions={iwashi:[.84,.84,.76],tachiuo:[1.13,1,.83],kisu:[1.04,.76,.65],hirame:[1.1,1.6,.48],kurodai:[.87,1.35,1.23],saba:[1.12,1,.92],kasago:[.98,1.18,1.17],kawahagi:[.77,1.25,1.23]};
 
 // Only the selected catch occupies the cooking surface. Return the mesh to the
 // cache when the serving slip closes or the player cancels without spending.

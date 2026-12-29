@@ -1,9 +1,9 @@
 import { shorelinePulse } from '../../world-atmosphere.mjs';
 
-// The shelter stays on the seaward side of the walking limit. Its low mussel
-// bed slopes out onto the beach. n points up the beach, a along the strand.
-export function crabRefuge(bank, surfaceY, studyZ) {
-  const z = studyZ + 141, x = bank(z) - 16;
+// n points up the beach, a along the strand. On the wading coast the crab
+// shelters in the quieter wrack line round the bend from the fishing pier.
+export function crabRefuge(bank,surfaceY,studyZ,wading=false) {
+  const z=studyZ+(wading?459:141),x=bank(z)+(wading?3:-16);
   const dx = bank(z+8)-bank(z-8), length = Math.hypot(dx, 16);
   const inlandX = 16/length, inlandZ = -dx/length;
   const point = (n,a) => [x+n*inlandX-a*inlandZ, z+n*inlandZ+a*inlandX];
@@ -12,9 +12,9 @@ export function crabRefuge(bank, surfaceY, studyZ) {
     const lip = 5.3 + 1.1*Math.sin(a*.08+n*.035) + 1.8*Math.cos(n*.06);
     const apron = Math.max(0, Math.min(1, (66-n)/32));
     const sand = surfaceY(px,pz);
-    return sand + apron*Math.max(0,lip-sand);
+    return sand+apron*Math.min(wading?2.4:Infinity,Math.max(0,lip-sand));
   }
-  return { x,z,point,bed,yaw:Math.atan2(inlandZ,inlandX) };
+  return {x,z,point,bed,wading,yaw:Math.atan2(inlandZ,inlandX) };
 }
 
 export function roughCrabShore(env,air){
@@ -174,8 +174,8 @@ function crabStone(T,keep,h){
       return vertex(n,a,h.bed(n,a)+bottom+(top-bottom)*v-.092*n+.64*Math.sin(a*.22+n*.15),c);
     })));
   }
-  for(const a of [-13.3,21])block(-13,a,17,6,-2.8,15,'#aca58c');
-  block(-16,4,28.5,22,13.9,22.2,'#c1b397');
+  for(const a of [-13.3,21])block(-13,a,h.wading?21:17,6,-2.8,h.wading?11:15,'#aca58c');
+  block(-16,4,h.wading?35:28.5,22,h.wading?10:13.9,h.wading?14.5:22.2,'#c1b397');
   // Small closed mussels grow together in a band on the wetter, sheltered edge.
   for(let i=0;i<22;i++){
     const n=41+13*Math.sin(i*12.45+i*.31),a=8+8*Math.cos(i*1.73);
@@ -195,8 +195,38 @@ function crabStone(T,keep,h){
   return b.finish();
 }
 
-export function addRockpoolCrab(T,scene,keep,studyZ,bank,surfaceY){
-  const h=crabRefuge(bank,surfaceY,studyZ),step=crabRoutine(h);
+// Index the rendered triangles once. Only walkers in this small intertidal
+// patch look up an exact supporting face; the rest of the coast costs one box test.
+function stoneHeight(geometry,h){
+  const pos=geometry.attributes.position,index=geometry.index;
+  geometry.computeBoundingBox();const {min,max}=geometry.boundingBox;
+  const cell=12,cols=1+Math.floor((max.x-min.x)/cell),rows=1+Math.floor((max.z-min.z)/cell);
+  const bins=Array.from({length:cols*rows},()=>[]);
+  const column=x=>Math.floor((x-min.x)/cell),row=z=>Math.floor((z-min.z)/cell);
+  for(let i=0;i<index.count;i+=3){
+    const a=index.getX(i),b=index.getX(i+1),c=index.getX(i+2);
+    const x=pos.getX(a),z=pos.getZ(a),y=pos.getY(a);
+    const ux=pos.getX(b)-x,uz=pos.getZ(b)-z,vx=pos.getX(c)-x,vz=pos.getZ(c)-z,det=ux*vz-uz*vx;
+    if(Math.abs(det)<1e-6)continue;
+    const face={x,z,y,ux,uz,vx,vz,det,uy:pos.getY(b)-y,vy:pos.getY(c)-y};
+    const endX=column(x+Math.max(0,ux,vx)),endZ=row(z+Math.max(0,uz,vz));
+    for(let iz=row(z+Math.min(0,uz,vz));iz<=endZ;iz++){
+      for(let ix=column(x+Math.min(0,ux,vx));ix<=endX;ix++)bins[iz*cols+ix].push(face);
+    }
+  }
+  return (px,pz)=>{
+    const x=px-h.x,z=h.z-pz;
+    if(x<min.x||x>max.x||z<min.z||z>max.z)return null;
+    let top=-Infinity;
+    for(const f of bins[row(z)*cols+column(x)]){
+      const dx=x-f.x,dz=z-f.z,u=(dx*f.vz-dz*f.vx)/f.det,v=(dz*f.ux-dx*f.uz)/f.det;
+      if(u>=0&&v>=0&&u+v<=1)top=Math.max(top,f.y+u*f.uy+v*f.vy);
+    }
+    return Number.isFinite(top)?top:null;
+  };
+}
+export function addRockpoolCrab(T,scene,keep,studyZ,bank,surfaceY,wading=false){
+  const h=crabRefuge(bank,surfaceY,studyZ,wading),step=crabRoutine(h);
   const surface=keep(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
   const reef=new T.Mesh(crabStone(T,keep,h),surface);
   reef.name='life:crab-crevice';reef.position.set(h.x,0,-h.z);scene.add(reef);
@@ -218,5 +248,5 @@ export function addRockpoolCrab(T,scene,keep,studyZ,bank,surfaceY){
     if(pose.phase!=='feed' && Math.hypot(p.x-h.x,p.z-h.z)<115)return 'crevice';
     return null;
   }
-  return {near,update};
+  return {near,update,walkHeight:wading?stoneHeight(reef.geometry,h):null};
 }
