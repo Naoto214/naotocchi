@@ -8,8 +8,16 @@ const kinds=[
   {skin:'#839a92',edge:'#526c6b',belly:'#dcd6b9',length:44,width:13,height:6.8,fin:'#8d9a87'}
 ];
 
-function wholeCatch(part,kind,x,z,angle,scale){
-  const s=kinds[kind],c=Math.cos(angle),sn=Math.sin(angle);
+const localColours={
+  saba:{skin:'#527f87',edge:'#38565f',belly:'#d2ceba',fin:'#708f8c'},
+  hirame:{skin:'#8c8668',edge:'#6b6e55',belly:'#b2aa83',fin:'#938e6b'},
+  kisu:{skin:'#bca988',edge:'#9e937c',belly:'#e8d7b7',fin:'#d7c49f'},
+  kurodai:{skin:'#7e8987',edge:'#596966',belly:'#c4c7b7',fin:'#7a8883'},
+  kasago:{skin:'#ab795b',edge:'#865b48',belly:'#cd9b74',fin:'#a86b50'},
+  kawahagi:{skin:'#9c997b',edge:'#787961',belly:'#c4b78f',fin:'#aba182'}
+};
+function wholeCatch(part,kind,x,z,angle,scale,species=null){
+  const s=species?{...kinds[kind],...localColours[species]}:kinds[kind],c=Math.cos(angle),sn=Math.sin(angle);
   const point=(u,v,h)=>[x+scale*(u*c-v*sn),65.8+h*scale,z+scale*(u*sn+v*c)];
   const face=(a,b,c,color)=>part.tri(point(...a),point(...b),point(...c),color);
   const line=(a,b,r,color)=>part.rod(point(...a),point(...b),r*scale,color,6);
@@ -56,6 +64,25 @@ function wholeCatch(part,kind,x,z,angle,scale){
     for(let j=0;j<6;j++){const u=-8+j*2.9;line([u,-3.2,5.55],[u+.25,-2.7,5.75],.42,s.edge);}
     line([17,1.9,4.9],[20.6,.65,3.4],.57,s.edge);
   }
+  if(species==='hirame'){
+    line([eyeX+2,1.6,4.9],[eyeX+2,1.6,6.4],1.4,'#ddc69a');
+    line([eyeX+2,1.6,6.4],[eyeX+2,1.6,6.8],.85,'#38483f');
+    for(let i=0;i<8;i++){const u=-8+i*2.5,v=Math.sin(i*2)*2.4;line([u,v,5.8],[u+.5,v,6.2],.94,'#b0a483');}
+  }else if(species==='saba'||species==='kurodai'){
+    for(let i=0;i<6;i++){
+      const u=-10+i*3.2;
+      line([u,-4,5.1],[u-.7,-2,5.9],.62,s.edge);
+      line([u-.7,-2,5.9],[u+.9,0,6.2],.65,s.edge);
+    }
+  }else if(species==='kasago'){
+    for(let i=0;i<8;i++){
+      const u=-10+i*2.7,v=Math.sin(i*1.7)*3.1;
+      line([u,v,5.8],[u+.3,v,6.2],1.05,i%2?'#cc9b62':'#7b584c');
+    }
+  }else if(species==='kawahagi'){
+    face([7,-5,4.9],[9,-11,4.9],[8.6,-4.2,4.9],'#777868');
+    line([13,-1.8,5.3],[17.9,0,4.2],.6,'#6f705c');
+  }
 }
 
 export function layFishTrays(part,counter){
@@ -76,11 +103,8 @@ export function fitFilletingBench(part,rack){
   const x=rack.x,z=-rack.z;
   part.box(x-8,120,z+3,68,4,30,'#bf935f');
   for(let j=0;j<4;j++)part.rod([x-36+j*13,122.2,z+3],[x-28+j*13,122.2,z+8],.36,'#ab825d',4);
-  // Broad deba blade, angled heel, wooden handle and metal collar.
-  const heel=[x-15,123.4,z+2],tip=[x+12,123.4,z-4];
-  part.quad(heel,tip,[x+7,123.7,z+2],[x-12,123.7,z+8],'#a7b2ad');
-  part.tri([x-15,123.6,z+5],[x+12,123.6,z-4],[x+7,124,z+2],'#dce0ce');
-  part.rod([x-30,124,z+9],heel,2,'#785339',8);part.rod([x-18,124,z+3.4],heel,2.1,'#505e58',8);
+  // A narrow rack at the dry edge receives the movable knife after serving.
+  part.box(x-7,122.6,z-9.8,40,1.2,3.4,'#8f7357');
   // Half a citrus on the board and a folded three-layer indigo towel.
   part.rod([x+19,122.6,z+6],[x+19,124.6,z+6],3.7,'#a6a557',9);
   part.rod([x+19,124.65,z+6],[x+19,125,z+6],3.25,'#ded69a',9);
@@ -92,11 +116,25 @@ const proportions={kisu:[1.04,.76,.65],hirame:[1.1,1.6,.48],kurodai:[.87,1.35,1.
 
 // Only the selected catch occupies the cooking surface. Return the mesh to the
 // cache when the serving slip closes or the player cancels without spending.
-export function worktopCatch(T,scene,keep,batch){
+export function worktopCatch(T,scene,keep,batch,rack=null){
   const paint=keep(new T.MeshStandardMaterial({vertexColors:true,roughness:.69,side:T.DoubleSide}));
   const cache=new Map();
   const raw=new T.Color('#ffffff'),browned=new T.Color('#d49b5d');
-  let current=null,recipe=null,turned=null,placed=0,spitY=0,spitZ=0,centre=0;
+  let current=null,recipe=null,turned=null,placed=0,spitY=0,spitZ=0,centre=0,cutAt=null;
+  let knife=null;
+  function stowKnife(){
+    cutAt=null;
+    if(!knife)return;
+    knife.position.set(rack.x-13,124.1,-rack.z-10);knife.rotation.set(0,.08,0);
+  }
+  if(rack){
+    const steel=keep(paint.clone()),p=batch('market-fillet-knife',scene,steel);
+    p.quad([0,0,0],[23,0,-2],[18,.25,4],[.8,.3,5.1],'#a5b2af');
+    p.tri([.8,.34,5.1],[23,.15,-2],[18,.45,4],'#d5ddce');
+    p.rod([-11,0,1.6],[0,0,1.6],1.7,'#776048',8);
+    p.rod([-1.8,0,1.6],[0,0,1.6],1.86,'#536565',7);
+    knife=p.finish();stowKnife();
+  }
   function turnOnSpit(angle){
     current.rotation.x=angle;current.position.y=spitY-centre*Math.cos(angle);
     current.position.z=spitZ-centre*Math.sin(angle);
@@ -111,7 +149,7 @@ export function worktopCatch(T,scene,keep,batch){
         part.quad([x-1,y,z-5],[x+5,y+.5,z-4],[x+4,y+1.2,z-3.5],[x-1,y+.8,z-4.1],'#807f78');
       }
     }else{
-      wholeCatch(part,kitchenFish[key],0,0,0,1.05);
+      wholeCatch(part,kitchenFish[key],0,0,0,1.05,key);
     }
     const mesh=part.finish();
     if(key!=='fillets'){
@@ -123,7 +161,7 @@ export function worktopCatch(T,scene,keep,batch){
     mesh.geometry.computeBoundingSphere();mesh.receiveShadow=true;
     cache.set(key,mesh);return mesh;
   }
-  function clear(){if(current)current.visible=false;current=null;turned=null;}
+  function clear(){if(current)current.visible=false;current=null;turned=null;stowKnife();}
   return {
     clear,
     place(kind,speciesId,x,y,z){
@@ -136,16 +174,26 @@ export function worktopCatch(T,scene,keep,batch){
         turnOnSpit(Math.PI*.46);
       }
     },
+    cut(){if(current && recipe==='fillet')cutAt=performance.now();},
     turn(){if(current && recipe==='grill' && turned==null)turned=performance.now();},
     serve(){
       if(!current)return;
       if(recipe==='fillet'){
-        const {x,y,z}=current.position;current.visible=false;
+        stowKnife();const {x,y,z}=current.position;current.visible=false;
         current=cache.get('fillets')||build('fillets');current.position.set(x,y,z);current.visible=true;
       }
     },
     update(){
-      if(!current || recipe!=='grill')return;
+      if(!current)return;
+      if(recipe==='fillet'){
+        if(knife && cutAt!==null){
+          const step=Math.min(1,(performance.now()-cutAt)/730),stroke=Math.abs(Math.cos(step*Math.PI*2));
+          knife.rotation.set(-1.15,.92,0);
+          knife.position.set(current.position.x-9+step*12,current.position.y+2.8+stroke*9,current.position.z+stroke*4);
+        }
+        return;
+      }
+      if(recipe!=='grill')return;
       const now=performance.now(),t=turned==null?0:Math.min(1,(now-turned)/620);
       // The longitudinal axis remains threaded through the fork-supported spit.
       turnOnSpit((.46+t*t*(3-2*t))*Math.PI);

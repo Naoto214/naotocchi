@@ -1,3 +1,4 @@
+import {buildSupperRoom,buildCleanup} from './harbor-supper.mjs';
 import {buildBeachHearth} from './beach-hearth.mjs';
 import {strandFinds,addStrandShells} from './strand-shells.mjs';
 import {paintHarborSign} from './seaside-lettering.mjs';
@@ -7,12 +8,16 @@ export function lifeLayout(world,M){
   const study=world.harbour.artStudy,stall=study.marketStall;
   const transform=(across,depth)=>({x:stall.x+across*Math.cos(stall.yaw)+depth*Math.sin(stall.yaw),
     z:stall.z+across*Math.sin(stall.yaw)-depth*Math.cos(stall.yaw)});
-  return {camp:study.hearth,sellerYaw:stall.yaw,gameFlag:transform(stall.seller.across+31,stall.seller.depth+101),seller:transform(stall.seller.across,stall.seller.depth),pier:study.fishing,
+  return {camp:study.hearth,supper:study.supper,cleanup:study.cleanup,sellerYaw:stall.yaw,gameFlag:transform(stall.seller.across+31,stall.seller.depth+101),seller:transform(stall.seller.across,stall.seller.depth),pier:study.fishing,
     market:study.counterFront,beach:[
       {id:'bottle',spot:'strand-glass',...dry(4520,44)},
       {id:'spool',spot:'strand-twine',...dry(4890,75)},
       {id:'bottle',spot:'strand-green',...dry(6050,24)},
-      {id:'spool',spot:'strand-cord',...dry(3250,52)}],
+      {id:'spool',spot:'strand-cord',...dry(3250,52)},
+      {id:'can',spot:'strand-can',...dry(4675,44)},
+      {id:'bottle',spot:'strand-amber',...dry(3790,58)},
+      {id:'can',spot:'strand-wrack',...dry(6860,45)},
+      {id:'spool',spot:'strand-reel',...dry(5510,29)}],
     shells:strandFinds(world,M,[dry(4360,37),dry(4560,12),dry(4770,-7)])};
 }
 export function addBeachProps(T,scene,terr,keep,layout){
@@ -37,21 +42,44 @@ export function addBeachProps(T,scene,terr,keep,layout){
     const m=new T.Mesh(g,mat);m.name=name;m.position.set(origin.x,terr.surfaceY(origin.x,origin.z),-origin.z);
     m.receiveShadow=true;scene.add(m);return m;
   }
-  const debris=layout.beach.map((point,i)=>{
-    if(point.id==='bottle'){
+  const debris=[],hidden=new T.Matrix4().makeScale(0,0,0);
+  for(const id of new Set(layout.beach.map(point=>point.id))){
+    if(id==='bottle'){
       const a=1.24;
       part('cyl','#528d76',-3,5,0,5,15,5,0,0,a);part('orb','#74a891',-10,7,0,3.5,5,4,0,0,a);
       part('cyl','#59967e',-15,9,0,2.1,8,2.1,0,0,a);part('cyl','#c3d5a5',-18,10.5,0,2.8,2,2.8,0,0,a);
       part('cyl','#e1cba0',-1,5,0,5.1,6,5.1,0,0,a);
+    }else if(id==='can'){
+      part('cyl','#668c96',0,6.9,0,7.1,17,7.1,0,.1,1.47);
+      for(const side of [-1,1]){
+        part('cyl','#c5c4ac',side*8.3,6.9-side*.8,0,7.6,1.5,7.6,0,.1,1.47);
+        part('ring','#969e92',side*9.1,6.9-side*.8,0,6,6,6,0,1.46,0);
+      }
+      part('cyl','#d9ab70',0,7,0,7.3,4.8,7.3,0,.1,1.47);
+      part('orb','#525f58',9.4,8.1,1.7,1.1,2.7,2);
     }else{
       part('cyl','#a89a68',0,5,0,5.3,12,5.3,0,0,1.4);
       for(const j of [-5,6])part('cyl','#9c7150',j,5-j*.11,0,7.4,2,7.4,0,0,1.4);
       for(let k=0;k<5;k++)part('ring','#597e79',k*1.7-3.4,5,0,5.4,5.4,5.4,0,1.5,0);
       part('ring','#5c7873',10,1,4,7.5,3.4,3.5,Math.PI/2);
     }
-    const mesh=batch(point,'beach:tideline-'+point.spot);mesh.rotation.y=i*.87+.51;
-    return {...point,mesh};
-  });
+    const points=layout.beach.filter(point=>point.id===id);
+    const proto=batch(points[0],'beach:tideline-prototype');scene.remove(proto);
+    const instanced=new T.InstancedMesh(proto.geometry,material,points.length);
+    instanced.name='beach:strand-debris-'+id;instanced.receiveShadow=true;scene.add(instanced);
+    points.forEach((point,i)=>{
+      const anchor=new T.Object3D();anchor.name='beach:tideline-'+point.spot;
+      anchor.position.set(point.x,terr.surfaceY(point.x,point.z),-point.z);
+      anchor.rotation.y=point.z*.014;anchor.updateMatrix();scene.add(anchor);
+      const matrix=anchor.matrix.clone();instanced.setMatrixAt(i,matrix);
+      const handle={get visible(){return anchor.visible;},set visible(on){
+        if(on===anchor.visible)return;
+        anchor.visible=on;instanced.setMatrixAt(i,on?matrix:hidden);instanced.instanceMatrix.needsUpdate=true;
+      }};
+      debris.push({...point,mesh:handle});
+    });
+    instanced.computeBoundingSphere();instanced.instanceMatrix.needsUpdate=true;
+  }
   // The seller faces the beach approach. Hang a two-sided flag beside the
   // counter rather than hovering text above the person's head.
   if(globalThis.document){
@@ -77,8 +105,10 @@ export function addBeachProps(T,scene,terr,keep,layout){
       board.rotation.y=side===1?0:Math.PI;post.add(board);
     }
   }
+  const supper=layout.supper ? buildSupperRoom(T,scene,terr,keep,layout.supper,part,batch) : null;
+  if(layout.cleanup)buildCleanup(T,terr,keep,layout.cleanup,part,batch);
   const hearth=buildBeachHearth(T,scene,terr,keep,layout.camp,part,batch);
   const shells=addStrandShells(T,scene,terr,keep,layout.shells);
   for(const geo of Object.values(shape))geo.dispose();
-  return {...hearth,debris,shells};
+  return {...hearth,debris,shells,supper};
 }

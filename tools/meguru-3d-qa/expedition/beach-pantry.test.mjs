@@ -94,3 +94,24 @@ test('v40 observations keep historical catch counts without inventing dates, siz
   await doIt({kind:'catch',species:'aji',cm:26,season:'summer',time:'evening'});
   assert.equal(pantry.current.dex.aji.count,5);assert.equal(pantry.current.dex.aji.best,26);
 });
+
+test('old balances open unchanged, sorted litter pays once, and restaurant receipts match each real dish',async()=>{
+  const {pantry,doIt,rows,open}=fixture();
+  await doIt({kind:'order',species:'aji',eatHere:true});
+  const historical=JSON.parse(rows.get(pantryKey));delete historical.purse;
+  rows.set(pantryKey,JSON.stringify(historical));assert.equal(open().current.tickets,0);
+  for(const [i,id] of ['can','spool','bottle','can'].entries())await doIt({kind:'gather',id,spot:'strand-test-'+i});
+  const exchange={kind:'cleanup',quantities:[1,1,2]};
+  await doIt(exchange,'four-items');
+  for(const key of ['four-items','stale-count'])assert.equal((await pantry.commit(exchange,key)).ok,false);
+  assert.deepEqual(pantry.current.items,{});assert.equal(pantry.current.tickets,4);
+  await doIt({kind:'order',recipe:'broth',species:'mebaru',eatHere:false});
+  assert.equal(pantry.current.items['broth|mebaru'],1);assert.equal(pantry.current.tickets,1);
+  const firstReplay=open().current;
+  assert.deepEqual(firstReplay.purse,[{label:'浜そうじ',delta:4},{label:'浜の食堂',delta:-3}]);
+  assert.equal((await pantry.commit({kind:'order',species:'aji',recipe:'broth'},'invalid-course')).ok,false);
+  await doIt({kind:'eat',id:'broth|mebaru'});
+  assert.deepEqual(open().current.items,{});assert.deepEqual(open().current.dex,{});
+  assert.deepEqual(open().current.discovered,{can:2,spool:1,bottle:1});
+  assert.equal(rows.get('pet.save'),'existing pet data');
+});

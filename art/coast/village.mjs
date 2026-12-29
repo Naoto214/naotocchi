@@ -353,7 +353,10 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
     }
     return {tri,quad,box,rod,finish};
   }
-  if(world.harbour.artStudy?.coastLiving)scene.userData.coastKitchen=worktopCatch(T,scene,keep,batch);
+  if(world.harbour.artStudy?.coastLiving){
+    const rack=world.harbour.facilities.find(f=>f.use==='fish')?.fixtures[1];
+    scene.userData.coastKitchen=worktopCatch(T,scene,keep,batch,rack);
+  }
   const street=batch('port-facades'), lamps=batch('lantern-glass',scene,light);
   const roofs=[];
   const roomFittings=[];

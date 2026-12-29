@@ -8,6 +8,7 @@ const meal=()=>globalThis.dispatchEvent?.(new Event('meguru-beach-meal'));
 const near=(a,b,d)=>Math.hypot(a.x-b.x,a.z-b.z)<d;
 const result=(beach,label,hint,extra={})=>({beach,label,hint,...extra});
 const sheetHint={
+  cleanup:['浜そうじのかごをみる','びん・空き缶・古い糸巻きを届けると、ひとつ浜券1枚だよ。'],
   seller:['魚屋さんとじゃんけん・お届け','魚市場の競り場にいる魚屋さん。じゃんけんは無料で、勝つと浜券1枚だよ。'],
   market:['魚を選ぶ','魚の名前と値段を見てから、1尾ずつ買えるよ。'],
   fillet:['魚をさばく','まな板と包丁がある。釣った魚も買った魚も使えるよ。'],
@@ -32,7 +33,11 @@ export function mountBeachLife(T,scene,terr,keep,world,layout,pieces,trial,legac
   world.harbour.artStudy.shoreDirections=player=>{
     const shell=props.shells.filter(p=>p.mesh.visible).sort((a,b)=>
       Math.hypot(a.x-player.x,a.z-player.z)-Math.hypot(b.x-player.x,b.z-player.z))[0];
+    const litter=props.debris.filter(p=>p.mesh.visible).sort((a,b)=>Math.hypot(a.x-player.x,a.z-player.z)-Math.hypot(b.x-player.x,b.z-player.z))[0];
     return [
+      ...(layout.supper?[{...layout.supper.table,label:'海の家の波音食堂'}]:[]),
+      ...(litter?[{x:litter.x,z:litter.z,label:'漂着物のある波打ち際'}]:[]),
+      ...(layout.cleanup?[{...layout.cleanup,label:'浜そうじ回収所'}]:[]),
       {...layout.gameFlag,label:'魚屋さんのじゃんけん旗'},
       ...(shell?[{x:shell.x,z:shell.z,label:'貝の寄る波打ち際'}]:[]),
       {x:stall.x,z:stall.z+stall.depth/2+32,label:'しおかぜ釣具店'},
@@ -71,9 +76,17 @@ export function mountBeachLife(T,scene,terr,keep,world,layout,pieces,trial,legac
     }
     return null;
   }
+  function inDiningRoom(player){
+    const r=facilities.find(f=>f.spot==='hut');
+    return r&&Math.abs(player.x-r.x)<r.width/2-4&&Math.abs(player.z-r.z)<r.depth/2-4;
+  }
+  function leaveTable(player){delete player.coastDiningSeat;props.supper?.clear();}
   function here(player){
     if(!player||player.coastBedRest)return null;
     const fishing=angler.near(player,true);if(fishing)return fishing;
+    if(player.coastDiningSeat)return result('dining',props.supper?.served?'食堂でゆっくり食べる・席を立つ':'食堂の席を立つ・献立をみる','海の音を聞きながら、好きなだけ休めるよ。');
+    if(layout.cleanup&&near(player,layout.cleanup,83))return result('cleanup',...sheetHint.cleanup);
+    if(layout.supper&&inDiningRoom(player)&&near(player,layout.supper.table,99))return result('dining',...sheetHint.dining);
     if(player.coastFireSeat)return result('grill','焚き火で焼く・立ち上がる','木串で魚を焼けるよ。歩き出すと席を立つよ。');
     let nearest=null,range=69;
     for(const point of pickups){
@@ -104,11 +117,24 @@ export function mountBeachLife(T,scene,terr,keep,world,layout,pieces,trial,legac
     if(found.beach==='gather'){gather(found.point);return;}
     if(found.beach.startsWith('line-'))return angler.act(found.beach);
 
-    openBeachSheet(found.beach,{pantry,signal,onEat:meal,
+    const marketRoom=facilities.find(f=>f.use==='fish'),counter=marketRoom?.fixtures[0];
+    const tray=counter&&Math.abs(player.x-marketRoom.x)<marketRoom.width/2&&Math.abs(player.z-marketRoom.z)<marketRoom.depth/2
+      ? Math.max(0,Math.min(3,Math.floor((counter.z-player.z)/counter.depth*4+2))) : -1;
+    openBeachSheet(found.beach,{pantry,signal,onEat:meal,featured:['aji','mebaru','ika','suzuki'][tray],
+      atTable:!!player.coastDiningSeat,
+      served:!!props.supper?.served,
+      finishMeal(){props.supper?.finish();meal();banner('ごちそうさま。湯のみを手に、海風でひと休み。');},
+      nearTable:!!props.supper && near(player,props.supper.seat,109),
+      leaveTable:()=>leaveTable(player),
+      onDine(recipe,species){
+        sitAtFire(T,player,layout.supper.table,[props.supper.seat],'coastDiningSeat');
+        props.supper.serve(recipe);meal();banner(fish[species].name+'の料理ができたよ。いただきます！');
+      },
       seated:!!player.coastFireSeat,campWet:env.weather==='rain'||env.weather==='snow',
       sit(){sitAtFire(T,player,layout.camp,props.seats);},
       stand(){delete player.coastFireSeat;},
       turnSkewer:()=>scene.userData.coastKitchen?.turn(),
+      slice:()=>scene.userData.coastKitchen?.cut(),
       onPrepare(recipe,species){
         if(recipe==='grill'){
           sitAtFire(T,player,layout.camp,props.seats);
@@ -126,6 +152,7 @@ export function mountBeachLife(T,scene,terr,keep,world,layout,pieces,trial,legac
     });
   }
   function update(t,player,environment,air){
+    if(player.coastDiningSeat && !near(player,player.coastDiningSeat.from,3))leaveTable(player);
     const seat=player.coastFireSeat;
     if(seat && !near(player,seat.from,3))delete player.coastFireSeat;
     lastPlayer=player;env=environment;props.update(t,player,env,air);scene.userData.coastKitchen?.update();
@@ -136,7 +163,7 @@ export function mountBeachLife(T,scene,terr,keep,world,layout,pieces,trial,legac
   }
   signal.addEventListener('abort',()=>{
     company.clear();delete trial.seatCompanions;
-    if(lastPlayer)delete lastPlayer.coastFireSeat;
+    if(lastPlayer){delete lastPlayer.coastFireSeat;leaveTable(lastPlayer);}
     delete world.harbour.artStudy.shoreDirections;
   },{once:true});
   return {near:here,act,update};

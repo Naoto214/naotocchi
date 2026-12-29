@@ -14,8 +14,27 @@ export function paintHarborSign(canvas,text){
   canvas.width=640;canvas.height=196;
   const g=canvas.getContext('2d');
   g.fillStyle=paint;g.fillRect(0,0,640,196);
-  g.strokeStyle=ink;g.lineWidth=4;g.strokeRect(9,9,622,178);
-  g.strokeStyle=accent;g.lineWidth=2;g.strokeRect(16,16,608,164);
+  // Dye, letterpress and carved boards use different borders as well as shop marks.
+  // Keep the middle of every board free for the reading distance on a phone.
+  if(motif==='bowl'){
+    g.fillStyle=accent;g.fillRect(0,6,640,7);g.fillRect(0,180,640,5);
+    for(let x=22;x<635;x+=24){g.fillStyle=ink;g.fillRect(x,16,11,2);g.fillRect(x,172,11,2);}
+  }else if(motif==='fish'){
+    for(let i=0;i<20;i++){
+      g.strokeStyle=accent;g.lineWidth=3;g.beginPath();g.arc(16+32*i,164,15,Math.PI,Math.PI*2);g.stroke();
+      g.beginPath();g.arc(16+32*i,164,8,Math.PI,Math.PI*2);g.stroke();
+    }
+    g.fillStyle=ink;g.fillRect(19,19,603,3);
+  }else if(motif==='boat'||motif==='rod'){
+    g.lineWidth=5;g.strokeStyle=accent;
+    for(const y of [16,179])for(let x=13;x<622;x+=16){g.beginPath();g.moveTo(x,y+2);g.lineTo(x+11,y-2);g.stroke();}
+  }else{
+    g.strokeStyle=ink;g.lineWidth=4;g.strokeRect(9,9,622,178);
+    for(const y of [23,171])for(let i=0;i<5;i++){
+      g.strokeStyle=accent;g.lineWidth=1.5;g.beginPath();g.moveTo(30+i*116,y);
+      g.quadraticCurveTo(77+i*116,y+(i%2?4:-4),121+i*116,y-1);g.stroke();
+    }
+  }
   function line(points,color=ink,width=5,fill=false){
     g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));
     g.strokeStyle=color;g.fillStyle=color;g.lineWidth=width;

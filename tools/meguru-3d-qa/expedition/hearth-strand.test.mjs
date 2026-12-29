@@ -94,3 +94,29 @@ test('two existing companions share the circle on separate mats; absent or dista
   group.update(player,[second]);assert.equal(near.coastFireSeat,undefined);
   delete player.coastFireSeat;group.update(player,[second]);assert.equal(second.coastFireSeat,undefined);
 });
+
+test('the window meal appears on the physical table and clears without moving the table or stool',()=>{
+  assert.equal(scene.getObjectByName('beach:window-table').position.x,layout.supper.table.x);
+  assert.equal(props.supper.seat.x,layout.supper.seat.x);
+  assert.ok(M.collidesAt(world,layout.supper.table.x,layout.supper.table.z,3));
+  assert.ok(M.collidesAt(world,layout.supper.seat.x,layout.supper.seat.z,3));
+  for(const dish of ['broth','rice','grill']){
+    props.supper.serve(dish);
+    const visible=scene.children.filter(node=>node.name.startsWith('beach:window-meal-') && node.visible);
+    assert.deepEqual(visible.map(node=>node.name),['beach:window-meal-'+dish]);
+    assert.equal(visible[0].position.z,-layout.supper.table.z);
+    props.supper.finish();assert.equal(props.supper.served,false);
+    assert.ok(scene.getObjectByName('beach:window-cleared-tray').visible);
+    props.supper.clear();assert.equal(scene.getObjectByName('beach:window-cleared-tray').visible,false);
+  }
+});
+test('eight beach finds share three instanced batches and the removed item leaves its neighbours intact',()=>{
+  assert.equal(props.debris.length,8);
+  const batches=scene.children.filter(o=>o.name.startsWith('beach:strand-debris-'));
+  assert.equal(batches.length,3);
+  const p=props.debris.find(p=>p.spot==='strand-can'),batch=scene.getObjectByName('beach:strand-debris-can');
+  const matrix=new T.Matrix4(),read=i=>{batch.getMatrixAt(i,matrix);return matrix.elements.slice();};
+  const old=read(0),untouched=read(1);
+  p.mesh.visible=false;assert.equal(read(0)[0],0);assert.deepEqual(read(1),untouched);
+  p.mesh.visible=true;assert.deepEqual(read(0),old);
+});

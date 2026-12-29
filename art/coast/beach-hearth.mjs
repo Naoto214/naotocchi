@@ -121,13 +121,13 @@ export function buildBeachHearth(T,scene,terr,keep,camp,part,batch){
   };
 }
 
-export function sitAtFire(T,player,camp,seats){
-  if(player.coastFireSeat)return;
+export function sitAtFire(T,player,camp,seats,field='coastFireSeat'){
+  if(player[field])return;
   const open=seats.filter(s=>!s.occupied);
   open.sort((a,b)=>Math.hypot(a.x-player.x,a.z-player.z)-Math.hypot(b.x-player.x,b.z-player.z));
   const s=open[0],from={x:player.x,z:player.z},began=performance.now();
   let support,settled=false;
-  player.coastFireSeat={from,seat:s,
+  player[field]={from,seat:s,
     pose(instance,groundY,reduced){
       const {holder,bones,locomotion}=instance;
       const blend=reduced?1:Math.min(1,(performance.now()-began)/430);
