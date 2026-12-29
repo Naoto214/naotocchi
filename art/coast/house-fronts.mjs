@@ -47,12 +47,17 @@ export function dressWindowBay(part,f,cx,front,width){
       for(const i of [-1,1]){
         const px=x+i*3.4,py=soil+h+(i===1?3:0),pz=boxZ+i*1.9;
         part.rod([x,soil+1,boxZ],[px,py,pz],.56,'#839959',5);
-        const rim=angle=>[px+3.2*Math.cos(angle),py+.9,pz+3.2*Math.sin(angle)];
-        for(let j=0;j<7;j++){
-          const angle=2*Math.PI*j/7+u*3,next=angle+2*Math.PI/7;
-          const a=rim(angle),b=rim(next);
-          part.tri(a,[px,py+3.4,pz],b,j%3?'#e2b6be':'#f2d2cb');
-          part.tri(b,[px,py-1.5,pz],a,j%2?'#bb818e':'#ce9e98');
+        // Small, papery five-petal florets form a cushion at the stalk tip.
+        for(let flower=0;flower<8;flower++){
+          const angle=flower*2.4+u,spread=flower===0?0:1.5+.6*Math.sin(flower);
+          const fx=px+spread*Math.cos(angle),fy=py+(flower===0?2.7:1.3)+.5*Math.cos(angle),fz=pz+spread*Math.sin(angle);
+          for(let petal=0;petal<5;petal++){
+            const turn=petal*2*Math.PI/5+angle,dx=Math.cos(turn),dz=Math.sin(turn);
+            const left=[fx+1.35*dx-.72*dz,fy+.7,fz+1.35*dz+.72*dx];
+            const right=[fx+1.35*dx+.72*dz,fy+.7,fz+1.35*dz-.72*dx];
+            const tip=[fx+1.95*dx,fy+.52,fz+1.95*dz];
+            part.quad([fx,fy-.65,fz],left,tip,right,(flower+petal)%4?'#dda6b4':'#f1c9cf');
+          }
         }
       }
     }
