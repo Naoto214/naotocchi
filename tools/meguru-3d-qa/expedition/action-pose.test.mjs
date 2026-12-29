@@ -1,0 +1,68 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from '../../../vendor/three-0.170.0/three.module.min.js';
+import { getTemplate, instantiate } from '../../../character-3d/runtime.mjs';
+import { animate } from '../../../character-3d/animate.mjs';
+import { startCoastGesture, sampleCoastGesture, applyCoastGesture, applyCoastSpriteGesture, coastGestureExpression } from '../../../art/coast/action-pose.mjs';
+
+const actor=(kind)=>({coastGesture:{kind,began:100,heading:.9}});
+const sample=(kind,ms)=>sampleCoastGesture(actor(kind),100+ms);
+const idle={dt:0,animLv:0,moving:false};
+const minY=bone=>new THREE.Box3().setFromObject(bone,true).min.y;
+
+test('picking up reaches the object first, eating opens and closes the existing mouth, and cast and hook have opposite beats',()=>{
+  const player={x:3,z:4,heading:0};
+  startCoastGesture(player,'pickup',1);
+  assert.deepEqual([player.x,player.z,player.heading],[3,4,0]);
+  assert.equal(player.coastGesture.heading,1);
+  assert.equal(sample('pickup',380).bow,1);
+  assert.equal(sample('pickup',940),null);
+  assert.equal(sample('aim',20000).reach,.75);
+  assert.ok(sample('cast',155).pull>.9);
+  assert.ok(sample('cast',345).bow>.7);
+  assert.ok(sample('hook',115).pull>.9);
+  assert.ok(sample('reel',145).pull>sample('give',180).pull);
+  assert.ok(sample('land',225).pull>.9);
+  const face=(ms)=>{const info={};coastGestureExpression(info,sample('eat',ms));return info;};
+  assert.equal(face(390).emotion,'positive');
+  assert.equal(face(530).emotion,'normal');
+  assert.equal(face(675).emotion,'positive');
+  assert.equal(face(390).reactOnChange,false);
+});
+
+test('a real four-legged rig lowers its face to the find and returns to its own resting gait',()=>{
+  const dog=instantiate(getTemplate('dog',3));
+  animate(dog,idle);
+  dog.holder.updateMatrixWorld(true);
+  const headY=minY(dog.bones.head);
+  applyCoastGesture(dog,sample('pickup',380));
+  dog.holder.updateMatrixWorld(true);
+  assert.ok(headY-minY(dog.bones.head)>dog.tpl.size.y*.18);
+  assert.ok(minY(dog.root)>-.025*dog.tpl.size.y);
+  const other=instantiate(dog.tpl);
+  animate(other,idle);
+  other.holder.updateMatrixWorld(true);
+  assert.equal(minY(other.bones.head),headY);
+  animate(dog,idle);
+  dog.holder.rotation.set(0,0,0); // The normal presenter copies its smoothed yaw every frame.
+  dog.holder.updateMatrixWorld(true);
+  assert.equal(minY(dog.bones.head),headY);
+});
+
+test('movement reduction, a seated bite, single-piece bodies and the original-art fallback share the action lifetime',()=>{
+  const reduced=sampleCoastGesture(actor('reel'),245,true);
+  assert.equal(reduced.twist,0);
+  assert.equal(reduced.pull,0);
+  const bench={...actor('eat'),coastBedRest:{kind:'bench'}};
+  assert.ok(sampleCoastGesture(bench,490));
+  assert.equal(sampleCoastGesture({...bench,coastBedRest:{kind:'bed'}},490),null);
+  const star=instantiate(getTemplate('star',3));
+  animate(star,idle);
+  const y=star.bones.body.scale.y;
+  applyCoastGesture(star,sample('eat',390),true);
+  assert.ok(star.bones.body.scale.y<y);
+  assert.equal(star.holder.rotation.y,0);
+  const sprite=new THREE.Object3D();
+  applyCoastSpriteGesture(sprite,sample('pickup',380),'left');
+  assert.ok(sprite.rotation.z<0 && sprite.scale.y<1);
+});

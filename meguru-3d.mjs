@@ -12,6 +12,7 @@ import {configureHomeCamera,rotateWheelPoint,homeTrailPartition,homePartitionHei
 // ・かたい 物の 見た目は あたり(world.obstacles)から つくる(meguru.js の worldObjects3d)。見えない かべ も、とおれる 木 も つくらない。
 // ・WebGL が つかえない / context lost のときは すぐ 2D に もどる(その あとは この あそびの あいだ ずっと 2D)。
 // ・座標: せかいの (x, z) → three の (x, y, -z)。カメラは 2D と おなじ ピンホール(焦点 0.95W・地平線 30%・水平)。
+import {sampleCoastGesture, coastGestureExpression, applyCoastGesture, applyCoastSpriteGesture} from './art/coast/action-pose.mjs';
 import {subjectLightField,walkingPawContacts} from './art/coast/subject-light.mjs';
 import { paintHarborSign } from './art/coast/seaside-lettering.mjs';
 import { coastBedPortrait, coastBedTile, coastRestProgress, coastRestSurface, applyCoastActivityPose, settleOnBed } from './art/coast/bed-rest.mjs';
@@ -2963,7 +2964,7 @@ function create3DRenderer(M, o, onLost) {
     if (!m) { m = new THREE.Mesh(b.actorGeo, new THREE.MeshBasicMaterial({ alphaTest: 0.5, side: THREE.DoubleSide, fog: false })); m.frustumCulled = false; m.userData.tex = null; b.actors.set(a, m); b.sc.add(m); }
     return m;
   }
-  function placeActor(b, m, a, t, yaw, light, glyph, cp, ci) {
+  function placeActor(b, m, a, t, yaw, light, glyph, cp, ci, gesture=null) {
     const wy = a.deckHeight ?? (b.terr ? b.terr.walkY(a.x, a.z) : 0);
     m.userData.seen = actorFrame;
     // Character 3D: えがけたら 立て看板は かくす(おなじ actor を 2D / 3D の どちらか 1 つ だけで)
@@ -2974,6 +2975,7 @@ function create3DRenderer(M, o, onLost) {
       if(a.coastBedRest || a.coastBedRise?.rest){
         const rest=a.coastBedRest||a.coastBedRise.rest, surface=coastRestSurface(rest,b.terr);
         settleOnBed(THREE,cp.instanceOf(a),rest,a,performance.now(),animLv===0,a.coastBedRise?.began,surface,wy,b.terr);
+        if(gesture)applyCoastGesture(cp.instanceOf(a),gesture,true);
         // A small contact patch follows the quilt while the room's sunlight
         // still casts the long shadow. Nothing is left in the walking aisle.
         if(a.coastBedRest && !a.coastBedRise && performance.now()-a.coastBedRest.began>550 && b.shadows.count<256){
@@ -2986,6 +2988,7 @@ function create3DRenderer(M, o, onLost) {
         }
         return t;
       }
+      if(gesture)applyCoastGesture(cp.instanceOf(a),gesture,!!(a.coastDiningSeat || a.coastFireSeat));
       if(b.pawContacts && ci.isPlayer){
         b.pawContacts(cp.instanceOf(a),a,b.terr,wy,b.shadows);
       }
@@ -3032,8 +3035,10 @@ function create3DRenderer(M, o, onLost) {
         -a.z+(a.z-seat.z)*weight);
       m.rotation.z=tilt*weight;
       if(sitting)m.scale.y*=1-.09*weight;
+      if(gesture)applyCoastSpriteGesture(m,gesture,facing);
       return t;
     }
+    if(gesture)applyCoastSpriteGesture(m,gesture,facing);
     tmp.position.set(a.x, wy, -a.z); tmp.rotation.set(0, 0, 0); tmp.scale.set(size * 0.32, 1, size * 0.14); tmp.updateMatrix();
     if (b.shadows.count < 256) b.shadows.setMatrixAt(b.shadows.count++, tmp.matrix);
     return t;
@@ -3533,6 +3538,8 @@ function create3DRenderer(M, o, onLost) {
     built.shadows.count = 0;
     const charLight = Math.min(1, 0.45 + light * 0.6);
     const player = view.player;
+    const gesture=world.harbour?.artStudy?.coastLiving && !view.sailing?.passage && !view.diving
+      ? sampleCoastGesture(player,t0,animLv===0) : null;
     const farCull = 2600;
     actorFrame++;
     if (C3.on) loadChar3d();
@@ -3546,6 +3553,7 @@ function create3DRenderer(M, o, onLost) {
         if(info && isP && (a.coastBedRest || a.coastMealUntil)){
           applyCoastActivityPose(info,a,now||0);
         }
+        if(info && isP && gesture)coastGestureExpression(info,gesture);
         if(info && view.diving && !view.diving.reduced && (isP || (view.party||[]).includes(a))){
           info.moving=true;info.dt*=.55; // The existing four-leg rig uses a slow paddling stroke.
         }
@@ -3560,7 +3568,8 @@ function create3DRenderer(M, o, onLost) {
       built.coastMealSeen=player.coastMealUntil;
     }
     const pm = actorMesh(built, player);
-    placeActor(built, pm, player, 0, c.yaw, charLight, glyphTexture(pg, o.wrapCtx || null, 'p'), cp, ci(player, true));
+    placeActor(built, pm, player, 0, c.yaw, charLight, glyphTexture(pg, o.wrapCtx || null, 'p'), cp, ci(player, true),gesture);
+    built.coast?.fitRodGrip?.(cp?.instanceOf(player));
     if(cp && (built.coast?.harborLife && built.sun.castShadow || built.ferry?.updatePassage && view.sailing?.passage)){
       const holder=cp.instanceOf(player)?.holder;
       if(holder && !holder.userData.coastCasts){
