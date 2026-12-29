@@ -1,0 +1,90 @@
+{
+  "version": 47,
+  "gameRevision": "1f5975fd0225ee85f6559a159587acc90e6c10e7",
+  "ownerOnly": {
+    "permittedAccounts": 1,
+    "groups": 0,
+    "externalInvites": 0,
+    "unsignedHttpResponses": [
+      401,
+      401,
+      401,
+      401,
+      401
+    ]
+  },
+  "verifiedEntrances": [
+    "tackle-shop",
+    "keepers-light",
+    "skewer-fire",
+    "crossfoot",
+    "supper-window",
+    "shore-baskets",
+    "shore-bench"
+  ],
+  "identicalFootstepRecordings": 6,
+  "identicalVersion46ModulesCheckedOnline": 6,
+  "checklistOpened": true,
+  "archivedSleepSheets": 31,
+  "seasonalStartPresets": [
+    "dawn-quay",
+    "dune-blossoms",
+    "night-supper"
+  ],
+  "galleryHttpStatus": 200,
+  "newRoomPhotoChecks": {
+    "sea-v47-woodland.webp": 200,
+    "sea-v47-cape.webp": 200,
+    "sea-v47-angling.webp": 200,
+    "sea-v47-households.webp": 200
+  },
+  "engines": {
+    "chromium": {
+      "profile": "iPhone 13 viewport in a desktop browser engine",
+      "input": "touch via Chromium DevTools",
+      "selectedScene": "market",
+      "matchedGameFiles": 26,
+      "walking": [
+        {
+          "edition": 47,
+          "distance": 69.3,
+          "openedBagAndDex": true
+        },
+        {
+          "edition": 46,
+          "distance": 65.0,
+          "openedBagAndDex": true
+        }
+      ],
+      "rangedVideoBytes": 64,
+      "pageErrors": 0
+    },
+    "webkit": {
+      "profile": "iPhone 13 viewport in a desktop browser engine",
+      "input": "pointer on movement pad and taps on actions",
+      "selectedScene": "market",
+      "matchedGameFiles": 26,
+      "walking": [
+        {
+          "edition": 47,
+          "distance": 39.0,
+          "openedBagAndDex": true
+        },
+        {
+          "edition": 46,
+          "distance": 39.0,
+          "openedBagAndDex": true
+        }
+      ],
+      "rangedVideoBytes": 64,
+      "pageErrors": 0,
+      "marketAndFerry": {
+        "purchased": "アジ",
+        "tickets": 1,
+        "reopenedOnIsland": true,
+        "reopenedOnMainland": true,
+        "reloaded": true
+      }
+    }
+  }
+}
