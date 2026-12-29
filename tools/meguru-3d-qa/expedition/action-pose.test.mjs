@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as THREE from '../../../vendor/three-0.170.0/three.module.min.js';
 import { getTemplate, instantiate } from '../../../character-3d/runtime.mjs';
 import { animate } from '../../../character-3d/animate.mjs';
-import { startCoastGesture, sampleCoastGesture, applyCoastGesture, applyCoastSpriteGesture, coastGestureExpression } from '../../../art/coast/action-pose.mjs';
+import { markCoastGestureDrawn, presentedCoastGestureAge, startCoastGesture, sampleCoastGesture, applyCoastGesture, applyCoastSpriteGesture, coastGestureExpression } from '../../../art/coast/action-pose.mjs';
 
 const actor=(kind)=>({coastGesture:{kind,began:100,heading:.9}});
 const sample=(kind,ms)=>sampleCoastGesture(actor(kind),100+ms);
@@ -102,4 +102,42 @@ test('holding the line preserves grip and heading after every stroke, without su
   assert.equal(inst.holder.position.y,expected);
   delete player.coastGesture;
   assert.equal(sampleCoastGesture(player,14000),null);
+});
+
+test('a 1.6 second first frame must show contact before returning; state is never acknowledged without a submitted frame',()=>{
+  for(const [kind,contact,back] of [['pickup',380,720],['eat',390,810]]) {
+    const player={};
+    startCoastGesture(player,kind);
+    const g=player.coastGesture, t=g.began;
+    assert.equal(presentedCoastGestureAge(g,t+1611),-1);
+    assert.equal(sampleCoastGesture(player,t+1611).age,contact);
+    const delayed=sampleCoastGesture(player,t+2100);
+    assert.equal(delayed.age,contact);
+    markCoastGestureDrawn(delayed);
+    assert.equal(presentedCoastGestureAge(g,t+2100),contact);
+    const returning=sampleCoastGesture(player,t+3010);
+    assert.equal(returning.age,back);
+    markCoastGestureDrawn(returning);
+    assert.equal(sampleCoastGesture(player,t+3350),null);
+    startCoastGesture(player,kind);
+    const old=player.coastGesture;
+    assert.equal(sampleCoastGesture(player,old.began+10000),null);
+    assert.equal(presentedCoastGestureAge(old,old.began+10000),Infinity);
+    startCoastGesture(player,'aim');
+    assert.equal(sampleCoastGesture(player,player.coastGesture.began+1000).kind,'aim');
+  }
+});
+
+test('a freely rendering player follows the original input clock',()=>{
+  for(const [kind,length] of [['pickup',940],['eat',1540]]) {
+    const player={};
+    startCoastGesture(player,kind);
+    const g=player.coastGesture;
+    for(let age=0;age<length;age+=16) {
+      const pose=sampleCoastGesture(player,g.began+age);
+      assert.ok(Math.abs(pose.age-age)<1e-7);
+      markCoastGestureDrawn(pose);
+    }
+    assert.equal(sampleCoastGesture(player,g.began+length+1),null);
+  }
 });

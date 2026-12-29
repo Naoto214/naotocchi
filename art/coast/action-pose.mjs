@@ -15,11 +15,41 @@ const clips = {
 const fishing=new Set(['aim','cast','hook','reel','give','land']);
 const smooth = t => t*t*(3-2*t);
 
+// At low frame rates a complete tap can fit between two painted frames. Keep
+// the contact and release beats until each has actually reached the GPU. This
+// clock affects presentation only; the inventory transaction happens once at tap.
+const presentations=new WeakMap();
+const beats={pickup:[380,720],eat:[390,810]};
+const maxGestureAge=6500;
+let observedDocument, visibilityEpoch=0;
+function observeVisibility() {
+  const doc=globalThis.document;
+  if (!doc || doc===observedDocument) return;
+  observedDocument=doc;
+  doc.addEventListener('visibilitychange',()=>{if(doc.hidden)visibilityEpoch++;});
+}
+function stale(gesture,state,now) {
+  return now-gesture.began>maxGestureAge || state.epoch!==visibilityEpoch || globalThis.document?.hidden;
+}
+export function presentedCoastGestureAge(gesture,now=performance.now()) {
+  const state=presentations.get(gesture);
+  if (!state || stale(gesture,state,now)) return Infinity;
+  return state.age;
+}
+export function markCoastGestureDrawn(pose) {
+  const state=presentations.get(pose?.action);
+  if (state) state.age=pose.age;
+}
+
 // Only the sea interaction controllers call this. Neither the borrowed-tool
 // ledger nor the home character's care or emotion state contains these fields.
 export function startCoastGesture(player, kind, heading) {
   if (player && Object.hasOwn(clips,kind)) {
     player.coastGesture = {kind,began:performance.now(),heading};
+    if (Object.hasOwn(beats,kind)) {
+      observeVisibility();
+      presentations.set(player.coastGesture,{age:-1,epoch:visibilityEpoch});
+    }
   }
 }
 
@@ -27,7 +57,17 @@ export function sampleCoastGesture(player, now, reduced=false) {
   const gesture=player.coastGesture;
   if (!gesture || !Object.hasOwn(clips,gesture.kind)) return null;
   const {kind,began,heading}=gesture, frames=clips[kind], end=frames.at(-1)[0];
-  const age=now-began;
+  let age=now-began;
+  const state=presentations.get(gesture);
+  if (state) {
+    if (stale(gesture,state,now)) return null;
+    // A normal frame just past a key keeps its authored timing. A long gap
+    // lands on that key, then the following painted frame can show recovery.
+    for(const beat of beats[kind]) if (state.age<beat && age>beat+70) {
+      age=beat;
+      break;
+    }
+  }
   const fishingNow=fishing.has(kind);
   const holding=fishingNow && kind!=='land' && age>=end;
   if (!Number.isFinite(age) || age<0 || (!holding && age>=(kind==='land'?1300:end))) return null;
@@ -45,11 +85,11 @@ export function sampleCoastGesture(player, now, reduced=false) {
   // the repeated mouth movements, twist or recoil of the full clip.
   if (reduced) {
     const weight=fishingNow && kind!=='aim'?1:smooth(Math.min(1,age/150,fishingNow?1:(end-age)/150));
-    return {kind, heading, weight, bow:(kind==='pickup'?.42:.12)*weight,
+    return {kind, heading, weight, action:gesture, age, bow:(kind==='pickup'?.42:.12)*weight,
       reach:.50*weight, pull:0, mouth:0, twist:0};
   }
   const weight=fishingNow && kind!=='aim'?1:smooth(Math.min(1,age/160,fishingNow?1:(end-age)/175));
-  return {kind, heading, weight,
+  return {kind, heading, weight, action:gesture, age,
     bow:channel(1), reach:channel(2), pull:channel(3), mouth:channel(4), twist:channel(5)};
 }
 

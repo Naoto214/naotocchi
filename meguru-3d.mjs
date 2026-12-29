@@ -12,7 +12,7 @@ import {configureHomeCamera,rotateWheelPoint,homeTrailPartition,homePartitionHei
 // ・かたい 物の 見た目は あたり(world.obstacles)から つくる(meguru.js の worldObjects3d)。見えない かべ も、とおれる 木 も つくらない。
 // ・WebGL が つかえない / context lost のときは すぐ 2D に もどる(その あとは この あそびの あいだ ずっと 2D)。
 // ・座標: せかいの (x, z) → three の (x, y, -z)。カメラは 2D と おなじ ピンホール(焦点 0.95W・地平線 30%・水平)。
-import {sampleCoastGesture, coastGestureExpression, applyCoastGesture, applyCoastSpriteGesture} from './art/coast/action-pose.mjs';
+import {markCoastGestureDrawn, sampleCoastGesture, coastGestureExpression, applyCoastGesture, applyCoastSpriteGesture} from './art/coast/action-pose.mjs';
 import {subjectLightField,walkingPawContacts} from './art/coast/subject-light.mjs';
 import { paintHarborSign } from './art/coast/seaside-lettering.mjs';
 import { coastBedPortrait, coastBedTile, coastRestProgress, coastRestSurface, applyCoastActivityPose, settleOnBed } from './art/coast/bed-rest.mjs';
@@ -3676,6 +3676,7 @@ function create3DRenderer(M, o, onLost) {
         m.setMatrixAt(rf.i,tmp.matrix);m.instanceMatrix.needsUpdate=true;m.frustumCulled=false;
       }
     }
+    const beforeSubmit=renderer.info.render.frame;
     if(view.diving && reefModule){
       reefPassage??=reefModule.createReefPassage(THREE);
       const d=view.diving;
@@ -3691,6 +3692,7 @@ function create3DRenderer(M, o, onLost) {
     }else{
       renderer.render(scene, camera);
     }
+    if (gesture?.action && renderer.info.render.frame!==beforeSubmit) markCoastGestureDrawn(gesture);
     if(takePhoto){
       const complete=takePhoto;takePhoto=null;
       try{
