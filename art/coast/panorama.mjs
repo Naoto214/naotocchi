@@ -1,3 +1,4 @@
+import {capeReflectionGLSL} from './cape-light.mjs';
 import { marketTransect, reefGrid } from './intertidal.mjs';
 import {soundShallows} from './continuous-sea.mjs';
 import {swashShape,tidalSand} from './strand-material.mjs';
@@ -158,6 +159,7 @@ function harborSea(skyLookup,baked,facets,wading) {
       return far>=max(.0,near)?max(.001,near):1.e4;
     }
     uniform vec2 gust; uniform float surf;
+    ${wading&&facets?capeReflectionGLSL:''}
     ${skyLookup}
     ${swashShape}
     void main() {
@@ -207,6 +209,14 @@ function harborSea(skyLookup,baked,facets,wading) {
       vec2 swell=sin(vec2(dot(point.xz,vec2(.014,.005)) + elapsed*.68,
                            dot(point.xz,vec2(-.006,.017)) - elapsed*.87)
                            + weathered*7.);
+      ${wading?`// Incoming swells turn parallel to the changing shoreline and steepen
+      // above the sandy shelf. Open sea keeps the original swell and sunset.
+      float shoaling=(1.-smoothstep(85.,385.,depthM))*smoothstep(-18.,45.,depthM)
+                     *(1.-smoothstep(390.,2100.,dist));
+      float phase=.076*depthM+.0055*point.z+elapsed*1.58+1.65*sin(.016*point.z-elapsed*.23)+5.*weathered.y;
+      float shoulder=cos(phase)-.32*cos(2.*phase+.75);
+      slope+=vec2(.19,-.044)*shoaling*shoulder*(.71+.29*swell.y);
+      `:''}
       float swellReach=1.-smoothstep(220.,2600.,dist);
       vec3 n=normalize(vec3((slope.x*.43+(.019*swell.x+.015*swell.y)*swellReach)*reach,
                             1.,(slope.y*.31+.020*swell.y*swellReach)*reach));
@@ -215,6 +225,7 @@ function harborSea(skyLookup,baked,facets,wading) {
       float fr=.025+.83*pow(grazing,4.);
       vec3 sea=vec3(.011,.185,.223);
       vec3 bedData=vec3(.5);
+      ${wading&&facets?'vec4 capeBed=capeWaterColumn(point.xz);':''}
       // Pale sediment tongues run out between the submerged olive ledges.
       // Refracted sunlight stays attached to the floor, with a small oscillation
       // driven by the surface; it fades with depth, clouds and nightfall.
@@ -249,6 +260,15 @@ function harborSea(skyLookup,baked,facets,wading) {
         // read cool right beside a bright sandbar at the same X coordinate.
         vec3 transmission=exp(-pathLength*vec3(.024,.013,.010));
         vec3 body=mix(vec3(.022,.345,.315),vec3(.010,.215,.240),smoothstep(22.,119.,pathLength));
+        ${facets?`// Wet slabs replace sand only where the baked solid actually rises
+        // above the sandy bottom and its top remains below the water surface.
+        float rockTop=-80.+640.*capeBed.g;
+        float rockFloor=(1.-step(capeBed.g,capeBed.r))*smoothstep(-height,-height+8.,rockTop)
+          *(1.-smoothstep(-2.,3.,rockTop));
+        vec3 submerged=mix(vec3(.15,.20,.14),vec3(.39,.35,.24),capeBed.a)*(.81+.32*bedData.b);
+        bottom=mix(bottom,submerged,.78*rockFloor);
+        transmission=mix(transmission,exp(-max(0.,2.2-rockTop)/max(.45,-through.y)*vec3(.024,.013,.010)),rockFloor);
+        `:''}
         vec3 floorColor=mix(body,bottom,transmission);
         `:`bottom+=vec3(.27,.31,.19)*caustic*(1.-cloud*.86)*(1.-dark);
         float pool=smoothstep(-8.,480.,depthM+22.*(bedData.b-.5));
@@ -257,6 +277,10 @@ function harborSea(skyLookup,baked,facets,wading) {
         sea=mix(floorColor,sea,smoothstep(170.,550.,depthM));
       }
       sea=mix(sea,vec3(.006,.087,.126),smoothstep(430.,1800.,depthM));
+      ${wading&&facets?`// Sky is occluded above the tunnel, but the open sea seen through
+      // it keeps its own brightness. This touches transmitted light only.
+      float vault=smoothstep(.15,.25,capeBed.r)*smoothstep(.017,.09,capeBed.g-capeBed.r);
+      sea*=mix(vec3(1.),vec3(.53,.77,.81),vault*(.58+.33*max(0.,solar.y)));`:''}
       sea*=1.-.90*dark; sea*=1.-.26*cloud;
       vec3 horizon=mix(mix(vec3(.51,.71,.79),vec3(1.35,.65,.32),late),
         vec3(.047,.060,.084),dark);
@@ -275,6 +299,15 @@ function harborSea(skyLookup,baked,facets,wading) {
       // visible peaks. Small tilted facets interrupt its shadowed reflection.
       float facet=mix(.53,1.,smoothstep(.20,.77,wave.r+.22*weathered.y));
       refl=mix(refl,mix(roughSky*.73,islandTone,.45),hills*facet*.48);
+      ${wading&&facets?`
+      // Daylight over the limestone meets sea-blue shade under the span.
+      // This reflection travels across ripples; the actual sky remains in
+      // the aperture. Crossing vessels are composited over it below.
+      vec2 cape=reflectionAtCape(point,reflected);
+      vec3 stone=mix(vec3(.09,.106,.102),vec3(.43,.382,.299),cape.y);
+      stone*=mix(vec3(1.),vec3(1.24,.90,.73),late*(1.-cloud));
+      stone*=1.-.80*dark;
+      refl=mix(refl,stone,cape.x*(.71+.20*facet));`:''}
       // Approximate the actual sailing hull's reflection with the same local
       // dimensions as the 3D vessel. Its wake breaks up the edges naturally.
       vec2 delta=(point.xz-vessel.xy)/vesselUnit;
@@ -284,6 +317,7 @@ function harborSea(skyLookup,baked,facets,wading) {
       float hullShade=(1.-smoothstep(.82,1.47,skirt));
       sea*=1.-.44*hullShade;
       float sunVisibility=1.-.85*hullShade;
+      ${wading&&facets?'sunVisibility*=1.-.83*cape.x;':''}
       ${baked ? '' : `
         if(length(delta)<22. && reflected.y>0.){
           vec3 ray=vec3(dot(reflected.xz,right),reflected.y,dot(reflected.xz,forward));
@@ -312,6 +346,10 @@ function harborSea(skyLookup,baked,facets,wading) {
           }
         }`}
       vec3 col=mix(sea,refl,fr*.86)+vec3(.04,.058,.066)*raindrop*(1.-.88*dark);
+      ${wading&&facets?`// Foam clings to the actual exposed toes and recedes into the bay.
+      // The clear water and fish under the high arch remain free of shore foam.
+      float footFoam=foamAtCape(capeBed.b*75.,wave.b,.55*swell.x+.45*swell.y);
+      col=mix(col,mix(vec3(.77,.82,.73),vec3(.055,.080,.085),dark),footFoam*.79);`:''}
       #ifdef FACET_SUN
       // Short wind waves ride the long swell; only the suitably tilted faces
       // show the sun. Integrate unresolved faces into a muted far-field glow.
@@ -587,6 +625,15 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
     texture.anisotropy=1;
     const side=world.terrain.side,x=M.shoreX(world,marketTransect);
     const [left,back,width,depth]=reefGrid;
+    if(world.harbour.artStudy.coastLiving){
+      const grid=image(new URL('./surfaces/cape-irradiance.webp',import.meta.url),false);
+      grid.minFilter=grid.magFilter=T.NearestFilter;grid.generateMipmaps=false;
+      grid.wrapS=grid.wrapT=T.ClampToEdgeWrapping;grid.flipY=false;grid.anisotropy=1;
+      const elevation=image(new URL('./surfaces/cape-reflection.webp',import.meta.url),false);
+      elevation.minFilter=elevation.magFilter=T.LinearFilter;elevation.generateMipmaps=false;
+      elevation.wrapS=elevation.wrapT=T.ClampToEdgeWrapping;elevation.flipY=false;elevation.anisotropy=1;
+      uniforms.capeIrradiance={value:grid};uniforms.capeElevation={value:elevation};uniforms.capeSurveyActive={value:0};
+    }
     uniforms.reefContact={value:texture};
     uniforms.reefBounds={value:new T.Vector4(x-side*left,back,-side*width,depth)};
     uniforms.reefRange={value:new T.Vector2(14,64)};
@@ -798,7 +845,7 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
             reflectedLight.directDiffuse*=1.+shoreLight*mix(1.55,2.65,dryQuartz);
             reflectedLight.indirectDiffuse*=mix(vec3(1.),vec3(.91,.94,.98),shoreLight*dryQuartz);
           `);
-        if(world.hinterland)tidalSand(shader,uniforms,baked);
+        if(world.hinterland)tidalSand(shader,uniforms,baked,tidalBed);
         if(world.hinterland){
           shader.vertexShader='attribute vec3 watershedLand; attribute vec2 alpineLand; attribute float urbanLand; varying vec3 vWatershed; varying vec2 vAlpine; varying float vUrban;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWatershed=watershedLand;vAlpine=alpineLand;vUrban=urbanLand;');
           shader.fragmentShader='varying vec3 vWatershed; varying vec2 vAlpine; varying float vUrban;\n'+shader.fragmentShader;

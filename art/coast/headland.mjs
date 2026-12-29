@@ -1,3 +1,4 @@
+import {capeProbeIds,lightCape} from './cape-light.mjs';
 import {capeSightDistance} from './rock-sight.mjs';
 // Eroded limestone beyond the dry beach. Distances follow the game's world
 // map (+z along the coast); Three renders that axis as -z.
@@ -68,6 +69,16 @@ function marketLimestone({side,bank,archZ,tri,quad,pineRoots,scrubBeds,coastLivi
       (93-48*h)*bell(u,.235+.068*h+.083*t,.055+.034*h)
       +(62-20*h)*bell(u,.801-.072*h-.046*t,.054+.019*h)
       -29*bell(u,.341+.065*h+.03*t,.040))*(.54+.46*envelope);
+    // A surviving block stands at the mainland end. A diagonal fracture
+    // dropped the next block seaward. Both surfaces run into the ridge;
+    // neither is a cap perched on the crest of the arched opening.
+    const ramp=x=>Math.max(0,Math.min(1,x));
+    const terrace=(t,h)=>{
+      const faultLine=.360+.107*t-.037*h;
+      const wedge=ramp((u-.124-.038*t)/.127)*ramp((faultLine-u)/.038);
+      const ledge=ramp((u-.628+.064*t)/.065)*ramp((.809-.036*t-u)/.044);
+      return wedge*(65+19*t)+ledge*(29+23*t)-33*bell(u,faultLine+.022,.064);
+    };
     const roof=t=>{
       const curvature=1-((t-center)/Math.max(center,1-center))**2;
       // A longitudinal joint released the cap at the seaward shoulder. It
@@ -85,7 +96,7 @@ function marketLimestone({side,bank,archZ,tri,quad,pineRoots,scrubBeds,coastLivi
         +19*bell(t,.58-.11*u,.22)*fault(.374-.08*t-u,.076)
         +18*bell(t,.66-.17*u,.24)*fault(u-.701+.086*t,.105)
         -15*bell(t,.42+.13*u,.27)*bell(u,.767-.060*t,.037)) : 0;
-      const y=Math.max(crest+slipped+spine(t)+caprock+envelope*(53*curvature+8*grain(u,t)-26*(t-.52)),
+      const y=Math.max(crest+slipped+spine(t)+caprock+(coastLiving?terrace(t,1):0)+envelope*(53*curvature+8*grain(u,t)-26*(t-.52)),
         vault(t)+(coastLiving?55:32)+12*curvature);
       const shoulder=10*Math.sin(23*u+3*t)+7*Math.cos(50*u-2*t);
       return [x+side*(16*Math.sin(8*u)+t*(36+46*envelope)+shoulder),y,
@@ -121,11 +132,14 @@ function marketLimestone({side,bank,archZ,tri,quad,pineRoots,scrubBeds,coastLivi
       const wall=mix(rear?back:-forward,lip[2]+archFront-outerRib(t,1),h)
         +outerRib(t,h)+(rear?1:-1)*(step-notch+outcrop);
       const roll=Math.sin(Math.PI*h),direction=rear?1:-1;
+      // Hard beds cantilever over marl. The outer face breaks at a joint
+      // then retreats on the far side instead of tapering like a sand cone.
+      const apron=coastLiving?roll*(.51+.36*h)*terrace(t,h):0;
       const broken=coastLiving?(-29*fault(u-.234-.054*h-(rear?.06:0),.052)
         -21*fault(u-.724+.067*h+(rear?.08:0),.049)
         +14*fault(.36+.024*h-u,.045))*(.48+.52*h)*roll:0;
       return [mix(x+side*(t*61+6*Math.sin(21*u)),lip[0],h)+side*roll*11*grain(u,h),
-        y,-archFront+wall+direction*(roll*((rear?25:35)*flutes+9*bed)+broken)+
+        y,-archFront+wall+direction*(roll*((rear?25:35)*flutes+9*bed)+broken+apron)+
         direction*(1-h)*(10*grain(u,t)+7*Math.cos(24*u))];
     };
     const wallRow=rear=>{
@@ -272,7 +286,6 @@ export function addHeadland(T, scene, world, M, terr, keep, cache, weather, shar
   function flush(name) {
     const geo = keep(new T.BufferGeometry());
     geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
-    geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
     geo.computeVertexNormals(); geo.computeBoundingSphere();
     if(name==='far-beach:arch-and-stacks' && marketVertexEnd)softenMarketBeds(geo);
     if(world.hinterland && (name==='far-beach:wind-pines' || name==='far-beach:arch-and-stacks')){
@@ -280,8 +293,11 @@ export function addHeadland(T, scene, world, M, terr, keep, cache, weather, shar
       // and linear colours of the static rock and vegetation streams.
       const normal=geo.attributes.normal.array;
       geo.setAttribute('normal',new T.BufferAttribute(Int16Array.from(normal,n=>Math.round(n*32767)),3,true));
-      geo.setAttribute('color',new T.BufferAttribute(Uint16Array.from(colors,c=>Math.round(Math.min(1,c)*65535)),3,true));
-    }
+      const probe=name==='far-beach:arch-and-stacks' && study?.coastLiving && capeProbeIds(geo.attributes.position.array);
+      if(probe)geo.setAttribute('capeProbe',new T.BufferAttribute(probe,1));
+      const bits=probe?255:65535,storage=probe?Uint8Array:Uint16Array;
+      geo.setAttribute('color',new T.BufferAttribute(storage.from(colors,c=>Math.round(Math.min(1,c)*bits)),3,true));
+    }else geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
     // World-projected limestone uses positions and normals. Ordinary
     // mapped versions of the cape still need their baked UV stream.
     if(world.harbour.artStudy?.harborLife && name==='far-beach:arch-and-stacks' && !(study?.coastLiving && world.hinterland)){
@@ -309,7 +325,9 @@ export function addHeadland(T, scene, world, M, terr, keep, cache, weather, shar
       surface.wrapS=surface.wrapT=T.RepeatWrapping;
       mat.map=surface;
       if(coastRock){
-        mat.customProgramCacheKey=()=>study?.coastLiving?'coast-weathered-limestone-5':'coast-tilted-limestone-1';
+        const hasBake=geo.hasAttribute('capeProbe') && !!weather?.capeIrradiance;
+        if(hasBake)weather.capeSurveyActive.value=1;
+        mat.customProgramCacheKey=()=>hasBake?'coast-baked-karst-1':study?.coastLiving?'coast-weathered-limestone-5':'coast-tilted-limestone-1';
         mat.onBeforeCompile=shader=>{
           if(study?.coastLiving){
             shader.uniforms.capeRain=weather?.rainfall??{value:0};
@@ -405,6 +423,7 @@ export function addHeadland(T, scene, world, M, terr, keep, cache, weather, shar
               (dFdx(capeRelief)*ledgeR1+dFdy(capeRelief)*ledgeR2));`);
           shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>',
             '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,'+(study?.coastLiving?'.38':'.59')+',wet);');
+          if(hasBake)lightCape(shader,weather);
         };
       }
     }

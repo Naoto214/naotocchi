@@ -14,7 +14,7 @@ export const swashShape=`
 
 // Only the narrow upper swash zone pays for the two reads of the existing
 // bay-floor atlas. Dry ground and the far inland relief keep their material.
-export function tidalSand(shader,uniforms,baked){
+export function tidalSand(shader,uniforms,baked,windward=false){
   Object.assign(shader.uniforms,{strandBed:uniforms.bayFloor,strandClock:uniforms.elapsed,
     strandSurf:uniforms.surf,strandSolar:uniforms.solar,strandNight:uniforms.dark,strandRain:uniforms.rainfall});
   shader.vertexShader='varying vec3 strandPoint;\n'+shader.vertexShader.replace(
@@ -24,6 +24,24 @@ export function tidalSand(shader,uniforms,baked){
     uniform sampler2D strandBed; ${swashShape}\n`+shader.fragmentShader;
   shader.fragmentShader=shader.fragmentShader.replace('diffuseColor.rgb=sand*shell;',`
     float strandFilm=0., lastWash=0., filmGrain=0.;
+    ${windward?`// The wind builds asymmetric ripples on exposed dry sand. Their slip
+    // faces share the same low sun as the large dune. Drifting ends, tracks,
+    // paths and wet ground interrupt the rows before they become stripes.
+    if(sandInland>38. && sandInland<870.){
+      vec2 p=strandPoint.xz;
+      vec2 windward=normalize(vec2(.87,.35));
+      float along=dot(p,windward),across=dot(p,vec2(-windward.y,windward.x));
+      float shoal=.5+.28*cos(across*.033+1.8*sin(along*.009))+.22*sin(p.y*.017-p.x*.012);
+      float phase=.138*along+2.9*sin(.029*across)+2.1*sin(.009*across-.012*along);
+      float flank=sin(phase)+.36*sin(2.*phase+.56);
+      float coverage=smoothstep(42.,108.,sandInland)*(1.-smoothstep(630.,870.,sandInland));
+      coverage*=smoothstep(.22,.68,shoal)*(1.-smoothstep(.32,1.55,fwidth(phase)));
+      float sunward=dot(windward,strandSolar.xz);
+      float direct=(1.-.82*sandCloud)*(1.-strandNight)*(1.-.72*strandRain);
+      sand*=1.+.18*flank*sunward*direct*coverage;
+      float sorted=smoothstep(.60,1.16,flank)*smoothstep(.35,.84,shell)*coverage;
+      sand=mix(sand,sand*vec3(.88,.81,.72),.53*sorted);
+    }`:''}
     if(sandInland<155.){
       vec2 p=strandPoint.xz;
       float drift=strandClock*.0029;
