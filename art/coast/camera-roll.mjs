@@ -99,6 +99,7 @@ export function openCameraRoll(host,shutter,where,onClose,revisit){
     finally{take.disabled=false;}
   };
   refresh(true);
+  if(revisit?.captureCatch)take.click();
   // The album can stay open as the ship sails. Query only the current chart
   // until it changes, so the pictures and focus stay put on the same shore.
   if(revisit)chartTimer=setInterval(()=>{

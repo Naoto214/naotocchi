@@ -12938,7 +12938,8 @@
         const cameraBtn=document.createElement('button');
         cameraBtn.type='button';cameraBtn.textContent='写真';cameraBtn.setAttribute('aria-label','浜の写真帳');
         cameraBtn.style.cssText='position:absolute;right:10px;top:10px;z-index:4;border:0;border-radius:16px;padding:6px 13px;background:#28312edb;color:#fffaf0';
-        cameraBtn.onclick=async()=>{
+        const openPhotos=async(captureCatch=false)=>{
+          if(cameraBtn.disabled)return;
           cameraBtn.disabled=true;
           try{
             const {openCameraRoll}=await import('./art/coast/camera-roll.mjs');
@@ -12946,7 +12947,7 @@
             const chart=()=>trans?.voyage?null:sim.world.regionId+(sim.world.hinterland?'-watershed':'');
             const shutter=()=>renderer.capturePhoto().then(frame=>frame && {...frame,place:place()});
             if(running)openCameraRoll(wrap,shutter,place,()=>{cameraBtn.disabled=false;cameraBtn.focus();},{
-              chart,
+              chart, captureCatch,
               guide(item){
                 destination={x:item.x,z:item.z,label:'撮影地点',region:sim.world.regionId,photoYaw:item.yaw,photoPitch:item.pitch};
                 guide.hidden=false;updateGuide();
@@ -12954,6 +12955,8 @@
             });
           }catch{cameraBtn.disabled=false;}
         };
+        cameraBtn.onclick=()=>openPhotos();
+        wrap.addEventListener('meguru-catch-postcard',()=>openPhotos(true),{signal:beachBagScope?.signal});
         wrap.appendChild(cameraBtn);
       }
       function openMap() {

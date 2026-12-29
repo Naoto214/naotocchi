@@ -500,7 +500,7 @@ export function mountShoreAngling(T,scene,world,M,terrain,keep,trial,pantry,sign
         effects.rise(id,current.cm,player,gesture.heading,footHeight(player),at,portrait);
         effects.sound('win');cast=null;
         resultPanel=showCatch(wrap(),portrait.name,portrait.cm,result,
-          ()=>{cancel();act('line-aim');},cancel,()=>wrap()?.querySelector('button[aria-label="浜の写真帳"]')?.click(),signal);
+          ()=>{cancel();act('line-aim');},cancel,()=>wrap()?.dispatchEvent(new Event('meguru-catch-postcard')),signal);
       }
     }else if(current===cast){cancel();announce(result.message);}
   }
