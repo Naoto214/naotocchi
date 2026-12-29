@@ -522,5 +522,36 @@
     "errors": [],
     "method": "Before/after the grazing-ray correction within v47. Same 320 × 210 WebGL frame, swimmer at y=-22 under an opaque plane at y=2.2. Difference with swimmer hidden, threshold 5 in any sRGB channel. Solid foreground must keep the subject occluded."
   },
-  "scope": "v46 and v47 play sessions use live waves, fish and UI. The guided night and manual summer trials began before the final offshore depth correction. Matched three-light water frames below use the corrected build."
+  "scope": "v46 and v47 play sessions use live waves, fish and UI. The guided night and manual summer trials began before the final offshore depth correction. Matched three-light water frames below use the corrected build.",
+  "finalWaterfrontRound": {
+    "version": "final",
+    "time": "evening",
+    "weather": "rain",
+    "season": "winter",
+    "journal": {
+      "mebaru": {
+        "count": 1,
+        "best": 15,
+        "first": "2026-12-29T09:40:46.065Z",
+        "place": "浜の浅瀬",
+        "habitat": "sand",
+        "season": "winter",
+        "time": "evening",
+        "weather": "rain"
+      }
+    },
+    "bag": {
+      "caught|mebaru": 1
+    },
+    "touches": 18,
+    "moves": [
+      "糸を巻く",
+      "糸を巻く",
+      "糸を送る",
+      "糸を巻く",
+      "糸を巻く"
+    ],
+    "errors": [],
+    "method": "With the final fish depth shader loaded, borrowed at the shop, walked the final 147 coast units on the touchscreen pad, found a swimmer on screen, cast and hooked with the float control, wound/eased, and opened the journal at the same water."
+  }
 }
