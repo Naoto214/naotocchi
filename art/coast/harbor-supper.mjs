@@ -152,8 +152,10 @@ export function buildSupperRoom(T,scene,terr,keep,layout,part,batch){
     }else{
       const rice=recipe==='rice';
       part('cyl',rice?'#557477':'#71483d',-2,49.7,0,4.2,2.1,4.2);
-      part('orb',rice?'#769997':'#a15e4c',-2,54,0,10,5.35,10);
-      part('cyl',rice?'#b3c8bb':'#673f32',-2,55.4,0,9.95,1.35,9.95);
+      // An open-sided bowl with a rolled lip keeps the soup and rice visible
+      // from the seated camera as well as directly above the table.
+      part('bowl',rice?'#769997':'#a15e4c',-2,53.55,0,10,6.85,10);
+      part('ring',rice?'#b3c8bb':'#673f32',-2,56.72,0,9.5,9.5,2.65,Math.PI/2);
       part('cyl',rice?'#cbad80':'#ba905a',-2,56.25,0,9.34,.81,9.34);
       if(rice){
         part('orb','#e9d7b7',-2,56.8,0,6.5,1.6,5.4);

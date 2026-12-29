@@ -23,6 +23,7 @@ export function lifeLayout(world,M){
 export function addBeachProps(T,scene,terr,keep,layout,packShoreFinds){
   const material=keep(new T.MeshStandardMaterial({vertexColors:true,roughness:.78}));
   const shape={box:new T.BoxGeometry(1,1,1),stone:new T.IcosahedronGeometry(1,1),cyl:new T.CylinderGeometry(1,1,1,14),ring:new T.TorusGeometry(1,.11,5,24),cone:new T.ConeGeometry(1,1,9),orb:new T.SphereGeometry(1,12,8)};
+  shape.bowl=new T.CylinderGeometry(1,.46,1,20,1,true);
   const cube=new T.Object3D(),p=new T.Vector3(),n=new T.Vector3(),color=new T.Color(),normal=new T.Matrix3();
   let positions=[],normals=[],colors=[];
   function part(form,tint,x,y,z,w,h,d,rx=0,ry=0,rz=0){

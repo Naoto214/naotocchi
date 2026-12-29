@@ -145,3 +145,18 @@ test('eight beach finds share three instanced batches and the removed item leave
   p.mesh.visible=false;assert.equal(read(0)[0],0);assert.deepEqual(read(1),untouched);
   p.mesh.visible=true;assert.deepEqual(read(0),old);
 });
+
+
+test('the open bowls expose the radish, carrot and nori to a diner looking down at the actual serving',()=>{
+  const ray=new T.Raycaster(),up=new T.Vector3(),down=new T.Vector3(0,-1,0),sample=new T.Color();
+  for(const [recipe,x,z,ingredient] of [['broth',1,3.6,'e4cf9e'],['broth',1.2,-3.1,'cf8a56'],['rice',-4,-.8,'50675b']]){
+    props.supper.serve(recipe,recipe==='broth'?'mebaru':'saba');
+    const meal=scene.getObjectByName('beach:window-meal-'+recipe);
+    meal.updateMatrixWorld();up.set(x,86,z).applyMatrix4(meal.matrixWorld);ray.set(up,down);
+    const [face]=ray.intersectObject(meal,false);
+    assert.ok(face,recipe+' is on the table');
+    sample.fromBufferAttribute(meal.geometry.attributes.color,face.face.a);
+    assert.equal(sample.getHexString(),ingredient,recipe+' ingredients are visible above the liquid and rim');
+  }
+  props.supper.clear();
+});
