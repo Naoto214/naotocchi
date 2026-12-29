@@ -77,5 +77,15 @@
         }
       }
     }
-  ]
+  ],
+  "renderedTerrainRaycast": {
+    "worldXZ": [
+      69.457,
+      3147.284
+    ],
+    "method": "Raycast from above each transformed tip/collar vertex against the rendered triangle mesh in a full browser scene.",
+    "v45Offset": 32.1185,
+    "v46Offset": -0.2501,
+    "referenceImage": "sea-v46-grove-roots.webp"
+  }
 }
