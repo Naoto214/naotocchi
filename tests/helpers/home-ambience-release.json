@@ -1,5 +1,5 @@
 {
-  "manifest": "57d2d1b27d54e9346bb4872bf477590ad833eeea2a8988491b9198bc9dbb7329",
+  "manifest": "69c88beb121e2f440f86abfe5b7c4caf0e998aad5af14b505f36019dbbf3f53c",
   "files": {
     "art/coast/beach-activities.mjs": "13ee3e89388461fc3e026098eda66e5cebd0b6089b4e89192193f572abd80ffc",
     "art/coast/beach-bag.mjs": "5909a16b4cf0ff31dfc44c24b839cdf40ec40845678d73a5f29c7e2d2b3d33e4",
@@ -12,7 +12,7 @@
     "art/coast/fish-counter.mjs": "93c675520ef62decc7e571aa65cbcb9a5ab7a421f868d88af14602acdbc93378",
     "art/coast/fish-journal.mjs": "c859fdca9095cc251d053d486ee8b52ed320aa6e06d84ffaabf3f2183d1644f0",
     "art/coast/foreshore.mjs": "922c11dc17b55a97c809ce624e25346c4b58c4afec37786e9c255bce5cb018d0",
-    "art/coast/groves.mjs": "e7a4c9556f1d2ad69e8e02e8714a19c6b07fe8524798923703103ccfbca9ce65",
+    "art/coast/groves.mjs": "fd15c4b3b6d8ca47f49f1f9dc33c5323ca059bd1603a1022b7a95bbfa1deca1b",
     "art/coast/harbor-supper.mjs": "03934280dac69b5cbf707bb99747f0683d637713d02436f521444159ff09fa8f",
     "art/coast/headland.mjs": "dcfe256269dee217ae2c427a72edf5695edab744de4f7f0ac1dc439af2d3a58f",
     "art/coast/hinterland.mjs": "7e9856330dd841e75e36085f3d18ea57e165d20023b6e532a86b95526b0b9dd4",
@@ -138,9 +138,9 @@
     "home-environment/v16/wildlife.mjs": "08997e75429432ff99511a0523951d118bfa3ef3631797f5735cfee2f1501d21",
     "home-production-diorama.js": "6ededf14e60e2fe8e66404b27088bf307ddcd411ed6761479ae5040999db8f07",
     "home-production-world.mjs": "536912fdce877d0c7568e5fc53f7cc8a9e9aa201063806c463f8ae20825b07cb",
-    "index.html": "886ed8611be6f4e67ebca84640a8cfd8c2e54ad60272c808d4a3f7d737500f1d",
+    "index.html": "97869528e343fae3262945d5f8810dd72122f05d064ea376d5eb4bb95b8c219f",
     "meguru-3d.mjs": "8fa5324f8c9028f2714f21b27656c46489ea89326082bb8bcd7d59dc34d5b617",
-    "meguru.js": "46d60bff0374361f1eda99c51a347655343f77e11b0112dc4bd337bdd2b99e16",
+    "meguru.js": "9b934f3ab35adf51ee9671a4ac15e323400dae0af942695d3ffda799b14f01df",
     "script.js": "043f920f763ead739d04d13f7197fdb3fdf0d68ec709b4f78de83dde9d696204",
     "style.css": "ab51a308cc7bc8ef496426332a9dce95ad5d3cde7f079e74c6f7b534aa90d19b",
     "ui.css": "d67bcd99128a0dfc4ec0c60a43e21469c4670dfecc71f1bafa4145fd0599446d",
