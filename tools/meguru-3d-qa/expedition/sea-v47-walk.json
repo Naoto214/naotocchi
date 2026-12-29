@@ -46,56 +46,204 @@
       7890
     ],
     "to": [
-      529.9889881346195,
-      7888.682636008539
+      528.9123412651862,
+      7889.304566650317
     ],
-    "steps": 2327,
-    "waypoints": 46,
-    "travelled": 9235.134558818063,
-    "simulatedSeconds": 53.005225268353676,
-    "wadingUnits": 1179.735451107318,
-    "maxWaterDepth": 13.955637246320414,
+    "steps": 2216,
+    "waypoints": 30,
+    "travelled": 8805.029229474701,
+    "simulatedSeconds": 50.64542568960953,
+    "wadingUnits": 1075.0126689823112,
+    "maxWaterDepth": 15.997138874888606,
     "maxPermitted": 27,
-    "wetFootfalls": 24,
-    "dryFootfalls": 168,
+    "wetFootfalls": 22,
+    "dryFootfalls": 161,
     "maxPenetration": 0,
     "stalls": [],
     "stations": [
       [
-        -610,
-        179
+        -602,
+        120
       ],
       [
-        -580,
-        1259
+        -578,
+        998
       ],
       [
-        -610,
-        2158
+        -622,
+        1857
       ],
       [
-        -550,
-        2968
+        -556,
+        2714
       ],
       [
-        -610,
-        3899
+        -468,
+        3595
       ],
       [
-        529,
-        4439
+        -139,
+        4166
       ],
       [
-        890,
-        5340
+        962,
+        4761
       ],
       [
-        830,
-        6750
+        852,
+        5377
+      ],
+      [
+        764,
+        6235
+      ],
+      [
+        566,
+        6895
       ],
       [
         500,
-        7738
+        7752
+      ]
+    ],
+    "roomParameters": {
+      "scene": "beach-door",
+      "meguru3d": 1,
+      "meguruEnvQA": 1,
+      "coastArt": "B",
+      "seaScenery": 1,
+      "harborLife": 1,
+      "coastHinterland": 1,
+      "coastCity": 1,
+      "coastShipyard": 1,
+      "coastValley": 1,
+      "coastRainshadow": 1,
+      "coastFishing": "shoal",
+      "coastGondola": 1,
+      "coastHeadland": "retained",
+      "coastOuterPort": 1,
+      "coastLiving": 1
+    },
+    "route": [
+      [
+        -610,
+        120
+      ],
+      [
+        -600,
+        120
+      ],
+      [
+        -578,
+        560
+      ],
+      [
+        -578,
+        1000
+      ],
+      [
+        -622,
+        1418
+      ],
+      [
+        -622,
+        1858
+      ],
+      [
+        -578,
+        2276
+      ],
+      [
+        -556,
+        2716
+      ],
+      [
+        -644,
+        3134
+      ],
+      [
+        -666,
+        3178
+      ],
+      [
+        -666,
+        3200
+      ],
+      [
+        -468,
+        3596
+      ],
+      [
+        -292,
+        3772
+      ],
+      [
+        -138,
+        4168
+      ],
+      [
+        280,
+        4300
+      ],
+      [
+        324,
+        4344
+      ],
+      [
+        698,
+        4564
+      ],
+      [
+        962,
+        4630
+      ],
+      [
+        962,
+        4762
+      ],
+      [
+        874,
+        4938
+      ],
+      [
+        852,
+        5378
+      ],
+      [
+        764,
+        5796
+      ],
+      [
+        764,
+        6236
+      ],
+      [
+        698,
+        6324
+      ],
+      [
+        566,
+        6456
+      ],
+      [
+        566,
+        6896
+      ],
+      [
+        500,
+        7314
+      ],
+      [
+        500,
+        7754
+      ],
+      [
+        522,
+        7886
+      ],
+      [
+        530,
+        7890
       ]
     ]
   },
@@ -515,5 +663,364 @@
     "frameRate": null,
     "battery": null,
     "skinTemperature": null
+  },
+  "routeCorrection": {
+    "cause": "The first navigation plan omitted coastShipyard=1. Its waypoint 15 led through the physical hull on the boatwright’s cradle. The resumed route follows the sand around the bow.",
+    "obstacle": "slipway:hull",
+    "visibleMesh": "coast:boatwright-slip",
+    "visible": true,
+    "site": [
+      -562.0120159450314,
+      3822
+    ],
+    "collisionAndVerticalMeshRays": [
+      {
+        "x": -630,
+        "z": 3751,
+        "penetration": 0.012,
+        "meshY": null,
+        "terrainY": 0.297
+      },
+      {
+        "x": -630,
+        "z": 3770,
+        "penetration": 18.839,
+        "meshY": 125.748,
+        "terrainY": 0.318
+      },
+      {
+        "x": -610,
+        "z": 3780,
+        "penetration": 44,
+        "meshY": 33.668,
+        "terrainY": 1.089
+      },
+      {
+        "x": -610,
+        "z": 3822,
+        "penetration": 44,
+        "meshY": 212.654,
+        "terrainY": 1.095
+      },
+      {
+        "x": -610,
+        "z": 3850,
+        "penetration": 44,
+        "meshY": 61.03,
+        "terrainY": 1.092
+      },
+      {
+        "x": -610,
+        "z": 3900,
+        "penetration": 1.596,
+        "meshY": null,
+        "terrainY": 1.125
+      },
+      {
+        "x": -292,
+        "z": 3776,
+        "penetration": 0,
+        "meshY": null,
+        "terrainY": 69.349
+      }
+    ],
+    "initialRouteTarget": [
+      -610,
+      3900
+    ],
+    "stop": [
+      -630.012,
+      3751.173
+    ],
+    "correctedWaypointsNearYard": [
+      [
+        -630.0120159450314,
+        3751.17273921443
+      ],
+      [
+        -622,
+        3732
+      ],
+      [
+        -490,
+        3688
+      ],
+      [
+        -468,
+        3688
+      ],
+      [
+        -358,
+        3732
+      ],
+      [
+        -292,
+        3776
+      ]
+    ]
+  },
+  "touchCoverage": {
+    "scope": "Two touch sessions. The second starts at the exact endpoint of the first. Within each session movement used the normal pad; the player was positioned once at session start. This is a route test and does not measure phone endurance or FPS.",
+    "renderSampling": "Headless Chromium and SwiftShader, 390 × 844 CSS touch viewport. Full simulation and native touch handling, one WebGL draw per 80 simulation render requests. The separate continuousWalk above uses normal rendering.",
+    "initial": {
+      "from": [
+        -610,
+        120
+      ],
+      "to": [
+        -630.012,
+        3751.173
+      ],
+      "distance": 4082.9,
+      "hit": "slipway:hull",
+      "confirmedWaypoints": 14,
+      "targetWaypointAtStop": 15,
+      "errors": [],
+      "selectedClimates": [
+        [
+          "autumn",
+          "evening",
+          "sunny"
+        ],
+        [
+          "winter",
+          "night",
+          "snow"
+        ],
+        [
+          "spring",
+          "morning",
+          "rain"
+        ],
+        [
+          "summer",
+          "day",
+          "sunny"
+        ]
+      ]
+    },
+    "resumed": {
+      "from": [
+        -630.012,
+        3751.173
+      ],
+      "to": [
+        544.498,
+        7886.32
+      ],
+      "intended": [
+        544,
+        7890
+      ],
+      "distance": 5928.9,
+      "elapsedWallSeconds": 177.1,
+      "plannedPoints": 23,
+      "reachedPoints": 23,
+      "completed": true,
+      "steeringSamples": 275,
+      "steeringResetsAfterStall": 0,
+      "errors": [],
+      "waypoints": [
+        {
+          "xz": [
+            -627.571,
+            3739.929
+          ],
+          "label": "いわば",
+          "elapsed": 2.7,
+          "distance": 11.6
+        },
+        {
+          "xz": [
+            -488.823,
+            3696.83
+          ],
+          "label": "いわば",
+          "elapsed": 16.1,
+          "distance": 166.4
+        },
+        {
+          "xz": [
+            -474.704,
+            3689.549
+          ],
+          "label": "いわば",
+          "elapsed": 18.6,
+          "distance": 183.3
+        },
+        {
+          "xz": [
+            -360.323,
+            3722.677
+          ],
+          "label": "いわば",
+          "elapsed": 37.4,
+          "distance": 303.6
+        },
+        {
+          "xz": [
+            -292.274,
+            3772.199
+          ],
+          "label": "いわば",
+          "elapsed": 39.9,
+          "distance": 387.9
+        },
+        {
+          "xz": [
+            -110.662,
+            4177.117
+          ],
+          "label": "みなと",
+          "elapsed": 52.7,
+          "distance": 848.7
+        },
+        {
+          "xz": [
+            305.635,
+            4336.195
+          ],
+          "label": "みなと",
+          "elapsed": 64.1,
+          "distance": 1316.6
+        },
+        {
+          "xz": [
+            389.394,
+            4362.252
+          ],
+          "label": "みなと",
+          "elapsed": 67.2,
+          "distance": 1408.7
+        },
+        {
+          "xz": [
+            747.832,
+            4605.11
+          ],
+          "label": "みなと",
+          "elapsed": 76.0,
+          "distance": 1842.1
+        },
+        {
+          "xz": [
+            955.843,
+            4630.712
+          ],
+          "label": "みなと",
+          "elapsed": 80.3,
+          "distance": 2110.5
+        },
+        {
+          "xz": [
+            965.433,
+            4774.952
+          ],
+          "label": "さかないちば",
+          "elapsed": 84.9,
+          "distance": 2269.2
+        },
+        {
+          "xz": [
+            901.932,
+            4893.24
+          ],
+          "label": "魚市場・浜の競り場",
+          "elapsed": 93.2,
+          "distance": 2409.6
+        },
+        {
+          "xz": [
+            896.894,
+            4913.08
+          ],
+          "label": "魚市場・浜の競り場",
+          "elapsed": 95.0,
+          "distance": 2430.3
+        },
+        {
+          "xz": [
+            874.792,
+            5363.515
+          ],
+          "label": "みさき",
+          "elapsed": 103.9,
+          "distance": 2944.8
+        },
+        {
+          "xz": [
+            759.704,
+            5779.674
+          ],
+          "label": "みさき",
+          "elapsed": 108.2,
+          "distance": 3484.2
+        },
+        {
+          "xz": [
+            758.491,
+            6224.967
+          ],
+          "label": "みさき",
+          "elapsed": 114.6,
+          "distance": 3972.0
+        },
+        {
+          "xz": [
+            730.361,
+            6303.742
+          ],
+          "label": "かいしょくどうくつ",
+          "elapsed": 118.5,
+          "distance": 4066.0
+        },
+        {
+          "xz": [
+            556.09,
+            6463.81
+          ],
+          "label": "かいしょくどうくつ",
+          "elapsed": 130.8,
+          "distance": 4323.0
+        },
+        {
+          "xz": [
+            567.499,
+            6904.303
+          ],
+          "label": "こだまのいわま",
+          "elapsed": 141.9,
+          "distance": 4861.5
+        },
+        {
+          "xz": [
+            501.719,
+            7325.277
+          ],
+          "label": "はてのはま",
+          "elapsed": 156.6,
+          "distance": 5331.4
+        },
+        {
+          "xz": [
+            494.291,
+            7763.275
+          ],
+          "label": "さいはてのいわ",
+          "elapsed": 170.1,
+          "distance": 5795.5
+        },
+        {
+          "xz": [
+            543.082,
+            7880.721
+          ],
+          "label": "さいはてのいわ",
+          "elapsed": 176.9,
+          "distance": 5928.9
+        }
+      ]
+    },
+    "totalWalkedDistance": 10011.8
   }
 }
