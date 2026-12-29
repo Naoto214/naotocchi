@@ -3134,6 +3134,13 @@ function create3DRenderer(M, o, onLost) {
       // can lie between the walker and the desired eye. Set the lens on the
       // walker's side of that eave; the eye need never enter the neighbour.
       let available=length;
+      if(b.sc.userData.capeSightDistance){
+        const rock=b.sc.userData.capeSightDistance(rc.ray,length);
+        if(rock<length){
+          available=Math.max(1,rock-30);
+          safeLength=Math.min(safeLength,available);
+        }
+      }
       for(const {f,loft} of b.roomRoofs){
         if(!loft || Math.abs(player.x-f.x)<f.width/2+53 && Math.abs(player.z-f.z)<f.depth/2+53)continue;
         if(Math.abs(player.x-f.x)>f.width/2+length+60 || Math.abs(player.z-f.z)>f.depth/2+length+60)continue;

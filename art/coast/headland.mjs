@@ -1,3 +1,4 @@
+import {capeSightDistance} from './rock-sight.mjs';
 // Eroded limestone beyond the dry beach. Distances follow the game's world
 // map (+z along the coast); Three renders that axis as -z.
 const originalRanges=[[-900,2830,2940,760,410,2],[3170,3380,2850,850,489,1],
@@ -261,6 +262,9 @@ export function addHeadland(T, scene, world, M, terr, keep, cache, weather) {
     mount(name,geo);positions.length=colors.length=0;
   }
   function mount(name,geo){
+    if(study?.coastLiving && name==='far-beach:arch-and-stacks')
+      scene.userData.capeSightDistance=capeSightDistance(T,geo.getAttribute('position'));
+
     const coastRock=world.hinterland && name==='far-beach:arch-and-stacks';
     const mat = keep(coastRock ? new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.82})
       : new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
