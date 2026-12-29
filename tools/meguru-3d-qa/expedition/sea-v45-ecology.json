@@ -359,7 +359,7 @@
   "inGameDetailPhoto": {
     "location": [
       -509.5608825683594,
-      53.07583999633789,
+      53.16936492919922,
       -858.3049926757812
     ],
     "flower": [
@@ -367,8 +367,16 @@
       51.96936604626253,
       -858.304964149619
     ],
-    "distance": 1.1064739504522547,
-    "fold": 1.3304976224899292,
-    "method": "Perspective close-up of the two existing actors rendered together in the loaded sea scene."
+    "distance": 1.1999988832842088,
+    "fold": 1.0435106754302979,
+    "groundY": 45.68320503240193,
+    "eyeHeight": 97.56972026403821,
+    "correctSight": true,
+    "actor": [
+      -533,
+      845
+    ],
+    "asset": "sea-v45-dune-copper.webp",
+    "method": "Observational perspective camera, using the same terrain, geometry, animal and open flower as the loaded sea scene. Recomputed the foliage traveller-sight uniform for the close lens. This image uses a dedicated close camera."
   }
 }
