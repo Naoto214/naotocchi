@@ -7,7 +7,7 @@ export function dressWindowBay(part,f,cx,front,width){
     // on the left. Follow both diagonals across the same sagging surface.
     const point=(u,v)=>{
       const droop=Math.sin(Math.PI*u);
-      return [cx+(u-.5)*width*.88,65-10*droop-v*(24+7* Math.sin(Math.PI*u+.7)),
+      return [cx+(u-.5)*width*.88,65-10*droop-v*(24+7*Math.sin(Math.PI*u+.7)),
         z+1.5+2*droop+v*1.4];
     };
     for(const u of [0,1]){
@@ -15,10 +15,10 @@ export function dressWindowBay(part,f,cx,front,width){
       part.box(x,y,z,7.6,4,5,'#745d47');
     }
     for(let i=0;i<12;i++){
-      part.rod(point(i/12,0),point((i+1)/12,0),.84,'#a58d6a',5);
+      part.rod(point(i/12,0),point((i+1)/12,0),1.05,'#b19c79',6);
       for(let j=0;j<3;j++)for(const d of [-1,1]){
         const next=i+d;
-        if(next>=0&&next<=12)part.rod(point(i/12,j/3),point(next/12,(j+1)/3),.46,'#66867e',3);
+        if(next>=0&&next<=12)part.rod(point(i/12,j/3),point(next/12,(j+1)/3),.71,d<0?'#789a91':'#93ad98',4);
       }
       if(i%3===1){
         const [x,y,zz]=point(i/12,0);
