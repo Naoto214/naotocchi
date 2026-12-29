@@ -1,0 +1,205 @@
+{
+  "surface": "Local rendering of the private sea trial, Chromium with SwiftShader. Scene setup matches the room seed. Normal player cameras for street and autumn-house, separate fixed cameras for comparing roof profiles, the threshold and stock. Spring/summer/autumn/winter and weather coverage outside the following scenes is reported by the whole-coast survey.",
+  "reference": "The Concept C market has deep shadow between roof layers and readable breaks between wet fish, wooden crates and pale rough ice. The home background holds larger dark shapes under the eaves. The v47 port repeats broad flat color panels at those same distances, which additional surface decoration did not solve.",
+  "variants": {
+    "v47": {
+      "method": "Flat single-shade pans, original stock.",
+      "allSixRoofAssembliesTriangles": 8252
+    },
+    "v48A": {
+      "method": "Every piece bent and raised across every clay course. Standalone QA implementation under materials/all-mesh-kawara.mjs.",
+      "allSixRoofAssembliesTriangles": 30328
+    },
+    "v48B": {
+      "method": "Rolled geometric eaves, physical under-laps and moulded cavity/normal bake; solid indexed market stock and chipped ice. Selected.",
+      "allSixRoofAssembliesTriangles": 11508
+    }
+  },
+  "decision": "The adopted roof keeps a serrated eave and real shadow recesses between courses. Across roof planes the changing light reads the R/G signed slopes on the same section as the eave, while B attenuates narrow cavities. Full geometric courses were particularly clear in silhouette, but spent geometry on covered interior spans; the hybrid saves 62.1% of the all-geometry triangle count across the same six roof batches. The hybrid is heavier than v47.",
+  "stock": {
+    "species": [
+      "マアジ",
+      "メバル",
+      "アオリイカ",
+      "スズキ"
+    ],
+    "bodies": 5,
+    "draws": 1,
+    "triangles": 1938,
+    "uploadedVertexAndIndexBufferBytes": 54958,
+    "market-skins.webp": 15974,
+    "kawara-relief.webp": 4866,
+    "iteration": "The first integrated close-up exposed excessively pale blue ice and nearly end-on stock. Changed the color and sheen of the ice, opened the fish angles, fitted all fins and ten squid appendages inside the four actual timber rails. Added same-bound checks for ice chips."
+  },
+  "captures": {
+    "street": {
+      "camera": "walk",
+      "env": {
+        "season": "summer",
+        "time": "day",
+        "weather": "sunny"
+      },
+      "draws": 96,
+      "triangles": 148526
+    },
+    "clay": {
+      "camera": "fixed comparison",
+      "env": {
+        "season": "summer",
+        "time": "day",
+        "weather": "sunny"
+      },
+      "draws": 85,
+      "triangles": 142777
+    },
+    "sliding": {
+      "camera": "fixed comparison",
+      "env": {
+        "season": "summer",
+        "time": "day",
+        "weather": "sunny"
+      },
+      "draws": 81,
+      "triangles": 127165
+    },
+    "case": {
+      "camera": "fixed comparison",
+      "env": {
+        "season": "summer",
+        "time": "day",
+        "weather": "sunny"
+      },
+      "draws": 63,
+      "triangles": 127395
+    },
+    "mackerel": {
+      "camera": "fixed comparison",
+      "env": {
+        "season": "summer",
+        "time": "day",
+        "weather": "sunny"
+      },
+      "draws": 63,
+      "triangles": 127455
+    },
+    "autumn-house": {
+      "camera": "walk",
+      "env": {
+        "season": "autumn",
+        "time": "evening",
+        "weather": "sunny"
+      },
+      "draws": 81,
+      "triangles": 131710
+    },
+    "clay-dusk": {
+      "camera": "fixed comparison",
+      "env": {
+        "season": "autumn",
+        "time": "evening",
+        "weather": "sunny"
+      },
+      "draws": 78,
+      "triangles": 127722
+    },
+    "case-night": {
+      "camera": "fixed comparison",
+      "env": {
+        "season": "winter",
+        "time": "night",
+        "weather": "snow"
+      },
+      "draws": 66,
+      "triangles": 116508
+    }
+  },
+  "touchDoors": {
+    "input": "Chromium SwiftShader, 390x844, trusted touch pad inputs. Visual sampling every 24 frames for this functional navigation test, normal camera/collisions. Starts outside each door.",
+    "trustedTouchDown": 12,
+    "seconds": 243.9,
+    "walks": [
+      {
+        "id": "hut",
+        "inside": true,
+        "outside": true,
+        "enteredZ": 2063.5999999999995,
+        "exitZ": 1957.0443456298906,
+        "frontZ": 2015
+      },
+      {
+        "id": "fishmarket",
+        "inside": true,
+        "outside": true,
+        "enteredZ": 4914.120000000001,
+        "exitZ": 4803.879999999999,
+        "frontZ": 4865
+      },
+      {
+        "id": "netHome",
+        "inside": true,
+        "outside": true,
+        "enteredZ": 3598.5999999999995,
+        "exitZ": 3501.88,
+        "frontZ": 3550
+      },
+      {
+        "id": "capeHome",
+        "inside": true,
+        "outside": true,
+        "enteredZ": 5688.600000000004,
+        "exitZ": 5591.879999999999,
+        "frontZ": 5640
+      },
+      {
+        "id": "portHome",
+        "inside": true,
+        "outside": true,
+        "enteredZ": 4070.5399999999995,
+        "exitZ": 3981.88,
+        "frontZ": 4030
+      },
+      {
+        "id": "warehouse",
+        "inside": true,
+        "outside": true,
+        "enteredZ": 4218.600000000004,
+        "exitZ": 4121.879999999999,
+        "frontZ": 4170
+      }
+    ]
+  },
+  "restAndDining": {
+    "conditions": "winter, snow, night; normal interaction buttons with touch input. Each fixture is approached from an independently positioned start.",
+    "initialTickets": 2,
+    "bedAnimation": {
+      "emotion": "sleeping",
+      "season": "winter",
+      "time": "night"
+    },
+    "wokeWithButton": true,
+    "seatedWithOrderedPlate": {
+      "seated": true,
+      "dish": true
+    },
+    "afterLastBiteAndLeaving": {
+      "seated": false,
+      "tickets": 0,
+      "time": "night"
+    }
+  },
+  "targetedNodeTests": {
+    "market-materials": 2,
+    "market-carpentry": 2,
+    "seaside-rooms": 8,
+    "room-envelope": 4,
+    "fishing-rounds": 3,
+    "quay-workday": 2,
+    "failed": 0
+  },
+  "pageAndShaderErrors": [],
+  "limits": [
+    "No sustained physical iPhone/iPad power, frame-rate or GPU-memory measurement. One-frame draw and triangle counters below are desktop software renderer scene composition at the sampled viewpoint.",
+    "These checks do not individually rerun 248 forms in bed.",
+    "Port plaster, non-display products, the indoor kitchen and distant timber still have less surface variation than the reference. The close-up and elevated clay shots are comparison cameras, not walking-route performance measures."
+  ]
+}
