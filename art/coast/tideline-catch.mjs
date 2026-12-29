@@ -77,8 +77,8 @@ export function closeWaterFish(T,scene,keep){
 }
 
 function makeSpray(T,scene,keep){
-  const drop=new T.InstancedMesh(keep(new T.OctahedronGeometry(1,0)),
-    keep(new T.MeshBasicMaterial({color:'#d3e6db',transparent:true,opacity:.84,depthWrite:false})),48);
+  const drop=keep(new T.InstancedMesh(keep(new T.OctahedronGeometry(1,0)),
+    keep(new T.MeshBasicMaterial({color:'#d3e6db',transparent:true,opacity:.84,depthWrite:false})),48));
   drop.name='coast:fish-spray';
   const ringGeo=keep(new T.RingGeometry(.89,1,26,1,.25,5.42));
   const ages=new T.InstancedBufferAttribute(new Float32Array(7),1);ringGeo.setAttribute('foamAge',ages);
@@ -87,7 +87,7 @@ function makeSpray(T,scene,keep){
     p.vertexShader='attribute float foamAge; varying float crest;\n'+p.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ncrest=foamAge;');
     p.fragmentShader='varying float crest;\n'+p.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.a*=crest;');
   };
-  const wake=new T.InstancedMesh(ringGeo,foam,7);wake.name='coast:fish-whitewater';
+  const wake=keep(new T.InstancedMesh(ringGeo,foam,7));wake.name='coast:fish-whitewater';
   for(const m of [drop,wake]){
     m.count=0;m.visible=false;m.frustumCulled=false;m.renderOrder=6;
     m.instanceMatrix.setUsage(T.DynamicDrawUsage);scene.add(m);
