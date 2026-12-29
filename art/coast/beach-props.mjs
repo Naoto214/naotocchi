@@ -30,13 +30,16 @@ export function addBeachProps(T,scene,terr,keep,layout,packShoreFinds){
   ].map(([x,y])=>new T.Vector2(x,y)),18);
   shape.bowl=new T.CylinderGeometry(1,.46,1,20,1,true);
   const cube=new T.Object3D(),p=new T.Vector3(),n=new T.Vector3(),color=new T.Color(),normal=new T.Matrix3();
-  let positions=[],normals=[],colors=[];
+  let positions=[],normals=[],colors=[],indices=[];
   function part(form,tint,x,y,z,w,h,d,rx=0,ry=0,rz=0){
     const g=shape[form],pi=g.attributes.position,ni=g.attributes.normal;
     cube.position.set(x,y,z);cube.scale.set(w,h,d);cube.rotation.set(rx,ry,rz);cube.updateMatrix();
     color.set(tint);normal.getNormalMatrix(cube.matrix);
-    for(let i=0,len=g.index?.count||pi.count;i<len;i++){
-      const k=g.index?g.index.getX(i):i;
+    const base=positions.length/3;
+    // Retain the source primitive's explicit seams and normals. Transform
+    // each source vertex once and reuse it in its original triangle order.
+    for(let i=0,len=g.index?.count??pi.count;i<len;i++)indices.push(base+(g.index?g.index.getX(i):i));
+    for(let k=0;k<pi.count;k++){
       p.fromBufferAttribute(pi,k).applyMatrix4(cube.matrix);n.fromBufferAttribute(ni,k).applyNormalMatrix(normal);
       positions.push(p.x,p.y,p.z);normals.push(n.x,n.y,n.z);colors.push(color.r,color.g,color.b);
     }
@@ -44,7 +47,8 @@ export function addBeachProps(T,scene,terr,keep,layout,packShoreFinds){
   function batch(origin,name,mat=material){
     const g=keep(new T.BufferGeometry());
     for(const [key,values] of [['position',positions],['normal',normals],['color',colors]])g.setAttribute(key,new T.Float32BufferAttribute(values,3));
-    positions=[];normals=[];colors=[];
+    g.setIndex(indices);
+    positions=[];normals=[];colors=[];indices=[];
     const m=new T.Mesh(g,mat);m.name=name;m.position.set(origin.x,terr.surfaceY(origin.x,origin.z),-origin.z);
     m.receiveShadow=true;scene.add(m);return m;
   }
