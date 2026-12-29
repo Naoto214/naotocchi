@@ -8,6 +8,7 @@ import {settleOnBed,coastBedPortrait,coastBedTile,coastRestSurface,applyCoastAct
 
 import {buildRig} from '../../../character-3d/archetypes.mjs';
 import {fitScale} from '../../../character-3d/runtime.mjs';
+import {coastalRoomEye,coastalRoomSight} from '../../../meguru-3d.mjs';
 
 function floorPlan(trial){
   const game=harness({deterministic:true,fullDisplay:true});
@@ -125,4 +126,14 @@ test('the reclining body and the woven mat follow the same sloping dune',()=>{
     clearance=Math.min(clearance,p.y-terrain.surfaceY(p.x,-p.z)-2.3);
   }
   assert.ok(Math.abs(clearance)<.001);
+});
+
+
+test('the resting camera sees the whole bed from the aisle below its hanging lamp',()=>{
+  for(const home of floorPlan(true).facilities.filter(f=>f.use==='home')){
+    const bed=home.fixtures[0],room={...home,sight:coastalRoomSight(home)};
+    const eye=coastalRoomEye(room,{x:bed.x,z:bed.z,restEyeY:90},1.69,.17,{},true);
+    assert.ok(Math.hypot(eye.x-bed.x,eye.z+bed.z)>150,home.label);
+    assert.ok(eye.y<home.eaveHeight,home.label);
+  }
 });
