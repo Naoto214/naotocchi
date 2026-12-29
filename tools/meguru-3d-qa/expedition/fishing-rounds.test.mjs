@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from '../../../vendor/three-0.170.0/three.module.min.js';
 import {harness} from '../../../tests/helpers/runtime-harness.cjs';
-import {fishingRounds,quayService} from '../../../art/coast/harbor-day.mjs';
+import {addFishingRounds,fishingRounds,quayService,supperKitchen} from '../../../art/coast/harbor-day.mjs';
 import {voyageNavigation} from '../../../art/coast/offshore-passage.mjs';
 import {addHeadland} from '../../../art/coast/headland.mjs';
 
@@ -67,4 +67,39 @@ test('weather and supper keep their own clocks and every weather can be waited o
   assert.match(quayService(summer,{phase:'landing'}).dining,/水揚げ/);
   for(let s=180;s<202;s++)boat=rounds.update(s,summer);
   assert.equal(boat.phase,'outbound');
+});
+
+test('the landing net reaches its actual tray, and a broth bowl steams only while it is served',()=>{
+  const scene=new T.Scene(),boxes=[],resources=[];
+  const keep=value=>(resources.push(value),value);
+  const batch=(name,parent=scene,paint=new T.MeshBasicMaterial())=>({
+    rod(){},tri(){},quad(){},
+    box(...dims){if(name==='jetty')boxes.push(dims);},
+    finish(){const mesh=new T.Mesh(new T.BufferGeometry(),paint);mesh.name='coast:'+name;parent.add(mesh);return mesh;}
+  });
+  const frame=addFishingRounds(T,scene,world.harbour,batch,batch('jetty'),keep);
+  const quay={x:pier.end+154,z:pier.z},tray=boxes.find(b=>b[6]==='#998366'),pos=new T.Vector3();
+  let transfer=false;
+  for(let i=0;i<145;i++){
+    const state=frame.update(i,quay,summer,{wind:1});
+    if(state.phase==='landing'&&state.delivery===.5){
+      scene.updateMatrixWorld(true);
+      const bag=scene.getObjectByName('coast:lift-net');
+      bag.getWorldPosition(pos);
+      assert.ok(Math.abs(pos.x-tray[0])<tray[3]/2-2 && Math.abs(pos.z-tray[2])<tray[5]/2-2);
+      assert.ok(pos.y>tray[1] && pos.y<tray[1]+18);transfer=true;
+    }
+  }
+  assert.ok(transfer);
+  frame.update(151,{x:12000,z:16000},summer,{wind:0});
+  assert.equal(scene.getObjectByName('coast:working-fishing-boat').visible,false);
+  const room=world.harbour.facilities.find(f=>f.spot==='hut'),table=world.harbour.artStudy.supper.table;
+  const update=supperKitchen(T,scene,room,table,batch,keep);
+  const steam=scene.getObjectByName('coast:supper-steam'),light=scene.getObjectByName('coast:supper-evening-light');
+  update(3,table,{...summer,time:'night'},true);
+  assert.equal(steam.material.uniforms.meal.value,1);assert.ok(light.visible&&light.material.opacity>.8);
+  update(4,table,summer,false);
+  assert.equal(steam.material.uniforms.meal.value,0);assert.equal(light.visible,false);
+  update(5,quay,summer,false);assert.equal(steam.visible,false);
+  for(const resource of resources)resource.dispose?.();
 });
