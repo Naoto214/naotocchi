@@ -24,7 +24,7 @@
       ],
       "triangles": [
         220685,
-        211423
+        211901
       ]
     },
     {
@@ -42,7 +42,7 @@
       ],
       "triangles": [
         259624,
-        259216
+        259918
       ]
     },
     {
@@ -60,7 +60,7 @@
       ],
       "triangles": [
         133734,
-        133280
+        134206
       ]
     },
     {
@@ -78,7 +78,7 @@
       ],
       "triangles": [
         109201,
-        109549
+        110315
       ]
     },
     {
@@ -96,7 +96,7 @@
       ],
       "triangles": [
         113308,
-        113816
+        114566
       ]
     },
     {
@@ -114,7 +114,7 @@
       ],
       "triangles": [
         129516,
-        125640
+        126390
       ]
     },
     {
@@ -132,7 +132,7 @@
       ],
       "triangles": [
         186397,
-        182454
+        182788
       ]
     }
   ],
@@ -227,12 +227,13 @@
   },
   "trustedTouches": 3,
   "errors": [],
-  "buildNote": "First post-culling visual survey before the final root-collar and seed-head correction; those corrections also have separate close-up evidence.",
+  "buildNote": "Final runtime after root seating and seed-head contact. The three uninterrupted touch paths were measured in the preceding landscape pass; subsequent fixes only changed plant vertices and tree seat depths.",
   "observations": [
     "第45版では、日陰のヤシの幹に同じ間隔の線が続き、遠くの樹冠は一斉に下がっていた。第46版は個体ごとの葉痕、根元の雨染み、上向きの若葉と垂れる古葉を同じ木に持たせた。",
     "岬は歩いて振り返ると、大きな滑らかな面に水平線を引いたように見えた。第46版では肩の破断が岩の外形に届き、上面と垂直面の粒を別の座標面から取る。低い根元と開口の高さは維持した。",
     "第45版の波は波頭の進み方が同じ周期になりやすかった。寄せ波の強弱と引き波の長さに変化を付け、白泡が細い筋にほどける場所を濡れた砂と合わせた。夕空と水の色は比較地点で確認した。",
     "初回改修の林縁では描画147回で同じ、三角形は220685から222485に増えた。次の改修では実際の枝葉と風の振れ幅で画面外判定を取り直した。",
+    "最終修正前には斜面の根が地面に届かず、草穂は拡大すると葉先から離れていた。86本の根を実際の斜面に合わせ、穂は実際に揺れている葉身へつなげた。",
     "固定したのは位置・向き・季節・時刻・天候。波、舟、人、虫は動き続ける。同じシミュレーション時刻の画素比較ではない。スマートフォン実機の描画時間・発熱・消費電力は未計測。"
   ]
 }
