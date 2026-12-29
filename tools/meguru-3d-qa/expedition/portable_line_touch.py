@@ -5,10 +5,11 @@ import io
 from PIL import Image
 import json
 import math
+import traceback
 from pathlib import Path
 from urllib.parse import urljoin
 from playwright.sync_api import sync_playwright
-from rock_submission import open_game
+
 
 parser=argparse.ArgumentParser()
 parser.add_argument('--base',required=True)
@@ -21,12 +22,24 @@ with sync_playwright() as pw:
     page=browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,device_scale_factor=1,service_workers='block')
     page.set_default_timeout(60000)
     errors=[]
+    page.on('console',lambda msg:print('Renderer:',msg.text[:180],flush=True) if msg.type=='error' and ('THREE' in msg.text or 'Uncaught' in msg.text) else None)
     page.on('pageerror',lambda e:(errors.append(str(e)),print('page error:',e,flush=True)))
     page.add_init_script("""window.trustedTouches=0;document.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&e.isTrusted)trustedTouches++},true)""")
     try:
         page.goto(urljoin(args.base,'/expedition/'),wait_until='domcontentloaded')
         href=page.get_by_role('link',name='魚市場から歩く',exact=True).first.get_attribute('href')
-        open_game(page,urljoin(args.base,href))
+        print('Opening the rendered coast',flush=True)
+        page.goto(urljoin(args.base,href),wait_until='domcontentloaded')
+        page.wait_for_function("window.__meguruRun?.renderer?.stats3d()?.coastArt?.state==='ready'",timeout=240000)
+        page.evaluate("""async()=>{const scene=__meguruRun.renderer.char3dPresenter.scene;
+          const THREE=await import('./vendor/three-0.170.0/three.module.min.js');
+          const original=scene.onBeforeRender;
+          scene.onBeforeRender=function(renderer,scene,camera,...rest){
+            original.call(this,renderer,scene,camera,...rest);
+            if(camera.isPerspectiveCamera)window.qaDraws={renderer,scene,camera,THREE};
+          };}""")
+        page.wait_for_function('!!window.qaDraws',timeout=90000)
+        print('Renderer ready',flush=True)
         page.evaluate("""()=>{const r=__meguruRun;
           window.place=(x,z,yaw)=>{r.setPlayer(x,z);r.sim.camera.yaw=r.player.heading=yaw;r.sim.camera.pitch=.23;r.sim.setCameraMotion(false);r.sim.placeParty()};
           window.face=yaw=>{r.sim.camera.yaw=r.player.heading=yaw;r.sim.camera.pitch=.23;r.sim.setCameraMotion(false)};
@@ -38,6 +51,7 @@ with sync_playwright() as pw:
               p.project(c);if(Math.abs(p.x)>.78||p.y>.22||p.y<-.69)continue;
               return [rect.left+(p.x+1)*.5*rect.width, rect.top+(1-p.y)*.5*rect.height,range];}return null;};}""")
         def tap(label):
+            print('Touch:',label,flush=True)
             page.get_by_role('button',name=label,exact=True).tap(force=True)
         client=page.context.new_cdp_session(page)
         def shot(name, element=None):
@@ -122,8 +136,10 @@ with sync_playwright() as pw:
         (args.out/'result.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
         print(result,flush=True)
     except Exception:
+        traceback.print_exc()
         print('Stopped at',page.evaluate("()=>window.snap?snap():document.title"),flush=True)
-        page.screenshot(path=str(args.out/'stopped.jpg'),type='jpeg',quality=80)
+        try:page.screenshot(path=str(args.out/'stopped.jpg'),type='jpeg',quality=80,timeout=7000)
+        except Exception:pass
         raise
     finally:
         browser.close()
