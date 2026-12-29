@@ -4,6 +4,7 @@ import harness from '../../../tests/helpers/runtime-harness.cjs';
 import * as T from '../../../vendor/three-0.170.0/three.module.min.js';
 import {fish,trade} from '../../../art/coast/beach-pantry.mjs';
 import {shoalSpecies,fishingWater,startFight,workLine,mountShoreAngling} from '../../../art/coast/shore-angling.mjs';
+import {presentWaters,habitatLabels} from '../../../art/coast/fish-journal.mjs';
 import {fishBody} from '../../../art/coast/pier-visitor.mjs';
 
 const host=harness.harness({deterministic:true,fullDisplay:true});
@@ -54,14 +55,14 @@ test('casts use real shoal depth and reject sand, decks, rock shelves and unreac
   assert.ok(fishingWater(world,M,rock,rock.x,rock.z).error);
 });
 
-test('ten discoverable animals have a renderable body and persistent sizes across habitats and weather',()=>{
+test('twelve discoverable animals have a renderable body and persistent sizes across habitats and weather',()=>{
   const encountered=new Set();
   for(const zone of ['sand','reef','pier','port','outer']){
     for(const time of ['day','night','evening'])for(let seed=0;seed<4;seed++){
       encountered.add(shoalSpecies(zone,{...sun,time},seed));
     }
   }
-  assert.equal(encountered.size,10);assert.deepEqual([...encountered].sort(),Object.keys(fish).sort());
+  assert.equal(encountered.size,12);assert.deepEqual([...encountered].sort(),Object.keys(fish).sort());
   const bag={items:{},rod:true,dex:{}};
   for(const id of encountered){
     const s=fish[id],g=fishBody(T,s.name);g.computeBoundingSphere();assert.ok(Number.isFinite(g.boundingSphere.radius));g.dispose();
@@ -83,4 +84,40 @@ test('line tension allows a large fish to escape or be landed by responding to e
     }
     assert.ok(eased);assert.equal(result,'landed',id);
   }
+});
+
+test('journal hints match the shadows in each water in every observed light and weather',()=>{
+  for(const time of ['morning','day','evening','night']){
+    for(const season of ['spring','summer','autumn','winter'])for(const weather of ['sunny','cloudy','rain','snow']){
+      const environment={time,season,weather};
+      for(const id of Object.keys(fish)){
+        const available=Object.keys(habitatLabels).filter(zone=>[0,1,2,3].some(slot=>shoalSpecies(zone,environment,slot)===id));
+        assert.deepEqual(presentWaters(id,environment),available.map(zone=>habitatLabels[zone]));
+      }
+    }
+  }
+});
+
+test('a carried rod finds a bounded batch of moving fish past both chart ends and back at port',()=>{
+  const scene=new T.Scene(),signal=new AbortController(),pantry={current:{rod:true}};
+  const shore={...world,harbour:{...world.harbour,walkBeyond:{}}};
+  const angler=mountShoreAngling(T,scene,shore,M,terr,x=>x,{},pantry,signal.signal,()=>{},()=>{});
+  const shadows=scene.getObjectByName('coast:swimming-shadows');
+  assert.equal(scene.children.filter(n=>n.name===shadows.name).length,1);
+  for(const z of [-60000,60000,world.harbour.fishingPier.z,-60000]){
+    const x=M.shoreX(shore,z),p={x:x+10,z,heading:0};
+    angler.update(10,p,sun);
+    assert.equal(angler.near(p).beach,'line-aim');
+    assert.ok(shadows.count>1 && shadows.count<=shadows.instanceMatrix.count);
+    assert.ok(new Set(shadows.geometry.getAttribute('fishForm').array.slice(0,shadows.count)).size>1);
+    const matrix=new T.Matrix4(),point=new T.Vector3();
+    let reachable=false;
+    for(let i=0;i<shadows.count;i++){
+      shadows.getMatrixAt(i,matrix);point.setFromMatrixPosition(matrix);
+      const water=fishingWater(shore,M,p,point.x,-point.z);
+      if(water.depth>6){reachable=true;break;}
+    }
+    assert.ok(reachable,'Visible water within casting distance at '+z);
+  }
+  signal.abort();
 });

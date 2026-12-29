@@ -1,5 +1,8 @@
 """Walk a borrowed rod from the shore shop, drop beside a real shadow and play the fish."""
 import argparse
+import base64
+import io
+from PIL import Image
 import json
 import math
 from pathlib import Path
@@ -36,14 +39,21 @@ with sync_playwright() as pw:
               return [rect.left+(p.x+1)*.5*rect.width, rect.top+(1-p.y)*.5*rect.height,range];}return null;};}""")
         def tap(label):
             page.get_by_role('button',name=label,exact=True).tap(force=True)
-        def shot(name):
-            page.locator('.mgr-wrap').first.screenshot(path=str(args.out/(name+'.jpg')),type='jpeg',quality=86)
+        client=page.context.new_cdp_session(page)
+        def shot(name, element=None):
+            target=element if element is not None else page.locator('.mgr-wrap').first
+            bounds=target.bounding_box()
+            screen=client.send('Page.captureScreenshot',{'format':'jpeg','quality':85,'captureBeyondViewport':False})
+            image=Image.open(io.BytesIO(base64.b64decode(screen['data'])))
+            left=max(0,round(bounds['x']));top=max(0,round(bounds['y']))
+            image.crop((left,top,min(image.width,round(bounds['x']+bounds['width'])),min(image.height,round(bounds['y']+bounds['height'])))).save(args.out/(name+'.jpg'),quality=87)
         page.evaluate("()=>{const s=__meguruRun.world.harbour.artStudy.tackleShop;place(s.x,s.z+94,Math.PI)}")
         page.wait_for_function("snap().label==='釣具店で竿を借りる'")
         shot('shop');tap('釣具店で竿を借りる');tap('🎣 釣り竿を借りる（無料）');tap('散歩にもどる')
         page.wait_for_function('snap().rod===true')
         if args.shore_z is not None:
-            edge=page.evaluate("""z=>{const pts=__meguruRun.world.terrain.pts,i=pts.findIndex(k=>k[1]>=z);
+            edge=page.evaluate("""z=>{const w=__meguruRun.world,pts=w.terrain.pts,i=pts.findIndex(k=>k[1]>=z);
+              if(z<0||z>w.len){const delta=z<0?z:z-w.len;return (z<0?pts[0][0]:pts.at(-1)[0])+Math.min(1,Math.abs(delta)/800)*(270*Math.sin(delta/890)+130*Math.sin(delta/430));}
               const a=pts[i-1],b=pts[i];return a[0]+(b[0]-a[0])*(z-a[1])/(b[1]-a[1]);}""",args.shore_z)
             page.evaluate("v=>place(...v)",[edge+140,args.shore_z,-math.pi/2])
             goal=edge+15
@@ -55,7 +65,6 @@ with sync_playwright() as pw:
         pad.scroll_into_view_if_needed()
         b=pad.bounding_box()
         x=b['x']+b['width']*.5;y=b['y']+b['height']*.5
-        client=page.context.new_cdp_session(page)
         def touch(typ,y_at):
             client.send('Input.dispatchTouchEvent',{'type':typ,'touchPoints':[] if y_at is None else [{'x':x,'y':y_at,'radiusX':5,'radiusY':5,'force':.8,'id':1}]})
         touch('touchStart',y)
@@ -75,7 +84,7 @@ with sync_playwright() as pw:
             tap('もちもの・魚図鑑');tap('ここで竿を使う')
         page.get_by_role('dialog',name='水面をねらう').wait_for()
         page.wait_for_function('fishTap()!==null')
-        shot('aim');target=page.evaluate('fishTap()')
+        shot('aim');page.wait_for_function('fishTap()!==null');target=page.evaluate('fishTap()')
         page.touchscreen.tap(*target[:2])
         tap('竿を立てる');shot('fight')
         panel=page.get_by_role('dialog',name='魚とのやりとり')
@@ -91,6 +100,18 @@ with sync_playwright() as pw:
         if args.shore_z is not None:assert all('桟橋' not in item['place'] for item in bag['dex'].values()),bag['dex']
         assert '糸を送る' in actions and any(k.startswith('caught|') for k in bag['items'])
         shot('catch')
+        tap('もちもの・魚図鑑');tap('📖 魚図鑑をひらく')
+        tap('釣った魚')
+        card=page.locator('.fish-book-list details')
+        assert card.count()==1
+        card.locator('summary').tap()
+        assert '初めて釣った日' in card.inner_text() and '手掛かり' in card.inner_text()
+        shot('journal',page.locator('dialog.beach-sheet[open]'))
+        tap('まだの魚');card=page.locator('.fish-book-list details')
+        assert card.count()==11
+        card.first.locator('summary').tap()
+        assert '手掛かり' in card.first.inner_text()
+        tap('閉じる')
         # The trip back uses a second shop approach fixture; the outward walk above is uninterrupted.
         page.evaluate("()=>{const s=__meguruRun.world.harbour.artStudy.tackleShop;place(s.x,s.z+94,Math.PI)}")
         tap('釣具店で竿を返す');tap('竿を返す');tap('はい、釣具店に貸し竿を返す');tap('散歩にもどる')

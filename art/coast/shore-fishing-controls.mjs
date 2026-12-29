@@ -47,7 +47,7 @@ export function aimLine(T,wrap,camera,waterAt,drop,cancel,signal){
 export function playLine(wrap,action,cancel,signal){
   const ui=fieldPanel(wrap,'魚とのやりとり');
   const message=document.createElement('div');message.setAttribute('role','status');ui.panel.append(message);
-  ui.button('糸を巻く',()=>action('wind'));ui.button('糸を送る',()=>action('ease'));
+  ui.button('糸を巻く',()=>action('wind'));ui.button('糸を送る',()=>action('ease'));ui.button('糸をしまう',cancel);
   const esc=e=>{if(e.key==='Escape')cancel();};
   window.addEventListener('keydown',esc);
   function close(){ui.layer.remove();window.removeEventListener('keydown',esc);signal.removeEventListener('abort',close);}

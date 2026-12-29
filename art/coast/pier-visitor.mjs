@@ -9,6 +9,8 @@ const looks={
   'シロギス':{span:21,girth:3.0,height:3.9,back:'#a89c73',belly:'#eee3c6',stripe:'#c4af86'},
   'ヒラメ':{span:28,girth:10.9,height:2.7,back:'#726d45',belly:'#ddd9bf',stripe:'#99916d'},
   'クロダイ':{span:27,girth:6.1,height:10.2,back:'#46565b',belly:'#bcc3ae',stripe:'#75857e'},
+  'マイワシ':{span:17,girth:2.4,height:3.5,back:'#435d7c',belly:'#dce7e2',stripe:'#93b1b7'},
+  'タチウオ':{span:38,girth:1.8,height:4.2,back:'#758ba7',belly:'#dce6e8',stripe:'#a6bbc8'},
   'マサバ':{span:27,girth:4.5,height:5.4,back:'#356f75',belly:'#d3d9bd',stripe:'#6a9a97'},
   'カサゴ':{span:19,girth:6.5,height:8,back:'#914f3d',belly:'#e7bb87',stripe:'#b8764b'},
   'カワハギ':{span:19,girth:3.7,height:10,back:'#8a8056',belly:'#d7c594',stripe:'#ac9765'}
@@ -25,7 +27,8 @@ export function fishBody(T,species){
   function elliptic(x,r,a){
     return [span*x,height*r*Math.cos(a),girth*r*Math.sin(a)];
   }
-  const rings=squid?[[-.96,.04],[-.79,.73],[-.28,1],[.23,.82],[.44,.51],[.62,.55],[.70,.21]]:
+  const ribbon=species==='タチウオ';
+  const rings=ribbon?[[-1.12,.03],[-.88,.31],[-.48,.62],[.05,.84],[.50,1],[.73,.75],[.94,.22],[1,.10]]:squid?[[-.96,.04],[-.79,.73],[-.28,1],[.23,.82],[.44,.51],[.62,.55],[.70,.21]]:
     [[-.78,.16],[-.60,.39],[-.26,.85],[.12,1],[.5,.82],[.79,.43],[.97,.13]];
   for(let j=1;j<rings.length;j++){
     const [x,r]=rings[j-1],[xx,rr]=rings[j];
@@ -45,7 +48,7 @@ export function fishBody(T,species){
         tri([span*.55,1.8,z],[dx+2,Math.sin(i)*2.8,z*1.41],[span*.54,-.6,z+.9],belly);
       }
     }else{
-      tri([-span*.73,1,0],[-span*1.10,sign*height*.98,.25],[-span*.98,0,0],back);
+      if(!ribbon)tri([-span*.73,1,0],[-span*1.10,sign*height*.98,.25],[-span*.98,0,0],back);
       tri([span*.17,-1,sign*girth*.93],[-span*.15,-height*.48,sign*girth*1.47],
         [-span*.12,2,sign*girth*.85],stripe);
     }
@@ -55,7 +58,13 @@ export function fishBody(T,species){
       tri([ex,ey,ez+sign*.12],[ex+r*Math.cos(a),ey+r*Math.sin(a),ez],[ex+r*Math.cos(b),ey+r*Math.sin(b),ez],k===1?'#c1dcd2':'#242c31');
     }
   }
-  if(!squid){
+  if(ribbon){
+    for(let i=1;i<rings.length-2;i++){
+      const [x,r]=rings[i],[next,size]=rings[i+1];
+      tri([x*span,r*height,0],[next*span,size*height*1.55,0],[next*span,size*height,0],'#8194ac');
+      tri([x*span,r*height,0],[x*span,r*height*1.55,0],[next*span,size*height*1.55,0],'#a4b4c7');
+    }
+  }else if(!squid){
     tri([-span*.41,height*.64,0],[-span*.23,height*1.53,0],[span*.30,height*.87,0],back);
     if(species==='メバル')for(let i=0;i<4;i++)tri([-3+i*2,height*.8,0],[-4+i*2,height*1.37,0],[-1+i*2,height*.8,0],stripe);
   }

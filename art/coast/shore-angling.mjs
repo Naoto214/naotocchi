@@ -1,3 +1,5 @@
+import {shoalSpecies} from './fish-journal.mjs';
+export {shoalSpecies};
 import {fish,operationId,fishingPlaces} from './beach-pantry.mjs';
 import {fishBody} from './pier-visitor.mjs';
 import {mountTackleShop} from './tackle-shop.mjs';
@@ -7,20 +9,8 @@ const reach=335;
 const gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
 
-export function shoalSpecies(habitat,env,seed){
-  const choices={
-    sand:['kisu','kisu','hirame','aji'], reef:['kasago','kawahagi','mebaru','kurodai'],
-    pier:['aji','aji','saba','kurodai'], port:['saba','suzuki','aji','kurodai'], outer:['saba','suzuki','hirame','kurodai']
-  }[habitat].slice();
-  if(env.time==='night'){choices[0]='ika';choices[2]='mebaru';}
-  if(env.time==='evening'&&habitat==='sand')choices[2]='hirame';
-  if(env.weather==='rain')choices[1]='suzuki';
-  if(env.season==='winter')choices[1]='mebaru';
-  return choices[Math.abs(seed)%choices.length];
-}
-
 export function fishingWater(world,M,angler,x,z){
-  if(!Number.isFinite(x)||!Number.isFinite(z)||z<0||z>world.len||gap(angler,{x,z})>reach)return {error:'そこは竿が届かないよ。岸に近い魚影を選んでね。'};
+  if(!Number.isFinite(x)||!Number.isFinite(z)||(!(world.harbour?.walkBeyond) && (z<0||z>world.len))||gap(angler,{x,z})>reach)return {error:'そこは竿が届かないよ。岸に近い魚影を選んでね。'};
   const depth=M.coastWadeDepth(world,x,z);
   if(depth<6)return {error:'陸や板の上には垂らせないよ。魚が通れる深さの水面を選んでね。'};
   const h=world.harbour;
@@ -38,7 +28,7 @@ export function fishingWater(world,M,angler,x,z){
 // there is no frame-rate-dependent deadline to choose a counter-move.
 export function startFight(cm,id){
   const [lo,hi]=fish[id].cm;
-  const surge=({suzuki:1.24,saba:1.18,kurodai:1.22,hirame:1.08,kisu:.76,ika:.93})[id]||1;
+  const surge=({suzuki:1.24,saba:1.18,kurodai:1.22,hirame:1.08,kisu:.76,iwashi:.73,tachiuo:1.14,ika:.93})[id]||1;
   return {tension:.20,progress:0,power:surge*(.85+.42*(cm-lo)/(hi-lo)),turn:0,running:false,
     burstLength:({saba:4.8,hirame:2.7,mebaru:3.2,kisu:2.4})[id]||3.8,changedAt:0};
 }
@@ -102,51 +92,91 @@ function rodAndFloat(T,scene,keep){
 // One instanced silhouette draw for the nearby water. Each fish has a fixed
 // home in the chart: walking alongshore reveals the next school in its place.
 function makeShoals(T,scene,keep,world,M){
-  const outline=[[-17,0],[-12,3],[-9,3],[1,5],[11,3],[16,0],[9,-3],[0,-5],[-9,-3],[-16,-6],[-13,0],[-17,6]];
-  const p=[];for(let i=0;i<outline.length;i++){
-    const a=outline[i],b=outline[(i+1)%outline.length];p.push(0,0,0,a[0],0,a[1],b[0],0,b[1]);
-  }
-  const geo=keep(new T.BufferGeometry());geo.setAttribute('position',new T.Float32BufferAttribute(p,3));
+  // Equal topology lets the flatfish, squid and schooling fish share one
+  // instanced draw. Cross sections run from the snout to the tail joint.
+  const profiles=[
+    [[16,0],[11,2.9],[4,4.4],[-4,4],[-10,2.1],[-13,.7],[-18,4.5],[-16,0]],
+    [[14,0],[10,3.1],[4,6.5],[-3,7.4],[-9,5.1],[-13,1],[-17,2.6],[-17.5,0]],
+    [[16,.5],[11,1.4],[6,1.8],[3,3.5],[-2,5.6],[-10,4.7],[-15,2.4],[-18,0]],
+    [[17,0],[10,1.8],[4,2.9],[-4,2.8],[-11,1.2],[-13,.7],[-17,3],[-15,0]],
+    [[14,.3],[11,3.7],[5,5.2],[-2,4.9],[-7,3.2],[-10,.9],[-16,3.5],[-15,.1]]
+  ];
+  const geo=keep(new T.BufferGeometry());
+  profiles.forEach((shape,index)=>{
+    const p=[];
+    for(let j=0;j<shape.length-1;j++){
+      const [x,w]=shape[j],[z,v]=shape[j+1];
+      p.push(x,0,w,z,0,v,x,0,-w, z,0,v,z,0,-v,x,0,-w);
+    }
+    // Two trailing arms of the squid extend ahead of its broad mantle.
+    for(const side of [-1,1]){
+      if(index===2)p.push(8,0,side*1.4,19,0,side*3.5,12,0,side*.5);
+      else p.push(0,0,0,0,0,0,0,0,0);
+    }
+    geo.setAttribute(index?'shape'+index:'position',new T.Float32BufferAttribute(p,3));
+  });
+  const forms=new T.InstancedBufferAttribute(new Float32Array(56),1).setUsage(T.DynamicDrawUsage);
+  geo.setAttribute('fishForm',forms);
   const mat=keep(new T.MeshBasicMaterial({color:'#234e51',transparent:true,opacity:.70,side:T.DoubleSide,depthWrite:false}));
+  mat.onBeforeCompile=shader=>{
+    shader.vertexShader='attribute float fishForm; attribute vec3 shape1,shape2,shape3,shape4;\n'+shader.vertexShader.replace(
+      '#include <begin_vertex>', '#include <begin_vertex>\n if(fishForm>.5){transformed=fishForm<1.5?shape1:fishForm<2.5?shape2:fishForm<3.5?shape3:shape4;}');
+  };
   const mesh=new T.InstancedMesh(geo,mat,56);mesh.name='coast:swimming-shadows';mesh.frustumCulled=false;
   mesh.renderOrder=4;mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);scene.add(keep(mesh));
-  const pose=new T.Object3D(),spots=[];
+  const pose=new T.Object3D(),dockSpots=[],bands=new Map();
   const {fishingPier,dock}=world.harbour;
-  for(let band=0;band<=Math.ceil(world.len/165);band++){
-    for(let j=0;j<2;j++){
-      const seed=band*17+j*7,z=band*165+32+j*21;
-      if(z>world.len)continue;
-      const profile=48+(band%4)*12+j*96;
-      spots.push({x:M.shoreX(world,z)-profile,z,seed,phase:seed*1.63});
-    }
-  }
   for(const d of [fishingPier,dock].filter(Boolean)){
     for(let i=0;i<10;i++){
       const z=d.z+(i%2?1:-1)*(d.halfWidth+51+(i%3)*19);
-      spots.push({x:d.end+75+Math.floor(i/2)*91,z,seed:17*i,phase:2.1*i});
+      dockSpots.push({x:d.end+75+Math.floor(i/2)*91,z,seed:17*i,phase:2.1*i});
     }
   }
-  const active=[];
+  const formsBySpecies={hirame:1,ika:2,kisu:3,iwashi:3,tachiuo:3,saba:3,suzuki:3,kasago:4,mebaru:4,kawahagi:4};
+  const speeds=[.72,.28,.53,.93,.39];
+  const active=[],nearby=[];let lastBand=null;
+  function nearbyShore(centre){
+    if(centre===lastBand)return;lastBand=centre;
+    nearby.length=0;nearby.push(...dockSpots);
+    for(const n of bands.keys())if(Math.abs(n-centre)>4)bands.delete(n);
+    for(let band=centre-4;band<=centre+4;band++){
+      if(!bands.has(band)){
+        const group=[];
+        for(let j=0;j<2;j++){
+          const seed=band*17+j*7,z=band*165+32+j*21;
+          if(!world.harbour.walkBeyond && (z<0||z>world.len))continue;
+          const across=48+((band%4+4)%4)*12+j*96;
+          group.push({x:M.shoreX(world,z)-across,z,seed,phase:seed*1.63});
+        }
+        bands.set(band,group);
+      }
+      nearby.push(...bands.get(band));
+    }
+  }
   function update(t,player,env,reserved){
     active.length=0;
-    if(player.z<0 || player.z>world.len || player.x>M.shoreX(world,player.z)+720){
+    if((!world.harbour.walkBeyond && (player.z<0||player.z>world.len)) || Math.abs(player.x-M.shoreX(world,player.z))>1050){
       mesh.visible=false;mesh.count=0;return;
     }
-    for(const spot of spots){
-      if(Math.abs(spot.z-player.z)>560 || Math.abs(spot.x-player.x)>590)continue;
-      const a=t*(.55+.06*(spot.seed%4))+spot.phase;
-      const x=spot.x+24*Math.sin(a),z=spot.z+13*Math.cos(a)+5*Math.sin(2*a);
-      const water=fishingWater(world,M,{x,z},x,z);
-      if(water.error||reserved===spot)continue;
-      const id=shoalSpecies(water.zone,env,spot.seed);
-      const width=id==='hirame'?1.6:id==='kisu'?.70:1;
-      const length=id==='suzuki'||id==='saba'?1.34:.94;
-      pose.position.set(x,1.5,-z);pose.rotation.y=Math.atan2(-13*Math.sin(a)+10*Math.cos(2*a),24*Math.cos(a));
-      pose.scale.set(length,1,width);pose.updateMatrix();
-      mesh.setMatrixAt(active.length,pose.matrix);active.push({x,z,id,spot,water});
+    nearbyShore(Math.floor(player.z/165));
+    for(const spot of nearby){
+      if(spot===reserved || Math.abs(spot.z-player.z)>560 || Math.abs(spot.x-player.x)>590)continue;
+      if(!spot.water)spot.water=fishingWater(world,M,spot,spot.x,spot.z);
+      if(spot.water.error)continue;
+      const id=shoalSpecies(spot.water.zone,env,spot.seed),form=formsBySpecies[id]||0;
+      const t0=t*speeds[form],a=t0+spot.phase+(form===1||form===4?.72:.24)*Math.sin(t0+spot.phase);
+      const sweep=form===1?10:form===4?14:form===3?31:23,side=form===1?6:13;
+      const x=spot.x+sweep*Math.sin(a),z=spot.z+side*Math.cos(a)+3*Math.sin(2*a);
+      if(M.coastWadeDepth(world,x,z)<6)continue;
+      const length=id==='tachiuo'?1.86:id==='iwashi'?.73:id==='suzuki'||id==='saba'?1.32:id==='kasago'?.88:1;
+      pose.position.set(x,1.5,-z);
+      pose.rotation.y=Math.atan2(-side*Math.sin(a)+6*Math.cos(2*a),sweep*Math.cos(a));
+      pose.scale.set(length,1,id==='tachiuo'?.65:id==='kurodai'?1.15:1);pose.updateMatrix();
+      forms.setX(active.length,form);mesh.setMatrixAt(active.length,pose.matrix);
+      active.push({x,z,id,spot,water:spot.water});
       if(active.length===56)break;
     }
-    mesh.count=active.length;mesh.visible=mesh.count>0;mesh.instanceMatrix.needsUpdate=true;
+    mesh.count=active.length;mesh.visible=mesh.count>0;mesh.instanceMatrix.needsUpdate=true;forms.needsUpdate=true;
   }
   return {update,nearest(target){
     let found=null,distance=95;
@@ -168,7 +198,7 @@ export function mountShoreAngling(T,scene,world,M,terrain,keep,trial,pantry,sign
     (M.harbourDeckY(M.pierAtZ(h,p.z),p.x,p.z)??terrain.surfaceY(p.x,p.z));
   const pointAtShop=p=>Math.abs(p.x-shop.x)<shop.width*.5+16 && p.z>shop.z+shop.depth*.5-3 && p.z<shop.z+shop.depth*.5+90;
   function nearWater(p){
-    if(p.z<0 || p.z>world.len)return false;
+    if(!h.walkBeyond && (p.z<0 || p.z>world.len))return false;
     const bank=M.shoreX(world,p.z);
     return p.x<bank+130 || M.harbourDeckY(M.pierAtZ(h,p.z),p.x,p.z)!==null;
   }
@@ -188,7 +218,7 @@ export function mountShoreAngling(T,scene,world,M,terrain,keep,trial,pantry,sign
   function begin(target){
     aim?.();aim=null;
     if(signal.aborted||!pantry.refresh().rod || !nearWater(player))return;
-    cast={...target,origin:{x:player.x,z:player.z},phase:'wait',begin:performance.now(),token:operationId(),env:{season:env.season,time:env.time}};
+    cast={...target,origin:{x:player.x,z:player.z},phase:'wait',begin:performance.now(),token:operationId(),env:{season:env.season,time:env.time,weather:env.weather}};
     const visible=shoals.nearest(target);
     if(visible)approach(visible);
     announce('糸を垂らしたよ。魚が浮きを引くまで待とう。');
