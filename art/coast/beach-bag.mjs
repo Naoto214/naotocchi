@@ -169,8 +169,8 @@ export function openBeachSheet(start,options={}){
         const icon=raw?fishPortrait(species):['takara','sakura','hotate'].includes(id)?findPortrait(id):it.icon;
         row(icon,it.name+' × '+n,(it.source?it.source+'魚。':'')+it.note);
         if(it.edible){
-          if(options.resting)msg('起き上がったら、ゆっくり食べよう。');
-          else action(it.name+'を食べる',()=>confirm(it.name+'を1食たべる',{kind:'eat',id},receipt=>{
+          const prefix=options.resting?'起きて':'';
+          action(prefix+it.name+'を食べる',()=>confirm(prefix+it.name+'を1食たべる',{kind:'eat',id},receipt=>{
             if(options.onEat?.(receipt.message))dialog.close();
           }));
         }

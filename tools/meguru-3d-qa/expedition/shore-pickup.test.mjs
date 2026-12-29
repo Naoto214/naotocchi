@@ -43,6 +43,11 @@ test('a collected shore find stays in place until contact, with one reward and o
   const meal=sim.world.harbour.artStudy.eatBeachMeal;
   assert.equal(meal(player,'いただきます'),true);
   assert.equal(player.coastGesture.kind,'eat');
+  player.coastBedRest={kind:'bed',began:0};
+  assert.equal(meal(player,'いただきます'),true);
+  assert.equal(player.coastBedRest,undefined);
+  assert.equal(player.coastBedRise.rest.kind,'bed');
+  assert.equal(player.coastGesture.began-player.coastBedRise.began,360);
   scope.abort();
   assert.equal(sim.world.harbour.artStudy.eatBeachMeal,undefined);
   assert.equal(meal(player,'いただきます'),false);

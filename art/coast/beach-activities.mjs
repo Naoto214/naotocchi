@@ -123,6 +123,12 @@ export function mountBeachLife(T,scene,terr,keep,world,layout,pieces,trial,legac
   world.harbour.artStudy.eatBeachMeal=(player,message)=>{
     if(signal.aborted)return false;
     eat(player);
+    const rest=player.coastBedRest;
+    if(rest && rest.kind!=='bench' && rest.kind!=='chair'){
+      player.coastBedRise={rest,began:player.coastGesture.began};
+      delete player.coastBedRest;
+      player.coastGesture.began+=360;
+    }
     banner(message);
     return true;
   };
