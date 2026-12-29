@@ -51,6 +51,13 @@ function shellGeometry(T,id){
       vertex(18*edge*Math.sin(a),1.1+5*Math.sin(2.8*r)+2*flute*r,
         -9+24*edge*Math.cos(a),flute>.45?'#ead1a1':'#b68253',.91+.09*r);
     });
+    // The inner valve starts at the same fluted lip and cups towards the hinge.
+    surface(4,48,(v,u)=>{
+      const r=1-v, a=(u-.5)*2.38, flute=.5+.5*Math.cos(u*24*Math.PI);
+      const edge=r*(1+.042*flute*r), mass=(1-r)*1.3;
+      vertex(18*edge*Math.sin(a),1.1+5*Math.sin(2.8*r)+2*flute*r*r-mass,
+        -9+24*edge*Math.cos(a),r>.97?'#e9ceb0':r<.27?'#dcbaa3':'#f2e3cc',.93+.06*flute);
+    });
     for(const s of [-1,1]){
       const k=pos.length/3;
       vertex(0,1.6,-10,'#ac7857');vertex(s*9,1,-12,'#d8aa7a');vertex(s*8,2,-5,'#e3c39a');index.push(k,k+1,k+2);
@@ -60,6 +67,11 @@ function shellGeometry(T,id){
       const a=u*Math.PI*2,growth=Math.cos(r*10*Math.PI),v=Math.sin(a),x=Math.cos(a);
       vertex(15.7*r*x,1+5.4*(1-r*r)+.48*growth*r,10.3*r*v*(1-.23*x)+2*r*x,
         r>.91?'#f3e1cd':growth>.2?'#df9e9c':'#eab8b0');
+    });
+    surface(4,36,(v,u)=>{
+      const r=1-v, a=u*Math.PI*2, x=Math.cos(a), wave=Math.sin(a);
+      vertex(15.7*r*x,1+4.1*(1-r*r)+.48*Math.cos(r*10*Math.PI)*r,
+        10.3*r*wave*(1-.23*x)+2*r*x,r<.34?'#dcc5b9':r>.90?'#e9c3be':'#f2ddd6');
     });
   }
   const g=new T.BufferGeometry();
@@ -71,6 +83,8 @@ function shellGeometry(T,id){
 export function addStrandShells(T,scene,terr,keep,entries,packShoreFinds){
   const pickups=[],mat=keep(new T.MeshStandardMaterial({roughness:.42,vertexColors:true,side:T.DoubleSide}));
   const hidden=new T.Matrix4().makeScale(0,0,0),pose=new T.Object3D();
+  const up=new T.Vector3(0,1,0),sandNormal=new T.Vector3(),turn=new T.Quaternion(),roll=new T.Quaternion();
+  const across=new T.Vector3(1,0,0), support=new T.Vector3();
   for(const id of kinds){
     const geometry=keep(shellGeometry(T,id));
     const group=entries.filter(p=>p.id===id);
@@ -80,9 +94,23 @@ export function addStrandShells(T,scene,terr,keep,entries,packShoreFinds){
     group.forEach((p,i)=>{
       const y=terr.surfaceY(p.x,p.z),dx=(terr.surfaceY(p.x+5,p.z)-terr.surfaceY(p.x-5,p.z))*.1;
       const dz=(terr.surfaceY(p.x,p.z+5)-terr.surfaceY(p.x,p.z-5))*.1;
-      pose.position.set(p.x,y+.8,-p.z);
-      pose.rotation.set(Math.atan(dz),i*1.61+.32,Math.atan(dx),'ZXY');
-      pose.scale.setScalar(1.01+.18*Math.sin(p.z*.08));pose.updateMatrix();
+      sandNormal.set(-dx,1,dz).normalize();
+      pose.quaternion.setFromUnitVectors(up,sandNormal);
+      turn.setFromAxisAngle(up,i*1.61+.32);
+      const insideUp=(i+Math.floor(p.z/400))%3===1;
+      roll.setFromAxisAngle(across,(insideUp?Math.PI:0)+.12*Math.sin(p.z*.07));
+      pose.quaternion.multiply(turn).multiply(roll);
+      const size=1.01+.18*Math.sin(p.z*.08);
+      pose.scale.setScalar(size);
+      // Rest the actual lowest ridge against the tangent of the damp sand,
+      // including the shells turned over by the last wave.
+      const points=geometry.getAttribute('position');
+      let lowest=Infinity;
+      for(let j=0;j<points.count;j++){
+        support.fromBufferAttribute(points,j).applyQuaternion(pose.quaternion);
+        lowest=Math.min(lowest,support.dot(sandNormal));
+      }
+      pose.position.set(p.x,y-.35-lowest*size/sandNormal.y,-p.z);pose.updateMatrix();
       const visibleMatrix=pose.matrix.clone();mesh.setMatrixAt(i,visibleMatrix);
       let visible=true;
       const handle={get visible(){return visible;},set visible(on){
