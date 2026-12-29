@@ -602,7 +602,6 @@ export function mountShoreAngling(T,scene,world,M,terrain,keep,trial,pantry,sign
       if(now-landed.at>1300)cancel();
     }
     const leader=landed?{x:animal.position.x,y:animal.position.y,z:-animal.position.z,landed:true}:cast?.float||cast;
-    if(cast && gesture && gesture.kind!=='aim' && now-gesture.began>710)pose('aim',cast);
     gear.draw(p,feet,gesture,leader,t,cast?.fight?.tension||(cast?.phase==='bite'?.75:0),cast?.phase,env,now);
   }
   return {near,act,update};
