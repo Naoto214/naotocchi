@@ -122,10 +122,26 @@ export function strandSocket(face,permanent) {
 
 // The furniture rests independently of the parasol pole. Fabric stripes
 // follow the sling all the way up the angled back of a folding deckchair.
-export function strandRest(T,face,chair) {
+export function strandRest(T,face,chair,bench=false) {
   const quad=(a,b,c,d,color)=>{face(a,b,c,color);face(a,c,d,color);};
   const strips=7, colors=['#c87758','#e7cdac','#e8debc','#587e7a','#e8debc','#e7cdac','#c87758'];
-  if(chair){
+  if(bench){
+    // A two-person backless bench with through-tenons, a low stretcher and three weathered boards.
+    const timber=(x,y,z,w,h,d,color)=>{
+      const pt=(u,v,t)=>[x+u*w/2,y+v*h/2,z+t*d/2];
+      quad(pt(-1,1,1),pt(1,1,1),pt(1,1,-1),pt(-1,1,-1),color);
+      for(const [a,b] of [[[-1,1],[1,1]],[[1,1],[1,-1]],[[1,-1],[-1,-1]],[[-1,-1],[-1,1]]])
+        quad(pt(a[0],-1,a[1]),pt(b[0],-1,b[1]),pt(b[0],1,b[1]),pt(a[0],1,a[1]),color);
+    };
+    for(const side of [-1,1]){
+      timber(side*.47,.10,0,.09,.29,.31,'#80634b');
+      timber(side*.47,.23,0,.13,.069,.41,'#9e8262');
+    }
+    timber(0,.11,0,1.09,.056,.071,'#987652');
+    for(let j=0;j<3;j++)timber(0,.273,(j-1)*.128,1.29-j*.012,.035,.121,['#ac9172','#b89a75','#b29a79'][j]);
+    for(const side of [-1,1])for(const z of [-.13,.13])
+      quad([side*.47-.024,.292,z-.014],[side*.47+.024,.292,z-.014],[side*.47+.024,.292,z+.014],[side*.47-.024,.292,z+.014],'#79644c');
+  }else if(chair){
     const bamboo=(a,b,r,color)=>barkSweep(T,face,[[...a,r],[...b,r*.87]],{sides:6,color});
     for(const side of [-1,1]){
       const x=side*.22;
@@ -238,5 +254,55 @@ export function strandForestFloor(face,fern) {
     const mid=[(u+len*.54)*c,.056,(u+len*.54)*s];
     face(b,[mid[0]-.035*s,.024,mid[2]+.035*c],tip,'#986f51',0,5);
     face(b,tip,[mid[0]+.032*s,.025,mid[2]-.032*c],'#aa895a',0,5);
+  }
+}
+
+// Beach morning-glory grows on long salt-tolerant runners above the wrack line.
+// Kidney-shaped folded leaves stay close to the sand. The flared pink corollas
+// open by daylight, leaving folded buds at dusk and papery seed cases in autumn.
+export function beachBindweed(face) {
+  const tau=Math.PI*2;
+  function blade(x,y,z,a,size) {
+    const c=Math.cos(a),s=Math.sin(a);
+    const at=(u,v,lift)=>[x+size*(c*u-s*v),y+size*lift,z+size*(s*u+c*v),.001,u+.26,v,.83+.14*u];
+    const base=at(0,0,0),ridge=at(.37,0,.18),tip=at(.83,0,.13);
+    for(const side of [-1,1]){
+      const lobe=at(-.21,.28*side,.04),edge=at(.20,.49*side,.10),lip=at(.59,.31*side,.14);
+      const color=side===1?'#78925a':'#8c9e64';
+      face(base,lobe,edge,color,0,9);face(base,edge,ridge,color,0,9);
+      face(ridge,edge,lip,color,0,9);face(ridge,lip,tip,color,0,9);
+    }
+  }
+  function flower(x,y,z,angle,scale) {
+    const c=Math.cos(angle),s=Math.sin(angle);
+    const local=(r,theta,h)=>[x+scale*(r*Math.cos(theta)+.28*c*h),y+scale*h,
+      z+scale*(r*Math.sin(theta)+.28*s*h)];
+    const bowl=(i,neck)=>local(neck?.023:(i%2?.142:.162),angle+tau*i/10,neck?.104:(i%2?.266:.284));
+    const throat=local(0,0,.122),stem=local(0,0,.024);
+    for(let i=0;i<10;i++){
+      const neck=bowl(i,true),next=bowl(i+1,true),rim=bowl(i,false),other=bowl(i+1,false);
+      face(stem,neck,next,'#83945b',0,6);face(throat,neck,next,'#ead486',0,6);
+      const pink=i%2?'#f0becb':'#dd93b4';
+      face(neck,rim,other,pink,0,6);face(neck,other,next,pink,0,6);
+      if(i%2===0)face(neck,local(.144,angle+tau*(i+.14)/10,.274),rim,'#f4dada',0,6);
+      // The same short stalk carries a slim folded bud after closing.
+      if(i%2===0){
+        const a=angle+i*tau/10,b=a+tau/5;
+        face(stem,local(.044,a,.165),local(.044,b,.165),'#82905a',0,7);
+        face(local(.044,a,.165),local(.017,b+.8,.239),local(.044,b,.165),'#dca8ba',0,7);
+        face(local(.044,a,.099),local(0,0,.156),local(.044,b,.099),'#9b7852',0,8);
+      }
+    }
+  }
+  for(const [turn,length,phase] of [[.22,.93,.2],[2.18,.76,1.8],[4.66,.62,-.5]]){
+    const point=(t,side)=>{const a=turn+.31*Math.sin(t*3.4+phase),r=t*length;
+      return [r*Math.cos(a)-side*Math.sin(a),.030+.023*Math.sin(Math.PI*t),r*Math.sin(a)+side*Math.cos(a)];};
+    for(let i=0;i<4;i++){
+      const t=i/4,u=(i+1)/4,l=point(t,.010),r=point(t,-.010),q=point(u,-.008),p=point(u,.008);
+      face(l,r,q,'#9b8766',0,9);face(l,q,p,'#9b8766',0,9);
+      const j=point((i+.63)/4,0);
+      blade(...j,turn+(i%2?-1:1)*1.53,.16+.048*Math.sin(i+phase));
+      if(i===2 && length>.7)flower(...j,turn+phase,.85+.12*Math.cos(phase));
+    }
   }
 }

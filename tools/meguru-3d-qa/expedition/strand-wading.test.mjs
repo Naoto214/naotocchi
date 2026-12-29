@@ -85,3 +85,26 @@ test('sideways wading stays under the depth limit and cannot climb the raised si
   assert.ok(Math.abs(p.z-dock.z)>dock.halfWidth);
   assert.ok(M.coastWadeDepth(world,p.x,p.z)>0);
 });
+
+test('the character can walk the gap between two native trunks, while every rendered bole is solid at its root',()=>{
+  const forms=world.harbour.artStudy.strandTrees;
+  const trunks=world.obstacles.filter(o=>forms.has(o.pi));
+  assert.equal(trunks.length,forms.size);
+  assert.ok(trunks.every(o=>o.shape==='circle' && M.collidesAt(world,o.x,o.z)));
+  for(const a of trunks)for(const b of trunks){
+    if(b.pi<=a.pi)continue;
+    const dx=b.x-a.x,dz=b.z-a.z,length=Math.hypot(dx,dz);
+    const clearance=length-a.hw-b.hw,legacyA=M.colliderOf(world.props[a.pi]),legacyB=M.colliderOf(world.props[b.pi]);
+    if(!legacyA || !legacyB || length-legacyA.hw-legacyB.hw>=2*rad || clearance<2*rad+2)continue;
+    const u=dx/length,v=dz/length,mid=a.hw+clearance/2;
+    const x=a.x+mid*u,z=a.z+mid*v;
+    if([-76,-30,0,30,76].some(t=>M.collidesAt(world,x+t*v,z-t*u)))continue;
+    sim.setPlayer(x-76*v,z+76*u);sim.setCameraMotion(false);sim.camera.yaw=Math.atan2(v,-u);
+    for(let step=0;step<120;step++){
+      sim.step(.02,{x:0,y:-1},false);
+      assert.ok(Math.abs((sim.player.x-x)*u+(sim.player.z-z)*v)<1,'no invisible edge pushes the character into a detour');
+      if((sim.player.x-x)*v-(sim.player.z-z)*u>75)return;
+    }
+  }
+  assert.fail('expected a traversable gap formerly narrower than the body diameter');
+});

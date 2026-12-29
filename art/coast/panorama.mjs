@@ -812,7 +812,7 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
     }
     const foam=scene.getObjectByName('water:foam');if(foam)foam.visible=false;
   }
-  addHeadland(T,scene,world,M,terr,keep,headlandCache);
+  addHeadland(T,scene,world,M,terr,keep,headlandCache,uniforms);
   if(harborLife && water){
     const ridge=scene.getObjectByName('far-beach:offshore-ridges');
     if(ridge){

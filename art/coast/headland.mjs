@@ -56,7 +56,12 @@ function marketLimestone({side,bank,archZ,tri,quad,pineRoots,scrubBeds,coastLivi
     const center=.51+.085*Math.sin(11*u);
     const roof=t=>{
       const curvature=1-((t-center)/Math.max(center,1-center))**2;
-      const y=Math.max(crest+envelope*(53*curvature+8*grain(u,t)-26*(t-.52)),
+      // A longitudinal joint released the cap at the seaward shoulder. It
+      // makes a slumped notch and a remaining block instead of a smooth dome.
+      const slipped=coastLiving?envelope*(-27*bell(u,.343+.024*t,.044)*bell(t,.24,.37)
+        +15*bell(u,.304+.020*t,.052)*bell(t,.23,.42)
+        -18*bell(u,.812-.022*t,.041)*bell(t,.73,.35)):0;
+      const y=Math.max(crest+slipped+envelope*(53*curvature+8*grain(u,t)-26*(t-.52)),
         vault(t)+(coastLiving?55:32)+12*curvature);
       const shoulder=10*Math.sin(23*u+3*t)+7*Math.cos(50*u-2*t);
       return [x+side*(16*Math.sin(8*u)+t*(36+46*envelope)+shoulder),y,
@@ -104,7 +109,7 @@ function marketLimestone({side,bank,archZ,tri,quad,pineRoots,scrubBeds,coastLivi
       for(let k=0;k<roofBands;k++){
         const rough=grain(u,k/roofBands),drySoil=k>1 && k<5 && rough>.31;
         quad(old.roofRow[k],roofRow[k],roofRow[k+1],old.roofRow[k+1],
-          drySoil?'#acaa83':rough<-.39?'#c8c3a9':'#d4c9ad',.97+.04*rough);
+          coastLiving?'#d0c5ad':drySoil?'#acaa83':rough<-.39?'#c8c3a9':'#d4c9ad',coastLiving?1:.97+.04*rough);
       }
       for(let k=0;k<soffit.length-1;k++)
         quad(old.soffit[k+1],soffit[k+1],soffit[k],old.soffit[k],
@@ -167,7 +172,7 @@ function marketLimestone({side,bank,archZ,tri,quad,pineRoots,scrubBeds,coastLivi
   return columns;
 }
 
-export function addHeadland(T, scene, world, M, terr, keep, cache) {
+export function addHeadland(T, scene, world, M, terr, keep, cache, weather) {
   if (world.regionId !== 'sea' || world.terrain?.kind !== 'coast') return;
   const side = world.terrain.side, bank = z => M.shoreX(world, z);
   const xyz = (off, y, z) => [bank(z) + side * off, y, -z];
@@ -264,8 +269,13 @@ export function addHeadland(T, scene, world, M, terr, keep, cache) {
       surface.wrapS=surface.wrapT=T.RepeatWrapping;
       mat.map=surface;
       if(coastRock){
-        mat.customProgramCacheKey=()=>study?.coastLiving?'coast-folded-limestone-2':'coast-tilted-limestone-1';
+        mat.customProgramCacheKey=()=>study?.coastLiving?'coast-weathered-limestone-3':'coast-tilted-limestone-1';
         mat.onBeforeCompile=shader=>{
+          if(study?.coastLiving){
+            shader.uniforms.capeRain=weather?.rainfall??{value:0};
+            shader.uniforms.capeSwell=weather?.surf??{value:0};
+            shader.fragmentShader='uniform float capeRain; uniform float capeSwell;\n'+shader.fragmentShader;
+          }
           shader.vertexShader='varying vec3 ledgePoint; varying vec3 ledgeNormal;\n'+shader.vertexShader.replace('#include <begin_vertex>',
             '#include <begin_vertex>\nledgePoint=position;ledgeNormal=normal;');
           shader.fragmentShader='varying vec3 ledgePoint; varying vec3 ledgeNormal;\n'+shader.fragmentShader;
@@ -285,10 +295,37 @@ export function addHeadland(T, scene, world, M, terr, keep, cache) {
             float capeRelief=(.76*grain.r-.68*seam-.46*joint)*
               (1.-smoothstep(1.1,4.0,max(length(dFdx(q)),length(dFdy(q)))));
             float cap=smoothstep(.52,.94,ledgeNormal.y)*smoothstep(62.,190.,q.y);
+            ${study?.coastLiving?`
+            // Soil collects in shallow joints. Exposed ridges retain the light
+            // colour of the rock, even on a generally upward-facing surface.
+            float soilBed=.52+.24*sin(q.x*.023+q.z*.012)+.16*cos(q.z*.038-q.x*.009)+.32*(grain.g-.5);
+            cap*=smoothstep(.32,.79,soilBed);`:''}
             vec3 limestone=mix(vec3(.83,.81,.71),vec3(1.13,1.01,.87),mineral);
             vec3 surfaceColour=limestone*mix(.75,1.14,grain.r)*(1.-.19*seam-.10*joint);
             surfaceColour=mix(surfaceColour,vec3(.67,.74,.51)*(.80+.26*grain.r),cap*.60);
             float wet=1.-smoothstep(6.,37.+7.*sin(q.z*.044),q.y);
+            ${study?.coastLiving?`
+            // Salt eats small bowls in the face above the wave wash. A stratum
+            // carries pockets intermittently; upward shelves retain dry crusts.
+            vec2 holes=vec2(dot(q.xz,vec2(.076,.061)),q.y*.103);
+            holes.x+=.35*sin(holes.y*1.72)+(grain.g-.5)*.46;
+            holes.y+=.29*sin(holes.x*1.39);
+            vec2 cell=floor(holes),local=fract(holes);
+            float seed=fract(sin(dot(cell,vec2(19.31,67.72)))*4371.53);
+            vec2 pitCentre=.5+.37*(fract(seed*vec2(13.77,9.37))-.5);
+            float footprint=max(fwidth(holes.x),fwidth(holes.y));
+            float radius=.10+.13*seed;
+            float pocket=(1.-smoothstep(radius*.31,radius+min(.13,footprint),length((local-pitCentre)*vec2(.91,1.16))))
+              *smoothstep(.23,.74,seed);
+            float eroded=pocket*(1.-ledgeAxis.y)*smoothstep(12.,52.,q.y)*(1.-smoothstep(97.,167.,q.y))
+              *smoothstep(.12,.77,mineral)*(1.-smoothstep(.34,.88,max(fwidth(holes.x),fwidth(holes.y))));
+            surfaceColour*=1.-.26*eroded;
+            capeRelief-=1.50*eroded;
+            float spray=1.-smoothstep(8.,29.+12.*clamp(capeSwell,0.,1.)+11.*sin(q.z*.035+grain.b*2.),q.y);
+            float exposed=smoothstep(-.40,.68,ledgeNormal.y);
+            float rain=capeRain*(.26+.74*exposed)*(.74+.26*grain.g);
+            wet=max(spray,rain);
+            surfaceColour=mix(surfaceColour,vec3(.72,.72,.61),.17*(1.-rain)*smoothstep(.30,.85,mineral)*(1.-spray));`:''}
             diffuseColor.rgb*=mix(surfaceColour,surfaceColour*vec3(.62,.73,.68),wet);`);
           // Two screen derivatives turn the existing single grain sample into
           // fine relief without allocating a normal map or another texture tap.
@@ -300,7 +337,7 @@ export function addHeadland(T, scene, world, M, terr, keep, cache) {
             normal=normalize(max(abs(ledgeDet),1e-6)*normal-sign(ledgeDet)*
               (dFdx(capeRelief)*ledgeR1+dFdy(capeRelief)*ledgeR2));`);
           shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>',
-            '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.59,wet);');
+            '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,'+(study?.coastLiving?'.38':'.59')+',wet);');
         };
       }
     }

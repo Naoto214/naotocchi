@@ -125,3 +125,36 @@ test('wide ballast contacts the actual slope while the shade pole remains uprigh
     assert.equal(mast.elements[1],0);assert.equal(mast.elements[9],0);
   }
 });
+
+test('living strand runners follow the slope, close flowers at dusk or in rain and disappear in winter without moving the camera',()=>{
+  const scene=new T.Scene(),layout={...world,harbour:{...world.harbour,artStudy:{harborLife:true,coastLiving:true}}};
+  const surfaceY=(x,z)=>19+.06*x+.035*z;
+  const draw=addGroves(api,scene,layout,shore,{surfaceY},v=>v,[]);
+  const runner=scene.children.find(o=>o.isInstancedMesh && o.geometry.attributes.isBlossom?.array.includes(6));
+  assert.ok(runner);
+  const stages=new Set(runner.geometry.attributes.isBlossom.array);
+  assert.deepEqual(stages,new Set([6,7,8,9]));
+  const program={uniforms:{},vertexShader:'#include <begin_vertex>',fragmentShader:'#include <color_fragment>'};
+  runner.material.onBeforeCompile(program);
+  const position={x:116,z:370};
+  function climate(season,time,weather,rain=0){draw({rain},1,{season,time,weather},position);}
+  climate('spring','morning','sunny');
+  assert.equal(program.uniforms.strandFlowering.value,1);
+  assert.ok(runner.visible && runner.count>0);
+  const matrix=new T.Matrix4();runner.getMatrixAt(0,matrix);
+  const e=matrix.elements;
+  assert.ok(Math.abs(e[1]-(e[0]*.06-e[2]*.035))<1e-5);
+  assert.ok(Math.abs(e[9]-(e[8]*.06-e[10]*.035))<1e-5);
+  climate('summer','evening','sunny');
+  assert.equal(program.uniforms.strandFlowering.value,0);
+  climate('summer','day','rain',.83);
+  assert.equal(program.uniforms.strandFlowering.value,0);
+  assert.equal(program.uniforms.strandWeather.value.x,.83);
+  climate('winter','morning','snow');
+  assert.equal(program.uniforms.strandWeather.value.y,1);
+  assert.equal(runner.visible,false);
+  assert.equal(runner.count,0);
+  climate('summer','day','sunny');
+  assert.equal(runner.visible,true);
+  assert.ok(runner.count>0);
+});

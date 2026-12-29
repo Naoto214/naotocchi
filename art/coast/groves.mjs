@@ -1,4 +1,4 @@
-import { barkSweep, strandParasol, strandGroundcover, strandSocket, strandRest, strandForestFloor } from './strand-plants.mjs';
+import { barkSweep, strandParasol, strandGroundcover, strandSocket, strandRest, strandForestFloor, beachBindweed } from './strand-plants.mjs';
 import {addStrandLighthouse,addStrandDeposits} from './strand-masonry.mjs';
 
 // Coastal palms keep the existing trunk anchors used by navigation and camera collision.
@@ -31,7 +31,7 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
   }
   const clock={value:0}, breeze={value:new T.Vector2()}, bloom={value:1};
   const leafSun={value:new T.Vector3(-.70,.105,.70).normalize()}, leafLight={value:0};
-  const growth={value:1};
+  const growth={value:1}, flowering={value:1}, dampAndSnow={value:new T.Vector2()};
   const sight={value:new T.Vector4(0,0,0,0)};
   const foliage=keep(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
   let barkMap;
@@ -52,11 +52,12 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
     `);
     if(harborLife){
       Object.assign(shader.uniforms,{groveLeafSun:leafSun,groveLeafLight:leafLight,groveBark:{value:barkMap},groveSeason:growth});
-      shader.vertexShader='attribute vec2 leafCoordinates; varying vec2 leafVeins; varying vec2 crownLight; uniform vec3 groveLeafSun; uniform float groveSeason;\n'+shader.vertexShader
+      if(living)Object.assign(shader.uniforms,{strandFlowering:flowering,strandWeather:dampAndSnow});
+      shader.vertexShader=(living?'uniform float strandFlowering; uniform vec2 strandWeather;\n':'')+'attribute vec2 leafCoordinates; varying vec2 leafVeins; varying vec2 crownLight; uniform vec3 groveLeafSun; uniform float groveSeason;\n'+shader.vertexShader
         .replace('#include <begin_vertex>',`#include <begin_vertex>
           // Salt-tolerant trees keep a green core. Exposed shoots and dune
           // grasses flush in spring, weather in autumn and thin in winter.
-          if(isBlossom>=2.){
+          if(isBlossom>=2. && isBlossom<=5.){
             if(groveSeason==3. && isBlossom==4.)transformed=vec3(0.);
             #ifdef USE_COLOR
               if(groveSeason==0.)vColor.rgb=mix(vColor.rgb,vec3(.38,.45,.13),.24);
@@ -68,6 +69,20 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
               vColor.rgb*=vec3(1.18,.84,.66);
             #endif
           }
+          ${living?`
+          // The foliage, bud, flower and late seed case belong to the same runner.
+          if((isBlossom==6. && strandFlowering<.5) ||
+             (isBlossom==7. && (strandFlowering>.5 || groveSeason>=2.)) ||
+             (isBlossom==8. && groveSeason!=2.) || (isBlossom==9. && groveSeason==3.) ||
+             (isBlossom==10. && groveSeason!=1.))transformed=vec3(0.);
+          #ifdef USE_COLOR
+            if(leafCoordinates.x>=0. || isBlossom==9.){
+              vColor.rgb*=mix(vec3(1.),vec3(.72,.82,.75),strandWeather.x);
+              float sky=clamp(dot(normalize(mat3(instanceMatrix)*normal),vec3(0.,1.,0.)),0.,1.);
+              float top=smoothstep(.42,.89,position.y)*smoothstep(.37,.88,sky);
+              vColor.rgb=mix(vColor.rgb,vec3(.72,.77,.71),.58*strandWeather.y*top);
+            }
+          #endif`:''}
           leafVeins=leafCoordinates;
           crownLight=vec2(.75,0.);
           float treeHeight=instanceMatrix[1][1];
@@ -475,30 +490,33 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
         if(j<4)face(edge(t,0),edge(e,sg),edge(e,0),col);
       }
     }
-    // One pale strand bindweed bowl sits below the taller spider lilies.
-    // Its cupped rim undulates in five smooth scallops around a cream throat.
-    const bx=.37,bz=-.33,flowerH=.28;
-    const cup=(j,ring)=>{
-      const a=tau*j/15+.24;
-      const scallop=.018*Math.cos(a*5),radius=ring===0?.026:ring===1?.10:.153+scallop;
-      const y=ring===0?-.09:ring===1?-.015:.038+scallop*.88;
-      return [bx+radius*Math.cos(a),flowerH+y+.04*Math.sin(a),bz+radius*Math.sin(a),.013,-1,0,.88+.18*ring];
-    };
-    for(let j=0;j<15;j++){
-      for(let k=0;k<2;k++){
-        const a=cup(j,k),b=cup(j+1,k),c=cup(j,k+1),d=cup(j+1,k+1);
-        const tint=k===0?'#e4c9ae':j%3===1?'#dfabc1':'#f3d3dc';
-        face(a,b,c,tint,0,1);face(b,d,c,tint,0,1);
+    // Older beach studies combined the two species into one display. The
+    // living beach grows the creeper separately on its own salt-sand runners.
+    if(!living){
+      const bx=.37,bz=-.33,flowerH=.28;
+      const cup=(j,ring)=>{
+        const a=tau*j/15+.24;
+        const scallop=.018*Math.cos(a*5),radius=ring===0?.026:ring===1?.10:.153+scallop;
+        const y=ring===0?-.09:ring===1?-.015:.038+scallop*.88;
+        return [bx+radius*Math.cos(a),flowerH+y+.04*Math.sin(a),bz+radius*Math.sin(a),.013,-1,0,.88+.18*ring];
+      };
+      for(let j=0;j<15;j++){
+        for(let k=0;k<2;k++){
+          const a=cup(j,k),b=cup(j+1,k),c=cup(j,k+1),d=cup(j+1,k+1);
+          const tint=k===0?'#e4c9ae':j%3===1?'#dfabc1':'#f3d3dc';
+          face(a,b,c,tint,0,1);face(b,d,c,tint,0,1);
+        }
       }
     }
     // The cream spider lily has six slender, swept-back tepals. Two flowering
     // stems emerge from each bulb; summer flowers sit above the leaf fans.
+    const lilyBloom=living?10:1;
     for(let k=0;k<2;k++){
       const x=(k-.5)*.34,z=.20*Math.sin(k*2+.4),h=.72+k*.20;
       for(let j=0;j<3;j++){
         const base=t=>[x*.28+.014*Math.cos(t*tau/3),0,z*.28+.014*Math.sin(t*tau/3)];
         const top=t=>[x+.007*Math.cos(t*tau/3),h-.03,z+.007*Math.sin(t*tau/3)];
-        face(base(j),base(j+1),top(j),'#778c48');face(base(j+1),top(j+1),top(j),'#92a65a');
+        face(base(j),base(j+1),top(j),'#778c48',0,living?10:0);face(base(j+1),top(j+1),top(j),'#92a65a',0,living?10:0);
       }
       for(let j=0;j<6;j++){
         const a=j*tau/6+k*.49,co=Math.cos(a),si=Math.sin(a);
@@ -510,13 +528,13 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
         };
         for(let i=0;i<3;i++){
           const t=i/3,e=(i+1)/3;
-          if(i>0)face(petal(t,-1),petal(t,1),petal(e,-1),'#fff3d8',0,1);
-          if(i<2)face(petal(t,1),petal(e,1),petal(e,-1),'#fff8e5',0,1);
+          if(i>0)face(petal(t,-1),petal(t,1),petal(e,-1),'#fff3d8',0,lilyBloom);
+          if(i<2)face(petal(t,1),petal(e,1),petal(e,-1),'#fff8e5',0,lilyBloom);
         }
         const end=[x+co*.112,h+.12+.022*Math.cos(a),z+si*.112,.023];
-        face([x-.009,h,z,.013],[x+.009,h,z,.013],end,'#f5dd9b',0,1);
+        face([x-.009,h,z,.013],[x+.009,h,z,.013],end,'#f5dd9b',0,lilyBloom);
         face([end[0]-.009,end[1]-.012,end[2],.023],[end[0]+.015,end[1]-.002,end[2],.023],
-          [end[0],end[1]+.012,end[2]+.007,.023],'#d09d48',0,1);
+          [end[0],end[1]+.012,end[2]+.007,.023],'#d09d48',0,lilyBloom);
       }
     }
     return finish();
@@ -558,6 +576,9 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
   if(harborLife)plants.push(beachLily());
   if(living)for(const fern of [false,true]){
     const mesh=model();strandForestFloor(mesh.face,fern);plants.push(mesh.finish());
+  }
+  if(living){
+    const mesh=model();beachBindweed(mesh.face);plants.push(mesh.finish());
   }
   const marketFloor=harborLife?world.harbour.artStudy.marketStall:null;
   const marketCos=Math.cos(marketFloor?.yaw??0),marketSin=Math.sin(marketFloor?.yaw??0);
@@ -608,8 +629,8 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
           record('ballast',key,ob.x,ob.z,(M.ACTOR_SIZE||90)*1.83,ob.rot||0);
         }
         if(site?.rest){
-          const {x,z,yaw,chair}=site.rest,key=chair?1:0;
-          if(!rests[key]){const mesh=model();strandRest(T,mesh.face,chair);rests[key]=mesh.finish();}
+          const {x,z,yaw,chair,bench}=site.rest,key=bench?2:chair?1:0;
+          if(!rests[key]){const mesh=model();strandRest(T,mesh.face,chair,bench);rests[key]=mesh.finish();}
           record('seating',key,x,z,M.ACTOR_SIZE||110,yaw);
         }
         record('parasol',variant,ob.x,ob.z,(M.ACTOR_SIZE||90)*1.83,ob.rot||0);
@@ -633,15 +654,20 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
     if(ob.type!=='palm') continue;
     const crown=ob.parts.find(p=>p.shape==='crown');
     if(!crown)continue;
-    const h=crown.y-2;
-    const inland=harborLife?ob.x-M.shoreX(world,ob.z):0;
-    const sheltered=.54+.24*Math.sin(ob.z/417+ob.x/288)+.21*Math.cos(ob.x/340-ob.z/581);
-    const marketStand=ob.z>4420 && ob.z<6150 && Math.sin(ob.x+ob.z)>.0;
-    const inlandStand=inland>510 && sheltered>.69 && Math.sin(ob.x*.17+ob.z*.31)>-.32;
-    const type=harborLife && (marketStand || inlandStand)?'laurel':'palm';
+    const form=living?world.harbour.artStudy.strandTrees?.get(ob.pi):null;
+    let type,scale;
+    if(form){type=form.broadleaf?'laurel':'palm';scale=form.scale;}
+    else{
+      const inland=harborLife?ob.x-M.shoreX(world,ob.z):0;
+      const sheltered=.54+.24*Math.sin(ob.z/417+ob.x/288)+.21*Math.cos(ob.x/340-ob.z/581);
+      const marketStand=ob.z>4420 && ob.z<6150 && Math.sin(ob.x+ob.z)>0;
+      const inlandStand=inland>510 && sheltered>.69 && Math.sin(ob.x*.17+ob.z*.31)>-.32;
+      type=harborLife && (marketStand || inlandStand)?'laurel':'palm';
+      const exposure=living?1+.095*Math.sin(ob.z*.022+ob.x*.019)+.055*Math.cos(ob.x*.034-ob.z*.021):1;
+      scale=(crown.y-2)*exposure;
+    }
     const variant=type==='palm'?Math.floor(random()*3):0;
-    const exposure=living?1+.095*Math.sin(ob.z*.022+ob.x*.019)+.055*Math.cos(ob.x*.034-ob.z*.021):1;
-    record(type,variant,ob.x,ob.z,h*exposure,Math.atan2(crown.dz||0,crown.dx||0));
+    record(type,variant,ob.x,ob.z,scale,Math.atan2(crown.dz||0,crown.dx||0));
   }
   for(const [i,tree] of (world.harbour.artStudy?.shadeTrees||[]).entries()){
     record('laurel',i===0?1:0,tree.x,tree.z,tree.h,i===0?0:tree.z*.07);
@@ -723,6 +749,21 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
         }
       }
     }
+    if(living){
+      // Small colonies follow warm, free-draining sand behind the drift line.
+      // Gap sizes and the number of runners vary along the beach. The wet
+      // strand, paths, furnished pitches and natural rock aprons stay open.
+      for(let i=0;i<42;i++){
+        const z=370+i*173+61*Math.sin(i*2.15), shore=M.shoreX(world,z);
+        const cx=shore+104+48*Math.cos(i*1.83),count=2+i%4;
+        for(let j=0;j<count;j++){
+          const x=cx+17*j*Math.sin(i+j*1.38),pz=z+j*19*Math.cos(i*.71);
+          if(yAt(x,pz)<5 || !free(x,pz,12,true))continue;
+          if(world.harbour.artStudy.parasolSites?.some(p=>Math.hypot(p.x-x,p.z-pz)<94))continue;
+          record('grass',6,x,pz,35+12*Math.cos(i+2.2*j),i*2.40+j*1.84);
+        }
+      }
+    }
     // Maritime lilies take root on the upper wrack line, out of the surf.
     // Leave the centre of the path and both ends of the gangway clear.
     for(let z=4250;z<5610;z+=118) {
@@ -790,16 +831,20 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
       soil.customProgramCacheKey=()=>key+'-strand-leafmould';
       soil.onBeforeCompile=(shader,renderer)=>{
         previous(shader,renderer);
-        shader.uniforms.strandSeason=growth;
+        shader.uniforms.strandSeason=growth;shader.uniforms.strandWeather=dampAndSnow;
         shader.vertexShader='attribute float strandCover; varying vec3 forestFloor;\n'+shader.vertexShader
           .replace('#include <begin_vertex>','#include <begin_vertex>\nforestFloor=vec3(position.xz,strandCover);');
-        shader.fragmentShader='varying vec3 forestFloor; uniform float strandSeason;\n'+shader.fragmentShader
+        shader.fragmentShader='varying vec3 forestFloor; uniform float strandSeason; uniform vec2 strandWeather;\n'+shader.fragmentShader
           .replace('diffuseColor.rgb=sand*shell;',`diffuseColor.rgb=sand*shell;
             if(forestFloor.z>.007){
               vec2 p=forestFloor.xy;
               float cluster=.5+.25*sin(dot(p,vec2(.038,.025))+.9*sin(p.y*.012))+.25*sin(dot(p,vec2(-.022,.049)));
               float autumn=1.-step(.4,abs(strandSeason-2.));
               vec3 mulch=mix(vec3(.395,.335,.210),vec3(.475,.324,.182),autumn);
+              mulch*=mix(vec3(1.),vec3(.68,.73,.65),strandWeather.x);
+              // Only broken sky along a crown edge admits snow to the litter.
+              float snow=strandWeather.y*smoothstep(.38,.80,cluster)*(1.-smoothstep(.55,.94,forestFloor.z));
+              mulch=mix(mulch,vec3(.71,.73,.67),snow*.72);
               float litter=clamp(forestFloor.z*(.75+.65*cluster),0.,.87);
               diffuseColor.rgb=mix(diffuseColor.rgb,mulch*shell*(.89+.19*cluster),litter);
             }`);
@@ -847,7 +892,7 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
         temp.scale.x*=width;temp.scale.z*=.96+.10*Math.cos(s.x*.061-s.z*.035);
       }
       temp.rotation.set(0,s.yaw,0);temp.updateMatrix();
-      if(row.type==='ballast' || row.type==='seating' && row.variant===0 || row.type==='grass' && row.variant===4){
+      if(row.type==='ballast' || row.type==='seating' && row.variant===0 || row.type==='grass' && (row.variant===4 || row.variant===6)){
         // The towel, ballast feet and fallen leaves lie along the local ground tangent.
         const dx=(yAt(s.x+16,s.z)-yAt(s.x-16,s.z))/32;
         const dz=(yAt(s.x,s.z+16)-yAt(s.x,s.z-16))/32, e=temp.matrix.elements;
@@ -881,19 +926,19 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
       instances.onAfterRender=()=>{instances.count=instances.userData.shadowInstances;};
     }
     instances.count=0;scene.add(instances);
-    batches.push({instances,bands,far,type});
+    batches.push({instances,bands,far,type,variant});
   }
   for(let i=0;i<3;i++){batch('palm',i,trunks[i],false);batch('palm',i,silhouettes[i],true);batch('grass',i,plants[i],false);}
   if(harborLife){
     batch('laurel',0,crown[0],false);batch('laurel',0,crown[1],true);
     batch('laurel',1,crown[2],false);batch('laurel',1,crown[3],true);
     batch('grass',3,plants[3],false);
-    if(living)for(const i of [4,5])batch('grass',i,plants[i],false);
+    if(living)for(const i of [4,5,6])batch('grass',i,plants[i],false);
     shades.forEach((geo,i)=>batch('parasol',i,geo,false));
     rests.forEach((geo,i)=>batch('seating',i,geo,false));
     bases.forEach((geo,i)=>batch('ballast',i,geo,false));
   }
-  let lastBand,lastColumn;
+  let lastBand,lastColumn,lastWinter;
   const frustum=new T.Frustum(),projection=new T.Matrix4(),cameraPose=new T.Vector3(Infinity,0,0),orientation=new T.Quaternion();
   let lastAspect;
   return (air,seconds,env,player,camera,solar)=>{
@@ -910,12 +955,19 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
     }
     growth.value=({spring:0,summer:1,autumn:2,winter:3})[env?.season]??1;
     bloom.value=env?.season==='winter'||env?.season==='autumn'?0:1;
+    if(living){
+      dampAndSnow.value.set(Math.max(0,Math.min(1,air?.rain??0)),env?.season==='winter' && env?.weather==='snow'?1:0);
+      flowering.value=growth.value<2 && (env?.time==='morning'||env?.time==='day') &&
+        env?.weather!=='rain' && env?.weather!=='storm' && env?.weather!=='snow'?1:0;
+    }
     const band=Math.floor((player?.z??4450)/650);
     const column=harborLife?Math.floor((player?.x??1050)/480):0;
     const viewCull=harborLife && camera;
     const moved=viewCull && (camera.position.distanceToSquared(cameraPose)>36*36 ||
       camera.quaternion.angleTo(orientation)>.044 || lastAspect!==camera.aspect);
-    if(band===lastBand && column===lastColumn && !moved)return;
+    const winter=env?.season==='winter';
+    if(band===lastBand && column===lastColumn && !moved && winter===lastWinter)return;
+    lastWinter=winter;
     if(viewCull){
       cameraPose.copy(camera.position);orientation.copy(camera.quaternion);lastAspect=camera.aspect;
       frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
@@ -938,6 +990,8 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
             row.fullLeaves=near;
           }
           if(b.type==='grass' && !near)continue;
+          if(b.type==='grass' && b.variant===6 &&
+            (winter || viewCull && row.bounds.distanceToPoint(cameraPose)>(compact?405:590)))continue;
           if(b.type==='parasol'||b.type==='seating'||b.type==='ballast'){if(delta>4 || lateral>4)continue;}
           else if(b.type!=='grass' && (b.far ? near || delta>6 || lateral>5 : !near))continue;
         } else if(b.far ? delta<2||delta>7 : delta>1)continue;
