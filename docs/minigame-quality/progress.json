@@ -98,7 +98,19 @@
    "deploy": "live",
    "ownerFinal": "recheck",
    "notes": [],
-   "prodTest": "pass"
+   "prodTest": "pass",
+   "uniqueness": "keep",
+   "similarTo": [
+    "downhill-snow",
+    "grand-prix-3d",
+    "p3-drive",
+    "p3-space",
+    "road-city",
+    "road-desert",
+    "road-jungle"
+   ],
+   "uniqueNote": "同じ遊びのグループの基準として残す（いちばん完成度が高い）。同じ本体（3レーンを左右タップ、取る・よける）。うちゅうは流れ星の予告だけ違う／一部類似：道の見た目はロードラン・レースと同じ（旗門・ジャンプが独自）",
+   "uniqueGroup": "N-2"
   },
   {
    "id": "stack-themed",
@@ -122,7 +134,17 @@
    "deploy": "live",
    "ownerFinal": "recheck",
    "notes": [],
-   "prodTest": "pass"
+   "prodTest": "pass",
+   "uniqueness": "keep",
+   "similarTo": [
+    "stack-snowman",
+    "stack-harvest",
+    "stack-acorn",
+    "stack-sakura",
+    "stack-leaves"
+   ],
+   "uniqueNote": "同じ遊びのグループの基準として残す（いちばん完成度が高い）。同じ本体（ゆれるブロックをタイミングで落とす）。色・絵文字だけ違う",
+   "uniqueGroup": "N-1"
   },
   {
    "id": "stack-snowman",
@@ -143,7 +165,17 @@
    "deploy": "live",
    "ownerFinal": "recheck",
    "notes": [],
-   "prodTest": "pass"
+   "prodTest": "pass",
+   "uniqueness": "redesigned",
+   "similarTo": [
+    "stack-themed",
+    "stack-harvest",
+    "stack-acorn",
+    "stack-sakura",
+    "stack-leaves"
+   ],
+   "uniqueNote": "再設計済み：上から見た雪の野原で、ゆびでなぞって雪玉をころがし大きくする（通った雪は草になる）→「のせる!」でゆきだるまに。上の玉は下の6〜8割がきれい、下より大きいと落ちる、石で欠ける。きそうのは「ルート」と「大きさの見きわめ」（つみあげタワーのタイミングとは別）",
+   "uniqueGroup": "N-1"
   },
   {
    "id": "falling-block-puzzle",
@@ -158,7 +190,12 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "watch",
+   "similarTo": [
+    "chain-puzzle"
+   ],
+   "uniqueNote": "一部類似：落ちものの操作（ライン消し vs 色の連鎖）"
   },
   {
    "id": "crane-game-3d",
@@ -173,7 +210,10 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "unique",
+   "similarTo": [],
+   "uniqueNote": ""
   },
   {
    "id": "pinball-physics",
@@ -188,7 +228,12 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "watch",
+   "similarTo": [
+    "breakout-classic"
+   ],
+   "uniqueNote": "一部類似：ボールを落とさない（パドル vs フリッパー）"
   },
   {
    "id": "haunted-house-3d",
@@ -203,7 +248,13 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "keep",
+   "similarTo": [
+    "fp-dungeon"
+   ],
+   "uniqueNote": "同じ遊びのグループの基準として残す（いちばん完成度が高い）。同じ一人称めいろ・同じパッド。おばけの追跡だけ違う",
+   "uniqueGroup": "N-9"
   },
   {
    "id": "bowling-3d",
@@ -223,7 +274,13 @@
    "deploy": "live",
    "ownerFinal": "recheck",
    "notes": [],
-   "prodTest": "pass"
+   "prodTest": "pass",
+   "uniqueness": "keep",
+   "similarTo": [
+    "free-kick-3d"
+   ],
+   "uniqueNote": "同じ遊びのグループの基準として残す（いちばん完成度が高い）。同じ「上へはらう・曲げる」スワイプ（説明文もほぼ同じ）",
+   "uniqueGroup": "N-10"
   },
   {
    "id": "archery-3d",
@@ -238,7 +295,14 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "keep",
+   "similarTo": [
+    "catapult-castle",
+    "darts-board"
+   ],
+   "uniqueNote": "同じ遊びのグループの基準として残す（いちばん完成度が高い）。同じ「おさえて、ふるえが小さいときにはなす」的あて／一部類似：アーチェリーと同じ引いてはなす（くずれ方を読む）",
+   "uniqueGroup": "N-12"
   },
   {
    "id": "breakout-classic",
@@ -253,7 +317,12 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "watch",
+   "similarTo": [
+    "pinball-physics"
+   ],
+   "uniqueNote": "一部類似：ボールを落とさない（パドル vs フリッパー）"
   },
   {
    "id": "dragDecorate-cake",
@@ -268,7 +337,13 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "redesign",
+   "similarTo": [
+    "dragDecorate-bento"
+   ],
+   "uniqueNote": "同じドラッグで所定の場所に置く。ケーキは答えが見えたまま（判断がない）",
+   "uniqueGroup": "N-8"
   },
   {
    "id": "dragDecorate-bento",
@@ -283,7 +358,13 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "keep",
+   "similarTo": [
+    "dragDecorate-cake"
+   ],
+   "uniqueNote": "同じ遊びのグループの基準として残す（いちばん完成度が高い）。同じドラッグで所定の場所に置く。ケーキは答えが見えたまま（判断がない）",
+   "uniqueGroup": "N-8"
   },
   {
    "id": "p3-space",
@@ -303,7 +384,17 @@
    "deploy": "live",
    "ownerFinal": "recheck",
    "notes": [],
-   "prodTest": "pass"
+   "prodTest": "pass",
+   "uniqueness": "redesign",
+   "similarTo": [
+    "road-themed",
+    "p3-drive",
+    "road-city",
+    "road-jungle",
+    "road-desert"
+   ],
+   "uniqueNote": "同じ本体（3レーンを左右タップ、取る・よける）。うちゅうは流れ星の予告だけ違う",
+   "uniqueGroup": "N-2"
   },
   {
    "id": "p3-drive",
@@ -323,7 +414,17 @@
    "deploy": "live",
    "ownerFinal": "recheck",
    "notes": [],
-   "prodTest": "pass"
+   "prodTest": "pass",
+   "uniqueness": "redesign",
+   "similarTo": [
+    "road-themed",
+    "road-city",
+    "road-jungle",
+    "road-desert",
+    "p3-space"
+   ],
+   "uniqueNote": "同じ本体（3レーンを左右タップ、取る・よける）。うちゅうは流れ星の予告だけ違う",
+   "uniqueGroup": "N-2"
   },
   {
    "id": "fp-dungeon",
@@ -338,7 +439,13 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "redesign",
+   "similarTo": [
+    "haunted-house-3d"
+   ],
+   "uniqueNote": "同じ一人称めいろ・同じパッド。おばけの追跡だけ違う",
+   "uniqueGroup": "N-9"
   },
   {
    "id": "race-3d",
@@ -358,7 +465,13 @@
    "deploy": "live",
    "ownerFinal": "recheck",
    "notes": [],
-   "prodTest": "pass"
+   "prodTest": "pass",
+   "uniqueness": "redesign",
+   "similarTo": [
+    "grand-prix-3d"
+   ],
+   "uniqueNote": "同じ道・同じ操作（アクセルを押しつづけ、左右でカーブ）。グランプリはライバル・パッドがある",
+   "uniqueGroup": "N-6"
   },
   {
    "id": "rhythm-highway-3d",
@@ -373,7 +486,10 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "unique",
+   "similarTo": [],
+   "uniqueNote": ""
   },
   {
    "id": "tilt-maze-3d",
@@ -388,7 +504,10 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "unique",
+   "similarTo": [],
+   "uniqueNote": ""
   },
   {
    "id": "space-gunner-3d",
@@ -408,7 +527,12 @@
    "deploy": "live",
    "ownerFinal": "recheck",
    "notes": [],
-   "prodTest": "pass"
+   "prodTest": "pass",
+   "uniqueness": "watch",
+   "similarTo": [
+    "missile-command"
+   ],
+   "uniqueNote": "一部類似：せまるものをねらう（爆風と弾数 vs 照準）"
   },
   {
    "id": "mini-golf-physics",
@@ -423,7 +547,12 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "watch",
+   "similarTo": [
+    "billiards-6"
+   ],
+   "uniqueNote": "一部類似：引いてはなす（壁あて vs 球あて）"
   },
   {
    "id": "real-fishing",
@@ -438,7 +567,15 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "keep",
+   "similarTo": [
+    "fishing-deepsea",
+    "fishing-river",
+    "fishing-sea"
+   ],
+   "uniqueNote": "同じ遊びのグループの基準として残す（いちばん完成度が高い）。同じ本体（投げる→合わせる→糸の張りを見て巻く）。うみは鳥の群れ・遠投だけ違う",
+   "uniqueGroup": "N-3"
   },
   {
    "id": "basketball-3d",
@@ -453,7 +590,10 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "unique",
+   "similarTo": [],
+   "uniqueNote": ""
   },
   {
    "id": "pingpong-3d",
@@ -468,7 +608,12 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "watch",
+   "similarTo": [
+    "air-hockey"
+   ],
+   "uniqueNote": "一部類似：指についてくるラケット（落下点読み vs 壁あて）"
   },
   {
    "id": "chain-puzzle",
@@ -483,7 +628,12 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "watch",
+   "similarTo": [
+    "falling-block-puzzle"
+   ],
+   "uniqueNote": "一部類似：落ちものの操作（ライン消し vs 色の連鎖）"
   },
   {
    "id": "street-fight",
@@ -503,7 +653,10 @@
    "deploy": "live",
    "ownerFinal": "recheck",
    "notes": [],
-   "prodTest": "pass"
+   "prodTest": "pass",
+   "uniqueness": "unique",
+   "similarTo": [],
+   "uniqueNote": ""
   },
   {
    "id": "free-kick-3d",
@@ -518,7 +671,13 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "redesign",
+   "similarTo": [
+    "bowling-3d"
+   ],
+   "uniqueNote": "同じ「上へはらう・曲げる」スワイプ（説明文もほぼ同じ）",
+   "uniqueGroup": "N-10"
   },
   {
    "id": "tower-defense",
@@ -533,7 +692,10 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "unique",
+   "similarTo": [],
+   "uniqueNote": ""
   },
   {
    "id": "roguelike-dungeon",
@@ -548,7 +710,10 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "unique",
+   "similarTo": [],
+   "uniqueNote": ""
   },
   {
    "id": "grand-prix-3d",
@@ -568,7 +733,15 @@
    "deploy": "live",
    "ownerFinal": "recheck",
    "notes": [],
-   "prodTest": "pass"
+   "prodTest": "pass",
+   "uniqueness": "keep",
+   "similarTo": [
+    "downhill-snow",
+    "race-3d",
+    "road-themed"
+   ],
+   "uniqueNote": "同じ遊びのグループの基準として残す（いちばん完成度が高い）。同じ道・同じ操作（アクセルを押しつづけ、左右でカーブ）。グランプリはライバル・パッドがある／一部類似：道の見た目はロードラン・レースと同じ（旗門・ジャンプが独自）",
+   "uniqueGroup": "N-6"
   },
   {
    "id": "sky-shooter",
@@ -583,7 +756,10 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "unique",
+   "similarTo": [],
+   "uniqueNote": ""
   },
   {
    "id": "jump-quest",
@@ -603,7 +779,10 @@
    "deploy": "live",
    "ownerFinal": "recheck",
    "notes": [],
-   "prodTest": "pass"
+   "prodTest": "pass",
+   "uniqueness": "unique",
+   "similarTo": [],
+   "uniqueNote": ""
   },
   {
    "id": "push-puzzle",
@@ -618,7 +797,10 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "unique",
+   "similarTo": [],
+   "uniqueNote": ""
   },
   {
    "id": "reversi-6",
@@ -633,7 +815,10 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "unique",
+   "similarTo": [],
+   "uniqueNote": ""
   },
   {
    "id": "billiards-6",
@@ -648,7 +833,12 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "watch",
+   "similarTo": [
+    "mini-golf-physics"
+   ],
+   "uniqueNote": "一部類似：引いてはなす（壁あて vs 球あて）"
   },
   {
    "id": "animal-shogi",
@@ -663,7 +853,10 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "unique",
+   "similarTo": [],
+   "uniqueNote": ""
   },
   {
    "id": "minesweeper-8",
@@ -678,7 +871,10 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "unique",
+   "similarTo": [],
+   "uniqueNote": ""
   },
   {
    "id": "snake-classic",
@@ -693,7 +889,10 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "unique",
+   "similarTo": [],
+   "uniqueNote": ""
   },
   {
    "id": "baseball-batting",
@@ -713,7 +912,10 @@
    "deploy": "live",
    "ownerFinal": "recheck",
    "notes": [],
-   "prodTest": "pass"
+   "prodTest": "pass",
+   "uniqueness": "unique",
+   "similarTo": [],
+   "uniqueNote": ""
   },
   {
    "id": "ring-flight-3d",
@@ -728,7 +930,13 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "keep",
+   "similarTo": [
+    "submarine-3d"
+   ],
+   "uniqueNote": "同じ遊びのグループの基準として残す（いちばん完成度が高い）。同じ前進飛行・同じドラッグ操作で、来るものに合わせる。酸素だけ違う",
+   "uniqueGroup": "N-7"
   },
   {
    "id": "bubble-shooter",
@@ -743,7 +951,10 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "unique",
+   "similarTo": [],
+   "uniqueNote": ""
   },
   {
    "id": "catapult-castle",
@@ -758,7 +969,12 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "watch",
+   "similarTo": [
+    "archery-3d"
+   ],
+   "uniqueNote": "一部類似：アーチェリーと同じ引いてはなす（くずれ方を読む）"
   },
   {
    "id": "connect-four",
@@ -773,7 +989,12 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "watch",
+   "similarTo": [
+    "gomoku-9"
+   ],
+   "uniqueNote": "一部類似：ならべ（重力あり vs なし）"
   },
   {
    "id": "puzzle-2048",
@@ -788,7 +1009,10 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "unique",
+   "similarTo": [],
+   "uniqueNote": ""
   },
   {
    "id": "frogger-road",
@@ -803,7 +1027,10 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "unique",
+   "similarTo": [],
+   "uniqueNote": ""
   },
   {
    "id": "ski-jump",
@@ -818,7 +1045,13 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "watch",
+   "similarTo": [
+    "halfpipe-skate",
+    "track-field"
+   ],
+   "uniqueNote": "一部類似：ボタンのタイミング競技"
   },
   {
    "id": "air-hockey",
@@ -833,7 +1066,12 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "watch",
+   "similarTo": [
+    "pingpong-3d"
+   ],
+   "uniqueNote": "一部類似：指についてくるラケット（落下点読み vs 壁あて）"
   },
   {
    "id": "submarine-3d",
@@ -852,7 +1090,13 @@
    "ownerFinal": "no",
    "notes": [
     "第2弾で確認：岩・クラゲは形と色の違う図形で描かれ、💎・🫧とは区別できるため見送り"
-   ]
+   ],
+   "uniqueness": "redesign",
+   "similarTo": [
+    "ring-flight-3d"
+   ],
+   "uniqueNote": "同じ前進飛行・同じドラッグ操作で、来るものに合わせる。酸素だけ違う",
+   "uniqueGroup": "N-7"
   },
   {
    "id": "match-3",
@@ -867,7 +1111,10 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "unique",
+   "similarTo": [],
+   "uniqueNote": ""
   },
   {
    "id": "gomoku-9",
@@ -882,7 +1129,12 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "watch",
+   "similarTo": [
+    "connect-four"
+   ],
+   "uniqueNote": "一部類似：ならべ（重力あり vs なし）"
   },
   {
    "id": "tank-battle",
@@ -897,7 +1149,12 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "watch",
+   "similarTo": [
+    "bomber-maze"
+   ],
+   "uniqueNote": "一部類似：めいろで敵を全滅（時限ばくだん vs 直接うつ）"
   },
   {
    "id": "tennis-rally",
@@ -917,7 +1174,13 @@
    "deploy": "live",
    "ownerFinal": "recheck",
    "notes": [],
-   "prodTest": "pass"
+   "prodTest": "pass",
+   "uniqueness": "keep",
+   "similarTo": [
+    "beach-volley"
+   ],
+   "uniqueNote": "同じ遊びのグループの基準として残す（いちばん完成度が高い）。同じ横から見たネット競技・左右パッド＋1ボタン・先取",
+   "uniqueGroup": "N-11"
   },
   {
    "id": "picross-5",
@@ -932,7 +1195,10 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "unique",
+   "similarTo": [],
+   "uniqueNote": ""
   },
   {
    "id": "darts-board",
@@ -947,7 +1213,13 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "redesign",
+   "similarTo": [
+    "archery-3d"
+   ],
+   "uniqueNote": "同じ「おさえて、ふるえが小さいときにはなす」的あて",
+   "uniqueGroup": "N-12"
   },
   {
    "id": "hang-glider-3d",
@@ -962,7 +1234,14 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "watch",
+   "similarTo": [
+    "ring-flight-3d",
+    "ring-flight-summer"
+   ],
+   "uniqueNote": "一部類似：同じ本体（リングをくぐる飛行）。夏は景色だけ",
+   "uniqueGroup": "N-4"
   },
   {
    "id": "bomber-maze",
@@ -977,7 +1256,12 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "watch",
+   "similarTo": [
+    "tank-battle"
+   ],
+   "uniqueNote": "一部類似：めいろで敵を全滅（時限ばくだん vs 直接うつ）"
   },
   {
    "id": "blackjack-21",
@@ -992,7 +1276,12 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "watch",
+   "similarTo": [
+    "yacht-dice"
+   ],
+   "uniqueNote": "一部類似：運と選択"
   },
   {
    "id": "pipe-connect",
@@ -1007,7 +1296,12 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "watch",
+   "similarTo": [
+    "lights-out"
+   ],
+   "uniqueNote": "一部類似：タップでマスを変えるパズル"
   },
   {
    "id": "fruit-slice",
@@ -1030,7 +1324,10 @@
    "deploy": "live",
    "ownerFinal": "recheck",
    "notes": [],
-   "prodTest": "pass"
+   "prodTest": "pass",
+   "uniqueness": "unique",
+   "similarTo": [],
+   "uniqueNote": ""
   },
   {
    "id": "track-field",
@@ -1045,7 +1342,13 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "watch",
+   "similarTo": [
+    "halfpipe-skate",
+    "ski-jump"
+   ],
+   "uniqueNote": "一部類似：ボタンのタイミング競技"
   },
   {
    "id": "voxel-mine",
@@ -1060,7 +1363,10 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "unique",
+   "similarTo": [],
+   "uniqueNote": ""
   },
   {
    "id": "sushi-belt",
@@ -1082,7 +1388,10 @@
    "deploy": "live",
    "ownerFinal": "recheck",
    "notes": [],
-   "prodTest": "pass"
+   "prodTest": "pass",
+   "uniqueness": "unique",
+   "similarTo": [],
+   "uniqueNote": ""
   },
   {
    "id": "asteroids-classic",
@@ -1097,7 +1406,10 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "unique",
+   "similarTo": [],
+   "uniqueNote": ""
   },
   {
    "id": "yacht-dice",
@@ -1112,7 +1424,12 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "watch",
+   "similarTo": [
+    "blackjack-21"
+   ],
+   "uniqueNote": "一部類似：運と選択"
   },
   {
    "id": "lights-out",
@@ -1127,7 +1444,12 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "watch",
+   "similarTo": [
+    "pipe-connect"
+   ],
+   "uniqueNote": "一部類似：タップでマスを変えるパズル"
   },
   {
    "id": "doodle-jump",
@@ -1142,7 +1464,10 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "unique",
+   "similarTo": [],
+   "uniqueNote": ""
   },
   {
    "id": "curling-ice",
@@ -1157,7 +1482,13 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "keep",
+   "similarTo": [
+    "curling-winter"
+   ],
+   "uniqueNote": "同じ遊びのグループの基準として残す（いちばん完成度が高い）。同じ本体。ふゆは石が4こだけ",
+   "uniqueGroup": "N-5"
   },
   {
    "id": "jenga-tower",
@@ -1172,7 +1503,10 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "unique",
+   "similarTo": [],
+   "uniqueNote": ""
   },
   {
    "id": "line-trace",
@@ -1187,7 +1521,10 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "unique",
+   "similarTo": [],
+   "uniqueNote": ""
   },
   {
    "id": "checkers-6",
@@ -1202,7 +1539,10 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "unique",
+   "similarTo": [],
+   "uniqueNote": ""
   },
   {
    "id": "memory-cards",
@@ -1217,7 +1557,12 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "watch",
+   "similarTo": [
+    "shanghai-tiles"
+   ],
+   "uniqueNote": "一部類似：ペアさがし（記憶 vs 全部見える）"
   },
   {
    "id": "halfpipe-skate",
@@ -1232,7 +1577,13 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "watch",
+   "similarTo": [
+    "ski-jump",
+    "track-field"
+   ],
+   "uniqueNote": "一部類似：ボタンのタイミング競技"
   },
   {
    "id": "domino-run",
@@ -1247,7 +1598,10 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "unique",
+   "similarTo": [],
+   "uniqueNote": ""
   },
   {
    "id": "sudoku-mini",
@@ -1262,7 +1616,10 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "unique",
+   "similarTo": [],
+   "uniqueNote": ""
   },
   {
    "id": "mancala-kalah",
@@ -1277,7 +1634,10 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "unique",
+   "similarTo": [],
+   "uniqueNote": ""
   },
   {
    "id": "plane-landing",
@@ -1292,7 +1652,12 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "watch",
+   "similarTo": [
+    "lunar-lander"
+   ],
+   "uniqueNote": "一部類似：そっと着陸（2軸の噴射 vs 進入角とフレア）"
   },
   {
    "id": "dot-eater",
@@ -1307,7 +1672,10 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "unique",
+   "similarTo": [],
+   "uniqueNote": ""
   },
   {
    "id": "missile-command",
@@ -1322,7 +1690,12 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "watch",
+   "similarTo": [
+    "space-gunner-3d"
+   ],
+   "uniqueNote": "一部類似：せまるものをねらう（爆風と弾数 vs 照準）"
   },
   {
    "id": "area-claim",
@@ -1337,7 +1710,10 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "unique",
+   "similarTo": [],
+   "uniqueNote": ""
   },
   {
    "id": "solitaire-klondike",
@@ -1352,7 +1728,10 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "unique",
+   "similarTo": [],
+   "uniqueNote": ""
   },
   {
    "id": "hit-blow",
@@ -1367,7 +1746,10 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "unique",
+   "similarTo": [],
+   "uniqueNote": ""
   },
   {
    "id": "lunar-lander",
@@ -1387,7 +1769,12 @@
    "deploy": "live",
    "ownerFinal": "recheck",
    "notes": [],
-   "prodTest": "pass"
+   "prodTest": "pass",
+   "uniqueness": "watch",
+   "similarTo": [
+    "plane-landing"
+   ],
+   "uniqueNote": "一部類似：そっと着陸（2軸の噴射 vs 進入角とフレア）"
   },
   {
    "id": "shanghai-tiles",
@@ -1402,7 +1789,12 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "watch",
+   "similarTo": [
+    "memory-cards"
+   ],
+   "uniqueNote": "一部類似：ペアさがし（記憶 vs 全部見える）"
   },
   {
    "id": "beach-volley",
@@ -1422,7 +1814,13 @@
    "deploy": "live",
    "ownerFinal": "recheck",
    "notes": [],
-   "prodTest": "pass"
+   "prodTest": "pass",
+   "uniqueness": "redesign",
+   "similarTo": [
+    "tennis-rally"
+   ],
+   "uniqueNote": "同じ横から見たネット競技・左右パッド＋1ボタン・先取",
+   "uniqueGroup": "N-11"
   },
   {
    "id": "slide-puzzle",
@@ -1437,7 +1835,10 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "unique",
+   "similarTo": [],
+   "uniqueNote": ""
   },
   {
    "id": "sugoroku-race",
@@ -1452,7 +1853,10 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "unique",
+   "similarTo": [],
+   "uniqueNote": ""
   },
   {
    "id": "takoyaki-grill",
@@ -1467,7 +1871,12 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "watch",
+   "similarTo": [
+    "downhill-mountain"
+   ],
+   "uniqueNote": "一部類似：みどりの範囲でおす"
   },
   {
    "id": "road-city",
@@ -1487,7 +1896,17 @@
    "deploy": "live",
    "ownerFinal": "recheck",
    "notes": [],
-   "prodTest": "pass"
+   "prodTest": "pass",
+   "uniqueness": "redesign",
+   "similarTo": [
+    "road-themed",
+    "p3-drive",
+    "road-jungle",
+    "road-desert",
+    "p3-space"
+   ],
+   "uniqueNote": "同じ本体（3レーンを左右タップ、取る・よける）。うちゅうは流れ星の予告だけ違う",
+   "uniqueGroup": "N-2"
   },
   {
    "id": "stack-harvest",
@@ -1508,7 +1927,17 @@
    "deploy": "live",
    "ownerFinal": "recheck",
    "notes": [],
-   "prodTest": "pass"
+   "prodTest": "pass",
+   "uniqueness": "redesign",
+   "similarTo": [
+    "stack-themed",
+    "stack-snowman",
+    "stack-acorn",
+    "stack-sakura",
+    "stack-leaves"
+   ],
+   "uniqueNote": "同じ本体（ゆれるブロックをタイミングで落とす）。色・絵文字だけ違う",
+   "uniqueGroup": "N-1"
   },
   {
    "id": "stack-acorn",
@@ -1529,7 +1958,17 @@
    "deploy": "live",
    "ownerFinal": "recheck",
    "notes": [],
-   "prodTest": "pass"
+   "prodTest": "pass",
+   "uniqueness": "redesign",
+   "similarTo": [
+    "stack-themed",
+    "stack-snowman",
+    "stack-harvest",
+    "stack-sakura",
+    "stack-leaves"
+   ],
+   "uniqueNote": "同じ本体（ゆれるブロックをタイミングで落とす）。色・絵文字だけ違う",
+   "uniqueGroup": "N-1"
   },
   {
    "id": "downhill-mountain",
@@ -1546,7 +1985,12 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "watch",
+   "similarTo": [
+    "takoyaki-grill"
+   ],
+   "uniqueNote": "一部類似：みどりの範囲でおす"
   },
   {
    "id": "downhill-snow",
@@ -1568,7 +2012,13 @@
    "deploy": "live",
    "ownerFinal": "recheck",
    "notes": [],
-   "prodTest": "pass"
+   "prodTest": "pass",
+   "uniqueness": "watch",
+   "similarTo": [
+    "grand-prix-3d",
+    "road-themed"
+   ],
+   "uniqueNote": "一部類似：道の見た目はロードラン・レースと同じ（旗門・ジャンプが独自）"
   },
   {
    "id": "fishing-sea",
@@ -1583,7 +2033,15 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "redesign",
+   "similarTo": [
+    "real-fishing",
+    "fishing-deepsea",
+    "fishing-river"
+   ],
+   "uniqueNote": "同じ本体（投げる→合わせる→糸の張りを見て巻く）。うみは鳥の群れ・遠投だけ違う",
+   "uniqueGroup": "N-3"
   },
   {
    "id": "fishing-deepsea",
@@ -1598,7 +2056,15 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "redesign",
+   "similarTo": [
+    "real-fishing",
+    "fishing-river",
+    "fishing-sea"
+   ],
+   "uniqueNote": "同じ本体（投げる→合わせる→糸の張りを見て巻く）。うみは鳥の群れ・遠投だけ違う",
+   "uniqueGroup": "N-3"
   },
   {
    "id": "fishing-river",
@@ -1613,7 +2079,15 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "redesign",
+   "similarTo": [
+    "real-fishing",
+    "fishing-deepsea",
+    "fishing-sea"
+   ],
+   "uniqueNote": "同じ本体（投げる→合わせる→糸の張りを見て巻く）。うみは鳥の群れ・遠投だけ違う",
+   "uniqueGroup": "N-3"
   },
   {
    "id": "road-jungle",
@@ -1633,7 +2107,17 @@
    "deploy": "live",
    "ownerFinal": "recheck",
    "notes": [],
-   "prodTest": "pass"
+   "prodTest": "pass",
+   "uniqueness": "redesign",
+   "similarTo": [
+    "road-themed",
+    "p3-drive",
+    "road-city",
+    "road-desert",
+    "p3-space"
+   ],
+   "uniqueNote": "同じ本体（3レーンを左右タップ、取る・よける）。うちゅうは流れ星の予告だけ違う",
+   "uniqueGroup": "N-2"
   },
   {
    "id": "road-desert",
@@ -1653,7 +2137,17 @@
    "deploy": "live",
    "ownerFinal": "recheck",
    "notes": [],
-   "prodTest": "pass"
+   "prodTest": "pass",
+   "uniqueness": "redesign",
+   "similarTo": [
+    "road-themed",
+    "p3-drive",
+    "road-city",
+    "road-jungle",
+    "p3-space"
+   ],
+   "uniqueNote": "同じ本体（3レーンを左右タップ、取る・よける）。うちゅうは流れ星の予告だけ違う",
+   "uniqueGroup": "N-2"
   },
   {
    "id": "stack-sakura",
@@ -1674,7 +2168,17 @@
    "deploy": "live",
    "ownerFinal": "recheck",
    "notes": [],
-   "prodTest": "pass"
+   "prodTest": "pass",
+   "uniqueness": "redesign",
+   "similarTo": [
+    "stack-themed",
+    "stack-snowman",
+    "stack-harvest",
+    "stack-acorn",
+    "stack-leaves"
+   ],
+   "uniqueNote": "同じ本体（ゆれるブロックをタイミングで落とす）。色・絵文字だけ違う",
+   "uniqueGroup": "N-1"
   },
   {
    "id": "ring-flight-summer",
@@ -1689,7 +2193,14 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "redesign",
+   "similarTo": [
+    "ring-flight-3d",
+    "hang-glider-3d"
+   ],
+   "uniqueNote": "同じ本体（リングをくぐる飛行）。夏は景色だけ",
+   "uniqueGroup": "N-4"
   },
   {
    "id": "stack-leaves",
@@ -1710,7 +2221,17 @@
    "deploy": "live",
    "ownerFinal": "recheck",
    "notes": [],
-   "prodTest": "pass"
+   "prodTest": "pass",
+   "uniqueness": "redesign",
+   "similarTo": [
+    "stack-themed",
+    "stack-snowman",
+    "stack-harvest",
+    "stack-acorn",
+    "stack-sakura"
+   ],
+   "uniqueNote": "同じ本体（ゆれるブロックをタイミングで落とす）。色・絵文字だけ違う",
+   "uniqueGroup": "N-1"
   },
   {
    "id": "curling-winter",
@@ -1725,7 +2246,13 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "redesign",
+   "similarTo": [
+    "curling-ice"
+   ],
+   "uniqueNote": "同じ本体。ふゆは石が4こだけ",
+   "uniqueGroup": "N-5"
   },
   {
    "id": "eat",
@@ -1745,7 +2272,16 @@
    "deploy": "live",
    "ownerFinal": "recheck",
    "notes": [],
-   "prodTest": "pass"
+   "prodTest": "pass",
+   "uniqueness": "redesign",
+   "similarTo": [
+    "color",
+    "season",
+    "weather",
+    "partner"
+   ],
+   "uniqueNote": "同じ「言われた種類のものを1つタップ」",
+   "uniqueGroup": "Q-3"
   },
   {
    "id": "dodge",
@@ -1760,7 +2296,12 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "watch",
+   "similarTo": [
+    "coins"
+   ],
+   "uniqueNote": "一部類似：左右ドラッグで落ちてくるもの（よける vs とる）（Q）"
   },
   {
    "id": "catch",
@@ -1777,7 +2318,14 @@
    "ownerFinal": "no",
    "notes": [
     "第2弾で確認：本物は動き、おとりは止まっているので見分けられる。しるしは付けない"
-   ]
+   ],
+   "uniqueness": "watch",
+   "similarTo": [
+    "flames",
+    "guard",
+    "mole"
+   ],
+   "uniqueNote": "一部類似：ねらってタップ（Q）"
   },
   {
    "id": "mash",
@@ -1792,7 +2340,17 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "keep",
+   "similarTo": [
+    "lift",
+    "pushbox",
+    "pet",
+    "tickle",
+    "pull"
+   ],
+   "uniqueNote": "同じ遊びのグループの基準として残す（いちばん完成度が高い）。同じ「くり返してメーターをためる」（向きだけ違う）",
+   "uniqueGroup": "Q-4"
   },
   {
    "id": "clean",
@@ -1807,7 +2365,12 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "watch",
+   "similarTo": [
+    "slice"
+   ],
+   "uniqueNote": "一部類似：ものの上をなぞる（Q）"
   },
   {
    "id": "stop",
@@ -1822,7 +2385,16 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "keep",
+   "similarTo": [
+    "stack",
+    "shutter",
+    "throw",
+    "cliff"
+   ],
+   "uniqueNote": "同じ遊びのグループの基準として残す（いちばん完成度が高い）。同じ「往復するものが真ん中に来たら1回タップ」",
+   "uniqueGroup": "Q-1"
   },
   {
    "id": "swipe",
@@ -1837,7 +2409,13 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "keep",
+   "similarTo": [
+    "flee"
+   ],
+   "uniqueNote": "同じ遊びのグループの基準として残す（いちばん完成度が高い）。にげろ＝スワイプの「ぎゃくへ」と同じ",
+   "uniqueGroup": "Q-6"
   },
   {
    "id": "medicine",
@@ -1852,7 +2430,13 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "redesign",
+   "similarTo": [
+    "bento"
+   ],
+   "uniqueNote": "同じ「ものを目標までドラッグ」。おべんとうが上位版",
+   "uniqueGroup": "Q-5"
   },
   {
    "id": "find",
@@ -1867,7 +2451,13 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "watch",
+   "similarTo": [
+    "odd",
+    "pair"
+   ],
+   "uniqueNote": "一部類似：ならんだ絵から1つさがす（Q）"
   },
   {
    "id": "charge",
@@ -1882,7 +2472,10 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "unique",
+   "similarTo": [],
+   "uniqueNote": ""
   },
   {
    "id": "partner",
@@ -1897,7 +2490,16 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "redesign",
+   "similarTo": [
+    "color",
+    "season",
+    "weather",
+    "eat"
+   ],
+   "uniqueNote": "同じ「言われた種類のものを1つタップ」",
+   "uniqueGroup": "Q-3"
   },
   {
    "id": "season",
@@ -1912,7 +2514,16 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "redesign",
+   "similarTo": [
+    "color",
+    "weather",
+    "eat",
+    "partner"
+   ],
+   "uniqueNote": "同じ「言われた種類のものを1つタップ」",
+   "uniqueGroup": "Q-3"
   },
   {
    "id": "jump",
@@ -1927,7 +2538,12 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "watch",
+   "similarTo": [
+    "feather"
+   ],
+   "uniqueNote": "一部類似：タイミングよくくり返す（Q）"
   },
   {
    "id": "pull",
@@ -1942,7 +2558,17 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "watch",
+   "similarTo": [
+    "mash",
+    "lift",
+    "pushbox",
+    "pet",
+    "tickle"
+   ],
+   "uniqueNote": "一部類似：同じ「くり返してメーターをためる」（向きだけ違う）",
+   "uniqueGroup": "Q-4"
   },
   {
    "id": "pet",
@@ -1957,7 +2583,17 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "redesign",
+   "similarTo": [
+    "mash",
+    "lift",
+    "pushbox",
+    "tickle",
+    "pull"
+   ],
+   "uniqueNote": "同じ「くり返してメーターをためる」（向きだけ違う）",
+   "uniqueGroup": "Q-4"
   },
   {
    "id": "button",
@@ -1972,7 +2608,16 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "keep",
+   "similarTo": [
+    "umbrella",
+    "fish",
+    "wait",
+    "holdlid"
+   ],
+   "uniqueNote": "同じ遊びのグループの基準として残す（いちばん完成度が高い）。同じ「合図を待って1回だけ」。まて・おさえろは判断がない",
+   "uniqueGroup": "Q-2"
   },
   {
    "id": "flames",
@@ -1987,7 +2632,14 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "watch",
+   "similarTo": [
+    "catch",
+    "guard",
+    "mole"
+   ],
+   "uniqueNote": "一部類似：ねらってタップ（Q）"
   },
   {
    "id": "coins",
@@ -2007,7 +2659,12 @@
    "deploy": "live",
    "ownerFinal": "recheck",
    "notes": [],
-   "prodTest": "pass"
+   "prodTest": "pass",
+   "uniqueness": "watch",
+   "similarTo": [
+    "dodge"
+   ],
+   "uniqueNote": "一部類似：左右ドラッグで落ちてくるもの（よける vs とる）（Q）"
   },
   {
    "id": "cliff",
@@ -2022,7 +2679,16 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "watch",
+   "similarTo": [
+    "stop",
+    "stack",
+    "shutter",
+    "throw"
+   ],
+   "uniqueNote": "一部類似：同じ「往復するものが真ん中に来たら1回タップ」",
+   "uniqueGroup": "Q-1"
   },
   {
    "id": "throw",
@@ -2037,7 +2703,16 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "redesign",
+   "similarTo": [
+    "stop",
+    "stack",
+    "shutter",
+    "cliff"
+   ],
+   "uniqueNote": "同じ「往復するものが真ん中に来たら1回タップ」",
+   "uniqueGroup": "Q-1"
   },
   {
    "id": "knock",
@@ -2052,7 +2727,10 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "unique",
+   "similarTo": [],
+   "uniqueNote": ""
   },
   {
    "id": "wait",
@@ -2067,7 +2745,16 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "redesign",
+   "similarTo": [
+    "button",
+    "umbrella",
+    "fish",
+    "holdlid"
+   ],
+   "uniqueNote": "同じ「合図を待って1回だけ」。まて・おさえろは判断がない",
+   "uniqueGroup": "Q-2"
   },
   {
    "id": "flee",
@@ -2082,7 +2769,13 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "redesign",
+   "similarTo": [
+    "swipe"
+   ],
+   "uniqueNote": "にげろ＝スワイプの「ぎゃくへ」と同じ",
+   "uniqueGroup": "Q-6"
   },
   {
    "id": "mole",
@@ -2102,7 +2795,14 @@
    "deploy": "live",
    "ownerFinal": "recheck",
    "notes": [],
-   "prodTest": "pass"
+   "prodTest": "pass",
+   "uniqueness": "watch",
+   "similarTo": [
+    "catch",
+    "flames",
+    "guard"
+   ],
+   "uniqueNote": "一部類似：ねらってタップ（Q）"
   },
   {
    "id": "slice",
@@ -2117,7 +2817,12 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "watch",
+   "similarTo": [
+    "clean"
+   ],
+   "uniqueNote": "一部類似：ものの上をなぞる（Q）"
   },
   {
    "id": "guard",
@@ -2132,7 +2837,14 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "watch",
+   "similarTo": [
+    "catch",
+    "flames",
+    "mole"
+   ],
+   "uniqueNote": "一部類似：ねらってタップ（Q）"
   },
   {
    "id": "bento",
@@ -2152,7 +2864,13 @@
    "deploy": "live",
    "ownerFinal": "recheck",
    "notes": [],
-   "prodTest": "pass"
+   "prodTest": "pass",
+   "uniqueness": "keep",
+   "similarTo": [
+    "medicine"
+   ],
+   "uniqueNote": "同じ遊びのグループの基準として残す（いちばん完成度が高い）。同じ「ものを目標までドラッグ」。おべんとうが上位版",
+   "uniqueGroup": "Q-5"
   },
   {
    "id": "spin",
@@ -2167,7 +2885,10 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "unique",
+   "similarTo": [],
+   "uniqueNote": ""
   },
   {
    "id": "lift",
@@ -2182,7 +2903,17 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "redesign",
+   "similarTo": [
+    "mash",
+    "pushbox",
+    "pet",
+    "tickle",
+    "pull"
+   ],
+   "uniqueNote": "同じ「くり返してメーターをためる」（向きだけ違う）",
+   "uniqueGroup": "Q-4"
   },
   {
    "id": "tickle",
@@ -2197,7 +2928,17 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "redesign",
+   "similarTo": [
+    "mash",
+    "lift",
+    "pushbox",
+    "pet",
+    "pull"
+   ],
+   "uniqueNote": "同じ「くり返してメーターをためる」（向きだけ違う）",
+   "uniqueGroup": "Q-4"
   },
   {
    "id": "balance",
@@ -2212,7 +2953,10 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "unique",
+   "similarTo": [],
+   "uniqueNote": ""
   },
   {
    "id": "color",
@@ -2227,7 +2971,16 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "keep",
+   "similarTo": [
+    "season",
+    "weather",
+    "eat",
+    "partner"
+   ],
+   "uniqueNote": "同じ遊びのグループの基準として残す（いちばん完成度が高い）。同じ「言われた種類のものを1つタップ」",
+   "uniqueGroup": "Q-3"
   },
   {
    "id": "count",
@@ -2242,7 +2995,10 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "unique",
+   "similarTo": [],
+   "uniqueNote": ""
   },
   {
    "id": "bigger",
@@ -2257,7 +3013,10 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "unique",
+   "similarTo": [],
+   "uniqueNote": ""
   },
   {
    "id": "odd",
@@ -2272,7 +3031,13 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "watch",
+   "similarTo": [
+    "find",
+    "pair"
+   ],
+   "uniqueNote": "一部類似：ならんだ絵から1つさがす（Q）"
   },
   {
    "id": "order",
@@ -2287,7 +3052,12 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "watch",
+   "similarTo": [
+    "trace"
+   ],
+   "uniqueNote": "一部類似：順番どおり（タップ vs なぞる）（Q）"
   },
   {
    "id": "holdlid",
@@ -2302,7 +3072,16 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "redesign",
+   "similarTo": [
+    "button",
+    "umbrella",
+    "fish",
+    "wait"
+   ],
+   "uniqueNote": "同じ「合図を待って1回だけ」。まて・おさえろは判断がない",
+   "uniqueGroup": "Q-2"
   },
   {
    "id": "umbrella",
@@ -2317,7 +3096,16 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "redesign",
+   "similarTo": [
+    "button",
+    "fish",
+    "wait",
+    "holdlid"
+   ],
+   "uniqueNote": "同じ「合図を待って1回だけ」。まて・おさえろは判断がない",
+   "uniqueGroup": "Q-2"
   },
   {
    "id": "shutter",
@@ -2332,7 +3120,16 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "redesign",
+   "similarTo": [
+    "stop",
+    "stack",
+    "throw",
+    "cliff"
+   ],
+   "uniqueNote": "同じ「往復するものが真ん中に来たら1回タップ」",
+   "uniqueGroup": "Q-1"
   },
   {
    "id": "sort",
@@ -2349,7 +3146,10 @@
    "ownerFinal": "no",
    "notes": [
     "第2弾で確認：ごはん／うんちの仕分けそのものが遊びのため、しるしは付けない"
-   ]
+   ],
+   "uniqueness": "unique",
+   "similarTo": [],
+   "uniqueNote": ""
   },
   {
    "id": "rhythm",
@@ -2364,7 +3164,10 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "unique",
+   "similarTo": [],
+   "uniqueNote": ""
   },
   {
    "id": "trace",
@@ -2379,7 +3182,12 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "watch",
+   "similarTo": [
+    "order"
+   ],
+   "uniqueNote": "一部類似：順番どおり（タップ vs なぞる）（Q）"
   },
   {
    "id": "pushbox",
@@ -2394,7 +3202,17 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "redesign",
+   "similarTo": [
+    "mash",
+    "lift",
+    "pet",
+    "tickle",
+    "pull"
+   ],
+   "uniqueNote": "同じ「くり返してメーターをためる」（向きだけ違う）",
+   "uniqueGroup": "Q-4"
   },
   {
    "id": "fish",
@@ -2409,7 +3227,16 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "redesign",
+   "similarTo": [
+    "button",
+    "umbrella",
+    "wait",
+    "holdlid"
+   ],
+   "uniqueNote": "同じ「合図を待って1回だけ」。まて・おさえろは判断がない",
+   "uniqueGroup": "Q-2"
   },
   {
    "id": "stack",
@@ -2424,7 +3251,16 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "redesign",
+   "similarTo": [
+    "stop",
+    "shutter",
+    "throw",
+    "cliff"
+   ],
+   "uniqueNote": "同じ「往復するものが真ん中に来たら1回タップ」",
+   "uniqueGroup": "Q-1"
   },
   {
    "id": "pair",
@@ -2439,7 +3275,13 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "watch",
+   "similarTo": [
+    "find",
+    "odd"
+   ],
+   "uniqueNote": "一部類似：ならんだ絵から1つさがす（Q）"
   },
   {
    "id": "doors",
@@ -2454,7 +3296,10 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "unique",
+   "similarTo": [],
+   "uniqueNote": ""
   },
   {
    "id": "sneak",
@@ -2469,7 +3314,10 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "unique",
+   "similarTo": [],
+   "uniqueNote": ""
   },
   {
    "id": "feather",
@@ -2484,7 +3332,12 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "watch",
+   "similarTo": [
+    "jump"
+   ],
+   "uniqueNote": "一部類似：タイミングよくくり返す（Q）"
   },
   {
    "id": "weather",
@@ -2499,7 +3352,16 @@
    "pr": null,
    "deploy": "none",
    "ownerFinal": "no",
-   "notes": []
+   "notes": [],
+   "uniqueness": "redesign",
+   "similarTo": [
+    "color",
+    "season",
+    "eat",
+    "partner"
+   ],
+   "uniqueNote": "同じ「言われた種類のものを1つタップ」",
+   "uniqueGroup": "Q-3"
   }
  ]
 }

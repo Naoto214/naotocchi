@@ -62,9 +62,11 @@ const DRIVERS = {
   hold: async (io, k) => { const p = await io.pad(); if (!p) return; const x = p.x + p.width * (k % 2 ? 0.8 : 0.2), y = p.y + p.height / 2; await io.touch('pointerdown', x, y); await io.wait(300); await io.touch('pointerup', x, y); const j = await io.button('[data-key="action"]'); if (j && k % 3 === 0) await io.tap(j.x + j.width / 2, j.y + j.height / 2); },
   // ボウリング: ボールから 上へ はらう(ときどき 立ち位置も うごかす)
   bowl: async (io, k) => { const c = await io.canvas(); if (!c) return; const x = c.x + c.width * (0.45 + 0.1 * ((k * 7) % 3 - 1)); await io.drag(x, c.y + c.height * 0.9, x + (k % 3 - 1) * 12, c.y + c.height * 0.35, 6); await io.wait(1500); },
+  // ゆきだるま(stack-snowman): 雪の 野原を 草かりの ように 行き来して 雪玉を ころがし、ときどき「のせる!」
+  roll: async (io, k) => { const c = await io.canvas(); if (!c) return; const row = k % 6, y = c.y + c.height * (0.06 + row * 0.11), a = row % 2 ? 0.9 : 0.1, x0 = c.x + c.width * a, x1 = c.x + c.width * (1 - a); await io.touch('pointerdown', x0, y); for (let i = 1; i <= 12; i++) { await io.wait(90); await io.touch('pointermove', x0 + (x1 - x0) * i / 12, y); } await io.touch('pointerup', x1, y); const j = await io.button('[data-key="action"]'); if (j && k % 3 === 2) await io.tap(j.x + j.width / 2, j.y + j.height / 2); },
   quick: async (io, k) => { const c = await io.canvas(); if (!c) return; const x = c.x + c.width * (0.2 + 0.6 * ((k * 41) % 11) / 11), y = c.y + c.height * (0.25 + 0.6 * ((k * 23) % 7) / 7); if (k % 3 === 2) await io.drag(x, y, c.x + c.width / 2, c.y + c.height * 0.25, 4); else await io.tap(x, y); },
 };
-const DRIVER_OF = {'fruit-slice': 'swipe', 'sushi-belt': 'tap', 'space-gunner-3d': 'tap', 'bowling-3d': 'bowl'};
+const DRIVER_OF = {'fruit-slice': 'swipe', 'sushi-belt': 'tap', 'space-gunner-3d': 'tap', 'bowling-3d': 'bowl', 'stack-snowman': 'roll'};
 // 押している間 動く 左右2分割パッド(hold)の ゲーム
 for (const id of ['downhill-snow', 'race-3d', 'street-fight', 'grand-prix-3d', 'jump-quest', 'baseball-batting', 'tennis-rally', 'lunar-lander', 'beach-volley']) DRIVER_OF[id] = 'hold';
 const driverOf = (id) => (id.startsWith('quick:') ? 'quick' : DRIVER_OF[id] || (/^(road-|p3-)/.test(id) ? 'halvesTap' : 'tap'));

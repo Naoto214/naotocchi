@@ -14,14 +14,15 @@ const {S} = require('../tools/minigame-audit/p3/scen.cjs');
 const avg = (m) => m.scores.reduce((a, b) => a + (b || 0), 0) / m.scores.length;
 const seeds = (n) => Array.from({length: n}, (_, i) => i + 1);
 
-test('つみあげタワー6本: 連打(0.15秒)は 30点未満、ゆれを 見て おとすと 100点', () => {
-  for (const id of ['stack-themed', 'stack-snowman', 'stack-harvest', 'stack-acorn', 'stack-sakura', 'stack-leaves']) {
+test('つみあげタワー5本: 連打(0.15秒)は 30点未満、ゆれを 見て おとすと 100点', () => {
+  // stack-snowman は 2026-12-29 に「雪玉ころがし」へ 再設計。採点は minigame-uniqueness-test.cjs
+  for (const id of ['stack-themed', 'stack-harvest', 'stack-acorn', 'stack-sakura', 'stack-leaves']) {
     const m = many(id, S[`${id} 連打0.15秒`].bot, {seeds: seeds(3)});
     assert.ok(m.scores.every((s) => s < 30), `${id} 連打 ${m.scores}`);
   }
   const good = many('stack-themed', sk.stackBot({tol: 3}), {seeds: seeds(3), step: 16});
   assert.deepEqual(good.scores, [100, 100, 100]);
-  const mid = many('stack-snowman', sk.stackBot({tol: 12}), {seeds: seeds(3), step: 16});
+  const mid = many('stack-harvest', sk.stackBot({tol: 12}), {seeds: seeds(3), step: 16});
   assert.ok(mid.scores.every((s) => s >= 90), `ふつう ${mid.scores}`);
 });
 

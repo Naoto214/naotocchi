@@ -1,0 +1,1085 @@
+{
+ ".github/workflows/minigame-quality.yml": {
+  "size": 2819,
+  "after": "afd2d2987f3bb23b07e01af8ada9ec3a1f9e11d8",
+  "before": "7b27b2e66fa72499d33da5bd3cbc0cc504ff01fd",
+  "reverse": [
+   [
+    1639,
+    1738,
+    "          node --test tests/minigame-quality-standards-test.cjs\n"
+   ],
+   [
+    751,
+    796,
+    ""
+   ]
+  ]
+ },
+ "conversation-postgame.js": {
+  "size": 84078,
+  "after": "bd2c7a2e9e5c7c29c6f29f01f7ce1b0344fa4763",
+  "before": "acf39935ceea5f4a795115d27858ad19900ed30e",
+  "reverse": [
+   [
+    13685,
+    14261,
+    "    unit('pg-snowman-neck', {games:['stack-snowman'], moments:['newBest', 'firstS'], bands:['great']}, [P('ゆきだるま、首が長くなった'), P('どこが頭か、本人にもわからない')]),\n    unit('pg-snowman-spare', {games:['stack-snowman'], moments:['plain', 'losingStreak'], bands:['bad']}, [P('切り落とした分で、もう一体できそう')]),\n    unit('pg-snowman-count', {games:['stack-snowman'], moments:['newBest', 'plain', 'firstClear'], bands:['great', 'mid'], with:'any'}, [T('何段できた?'), P('数えてたら、とけそうだった')]),\n"
+   ]
+  ]
+ },
+ "docs/minigame-quality/PROGRESS.md": {
+  "size": 36457,
+  "after": "5d2a1f744b1e7405b5897f2106fbe9f45e3cfecf",
+  "before": "dc3df1f4e36c8313a7ece8d30976fa9c371beec6",
+  "reverse": [
+   [
+    4577,
+    36457,
+    "| ID | 名前 | 本人プレイ | 発見された問題 | 実施した改善 | 水平展開 | 自動 | ブラウザ | PR | 本番 | 本番操作 | 実機 | 本人最終 |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| `road-themed` | ロードラン | ✅済 | 速すぎる（開始直後から最高速）<br>良い物・悪い物の区別がつきにくい<br>左右ボタンの反応が悪い（小さな矢印以外は無反応）<br>（調査）点数が物の数に依存<br>（本人 2026-12-16）後半もう少し速くてもよい<br>（本人 2026-12-23）絵の上を通ると加速・ジャンプなどバリエーションがほしい<br>（本人 2026-12-23）ここでもセリフを（レースの邪魔をしないように） | 序盤ゆっくり→徐々に速く・後半は2こ組<br>丸い光＋／赤トゲ✕のしるし・開始時の見本<br>左右2分割パッド（押した瞬間に1レーン）<br>点数を割合で計算<br>海テーマの景色から🐚（取る物と同じ絵）を除外<br>後半を速く（最高速26〜31・前半はほぼ同じ）<br>ブースト（オレンジの矢じるし）・ジャンプ（みどりのバネ）のパッド<br>キャラの顔とふきだしを左上の空に（声かけ） | — | ✅ | ✅ | #626・#636・#638 | ✅本番 | ✅ | 未実施 | 🔁要再確認 |\n| `stack-themed` | つみあげタワー | ✅済 | （本人 2026-12-16）少し単調<br>（調査）5〜6秒で崩れると記録・コインなし<br>（本人 2026-12-23）セリフは良い。もっと本編に合わせてばからしく面白く可愛く | キャラが空とぶくるまでタワーと一緒にのぼり声かけ<br>2回落として1だん積めば記録<br>ことばを本編のノリに（ばからしく可愛く）・2行のふきだし | — | ✅ | ✅ | #636・#638 | ✅本番 | ✅ | 未実施 | 🔁要再確認 |\n| `stack-snowman` | ゆきだるまタワー | — | （調査）5〜6秒で崩れると記録・コインなし | つみあげタワーと同じ本体：キャラの声かけ・すぐ崩れても記録<br>ことばを本編のノリに（つみあげタワーから） | stack-themedから | ✅ | ✅ | #636・#638 | ✅本番 | ✅ | 未実施 | 🔁要再確認 |\n| `falling-block-puzzle` | ブロックパズル | — | — | — | — | — | — | — | — | — | — | — |\n| `crane-game-3d` | クレーンゲーム | — | — | — | — | — | — | — | — | — | — | — |\n| `pinball-physics` | ピンボール | — | — | — | — | — | — | — | — | — | — | — |\n| `haunted-house-3d` | おばけやしき3D | — | — | — | — | — | — | — | — | — | — | — |\n| `bowling-3d` | ボウリング | — | （調査）左右がなぞる方式で、指を置いただけでは動かない | 押している間動く左右2分割パッド（hold） | road-themedから | ✅ | ✅ | #626 | ✅本番 | ✅ | 未実施 | 🔁要再確認 |\n| `archery-3d` | アーチェリー | — | — | — | — | — | — | — | — | — | — | — |\n| `breakout-classic` | ブロックくずし | — | — | — | — | — | — | — | — | — | — | — |\n| `dragDecorate-cake` | ケーキデコレーション | — | — | — | — | — | — | — | — | — | — | — |\n| `dragDecorate-bento` | おべんとうづくり | — | — | — | — | — | — | — | — | — | — | — |\n| `p3-space` | うちゅうフライト3D | — | — | ロードランと同じ本体：速さ・しるし・2分割パッド・点数<br>景色から星（取る物と同じ絵）を除外<br>声かけ（ロードランから。流れ星の予告を読むゲームなのでパッドはなし） | road-themedから | ✅ | ✅ | #626・#638 | ✅本番 | ✅ | 未実施 | 🔁要再確認 |\n| `p3-drive` | ハイウェイ3D | — | — | ロードランと同じ本体：速さ・しるし・2分割パッド・点数<br>後半の速さ（ロードランから）<br>パッド（ブースト・ジャンプ）と声かけ（ロードランから） | road-themedから | ✅ | ✅ | #626・#636・#638 | ✅本番 | ✅ | 未実施 | 🔁要再確認 |\n| `fp-dungeon` | ダンジョン3D | — | — | — | — | — | — | — | — | — | — | — |\n| `race-3d` | カーレース3D | — | （調査）左右がなぞる方式で、指を置いただけでは動かない | 押している間動く左右2分割パッド（hold） | road-themedから | ✅ | ✅ | #626 | ✅本番 | ✅ | 未実施 | 🔁要再確認 |\n| `rhythm-highway-3d` | リズムハイウェイ | — | — | — | — | — | — | — | — | — | — | — |\n| `tilt-maze-3d` | たまころがし迷路 | — | — | — | — | — | — | — | — | — | — | — |\n| `space-gunner-3d` | スペースガンナー | — | （調査・第2弾で対応）出現間隔・接近速度が開始直後から一定（Q-DF-1） | はじめは敵の間隔1.55倍・同時3機まで・接近0.7倍、終盤は0.9倍・6機・1.08倍 | road-themedから | ✅ | ✅ | #630 | ✅本番 | ✅ | 未実施 | 🔁要再確認 |\n| `mini-golf-physics` | ミニゴルフ | — | — | — | — | — | — | — | — | — | — | — |\n| `real-fishing` | ほんかくさかなつり | — | — | — | — | — | — | — | — | — | — | — |\n| `basketball-3d` | バスケ3D | — | — | — | — | — | — | — | — | — | — | — |\n| `pingpong-3d` | 卓球3D | — | — | — | — | — | — | — | — | — | — | — |\n| `chain-puzzle` | れんさパズル | — | — | — | — | — | — | — | — | — | — | — |\n| `street-fight` | かくとうバトル | — | （調査）左右がなぞる方式で、指を置いただけでは動かない | 押している間動く左右2分割パッド（hold） | road-themedから | ✅ | ✅ | #626 | ✅本番 | ✅ | 未実施 | 🔁要再確認 |\n| `free-kick-3d` | フリーキック | — | — | — | — | — | — | — | — | — | — | — |\n| `tower-defense` | タワーディフェンス | — | — | — | — | — | — | — | — | — | — | — |\n| `roguelike-dungeon` | ローグライク | — | — | — | — | — | — | — | — | — | — | — |\n| `grand-prix-3d` | グランプリ | — | （調査）左右がなぞる方式で、指を置いただけでは動かない | 押している間動く左右2分割パッド（hold） | road-themedから | ✅ | ✅ | #626 | ✅本番 | ✅ | 未実施 | 🔁要再確認 |\n| `sky-shooter` | スカイシューター | — | — | — | — | — | — | — | — | — | — | — |\n| `jump-quest` | ジャンプクエスト | — | （調査）左右がなぞる方式で、指を置いただけでは動かない | 押している間動く左右2分割パッド（hold） | road-themedから | ✅ | ✅ | #626 | ✅本番 | ✅ | 未実施 | 🔁要再確認 |\n| `push-puzzle` | そうこばん | — | — | — | — | — | — | — | — | — | — | — |\n| `reversi-6` | オセロ | — | — | — | — | — | — | — | — | — | — | — |\n| `billiards-6` | ビリヤード | — | — | — | — | — | — | — | — | — | — | — |\n| `animal-shogi` | どうぶつしょうぎ | — | — | — | — | — | — | — | — | — | — | — |\n| `minesweeper-8` | マインスイーパー | — | — | — | — | — | — | — | — | — | — | — |\n| `snake-classic` | スネーク | — | — | — | — | — | — | — | — | — | — | — |\n| `baseball-batting` | やきゅう | — | （調査）左右がなぞる方式で、指を置いただけでは動かない | 押している間動く左右2分割パッド（hold） | road-themedから | ✅ | ✅ | #626 | ✅本番 | ✅ | 未実施 | 🔁要再確認 |\n| `ring-flight-3d` | リングフライト3D | — | — | — | — | — | — | — | — | — | — | — |\n| `bubble-shooter` | バブルシューター | — | — | — | — | — | — | — | — | — | — | — |\n| `catapult-castle` | カタパルト | — | — | — | — | — | — | — | — | — | — | — |\n| `connect-four` | コネクトフォー | — | — | — | — | — | — | — | — | — | — | — |\n| `puzzle-2048` | 2048 | — | — | — | — | — | — | — | — | — | — | — |\n| `frogger-road` | かえるのおうちがえり | — | — | — | — | — | — | — | — | — | — | — |\n| `ski-jump` | スキージャンプ | — | — | — | — | — | — | — | — | — | — | — |\n| `air-hockey` | エアホッケー | — | — | — | — | — | — | — | — | — | — | — |\n| `submarine-3d` | サブマリン3D | — | （調査）取る物と避ける物の凡例なし（Q-VI-1・軽度） | — | — | — | — | — | — | — | — | — |\n| `match-3` | フルーツマッチ3 | — | — | — | — | — | — | — | — | — | — | — |\n| `gomoku-9` | 五目ならべ | — | — | — | — | — | — | — | — | — | — | — |\n| `tank-battle` | タンクバトル | — | — | — | — | — | — | — | — | — | — | — |\n| `tennis-rally` | テニス | — | （調査）左右がなぞる方式で、指を置いただけでは動かない | 押している間動く左右2分割パッド（hold） | road-themedから | ✅ | ✅ | #626 | ✅本番 | ✅ | 未実施 | 🔁要再確認 |\n| `picross-5` | ピクロス | — | — | — | — | — | — | — | — | — | — | — |\n| `darts-board` | ダーツ | — | — | — | — | — | — | — | — | — | — | — |\n| `hang-glider-3d` | ハンググライダー3D | — | — | — | — | — | — | — | — | — | — | — |\n| `bomber-maze` | ボンバー | — | — | — | — | — | — | — | — | — | — | — |\n| `blackjack-21` | ブラックジャック | — | — | — | — | — | — | — | — | — | — | — |\n| `pipe-connect` | パイプつなぎ | — | — | — | — | — | — | — | — | — | — | — |\n| `fruit-slice` | フルーツ斬り | — | （調査・第2弾で対応）💣と果物の区別が赤い点だけ（Q-VI-1）<br>（調査・第2弾で対応）開始直後から一定の速さ（Q-DF-1） | 💣に赤いトゲの輪＋✕（小さな赤い点をやめた）<br>はじめは1こずつゆっくり、間隔・同時数を時間で上げる（終盤は以前より少し速い）<br>💣は開始直後だけ出さず、割合は下げない（雑ななぞりが得にならないよう確認） | road-themedから | ✅ | ✅ | #630 | ✅本番 | ✅ | 未実施 | 🔁要再確認 |\n| `track-field` | りくじょう | — | — | — | — | — | — | — | — | — | — | — |\n| `voxel-mine` | ボクセルマイニング | — | — | — | — | — | — | — | — | — | — | — |\n| `sushi-belt` | かいてんずし | — | （調査・第2弾で対応）必要な皿・わさびの強調なし、皿のふち色が無意味（Q-VI-1） | 注文にある皿は下が金色に光り、ふちも金色<br>🌶わさびに赤いトゲの輪＋✕<br>動く皿のタップ判定を広く（半径26→32） | road-themedから | ✅ | ✅ | #630 | ✅本番 | ✅ | 未実施 | 🔁要再確認 |\n| `asteroids-classic` | アステロイド | — | — | — | — | — | — | — | — | — | — | — |\n| `yacht-dice` | ヨット | — | — | — | — | — | — | — | — | — | — | — |\n| `lights-out` | ライツアウト | — | — | — | — | — | — | — | — | — | — | — |\n| `doodle-jump` | ぴょんぴょんジャンプ | — | — | — | — | — | — | — | — | — | — | — |\n| `curling-ice` | カーリング | — | — | — | — | — | — | — | — | — | — | — |\n| `jenga-tower` | ジェンガ | — | — | — | — | — | — | — | — | — | — | — |\n| `line-trace` | せんなぞり | — | — | — | — | — | — | — | — | — | — | — |\n| `checkers-6` | チェッカー | — | — | — | — | — | — | — | — | — | — | — |\n| `memory-cards` | しんけいすいじゃく | — | — | — | — | — | — | — | — | — | — | — |\n| `halfpipe-skate` | ハーフパイプ | — | — | — | — | — | — | — | — | — | — | — |\n| `domino-run` | ドミノたおし | — | — | — | — | — | — | — | — | — | — | — |\n| `sudoku-mini` | ナンプレ | — | — | — | — | — | — | — | — | — | — | — |\n| `mancala-kalah` | マンカラ | — | — | — | — | — | — | — | — | — | — | — |\n| `plane-landing` | ひこうき着陸 | — | — | — | — | — | — | — | — | — | — | — |\n| `dot-eater` | ドットイーター | — | — | — | — | — | — | — | — | — | — | — |\n| `missile-command` | ミサイルコマンド | — | — | — | — | — | — | — | — | — | — | — |\n| `area-claim` | じんとり | — | — | — | — | — | — | — | — | — | — | — |\n| `solitaire-klondike` | ソリティア | — | — | — | — | — | — | — | — | — | — | — |\n| `hit-blow` | ヒット&ブロー | — | — | — | — | — | — | — | — | — | — | — |\n| `lunar-lander` | ルナランダー | — | （調査）左右がなぞる方式で、指を置いただけでは動かない | 押している間動く左右2分割パッド（hold） | road-themedから | ✅ | ✅ | #626 | ✅本番 | ✅ | 未実施 | 🔁要再確認 |\n| `shanghai-tiles` | 上海 | — | — | — | — | — | — | — | — | — | — | — |\n| `beach-volley` | ビーチバレー | — | （調査）左右がなぞる方式で、指を置いただけでは動かない | 押している間動く左右2分割パッド（hold） | road-themedから | ✅ | ✅ | #626 | ✅本番 | ✅ | 未実施 | 🔁要再確認 |\n| `slide-puzzle` | スライドパズル | — | — | — | — | — | — | — | — | — | — | — |\n| `sugoroku-race` | すごろく | — | — | — | — | — | — | — | — | — | — | — |\n| `takoyaki-grill` | たこやきやさん | — | — | — | — | — | — | — | — | — | — | — |\n| `road-city` | とかいラン | — | — | ロードランと同じ本体：速さ・しるし・2分割パッド・点数<br>後半の速さ（ロードランから）<br>パッド（ブースト・ジャンプ）と声かけ（ロードランから） | road-themedから | ✅ | ✅ | #626・#636・#638 | ✅本番 | ✅ | 未実施 | 🔁要再確認 |\n| `stack-harvest` | しゅうかくタワー | — | （調査）5〜6秒で崩れると記録・コインなし | つみあげタワーと同じ本体：キャラの声かけ・すぐ崩れても記録<br>ことばを本編のノリに（つみあげタワーから） | stack-themedから | ✅ | ✅ | #636・#638 | ✅本番 | ✅ | 未実施 | 🔁要再確認 |\n| `stack-acorn` | きのみタワー | — | （調査）5〜6秒で崩れると記録・コインなし | つみあげタワーと同じ本体：キャラの声かけ・すぐ崩れても記録<br>ことばを本編のノリに（つみあげタワーから） | stack-themedから | ✅ | ✅ | #636・#638 | ✅本番 | ✅ | 未実施 | 🔁要再確認 |\n| `downhill-mountain` | やまの岩場のぼり | — | （訂正）第1弾の調査メモは誤り：現在はロッククライミングで🌲は出ない | — | — | — | — | — | — | — | — | — |\n| `downhill-snow` | ゆきのゲレンデ | — | （調査・第2弾で対応）左右がなぞる方式で、指を置いただけでは動かない<br>（調査・第2弾で対応）障害物の🌲が景色の🌲と同じ絵（Q-VI-2） | 押している間動く左右2分割パッド（hold）<br>コース上の木・岩にだけ赤いトゲの輪（景色の🌲と区別） | road-themedから | ✅ | ✅ | #630 | ✅本番 | ✅ | 未実施 | 🔁要再確認 |\n| `fishing-sea` | うみのさかなつり | — | — | — | — | — | — | — | — | — | — | — |\n| `fishing-deepsea` | しんかいフィッシング | — | — | — | — | — | — | — | — | — | — | — |\n| `fishing-river` | みずべのさかなつり | — | — | — | — | — | — | — | — | — | — | — |\n| `road-jungle` | ジャングルラン | — | — | ロードランと同じ本体：速さ・しるし・2分割パッド・点数<br>後半の速さ（ロードランから）<br>パッド（ブースト・ジャンプ）と声かけ（ロードランから） | road-themedから | ✅ | ✅ | #626・#636・#638 | ✅本番 | ✅ | 未実施 | 🔁要再確認 |\n| `road-desert` | さばくラン | — | — | ロードランと同じ本体：速さ・しるし・2分割パッド・点数<br>後半の速さ（ロードランから）<br>パッド（ブースト・ジャンプ）と声かけ（ロードランから） | road-themedから | ✅ | ✅ | #626・#636・#638 | ✅本番 | ✅ | 未実施 | 🔁要再確認 |\n| `stack-sakura` | さくらタワー | — | （調査）5〜6秒で崩れると記録・コインなし | つみあげタワーと同じ本体：キャラの声かけ・すぐ崩れても記録<br>ことばを本編のノリに（つみあげタワーから） | stack-themedから | ✅ | ✅ | #636・#638 | ✅本番 | ✅ | 未実施 | 🔁要再確認 |\n| `ring-flight-summer` | なつのうみフライト | — | — | — | — | — | — | — | — | — | — | — |\n| `stack-leaves` | おちばタワー | — | （調査）5〜6秒で崩れると記録・コインなし | つみあげタワーと同じ本体：キャラの声かけ・すぐ崩れても記録<br>ことばを本編のノリに（つみあげタワーから） | stack-themedから | ✅ | ✅ | #636・#638 | ✅本番 | ✅ | 未実施 | 🔁要再確認 |\n| `curling-winter` | ふゆのカーリング大会 | — | — | — | — | — | — | — | — | — | — | — |\n| `eat` | たべろ！（Q） | — | （調査・第2弾で対応）食べ物と💩🪨🧦に同じ白い輪（Q-VI-1） | 食べ物に＋の輪、うんち・石・くつ下に赤いトゲの輪（通常ゲームと同じしるし） | road-themedから | ✅ | ✅ | #630 | ✅本番 | ✅ | 未実施 | 🔁要再確認 |\n| `dodge` | よけろ！（Q） | — | — | — | — | — | — | — | — | — | — | — |\n| `catch` | つかまえろ！（Q） | — | — | — | — | — | — | — | — | — | — | — |\n| `mash` | れんだ！（Q） | — | — | — | — | — | — | — | — | — | — | — |\n| `clean` | そうじしろ！（Q） | — | — | — | — | — | — | — | — | — | — | — |\n| `stop` | とめろ！（Q） | — | — | — | — | — | — | — | — | — | — | — |\n| `swipe` | スワイプ！（Q） | — | — | — | — | — | — | — | — | — | — | — |\n| `medicine` | くすりをのませろ！（Q） | — | — | — | — | — | — | — | — | — | — | — |\n| `find` | さがせ！（Q） | — | — | — | — | — | — | — | — | — | — | — |\n| `charge` | ためて…はなせ！（Q） | — | — | — | — | — | — | — | — | — | — | — |\n| `partner` | こいびとは？（Q） | — | — | — | — | — | — | — | — | — | — | — |\n| `season` | きせつは？（Q） | — | — | — | — | — | — | — | — | — | — | — |\n| `jump` | とべ！（Q） | — | — | — | — | — | — | — | — | — | — | — |\n| `pull` | ひっぱれ！（Q） | — | — | — | — | — | — | — | — | — | — | — |\n| `pet` | なでろ！（Q） | — | — | — | — | — | — | — | — | — | — | — |\n| `button` | みどりでおせ！（Q） | — | — | — | — | — | — | — | — | — | — | — |\n| `flames` | けせ！（Q） | — | — | — | — | — | — | — | — | — | — | — |\n| `coins` | あつめろ！（Q） | — | （調査・第2弾で対応）🪙と💩が同じ大きさ・しるしなし（Q-VI-1） | 🪙に＋の輪、💩に赤いトゲの輪 | road-themedから | ✅ | ✅ | #630 | ✅本番 | ✅ | 未実施 | 🔁要再確認 |\n| `cliff` | とまれ！（Q） | — | — | — | — | — | — | — | — | — | — | — |\n| `throw` | なげろ！（Q） | — | — | — | — | — | — | — | — | — | — | — |\n| `knock` | たたけ！（Q） | — | — | — | — | — | — | — | — | — | — | — |\n| `wait` | まて！（Q） | — | — | — | — | — | — | — | — | — | — | — |\n| `flee` | にげろ！（Q） | — | — | — | — | — | — | — | — | — | — | — |\n| `mole` | でたらたたけ！（Q） | — | （調査・第2弾で対応）たたかない🌷の見分けが絵文字だけ（Q-VI-1） | たたく💩に＋の輪、たたかない🌷に赤いトゲの輪 | road-themedから | ✅ | ✅ | #630 | ✅本番 | ✅ | 未実施 | 🔁要再確認 |\n| `slice` | きれ！（Q） | — | — | — | — | — | — | — | — | — | — | — |\n| `guard` | まもれ！（Q） | — | — | — | — | — | — | — | — | — | — | — |\n| `bento` | つめろ！（Q） | — | （調査・第2弾で対応）入れてはいけない💩が絵文字だけ（Q-VI-1） | 入れない💩に赤いトゲの輪 | road-themedから | ✅ | ✅ | #630 | ✅本番 | ✅ | 未実施 | 🔁要再確認 |\n| `spin` | まわせ！（Q） | — | — | — | — | — | — | — | — | — | — | — |\n| `lift` | もちあげろ！（Q） | — | — | — | — | — | — | — | — | — | — | — |\n| `tickle` | くすぐれ！（Q） | — | — | — | — | — | — | — | — | — | — | — |\n| `balance` | バランス！（Q） | — | — | — | — | — | — | — | — | — | — | — |\n| `color` | いろは？（Q） | — | — | — | — | — | — | — | — | — | — | — |\n| `count` | いくつ？（Q） | — | — | — | — | — | — | — | — | — | — | — |\n| `bigger` | おおきいほう！（Q） | — | — | — | — | — | — | — | — | — | — | — |\n| `odd` | ちがうの！（Q） | — | — | — | — | — | — | — | — | — | — | — |\n| `order` | じゅんばんに！（Q） | — | — | — | — | — | — | — | — | — | — | — |\n| `holdlid` | おさえろ！（Q） | — | — | — | — | — | — | — | — | — | — | — |\n| `umbrella` | あめがきたらかさ！（Q） | — | — | — | — | — | — | — | — | — | — | — |\n| `shutter` | とれ！（Q） | — | — | — | — | — | — | — | — | — | — | — |\n| `sort` | ごはんはひだり！（Q） | — | — | — | — | — | — | — | — | — | — | — |\n| `rhythm` | リズム！（Q） | — | — | — | — | — | — | — | — | — | — | — |\n| `trace` | なぞれ！（Q） | — | — | — | — | — | — | — | — | — | — | — |\n| `pushbox` | おしだせ！（Q） | — | — | — | — | — | — | — | — | — | — | — |\n| `fish` | ひいたら つれ！（Q） | — | — | — | — | — | — | — | — | — | — | — |\n| `stack` | つめ！（Q） | — | — | — | — | — | — | — | — | — | — | — |\n| `pair` | おなじの！（Q） | — | — | — | — | — | — | — | — | — | — | — |\n| `doors` | どっち？（Q） | — | — | — | — | — | — | — | — | — | — | — |\n| `sneak` | そっとはこべ！（Q） | — | — | — | — | — | — | — | — | — | — | — |\n| `feather` | ふけ！（Q） | — | — | — | — | — | — | — | — | — | — | — |\n| `weather` | てんきは？（Q） | — | — | — | — | — | — | — | — | — | — | — |\n"
+   ],
+   [
+    1152,
+    1306,
+    ""
+   ]
+  ]
+ },
+ "docs/minigame-quality/STANDARDS.md": {
+  "size": 31216,
+  "after": "da981f9da2548f4549287e3a5811da19d40ff039",
+  "before": "f93036a9c51b23246db42f9c509663367a793fa4",
+  "reverse": [
+   [
+    29207,
+    31216,
+    ""
+   ],
+   [
+    19869,
+    20016,
+    ""
+   ],
+   [
+    13587,
+    15762,
+    ""
+   ],
+   [
+    2773,
+    2840,
+    ""
+   ]
+  ]
+ },
+ "docs/minigame-quality/progress.json": {
+  "size": 83086,
+  "after": "2d407e49babcf62cd0147eb515b03d2c59d094e6",
+  "before": "3ac4125876bc6beef8eefc9e6ab680748781587f",
+  "reverse": [
+   [
+    82856,
+    83077,
+    "   \"notes\": []\n"
+   ],
+   [
+    82431,
+    82583,
+    "   \"notes\": []\n"
+   ],
+   [
+    82081,
+    82164,
+    "   \"notes\": []\n"
+   ],
+   [
+    81721,
+    81804,
+    "   \"notes\": []\n"
+   ],
+   [
+    81289,
+    81453,
+    "   \"notes\": []\n"
+   ],
+   [
+    80786,
+    81019,
+    "   \"notes\": []\n"
+   ],
+   [
+    80269,
+    80521,
+    "   \"notes\": []\n"
+   ],
+   [
+    79743,
+    79992,
+    "   \"notes\": []\n"
+   ],
+   [
+    79307,
+    79470,
+    "   \"notes\": []\n"
+   ],
+   [
+    78956,
+    79039,
+    "   \"notes\": []\n"
+   ],
+   [
+    78614,
+    78687,
+    "   ]\n"
+   ],
+   [
+    77974,
+    78205,
+    "   \"notes\": []\n"
+   ],
+   [
+    77459,
+    77707,
+    "   \"notes\": []\n"
+   ],
+   [
+    76924,
+    77173,
+    "   \"notes\": []\n"
+   ],
+   [
+    76488,
+    76651,
+    "   \"notes\": []\n"
+   ],
+   [
+    76046,
+    76211,
+    "   \"notes\": []\n"
+   ],
+   [
+    75694,
+    75777,
+    "   \"notes\": []\n"
+   ],
+   [
+    75333,
+    75416,
+    "   \"notes\": []\n"
+   ],
+   [
+    74756,
+    75065,
+    "   \"notes\": []\n"
+   ],
+   [
+    74405,
+    74488,
+    "   \"notes\": []\n"
+   ],
+   [
+    73882,
+    74132,
+    "   \"notes\": []\n"
+   ],
+   [
+    73358,
+    73610,
+    "   \"notes\": []\n"
+   ],
+   [
+    73002,
+    73085,
+    "   \"notes\": []\n"
+   ],
+   [
+    72438,
+    72735,
+    "   \"prodTest\": \"pass\"\n"
+   ],
+   [
+    71823,
+    71990,
+    "   \"notes\": []\n"
+   ],
+   [
+    71411,
+    71555,
+    "   \"notes\": []\n"
+   ],
+   [
+    70971,
+    71146,
+    "   \"prodTest\": \"pass\"\n"
+   ],
+   [
+    70301,
+    70481,
+    "   \"notes\": []\n"
+   ],
+   [
+    69782,
+    70034,
+    "   \"notes\": []\n"
+   ],
+   [
+    69435,
+    69518,
+    "   \"notes\": []\n"
+   ],
+   [
+    68934,
+    69167,
+    "   \"notes\": []\n"
+   ],
+   [
+    68421,
+    68666,
+    "   \"notes\": []\n"
+   ],
+   [
+    67959,
+    68153,
+    "   \"prodTest\": \"pass\"\n"
+   ],
+   [
+    67334,
+    67500,
+    "   \"notes\": []\n"
+   ],
+   [
+    66732,
+    67068,
+    "   \"notes\": []\n"
+   ],
+   [
+    66201,
+    66454,
+    "   \"notes\": []\n"
+   ],
+   [
+    65671,
+    65935,
+    "   \"notes\": []\n"
+   ],
+   [
+    65246,
+    65401,
+    "   \"notes\": []\n"
+   ],
+   [
+    64760,
+    64982,
+    "   \"notes\": []\n"
+   ],
+   [
+    64267,
+    64488,
+    "   \"notes\": []\n"
+   ],
+   [
+    63908,
+    63991,
+    "   \"notes\": []\n"
+   ],
+   [
+    63463,
+    63627,
+    "   \"notes\": []\n"
+   ],
+   [
+    62995,
+    63196,
+    "   \"notes\": []\n"
+   ],
+   [
+    62444,
+    62709,
+    "   \"notes\": []\n"
+   ],
+   [
+    61853,
+    62173,
+    "   \"notes\": []\n"
+   ],
+   [
+    61442,
+    61586,
+    "   \"notes\": []\n"
+   ],
+   [
+    60830,
+    61168,
+    "   \"notes\": []\n"
+   ],
+   [
+    60406,
+    60563,
+    "   ]\n"
+   ],
+   [
+    59806,
+    59993,
+    "   \"notes\": []\n"
+   ],
+   [
+    59306,
+    59538,
+    "   \"prodTest\": \"pass\"\n"
+   ],
+   [
+    58618,
+    58790,
+    "   \"notes\": []\n"
+   ],
+   [
+    58002,
+    58322,
+    "   \"prodTest\": \"pass\"\n"
+   ],
+   [
+    57218,
+    57441,
+    "   \"notes\": []\n"
+   ],
+   [
+    56601,
+    56921,
+    "   \"prodTest\": \"pass\"\n"
+   ],
+   [
+    55718,
+    56040,
+    "   \"prodTest\": \"pass\"\n"
+   ],
+   [
+    54843,
+    55165,
+    "   \"prodTest\": \"pass\"\n"
+   ],
+   [
+    53992,
+    54284,
+    "   \"notes\": []\n"
+   ],
+   [
+    53410,
+    53700,
+    "   \"notes\": []\n"
+   ],
+   [
+    52819,
+    53113,
+    "   \"notes\": []\n"
+   ],
+   [
+    52295,
+    52532,
+    "   \"prodTest\": \"pass\"\n"
+   ],
+   [
+    51468,
+    51617,
+    "   \"notes\": []\n"
+   ],
+   [
+    50742,
+    51063,
+    "   \"prodTest\": \"pass\"\n"
+   ],
+   [
+    49863,
+    50182,
+    "   \"prodTest\": \"pass\"\n"
+   ],
+   [
+    48971,
+    49295,
+    "   \"prodTest\": \"pass\"\n"
+   ],
+   [
+    48268,
+    48420,
+    "   \"notes\": []\n"
+   ],
+   [
+    47898,
+    47981,
+    "   \"notes\": []\n"
+   ],
+   [
+    47538,
+    47621,
+    "   \"notes\": []\n"
+   ],
+   [
+    47036,
+    47253,
+    "   \"prodTest\": \"pass\"\n"
+   ],
+   [
+    46397,
+    46563,
+    "   \"notes\": []\n"
+   ],
+   [
+    45938,
+    46125,
+    "   \"prodTest\": \"pass\"\n"
+   ],
+   [
+    45382,
+    45465,
+    "   \"notes\": []\n"
+   ],
+   [
+    45020,
+    45103,
+    "   \"notes\": []\n"
+   ],
+   [
+    44652,
+    44735,
+    "   \"notes\": []\n"
+   ],
+   [
+    44197,
+    44378,
+    "   \"notes\": []\n"
+   ],
+   [
+    43823,
+    43906,
+    "   \"notes\": []\n"
+   ],
+   [
+    43362,
+    43541,
+    "   \"notes\": []\n"
+   ],
+   [
+    42996,
+    43079,
+    "   \"notes\": []\n"
+   ],
+   [
+    42636,
+    42719,
+    "   \"notes\": []\n"
+   ],
+   [
+    42278,
+    42361,
+    "   \"notes\": []\n"
+   ],
+   [
+    41830,
+    41998,
+    "   \"notes\": []\n"
+   ],
+   [
+    41378,
+    41546,
+    "   \"notes\": []\n"
+   ],
+   [
+    41004,
+    41087,
+    "   \"notes\": []\n"
+   ],
+   [
+    40644,
+    40727,
+    "   \"notes\": []\n"
+   ],
+   [
+    40284,
+    40367,
+    "   \"notes\": []\n"
+   ],
+   [
+    39748,
+    40009,
+    "   \"notes\": []\n"
+   ],
+   [
+    39387,
+    39470,
+    "   \"notes\": []\n"
+   ],
+   [
+    38935,
+    39094,
+    "   \"notes\": []\n"
+   ],
+   [
+    38523,
+    38655,
+    "   \"notes\": []\n"
+   ],
+   [
+    38169,
+    38252,
+    "   \"notes\": []\n"
+   ],
+   [
+    37792,
+    37882,
+    "   \"prodTest\": \"pass\"\n"
+   ],
+   [
+    37092,
+    37175,
+    "   \"notes\": []\n"
+   ],
+   [
+    36632,
+    36803,
+    "   \"notes\": []\n"
+   ],
+   [
+    36264,
+    36354,
+    "   \"prodTest\": \"pass\"\n"
+   ],
+   [
+    35295,
+    35452,
+    "   \"notes\": []\n"
+   ],
+   [
+    34883,
+    35013,
+    "   \"notes\": []\n"
+   ],
+   [
+    34412,
+    34595,
+    "   \"notes\": []\n"
+   ],
+   [
+    33898,
+    34137,
+    "   \"notes\": []\n"
+   ],
+   [
+    33399,
+    33606,
+    "   \"notes\": []\n"
+   ],
+   [
+    33044,
+    33127,
+    "   \"notes\": []\n"
+   ],
+   [
+    32468,
+    32771,
+    "   \"prodTest\": \"pass\"\n"
+   ],
+   [
+    31821,
+    32004,
+    "   \"notes\": []\n"
+   ],
+   [
+    31383,
+    31540,
+    "   \"notes\": []\n"
+   ],
+   [
+    31025,
+    31108,
+    "   \"notes\": []\n"
+   ],
+   [
+    30520,
+    30744,
+    "   ]\n"
+   ],
+   [
+    29826,
+    30012,
+    "   \"notes\": []\n"
+   ],
+   [
+    29372,
+    29546,
+    "   \"notes\": []\n"
+   ],
+   [
+    29008,
+    29091,
+    "   \"notes\": []\n"
+   ],
+   [
+    28631,
+    28714,
+    "   \"notes\": []\n"
+   ],
+   [
+    28211,
+    28364,
+    "   \"notes\": []\n"
+   ],
+   [
+    27736,
+    27926,
+    "   \"notes\": []\n"
+   ],
+   [
+    27371,
+    27454,
+    "   \"notes\": []\n"
+   ],
+   [
+    26763,
+    27081,
+    "   \"notes\": []\n"
+   ],
+   [
+    26384,
+    26474,
+    "   \"prodTest\": \"pass\"\n"
+   ],
+   [
+    25830,
+    25913,
+    "   \"notes\": []\n"
+   ],
+   [
+    25470,
+    25553,
+    "   \"notes\": []\n"
+   ],
+   [
+    25098,
+    25181,
+    "   \"notes\": []\n"
+   ],
+   [
+    24639,
+    24810,
+    "   \"notes\": []\n"
+   ],
+   [
+    24278,
+    24361,
+    "   \"notes\": []\n"
+   ],
+   [
+    23925,
+    24008,
+    "   \"notes\": []\n"
+   ],
+   [
+    23557,
+    23647,
+    "   \"prodTest\": \"pass\"\n"
+   ],
+   [
+    22997,
+    23080,
+    "   \"notes\": []\n"
+   ],
+   [
+    22206,
+    22710,
+    "   \"prodTest\": \"pass\"\n"
+   ],
+   [
+    21652,
+    21735,
+    "   \"notes\": []\n"
+   ],
+   [
+    21282,
+    21365,
+    "   \"notes\": []\n"
+   ],
+   [
+    20777,
+    20990,
+    "   \"notes\": []\n"
+   ],
+   [
+    20405,
+    20495,
+    "   \"prodTest\": \"pass\"\n"
+   ],
+   [
+    19743,
+    19929,
+    "   \"notes\": []\n"
+   ],
+   [
+    19276,
+    19461,
+    "   \"notes\": []\n"
+   ],
+   [
+    18922,
+    19005,
+    "   \"notes\": []\n"
+   ],
+   [
+    18267,
+    18646,
+    "   \"notes\": []\n"
+   ],
+   [
+    17811,
+    17976,
+    "   \"notes\": []\n"
+   ],
+   [
+    17339,
+    17527,
+    "   \"prodTest\": \"pass\"\n"
+   ],
+   [
+    16714,
+    16797,
+    "   \"notes\": []\n"
+   ],
+   [
+    16343,
+    16426,
+    "   \"notes\": []\n"
+   ],
+   [
+    15774,
+    16050,
+    "   \"prodTest\": \"pass\"\n"
+   ],
+   [
+    15095,
+    15307,
+    "   \"notes\": []\n"
+   ],
+   [
+    14491,
+    14816,
+    "   \"prodTest\": \"pass\"\n"
+   ],
+   [
+    13614,
+    13939,
+    "   \"prodTest\": \"pass\"\n"
+   ],
+   [
+    12701,
+    13030,
+    "   \"notes\": []\n"
+   ],
+   [
+    12163,
+    12407,
+    "   \"notes\": []\n"
+   ],
+   [
+    11680,
+    11864,
+    "   \"notes\": []\n"
+   ],
+   [
+    10984,
+    11391,
+    "   \"notes\": []\n"
+   ],
+   [
+    10396,
+    10704,
+    "   \"prodTest\": \"pass\"\n"
+   ],
+   [
+    9636,
+    9928,
+    "   \"notes\": []\n"
+   ],
+   [
+    9163,
+    9348,
+    "   \"notes\": []\n"
+   ],
+   [
+    8798,
+    8881,
+    "   \"notes\": []\n"
+   ],
+   [
+    8334,
+    8512,
+    "   \"notes\": []\n"
+   ],
+   [
+    7426,
+    8041,
+    "   \"prodTest\": \"pass\"\n"
+   ],
+   [
+    6452,
+    6858,
+    "   \"prodTest\": \"pass\"\n"
+   ],
+   [
+    5131,
+    5689,
+    "   \"prodTest\": \"pass\"\n"
+   ]
+  ]
+ },
+ "games.js": {
+  "size": 1091870,
+  "after": "a6ccaa2f70ecc057c2d077757c35e80e29b7ad64",
+  "before": "df9cfae145b4942b866bf7c675ba89014a60723e",
+  "reverse": [
+   [
+    88955,
+    89333,
+    "    mg('stack-snowman', makeStackGame({\n      title: 'ゆきだるまタワー!丸く重ねよう',\n      blockEmoji: '⚪',\n      palette: ['#ffffff', '#f0f8ff', '#e6f2ff', '#f5fbff', '#ffffff', '#eef7ff', '#f8fcff'],\n      outline: 'rgba(40,70,120,.6)', // Phase 5: 白い 雪玉が 空や 雲に とけこまない ように ふちどり\n    })),\n"
+   ],
+   [
+    67026,
+    87924,
+    ""
+   ]
+  ]
+ },
+ "index.html": {
+  "size": 73934,
+  "after": "40d18d95fbd2e5ccf14e094a9afb39e64bdfc344",
+  "before": "f0b2c2b94c0d63c842f2374d95b12c213806b325",
+  "reverse": [
+   [
+    73257,
+    73308,
+    "  <script src=\"script.js?v=af14b18e2b3b\"></script>\n"
+   ],
+   [
+    72684,
+    72750,
+    "  <script src=\"conversation-postgame.js?v=83e7e8f6dbba\"></script>\n"
+   ],
+   [
+    71590,
+    71640,
+    "  <script src=\"games.js?v=5caf7c6b5030\"></script>\n"
+   ]
+  ]
+ },
+ "package.json": {
+  "size": 8522,
+  "after": "eaf16fe8c03403a922031eb6827756b41c657380",
+  "before": "ac1d0f5d04048ff89b70301d5d18f1bf20ccb2a6",
+  "reverse": [
+   [
+    121,
+    8444,
+    "    \"test\": \"node --test tests/meguru-world-atmosphere.test.mjs tests/maze-routes-test.cjs tests/home-ambience-current.test.mjs tests/transform-new-badge-test.cjs tests/home-production-comments-v7-test.cjs tests/home-production-notice-v6-test.cjs && node --test tests/home-production-birth-test.cjs tests/menu-12-test.cjs tests/story-navigation-test.cjs tests/individuality-test.cjs tests/individuality-runtime-test.cjs && node --test tests/home-participant-speaker-test.cjs tests/home-manual-dialogue-test.cjs tests/home-terrain-conversation-test.cjs tests/home-social-approach-test.cjs tests/home-frame-measurement-test.cjs tests/social-expression-integration-test.cjs tests/relationship-free-life-test.cjs tests/relationship-free-life-runtime-test.cjs && node tests/smoke-test.js && node tests/dialogue-test.js && node tests/visual-qa-test.cjs && node --test tests/character-expression-complete-test.cjs tests/meguru-default-3d-test.cjs tests/motion-v2-test.cjs tests/motion-l2-test.cjs tests/item-art-unification-test.cjs tests/naoto-lantern-ring-test.cjs tests/naoto-crown-test.cjs tests/consumables-v2-migration-test.cjs tests/consumables-v2-eggs-test.cjs tests/consumables-v2-life-test.cjs tests/consumables-v2-forms-test.cjs tests/consumables-v2-encounters-test.cjs tests/movie-test.cjs tests/clownfish-romance-test.cjs tests/local-scenery-test.cjs tests/world-scene-test.cjs tests/minigame-lifecycle-test.cjs tests/minigame-phase1-core-test.cjs tests/minigame-phase1-locks-generators-test.cjs tests/minigame-phase1-timing-display-test.cjs tests/minigame-phase1-wording-test.cjs tests/minigame-phase2-scoring-test.cjs tests/minigame-phase2-space-meteor-test.cjs tests/minigame-quality-standards-test.cjs tests/minigame-phase2-fishing-sea-test.cjs tests/minigame-phase2-timers-test.cjs tests/push-puzzle-levels-test.cjs tests/minigame-scoring-p1-test.cjs tests/minigame-failure-penalty-test.cjs tests/minigame-scoring-p2-test.cjs tests/minigame-scoring-p3-test.cjs tests/minigame-participation-test.cjs tests/minigame-phase4-test.cjs tests/minigame-phase5-test.cjs tests/minigame-phase2-quick-avgskill-test.cjs tests/minigame-phase2-bugfix-test.cjs tests/minigame-phase2-randomization-test.cjs tests/quick-phase2-result-anim-test.cjs tests/quick-phase2-judgement-test.cjs tests/minigame-phase2-family-streak-test.cjs tests/growth-balance-test.cjs tests/item-inventory-test.cjs tests/equipment-notation-test.cjs tests/item-care-game-test.cjs tests/items-v2-care-automation-test.cjs tests/items-v2-ease-automation-test.cjs tests/item-relations-travel-test.cjs tests/item-experiences-test.cjs tests/item-collections-economy-test.cjs tests/item-economy-sources-v2-test.cjs tests/economy-test.cjs tests/lucky-coin-test.cjs tests/midlife-test.cjs tests/offline-test.cjs tests/screens-test.cjs tests/scoring-shop-test.cjs tests/album-test.cjs tests/input-polish-test.cjs tests/migration-test.cjs tests/overlay-test.cjs tests/sticker-test.cjs tests/quick-mode-test.cjs tests/quick-daily-economy-v2-test.cjs tests/meguru-test.cjs tests/meguru-resident-expression-test.cjs tests/meguru-audit-test.cjs tests/meguru-fauna-test.cjs tests/meguru-world-design-test.cjs tests/meguru-motion-test.cjs tests/time-pause-test.cjs tests/asset-versions-test.cjs tests/minigame-illustrations-test.cjs tests/save-recovery-test.cjs tests/ui-integration-test.cjs tests/cast-layout-test.cjs tests/cast-motion-test.cjs tests/world-environment-test.cjs tests/region-identity-test.cjs tests/viewport-design-test.cjs tests/home-touch-test.cjs tests/egg-hatching-test.cjs tests/audio-regression-test.cjs tests/post-integration-audit-test.cjs tests/care-status-test.cjs tests/care-status-integration-test.cjs tests/ui-illustrations-test.cjs tests/comment-illustrations-test.cjs tests/notice-food-illustrations-test.cjs tests/prop-illustrations-test.cjs tests/life-display-test.cjs tests/life-stage-profiles-test.cjs tests/display-illustrations-test.cjs tests/canvas-illustrations-test.cjs tests/illustration-catalog-test.cjs tests/meguru-region-identity-test.cjs tests/meguru-map-test.cjs tests/meguru-collision-test.cjs tests/meguru-life-test.cjs tests/meguru-world-map-test.cjs tests/meguru-transition-test.cjs tests/meguru-transition-polish-test.cjs tests/meguru-explore-ux-test.cjs tests/meguru-discovery-test.cjs tests/meguru-scenery-polish-test.cjs tests/meguru-scenery-polish2-test.cjs tests/meguru-scenery-final-qa-test.cjs tests/meguru-visual-completion-test.cjs tests/meguru-sea-route-test.cjs tests/meguru-phase3a-audit-test.cjs tests/meguru-phase3b0-test.cjs tests/meguru-phase3b1-test.cjs tests/meguru-phase3b2-test.cjs tests/meguru-phase3b3-test.cjs tests/meguru-phase3b4-test.cjs tests/meguru-phase3b-final-test.cjs tests/meguru-phase4b-test.cjs tests/meguru-phase4c-test.cjs tests/meguru-phase4d1-test.cjs tests/meguru-phase4d2-test.cjs tests/meguru-phase4d2b-test.cjs tests/meguru-phase4d2c-test.cjs tests/meguru-phase4e1-test.cjs tests/meguru-phase4e2-test.cjs tests/meguru-party-formation-test.cjs tests/meguru-party-lod-test.cjs tests/meguru-phase4e3-test.cjs tests/meguru-phase4e4a-test.cjs tests/meguru-phase4e4b-test.cjs tests/meguru-phase4e4c-test.cjs tests/save-integrity-test.cjs tests/progress-counts-test.cjs tests/harness-determinism-test.cjs tests/asset-integrity-test.cjs tests/region-registry-test.cjs tests/content-registry-test.cjs tests/meguru-denominators-test.cjs tests/test-helpers-test.cjs tests/meguru-party-arrival-test.cjs tests/meguru-party-player-collision-test.cjs tests/meguru-3d-prototype-test.cjs tests/character-3d-test.cjs tests/character-3d-quality-test.cjs tests/character-3d-quality2-test.cjs tests/character-3d-quality3-test.cjs tests/character-3d-rollout-inventory-test.cjs tests/character-3d-rollout-test.cjs tests/character-3d-fish-wave-test.cjs tests/character-3d-performance-mix-test.cjs tests/character-3d-humanoid-wave-test.cjs tests/character-3d-plant-wave-test.cjs tests/character-3d-emergence-wave-test.cjs tests/character-3d-fungus-wave-test.cjs tests/character-3d-starfish-wave-test.cjs tests/character-3d-shell-wave-test.cjs tests/character-3d-crouch-wave-test.cjs tests/character-3d-aquatic-wave-test.cjs tests/character-3d-qa-state-test.cjs tests/character-3d-jelly-wave-test.cjs tests/character-3d-armored-wave-test.cjs tests/character-3d-stage-evidence-test.cjs tests/character-3d-candidate-spec-test.cjs tests/meguru-render-cost-test.cjs tests/save-compat-test.cjs tests/session-safety-test.cjs tests/nav-a11y-test.cjs tests/release-hygiene-test.cjs tests/emotion-state-test.cjs tests/hunger-profile-test.cjs tests/pet-expression-test.cjs tests/pet-expression-assets-test.cjs tests/cat-expression-preview-test.cjs tests/emotion-integration-test.cjs tests/pet-expression-integration-test.cjs tests/meguru-3d-foundation-v2-test.cjs tests/meguru-3d-art-direction-test.cjs tests/meguru-3d-geometry-terrain-test.cjs tests/meguru-3d-geometry-audit-test.cjs tests/meguru-3d-visual-quality-test.cjs tests/world-character-integration-test.cjs tests/world-character-routing-test.cjs tests/world-character-browser-runner-test.cjs tests/world-character-2d-protection-test.cjs && node --test tests/relationship-expression-test.cjs tests/relationship-expression-integration-test.cjs tests/relationship-reaction-test.cjs tests/conversation-hygiene-test.cjs tests/conversation-director-test.cjs tests/conversation-director-integration-test.cjs tests/conversation-v2-test.cjs tests/conversation-v2-integration-test.cjs tests/conversation-postgame-test.cjs tests/conversation-quick-test.cjs tests/conversation-full-rollout-test.cjs && node --test tests/home-v22-test.cjs tests/home-v21-test.cjs tests/home-v20-test.cjs tests/home-v19-test.cjs tests/home-v17-test.cjs tests/home-v16-test.cjs tests/home-v15-test.cjs tests/home-v14-test.cjs tests/home-v13-test.cjs tests/home-v12-layout-test.cjs tests/home-v12-conversation-test.cjs tests/home-v12-partner-test.cjs tests/home-household-test.cjs tests/home-household-conversation-test.cjs tests/home-v8-test.cjs tests/home-terrain-navigation-test.cjs tests/home-information-test.cjs tests/home-iphone-qa-test.cjs tests/home-world-test.cjs tests/home-diorama-test.cjs tests/home-diorama-adapter-test.cjs tests/home-diorama-runtime-test.cjs && node --test tests/care-pace-v3-test.cjs tests/care-pace-plans-test.cjs\"\n"
+   ]
+  ]
+ },
+ "script.js": {
+  "size": 1213818,
+  "after": "d0af8a5b6dbbb70b0a6934d86c553cef45a20bcf",
+  "before": "2591a2cf0ad6de0c14a916c81b6c54763d6802be",
+  "reverse": [
+   [
+    972202,
+    972609,
+    "    \"stack-snowman\": \"上でゆれるブロックを、下のブロックに重なるタイミングでタップして落とす。はみ出た部分は切り落とされて、だんだん細くなる。ぴったり重ねると✨パーフェクトで幅がもどる!\",\n"
+   ],
+   [
+    959080,
+    959223,
+    "    'stack-snowman': { name: 'ゆきだるまタワー', emoji: '⛄', desc: '丸く重ねよう。' },\n"
+   ]
+  ]
+ },
+ "tests/helpers/approved-notation-v6.cjs": {
+  "size": 6410,
+  "after": "c6c53601ca57c5daae1440c5b9a64572b3d00a92",
+  "before": "3daed9ad8fda308bb70b6077eb1092fd513b7db4",
+  "reverse": [
+   [
+    2658,
+    2723,
+    ""
+   ],
+   [
+    2368,
+    2609,
+    ""
+   ]
+  ]
+ },
+ "tests/helpers/home-ambience-release.json": {
+  "size": 7624,
+  "after": "36ec2f908902a296a711d496d4de2ae08fc298ca",
+  "before": "d6a7915cc89366605dfab11ffd21aa5584a3fe2c",
+  "reverse": [
+   [
+    7423,
+    7618,
+    "    \"world-atmosphere.mjs\": \"afa78848c4db5a82b8bbf95128bddf707db9b2da94191ce952ae2e9a0da60cc4\"\n"
+   ],
+   [
+    7171,
+    7256,
+    "    \"script.js\": \"af14b18e2b3b40427217352b8de9993bd609a5a10d70175e8dee44c7f3e50eea\",\n"
+   ],
+   [
+    6827,
+    6913,
+    "    \"index.html\": \"cfdee3acbf44d6de439728bc1952e8dfb223916193c82c1ed1e76426b9c16502\",\n"
+   ],
+   [
+    4633,
+    4717,
+    "    \"games.js\": \"5caf7c6b50302fa987348988d58728ab0b1b46a66176050f2d734ddefeb875fc\",\n"
+   ],
+   [
+    2,
+    84,
+    "  \"manifest\": \"b4d5449efead9ce56168cb9770484952bef48a51f6be8eeecb7bfd8746f08c67\",\n"
+   ]
+  ]
+ },
+ "tests/minigame-illustrations-test.cjs": {
+  "size": 6533,
+  "after": "880afa49bb9454ebd82bc35e6cddbb5ca03c4380",
+  "before": "f768bd374102540626397c87354279c9c3372973",
+  "reverse": [
+   [
+    4707,
+    4861,
+    "  for(const [id,emoji] of [['stack-acorn','🌰'],['stack-snowman','⚪'],['stack-themed','🥞']]){\n"
+   ]
+  ]
+ },
+ "tests/minigame-phase2-randomization-test.cjs": {
+  "size": 12407,
+  "after": "6edaa81caf4fb6cc4ef69bb9429807699e1f38a5",
+  "before": "30f3f2e537ac2f84be7f330d2bd95161ea4d8b0c",
+  "reverse": [
+   [
+    4722,
+    4929,
+    "const STACK_IDS = ['stack-themed', 'stack-snowman', 'stack-harvest', 'stack-acorn', 'stack-sakura', 'stack-leaves'];\n"
+   ]
+  ]
+ },
+ "tests/minigame-phase5-test.cjs": {
+  "size": 9803,
+  "after": "4c05198b3e7da3e5ddedc0c2c42c5e6aa908f0cc",
+  "before": "1493df13fd41945a6dbd5c49c3ca3ebbb040c88b",
+  "reverse": [
+   [
+    5929,
+    6157,
+    "  has(\"outline: 'rgba(40,70,120,.6)'\", 'ゆきだるま: ふちどり');\n"
+   ]
+  ]
+ },
+ "tests/minigame-quality-standards-test.cjs": {
+  "size": 21576,
+  "after": "df810686899a389017f6d38972752cf609b89167",
+  "before": "b671d44b496e804f91fcf6e3ab16830b0b50861c",
+  "reverse": [
+   [
+    19534,
+    19769,
+    "  for (const id of ['stack-themed', 'stack-snowman', 'stack-harvest', 'stack-acorn', 'stack-sakura', 'stack-leaves']) {\n"
+   ]
+  ]
+ },
+ "tests/minigame-scoring-p3-test.cjs": {
+  "size": 9151,
+  "after": "1e477bd5bed4d8ea6fd3a654fca27ec6f0fdbe6a",
+  "before": "5f4390a10ac48879c982766c760b86f2ccd3bf92",
+  "reverse": [
+   [
+    1902,
+    1992,
+    "  const mid = many('stack-snowman', sk.stackBot({tol: 12}), {seeds: seeds(3), step: 16});\n"
+   ],
+   [
+    1280,
+    1612,
+    "test('つみあげタワー6本: 連打(0.15秒)は 30点未満、ゆれを 見て おとすと 100点', () => {\n  for (const id of ['stack-themed', 'stack-snowman', 'stack-harvest', 'stack-acorn', 'stack-sakura', 'stack-leaves']) {\n"
+   ]
+  ]
+ },
+ "tools/minigame-quality/play-check.cjs": {
+  "size": 15355,
+  "after": "24e82db0757150738713d3fcba76862ef5421804",
+  "before": "3c02c6987ef2599c1e5de0b4d085b7b08f42b218",
+  "reverse": [
+   [
+    6677,
+    6815,
+    "const DRIVER_OF = {'fruit-slice': 'swipe', 'sushi-belt': 'tap', 'space-gunner-3d': 'tap', 'bowling-3d': 'bowl'};\n"
+   ],
+   [
+    5699,
+    6372,
+    ""
+   ]
+  ]
+ },
+ "tools/minigame-quality/progress.cjs": {
+  "size": 5972,
+  "after": "f4dd644b807bfab7c825dc7bb0be967f03f0c390",
+  "before": "170bac8c0b8586af7b3cc8b94181c277f2cc0569",
+  "reverse": [
+   [
+    4662,
+    5352,
+    "    lines.push(`| \\`${g.id}\\` | ${g.name}${g.kind === 'quick' ? '（Q）' : ''} | ${OWNER[g.ownerPlay]} | ${cell(g.issues)} | ${cell(g.improvements)} | ${g.rolloutFrom ? g.rolloutFrom + 'から' : '—'} | ${AUTO[g.autoTest]} | ${AUTO[g.browserTest]} | ${g.pr || '—'} | ${DEPLOY[g.deploy]} | ${g.prodTest ? AUTO[g.prodTest] : g.improvements.length ? '未実施' : '—'} | ${g.deviceTest ? DEVICE[g.deviceTest] : g.improvements.length ? DEVICE.none : '—'} | ${OWNER[g.ownerFinal]} |`);\n"
+   ],
+   [
+    4268,
+    4571,
+    "  lines.push('| ID | 名前 | 本人プレイ | 発見された問題 | 実施した改善 | 水平展開 | 自動 | ブラウザ | PR | 本番 | 本番操作 | 実機 | 本人最終 |');\n  lines.push('| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |');\n"
+   ],
+   [
+    3308,
+    3857,
+    "  lines.push('- 「水平展開」は他のゲームの改善を当てはめたもの。本人が遊んで確かめるまで「本人最終」は「要再確認」。', '');\n"
+   ],
+   [
+    1522,
+    1772,
+    ""
+   ]
+  ]
+ },
+ "tools/pages/allowlist.json": {
+  "size": 330166,
+  "after": "ddaa5ca201b0e2c2cc5947fe1e4cb1d2ae2232bd",
+  "before": "136b23b8373d9598b3398539a7fb81a1aeb3a4c0",
+  "reverse": [
+   [
+    307752,
+    307837,
+    "    \"script.js\": \"af14b18e2b3b40427217352b8de9993bd609a5a10d70175e8dee44c7f3e50eea\",\n"
+   ],
+   [
+    293573,
+    293659,
+    "    \"index.html\": \"cfdee3acbf44d6de439728bc1952e8dfb223916193c82c1ed1e76426b9c16502\",\n"
+   ],
+   [
+    291169,
+    291253,
+    "    \"games.js\": \"5caf7c6b50302fa987348988d58728ab0b1b46a66176050f2d734ddefeb875fc\",\n"
+   ],
+   [
+    290406,
+    290506,
+    "    \"conversation-postgame.js\": \"83e7e8f6dbbaee2a06dc6ca3b12cc40966de59bc11aa38ab996237193cd9023b\",\n"
+   ]
+  ]
+ }
+}

@@ -113,9 +113,9 @@
     unit('pg-road-caught', {games:['road-themed'], moments:['plain', 'nearMiss'], bands:['mid', 'bad'], with:'any'}, [T('なにを取ったの?'), P('わるいもの。多めに'), T('取るほうじゃないよ')]),
     unit('pg-road-who', {games:['road-themed'], moments:['repeatPlay', 'plain'], trait:'curiosity+'}, [P('わるいものって、だれが置いてるんだろう')]),
     // ゆきだるまタワー
-    unit('pg-snowman-neck', {games:['stack-snowman'], moments:['newBest', 'firstS'], bands:['great']}, [P('ゆきだるま、首が長くなった'), P('どこが頭か、本人にもわからない')]),
-    unit('pg-snowman-spare', {games:['stack-snowman'], moments:['plain', 'losingStreak'], bands:['bad']}, [P('切り落とした分で、もう一体できそう')]),
-    unit('pg-snowman-count', {games:['stack-snowman'], moments:['newBest', 'plain', 'firstClear'], bands:['great', 'mid'], with:'any'}, [T('何段できた?'), P('数えてたら、とけそうだった')]),
+    unit('pg-snowman-neck', {games:['stack-snowman'], moments:['newBest', 'firstS'], bands:['great']}, [P('ゆきだるま、家族になった'), P('みんな、ぼくより背が高い')]),
+    unit('pg-snowman-spare', {games:['stack-snowman'], moments:['plain', 'losingStreak'], bands:['bad']}, [P('雪玉、ころがしすぎて家まで行きそうだった')]),
+    unit('pg-snowman-count', {games:['stack-snowman'], moments:['newBest', 'plain', 'firstClear'], bands:['great', 'mid'], with:'any'}, [T('何体できた?'), P('数えてたら、とけそうだった')]),
     unit('pg-snowman-hands', {games:['stack-snowman'], moments:['repeatPlay', 'milestone']}, [P('雪がもう、ぼくの手の形を覚えた')]),
     // ブロックパズル
     unit('pg-blocks-wait', {games:['falling-block-puzzle'], moments:['newBest', 'firstS', 'firstClear'], bands:['great']}, [P('長い棒、待ってたら来た'), P('待つのも、腕のうち')]),

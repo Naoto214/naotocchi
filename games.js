@@ -717,6 +717,190 @@
     };
   }
 
+  // --- ゆきだるまづくり(2026-12-29 独自性の 再設計: Q-UQ-1) ---
+  // まえは つみあげタワーと 同じ「ゆれる ブロックを タイミングで おとす」で、色と 絵文字だけ ちがった。
+  // いまは 上から 見た 雪の 野原で、ゆびで なぞった 方へ 雪玉を ころがして 大きく する(まっさらな 雪の 上だけ
+  // ふくらみ、通った あとは 草に なる)。「のせる!」で ゆきだるまに つむ。上の 玉は 下より 小さく、
+  // 下の 6〜8割が きれい(みどりの 輪)。下より 大きいと ころがり おちる。石に ぶつかると 欠ける。
+  // 3こ つむと かおが ついて 1体 完成 → つぎの ゆきだるま。きそうのは タイミングでは なく
+  // 「どこの 雪を どう 通るか(ルート)」と「どこで やめるか(大きさの 見きわめ)」。
+  // ゲームID・記録・報酬(onComplete(score, null, play))・参加判定(meter)は つみあげタワーの ころと おなじ かたち
+  function makeSnowmanGame({ title }) {
+    return {
+      start(container, onComplete) {
+        const difficulty = ageDifficulty();
+        const DURATION_MS = mgDuration(30000);
+        const startTime = performance.now() + MG_ACTION_START_GRACE_MS, meter = mgPlayMeter();
+        container.innerHTML = `
+          <div class="mg-header"><span id="smTimer">残り：${Math.round(DURATION_MS / 1000)}秒</span><span id="smScore">⛄0／✨ 0</span></div>
+          <div class="mg-title">${title}</div>
+          <div class="mg-canvas-wrap"><canvas class="mg-canvas" id="smCanvas"></canvas></div>
+          <div class="mg-hint" id="smHint">ゆびで なぞった方へ 雪玉が ころがる。まっさらな 雪の上を 通ると 大きくなる(通ったあとは 草)。「のせる!」で ゆきだるまに。上の玉は 下より小さく、みどりの輪の 大きさが きれい。下より大きいと ころがり落ちる。石に ぶつかると 欠けるよ</div>
+          <div class="mg-race-controls"><button class="mg-tap-btn primary" id="smPlace" data-key="action">のせる!</button></div>`;
+        const canvas = container.querySelector('#smCanvas');
+        const { ctx, W, H } = createMgCanvas(canvas, (w) => Math.round(w * 1.15));
+        const timerEl = container.querySelector('#smTimer'), scoreEl = container.querySelector('#smScore'), hint = container.querySelector('#smHint');
+        const PANEL_H = Math.round(H * 0.28), FH = H - PANEL_H; // 上: 雪の 野原(上から 見た) / 下: ゆきだるまの 庭(よこから 見た)
+        const CS = 8, GX = Math.ceil(W / CS), GY = Math.ceil(FH / CS), snow = new Float32Array(GX * GY).fill(1);
+        const R0 = 7, R_MAX = 40, MIN_BASE = 14, GROW = 0.15, REFILL = 0.035; // REFILL: 1びょうに つもる 雪(草に なった ところも 少しずつ もどる)
+        const OK_LO = 0.62, OK_HI = 0.8; // 下の 玉に たいする きれいな 大きさ(みどりの 輪)
+        // 草の まだら と 石。毎回 ちがう 野原に なる(ルートを その場で 考える)
+        for (let k = 0; k < 4; k++) { const cx = Math.random() * W, cy = Math.random() * FH * 0.8, rr = 14 + Math.random() * 18; for (let j = 0; j < GY; j++) for (let i = 0; i < GX; i++) if (Math.hypot(i * CS + CS / 2 - cx, j * CS + CS / 2 - cy) < rr) snow[j * GX + i] = 0; }
+        const rocks = []; for (let k = 0; k < 3 + Math.round(difficulty * 2); k++) { let x, y, tries = 0; do { x = 24 + Math.random() * (W - 48); y = 22 + Math.random() * (FH - 70); tries++; } while (tries < 30 && (Math.hypot(x - W / 2, y - (FH - 22)) < 60 || rocks.some((r) => Math.hypot(r.x - x, r.y - y) < 46))); rocks.push({ x, y, r: 8 + Math.random() * 4 }); }
+        const spawn = () => ({ x: W / 2, y: FH - 22, r: R0, roll: 0 });
+        let ball = spawn(), target = null, ptr = null, running = true, rafId = null, last = null;
+        let stack = [], done = [], pts = 0, perfects = 0, placed = 0, bumpCool = 0, msg = '', msgUntil = 0, parts = [], dropBall = null, celebrate = 0, grassWarn = 0;
+        const say = (t, ms = 900) => { msg = t; msgUntil = performance.now() + ms; hint.textContent = t.replace(/\n/g, ''); };
+        const hud = () => { scoreEl.textContent = `⛄${done.length}／✨ ${perfects}`; };
+        // キャラの 声(Q-FN-4): 本編の ノリで ばからしく かわいく。1行 10文字まで、順番に まわす(乱数を つかわない)
+        const buddy = { line: 'ゆきだるま\nつくろ〜!', until: startTime + 2200, n: 0, hop: 0, lastCall: 0, idleCall: 0, rolled: 0 };
+        const TALK = {
+          roll: ['ころころ〜!'], grass: ['そこ、雪\nないよ〜', 'くさ、\nおいしくない'],
+          perfect: ['ぴったり!', 'いいおなか!', 'きれいな\nまんまる!', 'ゆきだるま\nの才能!'],
+          ok: ['いいかんじ!', 'ちょっと\nいびつ?', 'まあまあ\nまるい!'],
+          tiny: ['あたま\nちっちゃ!', 'ゆびサイズ!?', 'まめつぶ\nかな?'],
+          fall: ['おもすぎ〜!\nころがった!', 'つぶれ\nちゃう〜!', 'どっすーん!'],
+          rock: ['いしだ!\nいたい〜', 'かけちゃった\n…', 'ガリッ!'],
+          small: ['もっと\nおおきく!', 'それじゃ\nおなかペコペコ'],
+          done: ['できた〜!\nかわいい!', 'ゆきだるま\nさん誕生!', 'おともだち\nふえた!'],
+          best: ['かんぺき!\nびじん!', 'うっとり\nしちゃう…'],
+        };
+        const talk = (kind, ms = 1400) => { const l = TALK[kind]; buddy.line = l[buddy.n++ % l.length]; buddy.until = performance.now() + ms; buddy.hop = 1; };
+        const toTarget = (e) => { const p = mgPointerPos(canvas, e); return { x: clamp(p.x, 0, W), y: clamp(p.y, 0, FH - 4) }; };
+        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!running) return; ptr = e.pointerId; target = toTarget(e); meter.act(); try { canvas.setPointerCapture(e.pointerId); } catch (err) {} });
+        canvas.addEventListener('pointermove', (e) => { if (!running || ptr !== e.pointerId) return; target = toTarget(e); });
+        const release = (e) => { if (ptr === e.pointerId) { ptr = null; target = null; } };
+        canvas.addEventListener('pointerup', release); canvas.addEventListener('pointercancel', release);
+        function place() {
+          if (!running || performance.now() < startTime || dropBall) return;
+          meter.act();
+          const r = ball.r;
+          if (!stack.length) {
+            if (r < MIN_BASE) { sfx('tick'); say('もっと大きく ころがそう!', 900); talk('small'); return; }
+            stack.push(r); placed++; pts += 2 + Math.min(8, Math.floor((r - MIN_BASE) / 2.5)); sfx('pop'); say(r >= 30 ? 'でっかい どだい!' : 'どだい OK!', 700);
+          } else {
+            const below = stack[stack.length - 1], k = r / below;
+            if (k >= 1) { sfx('bad'); dropBall = { r, x: 0, vx: 90, y: 0, t: 0 }; say('おもすぎて ころがり落ちた!', 1200); talk('fall'); ball = spawn(); target = null; return; }
+            // ちいさすぎる 玉は のせても ころっと おちて しまう(玉は 手もとに のこる。もう少し ころがして から)
+            if (k < 0.45) { sfx('tick'); say('ちいさすぎて のらない…', 900); talk('tiny'); return; }
+            stack.push(r); placed++;
+            if (k >= OK_LO && k <= OK_HI) { pts += 8; perfects++; sfx('coin'); say('✨きれい!', 700); talk('perfect'); stack.perfect = (stack.perfect || 0) + 1; }
+            else { pts += 1; sfx('pop'); say('のった!(ちょっと いびつ)', 700); talk('ok'); }
+            if (stack.length === 3) {
+              const best = stack.perfect === 2; pts += best ? 8 : 2; sfx('levelup'); done.push({ balls: stack.slice(), best }); celebrate = 1.2;
+              say(best ? '⛄かんぺきな ゆきだるま!' : '⛄ゆきだるま かんせい!', 1300); talk(best ? 'best' : 'done', 1700);
+              for (let i = 0; i < 16; i++) parts.push({ x: W * 0.55 + (Math.random() - 0.5) * 60, y: FH + PANEL_H * 0.3, vx: (Math.random() - 0.5) * 140, vy: -60 - Math.random() * 90, life: 0.9 });
+              stack = [];
+            }
+          }
+          hud(); ball = spawn(); target = null;
+        }
+        container.querySelector('#smPlace').addEventListener('pointerdown', (e) => { e.preventDefault(); place(); });
+        const cellsUnder = (x, y, r, fn) => { const i0 = Math.max(0, Math.floor((x - r) / CS)), i1 = Math.min(GX - 1, Math.floor((x + r) / CS)), j0 = Math.max(0, Math.floor((y - r) / CS)), j1 = Math.min(GY - 1, Math.floor((y + r) / CS)); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) if (Math.hypot(i * CS + CS / 2 - x, j * CS + CS / 2 - y) < r * 0.85) fn(j * GX + i); };
+        function update(dt, now) {
+          for (let i = 0; i < snow.length; i++) if (snow[i] < 1) snow[i] = Math.min(1, snow[i] + REFILL * dt);
+          bumpCool = Math.max(0, bumpCool - dt); buddy.hop = Math.max(0, buddy.hop - dt * 2.5); celebrate = Math.max(0, celebrate - dt);
+          if (target) {
+            const dx = target.x - ball.x, dy = target.y - ball.y, d = Math.hypot(dx, dy);
+            const v = lerp(150, 95, clamp((ball.r - R0) / (R_MAX - R0), 0, 1)) * lerp(1, 0.9, difficulty); // 大きい 玉ほど おもくて おそい
+            if (d > 2) {
+              const step = Math.min(d, v * dt); ball.x += dx / d * step; ball.y += dy / d * step; ball.roll += step / Math.max(4, ball.r);
+              ball.x = clamp(ball.x, ball.r, W - ball.r); ball.y = clamp(ball.y, ball.r, FH - ball.r);
+              let got = 0; cellsUnder(ball.x, ball.y, ball.r, (c) => { got += snow[c]; snow[c] = 0; });
+              if (got > 0.05) { ball.r = Math.min(R_MAX, Math.sqrt(ball.r * ball.r + GROW * got * CS * CS / Math.PI)); if (!buddy.rolled && ball.r > 11) { buddy.rolled = 1; talk('roll', 1000); } }
+              else if (step > 1) { grassWarn += dt; if (grassWarn > 1.2) { grassWarn = -4; talk('grass', 1300); } }
+              if (got > 0.05) grassWarn = Math.min(grassWarn, 0);
+            }
+          }
+          for (const rk of rocks) { const d = Math.hypot(ball.x - rk.x, ball.y - rk.y), min = ball.r + rk.r; if (d < min) { const nx = (ball.x - rk.x) / (d || 1), ny = (ball.y - rk.y) / (d || 1); ball.x = rk.x + nx * (min + 6); ball.y = rk.y + ny * (min + 6); ball.x = clamp(ball.x, ball.r, W - ball.r); ball.y = clamp(ball.y, ball.r, FH - ball.r); if (!bumpCool) { bumpCool = 0.6; ball.r = Math.max(R0, ball.r * 0.85); sfx('hit'); say('ガリッ! 石で 欠けた', 800); talk('rock', 1200); } } }
+          if (dropBall) { dropBall.t += dt; dropBall.x += dropBall.vx * dt; if (dropBall.t > 1.1) dropBall = null; }
+          for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 260 * dt; p.life -= dt; } parts = parts.filter((p) => p.life > 0);
+          if (!buddy.lastCall && DURATION_MS - (now - startTime) < 5000) { buddy.lastCall = 1; buddy.line = 'ラストスパート!'; buddy.until = now + 1600; }
+          if (!buddy.idleCall && !placed && !buddy.rolled && now - startTime > 4000) { buddy.idleCall = 1; buddy.line = 'ゆびで雪玉を\nころがして!'; buddy.until = now + 2000; buddy.hop = 1; }
+        }
+        function snowball(x, y, r, shade = 1) {
+          const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r); g.addColorStop(0, '#ffffff'); g.addColorStop(1, shade < 1 ? '#c9d8ea' : '#dde8f4');
+          ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = 'rgba(40,70,120,.55)'; ctx.lineWidth = 1.2; ctx.stroke();
+        }
+        // よこから 見た ゆきだるま(balls: 下から 半径)。face: かお・ぼうし・うで
+        function snowman(cx, groundY, balls, s, face) {
+          let y = groundY; const cs = [];
+          for (const r of balls) { const rr = r * s; y -= rr; cs.push({ y, rr }); snowball(cx, y, rr); y -= rr * 0.8; }
+          if (!face || cs.length < 3) return;
+          const head = cs[2], body = cs[1];
+          ctx.strokeStyle = '#6b4a2b'; ctx.lineWidth = Math.max(1, s * 2); ctx.beginPath(); ctx.moveTo(cx - body.rr * 0.9, body.y); ctx.lineTo(cx - body.rr * 1.7, body.y - body.rr * 0.6); ctx.moveTo(cx + body.rr * 0.9, body.y); ctx.lineTo(cx + body.rr * 1.7, body.y - body.rr * 0.6); ctx.stroke();
+          ctx.fillStyle = '#222'; for (const dx of [-0.35, 0.35]) { ctx.beginPath(); ctx.arc(cx + head.rr * dx, head.y - head.rr * 0.15, Math.max(1, head.rr * 0.12), 0, Math.PI * 2); ctx.fill(); }
+          ctx.fillStyle = '#ff8a2a'; ctx.beginPath(); ctx.moveTo(cx, head.y + head.rr * 0.05); ctx.lineTo(cx + head.rr * 0.7, head.y + head.rr * 0.15); ctx.lineTo(cx, head.y + head.rr * 0.3); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#c0392b'; ctx.fillRect(cx - head.rr * 0.6, head.y - head.rr * 1.45, head.rr * 1.2, head.rr * 0.65); ctx.fillRect(cx - head.rr * 0.8, head.y - head.rr * 0.85, head.rr * 1.6, head.rr * 0.15);
+        }
+        function render(now) {
+          if (!ctx) return;
+          // 野原: 草の 上に 雪(こさで 3だん)
+          ctx.fillStyle = '#7fae5c'; ctx.fillRect(0, 0, W, FH);
+          for (const [lo, a] of [[0.15, 0.45], [0.5, 0.75], [0.85, 1]]) { ctx.fillStyle = `rgba(250,253,255,${a})`; ctx.beginPath(); for (let j = 0; j < GY; j++) for (let i = 0; i < GX; i++) { const v = snow[j * GX + i]; if (v >= lo && (lo === 0.85 || v < lo + 0.35)) ctx.rect(i * CS, j * CS, CS + 0.5, CS + 0.5); } ctx.fill(); }
+          if (!reducedMotion()) { ctx.fillStyle = 'rgba(255,255,255,.9)'; for (let i = 0; i < 14; i++) { const fx = (i * 73 + Math.sin(now / 900 + i) * 14 + W) % W, fy = ((i * 47 + now * 0.03 * (1 + (i % 3) * 0.4)) % (FH + 10)) - 5; ctx.beginPath(); ctx.arc(fx, fy, 1.6 + (i % 3) * 0.6, 0, Math.PI * 2); ctx.fill(); } }
+          for (const rk of rocks) { ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(rk.x + 2, rk.y + 3, rk.r, rk.r * 0.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#8a8f98'; ctx.beginPath(); ctx.ellipse(rk.x, rk.y, rk.r, rk.r * 0.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.ellipse(rk.x - rk.r * 0.3, rk.y - rk.r * 0.3, rk.r * 0.35, rk.r * 0.2, 0, 0, Math.PI * 2); ctx.fill(); }
+          // めやすの 輪: どだいは 最小の 大きさ、2こ目からは きれいな はんい(みどり)と ここまで(あか)
+          const below = stack[stack.length - 1];
+          ctx.setLineDash([4, 4]); ctx.lineWidth = 2;
+          if (!below) { ctx.strokeStyle = ball.r >= MIN_BASE ? 'rgba(60,160,80,.8)' : 'rgba(40,70,120,.6)'; ctx.beginPath(); ctx.arc(ball.x, ball.y, MIN_BASE, 0, Math.PI * 2); ctx.stroke(); }
+          else { ctx.strokeStyle = 'rgba(40,170,80,.9)'; for (const k of [OK_LO, OK_HI]) { ctx.beginPath(); ctx.arc(ball.x, ball.y, below * k, 0, Math.PI * 2); ctx.stroke(); } ctx.strokeStyle = 'rgba(220,60,60,.85)'; ctx.beginPath(); ctx.arc(ball.x, ball.y, below, 0, Math.PI * 2); ctx.stroke(); }
+          ctx.setLineDash([]);
+          ctx.fillStyle = 'rgba(0,0,0,.16)'; ctx.beginPath(); ctx.ellipse(ball.x + 3, ball.y + ball.r * 0.6, ball.r, ball.r * 0.45, 0, 0, Math.PI * 2); ctx.fill();
+          snowball(ball.x, ball.y, ball.r);
+          const k = below ? ball.r / below : 0, good = below ? (k >= OK_LO && k <= OK_HI) : ball.r >= MIN_BASE;
+          if (good) { ctx.strokeStyle = 'rgba(40,170,80,.95)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r + 2, 0, Math.PI * 2); ctx.stroke(); }
+          ctx.strokeStyle = 'rgba(150,170,200,.7)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r * 0.55, ball.roll, ball.roll + 1.2); ctx.stroke();
+          if (target) { ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(target.x, target.y, 6, 0, Math.PI * 2); ctx.stroke(); }
+          // 庭(よこから): できた ゆきだるまの ならび + つくりかけ + キャラ
+          const g = ctx.createLinearGradient(0, FH, 0, H); g.addColorStop(0, '#bcd8f2'); g.addColorStop(1, '#eaf3fb'); ctx.fillStyle = g; ctx.fillRect(0, FH, W, PANEL_H);
+          ctx.fillStyle = '#f7fbff'; ctx.fillRect(0, H - 12, W, 12); ctx.fillStyle = 'rgba(40,70,120,.25)'; ctx.fillRect(0, FH, W, 2);
+          const gy = H - 10, fit = (balls) => Math.min((PANEL_H - 16) / 120, (PANEL_H - 18) / Math.max(1, balls.reduce((a, r) => a + r * 1.8, 0))), s = fit(stack.length ? stack : done.length ? done[done.length - 1].balls : [34, 25, 18]);
+          done.slice(-4).forEach((d, i) => snowman(18 + i * 30, gy, d.balls, s * 0.55, true));
+          const cx = W * 0.6, hopY = celebrate > 0 && !reducedMotion() ? -Math.abs(Math.sin(celebrate * 9)) * 6 : 0;
+          if (!stack.length && !done.length && !(celebrate > 0)) { // まだ 何も ない ときは「ここに できるよ」の 点線
+            ctx.setLineDash([3, 4]); ctx.strokeStyle = 'rgba(40,70,120,.35)'; ctx.lineWidth = 1.5; let y = gy; for (const r of [34, 25, 18]) { const rr = r * s; y -= rr; ctx.beginPath(); ctx.arc(cx, y, rr, 0, Math.PI * 2); ctx.stroke(); y -= rr * 0.8; } ctx.setLineDash([]);
+            ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(40,70,120,.6)'; ctx.fillText('ここに できるよ', cx, FH + 12);
+          }
+          if (stack.length) snowman(cx, gy + hopY, stack, s, false);
+          else if (celebrate > 0 && done.length) snowman(cx, gy + hopY, done[done.length - 1].balls, s, true);
+          if (dropBall) { const rr = dropBall.r * s; let topY = gy; for (const r of stack) topY -= r * s * 1.8; ctx.globalAlpha = clamp(1.1 - dropBall.t, 0, 1); snowball(cx + dropBall.x, Math.min(gy - rr, topY - rr + dropBall.t * dropBall.t * 140), rr); ctx.globalAlpha = 1; }
+          for (const p of parts) { ctx.globalAlpha = clamp(p.life * 1.5, 0, 1); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2); ctx.fill(); } ctx.globalAlpha = 1;
+          // キャラ: 庭の 右はし。ふきだしは キャラの 上(野原に はみださない 高さ)
+          const bx = W - 30, by = gy - 22 - Math.sin(buddy.hop * Math.PI) * 6;
+          ctx.font = '56px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#000'; ctx.fillText(currentSprite(), bx, by);
+          if (now < buddy.until && buddy.line) {
+            ctx.font = 'bold 11px sans-serif'; const rows = buddy.line.split('\n');
+            const bw = Math.max(...rows.map((r) => ctx.measureText(r)?.width || r.length * 11)) + 12, bh = 6 + rows.length * 13, x0 = Math.max(4, W - 8 - bw), y0 = Math.max(FH + 4, by - 30 - bh);
+            ctx.globalAlpha = clamp((buddy.until - now) / 250, 0, 1); ctx.fillStyle = 'rgba(255,255,255,.95)'; mgRoundRect(ctx, x0, y0, bw, bh, 9);
+            ctx.fillStyle = '#2b4a7a'; rows.forEach((r, i) => ctx.fillText(r, x0 + bw / 2, y0 + 9.5 + i * 13)); ctx.globalAlpha = 1;
+          }
+          if (now < startTime) { ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(W / 2 - 80, FH / 2 - 14, 160, 28); ctx.fillStyle = '#fff'; ctx.fillText('スタート!', W / 2, FH / 2); }
+          if (now < msgUntil) { ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(0,0,0,.55)'; mgRoundRect(ctx, W / 2 - 100, 8, 200, 24, 10); ctx.fillStyle = '#fff'; ctx.fillText(msg, W / 2, 20); }
+        }
+        function frame(now) {
+          if (!running) return;
+          if (last === null) last = now; const dt = Math.min(0.05, (now - last) / 1000); last = now;
+          if (now >= startTime) update(dt, now);
+          const remain = Math.max(0, DURATION_MS - (now - startTime)); timerEl.textContent = `残り：${Math.ceil(remain / 1000)}秒`;
+          render(now);
+          if (remain <= 0) { finish(); return; }
+          rafId = requestAnimationFrame(frame);
+        }
+        function finish() {
+          if (!running) return; running = false; cancelAnimationFrame(rafId); container.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+          const score = clamp(Math.round(8 + pts * 0.95), 8, 100);
+          say(`⏰ ゆきだるま ${done.length}体!✨${perfects}`, 2600); buddy.line = done.length >= 3 ? 'ゆきだるま\nかぞくだ〜!' : done.length >= 1 ? 'さむいけど\nたのしい!' : 'またつくろ!'; buddy.until = performance.now() + 2600; render(performance.now());
+          // 参加: 2こ いじょう のせたら「あそんだ」(つみあげタワーの「2回 おとして 1だん」と おなじ めやす)
+          const play = meter.done({ achieved: placed >= 2 });
+          setTimeout(() => onComplete(score, null, play), 650);
+        }
+        hud();
+        rafId = requestAnimationFrame(frame);
+      },
+    };
+  }
+
   // つみき/パンケーキ/ケーキは ブロックの 見た目だけが ちがう、うごく
   // ブロックを タイミングよく タップで おとす 操作・かちはい判定が おなじ
   // 水増しだった ため、randomThemeGame で 1つに 統合した
@@ -728,12 +912,9 @@
   const STACK_GAME_VARIANTS = [
     mg('stack-themed', randomThemeGame(makeStackGame, STACK_THEMES)),
     // ふゆの ゆきだるまづくり テーマ(育成ゲームらしい あそび むけ)
-    mg('stack-snowman', makeStackGame({
-      title: 'ゆきだるまタワー!丸く重ねよう',
-      blockEmoji: '⚪',
-      palette: ['#ffffff', '#f0f8ff', '#e6f2ff', '#f5fbff', '#ffffff', '#eef7ff', '#f8fcff'],
-      outline: 'rgba(40,70,120,.6)', // Phase 5: 白い 雪玉が 空や 雲に とけこまない ように ふちどり
-    })),
+    // 2026-12-29: つみあげタワーの 色ちがいから「雪玉を ころがして ゆきだるまを つくる」別の ゲームへ 再設計(makeSnowmanGame)。
+    // ID・名前(ゆきだるまタワー)・カード・記録は そのまま
+    mg('stack-snowman', makeSnowmanGame({ title: 'ゆきだるまタワー!雪玉をころがして大きくしよう' })),
   ];
 
   // --- ボウリング(canvas ぎじ3D・10ピン物理): うしろから 見た レーンに
