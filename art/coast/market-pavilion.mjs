@@ -4,6 +4,47 @@ import { coastGrain } from './groves.mjs';
 // available for buying meals and for the fishmonger's stories throughout the day.
 export const quayCookPlace=Object.freeze({across:97,depth:-114});
 
+// All stations are on the dry, public side of the rear sill. A visitor
+// can stop the cook on the way, or walk through the station she has left.
+export function quayCookShift(){
+  const state={x:quayCookPlace.across,z:quayCookPlace.depth,heading:0,step:0,walk:0,
+    duty:'籠の取っ手を確かめる',resting:false,attending:false,loaded:false};
+  let previous=null,workTime=0,received=false;
+  return (seconds,env,round,visitorX=Infinity,visitorZ=Infinity)=>{
+    const dt=previous===null?0:Math.min(.5,Math.max(0,seconds-previous));previous=seconds;
+    const distance=Math.hypot(visitorX-state.x,visitorZ-state.z);
+    state.attending=visitorZ<-92 && distance<(state.attending?78:64);
+    if(!state.attending)workTime+=dt;
+    const wet=['rain','storm','snow'].includes(env?.weather);
+    const shelter=wet||env?.time==='night',landing=round?.phase==='landing',returning=round?.phase==='returning';
+    let targetX=97,targetZ=-114;
+    if(!landing)received=false;
+    state.resting=false;
+    if(state.loaded&&!landing){
+      targetX=97;targetZ=-114;state.duty='魚を仕込み台へ届ける';
+    }else if(landing||returning){
+      targetX=51;targetZ=-113;state.duty=landing?'水揚げに籠を差し出す':'沖から帰ってくる漁船を見守る';
+    }else if(shelter){
+      targetX=7;targetZ=-113;state.duty=env?.time==='night'?'軒の明かりで手を休める':'雨宿りして籠の水を切る';state.resting=env?.time==='night';
+    }else if(workTime%(env?.season==='winter'?52:41)<16){
+      targetX=-5;targetZ=-114;state.duty='荷受け口で籠の水を切る';
+    }else if(workTime%(env?.season==='winter'?52:41)>(env?.season==='winter'?43:32)){
+      targetX=55;targetZ=-122;state.duty='ひと息ついて浜を見る';state.resting=true;
+    }else state.duty=env?.time==='morning'?'朝のだし用に魚を選ぶ':'魚籠を仕込み台へ運ぶ';
+    const dx=targetX-state.x,dz=targetZ-state.z,d=Math.hypot(dx,dz);
+    const stride=state.attending?0:Math.min(d,dt*(wet?15:21));
+    if(stride>.0001){
+      state.x+=dx/d*stride;state.z+=dz/d*stride;state.step+=stride*.118;
+      state.heading=Math.atan2(dx,dz);
+    }
+    if(landing&&!received&&round.delivery>=.42&&Math.hypot(state.x-51,state.z+113)<4){
+      state.loaded=true;received=true;
+    }else if(state.loaded&&!landing&&d<2&&!state.attending)state.loaded=false;
+    state.walk+=(Number(stride>.0001)-state.walk)*(1-Math.exp(-dt*9));
+    return state;
+  };
+}
+
 const breamPlaces={
   basket:[4,85.6,39],  // the rim sits above the sloping ice bed
   tray:[-13,73.3,62]
@@ -184,7 +225,7 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
   // fixed to the moving shed's frame, without texture atlases or repeating seams.
   const grainMap=coastGrain(T,scene,keep);
   const localSun={value:new T.Vector3(-.65,.32,.72)},warmExposure={value:0};
-  const daylight=scene.children.find(o=>o.isDirectionalLight),rainOnBoards={value:0};
+  const daylight=scene.children.find(o=>o.isDirectionalLight),rainOnBoards={value:0},hatchLight={value:0};
   const edgeA=new T.Vector3(),edgeB=new T.Vector3(),across=new T.Vector3(),along=new T.Vector3();
   function mapSawnFace(points,uv){
     const origin=points[0],a=points[1],b=points[points.length-1];
@@ -202,9 +243,9 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
   timber.customProgramCacheKey=()=>'cedar-auction-shed-sawn';
   timber.onBeforeCompile=shader=>{
     shader.uniforms.cedarGrain={value:grainMap};shader.uniforms.marketSun=localSun;shader.uniforms.marketGold=warmExposure;
-    shader.uniforms.marketRain=rainOnBoards;
+    shader.uniforms.marketRain=rainOnBoards;shader.uniforms.hatchLight=hatchLight;
     shader.vertexShader='varying vec3 woodPoint;varying vec2 cutGrain;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nwoodPoint=position;cutGrain=uv;');
-    shader.fragmentShader='uniform sampler2D cedarGrain;uniform vec3 marketSun;uniform float marketGold;uniform float marketRain;varying vec3 woodPoint;varying vec2 cutGrain;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+    shader.fragmentShader='uniform float hatchLight;uniform sampler2D cedarGrain;uniform vec3 marketSun;uniform float marketGold;uniform float marketRain;varying vec3 woodPoint;varying vec2 cutGrain;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
       vec3 p=woodPoint;
       float fibre=texture2D(cedarGrain,cutGrain).r;
       float exposed=smoothstep(68.,95.,max(abs(p.z),abs(p.x)-65.));
@@ -216,7 +257,9 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
       float through=1.-(1.-smoothstep(163.,180.,abs(roofHit.x)))*(1.-smoothstep(90.,109.,abs(roofHit.y)));
       float openSide=smoothstep(-19.,49.,p.z+38.*marketSun.z);
       float warm=through*openSide*marketGold;
-      diffuseColor.rgb*=vec3(1.+.44*warm,1.+.25*warm,1.+.07*warm);`);
+      diffuseColor.rgb*=vec3(1.+.44*warm,1.+.25*warm,1.+.07*warm);`).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+      float lampFalloff=1.-smoothstep(11.,90.,distance(woodPoint,vec3(8.,124.,-112.)));
+      totalEmissiveRadiance+=diffuseColor.rgb*vec3(.62,.38,.16)*lampFalloff*hatchLight;`);
   };
   const frame=batch('market-cedar',root,timber,mapSawnFace), detail=batch('market-fittings',root);
   const glow=batch('market-lanterns',root,light);
@@ -388,6 +431,41 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
     detail.box(x,72,-66,18,2,8,i===0?'#687d76':i===1?'#98765b':'#a49b71');
   }
   frame.box(0,177,78,313,15,15,dark);
+  if(site.cookBody){
+    // Two narrow sills above shoulder height from the sand. Wet cloths
+    // hang over one lip, the morning strainer and packing leaves on the other.
+    for(const x of [-3,98]){
+      frame.box(x,70,-94.5,40,3.4,12,'#987957');
+      for(const dir of [-1,1])frame.rod([x+dir*13,60,-90],[x+dir*13,69,-99],1.5,'#785d42',5);
+    }
+    // A guarded hurricane lantern hangs under the centre rain shutter.
+    // Its bail and chimney meet the lintel and cast iron frame.
+    frame.rod([8,146,-112],[8,137,-112],.73,'#635e4f',5);
+    for(const side of [-1,1]){
+      detail.rod([8,137,-112],[8+side*5.4,132,-112],.62,'#706d5a',5);
+      detail.rod([8+side*5.4,132,-112],[8+side*5.4,118,-112],.77,'#685e4f',5);
+    }
+    detail.rod([8,115,-112],[8,118,-112],5.7,'#597575',10);
+    glow.rod([8,118,-112],[8,129,-112],4.1,'#e6c490',10);
+    detail.rod([8,129,-112],[8,131,-112],5,'#486668',10);
+    for(const side of [-1,1])detail.rod([8+side*3.6,117,-115],[8-side*3.4,130,-114.9],.40,'#778275',4);
+    const cloth=(x,w,drop,tone)=>{
+      for(let i=0;i<7;i++){
+        const u=x+i*w/7,v=u+w/7;
+        const hem=t=>59-drop+1.35*Math.sin(t*.57);
+        detail.quad([u,72,-92],[v,72,-92],[v,72,-99.4],[u,72,-99.4],tone);
+        detail.quad([u,72,-99.4],[v,72,-99.4],[v,hem(v),-100-.53*Math.sin(v*.55)],[u,hem(u),-100-.53*Math.sin(u*.55)],tone);
+        detail.quad([u,hem(u)+3,-100.67],[v,hem(v)+3,-100.67],[v,hem(v)+4.5,-100.69],[u,hem(u)+4.5,-100.69],'#8aa19a');
+      }
+    };
+    cloth(-15,13,1,'#c8c4a3');cloth(2,9,0,'#63817e');
+    for(let j=0;j<12;j++){
+      const a=j*tau/12,b=(j+1)*tau/12,at=(k,r,h)=>[98+r*Math.cos(k),h,-94+r*.57*Math.sin(k)];
+      detail.quad(at(a,5,72),at(b,5,72),at(b,9,75.5),at(a,9,75.5),j%2?'#b29b6e':'#937952');
+      detail.rod(at(a,9,75.5),at(b,9,75.5),.67,'#685c40',4);
+      if(j%3===0)detail.rod(at(a,7,74),at(Math.PI-a,7,74),.35,'#ceae7c',4);
+    }
+  }
   // The loading floor is the original clear opening. Above the heads of
   // visitors, the two queen-post trusses carry an exposed ridge and purlins.
   // Darker lower edges give the sawn timbers a shoulder in raking light.
@@ -713,12 +791,25 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
   arm.rod([0,-13.4,19],[1.4,-16.6,23],1.75,skin,6);
 
   // A cook from the quay waits outside the receiving hatch with her creel.
-  // Her feet stay on the single registered spot behind the storm sill;
-  // the public counter and the whole through-aisle are on the opposite side.
+  // The fish and cooking pots occupy different sides of this sill. The
+  // bearer walks along its outer edge, leaving the public counter free.
   const buyerSpot=new T.Group();buyerSpot.name='market:quay-cook';root.add(buyerSpot);
   const {across:cookX,depth:cookZ}=quayCookPlace;
   buyerSpot.position.set(cookX,grade(cookX,cookZ),cookZ);
-  const cook=batch('market-quay-cook',buyerSpot);
+  // Only the cook's clothing near the rear lamp gets its warm bounce;
+  // one shared uniform follows the basket as both move along the sill.
+  const apronLight={value:0};
+  const workwear=site.cookBody?keep(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})):undefined;
+  if(workwear){
+    workwear.customProgramCacheKey=()=>'coast-hatch-lantern';
+    workwear.onBeforeCompile=shader=>{
+      shader.uniforms.apronLight=apronLight;
+      shader.vertexShader='varying float apronH;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\napronH=position.y;');
+      shader.fragmentShader='uniform float apronLight;varying float apronH;\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>',
+        '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*vec3(.86,.52,.23)*apronLight*(.18+.82*smoothstep(14.,99.,apronH));');
+    };
+  }
+  const cook=batch('market-quay-cook',buyerSpot,workwear);
   for(const side of [-1,1]){
     cook.rod([side*5.5,39,0],[side*6,5,1],4.5,'#424e4d',7);
     ellipse(cook,side*6,3,2,5.1,3.2,8.2,'#5f5341',8,3);
@@ -759,7 +850,7 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
     cook.rod([side*13,56,13],[side*13,66,15],1.3,'#c0a171',5);
     cook.rod([side*13,66,15],[side*6,67,15.5],1.1,'#c0a171',5);
   }
-  const cookMesh=cook.finish();
+  const cookMesh=cook.finish(),walkShift=site.cookBody && quayCookShift();
   const cookBase=cookMesh.geometry.attributes.position,cookPose=new Float32Array(cookBase.count*3);
   for(let i=0;i<cookBase.count;i++){
     const y=cookBase.getY(i),rise=Math.max(0,(y-51)/55);
@@ -768,8 +859,25 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
     cookPose[i*3+1]=y-5.2*rise*rise;
     cookPose[i*3+2]=cookBase.getZ(i)+7.4*rise*rise;
   }
-  cookMesh.geometry.morphAttributes.position=[new T.Float32BufferAttribute(cookPose,3)];
+  const poses=[new T.Float32BufferAttribute(cookPose,3)];
+  if(walkShift)for(const leading of [-1,1]){
+    const vertices=new Float32Array(cookBase.array);
+    for(let i=0;i<cookBase.count;i++){
+      const y=cookBase.getY(i),leg=Math.max(0,1-y/39),dir=Math.sign(cookBase.getX(i))*leading;
+      vertices[i*3+2]+=dir*12*leg;
+      if(dir>0)vertices[i*3+1]+=3.6*leg*leg;
+    }
+    poses.push(new T.Float32BufferAttribute(vertices,3));
+  }
+  cookMesh.geometry.morphAttributes.position=poses;
   cookMesh.updateMorphTargets();
+  let basketFish;
+  if(walkShift){
+    const goods=batch('quay-cooks-catch',buyerSpot,workwear);
+    fish(goods,-.4,54.7,13.2,.76,-.12,'bream');
+    fish(goods,1.8,54.1,15.7,.6,.29,'mackerel');
+    basketFish=goods.finish();basketFish.visible=false;
+  }
 
   // Painted cedar board spans the two center bays. Artwork is original, stays
   // legible at phone resolution, and never introduces a transparent surface.
@@ -830,6 +938,8 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
   const shoulder=new T.Vector3(5,71,6),wrist=new T.Vector3(4,-13,21),wristLength=wrist.length();
   const neutral=wrist.clone().normalize(),direction=new T.Vector3(),up=new T.Vector3(0,1,0);
   let lastMove=null,stance=0,cookGreeting=0;
+  const tag=buyerSpot.userData;
+  if(walkShift)tag.collider=site.cookBody;
   // Bake the common overhang's skylight, corner occlusion and lantern bounce
   // into the existing vertex colours. This costs no draws or per-frame rays.
   // Local coordinates also shade the seller and wares inside the same room.
@@ -875,30 +985,48 @@ export function addMarketPavilion(T,scene,world,terr,keep,batch,light) {
     if(player){
       const dx=player.x-site.x,dz=site.z-player.z;
       const localX=dx*cos-dz*sin,localZ=dx*sin+dz*cos;
+      const duty=walkShift?.(seconds,env,round,localX,localZ);
+      if(duty){
+        if(buyerSpot.position.x!==duty.x||buyerSpot.position.z!==duty.z)
+          buyerSpot.position.set(duty.x,grade(duty.x,duty.z),duty.z);
+        site.cookBody.x=site.x+duty.x*cos+duty.z*sin;
+        site.cookBody.z=site.z+duty.x*sin-duty.z*cos;
+        tag.duty=duty.duty;tag.hasCatch=duty.loaded;
+        hatchLight.value=env.time==='night'?1:env.time==='evening'?.62:rainOnBoards.value*.28;
+        apronLight.value=hatchLight.value*(1-T.MathUtils.smoothstep(Math.abs(8-duty.x),6,85));
+        const foot=Math.sin(duty.step)*duty.walk;
+        cookMesh.morphTargetInfluences[1]=Math.max(0,-foot);
+        cookMesh.morphTargetInfluences[2]=Math.max(0,foot);
+        basketFish.visible=duty.loaded && Math.abs(localX)<550 && Math.abs(localZ)<550;
+      }
       if(Math.abs(localX)<900 && Math.abs(localZ)<900){
         const work=shift(seconds,env,localX,localZ,round);
         const dt=lastMove===null?.2:Math.min(.4,Math.max(0,seconds-lastMove));
         lastMove=seconds;vendor.userData.activity=work.action;
         const shelter=env?.weather==='storm'||env?.weather==='rain',late=env?.time==='night';
         const checking=.5+.5*Math.sin(seconds*(late?.37:.64)+1.8);
-        const curious=localZ<-92 && Math.hypot(localX-cookX,localZ-cookZ)<106;
+        const cx=buyerSpot.position.x,cz=buyerSpot.position.z;
+        const curious=duty?duty.attending:localZ<-92 && Math.hypot(localX-cx,localZ-cz)<106;
         // Lower the basket and bow once when the traveller actually speaks.
         if(buyerSpot.userData.greet){cookGreeting=1.6;buyerSpot.userData.greet=false;}
         cookGreeting=Math.max(0,cookGreeting-dt);
         const bow=cookGreeting>0 ? Math.sin(Math.PI*cookGreeting/1.6)**2 : 0;
         const receiving=round?.phase==='landing' ? .24+.68*Math.sin(Math.PI*round.delivery)**2 : 0;
-        cookMesh.morphTargetInfluences[0]=Math.max(bow,curious?.14:Math.max(receiving,checking*(shelter?.84:.65)));
+        cookMesh.morphTargetInfluences[0]=Math.max(bow,curious ? .14 : duty?.resting ? .22 : Math.max(receiving,checking*(shelter ? .84 : .65)));
         // Her creel normally faces the loading sill. A walker arrives from the
         // opposite side: turn to meet them instead of bowing into the wall.
         let cookBearing=-.23+.14*Math.sin(seconds*.42);
         if(round?.phase==='returning'||round?.phase==='landing'){
           const bx=round.position.x-site.x,bz=round.position.z+site.z;
-          cookBearing=Math.atan2(bx*cos-bz*sin-cookX,bx*sin+bz*cos-cookZ);
+          cookBearing=Math.atan2(bx*cos-bz*sin-cx,bx*sin+bz*cos-cz);
         }
-        if(curious)cookBearing=Math.atan2(localX-cookX,localZ-cookZ);
+        if(duty?.resting)cookBearing=2.76+.09*checking;
+        if(duty?.walk>.12)cookBearing=duty.heading;
+        if(curious)cookBearing=Math.atan2(localX-cx,localZ-cz);
         const cookTurn=Math.atan2(Math.sin(cookBearing-buyerSpot.rotation.y),Math.cos(cookBearing-buyerSpot.rotation.y));
         buyerSpot.rotation.y+=T.MathUtils.clamp(cookTurn,-2.65*dt,2.65*dt);
         buyerSpot.userData.activity=cookGreeting>0?'浜の食卓の話をする':curious?'籠を抱いて会釈する':round?.phase==='landing'?'水揚げに籠を差し出す':round?.phase==='returning'?'沖から帰ってくる漁船を見守る':late?'荷受け口で明日の仕込みを待つ':'荷受け口で魚籠を確かめる';
+        if(duty && !curious && !cookGreeting)tag.activity=duty.walk>.2?'魚籠を抱えて歩く':duty.duty;
         bream.position.copy(work.fish);bream.rotation.z=.13*work.lift;
         const bearing=Math.atan2(work.lookX-seller.across,work.lookZ-seller.depth);
         const delta=Math.atan2(Math.sin(bearing-vendor.rotation.y),Math.cos(bearing-vendor.rotation.y));

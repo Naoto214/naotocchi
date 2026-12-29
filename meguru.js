@@ -3072,7 +3072,15 @@
       }
       if(stall){
         // Apply the same shed rotation as the visible timbers.
-        const solids=[[0,-87,304,9],[-63,51,156,45],[97,-114,28,18]]; // rear loading seat and basket
+        const solids=[[0,-87,304,9],[-63,51,156,45]];
+        if(living){
+          // The rear-hatch cook walks along a single worktop. Index the sweep
+          // once, but collide only with her actual body at its current spot.
+          const u=97,v=-114,c=Math.cos(stall.yaw),s=Math.sin(stall.yaw);
+          stall.cookBody={kind:'worker',role:'solid',shape:'circle',ang:0,
+            x:stall.x+u*c+v*s,z:stall.z+u*s-v*c,hw:14,hd:14,r:130};
+          out.push(stall.cookBody);
+        }else solids.push([97,-114,28,18]);
         if(living)solids.push([-88,-66,102,31]); // sorting trays under the rear hatch
         if(stall.seller)solids.push([stall.seller.across,stall.seller.depth,22,18]);
         for(const u of [-145,145])for(const v of [-87,77])solids.push([u,v,14,14]);

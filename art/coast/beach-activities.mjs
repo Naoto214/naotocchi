@@ -163,7 +163,7 @@ export function mountBeachLife(T,scene,terr,keep,world,layout,pieces,trial,legac
       leaveTable:()=>leaveTable(player),
       onDine(recipe,species){
         sitAtFire(T,player,layout.supper.table,[props.supper.seat],'coastDiningSeat');
-        props.supper.serve(recipe);scene.userData.hotSupper=recipe==='broth'||recipe==='rice';meal();banner(fish[species].name+'の料理ができたよ。いただきます！');
+        props.supper.serve(recipe,species);scene.userData.hotSupper=recipe==='broth'||recipe==='rice';meal();banner(fish[species].name+'の料理ができたよ。いただきます！');
       },
       seated:!!player.coastFireSeat,campWet:env.weather==='rain'||env.weather==='snow',
       sit(){sitAtFire(T,player,layout.camp,props.seats);},

@@ -119,13 +119,14 @@ export function addShoreLife(T,scene,world,M,terr,keep,trial){
     }
     if(sellerSpot && Math.hypot(p.x-sellerSpot.x,p.z-sellerSpot.z)<85)
       return {life:'fishmonger',label:'魚屋さんに浜の話を聞く',hint:'魚を並べていた店主が手を止め、浜の方を指さした。'};
-    if(cookSpot && Math.hypot(p.x-cookSpot.x,p.z-cookSpot.z)<79){
+    const bearer=stall?.cookBody||cookSpot;
+    if(bearer && Math.hypot(p.x-bearer.x,p.z-bearer.z)<79){
       const depth=(p.x-stall.x)*Math.sin(stall.yaw)-(p.z-stall.z)*Math.cos(stall.yaw);
       if(depth<-92){
         // The scenery and field journal load independently. Resolve the
         // speaker when approached, once the actual rear hatch is present.
         cook??=scene.getObjectByName('market:quay-cook');
-        if(cook)return {life:'cook',label:'浜の料理人と話す',hint:'荷受け口で、魚籠を抱えた料理人がこちらを向いた。'};
+        if(cook)return {life:'cook',label:'浜の料理人と話す',hint:cook.userData.duty?'料理人が歩みを止めて、こちらに会釈した。':'荷受け口で、魚籠を抱えた料理人がこちらを向いた。'};
       }
     }
     const atCrab=crab.near(p);
@@ -156,12 +157,12 @@ export function addShoreLife(T,scene,world,M,terr,keep,trial){
     }
     if(action==='cook'){
       if(cook)cook.userData.greet=true;
-      return quayCookStory(notes.entries(),roughCrabShore(environment,windAtShore));
+      return quayCookStory(notes.entries(),roughCrabShore(environment,windAtShore),cook?.userData.duty);
     }
     if(action==='crevice')return roughCrabShore(environment,windAtShore) ?
       '波が岩の継ぎ目を洗っている。穏やかな日に、もう一度のぞいてみよう。' :
       '小さなはさみが岩の下へ引っ込んだ。砂浜側へ数歩さがり、寄せた波が引くまで待ってみよう。';
-    if(action==='fishmonger')return fishmongerStory(notes.entries(),environment);
+    if(action==='fishmonger')return fishmongerStory(notes.entries(),environment,scene.userData.quayService?.watch);
     if(action==='tracks')return environment.time==='night'?'三つ指の跡が二列。鳥は休みに行ったようだ。明るいうちに、波打ち際を見てみよう。':'三つ指の跡が波打ち際へ続く。少し離れて足を止めると、砂色の背中が動いた。';
     if(action==='plover'){
       if(!visit.ploverSeen)notes.record('シロチドリ');

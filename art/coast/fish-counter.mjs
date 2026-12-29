@@ -1,3 +1,4 @@
+import {supperPaint} from './harbor-supper.mjs';
 // Fishmonger's trays face up toward the aisle. Coordinates are millimetre-like
 // world units in a single existing room batch, including the eyes and ice.
 const indigo='#496670', pearl='#d8d0b4';
@@ -146,7 +147,7 @@ export function worktopCatch(T,scene,keep,batch,rack=null){
   const cache=new Map();
   const raw=new T.Color('#ffffff'),browned=new T.Color('#d49b5d');
   let current=null,recipe=null,turned=null,placed=0,spitY=0,spitZ=0,centre=0,cutAt=null;
-  let knife=null;
+  let knife=null,plated=null;
   function stowKnife(){
     cutAt=null;
     if(!knife)return;
@@ -189,6 +190,25 @@ export function worktopCatch(T,scene,keep,batch,rack=null){
   function clear(){if(current)current.visible=false;current=null;turned=null;stowKnife();}
   return {
     clear,
+    clearPlate(){if(plated)plated.visible=false;},
+    plate(species,table){
+      if(!Object.hasOwn(kitchenFish,species))return;
+      let stock=cache.get(species);
+      if(!stock){stock=build(species);stock.visible=false;}
+      // Borrow the finished kitchen geometry. One service mesh covers every
+      // order and shares its fish's profile and species-specific markings.
+      if(!plated){
+        plated=new T.Mesh(stock.geometry,supperPaint(T,scene,keep,table,true));
+        plated.name='coast:plated-fish';plated.receiveShadow=true;scene.add(plated);
+      }
+      const geo=stock.geometry;
+      if(!geo.boundingBox)geo.computeBoundingBox();
+      const bounds=geo.boundingBox,scale=Math.min(23/(bounds.max.x-bounds.min.x),11/(bounds.max.z-bounds.min.z));
+      plated.geometry=geo;plated.scale.setScalar(scale);plated.rotation.y=.14;
+      const center=(bounds.max.x+bounds.min.x)*.5*scale;
+      plated.position.set(table.x-3-center*Math.cos(.14),54.35-bounds.min.y*scale,-table.z-1.55+center*Math.sin(.14));
+      plated.userData.species=species;plated.visible=true;
+    },
     place(kind,speciesId,x,y,z){
       clear();if(!Object.hasOwn(kitchenFish,speciesId))return;
       current=cache.get(speciesId)||build(speciesId);

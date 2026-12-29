@@ -1,12 +1,34 @@
+import {houseMenu} from './beach-pantry.mjs';
 // Furniture dimensions are also used by the coastal walking colliders.
-function paintedBoard(T,keep,parent,x,y,z,width,height,lines,dark,light,back=false){
+function paintedBoard(T,keep,parent,x,y,z,width,height,lines,dark,light,back=false,menu=false){
   if(!globalThis.document)return;
   const paper=document.createElement('canvas');paper.width=512;paper.height=Math.round(512*height/width);
   const ctx=paper.getContext('2d');
   ctx.fillStyle=dark;ctx.fillRect(0,0,paper.width,paper.height);
   ctx.strokeStyle=light;ctx.lineWidth=3;ctx.strokeRect(10,10,paper.width-20,paper.height-20);
   ctx.fillStyle=light;ctx.textAlign='center';ctx.textBaseline='middle';
-  for(let i=0;i<lines.length;i++){
+  if(menu){
+    const width=paper.width,height=paper.height;
+    const top=height*.23,row=(height-top-17)/3;
+    ctx.globalAlpha=.14;
+    for(let i=0;i<90;i++){ctx.fillRect(13+(i*73)%480,14+(i*103)%(height-25),4+i%11,1.2);}
+    ctx.globalAlpha=1;ctx.fillStyle='#e5c697';ctx.font='bold 65px serif';ctx.fillText(lines[0],width/2,top*.58,429);
+    ctx.strokeStyle='#8aada1';ctx.beginPath();ctx.moveTo(37,top-2);ctx.quadraticCurveTo(167,top+5,278,top-2);ctx.lineTo(475,top+1);ctx.stroke();
+    for(let i=0;i<3;i++){
+      const yy=top+(i+.5)*row,xx=70;ctx.lineWidth=5;ctx.strokeStyle=i?'#c5b28b':'#a8c9bd';ctx.beginPath();
+      if(i===0){
+        ctx.moveTo(xx-28,yy);ctx.quadraticCurveTo(xx-7,yy-30,xx+25,yy-1);ctx.quadraticCurveTo(xx+1,yy+22,xx-28,yy);
+        ctx.lineTo(xx-43,yy+11);ctx.lineTo(xx-41,yy-14);ctx.closePath();ctx.stroke();
+        ctx.beginPath();ctx.arc(xx+12,yy-3,2.4,0,2*Math.PI);ctx.fill();
+      }else{
+        ctx.moveTo(xx-31,yy-1);ctx.quadraticCurveTo(xx+1,yy+52,xx+30,yy-1);ctx.closePath();ctx.stroke();
+        ctx.beginPath();ctx.moveTo(xx-17,yy-8);ctx.quadraticCurveTo(xx-25,yy-16,xx-18,yy-25);
+        ctx.moveTo(xx+3,yy-9);ctx.quadraticCurveTo(xx+12,yy-20,xx+4,yy-29);ctx.stroke();
+        if(i===2){ctx.beginPath();ctx.moveTo(xx+14,yy-3);ctx.lineTo(xx+37,yy-31);ctx.stroke();}
+      }
+      ctx.fillStyle=light;ctx.textAlign='left';ctx.font='600 48px sans-serif';ctx.fillText(lines[i+1],126,yy,342);ctx.textAlign='center';
+    }
+  }else for(let i=0;i<lines.length;i++){
     ctx.font='600 '+Math.floor(Math.min(425/lines[i].length,(paper.height-30)/lines.length*.72))+'px sans-serif';
     ctx.fillText(lines[i],256,15+(i+.5)*(paper.height-30)/lines.length,450);
   }
@@ -40,10 +62,40 @@ export function buildCleanup(T,terr,keep,site,part,batch){
   const body=batch(site,'beach:cleanup-crates');body.rotation.y=yaw;body.castShadow=true;
   for(const back of [true,false])paintedBoard(T,keep,body,0,75,back?-12.7:-7.3,73,23,['浜そうじ 回収所'],'#456d68','#f4e5bb',back);
 }
+// The paper shade lights a small patch below it. Use the same position for
+// the wood, ceramics and the selected fish, without a real-time point light.
+export function supperPaint(T,scene,keep,table,grilled=false){
+  const lamp=scene.userData.supperLamp??={value:0};
+  const paint=keep(new T.MeshStandardMaterial({vertexColors:true,roughness:grilled ? .72 : .81,
+    side:grilled?T.DoubleSide:T.FrontSide}));
+  paint.customProgramCacheKey=()=>grilled?'coast-supper-charcoal-v1':'coast-supper-lantern-v1';
+  paint.onBeforeCompile=shader=>{
+    shader.uniforms.supperLight=lamp;
+    shader.uniforms.supperTable={value:new T.Vector2(table.x,-table.z)};
+    shader.vertexShader='varying vec3 supperWorld,supperLocal;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\nsupperWorld=(modelMatrix*vec4(transformed,1.)).xyz;supperLocal=position;');
+    let fragment=shader.fragmentShader;
+    if(grilled)fragment=fragment.replace('#include <color_fragment>',`#include <color_fragment>
+      float flesh=smoothstep(.09,.28,dot(vColor,vec3(.28,.59,.13)));
+      float skin=smoothstep(.6,3.8,supperLocal.y)*flesh;
+      vec3 browned=mix(vec3(.36,.19,.071),vec3(.69,.45,.21),dot(vColor,vec3(.27,.59,.14)));
+      float charLine=(1.-smoothstep(.16,.55,abs(sin(supperLocal.x*.76+supperLocal.z*.41+.24*sin(supperLocal.z*1.27)))))
+        *smoothstep(-17.,-7.,supperLocal.x)*(1.-smoothstep(6.,11.,supperLocal.x));
+      diffuseColor.rgb=mix(diffuseColor.rgb,browned*(1.-.52*charLine),skin*.85);`);
+    shader.fragmentShader='uniform float supperLight;uniform vec2 supperTable;varying vec3 supperWorld,supperLocal;\n'+
+      fragment.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+        float pool=1.-smoothstep(11.,82.,distance(supperWorld.xz,supperTable));
+        float bounce=mix(.18,.84,smoothstep(3.,54.,supperWorld.y));
+        totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.,.65,.32)*supperLight*pool*bounce;`);
+  };
+  return paint;
+}
+
 export function buildSupperRoom(T,scene,terr,keep,layout,part,batch){
   const {table,seat}=layout;
   // Room decking is level in the harbour, independently of the dunes beneath.
-  function roomBatch(point,name){const m=batch(point,name);m.position.y=3;return m;}
+  const glazed=supperPaint(T,scene,keep,table);
+  function roomBatch(point,name){const m=batch(point,name,glazed);m.position.y=3;return m;}
   const wood='#86674a',light='#b99b70';
   // A faded reversible mat and a single warm paper pendant mark the dining
   // corner without narrowing the aisle to the rear counter.
@@ -76,7 +128,9 @@ export function buildSupperRoom(T,scene,terr,keep,layout,part,batch){
   part('box',wood,0,71,0,42,43,3);
   for(const x of [-16,16])part('box',wood,x,29,0,3,58,4);
   const board=roomBatch(menu,'beach:supper-chalkboard');board.rotation.y=.65;
-  paintedBoard(T,keep,board,0,71,1.7,40,41,['波音食堂','塩焼き　２枚','浜汁　３枚','茶づけ　３枚'],'#36534d','#f6e9c3');
+  const dishNames={grill:'塩焼き',broth:'浜汁',rice:'茶づけ'};
+  const menuLines=houseMenu.map(course=>dishNames[course.recipe]+'　'+course.price+'枚');
+  paintedBoard(T,keep,board,0,71,1.7,40,41,['波音食堂',...menuLines],'#36534d','#f6e9c3',false,true);
   // Three mutually exclusive spreads, so only the served dish is drawn.
   const servings={};
   for(const recipe of ['grill','broth','rice']){
@@ -84,18 +138,41 @@ export function buildSupperRoom(T,scene,terr,keep,layout,part,batch){
     for(const z of [-11,9])part('box','#ab8d62',0,48.1,z,31,1.9,1.3);
     for(const x of [11,13])part('box','#d1b080',x,49,0,.9,1,15,0,-.08,0);
     if(recipe==='grill'){
-      part('orb','#dbd1ab',-1,49.2,-1,11,1.3,6.6);
-      part('orb','#a77d48',-1,50.8,-1,7.6,2.6,3.1);
-      part('cone','#926e42',-8.1,50.8,-1,3.4,4.1,1.4,0,0,-Math.PI/2);
-      for(const x of [-3,0,2])part('box','#795d3c',x,53,-1,.65,.8,2.8,0,.27);
-      part('orb','#6a854f',6.8,50,3.6,2.3,1.6,2.2);
+      // A blue-rimmed oval plate leaves room for the selected grilled
+      // species. A cut citrus shows its pale pith, wedges and green peel.
+      part('orb','#608c91',-2,49.5,-1,14.6,1.56,8.2);
+      part('orb','#d6d2b6',-2,50.6,-1,13.9,1.07,7.6);
+      part('orb','#729148',7.4,52.3,3.8,2.8,2,2.65,0,-.2,-.3);
+      part('cyl','#e7dda6',7.15,53.35,3.8,2.58,.33,2.37,0,0,-.30);
+      for(let i=0;i<5;i++){
+        const a=i*1.26;
+        part('orb','#aebd69',7.15+1.25*Math.cos(a),53.75-.34*Math.cos(a),3.8+Math.sin(a),1.03,.33,.56,0,-a,-.30);
+      }
+      for(let j=0;j<4;j++)part('orb',j%2?'#668454':'#90a166',-10+j*.7,51.9,4.3,1.16,.71,2.8,0,(j-1.4)*.49,-.15);
     }else{
-      part('orb',recipe==='rice'?'#608b8c':'#a15e4c',-2,52,0,8.5,5.2,8.5);
-      part('cyl','#e2c396',-2,54.4,0,8.1,.8,8.1);
-      part('cyl',recipe==='rice'?'#e3cea8':'#a37e53',-2,55,0,7.45,.7,7.45);
-      for(let i=0;i<8;i++){
-        const a=i*2.39,r=2.4+i*.49;
-        part('orb',['#77805f',recipe==='rice'?'#bd9a76':'#c7875c','#e3c69c'][i%3],-2+Math.cos(a)*r,55.8,Math.sin(a)*r,1.7,.8,1.1);
+      const rice=recipe==='rice';
+      part('cyl',rice?'#557477':'#71483d',-2,49.7,0,4.2,2.1,4.2);
+      part('orb',rice?'#769997':'#a15e4c',-2,54,0,10,5.35,10);
+      part('cyl',rice?'#b3c8bb':'#673f32',-2,55.4,0,9.95,1.35,9.95);
+      part('cyl',rice?'#cbad80':'#ba905a',-2,56.25,0,9.34,.81,9.34);
+      if(rice){
+        part('orb','#e9d7b7',-2,56.8,0,6.5,1.6,5.4);
+        for(let i=0;i<10;i++){
+          const a=i*2.39,r=1+i*.42;
+          part('orb','#f1e1c3',-2+Math.cos(a)*r,57.7,Math.sin(a)*r,.91,.53,.49,0,a);
+        }
+        for(let i=0;i<4;i++)part('orb',i%2?'#d8b28d':'#bd9679',-3+i*1.4,58.6-i*.1,1+i*.15,1.76,.62,.85,0,-.32+i*.16);
+        for(let i=0;i<4;i++)part('box','#50675b',-4+i*1.36,58.9,-.8+i*.3,.5,.24,4.2,0,.39-.1*i,.08);
+      }else{
+        // A section of skin-on rockfish, thick half-moon radish,
+        // scallion spirals and carrot are different shapes in the broth.
+        part('orb','#d6b68d',-4.8,56.95,-.3,3.7,1.25,2.01,0,-.41,.1);
+        part('orb','#946545',-4.75,57.7,-.8,3.6,.51,.93,0,-.41,.1);
+        part('cyl','#e4cf9e',1,56.95,3.6,2.6,1.03,2.32,0,0,.09);
+        part('box','#cf8a56',1.2,57.08,-3.1,3.66,1.2,2.4,.09,.43);
+        for(const [u,v] of [[-6,2],[-.5,-5.1],[2.4,-.6],[-4.8,3.5]]){
+          part('ring','#91a459',u,57.55,v,.98,.9,.86,Math.PI/2,.18);
+        }
       }
     }
     const food=roomBatch(table,'beach:window-meal-'+recipe);food.visible=false;servings[recipe]=food;
@@ -108,9 +185,15 @@ export function buildSupperRoom(T,scene,terr,keep,layout,part,batch){
   function clear(){
     served=false;empty.visible=false;
     for(const food of Object.values(servings))food.visible=false;
+    scene.userData.coastKitchen?.clearPlate();
   }
   return {seat:{...seat,y:29,angle:0},clear,
-    serve(recipe){clear();if(servings[recipe]){servings[recipe].visible=true;served=true;}},
+    serve(recipe,species){
+      clear();
+      if(!servings[recipe])return;
+      servings[recipe].visible=true;served=true;
+      if(recipe==='grill')scene.userData.coastKitchen?.plate(species,table);
+    },
     finish(){if(served){clear();empty.visible=true;}},
     get served(){return served;}
   };

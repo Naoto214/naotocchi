@@ -102,17 +102,53 @@ function buildFishingBoat(T,group,batch){
   // and back incline toward the mesh and settle upright between pulls.
   const deckhand=new T.Group();deckhand.position.set(-13,10,-47);deckhand.scale.setScalar(1.6);group.add(deckhand);
   const crew=batch('fishing-deckhand',deckhand),skin='#c79468',coat='#c59c55';
-  for(const s of [-1,1]){
-    crew.rod([s*3.4,3,0],[s*4,13,0],2.35,'#384d51',7);
-    crew.box(s*3.5,1.6,1,5.3,3.1,7,'#47554d');
-    crew.rod([s*6.1,27,0],[s*7,22,4.5],2.3,coat,7);
-    crew.rod([s*7,22,4.5],[s*3.5,22,9],1.55,skin,6);
+  // A dropped shoulder, a bent elbow and a forward boot describe a pull
+  // on the line. The oilskin has a separate yoke, turned cuffs and a belt.
+  const cross=[[11,5,3],[17,6.8,4.8],[24,7.2,4.2],[28,5.9,3.9],[30,3.1,2.8]];
+  function torso(i,j){
+    const [y,rx,rz]=cross[i],a=j*Math.PI*.25;
+    return [Math.cos(a)*rx,y,Math.sin(a)*rz];
   }
-  crew.rod([0,12,0],[0,28,0],6.8,coat,9);
+  for(let i=1;i<cross.length;i++)for(let j=0;j<8;j++)
+    crew.quad(torso(i-1,j),torso(i-1,j+1),torso(i,j+1),torso(i,j),i===4?'#a47e48':i===1?'#b7884e':coat);
+  for(const side of [-1,1]){
+    const fore=side===1?2.2:-1.3;
+    crew.rod([side*3.2,3,fore],[side*3.8,14,0],2.5,'#455959',7);
+    crew.box(side*3.4,1.55,fore+1.2,5.4,3.1,7.4,'#49554b');
+    crew.rod([side*3.3,4,fore],[side*3.6,8,fore*.65],2.7,'#566760',7);
+    crew.rod([side*5.9,26.5,0],[side*8.2,20,4],2.7,coat,7);
+    crew.rod([side*8.2,20,4],[side*4,22,9.8+fore],2.04,'#b38a50',7);
+    crew.rod([side*4,22,9.8+fore],[side*3.4,22.3,11.1+fore],1.49,'#738477',6);
+    crew.rod([side*3.4,22.3,11.1+fore],[side*2.7,21.8,12.4+fore],1.27,skin,6);
+  }
   crew.rod([0,28.5,.4],[0,35.5,.4],3.9,skin,9);
-  crew.rod([0,35,0],[0,38.2,0],4.8,'#4e6567',10);
-  crew.rod([-3,33,3],[3,33,3],.55,'#876547',6);
-  crew.finish();
+  crew.rod([0,34,0],[0,36.2,0],4.6,'#4e6567',10);
+  crew.rod([0,36.2,0],[0,38.2,-.3],4.25,'#657774',10);
+  crew.rod([0,35.2,3.1],[0,35.3,5.5],2.9,'#455c60',8);
+  crew.rod([0,31,4],[0,32.5,4.25],.92,'#ba865d',5);
+  crew.rod([-1.9,30.3,3.6],[1.8,30,3.7],.33,'#876547',5);
+  crew.rod([0,16.2,0],[0,17.6,0],6.15,'#786b4e',9);
+  crew.quad([-3.8,24.6,4.05],[-.6,24.8,4.26],[-1,21.8,4.58],[-3.7,21.6,4.37],'#dfbc74');
+  const clothing=crew.finish();
+  const points=clothing.geometry.getAttribute('position');
+  if(points){
+    // Move the upper body around its hips and the wrists towards the
+    // hoist. The soles stay on the planks throughout every stroke.
+    const pull=new Float32Array(points.array),rest=new Float32Array(points.array);
+    for(let i=0;i<points.count;i++){
+      const y=points.getY(i),z=points.getZ(i),above=T.MathUtils.smoothstep(y,10,31);
+      pull[i*3+2]+=above*3.1;pull[i*3+1]-=above*2.6;
+      rest[i*3+2]-=above*.8;rest[i*3+1]-=above*1.12;
+      if(y>16&&y<25&&z>4){
+        const hand=T.MathUtils.smoothstep(z,4,11);
+        pull[i*3+2]+=5.2*hand;pull[i*3+1]-=2.6*hand;
+        rest[i*3+2]-=3.6*hand;rest[i*3+1]-=6*hand;
+      }
+    }
+    clothing.geometry.morphAttributes.position=[new T.Float32BufferAttribute(pull,3),new T.Float32BufferAttribute(rest,3)];
+    clothing.updateMorphTargets();
+    deckhand.userData.pose=clothing.morphTargetInfluences;
+  }
   return deckhand;
 }
 
@@ -199,7 +235,12 @@ export function addFishingRounds(T,scene,harbour,batch,street,keep){
         catchFrame.rotation.z=-.48*lift**5;
         const line=rope.geometry.attributes.position;
         line.setXYZ(0,hookX,81,hookZ);line.setXYZ(1,hookX,catchFrame.position.y+13,hookZ);line.needsUpdate=true;
-        crew.rotation.set((state.working?-.19*stroke:-.04)-lift*.16,.82-.48*stroke*Number(state.working),0);
+        crew.rotation.y=.82-.48*stroke*Number(state.working);
+        if(crew.userData.pose){
+          const pull=state.working?.15+.85*stroke:state.phase==='landing'?lift:state.phase==='rigging'?.3*stroke:0;
+          const rest=state.phase==='berthed'?.88+.08*Math.sin(seconds*1.1):0;
+          crew.userData.pose[0]=pull;crew.userData.pose[1]=rest;
+        }
       }
       trail.visible=state.speed>0&&range<2400;trail.scale.z=.86+.12*state.speed+.04*Math.sin(seconds*2.1);
       trail.position.y=-group.position.y+.8;
@@ -221,7 +262,7 @@ export function quayService(env,round){
     menu==='broth'?'料理人「浜汁を温めてあるよ。窓辺の席もどうぞ」':
     menu==='rice'?'料理人「朝のおだしができたよ。茶づけを食べていく？」':
     '料理人「今日の塩焼きができたよ。窓辺で海を見ていってね」';
-  return {menu,market,dining};
+  return {menu,market,dining,watch:round?.phase};
 }
 
 export function supperKitchen(T,scene,room,table,batch,keep){
@@ -304,6 +345,7 @@ export function supperKitchen(T,scene,room,table,batch,keep){
     vessel.visible=steam.visible=dist<590;
     const night=env.time==='night',dusk=env.time==='evening',wet=env.weather==='rain'||env.weather==='snow'||env.weather==='storm';
     lumens.opacity=night?.84:dusk?.54:wet?.29:0;glow.visible=lumens.opacity>0&&dist<2200;
+    if(scene.userData.supperLamp)scene.userData.supperLamp.value=night?.86:dusk?.39:wet?.17:0;
     if(!steam.visible)return;
     vapor.uniforms.clock.value=seconds;vapor.uniforms.meal.value=served?1:0;
     vapor.uniforms.warm.value=env.season==='winter'||wet?1:.68;

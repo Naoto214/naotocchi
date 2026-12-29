@@ -35,19 +35,26 @@ export function shoreCatch(env){
   return 'アジ';
 }
 
-export function fishmongerStory(entries, env){
+export function fishmongerStory(entries, env, watch){
   const bird=entries.some(entry=>entry.name==='シロチドリ');
   const cave=entries.some(entry=>entry.name==='海食洞の貝層');
   if(bird && cave)return '「貝の層、波よりずっと上にあったろう。昔の浜があそこに残って、今日の浜にはあの小鳥が足あとをつけてるんだ」';
   if(bird)return '「白い首輪の子を見たんだね。あの浜を岬まで歩いてごらん。洞の北壁に、岩になった扇貝が並んでるよ」';
   if(cave)return '「あの貝、じいちゃんも子どもの頃に見たんだって。帰りの浜では足もとを見てみな。三つ指の跡は見つけたかい？」';
+  if(watch==='landing')return '「おっ、船が戻った！　タイは氷を少しくぼませて並べるんだ。裏の荷受け口では、料理人が籠を持って待ってるよ」';
+  if(env.weather==='rain')return '「氷は奥へ寄せてあるよ。雨の浅瀬はスズキの通り道さ。晴れたら小鳥の足あとも見てごらん」';
+  if(env.season==='autumn'&&env.time==='evening')return '「夕方は背びれが光るんだ。沖へ目をやってごらん。魚をしまう前に、よくあの色を眺めるよ」';
   if(env.time==='night' || env.weather==='snow')return '「小鳥は今ごろ休んでるよ。砂に残った三つ指の跡を覚えておいて、明るい日にそっと見においで」';
   return '「今朝は小さな足あとが二列あったよ。市場から岬へ、砂浜を歩いてごらん。波が引いたら、少し立ち止まってね」';
 }
 
 // At the back hatch the quay cook has a different tide-line memory from the
 // fishmonger at the front. Hearing her hint never awards an observation.
-export function quayCookStory(entries, roughWater){
+export function quayCookStory(entries, roughWater, duty){
+  if(duty==='水揚げに籠を差し出す')return '「おかえり！　いま上がった魚は籠で受けて、氷へ。小ぶりのは、あらも残さず浜汁にするのよ」';
+  if(duty==='沖から帰ってくる漁船を見守る')return '「あの小さな旗、見えてきた？　船が帰るころには、ここの籠を空けて待ってるの」';
+  if(duty==='朝のだし用に魚を選ぶ')return '「朝は、だしをひと口味見してから岩場を見にいくの。カニも朝ごはんに来るのよ」';
+  if(duty==='軒の明かりで手を休める')return '「手を温めているの。こんな夜は、食堂の窓で浜汁をどうぞ。明るくなったら磯の平たい石ものぞいてみてね」';
   if(entries.some(entry=>entry.name==='イソガニ'))return '「はさみを口へ運ぶところ、見えた？　あの石は昔から食卓なの。私も籠を洗うとき、そっと脇を通るのよ」';
   if(roughWater)return '「今日は籠をここで洗うわ。波が穏やかになったら、釣り桟橋の手前で平たい石を見てごらん」';
   return '「釣り桟橋の手前の磯に、二枚貝のついた平たい石があるの。砂の上で少し待つと、石の下から小さなはさみが出てくるよ」';
