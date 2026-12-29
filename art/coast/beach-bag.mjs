@@ -118,10 +118,19 @@ export function openBeachSheet(start,options={}){
       render();
     };
   }
-  function confirm(label,op,done){
+  function confirm(label,op,done,ticketChange=0){
     const back=page;page='confirm';
     revision++;main.replaceChildren();title.textContent='たしかめる';
-    msg(label);action('はい、'+label,change(op,done));
+    msg(label);
+    if(ticketChange){
+      const now=pantry.refresh().tickets,next=now+ticketChange;
+      if(next<0){
+        msg('あと'+(-next)+'枚。貝や漂着物を届けると、ひとつ浜券1枚だよ。');
+        action('やめて戻る',()=>navigate(back));return;
+      }
+      msg('いま '+now+'枚　→　'+(ticketChange>0?'受け取り後 ':'支払い後 ')+next+'枚');
+    }
+    action('はい、'+label,change(op,done));
     action('やめて戻る',()=>navigate(back));
   }
   function render(){
@@ -179,17 +188,19 @@ export function openBeachSheet(start,options={}){
       const quantities=litterIds.map(id=>bag.items[id]||0),total=quantities.reduce((a,b)=>a+b,0);
       msg('浜辺に流れついたものを仕分けてね。びん・糸巻き・空き缶はひとつ浜券1枚。貝は持って帰れるよ。');
       for(const [i,id] of litterIds.entries())row(finds[id].icon,finds[id].name+' × '+quantities[i],['ガラスのかご','漁具のかご','金物のかご'][i]);
-      if(total)action('まとめて '+total+'個 届ける',()=>confirm(total+'個を届けて浜券'+total+'枚を受け取る',{kind:'cleanup',quantities}));
+      if(total)action('まとめて '+total+'個 届ける',()=>confirm(total+'個を届けて浜券'+total+'枚を受け取る',{kind:'cleanup',quantities},undefined,total));
       else msg('今は空っぽ。波打ち際でびんや空き缶を探してみよう。もちものの「浜の案内」から方角がわかるよ。');
       return;
     }
     if(page==='market'){
       msg('氷の上の魚を選んでね。持ち帰って料理できるよ。');
+      if(bag.tickets<3)msg('浜券は貝や漂着物を届けると、ひとつ1枚。魚屋さんとのじゃんけんでも集められるよ。');
       const nearest=options.featured,order=nearest?[nearest,...Object.keys(fish).filter(id=>id!==nearest)]:Object.keys(fish);
       for(const id of order){
         const sp=fish[id],detail=id===nearest?'目の前の木箱にいるよ。'+sp.note:sp.note;
         row(fishPortrait(id),sp.name+'　浜券 '+sp.price+'枚',detail);
-        action(sp.name+'を選ぶ',()=>confirm(sp.name+'を浜券'+sp.price+'枚で買う',{kind:'buy',species:id}));
+        if(bag.tickets<sp.price)msg('あと'+(sp.price-bag.tickets)+'枚で買えるよ。');
+        else action(sp.name+'を選ぶ',()=>confirm(sp.name+'を浜券'+sp.price+'枚で買う',{kind:'buy',species:id},undefined,-sp.price));
       }
       return;
     }
@@ -204,7 +215,7 @@ export function openBeachSheet(start,options={}){
         for(const eatHere of (options.nearTable===false&&!options.atTable?[false]:[true,false])){
           const where=eatHere?'席で食べる':'持ち帰る';
           action(where,()=>confirm(dish.name+'を浜券'+price+'枚で'+where,{kind:'order',species,recipe,eatHere},
-            eatHere?()=>{if(options.onDine){options.onDine(recipe,species);dialog.close();}else options.onEat?.();}:undefined),choices);
+            eatHere?()=>{if(options.onDine){options.onDine(recipe,species);dialog.close();}else options.onEat?.();}:undefined,-price),choices);
         }
       }
       if(page==='dining'){
@@ -231,7 +242,7 @@ export function openBeachSheet(start,options={}){
       if(!available.length)msg('届けるものはまだないよ。桟橋の左右の浜で、砂に残ったものを探してみてね。');
       for(const [id,n] of available){
         const it=item(id),reward=Object.hasOwn(finds,id)?1:fish[id.split('|')[1]].price;
-        action(it.icon+' '+it.name+' × '+n+' → 浜券'+reward+'枚',()=>confirm(it.name+'を1つ、浜券'+reward+'枚に交換する',{kind:'deliver',id}));
+        action(it.icon+' '+it.name+' × '+n+' → 浜券'+reward+'枚',()=>confirm(it.name+'を1つ、浜券'+reward+'枚に交換する',{kind:'deliver',id},undefined,reward));
       }
       action('魚屋さんに戻る',()=>navigate('seller'));return;
     }

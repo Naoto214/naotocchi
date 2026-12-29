@@ -22,6 +22,23 @@ function banner(text){
   line.textContent=text;line.classList.remove('hidden');
   setTimeout(()=>{if(line.textContent===text)line.classList.add('hidden');},3700);
 }
+// Keep the bearing on the walkable side of the wall, including when the
+// walker leaves a different house or chooses to circle the building.
+export function beachDoorBearing(rooms,goal,player,radius){
+  const inside=rooms.find(f=>Math.abs(player.x-f.x)<f.width/2 && Math.abs(player.z-f.z)<f.depth/2);
+  if(inside===goal)return null;
+  const door=inside||goal;
+  if(!door)return null;
+  const front=door.z-door.depth/2,back=door.z+door.depth/2,clear=radius+30;
+  const offset=player.x-door.x,side=offset<0?-1:1,outX=door.x+side*(door.width/2+clear);
+  const aligned=Math.abs(player.x-door.doorX)<door.opening/2-radius;
+  if(inside)return {x:door.doorX,z:front+(aligned?-clear:clear),label:door.label+'の出口'};
+  if(player.z>back+3 && Math.abs(offset)<door.width/2+clear-6)
+    return {x:outX,z:back+clear,label:door.label+'の横へ'};
+  if(player.z>front-clear+12 && (Math.abs(offset)>door.width/2-4 || player.z>back))
+    return {x:outX,z:front-clear,label:door.label+'の表へ'};
+  return {x:door.doorX,z:front+(aligned?clear:-clear),label:door.label+'の戸口'};
+}
 export function mountBeachLife(T,scene,terr,keep,world,layout,pieces,trial,legacy,signal,M){
   const pantry=privatePantry(),props=addBeachProps(T,scene,terr,keep,layout,trial.packShoreFinds);
   const angler=mountShoreAngling(T,scene,world,M,terr,keep,trial,pantry,signal,banner,name=>legacy.notes.record(name));
@@ -31,17 +48,32 @@ export function mountBeachLife(T,scene,terr,keep,world,layout,pieces,trial,legac
   const stall=world.harbour.artStudy.tackleShop;
   // Use only visible, currently harvestable shells for a bearing from the bag.
   world.harbour.artStudy.shoreDirections=player=>{
-    const shell=props.shells.filter(p=>p.mesh.visible).sort((a,b)=>
-      Math.hypot(a.x-player.x,a.z-player.z)-Math.hypot(b.x-player.x,b.z-player.z))[0];
-    const litter=props.debris.filter(p=>p.mesh.visible).sort((a,b)=>Math.hypot(a.x-player.x,a.z-player.z)-Math.hypot(b.x-player.x,b.z-player.z))[0];
+    function nearest(points){
+      let best=null,distance=Infinity;
+      for(const point of points){
+        const d=Math.hypot(point.x-player.x,point.z-player.z);
+        if(point.mesh.visible && d<distance){best=point;distance=d;}
+      }
+      return best;
+    }
+    const shell=nearest(props.shells),litter=nearest(props.debris);
+    const landmark=(point,label,action,extra={})=>({x:point.x,z:point.z,label,...extra,
+      bearing:p=>beachDoorBearing(world.harbour.facilities,extra.room,p,M.RULES.bodyRadius),
+      arrived(p){
+        if(!near(p,point,165))return false;
+        const available=here(p);
+        return available?.beach===action && (action!=='gather'||available.point===point);
+      }});
+    const pickup=(point,label)=>landmark(point,label,'gather',{available:()=>point.mesh.visible});
+    const dining=facilities.find(f=>f.spot==='hut');
     return [
-      ...(layout.supper?[{...layout.supper.table,label:'海の家の波音食堂'}]:[]),
-      ...(litter?[{x:litter.x,z:litter.z,label:'漂着物のある波打ち際'}]:[]),
-      ...(layout.cleanup?[{...layout.cleanup,label:'浜そうじ回収所'}]:[]),
-      {...layout.gameFlag,label:'魚屋さんのじゃんけん旗'},
-      ...(shell?[{x:shell.x,z:shell.z,label:'貝の寄る波打ち際'}]:[]),
-      {x:stall.x,z:stall.z+stall.depth/2+32,label:'しおかぜ釣具店'},
-      {x:layout.camp.x,z:layout.camp.z,label:'外港の焚き火'}
+      ...(layout.supper?[landmark(layout.supper.table,'海の家の波音食堂','dining',{room:dining})]:[]),
+      ...(litter?[pickup(litter,'漂着物のある波打ち際')]:[]),
+      ...(layout.cleanup?[landmark(layout.cleanup,'浜そうじ回収所','cleanup')]:[]),
+      landmark(layout.gameFlag,'魚屋さんのじゃんけん旗','seller'),
+      ...(shell?[pickup(shell,'貝の寄る波打ち際')]:[]),
+      landmark({x:stall.x,z:stall.z+stall.depth/2+32},'しおかぜ釣具店','rod'),
+      landmark(layout.camp,'外港の焚き火','grill')
     ];
   };
   const facilities=world.harbour.facilities.filter(f=>f.use==='fish'||f.spot==='hut');

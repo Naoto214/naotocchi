@@ -1,3 +1,4 @@
+import {coastalCameraSweep} from './art/coast/camera-sweep.mjs';
 import {continuousSeaRows} from './art/coast/continuous-sea.mjs';
 import {openCoastField} from './art/coast/coastal-uplands.mjs';
 import {configureHomeCamera,rotateWheelPoint,homeTrailPartition,homePartitionHeight} from './home-scenery.mjs';
@@ -552,7 +553,8 @@ export function buildRayGrid(inst, skip) {
     inst[shape].forEach((it, i) => {
       const r = Math.min(400, Math.max(Math.abs(it.sx), Math.abs(it.sz)) * (shape === 'palmStem' ? 3.5 : shape === 'wbox' || shape === 'box' || shape === 'wslab' || shape === 'plank' ? 1.5 : 1.15) + 4);
       const x0 = Math.floor((it.x - r) / RAY_CELL), x1 = Math.floor((it.x + r) / RAY_CELL), z0 = Math.floor((it.z - r) / RAY_CELL), z1 = Math.floor((it.z + r) / RAY_CELL);
-      for (let gx = x0; gx <= x1; gx++) for (let gz = z0; gz <= z1; gz++) { const k = gx + ',' + gz; let l = grid.get(k); if (!l) grid.set(k, l = []); l.push([shape, i]); }
+      const entry=[shape,i];
+      for (let gx = x0; gx <= x1; gx++) for (let gz = z0; gz <= z1; gz++) { const k = gx + ',' + gz; let l = grid.get(k); if (!l) grid.set(k, l = []); l.push(entry); }
     });
   }
   return grid;
@@ -3026,20 +3028,24 @@ function create3DRenderer(M, o, onLost) {
     if (length < 1) return;
     boomVector.divideScalar(length);
     rc.set(boomAnchor, boomVector); rc.near = 0; rc.far = length;
-    for (const [shape, i] of rayCandidates(b.rayGrid, boomAnchor.x, boomAnchor.z, camera.position.x, camera.position.z)) {
+    const coastWalk=lastView?.world?.harbour?.artStudy?.coastLiving;
+    const sweep=coastWalk ? (b.cameraSweep ||= coastalCameraSweep(THREE,b.rayGrid,RAY_CELL)):null;
+    const shoulder=M.ACTOR_SIZE*.33;
+    const candidates=sweep ? sweep.along(boomAnchor,camera.position,shoulder):
+      rayCandidates(b.rayGrid,boomAnchor.x,boomAnchor.z,camera.position.x,camera.position.z);
+    for (const [shape, i] of candidates) {
       const coastCrag=lastView?.world?.harbour?.artStudy?.coastLiving &&
         (shape==='shoreCrag0'||shape==='shoreCrag1');
       if (!boomShapes.has(shape) && !coastCrag) continue;
       const it = b.inst[shape][i], mesh = b.meshes[shape];
       if (!mesh?.visible) continue;
-      tmp.position.set(it.x,it.y,it.z); tmp.rotation.set(it.rx || 0,it.ry,it.rz || 0);
-      tmp.scale.set(it.sx,it.sy,it.sz); tmp.updateMatrix();
-      probe.geometry = mesh.geometry; probe.material = boomMaterial; probe.matrixWorld.copy(tmp.matrix);
-      // A trunk can cover half the character while missing a centre-line ray.
-      const shoulder = M.ACTOR_SIZE*.33;
       const testWidth=coastCrag||shape==='palmStem' || shape==='treeStem' || shape==='trunk' || shape==='trunk2' ||
         (lastView?.world?.harbour?.artStudy?.coastLiving &&
           (shape==='strandBoulder0'||shape==='strandBoulder1'||shape==='mound'||shape==='post'||shape==='log'||shape==='strandDrift'));
+      if(sweep && !sweep.intersects(it,mesh.geometry,rc.ray,rc.far,testWidth?shoulder:0))continue;
+      tmp.position.set(it.x,it.y,it.z); tmp.rotation.set(it.rx || 0,it.ry,it.rz || 0);
+      tmp.scale.set(it.sx,it.sy,it.sz); tmp.updateMatrix();
+      probe.geometry = mesh.geometry; probe.material = boomMaterial; probe.matrixWorld.copy(tmp.matrix);
       for(const offset of (testWidth ? trunkRayOffsets : centreRayOffset)){
         rc.ray.origin.set(boomAnchor.x+offset*shoulder*Math.cos(camera.rotation.y),
           boomAnchor.y,boomAnchor.z-offset*shoulder*Math.sin(camera.rotation.y));

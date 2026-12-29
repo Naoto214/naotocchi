@@ -12807,6 +12807,7 @@
       function updateGuide() {
         if (!destination) return;
         if (destination.region !== sim.world.regionId) { guide.onclick(); return; }
+        if(destination.available && !destination.available()){guide.onclick();return;}
         const route=destination.waypoints;
         if(route){
           const end=sim.player,start=destination.previous||end,dx=end.x-start.x,dz=end.z-start.z;
@@ -12818,11 +12819,12 @@
           }
           destination.previous={x:end.x,z:end.z};
         }
-        const target=route?.[0]||destination;
+        const target=destination.bearing?.(sim.player)||route?.[0]||destination;
         const dx = target.x - sim.player.x, dz = target.z - sim.player.z;
         const angle = Math.atan2(dx, dz) - sim.view().camera.yaw;
         const arrow = ['↑ 前','右前','→ 右','右後ろ','↓ 後ろ','左後ろ','← 左','左前'][(Math.round(angle / (Math.PI / 4)) % 8 + 8) % 8];
         let text=(!route || route.length===1) && Math.hypot(dx,dz)<(route?45:120) ? target.label+'に到着' : arrow+' '+target.label;
+        if(destination.arrived)text=destination.arrived(sim.player)?destination.label+'に到着':arrow+' '+target.label;
         if(Number.isFinite(destination.photoYaw)){
           const distance=Math.hypot(dx,dz);
           if(distance<=24){
@@ -12908,10 +12910,11 @@
             environment:sim.view().env,
             signal:beachBagScope.signal,onEat:()=>window.dispatchEvent(new Event('meguru-beach-meal')),
             landmarks:sim.world.harbour?.artStudy?.shoreDirections?.(sim.player),
-            guide:place=>{destination={x:place.x,z:place.z,label:place.label,region:sim.world.regionId};guide.hidden=false;updateGuide();}
+            guide:place=>{destination={...place,region:sim.world.regionId};guide.hidden=false;updateGuide();}
           });
         };
         wrap.append(bagButton);
+        guide.style.bottom='105px';
       }
       if(/[?&]harborLife=1(?:&|$)/.test(q) && !/[?&]scene=device(?:&|$)/.test(q)){
         const cameraBtn=document.createElement('button');
