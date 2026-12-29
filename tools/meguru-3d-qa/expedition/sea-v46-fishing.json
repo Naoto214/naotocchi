@@ -1,0 +1,662 @@
+{
+  "conditions": "Mobile Chromium touch emulation with desktop software WebGL; positions of the store and distant shore are set at the start of each leg. Both walks from dry sand into casting range, aiming at a moving swimmer, hook, winding, notebook and return of loan use normal touch actions. These are different catches at the same site: action counts are not a speed comparison.",
+  "sessions": [
+    {
+      "castRange": 145.0,
+      "actions": [
+        "糸を巻く",
+        "糸を送る",
+        "糸を巻く",
+        "糸を送る",
+        "糸を送る",
+        "糸を巻く",
+        "糸を送る",
+        "糸を巻く",
+        "糸を送る",
+        "糸を巻く",
+        "糸を送る",
+        "糸を巻く",
+        "糸を送る",
+        "糸を巻く"
+      ],
+      "bag": {
+        "caught|aji": 1
+      },
+      "dex": {
+        "aji": {
+          "count": 1,
+          "best": 16,
+          "first": "2026-12-29T07:30:19.137Z",
+          "place": "浜の浅瀬",
+          "habitat": "sand",
+          "season": "summer",
+          "time": "morning",
+          "weather": "sunny"
+        }
+      },
+      "returned": true,
+      "season": "summer",
+      "time": "morning",
+      "weather": "sunny",
+      "shadowFormFilter": -1,
+      "trustedTouches": 32,
+      "errors": [],
+      "edition": 45,
+      "stage": "v45",
+      "coastWalkUnits": 152.6,
+      "observedCues": [
+        "魚がひと休み。糸を巻こう。",
+        "魚が走った！ 糸を送ろう。"
+      ]
+    },
+    {
+      "castRange": 138.7,
+      "actions": [
+        "糸を巻く",
+        "糸を送る",
+        "糸を巻く",
+        "糸を送る",
+        "糸を巻く",
+        "糸を送る",
+        "糸を巻く",
+        "糸を巻く",
+        "糸を送る",
+        "糸を巻く"
+      ],
+      "bag": {
+        "caught|kisu": 1
+      },
+      "dex": {
+        "kisu": {
+          "count": 1,
+          "best": 21,
+          "first": "2026-12-29T07:27:28.640Z",
+          "place": "浜の浅瀬",
+          "habitat": "sand",
+          "season": "summer",
+          "time": "morning",
+          "weather": "sunny"
+        }
+      },
+      "returned": true,
+      "season": "summer",
+      "time": "morning",
+      "weather": "sunny",
+      "shadowFormFilter": -1,
+      "trustedTouches": 28,
+      "errors": [],
+      "edition": 46,
+      "stage": "v46_morning",
+      "coastWalkUnits": 152.6,
+      "observedCues": [
+        "浮きが落ち着いた。糸を巻こう。",
+        "砂の上をさっと走った。糸を送ろう。"
+      ]
+    }
+  ],
+  "ruleChecks": {
+    "species": {
+      "aji": {
+        "name": "アジ",
+        "bite": "sweep",
+        "strokesAtThreeSizes": [
+          {
+            "cm": 12,
+            "strokes": 6,
+            "release": 2,
+            "landed": true
+          },
+          {
+            "cm": 22,
+            "strokes": 6,
+            "release": 2,
+            "landed": true
+          },
+          {
+            "cm": 32,
+            "strokes": 8,
+            "release": 3,
+            "landed": true
+          }
+        ],
+        "sizeMedian": 22,
+        "upperTenth": 32,
+        "medianFifth": 1061,
+        "freeMealRemaining": 0,
+        "catchExchange": 1,
+        "journalBest": 32,
+        "journalCount": 2
+      },
+      "suzuki": {
+        "name": "スズキ",
+        "bite": "leap",
+        "strokesAtThreeSizes": [
+          {
+            "cm": 32,
+            "strokes": 7,
+            "release": 3,
+            "landed": true
+          },
+          {
+            "cm": 55,
+            "strokes": 11,
+            "release": 5,
+            "landed": true
+          },
+          {
+            "cm": 78,
+            "strokes": 13,
+            "release": 6,
+            "landed": true
+          }
+        ],
+        "sizeMedian": 55,
+        "upperTenth": 58,
+        "medianFifth": 853,
+        "freeMealRemaining": 0,
+        "catchExchange": 3,
+        "journalBest": 78,
+        "journalCount": 2
+      },
+      "mebaru": {
+        "name": "メバル",
+        "bite": "rise",
+        "strokesAtThreeSizes": [
+          {
+            "cm": 13,
+            "strokes": 4,
+            "release": 1,
+            "landed": true
+          },
+          {
+            "cm": 21,
+            "strokes": 5,
+            "release": 1,
+            "landed": true
+          },
+          {
+            "cm": 29,
+            "strokes": 7,
+            "release": 2,
+            "landed": true
+          }
+        ],
+        "sizeMedian": 21,
+        "upperTenth": 54,
+        "medianFifth": 832,
+        "freeMealRemaining": 0,
+        "catchExchange": 2,
+        "journalBest": 29,
+        "journalCount": 2
+      },
+      "ika": {
+        "name": "アオリイカ",
+        "bite": "jet",
+        "strokesAtThreeSizes": [
+          {
+            "cm": 16,
+            "strokes": 6,
+            "release": 2,
+            "landed": true
+          },
+          {
+            "cm": 30,
+            "strokes": 6,
+            "release": 2,
+            "landed": true
+          },
+          {
+            "cm": 43,
+            "strokes": 8,
+            "release": 3,
+            "landed": true
+          }
+        ],
+        "sizeMedian": 29,
+        "upperTenth": 52,
+        "medianFifth": 973,
+        "freeMealRemaining": 0,
+        "catchExchange": 2,
+        "journalBest": 43,
+        "journalCount": 2
+      },
+      "kisu": {
+        "name": "シロギス",
+        "bite": "dart",
+        "strokesAtThreeSizes": [
+          {
+            "cm": 12,
+            "strokes": 4,
+            "release": 1,
+            "landed": true
+          },
+          {
+            "cm": 21,
+            "strokes": 5,
+            "release": 1,
+            "landed": true
+          },
+          {
+            "cm": 29,
+            "strokes": 5,
+            "release": 1,
+            "landed": true
+          }
+        ],
+        "sizeMedian": 20,
+        "upperTenth": 49,
+        "medianFifth": 1013,
+        "freeMealRemaining": 0,
+        "catchExchange": 1,
+        "journalBest": 29,
+        "journalCount": 2
+      },
+      "hirame": {
+        "name": "ヒラメ",
+        "bite": "dive",
+        "strokesAtThreeSizes": [
+          {
+            "cm": 27,
+            "strokes": 6,
+            "release": 2,
+            "landed": true
+          },
+          {
+            "cm": 46,
+            "strokes": 7,
+            "release": 2,
+            "landed": true
+          },
+          {
+            "cm": 65,
+            "strokes": 9,
+            "release": 3,
+            "landed": true
+          }
+        ],
+        "sizeMedian": 46,
+        "upperTenth": 51,
+        "medianFifth": 819,
+        "freeMealRemaining": 0,
+        "catchExchange": 3,
+        "journalBest": 65,
+        "journalCount": 2
+      },
+      "kurodai": {
+        "name": "クロダイ",
+        "bite": "dive",
+        "strokesAtThreeSizes": [
+          {
+            "cm": 23,
+            "strokes": 7,
+            "release": 3,
+            "landed": true
+          },
+          {
+            "cm": 38,
+            "strokes": 9,
+            "release": 4,
+            "landed": true
+          },
+          {
+            "cm": 53,
+            "strokes": 12,
+            "release": 6,
+            "landed": true
+          }
+        ],
+        "sizeMedian": 38,
+        "upperTenth": 43,
+        "medianFifth": 1002,
+        "freeMealRemaining": 0,
+        "catchExchange": 3,
+        "journalBest": 53,
+        "journalCount": 2
+      },
+      "saba": {
+        "name": "マサバ",
+        "bite": "sweep",
+        "strokesAtThreeSizes": [
+          {
+            "cm": 21,
+            "strokes": 7,
+            "release": 3,
+            "landed": true
+          },
+          {
+            "cm": 33,
+            "strokes": 10,
+            "release": 5,
+            "landed": true
+          },
+          {
+            "cm": 44,
+            "strokes": 12,
+            "release": 6,
+            "landed": true
+          }
+        ],
+        "sizeMedian": 32,
+        "upperTenth": 68,
+        "medianFifth": 777,
+        "freeMealRemaining": 0,
+        "catchExchange": 2,
+        "journalBest": 44,
+        "journalCount": 2
+      },
+      "kasago": {
+        "name": "カサゴ",
+        "bite": "dive",
+        "strokesAtThreeSizes": [
+          {
+            "cm": 13,
+            "strokes": 5,
+            "release": 1,
+            "landed": true
+          },
+          {
+            "cm": 23,
+            "strokes": 7,
+            "release": 2,
+            "landed": true
+          },
+          {
+            "cm": 32,
+            "strokes": 7,
+            "release": 2,
+            "landed": true
+          }
+        ],
+        "sizeMedian": 22,
+        "upperTenth": 37,
+        "medianFifth": 919,
+        "freeMealRemaining": 0,
+        "catchExchange": 2,
+        "journalBest": 32,
+        "journalCount": 2
+      },
+      "iwashi": {
+        "name": "マイワシ",
+        "bite": "dart",
+        "strokesAtThreeSizes": [
+          {
+            "cm": 13,
+            "strokes": 4,
+            "release": 1,
+            "landed": true
+          },
+          {
+            "cm": 19,
+            "strokes": 4,
+            "release": 1,
+            "landed": true
+          },
+          {
+            "cm": 24,
+            "strokes": 5,
+            "release": 1,
+            "landed": true
+          }
+        ],
+        "sizeMedian": 18,
+        "upperTenth": 90,
+        "medianFifth": 815,
+        "freeMealRemaining": 0,
+        "catchExchange": 1,
+        "journalBest": 24,
+        "journalCount": 2
+      },
+      "tachiuo": {
+        "name": "タチウオ",
+        "bite": "rise",
+        "strokesAtThreeSizes": [
+          {
+            "cm": 52,
+            "strokes": 7,
+            "release": 3,
+            "landed": true
+          },
+          {
+            "cm": 74,
+            "strokes": 9,
+            "release": 4,
+            "landed": true
+          },
+          {
+            "cm": 96,
+            "strokes": 10,
+            "release": 4,
+            "landed": true
+          }
+        ],
+        "sizeMedian": 74,
+        "upperTenth": 60,
+        "medianFifth": 894,
+        "freeMealRemaining": 0,
+        "catchExchange": 3,
+        "journalBest": 96,
+        "journalCount": 2
+      },
+      "kawahagi": {
+        "name": "カワハギ",
+        "bite": "peck",
+        "strokesAtThreeSizes": [
+          {
+            "cm": 14,
+            "strokes": 4,
+            "release": 1,
+            "landed": true
+          },
+          {
+            "cm": 23,
+            "strokes": 6,
+            "release": 2,
+            "landed": true
+          },
+          {
+            "cm": 31,
+            "strokes": 7,
+            "release": 2,
+            "landed": true
+          }
+        ],
+        "sizeMedian": 22,
+        "upperTenth": 49,
+        "medianFifth": 1013,
+        "freeMealRemaining": 0,
+        "catchExchange": 2,
+        "journalBest": 31,
+        "journalCount": 2
+      }
+    },
+    "rules": "No fee, all three sizes play-tested using the recommended control. Deterministic simulation of 2,400 individual size seeds per species; rankings describe the configured water slot cycle, not counts from an actual beach walk.",
+    "habitats": {
+      "day": {
+        "sand": {
+          "kisu": 8,
+          "hirame": 3,
+          "aji": 1
+        },
+        "reef": {
+          "kasago": 5,
+          "kawahagi": 3,
+          "mebaru": 3,
+          "kurodai": 1
+        },
+        "pier": {
+          "aji": 5,
+          "iwashi": 3,
+          "saba": 3,
+          "kurodai": 1
+        },
+        "port": {
+          "saba": 5,
+          "suzuki": 3,
+          "aji": 3,
+          "kurodai": 1
+        },
+        "outer": {
+          "saba": 5,
+          "suzuki": 3,
+          "hirame": 3,
+          "kurodai": 1
+        }
+      },
+      "evening": {
+        "sand": {
+          "kisu": 8,
+          "hirame": 3,
+          "aji": 1
+        },
+        "reef": {
+          "kasago": 5,
+          "kawahagi": 3,
+          "mebaru": 3,
+          "kurodai": 1
+        },
+        "pier": {
+          "aji": 5,
+          "iwashi": 3,
+          "saba": 3,
+          "kurodai": 1
+        },
+        "port": {
+          "saba": 5,
+          "suzuki": 3,
+          "aji": 3,
+          "tachiuo": 1
+        },
+        "outer": {
+          "saba": 5,
+          "suzuki": 3,
+          "hirame": 3,
+          "tachiuo": 1
+        }
+      },
+      "night": {
+        "sand": {
+          "ika": 5,
+          "kisu": 3,
+          "mebaru": 3,
+          "aji": 1
+        },
+        "reef": {
+          "ika": 5,
+          "kawahagi": 3,
+          "mebaru": 3,
+          "kurodai": 1
+        },
+        "pier": {
+          "ika": 5,
+          "iwashi": 3,
+          "mebaru": 3,
+          "kurodai": 1
+        },
+        "port": {
+          "ika": 5,
+          "suzuki": 3,
+          "mebaru": 3,
+          "tachiuo": 1
+        },
+        "outer": {
+          "ika": 5,
+          "suzuki": 3,
+          "mebaru": 3,
+          "tachiuo": 1
+        }
+      }
+    }
+  },
+  "shoreSurvey": {
+    "method": "Model survey, no rendered frames: 53 shore stations spaced 165 world units plus the two pier heads. Aim at the measured instance position only when the actual depth and rod range permit it. Some neighbouring stations can see the same swimmer. 12 visit slots per climate.",
+    "samples": [
+      {
+        "climate": {
+          "season": "spring",
+          "time": "day",
+          "weather": "sunny"
+        },
+        "stationVisits": 660,
+        "reachableShadowSamples": 4322,
+        "emptySites": 0,
+        "maxVisibleInBatch": 23,
+        "species": {
+          "kisu": 1376,
+          "suzuki": 270,
+          "hirame": 714,
+          "saba": 605,
+          "aji": 574,
+          "kurodai": 169,
+          "iwashi": 132,
+          "kawahagi": 135,
+          "kasago": 215,
+          "mebaru": 132
+        }
+      },
+      {
+        "climate": {
+          "season": "summer",
+          "time": "morning",
+          "weather": "rain"
+        },
+        "stationVisits": 660,
+        "reachableShadowSamples": 4298,
+        "emptySites": 0,
+        "maxVisibleInBatch": 23,
+        "species": {
+          "kisu": 860,
+          "suzuki": 1029,
+          "hirame": 714,
+          "saba": 605,
+          "aji": 574,
+          "kurodai": 169,
+          "kasago": 215,
+          "mebaru": 132
+        }
+      },
+      {
+        "climate": {
+          "season": "autumn",
+          "time": "night",
+          "weather": "cloudy"
+        },
+        "stationVisits": 660,
+        "reachableShadowSamples": 4188,
+        "emptySites": 0,
+        "maxVisibleInBatch": 23,
+        "species": {
+          "ika": 1680,
+          "suzuki": 270,
+          "mebaru": 1026,
+          "kisu": 516,
+          "aji": 260,
+          "tachiuo": 91,
+          "iwashi": 132,
+          "kurodai": 78,
+          "kawahagi": 135
+        }
+      },
+      {
+        "climate": {
+          "season": "winter",
+          "time": "evening",
+          "weather": "snow"
+        },
+        "stationVisits": 660,
+        "reachableShadowSamples": 4295,
+        "emptySites": 0,
+        "maxVisibleInBatch": 23,
+        "species": {
+          "kisu": 860,
+          "mebaru": 1158,
+          "hirame": 714,
+          "saba": 605,
+          "aji": 574,
+          "tachiuo": 91,
+          "kurodai": 78,
+          "kasago": 215
+        }
+      }
+    ]
+  }
+}
