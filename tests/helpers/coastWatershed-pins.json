@@ -112,362 +112,397 @@
   },
   "art/coast/groves.mjs": {
     "before": "8f57d72d6d2eaebaeb334914b35d6a981af9d0a4",
-    "after": "cada352b31ab3202ad0ef0737daab43a9d6c2886",
-    "size": 65841,
+    "after": "b6d2de32aaa745b45695f54186e6295426c6d723",
+    "size": 67630,
     "reverse": [
       [
-        65696,
-        65790,
+        67448,
+        67579,
         "      m.count=n;m.visible=n>0;m.instanceMatrix.needsUpdate=true;\n"
       ],
       [
-        65199,
-        65548,
+        67306,
+        67440,
+        "        m.instanceMatrix.array.set(row.matrices,n*16);n+=row.samples.length;\n"
+      ],
+      [
+        67220,
+        67274,
+        ""
+      ],
+      [
+        66840,
+        67189,
         "      if(b.active && b.active.length===active.length && active.every((r,i)=>r===b.active[i]))continue;\n"
       ],
       [
-        65054,
-        65155,
+        66695,
+        66796,
         "          if(outside && !shadow)continue;\n"
       ],
       [
-        63965,
-        64321,
+        65606,
+        65962,
         "          if(b.type!=='grass' && (b.far ? near || delta>6 || lateral>5 : !near))continue;\n"
       ],
       [
-        63377,
-        63916,
+        65018,
+        65557,
         "          // In the mobile profile reserve full leaves for specimens inside\n          // two to three actor lengths. Further palms retain their full crowns\n          // in the authored silhouette LOD; trunks keep their colliders.\n          const near=closeCell && (!compact || b.type==='grass' || row.bounds.distanceToPoint(cameraPose)<310);\n"
       ],
       [
-        63121,
-        63172,
+        64762,
+        64813,
         "      const m=b.instances,active=[];\n"
       ],
       [
-        62470,
-        62811,
+        64111,
+        64452,
         "    if(band===lastBand && column===lastColumn && !moved)return;\n"
       ],
       [
-        61500,
-        62148,
+        63141,
+        63789,
         ""
       ],
       [
-        61358,
-        61432,
+        62999,
+        63073,
         ""
       ],
       [
-        61167,
-        61209,
+        62808,
+        62850,
         "      if(env?.time==='evening')leafSun.value.set(-.70,.105,.70).normalize();\n"
       ],
       [
-        60733,
-        61047,
+        62374,
+        62688,
         "  return (air,seconds,env,player,camera)=>{\n"
       ],
       [
-        59238,
-        60585,
+        60879,
+        62226,
         "  let lastBand,lastColumn;\n"
       ],
       [
-        58988,
-        59234,
+        60629,
+        60875,
         ""
       ],
       [
-        58608,
-        58662,
+        60249,
+        60303,
         "    batches.push({instances,bands,far,type});\n"
       ],
       [
-        58205,
-        58564,
+        59846,
+        60205,
         ""
       ],
       [
-        57807,
-        58146,
+        59448,
+        59787,
         "    // Only the single market specimen adds a cached canopy shadow.\n    if(harborLife && type==='laurel' && variant===1)instances.castShadow=true;\n"
       ],
       [
-        56805,
-        57458,
+        59227,
+        59397,
+        ""
+      ],
+      [
+        58199,
+        58929,
         "      row.bounds.expandByPoint(corner.set(s.x-reach,s.y-12,-s.z-reach));\n      row.bounds.expandByPoint(corner.set(s.x+reach,s.y+1.65*s.scale+12,-s.z+reach));\n"
       ],
       [
-        55564,
-        56725,
+        56616,
+        58119,
         "      temp.position.set(s.x,s.y,-s.z);temp.scale.setScalar(s.scale);temp.rotation.set(0,s.yaw,0);temp.updateMatrix();\n"
       ],
       [
-        55468,
-        55497,
+        56520,
+        56549,
         ""
       ],
       [
-        54403,
-        55346,
+        56312,
+        56433,
         ""
       ],
       [
-        49757,
-        52980,
+        55052,
+        56277,
         ""
       ],
       [
-        44220,
-        47987,
+        50406,
+        53629,
         ""
       ],
       [
-        43339,
-        43428,
+        44869,
+        48636,
+        ""
+      ],
+      [
+        43988,
+        44077,
         "  const lo=world.minX??-world.halfW, hi=world.maxX??world.halfW;\n"
       ],
       [
-        42942,
-        43020,
+        43591,
+        43669,
         "    record(type,variant,ob.x,ob.z,h,Math.atan2(crown.dz||0,crown.dx||0));\n"
       ],
       [
-        42185,
-        42884,
+        42834,
+        43533,
         "    const h=crown.y-2;\n    const type=harborLife && ob.z>4420 && ob.z<6150 && Math.sin(ob.x+ob.z)>.0 ? 'laurel' : 'palm';\n"
       ],
       [
-        40357,
-        42073,
+        41006,
+        42722,
         ""
       ],
       [
-        40200,
-        40316,
+        40849,
+        40965,
         "      return Math.hypot(x-s.a.x-t*dx,z-s.a.z-t*dz)<s.half+r;\n"
       ],
       [
-        39682,
-        39719,
+        40331,
+        40368,
         "  const free=(x,z,r)=> {\n"
       ],
       [
-        39258,
-        39542,
+        39907,
+        40191,
         "    const key=[type,variant,band,column].join('/');\n"
       ],
       [
-        38580,
-        39185,
+        39229,
+        39834,
         ""
       ],
       [
-        36546,
-        38532,
+        37195,
+        39181,
         ""
       ],
       [
-        36368,
-        36407,
+        37017,
+        37056,
         ""
       ],
       [
-        34713,
-        34818,
+        35362,
+        35467,
         ""
       ],
       [
-        33019,
-        34609,
+        33668,
+        35258,
         "    for(let k=0;k<3;k++){\n      const x=(k-1)*.29,z=.29*Math.sin(k*2), h=.76+.12*k;\n      face([x-.009,0,z],[x+.009,0,z],[x+.009,h,z],'#8c9951');\n      for(let i=0;i<6;i++) {\n        const a=i*tau/6+k,co=Math.cos(a),si=Math.sin(a);\n        const root=[x,h-.07,z,.01],\n          l=[x+co*.079-si*.039,h+.021,z+si*.079+co*.039,.02],\n          r=[x+co*.079+si*.039,h+.021,z+si*.079-co*.039,.02],\n          tip=[x+co*.17,h-.009,z+si*.17,.03],mid=[x+co*.076,h+.028,z+si*.076,.02];\n        face(root,l,mid,'#ffeacb',0,1);face(root,mid,r,'#fff7df',0,1);\n        face(mid,l,tip,'#ffedd3',0,1);face(mid,tip,r,'#fff9e5',0,1);\n"
       ],
       [
-        32208,
-        33005,
+        32857,
+        33654,
         "    // Sea bindweed trails around the lily bulbs. Each of its five fused\n    // petals forms a real folded corolla, visible from above and the side.\n    for(let k=0;k<3;k++){\n      const a=k*2.4+.35,x=.72*Math.cos(a),z=.68*Math.sin(a),h=.29+k*.055;\n      const stalk=[x,h-.12,z,.015];\n      const point=(j,r,y)=>{const t=j*tau/10+a;return [x+r*Math.cos(t),y+.042*Math.cos(t),z+r*Math.sin(t),.02];};\n      face([x*.6,0,z*.6],[x*.6+.024,0,z*.6],stalk,'#79844c');\n      for(let j=0;j<10;j++){\n        const inner=point(j,.045,h-.055), rim=point(j,.19+(j%2)*.029,h+.055*(j%2));\n        const next=point(j+1,.19+((j+1)%2)*.029,h+.055*((j+1)%2));\n        const nextInner=point(j+1,.045,h-.055);\n        face(stalk,inner,nextInner,'#e7bc97',0,1);\n        face(inner,rim,next,j%2?'#eeb5c7':'#d290ae',0,1);\n        face(inner,next,nextInner,j%2?'#e3aac0':'#c783a8',0,1);\n"
       ],
       [
-        32137,
-        32194,
+        32786,
+        32843,
         "        if(j<3)face(edge(t,0),edge(e,sg),edge(e,0),col);\n"
       ],
       [
-        31961,
-        32079,
+        32610,
+        32728,
         "      for(let j=0;j<4;j++)for(const sg of [-1,1]){\n        const t=j*.25,e=t+.25,col=j===3 && i%3===2?'#b1ac6b':tone;\n"
       ],
       [
-        31634,
-        31953,
+        32283,
+        32602,
         "        const wave=Math.sin(Math.PI*t),width=.065*wave*sg,curl=t*t*twist,sweep=.15*t*t*Math.sin(a*2);\n        return [co*(radius+t*len)-si*(width+sweep),h*Math.sin(Math.PI*(.64+.11*(i%3))*t)+wave*.024*(1-Math.abs(sg))+width*curl,\n          si*(radius+t*len)+co*(width+sweep),.025*t*t,t,sg];\n"
       ],
       [
-        31361,
-        31607,
+        32010,
+        32256,
         "    for(let i=0;i<12;i++) {\n      const a=i*2.39996,co=Math.cos(a),si=Math.sin(a),radius=.065*(i%3);\n      const len=.33+.24*(i%3),h=.45+.32*Math.cos(i*.67),twist=.9*Math.sin(2*a);\n      const tone=['#7d974e','#6e913e','#98a858','#709051'][i%4];\n"
       ],
       [
-        30513,
-        30623,
+        31722,
+        31801,
+        "    return finish();\n"
+      ],
+      [
+        31104,
+        31214,
         "      for(let i=1;i<sweep.length;i++)\n        limb(sweep[i-1],sweep[i],.036-i*.0056,.031-i*.0056);\n"
       ],
       [
-        30217,
-        30242,
+        30808,
+        30833,
         "    const leader=[fork[0]-.018,1.02,fork[2]+.032];\n    limb(fork,leader,.023,.004);leaves(...leader,1);\n"
       ],
       [
-        27444,
-        29975,
+        27962,
+        30566,
         "    const base=[0,0,0],crotch=[.031,.55,-.013],fork=[-.02,.78,.014];\n    limb(base,crotch,.062,.046);limb(crotch,fork,.045,.027);\n    for(let b=0;b<8;b++){\n      const a=2.39996*b, r=.16+.14*(b%3)/2, arm=[Math.cos(a)*r,.68+.14*Math.sin(b),Math.sin(a)*r];\n      const high=[arm[0]*1.32,arm[1]+.16,arm[2]*1.32];\n      limb(b%2?fork:crotch,arm,.025,.016);limb(arm,high,.017,.009);\n"
       ],
       [
-        26958,
-        27430,
+        27476,
+        27948,
         "        if(far){face(a,l,tip,tones[k%5]);face(a,tip,right,tones[(k+2)%5]);continue;}\n        face(a,h,l,tones[k%5]);face(h,tip,l,tones[(k+2)%5]);\n        face(a,right,h,tones[(k+1)%5]);face(h,right,tip,tones[k%5]);\n"
       ],
       [
-        26725,
-        26916,
+        27243,
+        27434,
         "            if(j>1){face(b[0],b[1],e[0],tones[k%5]);face(b[1],b[2],e[2],tones[k%5]);}\n            if(j<4){face(b[1],e[1],e[0],tones[k%5]);face(b[1],e[2],e[1],tones[k%5]);}\n"
       ],
       [
-        26433,
-        26619,
+        26951,
+        27137,
         "          const section=[0,.26,.59,.82,1].map(t=>{\n            const wide=w*Math.sin(t*Math.PI)**.80;\n            return [edge(t,-wide,-.22*wide),edge(t,0,wide*.18),edge(t,wide,-.4*wide)];\n"
       ],
       [
-        25036,
-        26421,
+        25554,
+        26939,
         "        if(marketBough && !far){\n          // Oval bay leaves with pointed tips. Three cross-sections turn the\n          // underside toward the street and carry a sunlit line down the midrib.\n          const tipLift=.032*Math.sin(phase+k*.52);\n          function edge(t,width,lift){\n            return [x+len*co*t-si*width,y+.024*Math.sin(t*Math.PI)+t*tipLift+lift,\n              z+len*si*t+co*width,flex*t,t,width/w];\n"
       ],
       [
-        24636,
-        24795,
+        25154,
+        25313,
         "        const len=(far?.109:marketBough?.091:.068)*(1+.17*Math.sin(k+phase)),w=len*(marketBough?.33:.29),flex=.003;\n"
       ],
       [
-        24522,
-        24591,
+        25040,
+        25109,
         "        const d=shoot.yaw+(rank%2?1:-1)*(.77+.19*Math.sin(k+phase));\n"
       ],
       [
-        24042,
-        24249,
+        24560,
+        24767,
         "        limb([cx,cy,cz],end,.0047,.0015,3);\n"
       ],
       [
-        23872,
-        23947,
+        24390,
+        24465,
         "        const yaw=phase+i*tau/3, length=.19+.025*Math.sin(phase+i);\n"
       ],
       [
-        23448,
-        23667,
+        23966,
+        24185,
         "    function leaves(cx,cy,cz,phase) {\n      const tones=marketBough?['#608244','#aab25c','#77934a','#4b7040','#a6a64c']:['#768d46','#698949','#8b9e4b','#587744','#80943e'];\n      const n=far?6:marketBough?12:15;\n"
       ],
       [
-        23324,
-        23434,
+        23842,
+        23952,
         "        face(l,h,r,'#79664c');face(h,i,r,'#897359');\n"
       ],
       [
-        22793,
-        23208,
+        23311,
+        23726,
         "      const point=(p,r,k)=>p.map((c,j)=>c+r*(u[j]*Math.cos(k*tau/sides)+v[j]*Math.sin(k*tau/sides)));\n"
       ],
       [
-        21987,
-        22099,
+        23013,
+        23058,
+        "    const {face,finish}=model();\n"
+      ],
+      [
+        22735,
+        22814,
+        "    return finish();\n"
+      ],
+      [
+        22435,
+        22547,
         "            // The old pair of triangles missed the leaf root. Fill the fold and\n            // let the leaflets overlap along the spine, like a real pinnate fan.\n            for(const [p,u,v] of [[start,0,0],[back,.18,1],[ridge,.52,0],[tip,1,0]]){p[4]=u;p[5]=v;}\n"
       ],
       [
-        20974,
-        21961,
+        21422,
+        22409,
         "          const span=(far?.066:.074)*Math.sin((t*.85+.09)*Math.PI)*(1+.08*Math.sin(f+i)),\n            start=point(t,s*w), back=point(end+.016,s*w), ridge=point(t+.073,s*span*.54,.013),\n            tip=point(end+.084,s*span,.045+.024*t);\n"
       ],
       [
-        20439,
-        20716,
+        20887,
+        21164,
         "      const light=['#739d56','#578c4e','#90ad59','#5b9353'][(f+seed)%4];\n      const dark=['#477b46','#356f49','#72934c','#3f7543'][(f+seed)%4];\n"
       ],
       [
-        20143,
-        20431,
+        20591,
+        20879,
         "        const axis=length*t, sideways=.020*t*t*Math.sin(a*2);\n        return [bend+ca*axis-sa*(width+sideways),1+height*Math.sin(t*Math.PI)-droop*t*t-low,\n          sa*axis+ca*(width+sideways),t*t*.012];\n"
       ],
       [
-        19756,
-        20103,
+        20204,
+        20551,
         "      const droop=f%4===1?.25:f%3===0?.17:.105, height=.09+.045*(f%3);\n      const length=.34+.06*(f%3);\n"
       ],
       [
-        18940,
-        19661,
+        19388,
+        20109,
         "    const fans=far?8:11, steps=far?3:8;\n"
       ],
       [
-        18934,
-        18934,
+        19382,
+        19382,
         "      last=ring;\n"
       ],
       [
-        18178,
-        18926,
+        18617,
+        19374,
         "      if(last)for(let j=0;j<count;j++){\n        const q=(j+1)%count, bark=['#7c6b52','#8d7859','#9d8969','#947f60'][(j+seed)%4];\n        face(last[j],ring[j],ring[q],bark);face(last[j],ring[q],last[q],bark);\n        if(!far && k>1 && k<stations.length-1){\n          const line=(i)=>[ring[i][0]+.001*Math.cos(i*tau/count),ring[i][1]-.003,ring[i][2]+.001*Math.sin(i*tau/count)];\n          face(line(j),ring[j],ring[q],'#6d604c');\n          face(line(j),ring[q],line(q),'#6d604c');\n        }\n"
       ],
       [
-        16295,
-        18170,
+        16691,
+        18609,
         "    const {face,finish}=model(), bend=.087+seed*.011;\n    // Shared ring coordinates make a single continuous trunk, including the flared bole.\n    const count=far?7:10, stations=far?[0,.1,.45,.8,1]:[0,.045,.12,.22,.34,.46,.58,.7,.81,.90,.96,1];\n    let last;\n    for(let k=0;k<stations.length;k++){\n      const t=stations[k], ring=[];\n      for(let j=0;j<count;j++){\n        const a=tau*j/count, radius=(.037-.019*t+.019*(1-t)**11)*(.97+.04*Math.cos(a*3+seed));\n        ring.push([bend*t*t+Math.cos(a)*radius,t,Math.sin(a)*radius]);\n"
       ],
       [
-        14822,
-        16231,
+        15218,
+        16627,
         "      for(const [attr,values,width] of [['position',xyz,3],['color',rgb,3],['bladeFlex',flex,1],['isBlossom',blossom,1]]) g.setAttribute(attr,new T.Float32BufferAttribute(values,width));\n      if(harborLife)g.setAttribute('leafCoordinates',new T.Float32BufferAttribute(leafUV,2));\n      g.computeVertexNormals();g.computeBoundingSphere();return keep(g);\n"
       ],
       [
-        14025,
-        14755,
+        14421,
+        15151,
         "      for(const p of [a,b,c]) {xyz.push(...p.slice(0,3));rgb.push(color.r,color.g,color.b);flex.push(p[3]??weight);blossom.push(flower);if(harborLife)leafUV.push(p[4]??-1,p[5]??0);}\n"
       ],
       [
-        13809,
-        13952,
+        14205,
+        14348,
         "    const xyz=[],rgb=[],flex=[],blossom=[],leafUV=[];\n    const color=new T.Color();\n"
       ],
       [
-        12307,
-        13607,
+        12703,
+        14003,
         ""
       ],
       [
-        12098,
-        12294,
+        12494,
+        12690,
         "          reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.67,.49,.12)*through*groveLeafLight;\n"
       ],
       [
-        7150,
-        11993,
+        7546,
+        12389,
         "          float axis=abs(leafVeins.y);\n          float rib=1.-smoothstep(.016,.067,axis);\n          float sideVein=cos((leafVeins.x-axis*.18)*48.);\n          float edge=smoothstep(.35,.97,axis);\n          diffuseColor.rgb*=.91+.13*leafVeins.x+.12*edge;\n          diffuseColor.rgb+=vec3(.065,.055,.006)*(rib+.15*smoothstep(.81,.99,sideVein)*(1.-edge));\n        }`).replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n        // Thin waxy leaves transmit low-angle sunlight through the blade.\n        // Pigment and the existing daylight still control the colour in shade.\n"
       ],
       [
-        3823,
-        7121,
+        4170,
+        7517,
         "      Object.assign(shader.uniforms,{groveLeafSun:leafSun,groveLeafLight:leafLight});\n      shader.vertexShader='attribute vec2 leafCoordinates; varying vec2 leafVeins;\\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\\nleafVeins=leafCoordinates;');\n      shader.fragmentShader='varying vec2 leafVeins; uniform vec3 groveLeafSun; uniform float groveLeafLight;\\n'+shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\n"
       ],
       [
-        3733,
-        3795,
+        4080,
+        4142,
         "      if(isBlossom>.5 && groveBloom<.5)transformed=vec3(0.);\n"
       ],
       [
         2084,
-        2959,
+        3306,
         ""
       ],
       [
@@ -1763,18 +1798,38 @@
   },
   "art/coast/strand-plants.mjs": {
     "before": "d563200999e657656b82cddd3fa3e9218fe02910",
-    "after": "3c8034d9b9a7304ea1eb3489b261ff4989320f92",
-    "size": 17562,
+    "after": "e73f12817adafcb22538a720efdac9c6b5e4f9db",
+    "size": 18132,
     "reverse": [
       [
-        11837,
-        17562,
+        12407,
+        18132,
         ""
       ],
       [
-        3842,
-        9229,
+        10545,
+        11059,
+        "          const t=.67+.085*k,p=blade(t,0),dx=.065*(k%2?1:-1),tip=[p[0]+dx*si,p[1]+.034,p[2]+dx*co,.019];\n          face([p[0],p[1]-.02,p[2],.017],tip,[tip[0]+.016,tip[1]-.05,tip[2]+.012,.019],'#ad9a67',0,2);\n"
+      ],
+      [
+        10278,
+        10515,
+        "        // Grains occur as a short pendent panicle, distinct from a flower disc.\n"
+      ],
+      [
+        3950,
+        9337,
         ""
+      ],
+      [
+        1532,
+        1622,
+        ""
+      ],
+      [
+        159,
+        290,
+        "export function barkSweep(T,face,knots,{sides=10,subdivisions=1,palm=false,root=0,phase=0,color='#897662'}={}) {\n"
       ]
     ]
   },
@@ -3643,7 +3698,7 @@
   },
   "tools/pages/allowlist.json": {
     "before": "d2fd038c629e519092b2b829689db5c88edbd041",
-    "after": "b862438b0a41168ff95c15fcf2ab038a7472a48c",
+    "after": "37cc34c715986dd0270b23c5e3c08c9d8ca43ed5",
     "size": 341798,
     "reverse": [
       [
