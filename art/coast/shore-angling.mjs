@@ -1,4 +1,4 @@
-import {shoalSpecies} from './fish-journal.mjs';
+import {shoalSpecies,tackle} from './fish-journal.mjs';
 export {shoalSpecies};
 import {fish,operationId,fishingPlaces} from './beach-pantry.mjs';
 import {fishBody} from './pier-visitor.mjs';
@@ -24,30 +24,58 @@ export function fishingWater(world,M,angler,x,z){
   return {x,z,depth,zone,place};
 }
 
-// Every tap handles one rod movement. Fish runs have a visible wind-up and
-// there is no frame-rate-dependent deadline to choose a counter-move.
-export function startFight(cm,id){
+// The size belongs to the visible swimmer. Combining two tides puts typical fish
+// near the middle of the range and leaves record-sized individuals uncommon.
+export function swimmerLength(id,positionSeed,visit=0){
   const [lo,hi]=fish[id].cm;
-  const surge=({suzuki:1.24,saba:1.18,kurodai:1.22,hirame:1.08,kisu:.76,iwashi:.73,tachiuo:1.14,ika:.93})[id]||1;
-  return {tension:.20,progress:0,power:surge*(.85+.42*(cm-lo)/(hi-lo)),turn:0,running:false,
-    burstLength:({saba:4.8,hirame:2.7,mebaru:3.2,kisu:2.4})[id]||3.8,changedAt:0};
+  const phase=positionSeed*.179+visit*1.713;
+  const sample=angle=>{const n=Math.sin(angle)*43571.611;return n-Math.floor(n);};
+  return Math.round(lo+(hi-lo)*(sample(phase+13.53)+sample(phase*2.37+51.09))*.5);
+}
+export function startFight(cm,id){
+  const [lo,hi]=fish[id].cm,trait=tackle[id],size=clamp((cm-lo)/(hi-lo),0,1);
+  return {id,tension:.17,progress:0,power:trait.pull*(.82+.46*size),turn:0,running:false,
+    releases:0,burstLength:trait.burst,changedAt:0};
+}
+function nextRun(fight){
+  const pattern=tackle[fight.id].runs;
+  fight.releases=pattern[fight.turn%pattern.length];
+  fight.turn++;
+  fight.running=fight.releases>0;
 }
 export function workLine(fight,move){
   if(move==='ease'){
-    fight.tension=Math.max(.04,fight.tension-(fight.running?.42:.25));
-    fight.progress=Math.max(0,fight.progress-(fight.running?.015:.045));
-    fight.running=false;
-  }else{
-    fight.tension+=fight.power*(fight.running?.54:.14);
-    fight.progress+=fight.running?.025:.29/fight.power;
-    fight.turn++;
-    // A larger fish can make two successive runs if the player tries to
-    // muscle through the first surge. Feeding line allows it to tire.
-    fight.running=fight.running||(fight.turn%(fight.power>1.25?4:3)!==2);
+    fight.tension=Math.max(.035,fight.tension-(fight.running?.32:.23));
+    fight.progress=Math.max(0,fight.progress-(fight.running?.009:.028));
+    fight.releases=Math.max(0,fight.releases-1);
+    fight.running=fight.releases>0;
+  }else if(move==='wind'){
+    if(fight.running){
+      fight.tension+=fight.power*.49;
+      fight.progress+=.018;
+    }else{
+      fight.tension+=fight.power*.15;
+      fight.progress+=.27/fight.power;
+      nextRun(fight);
+    }
   }
   return fight.tension>=1?'lost':fight.progress>=1?'landed':'playing';
 }
-
+// Position the mouth on the float while the fish turns and rolls to pull the line.
+// The model's snout always points along local +X.
+export function hookedMotion(track,seconds,running,side){
+  const wave=Math.sin(seconds*3.6),beat=.5-.5*Math.cos(seconds*4.5);
+  if(!running)return {offset:wave*2,dip:.8*wave,pitch:.025*wave};
+  switch(track){
+    case 'dive':return {offset:side*(3+beat*8),dip:-3-7*beat,pitch:.26+.22*beat};
+    case 'rise':return {offset:side*6*wave,dip:1+beat*2.7,pitch:-.13-.27*beat};
+    case 'leap':return {offset:side*(7+12*wave),dip:1+6*beat*beat,pitch:-.42*wave};
+    case 'jet':return {offset:side*(3+16*beat**3),dip:-2*beat,pitch:.09*wave};
+    case 'sweep':return {offset:side*18*wave,dip:-1-2*beat,pitch:.06*wave};
+    case 'dart':return {offset:side*8*Math.sin(seconds*6),dip:-1+wave,pitch:.08*wave};
+    default:return {offset:side*3*wave,dip:-3*Math.abs(Math.sin(seconds*7)),pitch:.12*wave};
+  }
+}
 function rodAndFloat(T,scene,keep){
   const rod=new T.Group();rod.name='coast:borrowed-rod';scene.add(rod);
   const bamboo=keep(new T.MeshLambertMaterial({color:'#b08b54'})),ferrule=keep(new T.MeshLambertMaterial({color:'#4e5e5a'}));
@@ -148,7 +176,15 @@ function makeShoals(T,scene,keep,world,M){
     }
   }
   const formsBySpecies={hirame:1,ika:2,kisu:3,iwashi:3,tachiuo:3,saba:3,suzuki:3,kasago:4,mebaru:4,kawahagi:4};
-  const speeds=[.72,.28,.53,.93,.39];
+  // A passage changes on a subsequent visit to the beach, never while aiming at a visible fish.
+  const visit=Math.floor(Date.now()/900000);
+  const landedSpots=new Map();
+  // Remember only recent catches, including when the player briefly leaves the local shore band.
+  const spotKey=spot=>spot.x+','+spot.z;
+  function taken(spot,t){
+    if(landedSpots.size>=56)landedSpots.delete(landedSpots.keys().next().value);
+    landedSpots.set(spot.key,{at:t});
+  }
   const samples=Array.from({length:56},()=>({}));
   const active=[],nearby=[];let lastBand=null;
   function nearbyShore(centre){
@@ -190,14 +226,17 @@ function makeShoals(T,scene,keep,world,M){
     nearbyShore(Math.floor(player.z/165));
     for(const spot of nearby){
       if(spot===reserved || Math.abs(spot.z-player.z)>560 || Math.abs(spot.x-player.x)>590)continue;
-      if(!spot.water)spot.water=fishingWater(world,M,spot,spot.x,spot.z);
+      if(!spot.water){spot.water=fishingWater(world,M,spot,spot.x,spot.z);spot.key=spotKey(spot);}
+      const takenAt=landedSpots.get(spot.key)?.at;
+      if(takenAt!==undefined && t-takenAt<65)continue;
+      if(takenAt!==undefined && t-takenAt>=65){spot.returnedAt=takenAt;landedSpots.delete(spot.key);}
       if(spot.water.error)continue;
-      const id=shoalSpecies(spot.water.zone,env,spot.seed),form=formsBySpecies[id]||0;
+      const id=shoalSpecies(spot.water.zone,env,spot.seed+(visit%12)+(spot.returnedAt===undefined?0:1)),form=formsBySpecies[id]||0;
       if(spot.follower && id!=='iwashi' && id!=='aji' && id!=='saba')continue;
-      const t0=t*speeds[form],a=t0+spot.phase+(form===1||form===4?.72:.24)*Math.sin(t0+spot.phase);
+      const pace=tackle[id].pace,t0=t*pace,a=t0+spot.phase+(form===1||form===4?.72:.24)*Math.sin(t0+spot.phase);
       const sweep=form===1?10:form===4?14:form===3?31:23,side=form===1?6:13;
       let x=spot.x+sweep*Math.sin(a),z=spot.z+side*Math.cos(a)+3*Math.sin(2*a);
-      const rate=speeds[form]*(1+(form===1||form===4?.72:.24)*Math.cos(t0+spot.phase));
+      const rate=pace*(1+(form===1||form===4?.72:.24)*Math.cos(t0+spot.phase));
       let vx=rate*sweep*Math.cos(a),vz=rate*(-side*Math.sin(a)+6*Math.cos(2*a));
       if(splash && (spot.dashedAt===undefined || t-spot.dashedAt>1.6)){
         const dx=x-foot.x,dz=z-foot.z,d=Math.hypot(dx,dz);
@@ -217,13 +256,18 @@ function makeShoals(T,scene,keep,world,M){
       }
       if(M.coastWadeDepth(world,x,z)<6)continue;
       const length=(id==='tachiuo'?1.86:id==='iwashi'?.73:id==='suzuki'||id==='saba'?1.32:id==='kasago'?.88:1)*(spot.follower?.83:1);
+      if(spot.lengthFor!==id || spot.lastPass!==spot.returnedAt){
+        spot.lengthFor=id;spot.lastPass=spot.returnedAt;
+        spot.cm=swimmerLength(id,spot.phase+spot.x*.1,visit+(spot.returnedAt||0));
+      }
+      const [lo,hi]=fish[id].cm,individual=spot.cm/((lo+hi)/2);
       pose.position.set(x,1.5,-z);
       pose.rotation.y=Math.atan2(vz,vx);
-      pose.scale.set(length,1,id==='tachiuo'?.65:id==='kurodai'?1.15:1);pose.updateMatrix();
+      pose.scale.set(length*individual,1,(id==='tachiuo'?.65:id==='kurodai'?1.15:1)*individual);pose.updateMatrix();
       if(forms.getX(active.length)!==form){forms.setX(active.length,form);changedForms=true;}
       mesh.setMatrixAt(active.length,pose.matrix);
       const sample=samples[active.length];
-      sample.x=x;sample.z=z;sample.id=id;sample.spot=spot;sample.water=spot.water;
+      sample.x=x;sample.z=z;sample.yaw=pose.rotation.y;sample.id=id;sample.cm=spot.cm;sample.spot=spot;sample.water=spot.water;
       active.push(sample);
       if(active.length===56)break;
     }
@@ -233,7 +277,7 @@ function makeShoals(T,scene,keep,world,M){
       if(changedForms){forms.clearUpdateRanges();forms.addUpdateRange(0,mesh.count);forms.needsUpdate=true;}
     }
   }
-  return {update,nearest(target){
+  return {update,taken,nearest(target){
     let found=null,distance=95;
     for(const f of active){const d=gap(f,target);if(d<distance){found=f;distance=d;}}
     return found;
@@ -247,7 +291,7 @@ export function mountShoreAngling(T,scene,world,M,terrain,keep,trial,pantry,sign
   const shoals=makeShoals(T,scene,keep,world,M);
   const cache=new Map(),catchMat=keep(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
   const animal=new T.Mesh(keep(new T.BufferGeometry()),catchMat);animal.visible=false;animal.name='coast:hooked-fish';scene.add(animal);
-  let cast=null,aim=null,play=null,landed=null,player=null,env={},saving=false;
+  let cast=null,aim=null,play=null,landed=null,player=null,env={},saving=false,waterClock=0;
   const wrap=()=>document.querySelector('.mgr-wrap');
   const footHeight=p=>terrain.walkY?terrain.walkY(p.x,p.z):
     (M.harbourDeckY(M.pierAtZ(h,p.z),p.x,p.z)??terrain.surfaceY(p.x,p.z));
@@ -266,7 +310,10 @@ export function mountShoreAngling(T,scene,world,M,terrain,keep,trial,pantry,sign
     if(!cache.has(f.id))cache.set(f.id,keep(fishBody(T,fish[f.id].name)));
     animal.geometry=cache.get(f.id);animal.visible=true;
     const [lo,hi]=fish[f.id].cm;
-    cast.cm=Math.round(lo+(hi-lo)*Math.random());animal.scale.setScalar(cast.cm/((lo+hi)/2));
+    cast.cm=f.cm;animal.scale.setScalar(cast.cm/((lo+hi)/2));
+    cast.jaw=animal.geometry.userData.jawX*animal.scale.x;
+    cast.side=f.spot.seed%2?1:-1;
+    cast.lastVisual=cast.begin;cast.heading=f.yaw;cast.pullVisual=0;cast.sideVisual=0;cast.dipVisual=0;
     animal.position.set(f.x,.6,-f.z);
     cast.approachMs=1600+gap(f,cast)*22;
   }
@@ -286,6 +333,7 @@ export function mountShoreAngling(T,scene,world,M,terrain,keep,trial,pantry,sign
     saving=false;
     if(signal.aborted)return;
     if(result.ok){
+      shoals.taken(current.swimmer.spot,waterClock);
       record(fish[id].name);
       if(current===cast){
         const dx=animal.position.x-player.x,dz=animal.position.z+player.z,len=Math.hypot(dx,dz)||1;
@@ -338,7 +386,7 @@ export function mountShoreAngling(T,scene,world,M,terrain,keep,trial,pantry,sign
     };
   },{signal});
   function update(t,p,environment){
-    player=p;env=environment;
+    player=p;env=environment;waterClock=t;
     kiosk.visible=gap(player,shop)<2600;
     if((aim||cast) && (!pantry.current.rod||!nearWater(p)||p.coastBedRest||(cast&&gap(p,cast.origin)>105)))cancel();
     shoals.update(t,p,env,cast?.swimmer?.spot);
@@ -346,9 +394,11 @@ export function mountShoreAngling(T,scene,world,M,terrain,keep,trial,pantry,sign
     const feet=footHeight(p);
     if(cast){
       if(cast.phase==='fight'){
-        const fight=cast.fight,seconds=fight.running?fight.burstLength:6.4;
-        if(now-fight.changedAt>seconds*1000){
-          fight.running=!fight.running;fight.changedAt=now;play?.update(fight,fight.running);
+        const fight=cast.fight;
+        // A tired fish rests until the next reel stroke. A calm cue must remain
+        // true while a player reads it or moves their thumb to the button.
+        if(fight.running && now-fight.changedAt>fight.burstLength*1000){
+          fight.releases=0;fight.running=false;fight.changedAt=now;play?.update(fight,false);
         }
       }
       if(cast.phase==='wait'){
@@ -360,12 +410,36 @@ export function mountShoreAngling(T,scene,world,M,terrain,keep,trial,pantry,sign
         const f=cast.swimmer,progress=Math.min(1,(now-cast.begin)/cast.approachMs);
         const yaw=Math.atan2(cast.z-f.z,cast.x-f.x);
         if(cast.phase==='approach'&&progress===1)cast.phase='bite';
-        const tension=cast.fight?.tension||0,wiggle=Math.sin(t*(cast.fight?.running?9:4))*tension*9;
-        animal.rotation.set(.07*Math.sin(t*3),yaw,Math.sin(t*9)*tension*.19);
-        const pull=cast.fight?.progress||0;
-        const x=cast.x+(p.x-cast.x)*pull*.61,z=cast.z+(p.z-cast.z)*pull*.61;
-        cast.float={x,z};
-        animal.position.set(f.x+(x-f.x)*progress-12*Math.cos(yaw),1+Math.sin(t*4),-(f.z+(z-f.z)*progress)+12*Math.sin(yaw)+wiggle);
+        const fight=cast.fight,active=fight?.running;
+        const motion=hookedMotion(tackle[f.id].track,t,active,cast.side);
+        const dt=Math.max(0,(now-cast.lastVisual)/1000);
+        cast.lastVisual=now;
+        const follow=1-Math.exp(-dt*6);
+        // Ease the distance and heading separately. A reel movement on a long cast
+        // draws the line tight and the swimmer follows it instead of teleporting.
+        cast.pullVisual+=((fight?.progress||0)-cast.pullVisual)*follow;
+        cast.sideVisual+=((fight?motion.offset:0)-cast.sideVisual)*follow;
+        const pull=cast.pullVisual,sideStep=cast.sideVisual;
+        const toward=Math.atan2(p.z-cast.z,p.x-cast.x);
+        let x=cast.x+(p.x-cast.x)*pull*.61-sideStep*Math.sin(toward);
+        let z=cast.z+(p.z-cast.z)*pull*.61+sideStep*Math.cos(toward);
+        // Once the leader touches the shallow lip, lift the fish there. Reeling
+        // from a dry bank must not drag the animal through the dry beach.
+        if(M.coastWadeDepth(world,x,z)<6){x=cast.float?.x??cast.x;z=cast.float?.z??cast.z;}
+        const surface=3.2+Math.sin(t*3.2)*1.1;
+        const nibble=cast.phase==='approach' && progress>.68 ? Math.sin(progress*35)**2*2 : 0;
+        const dip=fight?motion.dip:(cast.phase==='bite'?-4:-nibble);
+        cast.dipVisual+=(dip-cast.dipVisual)*follow;
+        const y=surface+cast.dipVisual;
+        cast.float={x,z,y};
+        const desired=fight?toward+(active?.55*Math.sin(t*3)*cast.side:0):yaw;
+        const diff=desired-cast.heading;
+        cast.heading+=Math.atan2(Math.sin(diff),Math.cos(diff))*follow;
+        const turning=cast.heading;
+        const pitch=fight?motion.pitch:0;
+        animal.rotation.set(0,turning,pitch,'YXZ');
+        animal.position.set(f.x+(x-cast.jaw*Math.cos(turning)*Math.cos(pitch)-f.x)*progress,
+          y-cast.jaw*Math.sin(pitch),-f.z+(-z+cast.jaw*Math.sin(turning)*Math.cos(pitch)+f.z)*progress);
       }
     }else if(landed){
       const f=clamp((now-landed.at)/950,0,1);

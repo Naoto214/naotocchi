@@ -18,25 +18,54 @@ const looks={
 
 export function fishBody(T,species){
   const {span,girth,height,back,belly,stripe}=looks[species];
-  const squid=species==='アオリイカ';
+  const squid=species==='アオリイカ',flatfish=species==='ヒラメ';
+  const diamond=species==='カワハギ',ribbon=species==='タチウオ';
   const pos=[],rgb=[],tone=new T.Color();
   function tri(a,b,c,tint){
     tone.set(tint);
     for(const p of [a,b,c]){pos.push(...p);rgb.push(tone.r,tone.g,tone.b);}
   }
-  function elliptic(x,r,a){
-    return [span*x,height*r*Math.cos(a),girth*r*Math.sin(a)];
+  const rockfish=species==='カサゴ'||species==='メバル',silver=species==='アジ'||species==='マイワシ'||species==='マサバ';
+  const rings=ribbon?[[-1.12,.02],[-.88,.31],[-.48,.62],[.05,.84],[.50,1],[.77,.84],[.96,.36],[1,.09]]:
+    squid?[[-.96,.04],[-.79,.73],[-.28,1],[.23,.82],[.44,.51],[.62,.55],[.70,.21]]:
+    diamond?[[-.86,.13],[-.62,.25],[-.35,.72],[-.04,1.11],[.26,1],[.57,.49],[.91,.20],[1,.07]]:
+    flatfish?[[-.81,.12],[-.67,.25],[-.45,.72],[-.10,.98],[.31,1],[.61,.76],[.84,.41],[.94,.08]]:
+    rockfish?[[-.85,.17],[-.62,.33],[-.35,.74],[.06,.99],[.40,.98],[.69,.73],[.84,.41],[.91,.14]]:
+    [[-.86,.12],[-.67,.27],[-.39,.69],[-.02,.96],[.28,1],[.55,.83],[.80,.47],[.95,.14],[.99,.045]];
+  const slopeAt=i=>{
+    if(i===0||i===rings.length-1)return 0;
+    const l=(rings[i][1]-rings[i-1][1])/(rings[i][0]-rings[i-1][0]);
+    const r=(rings[i+1][1]-rings[i][1])/(rings[i+1][0]-rings[i][0]);
+    return l*r<=0?0:2*l*r/(l+r);
+  };
+  function radius(x){
+    let i=1;while(i<rings.length-1 && x>rings[i][0])i++;
+    const [a,ra]=rings[i-1],[b,rb]=rings[i],width=b-a;
+    const f=Math.min(1,Math.max(0,(x-a)/width)),g=1-f;
+    return ra*g*g*(1+2*f)+rb*f*f*(3-2*f)+width*(slopeAt(i-1)*f*g*g-slopeAt(i)*f*f*g);
   }
-  const ribbon=species==='タチウオ';
-  const rings=ribbon?[[-1.12,.03],[-.88,.31],[-.48,.62],[.05,.84],[.50,1],[.73,.75],[.94,.22],[1,.10]]:squid?[[-.96,.04],[-.79,.73],[-.28,1],[.23,.82],[.44,.51],[.62,.55],[.70,.21]]:
-    [[-.78,.16],[-.60,.39],[-.26,.85],[.12,1],[.5,.82],[.79,.43],[.97,.13]];
-  for(let j=1;j<rings.length;j++){
-    const [x,r]=rings[j-1],[xx,rr]=rings[j];
-    for(let k=0;k<12;k++){
-      const a=k*Math.PI/6,b=(k+1)*Math.PI/6,up=Math.cos((a+b)/2);
-      const c=up>.3?back:up<-.25?belly:stripe;
-      const p=elliptic(x,r,a),q=elliptic(xx,rr,a),s=elliptic(x,r,b),t=elliptic(xx,rr,b);
-      tri(p,q,t,c);tri(p,t,s,c);
+  function skin(x,a,lift=0){
+    const r=radius(x);
+    return [x*span,Math.cos(a)*(r*height+lift),Math.sin(a)*(r*girth+lift)];
+  }
+  const bodyNormals=[],normal=new T.Vector3(),ink=new T.Color();
+  const pigments=[back,stripe,belly].map(c=>new T.Color(c));
+  function bodyVertex(x,a){
+    const up=Math.cos(a),side=Math.sin(a),r=radius(x),dr=(radius(x+.001)-radius(x-.001))/.002;
+    const shade=T.MathUtils.smoothstep(up,-.72,.34),crown=T.MathUtils.smoothstep(up,.07,.92);
+    ink.copy(pigments[2]).lerp(pigments[1],shade*(flatfish?.85:.68)).lerp(pigments[0],crown);
+    if(silver)ink.multiplyScalar(1+.16*(1-T.MathUtils.smoothstep(Math.abs(up-.05),0,.25)));
+    pos.push(x*span,r*height*up,r*girth*side);rgb.push(ink.r,ink.g,ink.b);
+    normal.set(-dr*girth*height,span*girth*up,span*height*side).normalize();
+    bodyNormals.push(normal.x,normal.y,normal.z);
+  }
+  const sectors=16;
+  for(let j=1;j<rings.length;j++)for(let half=0;half<2;half++){
+    const xa=rings[j-1][0],xb=rings[j][0],x=xa+(xb-xa)*half/2,xx=xa+(xb-xa)*(half+1)/2;
+    for(let k=0;k<sectors;k++){
+      const a=k*2*Math.PI/sectors,b=(k+1)*2*Math.PI/sectors;
+      bodyVertex(x,a);bodyVertex(xx,b);bodyVertex(xx,a);
+      bodyVertex(x,a);bodyVertex(x,b);bodyVertex(xx,b);
     }
   }
   for(const sign of [-1,1]){
@@ -48,14 +77,69 @@ export function fishBody(T,species){
         tri([span*.55,1.8,z],[dx+2,Math.sin(i)*2.8,z*1.41],[span*.54,-.6,z+.9],belly);
       }
     }else{
-      if(!ribbon)tri([-span*.73,1,0],[-span*1.10,sign*height*.98,.25],[-span*.98,0,0],back);
-      tri([span*.17,-1,sign*girth*.93],[-span*.15,-height*.48,sign*girth*1.47],
-        [-span*.12,2,sign*girth*.85],stripe);
+      if(!ribbon){
+        const rounded=flatfish||rockfish||diamond;
+        const fin=(along,h)=>flatfish?[span*along,.15,sign*girth*h]:[span*along,sign*height*h,0];
+        const notch=fin(rounded?-1.03:-.94,0);
+        const rim=rounded?[[-.80,.14],[-.97,.60],[-1.09,.54],[-1.14,.30],[-1.13,0]]:
+          [[-.77,.15],[-.93,.45],[-1.17,1.00],[-1.16,.71],[-1.07,.29],[-.96,.03]];
+        let prev=fin(-.76,0);
+        for(const [along,h] of rim){
+          const next=fin(along,h);
+          tri(notch,prev,next,h>.70?back:stripe);prev=next;
+        }
+        tri(notch,prev,fin(-.79,0),stripe);
+      }
+      if(!flatfish){
+        const root=skin(.31,sign*1.74,.13),elbow=skin(.19,sign*1.71,.3);
+        const tip=[-span*.04,-height*.47,sign*girth*1.37],low=[span*.12,-height*.47,sign*girth*1.27];
+        tri(root,elbow,tip,stripe);tri(root,tip,low,stripe);
+      }
     }
-    const ex=span*(squid?.50:.59),ey=height*.24,ez=sign*girth*(squid?.58:.68),r=squid?1.42:1;
-    for(let k=0;k<8;k++){
-      const a=k*Math.PI/4,b=(k+1)*Math.PI/4;
-      tri([ex,ey,ez+sign*.12],[ex+r*Math.cos(a),ey+r*Math.sin(a),ez],[ex+r*Math.cos(b),ey+r*Math.sin(b),ez],k===1?'#c1dcd2':'#242c31');
+  }
+  // Each mark lies on the same cross section as the body, including on the top of
+  // a flatfish. Markings, fins and both eyes are part of the one existing fish draw.
+  function spot(x,a,rx,ra,color,lift=.13){
+    const center=skin(x,a,lift);
+    for(let j=0;j<8;j++){
+      const u=j*Math.PI/4,v=u+Math.PI/4;
+      tri(center,skin(x+rx*Math.cos(u),a+ra*Math.sin(u),lift),skin(x+rx*Math.cos(v),a+ra*Math.sin(v),lift),color);
+    }
+  }
+  function slash(x,a,dx,da,w,color){
+    const p=skin(x-w,a,.12),q=skin(x+w,a,.12),r=skin(x+dx+w,a+da,.12),t=skin(x+dx-w,a+da,.12);
+    tri(p,q,r,color);tri(p,r,t,color);
+  }
+  for(const side of [-1,1]){
+    if(!squid&&!flatfish){
+      // The operculum meets the cheek at three angles; the mouth follows the snout.
+      slash(.43,side*.87,-.06,side*.51,.009,back);
+      slash(.37,side*1.38,.014,side*.35,.008,stripe);
+      slash(.77,side*1.68,.16,side*.20,.008,back);
+    }
+    const eye=flatfish?side*.34:side*1.18;
+    const ex=squid?.53:flatfish?.64+(side>0?.07:0):.62;
+    spot(ex,eye,squid?.085:.07,flatfish?.18:.29,'#d8c38c',.18);
+    spot(ex+.008,eye,squid?.055:.043,flatfish?.12:.20,'#26383d',.31);
+    spot(ex+.027,eye-side*.05,.012,.054,'#fbf2cf',.38);
+    if(species==='マイワシ')for(let j=0;j<6;j++)spot(-.46+j*.122,side*1.19,.026,.12,'#314e63');
+    if(species==='アジ'){
+      spot(.40,side*1.13,.048,.18,'#3e514a');
+      for(let j=0;j<8;j++)slash(-.60+j*.076,side*1.61,.04,-side*.13,.009,'#caba85');
+    }
+    if(species==='マサバ')for(let j=0;j<7;j++){
+      const x=-.53+j*.126,tilt=.056*Math.cos(j*1.41);
+      slash(x,side*.25,tilt,side*.48,.019,'#325c65');
+      slash(x+tilt,side*.73,.045-tilt,side*.39,.015,'#3b6973');
+    }
+    if(diamond||species==='クロダイ'||species==='メバル')for(let j=0;j<4;j++){
+      const x=-.40+j*.235;
+      slash(x,side*.70,.076,side*.55,.035,diamond?'#6f7055':'#5d6d68');
+      slash(x+.076,side*1.25,-.02,side*.35,.029,diamond?'#818260':'#77847a');
+    }
+    if(flatfish||squid||species==='カサゴ')for(let j=0;j<12;j++){
+      const x=-.54+((j*7)%12)*.081,a=side*(.18+((j*5)%11)*.13);
+      spot(x,a,.024+(j%3)*.006,.08+(j%4)*.025,j%3?back:(squid?'#a47b70':flatfish?'#c0b77e':'#e4ad7c'));
     }
   }
   if(ribbon){
@@ -64,12 +148,28 @@ export function fishBody(T,species){
       tri([x*span,r*height,0],[next*span,size*height*1.55,0],[next*span,size*height,0],'#8194ac');
       tri([x*span,r*height,0],[x*span,r*height*1.55,0],[next*span,size*height*1.55,0],'#a4b4c7');
     }
+  }else if(flatfish){
+    for(const side of [-1,1])for(let i=1;i<rings.length-1;i++){
+      const [x,r]=rings[i-1],[xx,rr]=rings[i],a=side*Math.PI/2;
+      tri(skin(x,a),skin(xx,a),[xx*span-1,-.35,side*girth*rr*1.21],stripe);
+      tri(skin(x,a),[xx*span-1,-.35,side*girth*rr*1.21],[x*span-1,-.35,side*girth*r*1.21],back);
+    }
+  }else if(diamond){
+    tri([span*.33,height*.91,0],[span*.19,height*1.72,0],[span*.39,height*.87,0],'#656951');
   }else if(!squid){
-    tri([-span*.41,height*.64,0],[-span*.23,height*1.53,0],[span*.30,height*.87,0],back);
+    const first=skin(-.32,0),peak=[-.21*span,height*(rockfish?1.50:1.31),0],rear=skin(.24,0);
+    tri(first,peak,[-.03*span,height*1.13,.18],back);tri(first,[-.03*span,height*1.13,.18],rear,back);
+    if(species==='マサバ')for(let i=0;i<4;i++){
+      const x=-.68+i*.063;
+      tri(skin(x,0),[span*(x+.023),skin(x,0)[1]+height*.16,0],skin(x+.062,0),stripe);
+    }
     if(species==='メバル')for(let i=0;i<4;i++)tri([-3+i*2,height*.8,0],[-4+i*2,height*1.37,0],[-1+i*2,height*.8,0],stripe);
   }
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
   g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));g.computeVertexNormals();
+  const normals=g.getAttribute('normal');
+  normals.array.set(bodyNormals);normals.needsUpdate=true;
+  g.userData.jawX=span*(squid?.64:rings.at(-1)[0]);
   return g;
 }
 
