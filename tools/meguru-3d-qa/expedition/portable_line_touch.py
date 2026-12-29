@@ -101,13 +101,18 @@ with sync_playwright() as pw:
         page.wait_for_function('snap().rod && fishTap()!==null')
         shot('aim');page.wait_for_function('fishTap()!==null');target=page.evaluate('fishTap()')
         page.touchscreen.tap(*target[:2]);tap('なげる')
-        page.wait_for_function("""document.querySelector('[aria-label="浮きを見る"] [role=status]')?.textContent.includes('いま')""")
+        page.wait_for_function("""()=>{
+          const panel=document.querySelector('[aria-label="浮きを見る"]');
+          return panel?.querySelector('button[data-recommended="true"]') ||
+            panel?.querySelector('[role=status]')?.textContent.includes('いま、ひく');
+        }""")
         tap('ひく・巻く');shot('fight')
         panel=page.get_by_role('group',name='魚とのやりとり')
         actions=[];deadline=time.monotonic()+180
         while panel.is_visible() and time.monotonic()<deadline:
             cue=panel.locator('[role=status]').inner_text()
-            label='糸をゆるめる' if 'ゆるめよう' in cue else 'ひく・巻く'
+            suggested=panel.locator('button[data-recommended="true"]')
+            label=suggested.get_attribute('aria-label') if suggested.count() else ('糸をゆるめる' if 'ゆるめよう' in cue else 'ひく・巻く')
             if not actions or actions[-1]!=label:
                 tap(label);actions.append(label)
             page.wait_for_timeout(120)

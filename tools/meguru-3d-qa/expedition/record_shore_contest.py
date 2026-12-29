@@ -151,7 +151,11 @@ def run(opts):
             p.wait_for_timeout(250)
             if not p.get_by_text('この水面をねらうよ。よければ「なげる」。',exact=True).count():tap('魚影をさがす')
         tap('なげる')
-        p.get_by_text('浮きが沈んだ！　いま、ひく！',exact=True).wait_for()
+        p.wait_for_function("""()=>{
+          const panel=document.querySelector('[aria-label="浮きを見る"]');
+          return panel?.querySelector('button[data-recommended="true"]') ||
+            panel?.querySelector('[role=status]')?.textContent.includes('いま、ひく');
+        }""")
         tap('ひく・巻く')
         result=p.get_by_role('group',name='釣った魚',exact=True)
         deadline=time.monotonic()+230
@@ -162,8 +166,9 @@ def run(opts):
             state=p.evaluate("""()=>{const g=document.querySelector('[aria-label=魚とのやりとり]');
               if(!g)return null;
               const hint=g.querySelector('[role=status]').textContent;
-              const move=hint.includes('糸をゆるめよう')?'糸をゆるめる':'ひく・巻く';
-              const b=[...g.querySelectorAll('button')].find(b=>b.textContent===move);
+              const suggested=g.querySelector('button[data-recommended="true"]');
+              const move=suggested?.getAttribute('aria-label') ?? (hint.includes('糸をゆるめよう')?'糸をゆるめる':'ひく・巻く');
+              const b=suggested||[...g.querySelectorAll('button')].find(b=>b.textContent===move);
               if(!b)return null;
               const r=b.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
               return {hint,move,x,y,hit:b.contains(document.elementFromPoint(x,y))};}""")
