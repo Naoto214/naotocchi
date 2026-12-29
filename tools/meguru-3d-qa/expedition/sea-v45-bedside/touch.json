@@ -1,0 +1,144 @@
+{
+  "rest-houses": {
+    "netHome": {
+      "rest": {
+        "species": "dog",
+        "stage": 6,
+        "emotion": "sleeping",
+        "kind": "bed",
+        "time": "morning",
+        "season": "spring",
+        "weather": "sunny",
+        "pitch": 0.055,
+        "yaw": 3.141592653589793
+      },
+      "after": {
+        "time": "morning",
+        "emotion": "normal"
+      }
+    },
+    "capeHome": {
+      "rest": {
+        "species": "dog",
+        "stage": 6,
+        "emotion": "sleeping",
+        "kind": "bed",
+        "time": "evening",
+        "season": "summer",
+        "weather": "sunny",
+        "pitch": 0.055,
+        "yaw": 3.141592653589793
+      },
+      "after": {
+        "time": "evening",
+        "emotion": "normal"
+      }
+    },
+    "portHome": {
+      "rest": {
+        "species": "dog",
+        "stage": 6,
+        "emotion": "sleeping",
+        "kind": "bed",
+        "time": "day",
+        "season": "autumn",
+        "weather": "rain",
+        "pitch": 0.055,
+        "yaw": 3.141592653589793
+      },
+      "after": {
+        "time": "day",
+        "emotion": "normal"
+      }
+    },
+    "warehouse": {
+      "rest": {
+        "species": "dog",
+        "stage": 6,
+        "emotion": "sleeping",
+        "kind": "bed",
+        "time": "night",
+        "season": "winter",
+        "weather": "snow",
+        "pitch": 0.055,
+        "yaw": 3.141592653589793
+      },
+      "after": {
+        "time": "night",
+        "emotion": "normal"
+      }
+    },
+    "trustedTouches": 8
+  },
+  "rest-night": {
+    "bed": {
+      "rest": {
+        "species": "dog",
+        "stage": 6,
+        "emotion": "sleeping",
+        "kind": "bed",
+        "time": "night",
+        "season": "summer",
+        "weather": "sunny",
+        "pitch": 0.055,
+        "yaw": 3.141592653589793
+      },
+      "after": {
+        "time": "night",
+        "emotion": "normal"
+      }
+    },
+    "bench": {
+      "rest": {
+        "species": "dog",
+        "stage": 6,
+        "emotion": "normal",
+        "kind": "bench",
+        "time": "night",
+        "season": "summer",
+        "weather": "sunny",
+        "pitch": 0.055,
+        "yaw": -1.5707963267948966
+      },
+      "after": {
+        "time": "night",
+        "emotion": "normal"
+      }
+    },
+    "chair": {
+      "rest": {
+        "species": "dog",
+        "stage": 6,
+        "emotion": "normal",
+        "kind": "chair",
+        "time": "night",
+        "season": "summer",
+        "weather": "sunny",
+        "pitch": 0.055,
+        "yaw": -1.5707963267948966
+      },
+      "after": {
+        "time": "night",
+        "emotion": "normal"
+      }
+    },
+    "mat": {
+      "rest": {
+        "species": "dog",
+        "stage": 6,
+        "emotion": "normal",
+        "kind": "mat",
+        "time": "night",
+        "season": "summer",
+        "weather": "sunny",
+        "pitch": -0.095,
+        "yaw": -1.4267963267948964
+      },
+      "after": {
+        "time": "night",
+        "emotion": "normal"
+      }
+    },
+    "trustedTouches": 9
+  }
+}
