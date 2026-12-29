@@ -75,3 +75,10 @@ export function advanceContest(fight,seconds){
   }
   return fight.outcome;
 }
+
+// A slow device may draw fewer frames. Pay ordinary foreground time up to the
+// next change of pace, then show the new cue before applying its consequences.
+export function advanceDrawnContest(fight,elapsedSeconds){
+  const toNextCue=Math.max(0,fight.phaseLength-fight.phaseTime)+.0001;
+  return advanceContest(fight,Math.min(elapsedSeconds,1.12,toNextCue));
+}

@@ -7,7 +7,7 @@ import {shoalSpecies,fishingWater,startFight,mountShoreAngling,makeShoals} from 
 import {presentWaters,habitatLabels} from '../../../art/coast/fish-journal.mjs';
 import {fishBody} from '../../../art/coast/pier-visitor.mjs';
 
-import {advanceContest,setReel} from '../../../art/coast/line-contest.mjs';
+import {advanceContest,advanceDrawnContest,setReel} from '../../../art/coast/line-contest.mjs';
 
 const host=harness.harness({deterministic:true,fullDisplay:true});
 host.sandbox.URLSearchParams=URLSearchParams;
@@ -125,6 +125,16 @@ test('reel input spends time against a moving fish and does not pay out for butt
       assert.equal(line.outcome,'landed',id);
     }
   }
+});
+
+test('a delayed frame lands on the next visible pace cue before paying damage for the next run',()=>{
+  const line=startFight(fish.suzuki.cm[1],'suzuki');
+  setReel(line,'wind');
+  advanceDrawnContest(line,8);assert.equal(line.running,false);assert.ok(line.elapsed<=1.12);
+  advanceDrawnContest(line,8);assert.equal(line.running,true);assert.ok(line.phaseTime<.002);
+  assert.equal(line.outcome,'playing');assert.ok(line.tension<.65);
+  const elapsed=line.elapsed;advanceDrawnContest(line,0);assert.equal(line.elapsed,elapsed);
+  setReel(line,'ease');advanceDrawnContest(line,8);assert.equal(line.outcome,'playing');
 });
 
 test('journal hints match the shadows in each water in every observed light and weather',()=>{

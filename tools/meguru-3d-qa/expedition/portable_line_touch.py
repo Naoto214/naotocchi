@@ -6,6 +6,7 @@ from PIL import Image
 import json
 import math
 import traceback
+import time
 from pathlib import Path
 from urllib.parse import urljoin
 from playwright.sync_api import sync_playwright
@@ -96,24 +97,26 @@ with sync_playwright() as pw:
         else:
             print('Shore action at the shared spot:',end,flush=True)
             tap('もちもの・魚図鑑');tap('ここで竿を使う')
-        page.get_by_role('dialog',name='水面をねらう').wait_for()
+        page.get_by_role('group',name='水面をねらう').wait_for()
         page.wait_for_function('snap().rod && fishTap()!==null')
         shot('aim');page.wait_for_function('fishTap()!==null');target=page.evaluate('fishTap()')
-        page.touchscreen.tap(*target[:2])
-        tap('竿を立てる');shot('fight')
-        panel=page.get_by_role('dialog',name='魚とのやりとり')
-        actions=[]
-        for _ in range(16):
-            if not panel.is_visible():break
-            cue=panel.inner_text()
-            label='糸を送る' if '糸を送ろう' in cue else '糸を巻く'
-            tap(label);actions.append(label)
+        page.touchscreen.tap(*target[:2]);tap('なげる')
+        page.wait_for_function("""document.querySelector('[aria-label="浮きを見る"] [role=status]')?.textContent.includes('いま')""")
+        tap('ひく・巻く');shot('fight')
+        panel=page.get_by_role('group',name='魚とのやりとり')
+        actions=[];deadline=time.monotonic()+180
+        while panel.is_visible() and time.monotonic()<deadline:
+            cue=panel.locator('[role=status]').inner_text()
+            label='糸をゆるめる' if 'ゆるめよう' in cue else 'ひく・巻く'
+            if not actions or actions[-1]!=label:
+                tap(label);actions.append(label)
+            page.wait_for_timeout(120)
         key='meguru:private-coast:beach-life:v1'
         page.wait_for_function("k=>Object.keys(JSON.parse(localStorage.getItem(k)).dex).length===1",arg=key)
         bag=page.evaluate("k=>JSON.parse(localStorage.getItem(k))",key)
         if args.shore_z is not None:assert all('桟橋' not in item['place'] for item in bag['dex'].values()),bag['dex']
         assert actions and any(k.startswith('caught|') for k in bag['items'])
-        shot('catch')
+        page.get_by_role('group',name='釣った魚').wait_for();shot('catch');tap('散歩をつづける')
         tap('もちもの・魚図鑑');tap('📖 魚図鑑をひらく')
         tap('釣った魚')
         card=page.locator('.fish-book-list details')
