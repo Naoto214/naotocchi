@@ -1,0 +1,131 @@
+{
+  "version": 50,
+  "archivedGameRevision": "d1de045fb7ab4a86661463778a4be712b878860c",
+  "nativePrivateRoomCommit": "216d90f0285c4e4f10bb45cb532685550d3f5f16",
+  "physicalHandset": "Not measured. Desktop Linux Chromium and WebKit do not measure phone thermals, battery or GPU frame times.",
+  "gameRevision": "39806dbc036262443c8542a68b3084665f09b608",
+  "ownerOnly": {
+    "permittedAccounts": 1,
+    "groups": 0,
+    "externalInvites": 0,
+    "unsignedHttpResponses": [
+      401,
+      401,
+      401,
+      401,
+      401,
+      401
+    ]
+  },
+  "verifiedEntrances": [
+    "tackle-shop",
+    "keepers-light",
+    "skewer-fire",
+    "crossfoot",
+    "supper-window",
+    "shore-baskets",
+    "shore-bench"
+  ],
+  "identicalFootstepRecordings": 6,
+  "identicalVersion49ModulesCheckedOnline": 6,
+  "checklistOpened": true,
+  "openedMethodStandard": true,
+  "archivedSleepSheets": 31,
+  "seasonalStartPresets": [
+    "dawn-quay",
+    "dune-blossoms",
+    "night-supper"
+  ],
+  "galleryHttpStatus": 200,
+  "newRoomPhotoChecks": {
+    "sea-v48-grove.webp": 200,
+    "sea-v48-cape.webp": 200,
+    "sea-v48-market.webp": 200,
+    "sea-v48-light.webp": 200,
+    "sea-v49-actions.webp": 200,
+    "sea-v50-fishing.mp4": 200,
+    "sea-v50-landing.jpg": 200,
+    "sea-v50-snow-catch.webp": 200
+  },
+  "engines": {
+    "chromium": {
+      "profile": "iPhone 13 viewport in a desktop browser engine",
+      "input": "touch via Chromium DevTools",
+      "selectedScene": "market",
+      "matchedGameFiles": 43,
+      "walking": [
+        {
+          "edition": 50,
+          "distance": 65.0,
+          "openedBagAndDex": true
+        },
+        {
+          "edition": 49,
+          "distance": 69.3,
+          "openedBagAndDex": true
+        }
+      ],
+      "rangedVideoBytes": 64,
+      "mp4Player": {
+        "duration": 35.012,
+        "width": 390,
+        "height": 706
+      },
+      "pageErrors": 0,
+      "fishingRodInTheWorld": [
+        {
+          "edition": 50,
+          "walkingWithLoanStillInBag": false,
+          "walkingAfterEquip": true,
+          "aiming": true,
+          "castAtVisibleFish": true,
+          "afterCancel": true,
+          "afterStow": false,
+          "stillBorrowed": true
+        },
+        {
+          "edition": 49,
+          "walkingWithLoanStillInBag": false,
+          "walkingAfterEquip": false,
+          "aiming": true,
+          "castAtVisibleFish": null,
+          "afterCancel": false,
+          "afterStow": false,
+          "stillBorrowed": true
+        }
+      ]
+    },
+    "webkit": {
+      "profile": "iPhone 13 viewport in a desktop browser engine",
+      "input": "pointer on movement pad and taps on actions",
+      "selectedScene": "market",
+      "matchedGameFiles": 43,
+      "walking": [
+        {
+          "edition": 50,
+          "distance": 39.0,
+          "openedBagAndDex": true
+        },
+        {
+          "edition": 49,
+          "distance": 39.0,
+          "openedBagAndDex": true
+        }
+      ],
+      "rangedVideoBytes": 64,
+      "mp4Player": {
+        "duration": 35.012,
+        "width": 390,
+        "height": 706
+      },
+      "pageErrors": 0,
+      "marketAndFerry": {
+        "purchased": "アジ",
+        "tickets": 1,
+        "reopenedOnIsland": true,
+        "reopenedOnMainland": true,
+        "reloaded": true
+      }
+    }
+  }
+}
