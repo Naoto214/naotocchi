@@ -1,0 +1,55 @@
+{
+  "edition": 49,
+  "source": "Actual shared character-3d/runtime.mjs instances using each sea guest’s original species/stage template and original geometry. Node on Linux, no renderer/device frame rate measurement.",
+  "species": 31,
+  "stages": 248,
+  "stagesPerSpecies": 8,
+  "posingChecks": 1984,
+  "phaseAndSampleMs": {
+    "aim": 500,
+    "cast": 350,
+    "hook": 115,
+    "reel": 145,
+    "give": 180,
+    "land": 225,
+    "pickup": 380,
+    "eat": 390
+  },
+  "conditions": {
+    "sample": "Each pose sampled from the unmodified on-land resting rig, then evaluated with THREE.Box3.setFromObject(mesh,true) using the actual transformed vertices.",
+    "normalisation": "Additional penetration below the original resting plane divided by character template height; rounded to three decimal places.",
+    "afterEachPose": "The presentation runtime reapplied locomotion. All local bone rotations, positions and scales were compared to the preceding resting pose (tolerance 1e-10).",
+    "setups": "Full-motion coast clip over a consistent idle pose, character facing towards the sample. Seats, boats, bed, 2D fallback and every in-between animation frame are outside this mesh sweep."
+  },
+  "result": {
+    "finiteAndReturnedToBaseRig": true,
+    "minimumNonzeroBoneDifference": 0.01,
+    "largestAdditionalPenetrationRatio": 0
+  },
+  "representativeCorrections": [
+    "Low insect and caterpillar rigs reach primarily with head yaw, lead limbs and segments so that long horns do not plunge into sand.",
+    "Reclining cats and dogs, flat turtle and frog shells use less additional neck tilt. After applying a gesture, candidate surfaces are checked against the original support plane.",
+    "The fishing stance reuses a sampled support offset on subsequent settled frames. The active player alone is posed."
+  ],
+  "cpuSpotCheck": {
+    "environment": "Node Linux host, 400 warmed samples per stage; duration for gesture, floor compensation included, no GPU, no rendering and not handset frame times.",
+    "milliseconds": {
+      "dog": {
+        "stage": 8,
+        "median": 0.026,
+        "p95": 0.047
+      },
+      "stagbeetle": {
+        "stage": 8,
+        "median": 0.016,
+        "p95": 0.045
+      },
+      "world_tree": {
+        "stage": 8,
+        "median": 0.131,
+        "p95": 0.24
+      }
+    }
+  },
+  "physicalPhoneVerified": false
+}
