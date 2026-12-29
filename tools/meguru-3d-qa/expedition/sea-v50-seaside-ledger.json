@@ -1,0 +1,106 @@
+{
+  "version": 50,
+  "physicalDevice": false,
+  "context": "Local v50 owner-room fixture in desktop Chromium with an emulated 390×844 touch screen. Source v49 loan, three caught horse mackerel and prior first/best date supplied as starting save. Coordinates select a shore or restaurant. All menu decisions use trusted touches.",
+  "chef": {
+    "trustedTouches": 22,
+    "pageErrors": [],
+    "events": [
+      {
+        "step": "meal-cancelled",
+        "tickets": 0,
+        "items": {
+          "caught|aji": 3
+        },
+        "journalCount": 3,
+        "best": 27,
+        "loan": true,
+        "held": false
+      },
+      {
+        "step": "cooked-to-go",
+        "tickets": 0,
+        "items": {
+          "caught|aji": 2,
+          "broth|aji": 1
+        },
+        "journalCount": 3,
+        "best": 27,
+        "loan": true,
+        "held": false
+      },
+      {
+        "step": "ate-takeaway",
+        "tickets": 0,
+        "items": {
+          "caught|aji": 2
+        },
+        "journalCount": 3,
+        "best": 27,
+        "loan": true,
+        "held": false
+      },
+      {
+        "step": "ate-own-catch-on-seat",
+        "tickets": 0,
+        "items": {
+          "caught|aji": 1
+        },
+        "journalCount": 3,
+        "best": 27,
+        "loan": true,
+        "held": false
+      },
+      {
+        "step": "reloaded",
+        "tickets": 0,
+        "items": {
+          "caught|aji": 1
+        },
+        "journalCount": 3,
+        "best": 27,
+        "loan": true,
+        "held": false
+      }
+    ]
+  },
+  "release": {
+    "trustedTouches": 8,
+    "pageErrors": [],
+    "events": [
+      {
+        "step": "release-cancelled",
+        "tickets": 0,
+        "items": {
+          "caught|aji": 3
+        },
+        "journalCount": 3,
+        "best": 27,
+        "loan": true,
+        "held": false
+      },
+      {
+        "step": "released-at-shore",
+        "tickets": 0,
+        "items": {
+          "caught|aji": 2
+        },
+        "journalCount": 3,
+        "best": 27,
+        "loan": true,
+        "held": false
+      },
+      {
+        "step": "reloaded",
+        "tickets": 0,
+        "items": {
+          "caught|aji": 2
+        },
+        "journalCount": 3,
+        "best": 27,
+        "loan": true,
+        "held": false
+      }
+    ]
+  }
+}
