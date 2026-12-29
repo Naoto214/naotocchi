@@ -12,6 +12,7 @@ import {configureHomeCamera,rotateWheelPoint,homeTrailPartition,homePartitionHei
 // ・かたい 物の 見た目は あたり(world.obstacles)から つくる(meguru.js の worldObjects3d)。見えない かべ も、とおれる 木 も つくらない。
 // ・WebGL が つかえない / context lost のときは すぐ 2D に もどる(その あとは この あそびの あいだ ずっと 2D)。
 // ・座標: せかいの (x, z) → three の (x, y, -z)。カメラは 2D と おなじ ピンホール(焦点 0.95W・地平線 30%・水平)。
+import {subjectLightField} from './art/coast/subject-light.mjs';
 import { paintHarborSign } from './art/coast/seaside-lettering.mjs';
 import { coastBedPortrait, coastBedTile, coastRestProgress, coastRestSurface, applyCoastActivityPose, settleOnBed } from './art/coast/bed-rest.mjs';
 import {projectHomeOcclusion} from './home-occlusion.mjs';
@@ -3562,6 +3563,10 @@ function create3DRenderer(M, o, onLost) {
       if(holder && !holder.userData.coastCasts){
         // The coast's raking light should graze the coat and ears. Preserve
         // the rig, vertex palette, face atlas and every home material.
+        if(!built.coatMaterial && world.harbour?.artStudy?.coastLiving){
+          built.subjectField=subjectLightField(THREE);built.coatMaterial=built.subjectField.material;
+          built.disposables.push(built.coatMaterial);
+        }
         if(!built.coatMaterial){
           const coat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.83,side:THREE.DoubleSide});
           const coatSun={value:new THREE.Vector3()}, coatWarmth={value:0};
@@ -3586,12 +3591,16 @@ function create3DRenderer(M, o, onLost) {
           if(!node.isMesh || node.material.transparent)return;
           node.castShadow=true;
           if(node.material.customProgramCacheKey?.()==='c3d-selflit' && !node.name.startsWith('face:') &&
-              !node.material.map && node.material.emissive?.getHex()===0)node.material=built.coatMaterial;
+              !node.material.map && node.material.emissive?.getHex()===0){
+            node.material=built.coatMaterial;
+            if(built.subjectField)node.receiveShadow=true;
+          }
         });
         holder.userData.coastCasts=true;built.sun.shadow.needsUpdate=true;
       }
       // The dog, lantern posts and stall share one light direction. Reuse the
       // shadow map at rest and bound its refresh rate while walking.
+      built.subjectField?.update(world.harbour?.facilities||[],player,env,built.air,built.sun);
       if(built.coatSun){
         built.coatSun.value.subVectors(built.sun.position,built.sun.target.position).normalize();
         built.coatWarmth.value=env.time==='evening'?1-Math.min(1,built.air.cover):0;
