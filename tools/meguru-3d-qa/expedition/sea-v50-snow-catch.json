@@ -1,0 +1,25 @@
+{
+  "edition": 50,
+  "sourceCommit": "e50dc283",
+  "fish": "mebaru",
+  "environment": {
+    "time": "night",
+    "weather": "snow",
+    "weatherSource": "manual",
+    "season": "winter",
+    "region": "sea"
+  },
+  "capture": "Chromium, software WebGL, mobile touch viewport 390 × 844 CSS px. The image is the live 3D frame after capture; no image adjustments.",
+  "method": "Isolated previously loaned rod; position set to the shoreline for this framing check. Sighted a free swimmer, cast and hooked using touch, then followed seven visible wind/ease prompts using scripted button clicks. No injected fight result, fish or purse transition.",
+  "portrait": "sea-v50-snow-catch.webp",
+  "composition": "The held fish is clear of the forelegs. Both the eye and tail appear in the photo with the whole smiling character.",
+  "coordinates": "World-space fish mesh bounding-box corners projected to normalized device coordinates; visible range is −1 through +1 on each axis.",
+  "fishBoundsNdc": {
+    "left": -0.447,
+    "right": -0.044,
+    "bottom": -0.352,
+    "top": -0.151
+  },
+  "browserOrShaderErrors": [],
+  "physicalPhonePerformance": "not measured"
+}
