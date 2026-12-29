@@ -4,17 +4,48 @@ const palette = {
   market:['#345a65','#faf0cf','#eea387','fish'], inn:['#9b553f','#fff0ce','#d8ba75','bowl'],
   jetty:['#315765','#f5e6ba','#e4a878','boat'], rod:['#446a62','#f2e6bd','#a5cfc3','rod'],
   beach:['#d7bd85','#493d33','#579995','shell'], cape:['#567266','#fff1ce','#c6ad72','leaf'],
-  net:['#676551','#ffedc7','#a4c6a6','net'], home:['#567677','#fff2d4','#dfaa84','house']
+  net:['#676551','#ffedc7','#a4c6a6','net'], home:['#567677','#fff2d4','#dfaa84','house'],
+  path:['#507971','#fff0cf','#c3d6a2','dune'], flag:['#50716c','#fff2d1','#ddb77e','hand']
 };
 const kindFor=text=>/魚市|鮮魚/.test(text)?'market':/海の家|食堂/.test(text)?'inn':
   /行き|のりば|港の家/.test(text)?'jetty':/釣/.test(text)?'rod':/砂浜|しお|磯/.test(text)?'beach':
-  /岬/.test(text)?'cape':/網/.test(text)?'net':'home';
+  /小道/.test(text)?'path':/じゃんけん/.test(text)?'flag':/岬/.test(text)?'cape':/網/.test(text)?'net':'home';
+
+// Paint the surface once into the existing sign map. Long, uneven runs follow
+// a plank's grain; the hanging flag has short crossings and a stitched hem.
+function paintSurface(g,text,cloth){
+  const seed=Array.from(text).reduce((sum,c)=>sum+c.codePointAt(0),0);
+  g.save();
+  if(cloth){
+    g.fillStyle='rgba(245,230,195,.085)';
+    for(let x=0;x<640;x+=5)g.fillRect(x,0,1,196);
+    for(let y=2;y<196;y+=5)g.fillRect(y%3,y,640,1);
+    g.strokeStyle='rgba(250,226,173,.55)';g.setLineDash([9,5]);
+    g.strokeRect(7,7,626,182);
+  }else{
+    for(let i=0;i<38;i++){
+      const x=((seed+i*193)%853)-134, y=(seed+31*i)%192;
+      const lift=3.7*Math.sin(seed+i*1.8),length=54+(i*67)%176;
+      g.strokeStyle=i%3?'rgba(249,223,177,.12)':'rgba(63,45,35,.18)';
+      g.lineWidth=i%4===0?2.2:1.1;
+      g.beginPath();g.moveTo(x,y);
+      g.bezierCurveTo(x+length*.32,y+lift,x+length*.68,y-lift*1.5,x+length,y+lift*.45);
+      g.stroke();
+    }
+    const edge=g.createLinearGradient(0,0,0,196);
+    edge.addColorStop(0,'rgba(248,223,173,.24)');edge.addColorStop(.095,'rgba(248,223,173,0)');
+    edge.addColorStop(.91,'rgba(65,49,32,0)');edge.addColorStop(1,'rgba(65,49,32,.22)');
+    g.fillStyle=edge;g.fillRect(0,0,640,196);
+  }
+  g.restore();
+}
 
 export function paintHarborSign(canvas,text){
   const [paint,ink,accent,motif]=palette[kindFor(text)];
   canvas.width=640;canvas.height=196;
   const g=canvas.getContext('2d');
   g.fillStyle=paint;g.fillRect(0,0,640,196);
+  paintSurface(g,text,motif==='hand');
   // Dye, letterpress and carved boards use different borders as well as shop marks.
   // Keep the middle of every board free for the reading distance on a phone.
   if(motif==='bowl'){
@@ -29,7 +60,7 @@ export function paintHarborSign(canvas,text){
   }else if(motif==='boat'||motif==='rod'){
     g.lineWidth=5;g.strokeStyle=accent;
     for(const y of [16,179])for(let x=13;x<622;x+=16){g.beginPath();g.moveTo(x,y+2);g.lineTo(x+11,y-2);g.stroke();}
-  }else{
+  }else if(motif!=='hand'){
     g.strokeStyle=ink;g.lineWidth=4;g.strokeRect(9,9,622,178);
     for(const y of [23,171])for(let i=0;i<5;i++){
       g.strokeStyle=accent;g.lineWidth=1.5;g.beginPath();g.moveTo(30+i*116,y);
@@ -67,13 +98,31 @@ export function paintHarborSign(canvas,text){
   }else if(motif==='net'){
     line([[-29,-24],[29,-24],[19,16],[0,29],[-20,14],[-29,-24]],paint,4);
     for(const x of [-18,-4,10]){line([[x,-23],[x+9,12]],paint,2);line([[x+9,-17],[x-2,11]],paint,2);}
+  }else if(motif==='dune'){
+    // The coastal footpath bends behind dune grasses. It is a direction sign.
+    line([[-36,17],[-24,8],[-6,7],[4,10],[22,6],[34,7]],paint,3);
+    g.beginPath();g.moveTo(-11,29);g.bezierCurveTo(16,20,-12,18,8,10);
+    g.strokeStyle=paint;g.lineWidth=6;g.stroke();
+    for(const [x,y] of [[-25,9],[19,5]]){
+      line([[x-7,y-10],[x,y],[x+2,y-18]],paint,2.8);
+      line([[x+1,y],[x+9,y-13]],paint,2.8);
+    }
+    line([[-12,-16],[-3,-17],[6,-21],[20,-20]],accent,3);
+  }else if(motif==='hand'){
+    g.beginPath();g.moveTo(-15,22);g.lineTo(-27,-1);g.quadraticCurveTo(-32,-13,-23,-10);
+    g.lineTo(-15,-2);g.lineTo(-18,-24);g.quadraticCurveTo(-16,-31,-11,-25);
+    g.lineTo(-6,-7);g.lineTo(-7,-31);g.quadraticCurveTo(-4,-37,0,-31);
+    g.lineTo(3,-8);g.lineTo(6,-27);g.quadraticCurveTo(10,-33,13,-25);
+    g.lineTo(13,-6);g.lineTo(19,-17);g.quadraticCurveTo(27,-23,25,-14);
+    g.lineTo(22,7);g.quadraticCurveTo(20,21,11,25);g.closePath();g.fillStyle=paint;g.fill();
+    line([[-12,7],[-4,3],[6,4]],accent,2.8);
   }else{
     line([[-29,0],[0,-25],[29,0]],paint,6);line([[-20,-2],[-20,24],[20,24],[20,-2]],paint,5);line([[-3,24],[-3,6],[9,6],[9,24]],paint,3);
   }
   g.restore();
   g.fillStyle=ink;g.font='bold 76px "Hiragino Maru Gothic ProN","Noto Sans CJK JP",sans-serif';
   g.textAlign='center';g.textBaseline='middle';g.fillText(text,382,101,434);
-  for(const x of [25,615])for(const y of [24,172])dot(x,y,3,accent);
+  if(motif!=='hand')for(const x of [25,615])for(const y of [24,172])dot(x,y,3,accent);
 }
 
 // One atlas and draw for the four handwritten cards, leaning toward the aisle.

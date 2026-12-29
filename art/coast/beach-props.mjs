@@ -90,14 +90,6 @@ export function addBeachProps(T,scene,terr,keep,layout,packShoreFinds){
     for(const x of [6,41,76])part('ring','#dad2aa',x,142,0,2.1,3.9,2.1,0,Math.PI/2);
     const post=batch(flag,'beach:janken-flagpole');post.rotation.y=layout.sellerYaw;
     const canvas=document.createElement('canvas');paintHarborSign(canvas,'じゃんけん');
-    const ink=canvas.getContext('2d');
-    ink.fillStyle='#e4c58b';ink.fillRect(23,22,137,151);
-    ink.fillStyle='#405e65';ink.strokeStyle='#405e65';ink.lineWidth=7;ink.lineCap='round';ink.lineJoin='round';
-    ink.beginPath();ink.moveTo(70,133);ink.lineTo(62,105);ink.quadraticCurveTo(45,77,56,69);ink.quadraticCurveTo(65,66,72,84);
-    ink.lineTo(68,56);ink.quadraticCurveTo(70,44,80,53);ink.lineTo(86,77);ink.lineTo(85,46);
-    ink.quadraticCurveTo(90,36,97,47);ink.lineTo(99,75);ink.lineTo(103,49);ink.quadraticCurveTo(109,42,114,52);
-    ink.lineTo(111,80);ink.lineTo(119,65);ink.quadraticCurveTo(129,59,128,71);ink.lineTo(122,106);
-    ink.quadraticCurveTo(122,128,106,136);ink.closePath();ink.stroke();
     const tex=keep(new T.CanvasTexture(canvas));tex.colorSpace=T.SRGBColorSpace;
     const cloth=keep(new T.MeshStandardMaterial({map:tex,roughness:.97}));
     const vertices=[],uv=[],indices=[],columns=8;
