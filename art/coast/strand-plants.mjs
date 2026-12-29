@@ -1,6 +1,6 @@
 // Rings follow a centreline in a transported frame. The radial derivative also
 // includes the widening roots so highlights flow down the bole into the soil.
-export function barkSweep(T,face,knots,{sides=10,subdivisions=1,palm=false,root=0,phase=0,color='#897662'}={}) {
+export function barkSweep(T,face,knots,{sides=10,subdivisions=1,palm=false,root=0,phase=0,color='#897662',rootTips,footRing}={}) {
   const curve=new T.CatmullRomCurve3(knots.map(([x,y,z])=>new T.Vector3(x,y,z)));
   const segments=knots.length-1,steps=segments*subdivisions,rounds=[],frames=[];
   let axis=new T.Vector3(1,0,0),arc=0,prev;
@@ -25,6 +25,8 @@ export function barkSweep(T,face,knots,{sides=10,subdivisions=1,palm=false,root=
     }
     rounds.push(ring); frames.push(arc);
   }
+  if(rootTips)rootTips.push(...rounds.at(-1));
+  if(footRing)footRing.push(...rounds[0]);
   const wrap=palm?3:Math.max(1,Math.round(knots[0][3]*32));
   const rings=rounds.map((ring,i)=>Array.from({length:sides+1},(_,j)=>{
     const k=j%sides,p=ring[k];
@@ -188,10 +190,19 @@ export function strandGroundcover(face,shrub) {
         if(e<1)face(blade(s,-1),blade(e,1),blade(e,-1),color,0,cohort);
       }
       if(young){
-        // Grains occur as a short pendent panicle, distinct from a flower disc.
+        // The seed pair and the culm must share a winter cohort. The
+        // attachment lies on the submitted blade segment, not on an
+        // unsampled point of its ideal curve.
+        const lower=blade(.48,0),upper=blade(1,0);
         for(let k=0;k<4;k++){
-          const t=.67+.085*k,p=blade(t,0),dx=.065*(k%2?1:-1),tip=[p[0]+dx*si,p[1]+.034,p[2]+dx*co,.019];
-          face([p[0],p[1]-.02,p[2],.017],tip,[tip[0]+.016,tip[1]-.05,tip[2]+.012,.019],'#ad9a67',0,2);
+          const t=.67+.082*k,q=(t-.48)/.52,side=k%2?1:-1;
+          const p=lower.map((n,j)=>n+(upper[j]-n)*q);
+          const sweep=(.050+.009*Math.cos(k+i))*side,rad=.018+.005*k;
+          const grain=(u,w,up)=>[p[0]+u*(co*rad-si*sweep)+co*w,
+            p[1]+up,p[2]+u*(si*rad+co*sweep)+si*w,p[3]];
+          const neck=grain(0,0,0),left=grain(.51,.012,.015),right=grain(.48,-.008,.008),tip=grain(1,0,-.019);
+          face(neck,left,tip,'#b8a76f',0,cohort);
+          face(neck,tip,right,'#9e925f',0,cohort);
         }
       }
     }

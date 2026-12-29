@@ -253,3 +253,39 @@ test('the copper has an upward-painted dorsal face on both wings and one shared 
   assert.deepEqual([...panels].sort((a,b)=>a-b),[-2,-1,1,2]);
   assert.equal(material.side,T.DoubleSide);
 });
+
+test('on steep sand the root tips enter the mesh while the tree keeps its original crown height',()=>{
+  const sc=new T.Scene(),site={x:640,z:760,h:360};
+  const bay={...world,harbour:{...world.harbour,artStudy:{harborLife:true,coastLiving:true,shadeTrees:[site]}}};
+  const slope={surfaceY:(x,z)=>130+1.8*(x-350)-.46*(z-750)};
+  const step=addGroves(api,sc,bay,shore,slope,v=>v,[palm]);
+  step({},1,{season:'summer',time:'day',weather:'sunny'},{x:500,z:750});
+  const seen=new Set(),matrix=new T.Matrix4(),point=new T.Vector3();
+  for(const inst of sc.children){
+    const g=inst.geometry,drop=g?.getAttribute('rootSink');
+    if(!drop || !inst.count)continue;
+    for(let i=0;i<inst.count;i++){
+      inst.getMatrixAt(i,matrix);
+      const e=matrix.elements;
+      assert.ok(Math.abs(e[13]-slope.surfaceY(e[12],-e[14]))<.001,'the planting anchor must stay in place');
+      const sink=drop.getX(i);
+      if(!sink)continue;
+      for(const tip of g.userData.rootTips){
+        point.copy(tip);point.y-=sink*T.MathUtils.smoothstep(-tip.y,.010,.028);point.applyMatrix4(matrix);
+        assert.ok(point.y<=slope.surfaceY(point.x,-point.z)-.24);
+      }
+      seen.add(inst.name);
+    }
+  }
+  assert.deepEqual([...seen].sort(),['groves:laurel','groves:palm']);
+});
+
+test('sea oat spikelets follow the same winter visibility as their supporting stems',async()=>{
+  const {strandGroundcover}=await import('../../../art/coast/strand-plants.mjs');
+  const spikelets=[];
+  strandGroundcover((a,b,c,color,weight,cohort)=>{
+    if(color==='#b8a76f' || color==='#9e925f')spikelets.push({a,b,c,cohort});
+  },false);
+  assert.equal(spikelets.length,32);
+  assert.ok(spikelets.every(s=>s.cohort===4 && s.a[3]===s.b[3] && s.b[3]===s.c[3]));
+});
