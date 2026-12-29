@@ -21,7 +21,7 @@
       ],
       "parts": 9,
       "contacts": 5,
-      "errors": true,
+      "shaderErrorCheckingEnabled": true,
       "bodyMaskPixels": 2270,
       "bodyLuma": {
         "v47": [
@@ -62,7 +62,7 @@
       ],
       "parts": 9,
       "contacts": 6,
-      "errors": true,
+      "shaderErrorCheckingEnabled": true,
       "bodyMaskPixels": 2290,
       "bodyLuma": {
         "v47": [
@@ -103,7 +103,7 @@
       ],
       "parts": 9,
       "contacts": 6,
-      "errors": true,
+      "shaderErrorCheckingEnabled": true,
       "bodyMaskPixels": 2242,
       "bodyLuma": {
         "v47": [
@@ -144,7 +144,7 @@
       ],
       "parts": 9,
       "contacts": 5,
-      "errors": true,
+      "shaderErrorCheckingEnabled": true,
       "bodyMaskPixels": 2206,
       "bodyLuma": {
         "v47": [
@@ -185,7 +185,7 @@
       ],
       "parts": 9,
       "contacts": 6,
-      "errors": true,
+      "shaderErrorCheckingEnabled": true,
       "bodyMaskPixels": 2699,
       "bodyLuma": {
         "v47": [
@@ -226,7 +226,7 @@
       ],
       "parts": 9,
       "contacts": 6,
-      "errors": true,
+      "shaderErrorCheckingEnabled": true,
       "bodyMaskPixels": 2744,
       "bodyLuma": {
         "v47": [
