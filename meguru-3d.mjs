@@ -285,7 +285,7 @@ export function coastalRoomEye(room,player,yaw,pitch,result={},shoulderView=fals
   height=Math.max(height,146-Math.min(60,depth));
   if(room.doorX!=null && z+uz*depth>halfD-8)height=Math.min(height,147);
   if(room.sight?.length){
-    const pivot=137;
+    const pivot=player.restEyeY??137;
     roomRay.origin.set(x,pivot,z);roomRay.direction.set(ux*depth+uz*lateralEye,height-pivot,uz*depth-ux*lateralEye);
     const length=roomRay.direction.length();
     if(length>1){
@@ -1198,7 +1198,8 @@ function* sampleTerrain(world,M,objects,sliceRows) {
   const openLand=world.hinterland&&world.harbour?.artStudy?.coastLiving
     ? openCoastField(world,M,{x0,z0,cell,nx,nz,sample}) : null;
   if(openLand)world.harbour.walkBeyond=openLand;
-  if(strand)world.harbour.wadeGround=(x,z)=>openLand?.outside(x,z)?openLand.height(x,z):sandSurface(x,z);
+  if(strand)world.harbour.wadeGround=(x,z)=>openLand?.outside(x,z)?openLand.height(x,z):
+    Math.max(sandSurface(x,z),world.harbour.crabSurface?.(x,z)??-Infinity);
   function originalSpringGround(x,z){
     const fx=(x-x0)/cell,fz=(z-z0)/cell,i=Math.floor(fx),j=Math.floor(fz),u=fx-i,v=fz-j,k=j*(nx+1)+i;
     const at=ix=>springGround.get(ix)??H[ix];
@@ -1218,6 +1219,8 @@ function* sampleTerrain(world,M,objects,sliceRows) {
       const across=Math.abs(x-town.riverX(town.bridgeZ));
       if(across<155)return Math.max(sample(x,z),18*(1-smoothT(120,155,across)));
     }
+    const crabY=world.harbour?.crabSurface?.(x,z);
+    if(crabY!=null)return Math.max(surfaceY(x,z),crabY);
     const shelfY=M.reefShelfY?.(world,x,z);
     if(shelfY!=null)return Math.max(surfaceY(x,z),shelfY);
     if(openLand?.outside(x,z))return openLand.height(x,z);
@@ -3242,7 +3245,9 @@ function create3DRenderer(M, o, onLost) {
       const pitchOffset=inBed?.17-(resting.viewPitch??0):resting.kind==='mat'?-.13:-.035;
       c={...c,x:c.x+(seat.x-view.player.x)*weight,z:c.z+(seat.z-view.player.z)*weight,
         yaw:c.yaw+yawOffset*weight,pitch:Math.max(-1.1,Math.min(1.28,(c.pitch||0)+pitchOffset*weight))};
-      if(inBed)roomAnchor={x:view.player.x+(seat.x-view.player.x)*weight,z:view.player.z+(seat.z-view.player.z)*weight};
+      if(inBed)roomAnchor={x:view.player.x+(seat.x-view.player.x)*weight,z:view.player.z+(seat.z-view.player.z)*weight,
+        // Sight starts just above the reclining character, below the suspended bedside lamp.
+        restEyeY:137-47*weight};
     }
     // Preserve portrait framing. Above 3:2 keep the vertical frustum instead of
     // narrowing it with W; wider canvases reveal more scenery on either side.
