@@ -1,8 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from '../../../vendor/three-0.170.0/three.module.min.js';
+import {existsSync,readdirSync} from 'node:fs';
+import expressions from '../../../pet-expression.js';
 import {harness} from '../../../tests/helpers/runtime-harness.cjs';
-import {settleOnBed,coastBedPortrait,applyCoastActivityPose} from '../../../art/coast/bed-rest.mjs';
+import {settleOnBed,coastBedPortrait,coastBedTile,coastRestSurface,applyCoastActivityPose} from '../../../art/coast/bed-rest.mjs';
+
+import {buildRig} from '../../../character-3d/archetypes.mjs';
+import {fitScale} from '../../../character-3d/runtime.mjs';
 
 function floorPlan(trial){
   const game=harness({deterministic:true,fullDisplay:true});
@@ -47,9 +52,19 @@ test('the posed body rests on top of the quilt, and waking returns the rig to th
 
 
 test('the coastal trial prepares the current player’s bed portrait and mealtime reaction locally',()=>{
-  assert.equal(coastBedPortrait('shiba:0'),'assets/characters/expressions/shiba/01-sleeping.png');
-  assert.equal(coastBedPortrait('frog:4'),'assets/characters/expressions/frog/05-sleeping.png');
-  for(const invalid of [null,'shiba','shiba:8','../shiba:2'])assert.equal(coastBedPortrait(invalid),null);
+  assert.equal(coastBedPortrait('cat:5',expressions),'assets/characters/expressions/cat/06-sleeping-v3.png');
+  for(const id of readdirSync(new URL('../../../assets/characters/expressions/',import.meta.url))){
+    for(let i=0;i<8;i++){
+      const portrait=coastBedPortrait(id+':'+i,expressions);
+      assert.ok(portrait && existsSync(new URL('../../../'+portrait,import.meta.url)),id+':'+i);
+      const tile=coastBedTile(portrait);
+      assert.equal(tile.asset,'art/coast/rest-portraits/'+id+'.webp');
+      assert.ok(existsSync(new URL('../../../'+tile.asset,import.meta.url)));
+      assert.ok(tile.u>=0 && tile.v>=0 && tile.u+tile.width<1 && tile.v+tile.height<1);
+      assert.ok(tile.pad>=0 && tile.pad<.5);
+    }
+  }
+  for(const invalid of [null,'shiba:0','frog','frog:8','../cat:2'])assert.equal(coastBedPortrait(invalid,expressions),null);
   const initial={moving:true,cue:'walk',emotion:'neutral',accent:true,dt:1};
   const pose={...initial};
   const actor=Object.freeze({coastBedRest:Object.freeze({began:100}),coastMealUntil:2500});
@@ -61,4 +76,35 @@ test('the coastal trial prepares the current player’s bed portrait and mealtim
   const free={...initial};
   applyCoastActivityPose(free,{coastMealUntil:1700},1700);
   assert.deepEqual(free,initial);
+});
+
+
+test('outdoor rest follows the actual seat or cloth height and leaves both eyes awake',()=>{
+  const terrain={surfaceY:(x,z)=>x+z},fixture={x:12,z:23};
+  for(const [kind,top] of [['bed',49.5],['bench',66.9],['chair',58.6],['mat',37.3]]){
+    assert.equal(coastRestSurface({kind,fixture},terrain),top);
+    const pose={dt:1};
+    applyCoastActivityPose(pose,{coastBedRest:{kind,began:0}},1200);
+    assert.equal(pose.emotion,kind==='bed'?'sleeping':'normal');
+  }
+});
+
+
+test('broad growth stages settle on the mattress with their outermost branches or fins clear of the wall',()=>{
+  const fixture={x:1895,z:3704,width:65,depth:152};
+  const rest={kind:'bed',fixture,began:0};
+  for(const [id,stage] of [['cat',1],['cat',8],['dog',6],['man',1],['woman',8],
+    ['turtle',7],['jellyfish',5],['dragon',8],['dandelion',7],['butterfly',6],['plush',7]]){
+    const rig=buildRig(id,stage),holder=new T.Group();
+    holder.add(rig.root);
+    const size=new T.Box3().setFromObject(rig.root,true).getSize(new T.Vector3());
+    const tpl={id,stage,size};
+    holder.scale.setScalar(fitScale(tpl,null,110));
+    settleOnBed(T,{...rig,holder,tpl,accent:{visible:true}},rest,{x:1820,z:3704},1000,true);
+    holder.updateMatrixWorld(true);
+    const bounds=new T.Box3().setFromObject(rig.root,true);
+    assert.ok(Math.abs(bounds.min.y-49.5)<.001,id+' mattress contact');
+    assert.ok(bounds.max.x<=fixture.x+fixture.width/2+5.01,id+' wall clearance');
+    rig.root.traverse(part=>part.geometry?.dispose());
+  }
 });
