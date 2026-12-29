@@ -229,3 +229,27 @@ test('a clear-weather gust settles the butterfly without removing the observatio
   const rest=flowers[flowers.shelteredAt],xyz=m.instanceMatrix.array;
   assert.ok(Math.hypot(xyz[12]-rest.x,xyz[13]-rest.y-1.1,-xyz[14]-rest.z)<.01);
 });
+
+test('the copper has an upward-painted dorsal face on both wings and one shared folding edge',async()=>{
+  const {dunePollinators}=await import('../../../art/coast/dune-pollinators.mjs');
+  const pair=[{x:10,y:2,z:30},{x:15,y:3,z:31}]; pair.phase=.1;
+  const scene=new T.Scene();
+  dunePollinators(T,scene,v=>v,[pair]);
+  const {geometry:g,material}=scene.getObjectByName('life:dune-coppers');
+  const p=g.getAttribute('position'),uv=g.getAttribute('wingMark'),wing=g.getAttribute('wingSide');
+  const a=new T.Vector3(),e=new T.Vector3(),f=new T.Vector3(),panels=new Set();
+  for(let i=0;i<p.count;i+=3){
+    if(!uv.getZ(i))continue;
+    const side=wing.getX(i);
+    panels.add(side*uv.getZ(i));
+    a.fromBufferAttribute(p,i);
+    e.fromBufferAttribute(p,i+1).sub(a);f.fromBufferAttribute(p,i+2).sub(a);
+    assert.ok(e.cross(f).y>0,'the bright dorsal wing must face the sky');
+    for(let k=i;k<i+3;k++){
+      assert.equal(wing.getX(k),side);
+      assert.ok(uv.getX(k)>=0 && uv.getX(k)<=1 && uv.getY(k)>=0 && uv.getY(k)<=1);
+    }
+  }
+  assert.deepEqual([...panels].sort((a,b)=>a-b),[-2,-1,1,2]);
+  assert.equal(material.side,T.DoubleSide);
+});
