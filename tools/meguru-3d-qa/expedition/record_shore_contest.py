@@ -55,6 +55,7 @@ def run(opts):
     out=opts.out.resolve();out.mkdir(parents=True,exist_ok=True)
     report={'errors':[],'touches':[],'sounds':[],'clock':'real time; no playback speed changes','viewport':[390,706]}
     frames=[]
+    started=None
     with sync_playwright() as pw:
         br=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required'])
         ctx=br.new_context(viewport={'width':390,'height':706},device_scale_factor=1,is_mobile=True,has_touch=True,service_workers='block')
@@ -99,6 +100,9 @@ def run(opts):
                 raise RuntimeError('Touch target covered: '+label)
             p.touchscreen.tap(coords['x'],coords['y'])
             report['touches'].append(label)
+            if started is not None:
+                stamp=p.evaluate('(performance.timeOrigin+performance.now())/1000')
+                report.setdefault('observedAt',{})[label]=round(stamp-started,3)
         for label in ('釣具店で竿を借りる','🎣 釣り竿を借りる（無料）','散歩にもどる','もちもの・魚図鑑','竿を持って歩く'):
             tap(label)
         p.wait_for_function("!document.querySelector('dialog.beach-sheet[open]')")
@@ -135,7 +139,7 @@ def run(opts):
             frames.append((event['metadata']['timestamp'],f))
             cdp.send('Page.screencastFrameAck',{'sessionId':event['sessionId']})
         cdp.on('Page.screencastFrame',frame)
-        cdp.send('Page.startScreencast',{'format':'jpeg','quality':84,'maxWidth':390,'maxHeight':706,'everyNthFrame':1})
+        cdp.send('Page.startScreencast',{'format':'jpeg','quality':91,'maxWidth':390,'maxHeight':706,'everyNthFrame':1})
         started=p.evaluate('beginCoastFilm()')
         if p.get_by_role('button',name='水面に糸を垂らす',exact=True).count():tap('水面に糸を垂らす')
         else:tap('釣りをする')
@@ -171,21 +175,29 @@ def run(opts):
             else:p.wait_for_timeout(50)
         result.wait_for(timeout=14000)
         report['result']=result.inner_text()
-        p.wait_for_timeout(2200)
+        report.setdefault('observedAt',{})['釣果が表示された']=round(p.evaluate('(performance.timeOrigin+performance.now())/1000')-started,3)
+        # Keep several real rendered poses and a comfortable viewing interval before pressing
+        # the player's photo button. The camera roll is part of the continuous recording.
+        draws=p.evaluate('shoreDraws')
+        p.wait_for_function('baseline=>window.shoreDraws>=baseline+5',arg=draws,timeout=22000)
+        p.wait_for_timeout(3400)
         p.screenshot(path=str(out/'landing.png'))
-        ended=p.evaluate('(performance.timeOrigin+performance.now())/1000')
-        audio=p.evaluate('finishCoastFilm()')
-        cdp.send('Page.stopScreencast')
-        (out/'sound.webm').write_bytes(base64.b64decode(audio))
-        report.update(duration=ended-started,frames=len(frames),trustedTouches=p.evaluate('trustedTouches'))
-        (out/'recording.json').write_text(json.dumps({'started':started,'ended':ended,'frames':[(t,f.name) for t,f in frames]})+'\n')
-        encode(out,frames,started,ended)
         tap('写真に残す')
         p.get_by_text('写真を残しました。',exact=True).wait_for()
         report['album']=p.evaluate("JSON.parse(localStorage.getItem('meguru-expedition:camera-roll:v1')).at(-1).label")
         portrait=p.evaluate("JSON.parse(localStorage.getItem('meguru-expedition:camera-roll:v1')).at(-1).picture.split(',')[1]")
         (out/'landing.jpg').write_bytes(base64.b64decode(portrait))
-        tap('閉じる');tap('散歩をつづける')
+        p.wait_for_timeout(2000)
+        tap('閉じる')
+        p.wait_for_timeout(1000)
+        ended=p.evaluate('(performance.timeOrigin+performance.now())/1000')
+        audio=p.evaluate('finishCoastFilm()')
+        cdp.send('Page.stopScreencast')
+        (out/'sound.webm').write_bytes(base64.b64decode(audio))
+        (out/'recording.json').write_text(json.dumps({'started':started,'ended':ended,'frames':[(t,f.name) for t,f in frames]})+'\n')
+        encode(out,frames,started,ended)
+        tap('散歩をつづける')
+        report.update(duration=ended-started,frames=len(frames),trustedTouches=p.evaluate('trustedTouches'))
         report['pantry']=p.evaluate("JSON.parse(localStorage.getItem('meguru:private-coast:beach-life:v1'))")
         (out/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
         assert not report['errors'] and 'cm' in report['album'] and report['trustedTouches']>8
