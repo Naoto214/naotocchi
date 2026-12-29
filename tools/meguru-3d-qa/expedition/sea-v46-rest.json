@@ -1,0 +1,47 @@
+{
+  "netHome": {
+    "rest": {
+      "species": "dog",
+      "stage": 6,
+      "emotion": "sleeping",
+      "kind": "bed",
+      "time": "night",
+      "season": "summer",
+      "weather": "sunny",
+      "pitch": 0.055,
+      "yaw": 3.141592653589793
+    },
+    "beforeOrbit": {
+      "yaw": 3.141592653589793,
+      "pitch": 0.055
+    },
+    "after": {
+      "time": "night",
+      "emotion": "normal"
+    }
+  },
+  "bench": {
+    "rest": {
+      "species": "dog",
+      "stage": 6,
+      "emotion": "normal",
+      "kind": "bench",
+      "time": "night",
+      "season": "summer",
+      "weather": "sunny",
+      "pitch": -0.07700000000000001,
+      "yaw": -1.222796418347631
+    },
+    "beforeOrbit": {
+      "yaw": -1.5707963267948966,
+      "pitch": 0.055
+    },
+    "after": {
+      "time": "night",
+      "emotion": "normal"
+    }
+  },
+  "trustedTouches": 5,
+  "pageErrors": [],
+  "method": "Linux Chromium, iPhone 13 touch viewport with desktop software rendering. Start fixtures place the player beside real furniture in summer at night. Use the normal bed and bench actions, swipe the outdoor view, rise and read the resulting pose and clock."
+}
