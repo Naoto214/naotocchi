@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import harness from '../../../tests/helpers/runtime-harness.cjs';
 import * as T from '../../../vendor/three-0.170.0/three.module.min.js';
 import {fish,trade} from '../../../art/coast/beach-pantry.mjs';
-import {shoalSpecies,fishingWater,startFight,workLine,mountShoreAngling} from '../../../art/coast/shore-angling.mjs';
+import {shoalSpecies,fishingWater,startFight,workLine,mountShoreAngling,makeShoals} from '../../../art/coast/shore-angling.mjs';
 import {presentWaters,habitatLabels} from '../../../art/coast/fish-journal.mjs';
 import {fishBody} from '../../../art/coast/pier-visitor.mjs';
 
@@ -147,4 +147,71 @@ test('a wading splash scatters a passing fish; standing still lets it rejoin its
     else assert.ok(Math.hypot(dx-x,dz-z)<.001,'no teleport, and one footfall is never replayed');
   }
   normal.controller.abort();splash.controller.abort();
+});
+
+test('the measured school retains each visible catch size, and replaces a landed individual after a quiet tide',()=>{
+  const scene=new T.Scene(),shoals=makeShoals(T,scene,x=>x,world,M);
+  const shadows=scene.getObjectByName('coast:swimming-shadows');
+  const z=5450,player={x:M.shoreX(world,z)+8,z},matrix=new T.Matrix4();
+  function visible(t){
+    shoals.update(t,player,sun);
+    return Array.from({length:shadows.count},(_,i)=>{
+      shadows.getMatrixAt(i,matrix);
+      const hit=shoals.nearest({x:matrix.elements[12],z:-matrix.elements[14]});
+      return {spot:hit.spot,id:hit.id,cm:hit.cm};
+    });
+  }
+  const first=visible(2);
+  assert.ok(first.length>=2);
+  const fish=first.find(f=>!f.spot.follower);
+  for(const t of [2.1,2.5,3.1])assert.equal(visible(t).find(f=>f.spot===fish.spot)?.cm,fish.cm);
+  shoals.taken(fish.spot,4);
+  const during=visible(4.5);
+  assert.ok(!during.some(f=>f.spot===fish.spot));
+  assert.ok(during.some(f=>first.some(other=>other.spot===f.spot)),'other shadows remain fishable');
+  assert.ok(!visible(68.9).some(f=>f.spot===fish.spot));
+  assert.ok(visible(70).some(f=>f.spot===fish.spot));
+});
+
+test('fish that fit the same water can have different visible lengths before the player casts',()=>{
+  const scene=new T.Scene(),shoals=makeShoals(T,scene,x=>x,world,M);
+  const shadows=scene.getObjectByName('coast:swimming-shadows'),matrix=new T.Matrix4();
+  const bySpecies=new Map(),seen=new Set();
+  for(let z=102;z<7100;z+=90){
+    shoals.update(5,{x:M.shoreX(world,z)+15,z},sun);
+    for(let i=0;i<shadows.count;i++){
+      shadows.getMatrixAt(i,matrix);
+      const f=shoals.nearest({x:matrix.elements[12],z:-matrix.elements[14]});
+      if(!f||seen.has(f.spot)||f.spot.follower)continue;
+      seen.add(f.spot);
+      const fishLength=Math.hypot(matrix.elements[0],matrix.elements[1],matrix.elements[2]);
+      if(!bySpecies.has(f.id))bySpecies.set(f.id,[]);
+      bySpecies.get(f.id).push({cm:f.cm,fishLength});
+    }
+  }
+  let pairs=0;
+  for(const entries of bySpecies.values())for(const a of entries)for(const b of entries){
+    if(a.cm>=b.cm)continue;pairs++;
+    assert.ok(a.fishLength<b.fishLength,'the longer visible silhouette is the larger catch');
+  }
+  assert.ok(pairs>30);
+});
+
+test('a fish beside the float cannot take a shortcut across a dry strip',()=>{
+  let dryX=null;
+  const coast={...M,coastWadeDepth:(w,x,z)=>dryX!==null && Math.abs(x-dryX)<5?0:M.coastWadeDepth(w,x,z)};
+  const scene=new T.Scene(),shoals=makeShoals(T,scene,x=>x,world,coast);
+  const shadows=scene.getObjectByName('coast:swimming-shadows'),matrix=new T.Matrix4(),z=5450;
+  shoals.update(5,{x:M.shoreX(world,z)+15,z},sun);
+  let crossed=false;
+  for(let i=0;i<shadows.count;i++){
+    shadows.getMatrixAt(i,matrix);
+    const x=matrix.elements[12],z=-matrix.elements[14],f=shoals.nearest({x,z});
+    const target={x:x-32,z};
+    if(shoals.nearest(target)?.spot!==f.spot)continue;
+    dryX=x-14;assert.notEqual(shoals.nearest(target)?.spot,f.spot);
+    dryX=null;assert.equal(shoals.nearest(target)?.spot,f.spot);
+    crossed=true;break;
+  }
+  assert.ok(crossed);
 });

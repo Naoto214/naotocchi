@@ -119,7 +119,7 @@ function rodAndFloat(T,scene,keep){
 
 // One instanced silhouette draw for the nearby water. Each fish has a fixed
 // home in the chart: walking alongshore reveals the next school in its place.
-function makeShoals(T,scene,keep,world,M){
+export function makeShoals(T,scene,keep,world,M){
   // Equal topology lets the flatfish, squid and schooling fish share one
   // instanced draw. Cross sections run from the snout to the tail joint.
   const profiles=[
@@ -180,10 +180,10 @@ function makeShoals(T,scene,keep,world,M){
   const visit=Math.floor(Date.now()/900000);
   const landedSpots=new Map();
   // Remember only recent catches, including when the player briefly leaves the local shore band.
-  const spotKey=spot=>spot.x+','+spot.z;
+
   function taken(spot,t){
     if(landedSpots.size>=56)landedSpots.delete(landedSpots.keys().next().value);
-    landedSpots.set(spot.key,{at:t});
+    landedSpots.set(spot.key,t);
   }
   const samples=Array.from({length:56},()=>({}));
   const active=[],nearby=[];let lastBand=null;
@@ -226,8 +226,8 @@ function makeShoals(T,scene,keep,world,M){
     nearbyShore(Math.floor(player.z/165));
     for(const spot of nearby){
       if(spot===reserved || Math.abs(spot.z-player.z)>560 || Math.abs(spot.x-player.x)>590)continue;
-      if(!spot.water){spot.water=fishingWater(world,M,spot,spot.x,spot.z);spot.key=spotKey(spot);}
-      const takenAt=landedSpots.get(spot.key)?.at;
+      if(!spot.water){spot.water=fishingWater(world,M,spot,spot.x,spot.z);spot.key=spot.x+','+spot.z;}
+      const takenAt=landedSpots.get(spot.key);
       if(takenAt!==undefined && t-takenAt<65)continue;
       if(takenAt!==undefined && t-takenAt>=65){spot.returnedAt=takenAt;landedSpots.delete(spot.key);}
       if(spot.water.error)continue;
@@ -279,7 +279,18 @@ function makeShoals(T,scene,keep,world,M){
   }
   return {update,taken,nearest(target){
     let found=null,distance=95;
-    for(const f of active){const d=gap(f,target);if(d<distance){found=f;distance=d;}}
+    for(const f of active){
+      const d=gap(f,target);
+      if(d>=distance)continue;
+      // Two pools on either side of the dry jetty can be closer than a cast;
+      // the swimmer needs a submerged route from its actual shadow to the float.
+      let clear=true;
+      for(let length=14;length<d;length+=14){
+        const fraction=length/d;
+        if(M.coastWadeDepth(world,f.x+(target.x-f.x)*fraction,f.z+(target.z-f.z)*fraction)<6){clear=false;break;}
+      }
+      if(clear){found=f;distance=d;}
+    }
     return found;
   }};
 }
