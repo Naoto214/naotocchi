@@ -12,7 +12,7 @@ import {configureHomeCamera,rotateWheelPoint,homeTrailPartition,homePartitionHei
 // ・かたい 物の 見た目は あたり(world.obstacles)から つくる(meguru.js の worldObjects3d)。見えない かべ も、とおれる 木 も つくらない。
 // ・WebGL が つかえない / context lost のときは すぐ 2D に もどる(その あとは この あそびの あいだ ずっと 2D)。
 // ・座標: せかいの (x, z) → three の (x, y, -z)。カメラは 2D と おなじ ピンホール(焦点 0.95W・地平線 30%・水平)。
-import {subjectLightField} from './art/coast/subject-light.mjs';
+import {subjectLightField,walkingPawContacts} from './art/coast/subject-light.mjs';
 import { paintHarborSign } from './art/coast/seaside-lettering.mjs';
 import { coastBedPortrait, coastBedTile, coastRestProgress, coastRestSurface, applyCoastActivityPose, settleOnBed } from './art/coast/bed-rest.mjs';
 import {projectHomeOcclusion} from './home-occlusion.mjs';
@@ -2986,6 +2986,9 @@ function create3DRenderer(M, o, onLost) {
         }
         return t;
       }
+      if(b.pawContacts && ci.isPlayer){
+        b.pawContacts(cp.instanceOf(a),a,b.terr,wy,b.shadows);
+      }
       if (fp) { const seat=(a.coastDiningSeat || a.coastFireSeat)?.seat;tmp.position.set(seat?.x??a.x,seat?.y??wy,-(seat?.z??a.z)); tmp.rotation.set(0, 0, 0); const k = fp.hover > 0 ? 0.7 : 1; tmp.scale.set(Math.max(fp.w, fp.d) * 0.42 * k, 1, Math.min(fp.w, fp.d) * 0.42 * k + M.ACTOR_SIZE * 0.04); tmp.updateMatrix(); if (b.shadows.count < 256) b.shadows.setMatrixAt(b.shadows.count++, tmp.matrix); }
       return t;
     }
@@ -3564,7 +3567,7 @@ function create3DRenderer(M, o, onLost) {
         // The coast's raking light should graze the coat and ears. Preserve
         // the rig, vertex palette, face atlas and every home material.
         if(!built.coatMaterial && world.harbour?.artStudy?.coastLiving){
-          built.subjectField=subjectLightField(THREE);built.coatMaterial=built.subjectField.material;
+          built.subjectField=subjectLightField(THREE);built.pawContacts=walkingPawContacts(THREE);built.coatMaterial=built.subjectField.material;
           built.disposables.push(built.coatMaterial);
         }
         if(!built.coatMaterial){

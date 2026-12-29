@@ -62,3 +62,56 @@ export function subjectLightField(THREE){
   }
   return {material,update};
 }
+
+// Sample the lowest vertices of each animated leg once. Characters with
+// different rigs keep their usual body footprint. The same instanced contact
+// mesh supplies all four paws, including while the animal turns or stops.
+export function walkingPawContacts(T){
+  const cache=new WeakMap(), point=new T.Vector3(),normal=new T.Vector3(),up=new T.Vector3(0,1,0);
+  const stamp=new T.Object3D();
+  const feet=['legFL','legFR','legBL','legBR'];
+  function pads(inst){
+    const result=[];
+    for(const name of feet){
+      const mesh=inst.bones?.[name]?.children.find(child=>child.isMesh);
+      if(!mesh)return [];
+      const g=mesh.geometry; if(!g.boundingBox)g.computeBoundingBox();
+      const {min,max}=g.boundingBox, cutoff=min.y+(max.y-min.y)*.13;
+      let loX=Infinity,hiX=-Infinity,loZ=Infinity,hiZ=-Infinity;
+      const pos=g.attributes.position;
+      for(let i=0;i<pos.count;i++)if(pos.getY(i)<=cutoff){
+        const x=pos.getX(i),z=pos.getZ(i);
+        loX=Math.min(loX,x);hiX=Math.max(hiX,x);loZ=Math.min(loZ,z);hiZ=Math.max(hiZ,z);
+      }
+      if(!(hiX>loX && hiZ>loZ))return [];
+      result.push({mesh,tip:new T.Vector3((loX+hiX)/2,min.y,(loZ+hiZ)/2),rx:(hiX-loX)*.64,rz:(hiZ-loZ)*.64});
+    }
+    return result;
+  }
+  return function contact(inst,player,terr,ground,shadows){
+    if(!inst||!terr||player.coastFoot?.wet||player.coastDiningSeat||player.coastFireSeat||shadows.count+4>shadows.instanceMatrix.count)return;
+    let bind=cache.get(inst);
+    if(!bind){bind={pads:pads(inst),x:Infinity,z:Infinity,dx:0,dz:0};cache.set(inst,bind);}
+    if(!bind.pads.length)return;
+    const {x,z}=player;
+    if(Math.hypot(x-bind.x,z-bind.z)>3 || bind.deck!==player.deckHeight){
+      bind.x=x;bind.z=z;bind.deck=player.deckHeight;
+      const floor=player.deckHeight!=null;
+      bind.dx=floor?0:(terr.walkY(x+5,z)-terr.walkY(x-5,z))*.1;
+      bind.dz=floor?0:(terr.walkY(x,z+5)-terr.walkY(x,z-5))*.1;
+    }
+    normal.set(-bind.dx,1,bind.dz).normalize();
+    stamp.quaternion.setFromUnitVectors(up,normal);stamp.rotateY(inst.holder.rotation.y);
+    for(const pad of bind.pads){
+      pad.mesh.updateWorldMatrix(true,false);point.copy(pad.tip).applyMatrix4(pad.mesh.matrixWorld);
+      const y=ground+(point.x-x)*bind.dx+(-point.z-z)*bind.dz;
+      // A lifted foot loses its contact progressively; a raised deck takes
+      // precedence over the slope of the beach below it.
+      const light=Math.max(0,1-Math.max(0,point.y-y-3)/23);
+      if(light<.12)continue;
+      stamp.position.set(point.x,y+.12,point.z);
+      stamp.scale.set(pad.rx*inst.scale*light,1,pad.rz*inst.scale*light);
+      stamp.updateMatrix();shadows.setMatrixAt(shadows.count++,stamp.matrix);
+    }
+  };
+}
