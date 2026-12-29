@@ -76,6 +76,24 @@ export function hookedMotion(track,seconds,running,side){
     default:return {offset:side*3*wave,dip:-3*Math.abs(Math.sin(seconds*7)),pitch:.12*wave};
   }
 }
+// An approach finishes on contact with the bobber and waits there for the hook.
+// The curve is in real elapsed time so a brief render stall never misses a bite.
+export function baitApproach(track,fraction){
+  const f=clamp(fraction,0,1),smooth=v=>v*v*(3-2*v);
+  if(track==='peck'||track==='jet'||track==='dive'){
+    const lead=track==='peck'?.93:track==='jet'?.73:.80;
+    if(f<.51)return lead*smooth(f/.51);
+    if(f<.78)return lead-(track==='peck'?.065:.032)*Math.sin((f-.51)/.27*Math.PI)**2;
+    return lead+(1-lead)*smooth((f-.78)/.22);
+  }
+  return smooth(f);
+}
+const nibbleHint={
+  peck:'浮きがこつこつ。深く沈むまで待とう。',
+  jet:'影がすっと止まった。浮きが沈んだら竿を立てよう。',
+  dive:'底の影が近づいてきた。浮きの先を見てね。'
+};
+
 function rodAndFloat(T,scene,keep){
   const rod=new T.Group();rod.name='coast:borrowed-rod';scene.add(rod);
   const bamboo=keep(new T.MeshLambertMaterial({color:'#b08b54'})),ferrule=keep(new T.MeshLambertMaterial({color:'#4e5e5a'}));
@@ -326,7 +344,8 @@ export function mountShoreAngling(T,scene,world,M,terrain,keep,trial,pantry,sign
     cast.side=f.spot.seed%2?1:-1;
     cast.lastVisual=cast.begin;cast.heading=f.yaw;cast.pullVisual=0;cast.sideVisual=0;cast.dipVisual=0;
     animal.position.set(f.x,.6,-f.z);
-    cast.approachMs=1600+gap(f,cast)*22;
+    const patience=tackle[f.id].track;
+    cast.approachMs=1350+gap(f,cast)*19+(patience==='peck'?1300:patience==='dive'||patience==='jet'?850:300);
   }
   function begin(target){
     aim?.();aim=null;
@@ -371,7 +390,7 @@ export function mountShoreAngling(T,scene,world,M,terrain,keep,trial,pantry,sign
     if(cast){
       if(cast.phase==='bite')return item('line-hook','竿を立てる','浮きが沈んだ！ 竿を立てて針にかけよう。');
       if(cast.phase==='fight')return item('line-cancel','釣りをやめる','魚の動きを見て、巻いたり糸を送ったりしよう。');
-      return item('line-cancel','糸を巻き戻す',cast.phase==='approach'?'魚が寄ってきた。浮きが沈むのを待とう。':'流れてくる魚を待つか、魚影のそばに投げ直そう。');
+      return item('line-cancel','糸を巻き戻す',cast.phase==='approach'?(cast.nibble||'魚が寄ってきた。浮きが沈むのを待とう。'):'流れてくる魚を待つか、魚影のそばに投げ直そう。');
     }
     if(onlyActive)return null;
     if(pointAtShop(p))return item('rod',pantry.current.rod?'釣具店で竿を返す':'釣具店で竿を借りる','しおかぜ釣具店。無料の竿を借りて好きな水辺まで運べるよ。');
@@ -418,7 +437,10 @@ export function mountShoreAngling(T,scene,world,M,terrain,keep,trial,pantry,sign
         else if(now-cast.begin>11500){cancel();announce('ここには魚が寄らなかった。泳いでいる影の近くを試そう。');}
       }
       if(cast?.swimmer){
-        const f=cast.swimmer,progress=Math.min(1,(now-cast.begin)/cast.approachMs);
+        const f=cast.swimmer,track=tackle[f.id].track;
+        const approachTime=Math.min(1,(now-cast.begin)/cast.approachMs);
+        const progress=baitApproach(track,approachTime);
+        cast.nibble=approachTime>.48&&approachTime<1?nibbleHint[track]:null;
         const yaw=Math.atan2(cast.z-f.z,cast.x-f.x);
         if(cast.phase==='approach'&&progress===1)cast.phase='bite';
         const fight=cast.fight,active=fight?.running;
@@ -438,7 +460,7 @@ export function mountShoreAngling(T,scene,world,M,terrain,keep,trial,pantry,sign
         // from a dry bank must not drag the animal through the dry beach.
         if(M.coastWadeDepth(world,x,z)<6){x=cast.float?.x??cast.x;z=cast.float?.z??cast.z;}
         const surface=3.2+Math.sin(t*3.2)*1.1;
-        const nibble=cast.phase==='approach' && progress>.68 ? Math.sin(progress*35)**2*2 : 0;
+        const nibble=cast.phase==='approach' && progress>.86 ? Math.sin(approachTime*(track==='peck'?53:27))**2*(track==='peck'?3:1.6) : 0;
         const dip=fight?motion.dip:(cast.phase==='bite'?-4:-nibble);
         cast.dipVisual+=(dip-cast.dipVisual)*follow;
         const y=surface+cast.dipVisual;

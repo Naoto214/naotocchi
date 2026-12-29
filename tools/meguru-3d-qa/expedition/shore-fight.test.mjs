@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../../../vendor/three-0.170.0/three.module.min.js';
 import {fish,trade} from '../../../art/coast/beach-pantry.mjs';
-import {startFight,workLine,swimmerLength,hookedMotion} from '../../../art/coast/shore-angling.mjs';
+import {startFight,workLine,swimmerLength,hookedMotion,baitApproach} from '../../../art/coast/shore-angling.mjs';
 import {shoalSpecies,tackle} from '../../../art/coast/fish-journal.mjs';
 import {fishBody} from '../../../art/coast/pier-visitor.mjs';
 
@@ -69,4 +69,14 @@ test('deep pull, surface rise, squid jet, sideways run and peck move the actual 
   assert.ok(Math.min(...sample('sweep').map(p=>p.offset))<-17);
   assert.ok(sample('jet').every(p=>p.offset>=3));
   assert.ok(Math.max(...sample('peck').map(p=>Math.abs(p.offset)))<4);
+});
+
+test('a filefish pecks and draws back before taking the float; other fish can wait but always reach it',()=>{
+  for(const {track} of Object.values(tackle)){
+    assert.equal(baitApproach(track,0),0);assert.equal(baitApproach(track,1),1);
+    for(let n=1;n<100;n++)assert.ok(baitApproach(track,n/100)>=0 && baitApproach(track,n/100)<1,track);
+  }
+  assert.ok(baitApproach('peck',.51)>.9);
+  assert.ok(baitApproach('peck',.65)<baitApproach('peck',.51));
+  assert.ok(baitApproach('sweep',.65)>baitApproach('sweep',.51));
 });
