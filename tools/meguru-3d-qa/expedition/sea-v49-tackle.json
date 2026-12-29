@@ -1,0 +1,111 @@
+{
+  "context": "Local private-room QA fixture in Chromium with a 390 × 844 touch viewport and SwiftShader. Shop and shore starting coordinates were placed by the fixture. Borrowing, bag actions, walking and aiming used touch input. Fish shadows were targeted by tapping their rendered screen coordinates. This is not a physical device performance test.",
+  "loanAndGrip": {
+    "reopen": {
+      "loan": true,
+      "visible": false,
+      "line": false,
+      "float": false,
+      "cue": null,
+      "position": [
+        900,
+        5290
+      ]
+    },
+    "aim": {
+      "loan": true,
+      "visible": true,
+      "line": false,
+      "float": false,
+      "cue": "aim",
+      "position": [
+        703.6234555890065,
+        5410
+      ]
+    },
+    "walkedOut": {
+      "loan": true,
+      "visible": false,
+      "line": false,
+      "float": false,
+      "cue": null,
+      "position": [
+        703.6234555890065,
+        5434.180000000001
+      ]
+    },
+    "mouthGrip": {
+      "distance": 0,
+      "mouth": [
+        645.8507155345844,
+        49.89168926804396,
+        -5449.570882837047
+      ],
+      "grip": [
+        645.8507155345844,
+        49.89168926804396,
+        -5449.570882837047
+      ],
+      "kind": "aim"
+    },
+    "waterTapRange": 133.49,
+    "float": {
+      "loan": true,
+      "visible": true,
+      "line": true,
+      "float": true,
+      "cue": "cast",
+      "position": [
+        703.6234555890065,
+        5434.180000000001
+      ]
+    },
+    "openBag": {
+      "loan": true,
+      "visible": false,
+      "line": false,
+      "float": false,
+      "cue": null,
+      "position": [
+        703.6234555890065,
+        5434.180000000001
+      ]
+    },
+    "cancelled": {
+      "loan": true,
+      "visible": false,
+      "line": false,
+      "float": false,
+      "cue": null,
+      "position": [
+        703.6234555890065,
+        5434.180000000001
+      ]
+    },
+    "errors": []
+  },
+  "casting": {
+    "method": "Three successive frames taken after an actual perspective-camera render. Pitch is the rendered pole rotation about its local X axis. The floating bobber is measured in scene world units.",
+    "image": "sea-v49-casting.webp",
+    "waterTapRange": 106.77,
+    "drawsObserved": 21,
+    "frames": [
+      {
+        "name": "lift",
+        "rodPitchRadians": 0.3109,
+        "bobberHeight": 150.88
+      },
+      {
+        "name": "release",
+        "rodPitchRadians": -0.4605,
+        "bobberHeight": 54.37
+      },
+      {
+        "name": "ready",
+        "rodPitchRadians": -0.11,
+        "bobberHeight": -0.72
+      }
+    ],
+    "pageErrors": []
+  }
+}
