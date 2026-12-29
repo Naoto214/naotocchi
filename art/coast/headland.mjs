@@ -412,11 +412,23 @@ export function addHeadland(T, scene, world, M, terr, keep, cache, weather, shar
       // Keep air perspective over the sea while the sunlit headlands retain
       // their local woodland/mineral colours. The sky's fog still changes
       // with weather and time of day.
-      mat.customProgramCacheKey=()=>'coastal-distance-haze-1';
+      const clearCoast=study?.coastLiving && weather?.late;
+      mat.customProgramCacheKey=()=>clearCoast?'coastal-distance-haze-2':'coastal-distance-haze-1';
       mat.onBeforeCompile=shader=>{
+        let opacity='fogFactor * (.67 + .33 * fogFactor * fogFactor)';
+        if(clearCoast){
+          Object.assign(shader.uniforms,{ridgeLowSun:weather.late,ridgeNight:weather.dark,ridgeCover:weather.cloud});
+          shader.fragmentShader='uniform float ridgeLowSun,ridgeNight,ridgeCover;\n'+shader.fragmentShader;
+          // The near face of a sunlit ridge can be beyond the general scene's
+          // fog limit. Retain some of its relief behind the blue air. The outer
+          // ranges still dissolve into haze; low sun, night and overcast keep
+          // their existing atmospheric perspective.
+          opacity+=' * (1. - .45 * (1.-ridgeLowSun)*(1.-ridgeNight)*(1.-smoothstep(.26,.50,ridgeCover))'
+            +' * smoothstep(.48,.94,fogFactor)*(1.-smoothstep(5100.,9700.,vFogDepth)))';
+        }
         shader.fragmentShader=shader.fragmentShader.replace('#include <fog_fragment>',
           T.ShaderChunk.fog_fragment.replace('gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );',
-            'gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor * (.67 + .33 * fogFactor * fogFactor) );'));
+            'gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, '+opacity+' );'));
       };
     }
     const mesh = new T.Mesh(geo,mat); mesh.name = name; scene.add(mesh);
