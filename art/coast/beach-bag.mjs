@@ -25,8 +25,10 @@ dialog.beach-cooking::backdrop{background:#12291e08}
 .beach-sheet .beach-row i{font-style:normal;font-size:28px;text-align:center}
 .beach-sheet .beach-note{font-size:13px;color:#52645c;display:block}
 .beach-sheet .beach-receipt{background:#dfecdd;padding:8px;border-radius:8px}
+.beach-hands{display:grid;grid-template-columns:1fr 1fr;gap:8px}.beach-hands>div{background:#e5eddf;padding:5px 8px;border-radius:10px;text-align:center}.beach-hands>div+div{background:#f5e5ca}.beach-hands small,.beach-hands strong{display:block}.beach-hands strong{font-size:1.2em}
 .beach-sheet .beach-choices{display:flex;gap:5px;flex-wrap:wrap}
 `;
+const hands=['✊ グー','✌️ チョキ','✋ パー'];
 let activeSheet=null;
 function element(tag,text,className){
   const el=document.createElement(tag);
@@ -74,7 +76,7 @@ export function openBeachSheet(start,options={}){
   if(typeof document==='undefined')return;
   closeBeachSheet();
   const pantry=options.pantry||privatePantry(),previous=document.activeElement;
-  let page=start,notice='',busy=false,closed=false,revision=0;
+  let page=start,notice='',round=null,busy=false,closed=false,revision=0;
   const dialog=element('dialog',null,'beach-sheet'),style=element('style',css),header=element('header');
   const title=element('h2'),balance=element('small'),close=element('button','閉じる'),main=element('main');
   dialog.setAttribute('aria-label',titles[start]||'浜辺');
@@ -111,7 +113,9 @@ export function openBeachSheet(start,options={}){
       if(receipt.ok && !closed && !options.signal?.aborted)done?.();
       if(closed)return;
       notice=receipt.message;
-      page='receipt';render();
+      if(op.kind==='rps'&&receipt.ok){round={player:op.hand,seller:op.opponent};page='rps-result';}
+      else page='receipt';
+      render();
     };
   }
   function confirm(label,op,done){
@@ -231,10 +235,21 @@ export function openBeachSheet(start,options={}){
       }
       action('魚屋さんに戻る',()=>navigate('seller'));return;
     }
+    if(page==='rps-result'){
+      dialog.classList.add('beach-cooking');title.textContent='じゃんけん、ぽん！';
+      const comparison=element('div',null,'beach-hands');main.append(comparison);
+      for(const [who,hand] of [['あなた',round.player],['魚屋さん',round.seller]]){
+        const side=element('div');side.append(element('small',who),element('strong',hands[hand]));comparison.append(side);
+      }
+      const result=element('p',notice,'beach-receipt');result.setAttribute('role','status');main.append(result);
+      const choices=element('div',null,'beach-choices');main.append(choices);
+      action('もう一回遊ぶ',()=>navigate('rps'),choices);action('散歩にもどる',()=>dialog.close(),choices);return;
+    }
     if(page==='rps'){
+      dialog.classList.add('beach-cooking');
       msg('魚屋さん「じゃん、けん……」。勝ったら浜券1枚。負けても減らないよ。');
       const opponent=Math.floor(Math.random()*3),choices=element('div',null,'beach-choices');main.append(choices);
-      ['✊ グー','✌️ チョキ','✋ パー'].forEach((label,hand)=>action(label,change({kind:'rps',hand,opponent}),choices));return;
+      hands.forEach((label,hand)=>action(label,change({kind:'rps',hand,opponent}),choices));return;
     }
     if(page==='grill'||page==='fillet'){
       const recipe=page,available=Object.entries(bag.items).filter(([id])=>Object.hasOwn(sourceName,id.split('|')[0]));

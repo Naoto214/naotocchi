@@ -1,3 +1,4 @@
+import {fish} from './beach-pantry.mjs';
 // Brush-painted shop marks. Names remain real Japanese type at phone size.
 const palette = {
   market:['#345a65','#faf0cf','#eea387','fish'], inn:['#9b553f','#fff0ce','#d8ba75','bowl'],
@@ -80,18 +81,20 @@ export function paintHarborSign(canvas,text){
 export function counterCards(T,keep,doc,f){
   const c=doc.createElement('canvas');c.width=768;c.height=384;
   const g=c.getContext('2d'),pos=[],uv=[],indices=[];
-  const names=['アジ','メバル','アオリイカ','スズキ'],coins=[1,2,2,3];
+  const stock=['aji','mebaru','ika','suzuki'];
   const counter=f.fixtures[0];
-  names.forEach((name,i)=>{
+  stock.forEach((id,i)=>{
+    const {name,price}=fish[id];
     const sx=i%2*384,sy=Math.floor(i/2)*192;
     g.fillStyle=['#f5e5bd','#f2d9b3','#f1e4ca','#e5dfbd'][i];g.fillRect(sx,sy,384,192);
     g.fillStyle='#405e5c';g.textAlign='center';g.textBaseline='middle';
     g.font='bold 60px sans-serif';g.fillText(name,sx+192,sy+66,347);
-    g.fillStyle='#8f5038';g.font='bold 43px sans-serif';g.fillText('浜券 '+coins[i]+'枚',sx+192,sy+135,340);
+    g.fillStyle='#8f5038';g.font='bold 43px sans-serif';g.fillText('浜券 '+price+'枚',sx+192,sy+135,340);
     g.strokeStyle='#af8d66';g.lineWidth=3;g.strokeRect(sx+7,sy+7,370,178);
     const z=-counter.z+(i-1.5)*counter.depth/4, x=counter.x-28;
+    const lean=[2.2,3.1,2.5,1.7][i],tilt=[.4,-.2,.15,-.35][i];
     // This face points to -X. +Z is the reader's right when looking into the stall.
-    pos.push(x,63,z-10.8,x,63,z+10.8,x+2.6,74,z+10.8,x+2.6,74,z-10.8);
+    pos.push(x,63,z-10.8,x,63,z+10.8,x+lean,74+tilt,z+10.8,x+lean,74-tilt,z-10.8);
     const left=sx/768+.002,right=(sx+384)/768-.002,top=1-sy/384-.003,bottom=1-(sy+192)/384+.003;
     uv.push(left,bottom,right,bottom,right,top,left,top);
     const n=i*8;indices.push(n,n+1,n+2,n,n+2,n+3);

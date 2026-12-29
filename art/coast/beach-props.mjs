@@ -87,6 +87,7 @@ export function addBeachProps(T,scene,terr,keep,layout,packShoreFinds){
     const flag=layout.gameFlag;
     part('cyl','#7f5b40',0,74,0,2.3,149,2.3);
     part('cyl','#bda075',39,145,0,1.75,88,1.75,0,0,Math.PI/2);
+    for(const x of [6,41,76])part('ring','#dad2aa',x,142,0,2.1,3.9,2.1,0,Math.PI/2);
     const post=batch(flag,'beach:janken-flagpole');post.rotation.y=layout.sellerYaw;
     const canvas=document.createElement('canvas');paintHarborSign(canvas,'じゃんけん');
     const ink=canvas.getContext('2d');
@@ -98,13 +99,24 @@ export function addBeachProps(T,scene,terr,keep,layout,packShoreFinds){
     ink.lineTo(111,80);ink.lineTo(119,65);ink.quadraticCurveTo(129,59,128,71);ink.lineTo(122,106);
     ink.quadraticCurveTo(122,128,106,136);ink.closePath();ink.stroke();
     const tex=keep(new T.CanvasTexture(canvas));tex.colorSpace=T.SRGBColorSpace;
-    const face=keep(new T.MeshStandardMaterial({map:tex,roughness:.86,side:T.DoubleSide}));
-    const g=keep(new T.PlaneGeometry(91,35));
-    for(const side of [1,-1]){
-      const board=new T.Mesh(g,face);
-      board.name='beach:fishmonger-janken';board.position.set(41,123,side*.85);
-      board.rotation.y=side===1?0:Math.PI;post.add(board);
+    const cloth=keep(new T.MeshStandardMaterial({map:tex,roughness:.97}));
+    const vertices=[],uv=[],indices=[],columns=8;
+    for(const back of [false,true]){
+      const offset=vertices.length/3;
+      for(const lower of [false,true])for(let i=0;i<=columns;i++){
+        const u=i/columns,ripple=Math.sin(u*Math.PI*3+.4);
+        vertices.push(1+80*u,lower?106+2*ripple+2.4*u:140-.9*Math.abs(Math.sin(u*Math.PI*2)),lower?1+4*ripple+1.4*u:.3*Math.sin(u*Math.PI*2));
+        uv.push(back?1-u:u,lower?0:1);
+      }
+      for(let i=0;i<columns;i++){
+        const a=offset+i,b=a+1,c=a+columns+1,d=c+1;
+        if(back)indices.push(a,b,c,b,d,c);
+        else indices.push(a,c,b,b,c,d);
+      }
     }
+    const g=keep(new T.BufferGeometry());g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+    g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(indices);g.computeVertexNormals();
+    const banner=new T.Mesh(g,cloth);banner.name='beach:fishmonger-janken';post.add(banner);
   }
   const supper=layout.supper ? buildSupperRoom(T,scene,terr,keep,layout.supper,part,batch) : null;
   if(layout.cleanup)buildCleanup(T,terr,keep,layout.cleanup,part,batch);
