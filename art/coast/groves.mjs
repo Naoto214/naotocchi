@@ -996,7 +996,7 @@ export function addGroves(T,scene,world,M,terr,keep,objects) {
     box.expandByVector(new T.Vector3(bend*3+.016,.015,bend*3+.016));
     return box;
   }
-  const plantBounds=living?{
+  const plantBounds=living && harborLife?{
     palm:trunks.map((g,i)=>foliageBounds([g,silhouettes[i]])),
     laurel:[foliageBounds([crown[0],crown[1]]),foliageBounds([crown[2],crown[3]])],
     grass:plants.map(g=>foliageBounds([g]))
