@@ -1,7 +1,9 @@
 import {paintedBoard} from './harbor-supper.mjs';
-import {dressWindowBay} from './house-fronts.mjs';
+import {dressWindowBay,marketEntrance} from './house-fronts.mjs';
+import {coverCoastalPitch,roofFinish} from './roof-tiles.mjs';
 import {roomSurface} from './house-light.mjs';
 import {addFishingRounds,quayService,supperKitchen} from './harbor-day.mjs';
+import {displayCatch} from './market-stock.mjs';
 import { worktopCatch } from './fish-counter.mjs';
 import { counterCards } from './seaside-lettering.mjs';
 import { coastGrain } from './groves.mjs';
@@ -310,6 +312,7 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
   const coastLiving=world.harbour.artStudy?.coastLiving===true;
   const indoorClimate={value:new T.Vector2(1,0)};
   const indoorGrain=coastLiving ? coastGrain(T,scene,keep) : null;
+  const roofMaterial=coastLiving?roofFinish(T,keep,indoorGrain,indoorClimate):mat;
   function batch(name, owner=scene, paint=mat, mapFaceUV=null) {
     const p=[], c=[], indices=[], uv=mapFaceUV?[]:null;
     const finishes=paint.userData?.coastFinishes ? [] : null;
@@ -524,7 +527,7 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
   }
   for(const [i,f] of world.harbour.facilities.entries()) {
     const x=f.x,z=-f.z,w=f.width,d=f.depth,front=z+d/2,base=f.eaveHeight+13;
-    const roof=batch('roof-'+f.spot);
+    const roof=batch('roof-'+f.spot,scene,roofMaterial);
     if(harborLife && f.fixtures?.length===2){
       const furnishing=coastLiving ? roomSurface(T,keep,indoorGrain,f,indoorClimate) : mat;
       const mesh=furnishCoastalRoom(name=>batch(name,scene,furnishing),f,coastLiving);
@@ -542,7 +545,8 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
     }
     if(harborLife && (f.spot==='capeHome'||f.use==='fish'))addMarketWorkfront(street,f,terr,world);
     if(harborLife && f.use==='fish'){
-      animateHall=fitMarketHall(T,scene,batch,keep,f);
+      if(coastLiving){const fresh=displayCatch(T,keep,f,indoorClimate);scene.add(fresh);roomFittings.push({f,mesh:fresh});}
+      animateHall=fitMarketHall(T,scene,batch,keep,f,coastLiving);
       if(world.harbour.artStudy?.coastLiving && typeof document!=='undefined'){
         const cards=counterCards(T,keep,document,f);
         scene.add(cards);roomFittings.push({f,mesh:cards});
@@ -580,10 +584,13 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
     if(harborLife && f.use==='home')addQuaysideHouse(f,roof,x,z,base,ridgeY,ridgeX);
     // The loft is closed on all four sides. The dormer and the ridge beam read
     // from the pier as well as from the front market lane.
+    roof.finishAs(4);
     roof.box(x,base+upper/2,z,w+7,upper,d+7,f.use==='fish'?'#dfb688':'#eed5aa');
     for(const side of [-1,1]){
       const gable=z+side*(d/2+4), eave=z+side*D;
+      roof.finishAs(4);
       roof.tri([x-w/2,wallTop,gable],[ridgeX,ridgeY,gable],[x+w/2,wallTop,gable],'#eac891');
+      roof.finishAs(0);
       roof.box(x,wallTop,gable,w+8,7,9,wood);
       roof.rod([ridgeX,wallTop,gable],[ridgeX,ridgeY-2,gable],4,wood);
       for(const dir of [-1,1]){
@@ -600,7 +607,10 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
     for(const side of [-1,1]){
       const ex=x+side*W;
       const pt=(t,u,lip)=>[ex+(ridgeX-ex)*t,wallTop+(ridgeY-wallTop)*t+lip,z+u];
-      for(let r=0;r<rows;r++){
+      if(coastLiving){
+        const kind=f.use==='hut'?'copper':(f.use==='fish'||f.spot==='capeHome'||f.spot==='portHome')?'ceramic':'shingle';
+        coverCoastalPitch(roof,kind,pt,z,D,tiles,i,rows,columns);
+      }else for(let r=0;r<rows;r++){
         for(let j=-1;j<columns;j++){
           const offset=r%2*.5;
           const u0=Math.max(-D,-D+(j+offset)*2*D/columns);
@@ -658,6 +668,7 @@ export function addVillage(T, scene, world, M, terr, keep, ferryRoot) {
       street.box(sillX,124,front+10,span-12,3,3,'#75644e');
       street.box(f.doorX,162.5,front+8,f.opening+18,9,18,wood);
     }
+    if(coastLiving && f.use==='fish')marketEntrance(roof,f,front);
     if(coastLiving && f.spot==='hut'){
       // A pair of dyed curtains hangs against the jambs. Even the point of
       // deepest drape stays on the solid side of the registered opening.

@@ -77,3 +77,31 @@ export function dressWindowBay(part,f,cx,front,width){
     for(const u of [-.39,.39])part.box(cx+width*u,71,z,4,9,6,'#645f4e');
   }
 }
+
+// Sliding lattice shutters are stacked in pockets against the solid panels.
+// The rail and stop never reduce either the width or the height of the portal.
+export function marketEntrance(layer,f,front){
+  const inner=f.opening*.5,cx=f.doorX,z=front+10;
+  for(const side of [-1,1]){
+    const a=cx+side*(inner+5),pocket=side<0?Math.min(26,f.width*.062):Math.min(33,f.width*.077);
+    const center=a+side*(pocket*.5+2.5),frame='#765b45',end='#b69b73';
+    // A socket in the stone plinth keeps the endgrain above splashing water.
+    layer.box(a,5,z,9,8,8,'#968d77');layer.box(a,83,z,6.5,147,10,frame);
+    for(const [offset,depth] of [[4.3,4.0],[1.4,6.8]]){
+      const x=center+offset*side;
+      layer.box(x,81,z+depth,pocket,137,2.1,'#443e32');
+      for(const u of [-1,1])layer.box(x+u*(pocket*.5-1.1),81,z+depth+1.5,2.1,137,2.3,frame);
+      for(const y of [15,48,99,145])layer.box(x,y,z+depth+1.5,pocket,3.5,2.4,end);
+      for(let j=1;j<=5;j++){
+        const slat=x+pocket*(j/6-.5);
+        layer.box(slat,96,z+depth+2.1,1.42,89,1.9,j%3?'#977757':'#ab8965');
+      }
+      // The lower storm panel is solid cedar, inset behind the open grille.
+      for(let j=0;j<4;j++)layer.box(x+pocket*((j+.5)/4-.5),31.5,z+depth+1.6,pocket/4-.65,27,1.3,j%2?'#8a6e51':'#97775a');
+    }
+    layer.box(a+side*6.7,69,z+13.1,2.7,11,1.3,'#ac8e5e');
+    layer.box(a+side*6.7,69,z+14.1,1.1,6,.9,'#504b3c');
+  }
+  layer.box(cx,166,z+4,f.opening+24,5,15,'#74583d');
+  layer.box(cx,168.4,z+10.7,f.opening+22,1.55,2,'#b89f75');
+}

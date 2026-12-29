@@ -1,3 +1,4 @@
+import {stockTray} from './market-stock.mjs';
 import { coastGrain } from './groves.mjs';
 
 // Both work surfaces are on the existing sales counter. Its public side stays
@@ -104,7 +105,7 @@ export function fishmongerShift(T,seller){
 // The fish hall across the lane is a separate, walkable shop. Dress the
 // inside faces of its existing walls and both registered counters, leaving
 // the actual doorway and the through-view of the rear hatches unobstructed.
-export function fitMarketHall(T,scene,batch,keep,f){
+export function fitMarketHall(T,scene,batch,keep,f,living=false){
   if(f.use!=='fish'||f.fixtures?.length<2)return null;
   const grain=coastGrain(T,scene,keep),sun={value:new T.Vector3()},strength={value:0};
   const light=scene.children.find(o=>o.isDirectionalLight);
@@ -185,9 +186,10 @@ export function fitMarketHall(T,scene,batch,keep,f){
   const counter=f.fixtures[0],cx=counter.x,cz=-counter.z;
   for(let j=0;j<4;j++){
     const middle=cz+(j-1.5)*counter.depth/4;
+    const half=living?stockTray(counter,j).halfDepth+1.3:14.7;
     for(const s of [-1,1]){
-      layer.box(cx+s*26,65,middle,2.6,5,31,'#c8a377');
-      layer.box(cx,65,middle+s*14.7,54,5,2.6,cedar);
+      layer.box(cx+s*26,65,middle,2.6,5,2*half+1.6,'#c8a377');
+      layer.box(cx,65,middle+s*half,54,5,2.6,cedar);
     }
     layer.box(cx-31.7,37,middle,3.2,20,counter.depth/4-5,'#a38364');
     layer.box(cx-33.7,40,middle,2.5,3,13,'#6a5b48');

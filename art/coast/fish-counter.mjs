@@ -1,3 +1,4 @@
+import {stockTray} from './market-stock.mjs';
 import {supperPaint} from './harbor-supper.mjs';
 // Fishmonger's trays face up toward the aisle. Coordinates are millimetre-like
 // world units in a single existing room batch, including the eyes and ice.
@@ -112,16 +113,30 @@ function wholeCatch(part,kind,x,z,angle,scale,species=null){
 }
 
 export function layFishTrays(part,counter){
-  const x=counter.x,z=-counter.z;
   for(let i=0;i<4;i++){
-    const middle=z+(i-1.5)*counter.depth/4;
-    for(let j=0;j<16;j++){
-      const dx=Math.sin(j*7.13+i*1.83)*22,dz=Math.cos(j*3.7+i*.91)*10.5;
-      const at=[x+dx,64.3,middle+dz],h=1.2+j%4*.3;
-      part.tri(at,[at[0]+3.5,64.4,at[2]+.8],[at[0]+1.6,64.4+h,at[2]-2.1],j%3?'#b9c9bd':'#dbe0ca');
+    const {x,z:middle,halfDepth}=stockTray(counter,i);
+    // The ice beds are continuous and sit inside the existing cedar rails.
+    // Each shard has a clear blue edge and a wet cut face rather than looking
+    // like a triangle printed on the bottom of an empty tray.
+    part.finishAs?.(4);
+    const bed=(col,row)=>{
+      const seed=Math.sin(col*9.15+row*7.72+i*6.13);
+      return [x-22.5+col*6.40+seed*.62,64.85+.52*Math.cos(col*8.6+row*2.8+i)+.27*Math.sin(row*7.3),middle-halfDepth+.7+row*(halfDepth-.9)*.5+.65*seed];
+    };
+    for(let col=0;col<7;col++)for(let row=0;row<4;row++){
+      const a=bed(col,row),b=bed(col+1,row),c=bed(col+1,row+1),d=bed(col,row+1);
+      const tint=['#7c9491','#91a4a0','#839d9c','#98aaa5'];
+      part.tri(a,d,b,tint[(row+col*7+i)%4]);part.tri(d,c,b,tint[(row*7+col+i)%4]);
     }
-    wholeCatch(part,i,x+[1,-2,2,0][i],middle+[-2,2,1,-1][i],[.21,Math.PI-.13,-.27,.09][i],[.90,1,.76,.84][i]);
-    if(i===0)wholeCatch(part,0,x-3,middle+7,Math.PI+.14,.59);
+    for(let j=0;j<42;j++){
+      const col=j%9,row=Math.floor(j/9);
+      const dx=-22+col*5.1+.65*Math.sin(j*4+i);
+      const dz=-halfDepth+1.3+row*(2*halfDepth-5)/4+.5*Math.cos(j*3.7+i);
+      const a=[x+dx,65.0,middle+dz],b=[a[0]+3.2,65.0,a[2]-.7],c=[a[0]+3.1,65.0,a[2]+2.15],d=[a[0]+.25,65.0,a[2]+2.9];
+      const top=[a[0]+1.1,65.8+.83*Math.cos(j*3),a[2]+1.2];
+      part.tri(a,top,d,'#8ca3a1');part.tri(d,top,c,'#becac1');part.tri(c,top,b,'#a2b5b1');part.tri(b,top,a,'#79908d');
+    }
+    part.finishAs?.(0);
   }
 }
 

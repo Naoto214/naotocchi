@@ -6,7 +6,7 @@ export function roomSurface(T,keep,grain,f,climate){
   const lamp=new T.Vector3(fitting.x-4,f.eaveHeight-61,-fitting.z+(f.use==='fish'||f.spot==='hut'?22:-18));
   const half=new T.Vector2(f.width*.5,f.depth*.5);
   mat.userData.coastFinishes=true;
-  mat.customProgramCacheKey=()=>'coast-window-and-lamplight-1';
+  mat.customProgramCacheKey=()=>'coast-window-and-lamplight-2';
   mat.onBeforeCompile=s=>{
     Object.assign(s.uniforms,{joineryGrain:{value:grain},roomCenter:{value:new T.Vector2(f.x,-f.z)},
       halfRoom:{value:half},doorOffset:{value:f.doorX-f.x},pendant:{value:lamp},skyAndLamp:climate});
@@ -40,7 +40,10 @@ export function roomSurface(T,keep,grain,f,climate){
         vec3 reflected=vec3(.97,1.05,1.10)*(sash*.52+door*.28+.065)*skyAndLamp.x;
         reflected+=vec3(1.,.68,.38)*skyAndLamp.y*pool*(.52+.48*ny);
         totalEmissiveRadiance+=diffuseColor.rgb*reflected;
-        if(finish>2.5&&finish<3.5){
+        if(finish>3.5){
+          totalEmissiveRadiance+=diffuseColor.rgb*(vec3(.08,.15,.18)*skyAndLamp.x+vec3(.09,.11,.12)*skyAndLamp.y);
+        }
+        if(finish>2.5){
           // A broken reflection of the actual window/lamp follows the curve of the glaze.
           vec3 eye=normalize(cameraPosition-roomPoint);
           vec3 win=normalize(vec3((local.x>0.?1.:-1.)*toWindow.x,113.-roomPoint.y,-local.y));
