@@ -16,18 +16,6 @@
    ]
   ]
  },
- "conversation-postgame.js": {
-  "size": 84078,
-  "after": "bd2c7a2e9e5c7c29c6f29f01f7ce1b0344fa4763",
-  "before": "acf39935ceea5f4a795115d27858ad19900ed30e",
-  "reverse": [
-   [
-    13685,
-    14261,
-    "    unit('pg-snowman-neck', {games:['stack-snowman'], moments:['newBest', 'firstS'], bands:['great']}, [P('ゆきだるま、首が長くなった'), P('どこが頭か、本人にもわからない')]),\n    unit('pg-snowman-spare', {games:['stack-snowman'], moments:['plain', 'losingStreak'], bands:['bad']}, [P('切り落とした分で、もう一体できそう')]),\n    unit('pg-snowman-count', {games:['stack-snowman'], moments:['newBest', 'plain', 'firstClear'], bands:['great', 'mid'], with:'any'}, [T('何段できた?'), P('数えてたら、とけそうだった')]),\n"
-   ]
-  ]
- },
  "docs/minigame-quality/PROGRESS.md": {
   "size": 37631,
   "after": "25bb1c21ef4a2ce3512025ee9fd1f6c4e9ba9073",
@@ -56,13 +44,13 @@
   ]
  },
  "docs/minigame-quality/STANDARDS.md": {
-  "size": 31216,
-  "after": "da981f9da2548f4549287e3a5811da19d40ff039",
+  "size": 31276,
+  "after": "7a9ed7b9c12edd073c11e6d894078b5da4bbfbfb",
   "before": "f93036a9c51b23246db42f9c509663367a793fa4",
   "reverse": [
    [
     29207,
-    31216,
+    31276,
     ""
    ],
    [
@@ -888,18 +876,13 @@
  },
  "index.html": {
   "size": 73934,
-  "after": "40d18d95fbd2e5ccf14e094a9afb39e64bdfc344",
+  "after": "a07f4a4a5bb346e017d79dddbd484073e6e2959b",
   "before": "f0b2c2b94c0d63c842f2374d95b12c213806b325",
   "reverse": [
    [
     73257,
     73308,
     "  <script src=\"script.js?v=af14b18e2b3b\"></script>\n"
-   ],
-   [
-    72684,
-    72750,
-    "  <script src=\"conversation-postgame.js?v=83e7e8f6dbba\"></script>\n"
    ],
    [
     71590,
@@ -955,15 +938,10 @@
   ]
  },
  "tests/helpers/home-ambience-release.json": {
-  "size": 7624,
-  "after": "36ec2f908902a296a711d496d4de2ae08fc298ca",
+  "size": 7524,
+  "after": "b01d2da97d86b58ea0128862861e8a838949deed",
   "before": "d6a7915cc89366605dfab11ffd21aa5584a3fe2c",
   "reverse": [
-   [
-    7423,
-    7618,
-    "    \"world-atmosphere.mjs\": \"afa78848c4db5a82b8bbf95128bddf707db9b2da94191ce952ae2e9a0da60cc4\"\n"
-   ],
    [
     7171,
     7256,
@@ -1097,7 +1075,7 @@
  },
  "tools/pages/allowlist.json": {
   "size": 330166,
-  "after": "ddaa5ca201b0e2c2cc5947fe1e4cb1d2ae2232bd",
+  "after": "c91cfef95a26492cbcf999a74c64541b0a8e14f8",
   "before": "136b23b8373d9598b3398539a7fb81a1aeb3a4c0",
   "reverse": [
    [
@@ -1114,11 +1092,6 @@
     291169,
     291253,
     "    \"games.js\": \"5caf7c6b50302fa987348988d58728ab0b1b46a66176050f2d734ddefeb875fc\",\n"
-   ],
-   [
-    290406,
-    290506,
-    "    \"conversation-postgame.js\": \"83e7e8f6dbbaee2a06dc6ca3b12cc40966de59bc11aa38ab996237193cd9023b\",\n"
    ]
   ]
  }

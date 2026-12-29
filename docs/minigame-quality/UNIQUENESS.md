@@ -132,7 +132,7 @@
 | --- | --- | --- | --- |
 | カードゲーム（`prototypes/card-game`、`tests/helpers/approved-card459-v18.json`） | ゲームIDごとのカード（例 `G-stack-snowman`）。絵と説明が古い遊び（つみあげ）を描いている可能性 | `stack-snowman` | **未調整**。カードとの対応（ID）は維持。再設計が進んだあとに、絵・説明をまとめて見なおす |
 | ゲーム一覧の説明（`script.js` の `desc`・遊び方の文） | 一覧・遊び方の文 | `stack-snowman` | 新しい遊びに合わせて書きかえた |
-| 遊んだあとの会話（`conversation-postgame.js`） | ゲーム別のひとこと（「首が長くなった」「切り落とした分」など、つみあげ前提の言葉） | `stack-snowman` | ユニットIDはそのまま、言葉だけ新しい遊びに合わせた |
+| 遊んだあとの会話（`conversation-postgame.js`） | ゲーム別のひとこと。`pg-snowman-neck`「ゆきだるま、首が長くなった／どこが頭か、本人にもわからない」、`pg-snowman-spare`「切り落とした分で、もう一体できそう」、`pg-snowman-count`「何段できた?」は、つみあげ前提の言葉 | `stack-snowman` | **未調整**。会話ファイルは保護対象（`tests/home-production-test.cjs` で同じ内容を保つ）なので、このPRでは変えない。案：「ゆきだるま、家族になった／みんな、ぼくより背が高い」「雪玉、ころがしすぎて家まで行きそうだった」「何体できた?」。ほかの会話と合わせて、あとでまとめて承認・調整する |
 | 自己ベスト・記録 | 同じIDの記録が続く。古い遊びの点と新しい遊びの点がまざる | `stack-snowman` | 点は 8〜100 のまま（報酬の段階も同じ）。自己ベストは消さない |
 | BGM（`assets/bgm/placement.js`） | ゲームID・カテゴリで曲を決める | — | 影響なし（IDとカテゴリが同じ） |
 | すごろく（`tests/life-sugoroku`、`tools/life-sugoroku`） | ミニゲーム候補にIDで登場 | `stack-snowman` | IDで呼ぶだけなので動く。マスの説明に「つむ」などがあれば、あとで見なおす |
