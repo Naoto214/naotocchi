@@ -108,3 +108,21 @@ test('broad growth stages settle on the mattress with their outermost branches o
     rig.root.traverse(part=>part.geometry?.dispose());
   }
 });
+
+
+test('the reclining body and the woven mat follow the same sloping dune',()=>{
+  const holder=new T.Group(),root=new T.Group(),body=new T.Mesh(new T.SphereGeometry(12,20,12));
+  holder.add(root);root.add(body);body.position.y=15;
+  const rest={kind:'mat',fixture:{x:70,z:100,yaw:-1.4},began:0};
+  const terrain={surfaceY:(x,z)=>.21*x-.16*z+60};
+  const inst={holder,root,bones:{body},locomotion:'blobFloat',accent:{visible:false}};
+  settleOnBed(T,inst,rest,{x:49,z:102},1000,true,null,coastRestSurface(rest,terrain),70,terrain);
+  holder.updateMatrixWorld(true);
+  const vertices=body.geometry.getAttribute('position'),p=new T.Vector3();
+  let clearance=Infinity;
+  for(let i=0;i<vertices.count;i++){
+    body.localToWorld(p.fromBufferAttribute(vertices,i));
+    clearance=Math.min(clearance,p.y-terrain.surfaceY(p.x,-p.z)-2.3);
+  }
+  assert.ok(Math.abs(clearance)<.001);
+});

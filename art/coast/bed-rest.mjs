@@ -27,7 +27,7 @@ export function coastBedTile(portrait){
 export function coastRestSurface(rest,terrain){
   const {fixture,kind}=rest;
   if(!kind || kind==='bed')return 49.5;
-  const base=terrain?.surfaceY(fixture.x,fixture.z)??0;
+  const base=terrain?.surfaceY?.(fixture.x,fixture.z)??0;
   return base+(kind==='mat'?2.3:kind==='bench'?31.9:23.6);
 }
 
@@ -159,7 +159,7 @@ export function settleOnBed(T,instance,bed,player,now,reduced,riseAt=null,surfac
   holder.position.set(player.x+(seat.x-support.x-player.x)*blend,
     ground+(surface-support.y-ground)*blend+Math.sin(step*Math.PI)*(bed.kind==='mat'?3:10),
     -player.z+(-seat.z-support.z+player.z)*blend);
-  if(bed.kind==='mat' && terrain){
+  if(bed.kind==='mat' && typeof terrain?.surfaceY==='function'){
     // The cloth is sheared to the sand tangent. Rotate the laid-out character
     // about the contact point to keep the downhill shoulder on the blanket.
     let slope=matSlopes.get(bed);
