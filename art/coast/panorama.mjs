@@ -223,6 +223,12 @@ function harborSea(skyLookup,baked,facets,wading) {
         float rock=smoothstep(.48,.76,bedData.r+.055*(wave.b-.5));
         vec3 bottom=mix(vec3(.63,.552,.35),vec3(.105,.18,.124),rock);
         vec2 rayUV=point.xz*.0027+slope*.033+vec2(elapsed*.0026,-elapsed*.0011);
+        ${wading?`// Close to the feet, ripples refract the bed most when looking obliquely.
+        // Use the existing atlas reads for a quiet trough and a spreading fan of light.
+        float refraction=clamp(depthM/108.,.0,1.)*(1.-smoothstep(170.,550.,depthM));
+        rayUV+=refraction*(.026*swell+.015*reflected.xz);
+        float sandWave=.5+.5*sin(dot(point.xz,vec2(.094,.041))+6.*bedData.b+swell.y*.25);
+        bottom*=1.+.084*(sandWave-.5)*(1.-rock)*refraction;`:''}
         float caustic=texture2D(bayFloor,rayUV).g;
         bottom+=vec3(.27,.31,.19)*caustic*(1.-cloud*.86)*(1.-dark);
         float pool=smoothstep(-8.,480.,depthM+22.*(bedData.b-.5));
@@ -335,12 +341,15 @@ function harborSea(skyLookup,baked,facets,wading) {
       // The water runs up the sloping sand along short, oblique arcs. A quiet
       // lee separates the breaking sections; the crest does not span the bay.
       float along=point.z;
-      float inlet=sin(along*.018+8.*pocket.x)+.44*sin(along*.043+5.*pocket.y);
-      vec2 front=swashFront(along,elapsed,surf,pocket,exposure);
+      vec3 front=swashFront(along,elapsed,surf,pocket,exposure);
+      float inlet=front.z;
       float lip=depthM+front.x,uprush=front.y;
       float film=smoothstep(-8.,6.,lip);
       vec2 frothUV=vec2(point.x*.010+along*.0027,along*.009)
           +vec2(elapsed*.014,elapsed*-.004)+slope*.11;
+      ${wading?`// The lace stretches back from the wash in thinner, broken fingers.
+      float drainage=smoothstep(0.,22.,lip)*(1.-smoothstep(28.,99.,lip))*(.5-.5*uprush);
+      frothUV+=vec2(-.16,.037)*drainage+vec2(.039*swell.x,.033*swell.y);`:''}
       float cells=texture2D(bayFloor,frothUV).g;
       float lace=smoothstep(.20,.65,wave.b+.28*cells);
       float tongue=smoothstep(-.83,.56,inlet+.51*swell.x);
@@ -358,6 +367,9 @@ function harborSea(skyLookup,baked,facets,wading) {
       float face=exp(-abs(crest)*.095)*(.63+.37*lace);
       float backwash=smoothstep(-4.,5.,crest)*exp(-abs(crest)*.050)*(.18+.64*cells)*lace;
       float froth=max(leading+trail,(face+backwash)*packet*(.27+.70*reefBreak));
+      ${wading?`float threads=smoothstep(.18,.68,cells)*(.4+.6*wave.b);
+      froth+=drainage*threads*(.60+.17*exposure);
+      froth*=mix(.79,1.09,smoothstep(.24,.78,wave.b+.36*cells));`:''}
       // A thin sheet carries the sand colour between the lace at its lip and
       // the darker wet strand. It deepens into the blue-green trough behind it.
       float waterSheet=smoothstep(3.,40.,lip)*(1.-smoothstep(73.,164.,depthM));

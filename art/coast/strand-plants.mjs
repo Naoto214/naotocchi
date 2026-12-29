@@ -260,7 +260,7 @@ export function strandForestFloor(face,fern) {
 // Beach morning-glory grows on long salt-tolerant runners above the wrack line.
 // Kidney-shaped folded leaves stay close to the sand. The flared pink corollas
 // open by daylight, leaving folded buds at dusk and papery seed cases in autumn.
-export function beachBindweed(face, flowers) {
+export function beachBindweed(face, flowers, T) {
   const tau=Math.PI*2;
   function blade(x,y,z,a,size) {
     const c=Math.cos(a),s=Math.sin(a);
@@ -277,22 +277,45 @@ export function beachBindweed(face, flowers) {
     const c=Math.cos(angle),s=Math.sin(angle);
     const local=(r,theta,h)=>[x+scale*(r*Math.cos(theta)+.28*c*h),y+scale*h,
       z+scale*(r*Math.sin(theta)+.28*s*h)];
-    const bowl=(i,neck)=>local(neck?.023:(i%2?.142:.162),angle+tau*i/10,neck?.104:(i%2?.266:.284));
-    const throat=local(0,0,.122),stem=local(0,0,.024);
-    flowers?.push(local(0,0,.218));
-    for(let i=0;i<10;i++){
-      const neck=bowl(i,true),next=bowl(i+1,true),rim=bowl(i,false),other=bowl(i+1,false);
-      face(stem,neck,next,'#83945b',0,6);face(throat,neck,next,'#ead486',0,6);
-      const pink=i%2?'#f0becb':'#dd93b4';
-      face(neck,rim,other,pink,0,6);face(neck,other,next,pink,0,6);
-      if(i%2===0)face(neck,local(.144,angle+tau*(i+.14)/10,.274),rim,'#f4dada',0,6);
-      // The same short stalk carries a slim folded bud after closing.
-      if(i%2===0){
-        const a=angle+i*tau/10,b=a+tau/5;
-        face(stem,local(.044,a,.165),local(.044,b,.165),'#82905a',0,7);
-        face(local(.044,a,.165),local(.017,b+.8,.239),local(.044,b,.165),'#dca8ba',0,7);
-        face(local(.044,a,.099),local(0,0,.156),local(.044,b,.099),'#9b7852',0,8);
+    // The fused, five-lobed corolla has a narrow tube and a thin,
+    // undulating rim. Longitudinal folds widen towards the mouth.
+    const count=20,levels=[[.024,.102],[.047,.170],[.103,.233],[.158,.267]];
+    const rings=levels.map(([radius,height],row)=>Array.from({length:count},(_,i)=>{
+      const a=angle+i*tau/count,fold=.5+.5*Math.cos(5*(a-angle));
+      const open=row/(levels.length-1),curl=open*open;
+      const point=local(radius*(1+.08*curl*fold),a,height+curl*(.018*fold+.011*Math.sin(a+.64)));
+      point[6]=.83+.15*open+.11*fold;
+      return point;
+    }));
+    if(T){
+      const radial=new T.Vector3(),around=new T.Vector3(),start=new T.Vector3();
+      for(let j=1;j<rings.length;j++)for(let i=0;i<count;i++){
+        radial.fromArray(rings[Math.min(j+1,rings.length-1)][i]).sub(start.fromArray(rings[j-1][i]));
+        around.fromArray(rings[j][(i+1)%count]).sub(start.fromArray(rings[j][(i+count-1)%count]));
+        rings[j][i][7]=new T.Vector3().crossVectors(radial,around).normalize();
       }
+    }
+    const throat=local(0,0,.121),stem=local(0,0,.024);
+    flowers?.push(local(0,0,.218));
+    for(let i=0;i<count;i++){
+      const next=(i+1)%count,fold=i%4,neck=rings[0][i];
+      face(stem,neck,rings[0][next],'#8f9965',0,6);
+      face(throat,neck,rings[0][next],'#eddb9b',0,6);
+      for(let j=0;j<rings.length-1;j++){
+        const lo=rings[j],hi=rings[j+1];
+        const tone=j===0?'#f5dbca':fold===0?'#f3c8d1':fold===3?'#eeb9c7':j===1?'#d69ab6':'#e8acc1';
+        face(lo[i],hi[i],hi[next],tone,0,6);
+        face(lo[i],hi[next],lo[next],tone,0,6);
+      }
+      if(i%4!==0)continue;
+      const a=angle+i*tau/count,b=a+tau/5;
+      // Anthers sit well below the landing insect and above the pale throat.
+      const stamen=local(.012,a,.126),tip=local(.019,a+.3,.183);
+      face(stamen,local(.020,a,.127),tip,'#ffdf99',0,6);
+      face(tip,local(.022,a+.3,.177),local(.026,a+.4,.181),'#d49d54',0,6);
+      face(stem,local(.044,a,.165),local(.044,b,.165),'#82905a',0,7);
+      face(local(.044,a,.165),local(.017,b+.8,.239),local(.044,b,.165),'#dca8ba',0,7);
+      face(local(.044,a,.099),local(0,0,.156),local(.044,b,.099),'#9b7852',0,8);
     }
   }
   for(const [turn,length,phase] of [[.22,.93,.2],[2.18,.76,1.8],[4.66,.62,-.5]]){

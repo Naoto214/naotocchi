@@ -1,10 +1,15 @@
 // Phase, pocket orientation and sign are shared by the breaking wash and the
 // moisture it leaves on exposed quartz. Coordinates are Three world X/Z.
 export const swashShape=`
-  vec2 swashFront(float along,float elapsed,float surf,vec2 pocket,float exposure){
+  vec3 swashFront(float along,float elapsed,float surf,vec2 pocket,float exposure){
     float inlet=sin(along*.018+8.*pocket.x)+.44*sin(along*.043+5.*pocket.y);
-    float uprush=sin(elapsed*.73+along*.0047+4.*pocket.x);
-    return vec2(7.-(7.+10.*exposure)*surf-(8.+8.*pocket.y)*uprush-12.*inlet,uprush);
+    // Waves arrive in groups. A brief advancing sheet gives way to a
+    // longer, slower drawdown, with quiet gaps between neighbouring tongues.
+    float group=.5+.5*sin(elapsed*.153-along*.0027+pocket.y*5.);
+    float phase=elapsed*.78+along*.0047+4.*pocket.x+.54*sin(elapsed*.233-along*.0034);
+    float uprush=sin(phase+.46*cos(phase));
+    float run=(6.+12.*pocket.y)*(.57+.70*group);
+    return vec3(7.-(7.+10.*exposure)*surf-run*uprush-12.*inlet,uprush,inlet);
   }`;
 
 // Only the narrow upper swash zone pays for the two reads of the existing
@@ -25,18 +30,23 @@ export function tidalSand(shader,uniforms,baked){
       vec2 pocket=texture2D(strandBed,vec2(p.y*.00111+drift+.26,p.y*.00031-drift*.4+.41)).br;
       vec2 floorUV=vec2(.0015*p.x+.00032*p.y,.00122*p.y-.0004*p.x);
       float relief=texture2D(strandBed,floorUV).b;
-      vec2 front=swashFront(p.y,strandClock,strandSurf,pocket,smoothstep(.24,.75,relief));
+      vec3 front=swashFront(p.y,strandClock,strandSurf,pocket,smoothstep(.24,.75,relief));
       float runup=front.x-sandInland;
       // Pores stay damp well beyond the bright moving edge. High grains
       // emerge before the shallow channels running diagonally up the beach.
-      float channel=8.*(pocket.y-.5)+5.*(sandRipple-.5);
+      float rillPhase=.036*p.y+.014*p.x+3.1*relief+1.5*pocket.x;
+      float rill=pow(.5+.5*cos(rillPhase),6.)*smoothstep(-28.,21.,sandInland);
+      float channel=8.*(pocket.y-.5)+5.*(sandRipple-.5)+8.*rill;
       float damp=1.-smoothstep(19.,106.+27.*relief+strandRain*9.,sandInland+channel);
       strandFilm=damp*clamp(.34+.56*smoothstep(-41.,-5.,runup+channel)
                  +.15*(1.-front.y)*.5+.12*strandRain,0.,1.)*(.68+.32*relief);
       sand=mix(sand,vec3(.35,.249,.153),damp*(.40+.42*strandFilm));
+      // The last wash sorts darker grains into sparse, intersecting runnels.
+      float settled=damp*(1.-smoothstep(63.,119.,sandInland))*(1.-.53*strandFilm);
+      sand*=1.-.16*rill*settled;
       // The upper sand stays porous. Only the last few wet footsteps below
       // the retreating front can reflect a directional sliver of sky.
-      lastWash=smoothstep(-27.,4.,runup+channel+10.*front.y)*(.70+.30*sandRipple);
+      lastWash=smoothstep(-27.,4.,runup+channel+10.*front.y)*(.61+.25*sandRipple+.22*rill);
     }
     diffuseColor.rgb=sand*shell;`);
   if(!baked)shader.fragmentShader=shader.fragmentShader.replace('#include <roughnessmap_fragment>',

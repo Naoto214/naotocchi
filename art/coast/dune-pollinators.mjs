@@ -19,35 +19,83 @@ export function flowerVisitor(t, pair, startle, pose) {
 
 export function dunePollinators(T,scene,keep,pairs) {
   if(!pairs.length)return ()=>{};
-  const xyz=[],rgb=[],wing=[],c=new T.Color();
-  function triangle(a,b,d,color,side=0){
+  const xyz=[],rgb=[],wing=[],pattern=[],c=new T.Color();
+  function triangle(a,b,d,color,side=0,kind=0){
     c.set(color);
-    for(const p of [a,b,d]){xyz.push(...p);rgb.push(c.r,c.g,c.b);wing.push(side);}
+    for(const v of [a,b,d]){
+      xyz.push(v[0],v[1],v[2]);rgb.push(c.r,c.g,c.b);wing.push(side);
+      pattern.push(v[3]??0,v[4]??0,kind);
+    }
   }
-  // Positive X is the head. The copper forewing, dark tip and cream underwing
-  // are visible when resting side-on, as well as when looking down from above.
-  for(const s of [-1,1]){
-    const root=[.5,0,.48*s],wrist=[2.9,.38,4.5*s],tip=[3.5,.7,5.8*s];
-    const outer=[.3,.2,6.9*s],notch=[-1.5,.15,5.1*s],hind=[-3.7,.08,3.6*s],tail=[-3.5,.06,1.5*s];
-    triangle(root,wrist,notch,'#dc803b',s);triangle(wrist,outer,notch,'#b56831',s);
-    triangle(wrist,tip,outer,'#5a4e3c',s);triangle(root,notch,hind,'#785747',s);
-    triangle(root,hind,tail,'#b78349',s);
-    triangle([.68,.36,2.9*s],[1.47,.43,3.05*s],[1.1,.44,3.59*s],'#504235',s);
-    triangle([-.2,.41,4.18*s],[.6,.44,4.56*s],[.08,.46,4.87*s],'#584032',s);
-    triangle([.4,-.2,.42*s],[2.8,.03,4.38*s],[-1.5,-.04,5.06*s],'#c6b49a',s);
-    triangle([.4,-.2,.42*s],[-1.6,-.05,5*s],[-3.4,-.12,2.95*s],'#b6aa96',s);
-    triangle([-3,-.18,0],[1.2,.85,0],[1.5,-.10,.55*s],'#453e32');
-    triangle([1.4,.4,0],[3.7,1.2,1.5*s],[3.3,1.15,1.6*s],'#574939');
+  // A forewing lies a little above its smaller hindwing. Both sides of
+  // each membrane are painted on the same surface, even with wings shut.
+  function membrane(side,kind,sections){
+    let previous;
+    for(const [i,[span,lead,trail]] of sections.entries()){
+      const radial=i/(sections.length-1);
+      const row=[0,.46,1].map(chord=>[
+        lead+(trail-lead)*chord,(kind===1?.17:-.04)+.19*radial+.21*Math.sin(chord*Math.PI)*Math.sin(radial*Math.PI),
+        side*span,radial,chord]);
+      if(previous){
+        for(let k=0;k<2;k++){
+          const a=previous[k],b=row[k],c=row[k+1],d=previous[k+1];
+          if(side>0){triangle(a,c,b,'#ffffff',side,kind);triangle(a,d,c,'#ffffff',side,kind);}
+          else{triangle(a,b,c,'#ffffff',side,kind);triangle(a,c,d,'#ffffff',side,kind);}
+        }
+      }
+      previous=row;
+    }
+  }
+  for(const side of [-1,1]){
+    membrane(side,1,[[.44,1.15,-.75],[1.75,2.26,-.79],[3.45,3.15,-1.04],
+      [4.88,3.58,-.81],[5.93,3.64,.02],[6.40,3.20,.97],[6.56,2.43,1.87]]);
+    membrane(side,2,[[.43,.09,-2.87],[1.65,.35,-3.74],[2.81,.38,-4.03],
+      [3.87,.14,-3.78],[4.53,-.38,-3.18],[4.74,-1.03,-2.22]]);
+    triangle([-3.7,.10,0],[.70,.82,0],[1,-.12,.53*side],'#564b3d');
+    triangle([.65,.80,0],[1.52,.73,.25*side],[1.20,.19,.49*side],'#62513e');
+    const base=[1.37,.63,.22*side],bend=[2.45,1.05,.70*side],tip=[3.42,1.18,1.11*side];
+    triangle(base,[bend[0],bend[1]+.07,bend[2]],bend,'#78614a');
+    triangle(bend,[bend[0],bend[1]+.07,bend[2]],tip,'#78614a');
+    triangle(tip,[3.06,1.16,1.12*side],[3.39,1.32,1.22*side],'#66503d');
   }
   const g=keep(new T.BufferGeometry());g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));
-  g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));g.setAttribute('wingSide',new T.Int8BufferAttribute(wing,1));
+  g.setAttribute('color',new T.Uint8BufferAttribute(rgb.map(v=>Math.round(v*255)),3,true));
+  g.setAttribute('wingSide',new T.Int8BufferAttribute(wing,1));
+  g.setAttribute('wingMark',new T.Float32BufferAttribute(pattern,3));
   const capacity=8,folds=new T.InstancedBufferAttribute(new Float32Array(capacity),1).setUsage(T.DynamicDrawUsage);
   g.setAttribute('foldAngle',folds);g.computeVertexNormals();
   const mat=keep(new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
   mat.onBeforeCompile=shader=>{
-    shader.vertexShader='attribute float wingSide,foldAngle;\n'+shader.vertexShader
+    shader.vertexShader='attribute float wingSide,foldAngle; attribute vec3 wingMark; varying vec3 marking;\n'+shader.vertexShader
       .replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nfloat flap=foldAngle*wingSide;mat2 flutter=mat2(cos(flap),-sin(flap),sin(flap),cos(flap));objectNormal.yz=flutter*objectNormal.yz;')
-      .replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed.yz=flutter*vec2(position.y,position.z-wingSide*.48)+vec2(0.,wingSide*.48);');
+      .replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed.yz=flutter*vec2(position.y,position.z-wingSide*.48)+vec2(0.,wingSide*.48);marking=wingMark;');
+    shader.fragmentShader=`varying vec3 marking;
+      float copperSpot(vec2 uv,vec2 centre,vec2 size){
+        float r=length((uv-centre)/size),halfPixel=max(.06,fwidth(r)*.5);
+        return 1.-smoothstep(1.-halfPixel,1.+halfPixel,r);
+      }
+    `+shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      if(marking.z>.5){
+        vec2 uv=marking.xy;
+        float top=gl_FrontFacing?1.:0.;
+        vec3 copper=mix(vec3(.67,.36,.16),vec3(.88,.31,.055),top);
+        vec3 edge=mix(vec3(.44,.37,.29),vec3(.14,.093,.057),top);
+        float dots=copperSpot(uv,vec2(.41,.47),vec2(.063,.065))
+          +copperSpot(uv,vec2(.57,.33),vec2(.05,.06))+copperSpot(uv,vec2(.60,.62),vec2(.051,.075))
+          +copperSpot(uv,vec2(.71,.48),vec2(.042,.047));
+        float golden=smoothstep(.05,.84,uv.x)*(.50+.50*(1.-uv.y));
+        if(marking.z<1.5){
+          float apical=smoothstep(.74,.87,uv.x+.13*(1.-uv.y));
+          vec3 ground=mix(copper*.76,copper*(1.+.12*golden),uv.x);
+          diffuseColor.rgb=mix(ground,edge,clamp(dots*.95+apical,0.,1.));
+        }else{
+          float band=(1.-smoothstep(.062,.16,abs(uv.x-.81-.035*cos(uv.y*16.))));
+          vec3 underside=mix(vec3(.59,.51,.40),vec3(.41,.37,.28),uv.x);
+          diffuseColor.rgb=mix(mix(underside,edge,top),copper,(.26+.74*top)*band);
+        }
+        float hem=smoothstep(.93,.995,uv.x);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.79,.68,.48),hem*.75);
+      }`);
   };
   const mesh=keep(new T.InstancedMesh(g,mat,capacity));
   mesh.name='life:dune-coppers';mesh.count=0;mesh.visible=false;
