@@ -56,15 +56,50 @@ export function coastGestureExpression(info, pose) {
   }
 }
 
+// Read just the parts whose posed bounds intersect the support plane. Sampling
+// their vertex heights avoids lifting a long curved horn for an empty box corner.
+const rigSurfaces=new WeakMap();
+function lowestAtRestSurface(instance,plane) {
+  instance.root.updateWorldMatrix(true,true);
+  let surfaces=rigSurfaces.get(instance);
+  if (!surfaces) {
+    surfaces=[];
+    instance.root.traverse(node=>{
+      if (node.isMesh) surfaces.push(node);
+    });
+    rigSurfaces.set(instance,surfaces);
+  }
+  let lowest=plane;
+  for (const mesh of surfaces) {
+    const g=mesh.geometry;
+    if (!g.boundingBox) g.computeBoundingBox();
+    const {min,max}=g.boundingBox, m=mesh.matrixWorld.elements;
+    const x=m[1], y=m[5], z=m[9], offset=m[13];
+    if (offset+x*(x<0?max.x:min.x)+y*(y<0?max.y:min.y)+z*(z<0?max.z:min.z)>=lowest) continue;
+    const points=g.attributes.position;
+    for(let i=0;i<points.count;i++) {
+      const height=offset+x*points.getX(i)+y*points.getY(i)+z*points.getZ(i);
+      if (height<lowest) lowest=height;
+    }
+  }
+  return lowest;
+}
+
 export function applyCoastGesture(instance,pose,seated=false) {
   const {bones,holder,tpl,locomotion}=instance;
   const {kind,bow,reach,pull,mouth,twist}=pose;
+  const floor=seated ? null : lowestAtRestSurface(instance,holder.position.y);
   const body=bones.body || bones.root;
   const head=bones.head || bones[tpl.rig.faceSpec?.bone];
   const size=tpl.size.y;
   const pickup=kind==='pickup', eat=kind==='eat', four=locomotion==='quadWalk';
   const shelled=tpl.id==='turtle' || tpl.id==='frog';
-  const torso=(seated?.07:four?.09:pickup?.42:.22)*bow-(four?.085:.22)*pull;
+  const low=locomotion==='insectWalk' || locomotion==='inchCrawl' || locomotion==='crawl';
+  const rooted=locomotion==='plantSway' || locomotion==='squashHop' || !bones.body;
+  const balance=low || rooted ? .08 : Math.min(1,tpl.size.y/tpl.size.z);
+  const alreadyDown=four && ['playBow','lie','stretchPlay','recline'].includes(instance.meta.idlePose);
+  const neckReach=(alreadyDown?.48:1)*(low?.16:1);
+  const torso=balance*((seated?.07:four?.09:pickup?.42:.22)*bow-(four?.085:.22)*pull);
   const angle=(b,axis,v)=>{if (b) b.rotation[axis]+=v;};
 
   // The holder's base rotation/position and every bone come fresh from the
@@ -76,14 +111,15 @@ export function applyCoastGesture(instance,pose,seated=false) {
   angle(body,'x',torso);
   angle(body,'y',twist*.24);
   if (head && head!==body) {
-    angle(head,'x',(pickup?(shelled?.43:.80):eat?.52:.32)*bow-.28*pull+.16*mouth);
+    angle(head,'x',neckReach*((pickup?(shelled?.43:.80):eat?.52:.32)*bow-.28*pull+.16*mouth));
+    if(low)angle(head,'y',.23*reach);
     angle(head,'y',-.14*twist);
-    if (pickup || eat) head.position.y-=size*(pickup?(shelled?.045:.18):.03)*bow;
+    if (pickup || eat) head.position.y-=size*(pickup?(shelled?.045:.18):.03)*bow*neckReach;
     if (pickup) head.position.z+=size*.085*bow;
   } else {
     // Single-piece creatures and facet or cluster bodies have no jaw joint.
     body.scale.y*=1-(pickup?.16:.055)*bow-.035*mouth;
-    angle(body,'x',.16*bow-.12*pull);
+    angle(body,'x',balance*(.16*bow-.12*pull));
   }
   if (four) {
     // Most of the reach comes from the neck and one forepaw. A small torso
@@ -101,10 +137,16 @@ export function applyCoastGesture(instance,pose,seated=false) {
     angle(bones.finR,'y',-.30*reach);
     angle(bones.finL,'y',.17*reach);
     angle(bones.stem,'x',.22*bow);
+    angle(bones.leavesA,'z',-.22*reach);
+    angle(bones.leavesB,'z',.15*reach);
+    angle(bones.seg0,'y',.13*reach);
+    angle(bones.leg0,'y',-.30*reach);
+    angle(bones.leg1,'y',.20*reach);
   }
   angle(bones.earL,'x',-.10*pull+.12*bow);
   angle(bones.earR,'x',-.13*pull+.08*bow);
   angle(bones.tail,'y',.40*twist+.16*pull);
+  if (!seated) holder.position.y+=floor-lowestAtRestSurface(instance,floor);
 }
 
 export function applyCoastSpriteGesture(sprite,pose,facing) {

@@ -66,3 +66,18 @@ test('movement reduction, a seated bite, single-piece bodies and the original-ar
   applyCoastSpriteGesture(sprite,sample('pickup',380),'left');
   assert.ok(sprite.rotation.z<0 && sprite.scale.y<1);
 });
+
+test('a larva at its sand pit and a beetle with long mandibles gather above the original resting surface',()=>{
+  for (const [id,stage] of [['antlion',3],['stagbeetle',8],['dog',4]]) {
+    const inst=instantiate(getTemplate(id,stage));
+    inst.holder.scale.setScalar(92);
+    inst.holder.position.y=34;
+    animate(inst,idle);
+    inst.holder.updateMatrixWorld(true);
+    const before=Math.min(34,minY(inst.root));
+    applyCoastGesture(inst,sample('pickup',380));
+    inst.holder.updateMatrixWorld(true);
+    assert.ok(minY(inst.root)>=before-.0001,id);
+    assert.ok(inst.holder.position.y-34<inst.tpl.size.y*92*.12,id);
+  }
+});
