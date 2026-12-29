@@ -2694,7 +2694,6 @@
           const hut=facilities.find(f=>f.spot==='hut');
           const table={x:hut.x-hut.width/2+53,z:hut.z-5};
           artStudy.supper={room:hut.spot,table,seat:{x:table.x+2,z:table.z+58}};
-          artStudy.cleanup={x:shoreX(world,4290)+110,z:4290,yaw:-1.02};
           artStudy.tackleShop={x:934,z:4498,width:170,depth:68};
         }
         if (artStudy.harborLife && query.get('coastHinterland') === '1' && query.get('coastOuterPort') === '1') artStudy.outerPort = true;
@@ -4110,6 +4109,12 @@
             pts.splice(0,pts.length,...smooth,[farCove(lastZ),lastZ]);
           }
           world.terrain = { kind: 'coast', side, pts };
+          if(world.harbour?.artStudy?.coastLiving){
+            // Survey the finished inlet before sharing the drop-off anchor
+            // with its crates, collision, directions and ticket exchange.
+            const z=4290;
+            world.harbour.artStudy.cleanup={x:shoreX(world,z)+110,z,yaw:-1.02};
+          }
           const xs = pts.map((q) => q[0]);
           if (side < 0) world.minX = Math.min(...xs); else world.maxX = Math.max(...xs);
           if (world.harbour?.artStudy?.outerPort) attachOuterPort(world);

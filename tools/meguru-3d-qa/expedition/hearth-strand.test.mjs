@@ -112,6 +112,10 @@ test('the window meal appears on the physical table and clears without moving th
 });
 test('eight beach finds share three instanced batches and the removed item leaves its neighbours intact',()=>{
   assert.equal(props.debris.length,8);
+  assert.equal(layout.cleanup.x-M.shoreX(world,layout.cleanup.z),110);
+  const crates=scene.getObjectByName('beach:cleanup-crates'),site=layout.cleanup;
+  assert.equal(crates.position.x,site.x);assert.equal(crates.rotation.y,site.yaw);
+  assert.ok(M.collidesAt(world,site.x,site.z,2));
   const batches=scene.children.filter(o=>o.name.startsWith('beach:strand-debris-'));
   assert.equal(batches.length,3);
   const p=props.debris.find(p=>p.spot==='strand-can'),batch=scene.getObjectByName('beach:strand-debris-can');
