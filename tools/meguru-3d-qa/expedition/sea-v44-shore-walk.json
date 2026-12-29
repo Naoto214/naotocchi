@@ -33,8 +33,8 @@
         "season": "summer",
         "time": "evening",
         "weather": "sunny",
-        "calls": 63,
-        "triangles": 142715
+        "calls": 68,
+        "triangles": 150483
       },
       "baseline": {
         "x": 125,
@@ -77,8 +77,8 @@
         "season": "winter",
         "time": "morning",
         "weather": "snow",
-        "calls": 66,
-        "triangles": 166553
+        "calls": 68,
+        "triangles": 169751
       },
       "baseline": {
         "x": 755,
@@ -405,11 +405,23 @@
       ],
       "distance": 130.7,
       "inputFrames": 20
+    },
+    "wash-to-sand": {
+      "from": [
+        512.31,
+        5450
+      ],
+      "to": [
+        621.44,
+        5450
+      ],
+      "distance": 109.1,
+      "inputFrames": 18
     }
   },
   "trustedPointerDown": {
     "regional": 8,
-    "focused": null
+    "focused": 3
   },
   "groveController": {
     "pi": 24,
@@ -532,6 +544,30 @@
         },
         {
           "x": 640.2856341955875,
+          "z": 5450,
+          "depth": 0
+        }
+      ],
+      "release-gap:sand-to-wash": [
+        {
+          "x": 643.0215003389314,
+          "z": 5450,
+          "depth": 0
+        },
+        {
+          "x": 512.3093297376715,
+          "z": 5450,
+          "depth": 9.041820670162448
+        }
+      ],
+      "release-gap:wash-to-sand": [
+        {
+          "x": 512.3093297376715,
+          "z": 5450,
+          "depth": 9.041820670162448
+        },
+        {
+          "x": 621.4403545008719,
           "z": 5450,
           "depth": 0
         }
