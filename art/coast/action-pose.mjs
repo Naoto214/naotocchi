@@ -68,6 +68,10 @@ export function sampleCoastGesture(player, now, reduced=false) {
       break;
     }
   }
+  if(kind==='land' && gesture.showCatch && age>=650){
+    return {kind,heading,source:gesture,weight:1,bow:0,reach:reduced?.43:.73,
+      pull:reduced?.25:.48,mouth:.74,twist:-.12};
+  }
   const fishingNow=fishing.has(kind);
   const holding=fishingNow && kind!=='land' && age>=end;
   if (!Number.isFinite(age) || age<0 || (!holding && age>=(kind==='land'?1300:end))) return null;

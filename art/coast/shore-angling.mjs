@@ -1,7 +1,7 @@
 import {shoalSpecies,tackle} from './fish-journal.mjs';
 export {shoalSpecies};
 import {fish,operationId,fishingPlaces,privatePantry} from './beach-pantry.mjs';
-import {catchMaterial,mountCatchEffects} from './tideline-catch.mjs';
+import {catchMaterial,mountCatchEffects,closeWaterFish} from './tideline-catch.mjs';
 import {mountTackleShop} from './tackle-shop.mjs';
 import {makeSwimmers,swimmerDepth} from './shoal-optics.mjs';
 import {startCoastGesture} from './action-pose.mjs';
@@ -219,6 +219,7 @@ function rodAndFloat(T,scene,keep){
 // home in the chart: walking alongshore reveals the next school in its place.
 export function makeShoals(T,scene,keep,world,M){
   const {mesh,forms,light}=makeSwimmers(T,keep,56);scene.add(mesh);
+  const closeSchool=closeWaterFish(T,scene,keep);
   const pose=new T.Object3D(),dockSpots=[],bands=new Map();
   const {fishingPier,dock}=world.harbour;
   for(const d of [fishingPier,dock].filter(Boolean)){
@@ -273,7 +274,7 @@ export function makeShoals(T,scene,keep,world,M){
     const splash=foot!==lastFoot && foot?.wet && player.deckHeight==null;
     lastFoot=foot;
     if((!world.harbour.walkBeyond && (player.z<0||player.z>world.len)) || Math.abs(player.x-M.shoreX(world,player.z))>1050){
-      mesh.visible=false;mesh.count=0;return;
+      mesh.visible=false;mesh.count=0;closeSchool(active,player,env,t);return;
     }
     nearbyShore(Math.floor(player.z/165));
     for(const spot of nearby){
@@ -326,12 +327,23 @@ export function makeShoals(T,scene,keep,world,M){
       pose.rotation.set(roll,Math.atan2(vz,vx)+(id==='ika'?Math.PI:0),pitch,'YXZ');
       pose.scale.set(length*individual,1,(id==='tachiuo'?.65:id==='kurodai'?1.15:1)*individual);pose.updateMatrix();
       const skin=skinBySpecies[id]||0;
-      if(forms.getX(active.length)!==form||forms.getY(active.length)!==skin){forms.setXY(active.length,form,skin);changedForms=true;}
       mesh.setMatrixAt(active.length,pose.matrix);
       const sample=samples[active.length];
+      sample.roll=roll;sample.pitch=pitch;sample.form=form;sample.skin=skin;sample.bottom=2.2-depth;
       sample.x=x;sample.z=z;sample.y=pose.position.y;sample.yaw=pose.rotation.y;sample.id=id;sample.cm=spot.cm;sample.spot=spot;sample.water=spot.water;
       active.push(sample);
       if(active.length===56)break;
+    }
+    closeSchool(active,player,env,t);
+    for(let i=0;i<active.length;i++){
+      const f=active[i],skin=f.skin+(f.detailed?8:0);
+      if(forms.getX(i)!==f.form||forms.getY(i)!==skin){forms.setXY(i,f.form,skin);changedForms=true;}
+      if(f.detailed){
+        // The compact far silhouette doubles as the shadow on the sea floor.
+        mesh.getMatrixAt(i,pose.matrix);
+        pose.matrix.elements[13]=f.bottom+.75;
+        mesh.setMatrixAt(i,pose.matrix);
+      }
     }
     mesh.count=active.length;mesh.visible=mesh.count>0;
     if(mesh.visible){
@@ -359,7 +371,7 @@ export function makeShoals(T,scene,keep,world,M){
 
 // Borrowing and carrying are distinct persisted choices. A fishing encounter can
 // close (or move to another chart) without putting away a manually equipped rod.
-function carryController(pantry,signal,extras=()=>({})){
+function carryController(pantry,signal,extras=()=>({}),startAtWater){
   let button=null,activeScene=true;
   const carry={kind:'carry',began:0,heading:0};
   async function setEquipped(value){
@@ -380,11 +392,12 @@ function carryController(pantry,signal,extras=()=>({})){
   return {setEquipped,setActive(value){
     activeScene=value;
     if(!value){button?.close();button=null;}
-  },frame(player,active,now){
+  },frame(player,active,now,atWater=false){
     if(!activeScene)return null;
     const equipped=pantry.current.rod && pantry.current.rodEquipped;
-    if(equipped&&!active&&!button)button=walkingTool(globalThis.document?.querySelector('.mgr-wrap'),()=>setEquipped(false));
+    if(equipped&&!active&&!button)button=walkingTool(globalThis.document?.querySelector('.mgr-wrap'),()=>setEquipped(false),startAtWater);
     if((!equipped||active)&&button){button.close();button=null;}
+    button?.shore(atWater&&!player.coastBedRest&&!player.coastFireSeat&&!player.coastDiningSeat);
     if(!equipped || player.coastBedRest || player.coastBedRise || player.coastFireSeat || player.coastDiningSeat)return null;
     carry.heading=player.heading;carry.began=now;return carry;
   }};
@@ -421,7 +434,7 @@ export function mountShoreAngling(T,scene,world,M,terrain,keep,trial,pantry,sign
     use:player && !player.coastBedRest && nearWater(player)?()=>act('line-aim'):undefined,
     canRelease:()=>!!player && nearWater(player) && !!effects.releaseWater(player),
     released:id=>{if(player && nearWater(player))effects.release(id,player,footHeight(player));}
-  }));
+  }),()=>act('line-aim'));
   const footHeight=p=>terrain.walkY?terrain.walkY(p.x,p.z):
     (M.harbourDeckY(M.pierAtZ(h,p.z),p.x,p.z)??terrain.surfaceY(p.x,p.z));
   const pointAtShop=p=>Math.abs(p.x-shop.x)<shop.width*.5+16 && p.z>shop.z+shop.depth*.5-3 && p.z<shop.z+shop.depth*.5+90;
@@ -679,7 +692,7 @@ export function mountShoreAngling(T,scene,world,M,terrain,keep,trial,pantry,sign
       effects.awardFrame(now);
     }else effects.swimAway(now);
     const leader=landed?{x:animal.position.x,y:animal.position.y,z:-animal.position.z,landed:true}:cast?.float||cast;
-    const walking=carry.frame(p,!!(aim||cast||landed),now);
+    const walking=carry.frame(p,!!(aim||cast||landed),now,nearWater(p));
     gear.draw(p,feet,gesture||walking,leader,t,cast?.fight?.tension||(cast?.phase==='bite'?.75:0),cast?.phase,env,now);
   }
   return {near,act,update};

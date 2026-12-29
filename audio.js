@@ -132,6 +132,21 @@
       wake: () => { [64, 67, 72].forEach((n, i) => tone(N(n), 0.14, { type: 'sine', vol: 0.1, delay: i * 0.1 })); },
       die: () => { [64, 63, 62, 55].forEach((n, i) => tone(N(n), 0.5, { type: 'triangle', vol: 0.12, delay: i * 0.4 })); },
       love: () => { [76, 79, 83, 88].forEach((n, i) => tone(N(n), 0.22, { type: 'sine', vol: 0.12, delay: i * 0.12 })); },
+      // Nonmusical tackle foley. The ratchet, wet line and flexing cane use the
+      // same effects bus and volume control as the recorded shoreline contacts.
+      'coast-fish-cast': () => noise(.19,{filter:'bandpass',freq:1800,freqEnd:5100,vol:.14}),
+      'coast-fish-wind': () => {
+        for(const delay of [0,.045,.089,.131])noise(.025,{delay,filter:'bandpass',freq:2300,freqEnd:900,vol:.18});
+      },
+      'coast-fish-ease': () => noise(.16,{filter:'bandpass',freq:3900,freqEnd:1450,vol:.11}),
+      'coast-fish-strain': () => {
+        noise(.13,{filter:'bandpass',freq:910,freqEnd:1420,vol:.17});
+        tone(153,.11,{type:'sawtooth',slide:49,vol:.023});
+      },
+      'coast-fish-hook': () => {noise(.06,{filter:'highpass',freq:4900,vol:.14});void coastalStep('splash').catch(()=>{});},
+      'coast-fish-splash': () => {void coastalStep('splash').catch(()=>{});},
+      'coast-fish-lost': () => noise(.09,{filter:'bandpass',freq:3300,freqEnd:720,vol:.22}),
+      'coast-fish-win': () => {noise(.18,{filter:'bandpass',freq:950,freqEnd:3400,vol:.09});},
       tick: () => tone(N(96), 0.03, { type: 'square', vol: 0.04 }),
     };
     // Six pairs of real surface contacts are loaded only while walking the private coast.

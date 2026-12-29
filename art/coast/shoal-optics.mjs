@@ -38,7 +38,7 @@ function bodyProfile(shape,form){
 // Use apparent underwater depth for the silhouette, and compare it against
 // the first water surface on that viewing ray. This lets the opaque offshore
 // batch keep writing depth, while piers, rocks and hulls still hide the fish.
-const waterProjection=`
+export const waterProjection=`
   #include <project_vertex>
   vec4 swimWorld=modelMatrix*instanceMatrix*vec4(transformed,1.);
   float column=max(0.,2.2-swimWorld.y);
@@ -102,6 +102,7 @@ export function makeSwimmers(T,keep,capacity){
         float shoulder=smoothstep(-.83,-.31,fishSkin.x)*(1.-smoothstep(.47,.94,fishSkin.x));
         float scaleBand=(1.-smoothstep(.10,.61,abs(flank-.32)))*shoulder;
         float roll=.32+.68*smoothstep(.08,.93,abs(fishLight.x)*.67+fishLight.y*.46);
+        float bottomShadow=step(7.5,fishSkin.w);
         float dusty=1.-step(.5,abs(fishSkin.w-1.));
         float mantle=1.-step(.5,abs(fishSkin.w-2.));
         float silver=1.-step(.5,abs(fishSkin.w-3.));
@@ -116,6 +117,8 @@ export function makeSwimmers(T,keep,capacity){
         vec3 moon=mix(vec3(.011,.026,.034),vec3(.125,.210,.219),
           clamp((scaleBand*.92+.15*fishSkin.z)*(.56+.44*roll),0.,1.));
         diffuseColor.rgb=mix(skin,moon,shoalNight)*(1.-.13*shoalOvercast);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.027,.081,.074),bottomShadow);
+        diffuseColor.a*=mix(1.,.32,bottomShadow);
         diffuseColor.a*=mix(.57,.92,smoothstep(.12,.72,fishLight.z))
           *(.81+.19*shoulder);
       `);
