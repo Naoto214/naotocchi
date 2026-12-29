@@ -1,0 +1,106 @@
+{
+  "trusted": 21,
+  "operations": [
+    {
+      "action": "市場でアジを1尾買う",
+      "tickets": 1,
+      "items": {
+        "bought|aji": 1
+      },
+      "fireSeat": false,
+      "gesture": null
+    },
+    {
+      "action": "調理中に取り消す",
+      "tickets": 1,
+      "items": {
+        "bought|aji": 1
+      },
+      "fireSeat": true,
+      "gesture": null
+    },
+    {
+      "action": "木串で焼き、お皿を受け取る",
+      "tickets": 1,
+      "items": {
+        "grill|aji": 1
+      },
+      "fireSeat": true,
+      "gesture": null
+    },
+    {
+      "action": "食べる前に取り消す",
+      "tickets": 1,
+      "items": {
+        "grill|aji": 1
+      },
+      "fireSeat": true,
+      "gesture": null
+    },
+    {
+      "action": "一度だけ保存失敗を再現",
+      "tickets": 1,
+      "items": {
+        "grill|aji": 1
+      },
+      "fireSeat": true,
+      "gesture": null
+    },
+    {
+      "action": "焚き火の席で一食だけ食べる",
+      "tickets": 1,
+      "items": {},
+      "fireSeat": true,
+      "gesture": "eat"
+    }
+  ],
+  "errors": [],
+  "frames": [
+    {
+      "age": 657,
+      "head": 0.3534676001148058,
+      "seat": true,
+      "bagOpen": false,
+      "rodVisible": false
+    },
+    {
+      "age": 2905,
+      "head": 0.18,
+      "seat": true,
+      "bagOpen": false,
+      "rodVisible": false
+    },
+    {
+      "age": 3013,
+      "head": 0.18,
+      "seat": true,
+      "bagOpen": false,
+      "rodVisible": false
+    },
+    {
+      "age": 3206,
+      "head": 0.18,
+      "seat": true,
+      "bagOpen": false,
+      "rodVisible": false
+    },
+    {
+      "age": 3945,
+      "head": 0.18,
+      "seat": true,
+      "bagOpen": false,
+      "rodVisible": false
+    },
+    {
+      "age": 4705,
+      "head": 0.18,
+      "seat": true,
+      "bagOpen": false,
+      "rodVisible": false
+    }
+  ],
+  "scope": "Fresh private shoreline save, Linux Chromium, 390×844 touchscreen profile with a 220×235 game viewport and software WebGL. Entered fixture positions for counter and hearth. All menu choices use real touch input.",
+  "injectedFailure": "One localStorage write in the disposable browser raised QuotaExceededError before it could mutate the saved meal. After displaying the failure, the UI let the player try again.",
+  "poseSample": "Head joint X rotation, radians, recorded after real game frames. The fire seat persisted throughout, including after the end of the bite.",
+  "photo": "sea-v49-fire-meal.webp"
+}
