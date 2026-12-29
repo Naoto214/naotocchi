@@ -156,7 +156,7 @@ export function strandRest(T,face,chair,bench=false) {
       quad(edge(j,y,z),edge(j+1,y,z),edge(j+1,ny,nz),edge(j,ny,nz),colors[j]);
     }
   }else{
-    const pos=(x,t)=>[x,.014+.015*Math.cos(t*12)*Math.abs(x)+.012*Math.sin(t*13+x*2),t];
+    const pos=(x,t)=>[x*1.30,.014+.015*Math.cos(t*12)*Math.abs(x)+.012*Math.sin(t*13+x*2),t*1.29];
     const knots=[-.43,-.365,-.343,-.303,-.283,-.254,.255,.279,.305,.349,.372,.429];
     for(let j=1;j<knots.length;j++)for(let k=0;k<3;k++){
       const x=-.24+.16*k;

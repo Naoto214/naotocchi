@@ -12,7 +12,7 @@ import {configureHomeCamera,rotateWheelPoint,homeTrailPartition,homePartitionHei
 // ・WebGL が つかえない / context lost のときは すぐ 2D に もどる(その あとは この あそびの あいだ ずっと 2D)。
 // ・座標: せかいの (x, z) → three の (x, y, -z)。カメラは 2D と おなじ ピンホール(焦点 0.95W・地平線 30%・水平)。
 import { paintHarborSign } from './art/coast/seaside-lettering.mjs';
-import { coastBedPortrait, applyCoastActivityPose, settleOnBed } from './art/coast/bed-rest.mjs';
+import { coastBedPortrait, coastBedTile, coastRestProgress, coastRestSurface, applyCoastActivityPose, settleOnBed } from './art/coast/bed-rest.mjs';
 import {projectHomeOcclusion} from './home-occlusion.mjs';
 import * as THREE from './vendor/three-0.170.0/three.module.min.js';
 import { createSoftwareRenderer } from './world-software.mjs';
@@ -2601,6 +2601,15 @@ function create3DRenderer(M, o, onLost) {
             if(hanging)beam(x+sd*width*.32-1,bar+9,z+4,5,3,14,'#846646');
           }
         }
+        if(decoratedHarbor && /食堂/.test(text)){
+          // A short split noren hangs beneath the eave, above the window.
+          beam(x,y-height/2-2,z,width+15,3,4,'#946a49');
+          for(let i=-1;i<=1;i++){
+            const panelX=x+i*width*.31,drop=i===0?13:16;
+            beam(panelX,y-height/2-drop-1,z,width*.30,drop,2.6,'#a35d48');
+            beam(panelX,y-height/2-drop+1,z-1.5,width*.26,1.6,1,'#ead6ac');
+          }
+        }
         const plate=keep(new THREE.PlaneGeometry(width,height));
         for(const side of [-1,1]) {
           const face=new THREE.Mesh(plate,material);
@@ -2710,7 +2719,7 @@ function create3DRenderer(M, o, onLost) {
         beam(windowX,75,front-4,f.width*.35,70,6,trim);
         beam(windowX,80,front-8,f.width*.35-9,60,3,'#8eb1ae');
         for(let i=0;i<8;i++) beam(f.x+(i-3.5)*f.width/8,eave-10,front-10,f.width/8,5,28,i%2?cream:f.roof);
-        putSign(decoratedHarbor && f.use==='hut'?'浜の食堂':f.label,windowX,eave-38,front-12,decoratedHarbor?119:100);
+        putSign(decoratedHarbor && f.use==='hut'?'波音食堂':f.label,windowX,eave-38,front-12,decoratedHarbor?119:100);
       }
       if(roomStandIns){
         const stockMaterial=keep(new THREE.MeshLambertMaterial({color:0xffffff}));
@@ -2915,29 +2924,42 @@ function create3DRenderer(M, o, onLost) {
     if (cp && ci && cp.present(a, { ...ci, groundY: wy })) {
       m.visible = false;
       const fp = cp.footprint(a);
-      if(a.coastFireSeat)a.coastFireSeat.pose(cp.instanceOf(a),wy,animLv===0);
+      if(a.coastDiningSeat || a.coastFireSeat)(a.coastDiningSeat || a.coastFireSeat).pose(cp.instanceOf(a),wy,animLv===0);
       if(a.coastBedRest || a.coastBedRise?.rest){
-        settleOnBed(THREE,cp.instanceOf(a),a.coastBedRest||a.coastBedRise.rest,a,performance.now(),
-          animLv===0,a.coastBedRise?.began);
+        const rest=a.coastBedRest||a.coastBedRise.rest, surface=coastRestSurface(rest,b.terr);
+        settleOnBed(THREE,cp.instanceOf(a),rest,a,performance.now(),animLv===0,a.coastBedRise?.began,surface,wy,b.terr);
         // A small contact patch follows the quilt while the room's sunlight
         // still casts the long shadow. Nothing is left in the walking aisle.
         if(a.coastBedRest && !a.coastBedRise && performance.now()-a.coastBedRest.began>550 && b.shadows.count<256){
           const bed=a.coastBedRest.fixture;
           if(fp){
-            tmp.position.set(bed.x,49.6,-bed.z);tmp.rotation.set(0,0,0);
+            tmp.position.set(bed.x,surface+.12,-bed.z);tmp.rotation.set(0,0,0);
             tmp.scale.set(Math.min(bed.width*.43,fp.w*.44),1,Math.min(bed.depth*.42,fp.d*.42));
             tmp.updateMatrix();b.shadows.setMatrixAt(b.shadows.count++,tmp.matrix);
           }
         }
         return t;
       }
-      if (fp) { const seat=a.coastFireSeat?.seat;tmp.position.set(seat?.x??a.x,seat?.y??wy,-(seat?.z??a.z)); tmp.rotation.set(0, 0, 0); const k = fp.hover > 0 ? 0.7 : 1; tmp.scale.set(Math.max(fp.w, fp.d) * 0.42 * k, 1, Math.min(fp.w, fp.d) * 0.42 * k + M.ACTOR_SIZE * 0.04); tmp.updateMatrix(); if (b.shadows.count < 256) b.shadows.setMatrixAt(b.shadows.count++, tmp.matrix); }
+      if (fp) { const seat=(a.coastDiningSeat || a.coastFireSeat)?.seat;tmp.position.set(seat?.x??a.x,seat?.y??wy,-(seat?.z??a.z)); tmp.rotation.set(0, 0, 0); const k = fp.hover > 0 ? 0.7 : 1; tmp.scale.set(Math.max(fp.w, fp.d) * 0.42 * k, 1, Math.min(fp.w, fp.d) * 0.42 * k + M.ACTOR_SIZE * 0.04); tmp.updateMatrix(); if (b.shadows.count < 256) b.shadows.setMatrixAt(b.shadows.count++, tmp.matrix); }
       return t;
     }
     let tx = a.expr && a.expr.asset ? actorTexture(a) : glyph || actorTexture(a);
-    if(a.coastBedRest){
+    if(a.coastBedRest?.kind==='bed'){
       const portrait=coastBedPortrait(typeof C3.playerKey==='function'?C3.playerKey():'');
-      if(portrait)tx=pngTexture(portrait)||tx;
+      if(portrait){
+        const cached=m.userData.bedPortrait;
+        const cell=cached?.portrait===portrait?cached.cell:coastBedTile(portrait);
+        if(!cached || cached.portrait!==portrait)m.userData.bedPortrait={portrait,cell};
+        const sheet=cell && pngTexture(cell.asset);
+        if(sheet){
+          if(sheet.portrait!==portrait){
+            sheet.tex.repeat.set(cell.width,cell.height);
+            sheet.tex.offset.set(cell.u,cell.v);
+            sheet.aspect=1;sheet.pad=cell.pad;sheet.portrait=portrait;
+          }
+          tx=sheet;
+        }
+      }
     }
     if (tx && m.userData.tex !== tx) { m.material.map = tx.tex; m.material.needsUpdate = true; m.userData.tex = tx; }
     const size = M.ACTOR_SIZE, facing = M.facingOf(a.heading || 0, yaw);
@@ -2946,13 +2968,21 @@ function create3DRenderer(M, o, onLost) {
     m.position.set(a.x, wy + lift - (tx ? tx.pad * size : 0), -a.z); m.rotation.set(0, -yaw, 0);
     m.scale.set(facing === 'left' ? -w : w, size * (facing === 'back' ? 0.95 : 1), 1);
     m.material.color.setScalar(light); m.visible = true;
-    if(a.coastFireSeat){
-      const seat=a.coastFireSeat.seat;
+    if(a.coastDiningSeat || a.coastFireSeat){
+      const seat=(a.coastDiningSeat || a.coastFireSeat).seat;
       m.position.set(seat.x,seat.y,-seat.z);m.scale.y*=.79;
     }
-    if(a.coastBedRest){
-      const bed=a.coastBedRest.fixture;
-      m.position.set(bed.x,48,-bed.z);m.rotation.z=-.19;m.scale.y*=.75;
+    const rest=a.coastBedRest||a.coastBedRise?.rest;
+    if(rest){
+      const phase=coastRestProgress(rest,performance.now(),animLv===0,a.coastBedRise?.began);
+      const weight=phase*phase*(3-2*phase), seat=rest.fixture;
+      const sitting=rest.kind==='chair'||rest.kind==='bench',tilt=rest.kind==='mat'?-.61:0;
+      // The approved sleeping art already contains its posture and proportions.
+      const lift=coastRestSurface(rest,b.terr)-(tx?.pad||0)*size+Math.abs(Math.sin(tilt))*w*.35;
+      m.position.set(a.x+(seat.x-a.x)*weight,m.position.y+(lift-m.position.y)*weight,
+        -a.z+(a.z-seat.z)*weight);
+      m.rotation.z=tilt*weight;
+      if(sitting)m.scale.y*=1-.09*weight;
       return t;
     }
     tmp.position.set(a.x, wy, -a.z); tmp.rotation.set(0, 0, 0); tmp.scale.set(size * 0.32, 1, size * 0.14); tmp.updateMatrix();
@@ -3195,7 +3225,25 @@ function create3DRenderer(M, o, onLost) {
       root.rotation.set(swell*.004*Math.sin(t*.9),motion?.yaw??Math.PI/2,swell*.007*Math.sin(t*.72),'YXZ');
       brow.visible=!motion || speed===0; wake.visible=speed>.04;foam.opacity=speed*(.38+.06*Math.sin(t*4));
     }
-    const c = view.camera, env = view.env || {}, mood = view.mood || {};
+    let c=view.camera;
+    const env=view.env||{},mood=view.mood||{};
+    const resting=view.player.coastBedRest||view.player.coastBedRise?.rest;
+    let roomAnchor=view.player;
+    if(resting?.kind){
+      // Follow the reclining body without taking the orbit gesture away from the player.
+      const rising=view.player.coastBedRise,stamp=now??performance.now();
+      const phase=coastRestProgress(resting,stamp,animLv===0,rising?.began);
+      const weight=phase*phase*(3-2*phase),seat=resting.fixture;
+      const inBed=resting.kind==='bed';
+      const initialYaw=resting.viewYaw??c.yaw;
+      // A three-quarter view of the blanket keeps the sunlit horizon and the resting face together.
+      const targetYaw=inBed?1.69:resting.kind==='mat'?-Math.PI/2+(Math.cos(seat.yaw)<0?.63:-.63):initialYaw;
+      const yawOffset=Math.atan2(Math.sin(targetYaw-initialYaw),Math.cos(targetYaw-initialYaw));
+      const pitchOffset=inBed?.17-(resting.viewPitch??0):resting.kind==='mat'?-.13:-.035;
+      c={...c,x:c.x+(seat.x-view.player.x)*weight,z:c.z+(seat.z-view.player.z)*weight,
+        yaw:c.yaw+yawOffset*weight,pitch:Math.max(-1.1,Math.min(1.28,(c.pitch||0)+pitchOffset*weight))};
+      if(inBed)roomAnchor={x:view.player.x+(seat.x-view.player.x)*weight,z:view.player.z+(seat.z-view.player.z)*weight};
+    }
     // Preserve portrait framing. Above 3:2 keep the vertical frustum instead of
     // narrowing it with W; wider canvases reveal more scenery on either side.
     // The existing off-axis horizon/feet anchors provide the box-garden view.
@@ -3229,7 +3277,7 @@ function create3DRenderer(M, o, onLost) {
       if(occupiedCoast && !view.sailing && !view.diving){
         for(const {interior} of built.roomRoofs){
           if(!interior)continue;
-          roomEye=coastalRoomEye(interior,view.player,c.yaw,pitch,eyeInRoom,!!world.harbour.artStudy.coastLiving);
+          roomEye=coastalRoomEye(interior,roomAnchor,c.yaw,pitch,eyeInRoom,!!world.harbour.artStudy.coastLiving);
           if(roomEye){roomId=interior.spot;break;}
         }
         const court=world.harbour.artStudy.beaconCourt;

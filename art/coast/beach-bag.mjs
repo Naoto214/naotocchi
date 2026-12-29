@@ -1,9 +1,13 @@
-import {fish,finds,item,sourceName,privatePantry,operationId,fishHabitats} from './beach-pantry.mjs';
+import {fishSketch as fishPortrait,renderFishBook} from './fish-journal.mjs';
+import {houseMenu,litterIds,fish,finds,item,sourceName,privatePantry,operationId,fishHabitats} from './beach-pantry.mjs';
 
-const titles={bag:'もちもの',dex:'浜の魚図鑑',market:'魚市場',seller:'浜の魚屋さん',exchange:'浜のおとどけ',rps:'魚屋さんとじゃんけん',fillet:'魚市場の調理台',grill:'浜の焚き火',dining:'海の家の食堂',rod:'しおかぜ釣具店'};
-const seasons={spring:'春',summer:'夏',autumn:'秋',fall:'秋',winter:'冬'},times={day:'昼',morning:'朝',evening:'夕方',night:'夜'};
+const titles={wallet:'浜券のさいふ',cleanup:'浜そうじ回収所',bag:'もちもの',dex:'浜の魚図鑑',market:'魚市場',seller:'浜の魚屋さん',exchange:'浜のおとどけ',rps:'魚屋さんとじゃんけん',fillet:'魚市場の調理台',grill:'浜の焚き火',dining:'海の家の食堂',rod:'しおかぜ釣具店'};
 const instructions='浜券は海辺のお金。魚市場の外、競り場の「じゃんけん」の旗が魚屋さんの目印だよ。勝つと1枚。貝や漂着物も届けられるよ。';
 const css=`
+.fish-book-filters{display:flex;gap:5px}.fish-book-filters button{flex:1}.beach-sheet .fish-book-filters [aria-pressed=true]{background:#315954;color:white}
+.fish-book-list details{border-bottom:1px solid #cfc6ae}.fish-book-list summary{display:flex;align-items:center;gap:9px;padding:8px 3px;min-height:46px;cursor:pointer}.fish-book-list summary::after{content:'⌄';margin-left:auto;color:#526b61}.fish-book-list details[open] summary::after{content:'⌃'}
+.fish-book-list summary strong,.fish-book-list summary small{display:block}.fish-book-list summary small{font-size:12px;color:#596a60;font-weight:400}.fish-book-page{background:#edeedc;border-radius:8px;margin-bottom:8px;padding:10px;font-size:14px}.fish-book-page canvas{margin:auto}.fish-book-page p+p{margin-top:6px}
+
 dialog.beach-sheet{color:#313d37;background:#fff9ec;border:1px solid #d4c5a8;border-radius:18px;padding:0;width:min(88vw,390px);max-height:min(78dvh,620px);box-shadow:0 14px 56px #152d3c44;font:inherit;overscroll-behavior:contain}
 dialog.beach-sheet.beach-cooking{inset:auto 0 max(10px,env(safe-area-inset-bottom)) 0;margin:0 auto;max-height:43dvh}
 dialog.beach-cooking::backdrop{background:#12291e08}
@@ -29,32 +33,6 @@ function element(tag,text,className){
   if(text!=null)el.textContent=text;
   if(className)el.className=className;
   return el;
-}
-function fishPortrait(id){
-  const c=element('canvas');c.width=100;c.height=66;c.style.width='48px';c.style.height='32px';
-  const g=c.getContext('2d');
-  if(!g)return element('i',fish[id].icon);
-  const depth=({suzuki:8,kisu:6,hirame:9,mebaru:16,kasago:16,kawahagi:18,kurodai:15})[id]||11;
-  g.fillStyle=fish[id].color;
-  const poly=(p)=>{g.beginPath();for(const [x,y] of p)g.lineTo(x,y);g.closePath();g.fill();};
-  if(id==='ika'){
-    g.beginPath();g.moveTo(8,33);g.quadraticCurveTo(27,8,62,23);g.quadraticCurveTo(80,32,60,44);g.quadraticCurveTo(27,55,8,33);g.fill();
-    poly([[19,31],[26,11],[51,22]]);poly([[20,34],[28,54],[53,43]]);
-    g.strokeStyle=fish[id].color;g.lineWidth=3;
-    for(let i=0;i<6;i++){g.beginPath();g.moveTo(56,27+i*2);g.quadraticCurveTo(73,23+i*4,86+(i%2)*5,25+i*3);g.stroke();}
-  }else{
-    poly([[30,32],[7,18],[14,32],[7,47]]);g.beginPath();g.ellipse(53,33,33,depth,0,0,Math.PI*2);g.fill();
-    poly([[35,34-depth],[45,16-depth*.45],[65,33-depth]]);
-    if(['saba','kurodai','kasago','hirame'].includes(id)){
-      g.fillStyle=id==='kasago'?'#e6ad7f':'#485f56';
-      for(let i=0;i<6;i++){g.beginPath();g.ellipse(35+i*5,32-depth*.43+(i%2)*2,id==='hirame'?1.6:1.1,id==='hirame'?1.5:3.2,-.47,0,Math.PI*2);g.fill();}
-      g.fillStyle=fish[id].color;
-    }
-    if(id==='mebaru'||id==='kasago')for(let i=0;i<6;i++)poly([[34+i*4,22],[36+i*4,11+i%2*2],[41+i*4,22]]);
-    g.strokeStyle='#d7d5a9';g.lineWidth=2;g.beginPath();g.moveTo(28,34);g.quadraticCurveTo(51,39,78,35);g.stroke();
-  }
-  g.fillStyle='#efddaa';g.beginPath();g.arc(id==='ika'?62:75,29,id==='mebaru'?5:3.8,0,7);g.fill();
-  g.fillStyle='#25362e';g.beginPath();g.arc(id==='ika'?63:76,29,2.4,0,7);g.fill();return c;
 }
 // The beach notebook uses the outlines that the player saw on the strand:
 // the pink hinge, the polished cowrie slit and the scallop's fan of ribs.
@@ -130,7 +108,7 @@ export function openBeachSheet(start,options={}){
       busy=true;
       const receipt=await pantry.commit(op,token);
       busy=false;
-      if(receipt.ok)done?.();
+      if(receipt.ok && !closed && !options.signal?.aborted)done?.();
       if(closed)return;
       notice=receipt.message;
       page='receipt';render();
@@ -162,6 +140,7 @@ export function openBeachSheet(start,options={}){
       msg('この端末の試遊室に保存される、海辺のもちもの。');
       action('📖 魚図鑑をひらく',()=>navigate('dex'));
       if(options.landmarks?.length && options.guide)action('浜の案内をひらく',()=>navigate('directions'));
+      action('浜券の使い方・出入りをみる',()=>navigate('wallet'));
       row('🎟️','浜券 × '+bag.tickets,'魚市場と海の家で使えるよ。市場の海側、競り場の「じゃんけん」の旗にいる魚屋さんに、貝や釣った魚を届けてね。');
       if(bag.rod){
         row('🎣','貸し竿 × 1','魚影の見える砂浜・磯・桟橋へ持って行こう。返却は、浜辺の家と桟橋の間のしおかぜ釣具店へ。');
@@ -174,31 +153,63 @@ export function openBeachSheet(start,options={}){
         const species=id.split('|')[1],raw=!!it.source;
         const icon=raw?fishPortrait(species):['takara','sakura','hotate'].includes(id)?findPortrait(id):it.icon;
         row(icon,it.name+' × '+n,(it.source?it.source+'魚。':'')+it.note);
-        if(/^(grill|fillet)\|/.test(id))action(it.name+'を食べる',()=>confirm(it.name+'を1食たべる',{kind:'eat',id},options.onEat));
+        if(it.edible)action(it.name+'を食べる',()=>confirm(it.name+'を1食たべる',{kind:'eat',id},options.onEat));
       }
       return;
     }
     if(page==='dex'){
-      const count=Object.keys(bag.dex).length;
-      msg('釣った魚 '+count+' / '+Object.keys(fish).length+' 種。食べたり交換したあとも、ここに残るよ。');
-      for(const [id,sp] of Object.entries(fish)){
-        const e=bag.dex[id];
-        if(!e){row('〰️','まだ釣っていない魚',sp.note);continue;}
-        const first=e.first?'初めて '+new Date(e.first).toLocaleDateString('ja-JP')+'、'+e.place+'（'+(seasons[e.season]||'季節不明')+'・'+(times[e.time]||'時刻不明')+'）。':'以前の浜の手帳に記録あり。初めての日付は未記録。';
-        row(fishPortrait(id),sp.name+'　'+e.count+'回'+(e.best?'・最大 '+e.best+'cm':'・長さは未記録'),first+(fishHabitats[e.habitat]?'魚がいた場所は'+fishHabitats[e.habitat]+'。':'')+sp.note);
+      renderFishBook(main,bag,fish,fishHabitats,options.environment,()=>action('もちものに戻る',()=>navigate('bag')));return;
+    }
+    if(page==='wallet'){
+      row('🎟️','浜券 '+bag.tickets+'枚','はじめは2枚。海辺の魚市場と食堂で使うよ。');
+      msg('魚は1〜3枚。塩焼きは2枚から。魚をさばく、焚き火で焼く、竿を借りるのは無料だよ。');
+      msg('0枚でも大丈夫。浜そうじのごみと貝はひとつ1枚。じゃんけんは勝つと1枚。釣った魚は魚屋さんで1〜3枚になるよ。');
+      if(bag.purse?.length){
+        main.append(element('b','さいきんの出入り'));
+        for(const entry of [...bag.purse].reverse())msg(entry.label+'　'+(entry.delta>0?'＋':'−')+Math.abs(entry.delta)+'枚');
       }
+      if(options.guide && options.landmarks?.length)action('浜の案内をひらく',()=>navigate('directions'));
       action('もちものに戻る',()=>navigate('bag'));return;
     }
-    if(page==='market'||page==='dining'){
-      msg(page==='market'?'氷の上の魚を選んでね。持ち帰って料理できるよ。':'浜の塩焼き定食。食べていくか、包んでもらうか選べるよ。');
-      for(const [id,sp] of Object.entries(fish)){
-        const price=page==='market'?sp.price:sp.price+1;
-        row(fishPortrait(id),sp.name+(page==='dining'?'の塩焼き':'')+'　浜券 '+price+'枚',sp.note);
-        if(page==='market')action(sp.name+'を選ぶ',()=>confirm(sp.name+'を浜券'+price+'枚で買う',{kind:'buy',species:id}));
-        else{
-          const choices=element('div',null,'beach-choices');main.append(choices);
-          for(const eatHere of [true,false])action(eatHere?'ここで食べる':'持ち帰る',()=>confirm(sp.name+'の塩焼きを浜券'+price+'枚で'+(eatHere?'食べる':'持ち帰る'),{kind:'order',species:id,eatHere},eatHere?options.onEat:null),choices);
+    if(page==='cleanup'){
+      const quantities=litterIds.map(id=>bag.items[id]||0),total=quantities.reduce((a,b)=>a+b,0);
+      msg('浜辺に流れついたものを仕分けてね。びん・糸巻き・空き缶はひとつ浜券1枚。貝は持って帰れるよ。');
+      for(const [i,id] of litterIds.entries())row(finds[id].icon,finds[id].name+' × '+quantities[i],['ガラスのかご','漁具のかご','金物のかご'][i]);
+      if(total)action('まとめて '+total+'個 届ける',()=>confirm(total+'個を届けて浜券'+total+'枚を受け取る',{kind:'cleanup',quantities}));
+      else msg('今は空っぽ。波打ち際でびんや空き缶を探してみよう。もちものの「浜の案内」から方角がわかるよ。');
+      return;
+    }
+    if(page==='market'){
+      msg('氷の上の魚を選んでね。持ち帰って料理できるよ。');
+      const nearest=options.featured,order=nearest?[nearest,...Object.keys(fish).filter(id=>id!==nearest)]:Object.keys(fish);
+      for(const id of order){
+        const sp=fish[id],detail=id===nearest?'目の前の木箱にいるよ。'+sp.note:sp.note;
+        row(fishPortrait(id),sp.name+'　浜券 '+sp.price+'枚',detail);
+        action(sp.name+'を選ぶ',()=>confirm(sp.name+'を浜券'+sp.price+'枚で買う',{kind:'buy',species:id}));
+      }
+      return;
+    }
+    if(page==='dining'||page==='grilled-menu'){
+      if(options.atTable && options.served)action('最後のひとくちを味わう',()=>{options.finishMeal?.();dialog.close();});
+      if(options.atTable)action('ごちそうさま・席を立つ',()=>{options.leaveTable?.();dialog.close();});
+      function offer(species,recipe,price,detail){
+        const dish=item(recipe+'|'+species);
+        row(dish.icon,dish.name+'　浜券 '+price+'枚',detail);
+        const choices=element('div',null,'beach-choices');main.append(choices);
+        if(bag.tickets<price){msg('あと'+(price-bag.tickets)+'枚。浜そうじやじゃんけんで集められるよ。');return;}
+        for(const eatHere of (options.nearTable===false&&!options.atTable?[false]:[true,false])){
+          const where=eatHere?'席で食べる':'持ち帰る';
+          action(where,()=>confirm(dish.name+'を浜券'+price+'枚で'+where,{kind:'order',species,recipe,eatHere},
+            eatHere?()=>{if(options.onDine){options.onDine(recipe,species);dialog.close();}else options.onEat?.();}:undefined),choices);
         }
+      }
+      if(page==='dining'){
+        msg(options.nearTable===false&&!options.atTable?'こちらはお弁当のお渡し口。中で食べるなら、窓辺の丸いテーブルへどうぞ。':'波音食堂　おしながき。窓辺の席でいただく？　お弁当にする？');
+        for(const course of houseMenu)offer(course.species,course.recipe,course.price,course.detail);
+        action('ほかの魚の塩焼きをみる',()=>navigate('grilled-menu'));
+      }else{
+        for(const [id,sp] of Object.entries(fish))offer(id,'grill',sp.price+1,sp.note);
+        action('食堂の献立に戻る',()=>navigate('dining'));
       }
       return;
     }
@@ -251,7 +262,13 @@ export function openBeachSheet(start,options={}){
                 button.textContent='焼けた魚を受け取る';button.disabled=false;button.onclick=done;
               },850);
             });
-          }else button=action('身を切り分ける',change({kind:'cook',id,recipe},options.onServe));
+          }else button=action('身を切り分ける',()=>{
+            if(options.canAct&&!options.canAct()){dialog.close();return;}
+            button.disabled=true;button.textContent='まな板の上で切り分けているよ';
+            options.slice?.();
+            const done=change({kind:'cook',id,recipe},options.onServe);
+            setTimeout(()=>{if(!closed&&revision===stamp)done();},780);
+          });
           button.disabled=true;setTimeout(()=>{if(!closed&&revision===stamp)button.disabled=false;},650);
           action('調理をやめる',()=>navigate(recipe));
         });

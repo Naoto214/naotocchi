@@ -1328,6 +1328,10 @@
     }
     // 小さな キノコ 1 本(くき + かさ)。ふんで とおれる 大きさ(たかさ 26 まで)
     function smallMushroom(dx, dz, capR, h, capShape) { return [{ shape: 'stem', r: capR * 0.42, h, y: 0, dx, dz }, { shape: capShape, r: capR, sy: 0.6, y: h, dx, dz }]; }
+    function palmHeight(size,big,v,coastal) {
+      return Math.max(coastal?ACTOR_SIZE*(2.7+1.65*v):OBJ3D_HEAD+40,
+        size*(big?.95:.8)*(.9+v*.25));
+    }
     function parts3d(type, o, H, halfW, size, ctx) {
       const r = o ? Math.max(o.hw, o.hd) : halfW * 0.3;
       const below = (rad, y) => (y < OBJ3D_HEAD ? Math.min(rad, r + 10) : rad);   // あたまより 下は あたり + 10 まで
@@ -1693,7 +1697,7 @@
         case 'fence': { const n = Math.max(2, Math.round(bw / 50)), h = sm.low ? 24 : Math.min(60, size * 0.35), out = [{ shape: 'rail', len: bw * 2, r: 3, y: h - 6, ang, side: 0, color: c }]; if (!sm.low) out.push({ shape: 'rail', len: bw * 2, r: 3, y: h * 0.5, ang, side: 0, color: c }); for (let i = 0; i < n; i++) { const t = (i / (n - 1) - 0.5) * 2 * (bw - 4); out.push({ shape: 'wpost', r: 4, h, y: 0, dx: Math.sin(ang) * t, dz: Math.cos(ang) * t, color: c }); } return out; }
         case 'palm': {   // Art Direction v1: 明るい 黄緑の 大きな は 5〜8 まい(放射状・たれる)、ふとめで すこし 曲がった 幹(2 段)、高さ ばらつき。海岸 / さばくの 目じるし
           const coastal = ctx?.prof === REGION3D.sea || ctx?.prof === REGION3D.jungle;
-          const v = (ctx && ctx.v) || 0, h = Math.max(coastal ? ACTOR_SIZE*(2.7+1.65*v) : OBJ3D_HEAD + 40, size * (sm.big ? 0.95 : 0.8) * (0.9 + v * 0.25)), pr = Math.min(Math.max(r, coastal ? 13 : 10), coastal ? 20 : 15), bend = 0.18 + v * 0.2, bx = Math.sin(v * 6.28) * pr * 2.2 * bend * 4, bz = Math.cos(v * 6.28) * pr * 2.2 * bend * 4;
+          const v = (ctx && ctx.v) || 0, h = palmHeight(size,sm.big,v,coastal), pr = Math.min(Math.max(r, coastal ? 13 : 10), coastal ? 20 : 15), bend = 0.18 + v * 0.2, bx = Math.sin(v * 6.28) * pr * 2.2 * bend * 4, bz = Math.cos(v * 6.28) * pr * 2.2 * bend * 4;
           const jointY = h * 0.5, rise = h - jointY, reach = Math.hypot(bx, bz);
           // 上段は継ぎ目を原点にして、葉の中心までの長さと傾きを求める。
           const out = [
@@ -2687,6 +2691,10 @@
           x:670,z:4450,rack:{x:market.x-market.width/2-(livingMarket?36:75),z:market.z-market.depth/2+(livingMarket?58:90),width:54,depth:150}};
         if (artStudy.harborLife && query.get('coastLiving') === '1') {
           artStudy.coastLiving = true;
+          const hut=facilities.find(f=>f.spot==='hut');
+          const table={x:hut.x-hut.width/2+53,z:hut.z-5};
+          artStudy.supper={room:hut.spot,table,seat:{x:table.x+2,z:table.z+58}};
+          artStudy.cleanup={x:shoreX(world,4290)+110,z:4290,yaw:-1.02};
           artStudy.tackleShop={x:934,z:4498,width:170,depth:68};
         }
         if (artStudy.harborLife && query.get('coastHinterland') === '1' && query.get('coastOuterPort') === '1') artStudy.outerPort = true;
@@ -2885,6 +2893,23 @@
       }
       world.obstacles=world.obstacles.filter(o=>!world.props[o.pi]?.coastLandform);
       const obstacles=world.obstacles,solids=obstacles.filter(o=>o.role==='solid');
+      // Each drawn native tree needs a solid bole. Some older decorative
+      // palms had no physical root at all, although their crowns stood full height.
+      const nativeTrunks=new Map();
+      for(const obstacle of solids)if(obstacle.pi!=null)nativeTrunks.set(obstacle.pi,obstacle);
+      const nativeTrees=[];
+      for(const [pi,p] of world.props.entries()){
+        if(p.hinterlandProp || objectType3d(p)!=='palm')continue;
+        const kind=p.struct||p.emoji,v=(hash(world.regionId+':v:'+pi)%1000)/1000;
+        const height=palmHeight(p.size||160,SEM3D[kind]?.big,v,true);
+        let obstacle=nativeTrunks.get(pi);
+        if(!obstacle){
+          const r=.062*height;
+          obstacle={kind,role:'solid',shape:'circle',ang:0,pi,x:p.x,z:p.z,hw:r,hd:r,r};
+          obstacles.push(obstacle);solids.push(obstacle);
+        }
+        nativeTrees.push({pi,obstacle,height});
+      }
       const beacon=solids.find(o=>o.kind==='LM:lighthouse');
       if(beacon){
         const radius=beacon.hw*2.15,bearing=2.28,thickness=13,doorHalfAngle=3*Math.PI/16;
@@ -2940,6 +2965,7 @@
       }
       // Site furnishings stand on independent anchors so their feet follow
       // sloping beaches. An unfolded chair occupies only its seat footprint.
+      let hasShoreBench=false;
       art.parasolSites=[];
       for(const post of obstacles.filter(o=>o.kind==='parasol-post')){
         const seed=Math.round(post.x*.69+post.z*.31);
@@ -2964,14 +2990,38 @@
           const a=seed*.81+j*2.39996,x=post.x+radius*Math.cos(a),z=post.z+radius*Math.sin(a);
           if(!hasRoom(x,z,34,null) || !farFromRoads(world,x,z,17))continue;
           const chair=permanent || seed%3===1;
-          site.rest={x,z,yaw:Math.atan2(post.x-x,z-post.z),chair};
+          const bench=permanent && !hasShoreBench && hasRoom(x,z,73,post) && farFromRoads(world,x,z,72);
+          if(bench)hasShoreBench=true;
+          // Backless bench faces the sea. Deckchairs face away from the pole so the canopy stays behind the view.
+          const yaw=bench?-(world.terrain?.side===1?-1:1)*Math.PI/2:Math.atan2(x-post.x,post.z-z);
+          if(!chair){
+            const c=Math.cos(yaw),sn=Math.sin(yaw);
+            const corners=[[-32,-61],[-32,61],[32,-61],[32,61]];
+            if(corners.some(([u,v])=>!hasRoom(x+u*c+v*sn,z+u*sn-v*c,5,post)))continue;
+          }
+          site.rest={x,z,yaw,chair,bench,width:bench?142:chair?44:69,depth:chair?44:126};
           if(chair){
             const o={kind:'beach-chair',role:'solid',shape:'box',ang:-site.rest.yaw,
-              x,z,hw:22,hd:22,r:32};
+              x,z,hw:bench?71:22,hd:bench?20:22,r:bench?74:32};
             obstacles.push(o);solids.push(o);
           }
           break;
         }
+      }
+      // Measure after seating to retain the established tree and furniture
+      // placements. A low root flare can be stepped over; collision follows
+      // the lower, gently leaning bole up to the character's body height.
+      art.strandTrees=new Map();
+      for(const {pi,obstacle,height} of nativeTrees){
+        const {x,z}=obstacle,inland=x-shoreX(world,z);
+        const sheltered=.54+.24*Math.sin(z/417+x/288)+.21*Math.cos(x/340-z/581);
+        const broadleaf=z>4420 && z<6150 && Math.sin(x+z)>0 ||
+          inland>510 && sheltered>.69 && Math.sin(x*.17+z*.31)>-.32;
+        const scale=height*(1+.095*Math.sin(z*.022+x*.019)+.055*Math.cos(x*.034-z*.021));
+        const width=Math.max(1+.105*Math.sin(z*.086+x*.073),.96+.10*Math.cos(x*.061-z*.035));
+        const radius=scale*width*(broadleaf?.059:.046)+2;
+        art.strandTrees.set(pi,{broadleaf,scale});
+        obstacle.shape='circle';obstacle.hw=obstacle.hd=obstacle.r=radius;
       }
     }
     function appendHarbourObstacles(world, out) {
@@ -3004,6 +3054,12 @@
         const hw=tackle.depth/2,hd=tackle.width/2;
         out.push({kind:'building',role:'solid',shape:'box',roundBody:true,ang:0,x:tackle.x,z:tackle.z,hw,hd,r:Math.hypot(hw,hd)});
       }
+      const supper=world.harbour?.artStudy?.supper,cleanup=world.harbour?.artStudy?.cleanup;
+      if(supper){
+        out.push({kind:'table',role:'solid',shape:'circle',ang:0,...supper.table,hw:27,hd:27,r:27});
+        out.push({kind:'stool',role:'solid',shape:'circle',ang:0,...supper.seat,hw:14,hd:14,r:14});
+      }
+      if(cleanup)out.push({kind:'bin',role:'solid',shape:'box',roundBody:true,ang:Math.PI/2-cleanup.yaw,...cleanup,hw:35,hd:13,r:38});
       const hearth=world.harbour?.artStudy?.hearth;
       if(hearth){
         out.push({kind:'stone',role:'solid',shape:'circle',x:hearth.x,z:hearth.z,ang:0,hw:hearth.radius-4,hd:hearth.radius-4,r:hearth.radius-4});
@@ -11297,6 +11353,20 @@
       let act = null, actKey = null, lastInterior = null, lastCoastVenue = null;
       const livingRoomRequested = /[?&]coastLiving=1(?:&|$)/.test(globalThis.location?.search || '');
       const seaLiving = () => livingRoomRequested && sim.world.harbour?.artStudy?.harborLife;
+      function nearbyShoreRest(){
+        if(!seaLiving() || !renderer.is3D || sim.player.coastFireSeat || sim.player.coastDiningSeat)return null;
+        let nearest=null,limit=58;
+        for(const site of sim.world.harbour.artStudy.parasolSites||[]){
+          const seat=site.rest;
+          if(!seat)continue;
+          const dx=sim.player.x-seat.x,dz=seat.z-sim.player.z;
+          const c=Math.cos(seat.yaw),sn=Math.sin(seat.yaw);
+          const gap=Math.hypot(Math.max(0,Math.abs(dx*c-dz*sn)-seat.width/2),
+            Math.max(0,Math.abs(dx*sn+dz*c)-seat.depth/2));
+          if(gap<limit){nearest=seat;limit=gap;}
+        }
+        return nearest;
+      }
       const mealReaction = () => {
         if (seaLiving() && !sim.player.coastBedRest) sim.player.coastMealUntil = performance.now() + 1150;
       };
@@ -12368,8 +12438,11 @@
         const inlandFind=sim.world.hinterland?.observations.find(p=>Math.hypot(p.x-sim.player.x,p.z-sim.player.z)<85 && (!p.available || p.available(renderer.soundscape?.()?.env)));
         const shoreFind=sim.world.expeditionWetland?.observations.find(p=>Math.hypot(p.x-sim.player.x,p.z-sim.player.z)<95);
         const sleeping = sim.player.coastBedRest;
+        const shoreRest=!room && !ride && !shell ? nearbyShoreRest() : null;
+        const outdoorRest=sleeping?.kind && sleeping.kind!=='bed';
         const bedside = seaLiving() && room?.use === 'home' && shelf === 0;
-        setAct(sleeping ? {kind:'wake',label:'おきる'} : bedside ? {kind:'sleep',label:'ねる'} : ride ? { kind: 'ride', label: ride.way==='sail' && sim.world.harbour ? (ride.to==='jungle'?'島行き':'本土行き')+'のふねに のる' : ride.action || 'のる' }
+        setAct(sleeping ? {kind:'wake',label:outdoorRest?'立ちあがる':'おきる'} : shoreRest ?
+          {kind:'shoreRest',label:shoreRest.bench?'ベンチに すわる':shoreRest.chair?'いすに すわる':'浜辺に ねそべる'} : bedside ? {kind:'sleep',label:'ねる'} : ride ? { kind: 'ride', label: ride.way==='sail' && sim.world.harbour ? (ride.to==='jungle'?'島行き':'本土行き')+'のふねに のる' : ride.action || 'のる' }
           : shell ? {kind:'collectCoast',label:shell.label || shell.name+'をひろう'}
           : inlandFind?.source ? {kind:'survey',label:inlandFind.label,observation:{spot:inlandFind.source}}
           : inlandFind ? {kind:'inspect',label:inlandFind.label,note:inlandFind.note}
@@ -12382,7 +12455,8 @@
         accompanyBtn.textContent=sim.invitation?'さそいに こたえる':canAccompany&&sim.party.length<2?'いっしょに すごす':'同行';
         // ボタンの なまえだけ かわって「なにが おきるのか」わからない ままに しない。
         // のりばに 立って いる あいだは、gate の verb を そのまま した に 出す
-        const hint = sleeping ? 'すやすや……。「おきる」で また さんぽできるよ。' :
+        const hint = outdoorRest ? '海と空を ゆっくり ながめよう。画面を なぞると 見まわせるよ。' :
+          shoreRest ? (shoreRest.chair?'腰かけて ひとやすみ できるよ。':'浜辺の しきもの。ねそべって 空を ながめよう。') : sleeping ? 'すやすや……。「おきる」で また さんぽできるよ。' :
           bedside ? 'ふかふかの ベッド。ここで ひとやすみ できるよ。' : ride ? `【${(sim.spot && sim.spot.label) || ride.action}】${ride.verb || ride.action}`
           : shell ? (shell.hint || '波打ち際に貝が落ちている。')
           : inlandFind ? '【'+(inlandFind.spot.startsWith('inland-city-')?sim.world.hinterland.city.label[sim.world.hinterland.city.roomAt(sim.player.x,sim.player.z)?.kind]||'庄内川のまち':venue||sim.spot?.label||(inlandFind.spot==='repair-workbench'?'舟大工の浜':inlandFind.spot.startsWith('inland-dry-')?'雨陰の台地':'港の里山'))+'】'+inlandFind.label+'。'
@@ -12682,13 +12756,23 @@
           setAct(null);
           return;
         }
+        if(act.kind==='shoreRest'){
+          const player=sim.player,seat=nearbyShoreRest();
+          if(!seat || lastInterior)return;
+          const kind=seat.bench?'bench':seat.chair?'chair':'mat';
+          player.coastBedRest={fixture:seat,kind,viewYaw:sim.camera.yaw,began:performance.now()};
+          delete player.coastBedRise;
+          player.moving=false;player.runBlend=0;
+          setAct({kind:'wake',label:'立ちあがる'});
+          return;
+        }
         if (act.kind === 'sleep') {
           const bed=lastInterior?.fixtures?.[0], player=sim.player;
           if (!seaLiving() || lastInterior?.use!=='home' || !bed ||
               Math.hypot(Math.max(0,Math.abs(player.x-bed.x)-bed.width/2),
                 Math.max(0,Math.abs(player.z-bed.z)-bed.depth/2)) >= 75) return;
           delete player.coastBedRise;
-          player.coastBedRest={fixture:bed,began:performance.now()};
+          player.coastBedRest={fixture:bed,kind:'bed',viewYaw:sim.camera.yaw,viewPitch:sim.camera.pitch,began:performance.now()};
           player.moving=false;player.runBlend=0;
           setAct({kind:'wake',label:'おきる'});
           return;
@@ -12816,6 +12900,7 @@
         bagButton.onclick=async()=>{
           const {openBeachSheet}=await import('./art/coast/beach-bag.mjs');
           if(running && !document.querySelector('dialog.beach-sheet[open]'))openBeachSheet('bag',{
+            environment:sim.view().env,
             signal:beachBagScope.signal,onEat:()=>window.dispatchEvent(new Event('meguru-beach-meal')),
             landmarks:sim.world.harbour?.artStudy?.shoreDirections?.(sim.player),
             guide:place=>{destination={x:place.x,z:place.z,label:place.label,region:sim.world.regionId};guide.hidden=false;updateGuide();}

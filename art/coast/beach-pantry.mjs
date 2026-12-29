@@ -11,6 +11,8 @@ export const fish = {
   kurodai: {name:'クロダイ',icon:'🐟',price:3,cm:[23,53],note:'太い尾でぐっと走る。岩と砂が出合う岸辺で貝を探す。',color:'#697b7d'},
   saba: {name:'マサバ',icon:'🐟',price:2,cm:[21,44],note:'背中の波模様が目印。深めの水を群れで素早く泳ぐ。',color:'#38878d'},
   kasago: {name:'カサゴ',icon:'🐠',price:2,cm:[13,32],note:'赤褐色のまだら模様。岩のすき間で餌が通るのを待つ。',color:'#b9684a'},
+  iwashi:{name:'マイワシ',icon:'🐟',price:1,cm:[13,24],note:'わき腹に黒い点が並ぶ。港や釣り桟橋を群れで回る。',color:'#618b9b'},
+  tachiuo:{name:'タチウオ',icon:'🐟',price:3,cm:[52,96],note:'銀色の細長い体をくねらせる。夕暮れから夜、港の深みに寄る。',color:'#8fa9ba'},
   kawahagi: {name:'カワハギ',icon:'🐠',price:2,cm:[14,31],note:'とがった小さな口でついばむ。暖かい季節は磯の藻場に寄る。',color:'#a49360'}
 };
 export const finds = {
@@ -18,9 +20,16 @@ export const finds = {
   takara:{name:'タカラガイ',icon:'🐚',note:'丸くつやのある貝。魚屋さんが浜券1枚と交換してくれる。'},
   hotate:{name:'ホタテガイ',icon:'🦪',note:'扇形の殻。魚屋さんが浜券1枚と交換してくれる。'},
   bottle:{name:'流れついた空きびん',icon:'🍾',note:'浜の魚屋さんに届けると浜券1枚。'},
+  can:{name:'波に洗われた空き缶',icon:'🥫',note:'回収所のかごに届けると浜券1枚。'},
   spool:{name:'古い糸巻き',icon:'🧵',note:'砂に残った漁具。浜の魚屋さんに届けると浜券1枚。'}
 };
-const recipes = {grill:'塩焼き',fillet:'おさしみ'};
+export const litterIds=['bottle','spool','can'];
+const recipes = {grill:'塩焼き',fillet:'おさしみ',broth:'浜汁',rice:'だし茶づけ'};
+export const houseMenu=[
+  {species:'aji',recipe:'grill',price:2,detail:'炭火で皮をこんがり。すだちと青菜を添えた定食。'},
+  {species:'mebaru',recipe:'broth',price:3,detail:'岩場の魚と根菜を、みそ仕立てのあたたかいお椀に。'},
+  {species:'saba',recipe:'rice',price:3,detail:'ほぐした焼き身と刻みのり。ごはんに熱いだしをかけたよ。'}
+];
 export const shellIds=['sakura','takara','hotate'];
 export const fishingPlaces={reef:'岬の磯',pier:'魚市場の釣り桟橋',port:'外港の桟橋',sand:'浜の浅瀬',outer:'沖向きの浜',
   pierBeach:'釣り桟橋わきの浜',portBeach:'外港わきの浜'};
@@ -34,7 +43,7 @@ export function item(id){
   const [type,idFish]=id.split(sep),species=fish[idFish];
   if(!Object.hasOwn(fish,idFish))return null;
   if(Object.hasOwn(sourceName,type))return {name:species.name,icon:species.icon,source:sourceName[type],note:'浜の焚き火で焼くか、魚市場の調理台でさばける。'+(type==='caught'?'魚屋さんに届けると浜券がもらえる。':'')};
-  if(Object.hasOwn(recipes,type))return {name:species.name+'の'+recipes[type],icon:type==='grill'?'🍢':'🍣',note:'もちものから選んで、好きな場所で食べられる。'};
+  if(Object.hasOwn(recipes,type))return {name:species.name+'の'+recipes[type],icon:({grill:'🍢',fillet:'🍣',broth:'🥣',rice:'🍚'})[type],edible:true,note:'もちものから選んで、好きな場所で食べられる。'};
   return null;
 }
 const int=n=>Number.isSafeInteger(n)&&n>=0;
@@ -80,13 +89,19 @@ export function trade(bag,op,now){
     case 'welcome':bag.welcomed=true;return '浜券は海辺だけで使えるよ。最初の浜券は2枚。';
     case 'rod':bag.rod=!!op.borrow;return bag.rod?'釣り竿を無料で借りたよ。':'釣り竿を返したよ。';
     case 'buy':spend(bag,fish[species].price);adjustment(bag,rawId('bought',species),1);return fish[species].name+'を1尾、もちものに入れたよ。';
-    case 'order':spend(bag,fish[species].price+1);if(!op.eatHere)adjustment(bag,dishId('grill',species),1);return op.eatHere?'いただきます。焼きたてを食べたよ！':'焼きたてを包んでもらったよ。';
+    case 'order':{
+      const method=recipe??'grill',course=houseMenu.find(c=>c.species===species&&c.recipe===method);
+      if(method!=='grill'&&!course)throw Error('献立から料理を選んでね。');
+      spend(bag,course?.price??fish[species].price+1);
+      if(!op.eatHere)adjustment(bag,dishId(method,species),1);
+      return item(dishId(method,species)).name+(op.eatHere?'を席でいただいたよ。':'を一食、包んでもらったよ。');
+    }
     case 'catch':{
       if(!bag.rod)throw Error('港のしおかぜ釣具店で竿を借りてね。無料だよ。');
       if(!Number.isFinite(op.cm)||op.cm<fish[species].cm[0]||op.cm>fish[species].cm[1])throw Error('魚の長さを確認してね。');
       adjustment(bag,rawId('caught',species),1);
       const entry=bag.dex[species]??={count:0,best:0,first:new Date(now).toISOString(),place:Object.values(fishingPlaces).includes(op.place)?op.place:fishingPlaces.pier,
-        ...(Object.hasOwn(fishHabitats,op.habitat)?{habitat:op.habitat}:{}),season:op.season,time:op.time};
+        ...(Object.hasOwn(fishHabitats,op.habitat)?{habitat:op.habitat}:{}),season:op.season,time:op.time,...(typeof op.weather==='string'?{weather:op.weather}:{})};
       entry.count++;entry.best=Math.max(entry.best,op.cm);
       return fish[species].name+'が釣れた！ '+op.cm+'cm。'+(entry.count===1?'魚図鑑に初めて記録したよ。':'もちものに入れたよ。');
     }
@@ -101,9 +116,22 @@ export function trade(bag,op,now){
       if(!reward)throw Error('魚屋さんに届けるものを選んでね。');
       adjustment(bag,id,-1);bag.tickets+=reward;return item(id).name+'を届けたよ。浜券 ＋'+reward+'枚。';
     }
+    case 'cleanup':{
+      if(!Array.isArray(op.quantities)||op.quantities.length!==litterIds.length)throw Error('かごの中を確かめてね。');
+      let count=0;
+      for(let i=0;i<litterIds.length;i++){
+        const n=op.quantities[i];
+        if(!int(n)||n>(bag.items[litterIds[i]]||0))throw Error('もちものが変わったよ。かごの中を見直してね。');
+        count+=n;
+      }
+      if(!count)throw Error('浜辺で拾ったごみを持ってきてね。');
+      litterIds.forEach((id,i)=>{if(op.quantities[i])adjustment(bag,id,-op.quantities[i]);});
+      bag.tickets+=count;
+      return count+'個を仕分けたよ。浜をきれいにしてくれてありがとう！ 浜券 ＋'+count+'枚。';
+    }
     case 'cook':{
       const [origin,s]=id.split(sep);
-      if(!Object.hasOwn(sourceName,origin)||!Object.hasOwn(recipes,recipe))throw Error('調理する生魚を選んでね。');
+      if(!Object.hasOwn(sourceName,origin)||!['grill','fillet'].includes(recipe))throw Error('調理する生魚を選んでね。');
       adjustment(bag,id,-1);adjustment(bag,dishId(recipe,s),1);return fish[s].name+'の'+recipes[recipe]+'ができたよ。';
     }
     case 'eat':if(!Object.hasOwn(recipes,id.split(sep)[0]))throw Error('食べたい料理を選んでね。');
@@ -134,6 +162,11 @@ export function makePantry(storage,locks,clock=Date.now){
         if(!token||before.operations.includes(token))return {ok:false,message:'この操作は受け付け済みだよ。'};
         try{
           const next=JSON.parse(JSON.stringify(before)),message=trade(next,op,clock());
+          const delta=next.tickets-before.tickets;
+          if(delta){
+            const label={buy:'魚市場',order:'浜の食堂',rps:'じゃんけん',deliver:'魚屋さんにお届け',cleanup:'浜そうじ'}[op.kind];
+            next.purse=[...(Array.isArray(next.purse)?next.purse:[]).slice(-3),{label,delta}];
+          }
           next.operations=[...next.operations.slice(-95),token];
           storage.setItem(pantryKey,JSON.stringify(next));cached=next;
           return {ok:true,message};
