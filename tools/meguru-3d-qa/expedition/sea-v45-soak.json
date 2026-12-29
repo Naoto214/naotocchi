@@ -1,0 +1,227 @@
+{
+  "profile": "Chromium touch emulation with SwiftShader. One living scene. Region poses set for repeatable samples; listed steps are real pad input.",
+  "elapsedSeconds": 1335.8,
+  "errors": [],
+  "samplePoints": [
+    {
+      "name": "漁港",
+      "seconds": 111.7,
+      "walk": 39.0,
+      "heapAfterGC": 43210336,
+      "geometries": 180,
+      "textures": 46,
+      "programs": 100,
+      "draw": 127,
+      "triangles": 226791,
+      "frame": 25,
+      "env": {
+        "time": "evening",
+        "weather": "sunny",
+        "weatherSource": "manual",
+        "season": "summer",
+        "region": "sea"
+      },
+      "touches": 1
+    },
+    {
+      "name": "砂の高み",
+      "seconds": 264.8,
+      "walk": 26.0,
+      "heapAfterGC": 43685548,
+      "geometries": 201,
+      "textures": 48,
+      "programs": 104,
+      "draw": 169,
+      "triangles": 253291,
+      "frame": 38,
+      "env": {
+        "time": "morning",
+        "weather": "sunny",
+        "weatherSource": "manual",
+        "season": "spring",
+        "region": "sea"
+      },
+      "touches": 2
+    },
+    {
+      "name": "潮だまり",
+      "seconds": 456.8,
+      "walk": 16.1,
+      "heapAfterGC": 43795496,
+      "geometries": 201,
+      "textures": 49,
+      "programs": 105,
+      "draw": 102,
+      "triangles": 189010,
+      "frame": 52,
+      "env": {
+        "time": "night",
+        "weather": "sunny",
+        "weatherSource": "manual",
+        "season": "summer",
+        "region": "sea"
+      },
+      "touches": 3
+    },
+    {
+      "name": "海食洞",
+      "seconds": 663.4,
+      "walk": 16.1,
+      "heapAfterGC": 43959624,
+      "geometries": 206,
+      "textures": 49,
+      "programs": 106,
+      "draw": 149,
+      "triangles": 212139,
+      "frame": 65,
+      "env": {
+        "time": "day",
+        "weather": "rain",
+        "weatherSource": "manual",
+        "season": "autumn",
+        "region": "sea"
+      },
+      "touches": 4
+    },
+    {
+      "name": "林縁",
+      "seconds": 841.0,
+      "walk": 39.0,
+      "heapAfterGC": 44130116,
+      "geometries": 206,
+      "textures": 50,
+      "programs": 107,
+      "draw": 91,
+      "triangles": 178020,
+      "frame": 82,
+      "env": {
+        "time": "morning",
+        "weather": "cloudy",
+        "weatherSource": "manual",
+        "season": "spring",
+        "region": "sea"
+      },
+      "touches": 5
+    },
+    {
+      "name": "外浜",
+      "seconds": 909.0,
+      "walk": 52.0,
+      "heapAfterGC": 44273088,
+      "geometries": 206,
+      "textures": 50,
+      "programs": 106,
+      "draw": 42,
+      "triangles": 57454,
+      "frame": 114,
+      "env": {
+        "time": "day",
+        "weather": "snow",
+        "weatherSource": "manual",
+        "season": "winter",
+        "region": "sea"
+      },
+      "touches": 6
+    },
+    {
+      "name": "浜の花",
+      "seconds": 1002.6,
+      "walk": 24.2,
+      "heapAfterGC": 44473596,
+      "geometries": 208,
+      "textures": 50,
+      "programs": 107,
+      "draw": 62,
+      "triangles": 103003,
+      "frame": 137,
+      "env": {
+        "time": "day",
+        "weather": "sunny",
+        "weatherSource": "manual",
+        "season": "spring",
+        "region": "sea"
+      },
+      "touches": 7
+    },
+    {
+      "name": "森",
+      "seconds": 1081.6,
+      "walk": 32.2,
+      "heapAfterGC": 44460396,
+      "geometries": 207,
+      "textures": 50,
+      "programs": 107,
+      "draw": 64,
+      "triangles": 132815,
+      "frame": 156,
+      "env": {
+        "time": "morning",
+        "weather": "sunny",
+        "weatherSource": "manual",
+        "season": "winter",
+        "region": "sea"
+      },
+      "touches": 8
+    },
+    {
+      "name": "漁港の雨",
+      "seconds": 1184.1,
+      "walk": 39.0,
+      "heapAfterGC": 44640696,
+      "geometries": 207,
+      "textures": 50,
+      "programs": 107,
+      "draw": 125,
+      "triangles": 221751,
+      "frame": 173,
+      "env": {
+        "time": "evening",
+        "weather": "rain",
+        "weatherSource": "manual",
+        "season": "autumn",
+        "region": "sea"
+      },
+      "touches": 9
+    },
+    {
+      "name": "岬",
+      "seconds": 1267.0,
+      "walk": 52.0,
+      "heapAfterGC": 44719692,
+      "geometries": 207,
+      "textures": 50,
+      "programs": 108,
+      "draw": 66,
+      "triangles": 112898,
+      "frame": 208,
+      "env": {
+        "time": "day",
+        "weather": "cloudy",
+        "weatherSource": "manual",
+        "season": "summer",
+        "region": "sea"
+      },
+      "touches": 10
+    },
+    {
+      "name": "漁港",
+      "seconds": 1335.8,
+      "walk": 52.0,
+      "heapAfterGC": 44764688,
+      "geometries": 207,
+      "textures": 50,
+      "programs": 107,
+      "draw": 127,
+      "triangles": 226568,
+      "frame": 232,
+      "env": {
+        "time": "evening",
+        "weather": "sunny",
+        "weatherSource": "manual",
+        "season": "summer",
+        "region": "sea"
+      },
+      "touches": 11
+    }
+  ]
+}

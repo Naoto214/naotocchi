@@ -1,0 +1,105 @@
+{
+  "frames": {},
+  "errors": [],
+  "gap": {
+    "a": 191,
+    "b": 226,
+    "clear": 77.38828270810112,
+    "oldClear": 12.334005281313623,
+    "x": 802.3359589305111,
+    "z": 2935.11994299494,
+    "startX": 773.1647251554034,
+    "startZ": 2998.7520034679283,
+    "yaw": 155.3715693853754
+  },
+  "walks": {
+    "two-trunk-passage": {
+      "before": {
+        "x": 781.5778849912106,
+        "z": 2986.4438219282747,
+        "calls": 72,
+        "triangles": 100643,
+        "memory": null,
+        "season": "summer",
+        "time": "evening",
+        "weather": "sunny",
+        "label": "いりえ",
+        "wet": false,
+        "frame": 11
+      },
+      "after": {
+        "x": 848.8509802552937,
+        "z": 2839.699063065794,
+        "calls": 71,
+        "triangles": 88733,
+        "memory": null,
+        "season": "summer",
+        "time": "evening",
+        "weather": "sunny",
+        "label": "いりえ",
+        "wet": false,
+        "frame": 34
+      },
+      "length": 161.4
+    },
+    "sand-to-wash": {
+      "before": {
+        "x": 643.0215003389314,
+        "z": 5450,
+        "calls": 66,
+        "triangles": 118683,
+        "memory": null,
+        "season": "summer",
+        "time": "evening",
+        "weather": "sunny",
+        "label": "みさき",
+        "wet": false,
+        "frame": 38
+      },
+      "after": {
+        "x": 519.7319832811858,
+        "z": 5450,
+        "calls": 64,
+        "triangles": 114259,
+        "memory": null,
+        "season": "summer",
+        "time": "evening",
+        "weather": "sunny",
+        "label": "みさき",
+        "wet": true,
+        "frame": 57
+      },
+      "length": 123.3
+    },
+    "wash-to-sand": {
+      "before": {
+        "x": 519.7319832811858,
+        "z": 5450,
+        "calls": 117,
+        "triangles": 186158,
+        "memory": null,
+        "season": "summer",
+        "time": "evening",
+        "weather": "sunny",
+        "label": "みさき",
+        "wet": true,
+        "frame": 59
+      },
+      "after": {
+        "x": 654.6028608093671,
+        "z": 5450,
+        "calls": 113,
+        "triangles": 177892,
+        "memory": null,
+        "season": "summer",
+        "time": "evening",
+        "weather": "sunny",
+        "label": "みさき",
+        "wet": false,
+        "frame": 78
+      },
+      "length": 134.9
+    }
+  },
+  "trustedTouches": 3
+}

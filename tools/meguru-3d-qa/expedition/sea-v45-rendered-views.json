@@ -1,0 +1,171 @@
+{
+  "profile": "Chromium mobile emulation; 340 by 323 fixed CSS canvas, DPR 1. Same poses and environmental settings in v44 and v45. Animated entities are live. These samples measure color-pass calls and triangles, not physical-device FPS.",
+  "editions": {
+    "44": {
+      "frames": {
+        "arc-sun": {
+          "x": 125,
+          "z": 3910,
+          "calls": 65,
+          "triangles": 150137,
+          "memory": null,
+          "season": "summer",
+          "time": "evening",
+          "weather": "sunny",
+          "label": "いわばのしおだまり",
+          "wet": false,
+          "frame": 25
+        },
+        "docks": {
+          "x": 900,
+          "z": 5290,
+          "calls": 121,
+          "triangles": 230728,
+          "memory": null,
+          "season": "summer",
+          "time": "evening",
+          "weather": "sunny",
+          "label": "魚棚の表通り",
+          "wet": false,
+          "frame": 39
+        },
+        "tide-night": {
+          "x": 748,
+          "z": 4528,
+          "calls": 103,
+          "triangles": 212433,
+          "memory": null,
+          "season": "summer",
+          "time": "night",
+          "weather": "sunny",
+          "label": "みなと",
+          "wet": false,
+          "frame": 54
+        },
+        "pines": {
+          "x": 755,
+          "z": 6010,
+          "calls": 68,
+          "triangles": 169751,
+          "memory": null,
+          "season": "winter",
+          "time": "morning",
+          "weather": "snow",
+          "label": "みさき",
+          "wet": false,
+          "frame": 68
+        },
+        "grotto": {
+          "x": 420,
+          "z": 7590,
+          "calls": 42,
+          "triangles": 73029,
+          "memory": null,
+          "season": "winter",
+          "time": "day",
+          "weather": "cloudy",
+          "label": "さいはてのいわ",
+          "wet": false,
+          "frame": 83
+        },
+        "high-beach": {
+          "x": 800,
+          "z": 1600,
+          "calls": 169,
+          "triangles": 287659,
+          "memory": null,
+          "season": "spring",
+          "time": "morning",
+          "weather": "sunny",
+          "label": "パラソルの下",
+          "wet": false,
+          "frame": 96
+        }
+      },
+      "errors": []
+    },
+    "45": {
+      "frames": {
+        "arc-sun": {
+          "x": 125,
+          "z": 3910,
+          "calls": 64,
+          "triangles": 109201,
+          "memory": null,
+          "season": "summer",
+          "time": "evening",
+          "weather": "sunny",
+          "label": "いわばのしおだまり",
+          "wet": false,
+          "frame": 21
+        },
+        "docks": {
+          "x": 900,
+          "z": 5290,
+          "calls": 127,
+          "triangles": 227836,
+          "memory": null,
+          "season": "summer",
+          "time": "evening",
+          "weather": "sunny",
+          "label": "魚棚の表通り",
+          "wet": false,
+          "frame": 35
+        },
+        "tide-night": {
+          "x": 748,
+          "z": 4528,
+          "calls": 104,
+          "triangles": 189511,
+          "memory": null,
+          "season": "summer",
+          "time": "night",
+          "weather": "sunny",
+          "label": "みなと",
+          "wet": false,
+          "frame": 49
+        },
+        "pines": {
+          "x": 755,
+          "z": 6010,
+          "calls": 65,
+          "triangles": 133097,
+          "memory": null,
+          "season": "winter",
+          "time": "morning",
+          "weather": "snow",
+          "label": "みさき",
+          "wet": false,
+          "frame": 63
+        },
+        "grotto": {
+          "x": 420,
+          "z": 7590,
+          "calls": 42,
+          "triangles": 58053,
+          "memory": null,
+          "season": "winter",
+          "time": "day",
+          "weather": "cloudy",
+          "label": "さいはてのいわ",
+          "wet": false,
+          "frame": 76
+        },
+        "high-beach": {
+          "x": 800,
+          "z": 1600,
+          "calls": 169,
+          "triangles": 259598,
+          "memory": null,
+          "season": "spring",
+          "time": "morning",
+          "weather": "sunny",
+          "label": "パラソルの下",
+          "wet": false,
+          "frame": 90
+        }
+      },
+      "errors": []
+    }
+  }
+}

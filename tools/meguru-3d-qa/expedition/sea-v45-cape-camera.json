@@ -1,0 +1,270 @@
+{
+  "method": "Actual perspective camera ray to torso against the cape triangles; normal view at eight starts, software WebGL. Continuous coast route uses normal simulation input without rendering.",
+  "sightLines": {
+    "44": [
+      {
+        "x": 54,
+        "z": 4255,
+        "yaw": 1.02,
+        "distance": 451.18465405915913,
+        "near": 20,
+        "rockBetweenEyeAndActor": 3,
+        "nearest": 38.497023509552065,
+        "wet": false,
+        "room": null,
+        "draws": 144
+      },
+      {
+        "x": 54,
+        "z": 4255,
+        "yaw": -2.1,
+        "distance": 454.7998842896427,
+        "near": 20,
+        "rockBetweenEyeAndActor": 1,
+        "nearest": 307.1707171287628,
+        "wet": false,
+        "room": null,
+        "draws": 76
+      },
+      {
+        "x": 125,
+        "z": 3910,
+        "yaw": -0.73,
+        "distance": 444.5308720413404,
+        "near": 20,
+        "rockBetweenEyeAndActor": 0,
+        "nearest": null,
+        "wet": false,
+        "room": null,
+        "draws": 66
+      },
+      {
+        "x": 55,
+        "z": 4180,
+        "yaw": 1.02,
+        "distance": 457.7678012909732,
+        "near": 20,
+        "rockBetweenEyeAndActor": 0,
+        "nearest": null,
+        "wet": false,
+        "room": null,
+        "draws": 149
+      },
+      {
+        "x": 110,
+        "z": 4240,
+        "yaw": 0.76,
+        "distance": 457.43615924277736,
+        "near": 20,
+        "rockBetweenEyeAndActor": 0,
+        "nearest": null,
+        "wet": false,
+        "room": null,
+        "draws": 133
+      },
+      {
+        "x": 53,
+        "z": 4280,
+        "yaw": 0.92,
+        "distance": 459.1514865180832,
+        "near": 20,
+        "rockBetweenEyeAndActor": 2,
+        "nearest": 167.25636932570822,
+        "wet": false,
+        "room": null,
+        "draws": 139
+      },
+      {
+        "x": 55,
+        "z": 4270,
+        "yaw": -2.25,
+        "distance": 455.8574661388633,
+        "near": 20,
+        "rockBetweenEyeAndActor": 1,
+        "nearest": 367.28169558740467,
+        "wet": false,
+        "room": null,
+        "draws": 78
+      },
+      {
+        "x": 403.97410322654974,
+        "z": 4307.7959351469735,
+        "yaw": 1.02,
+        "distance": 449.0049461035104,
+        "near": 20,
+        "rockBetweenEyeAndActor": 0,
+        "nearest": null,
+        "wet": false,
+        "room": null,
+        "draws": 143
+      }
+    ],
+    "45": [
+      {
+        "x": 54,
+        "z": 4255,
+        "yaw": 1.02,
+        "distance": 224.38697001347475,
+        "near": 5,
+        "rockBetweenEyeAndActor": 0,
+        "nearest": null,
+        "wet": false,
+        "room": null,
+        "draws": 152
+      },
+      {
+        "x": 54,
+        "z": 4255,
+        "yaw": -2.1,
+        "distance": 120.43784487111549,
+        "near": 5,
+        "rockBetweenEyeAndActor": 0,
+        "nearest": null,
+        "wet": false,
+        "room": null,
+        "draws": 78
+      },
+      {
+        "x": 125,
+        "z": 3910,
+        "yaw": -0.73,
+        "distance": 444.913869908678,
+        "near": 20,
+        "rockBetweenEyeAndActor": 0,
+        "nearest": null,
+        "wet": false,
+        "room": null,
+        "draws": 65
+      },
+      {
+        "x": 55,
+        "z": 4180,
+        "yaw": 1.02,
+        "distance": 458.08004152808576,
+        "near": 20,
+        "rockBetweenEyeAndActor": 0,
+        "nearest": null,
+        "wet": false,
+        "room": null,
+        "draws": 155
+      },
+      {
+        "x": 110,
+        "z": 4240,
+        "yaw": 0.76,
+        "distance": 457.480469897398,
+        "near": 20,
+        "rockBetweenEyeAndActor": 0,
+        "nearest": null,
+        "wet": false,
+        "room": null,
+        "draws": 139
+      },
+      {
+        "x": 53,
+        "z": 4280,
+        "yaw": 0.92,
+        "distance": 247.9554420527297,
+        "near": 5,
+        "rockBetweenEyeAndActor": 0,
+        "nearest": null,
+        "wet": false,
+        "room": null,
+        "draws": 151
+      },
+      {
+        "x": 55,
+        "z": 4270,
+        "yaw": -2.25,
+        "distance": 100.83516445130269,
+        "near": 24.258684989656913,
+        "rockBetweenEyeAndActor": 0,
+        "nearest": null,
+        "wet": false,
+        "room": null,
+        "draws": 79
+      },
+      {
+        "x": 403.97410322654974,
+        "z": 4307.7959351469735,
+        "yaw": 1.02,
+        "distance": 448.9880779404809,
+        "near": 20.077938160935823,
+        "rockBetweenEyeAndActor": 0,
+        "nearest": null,
+        "wet": false,
+        "room": null,
+        "draws": 144
+      }
+    ]
+  },
+  "blockedPositions": {
+    "44": 4,
+    "45": 0
+  },
+  "coastRoute": {
+    "version": "45",
+    "input": "actual simulation step, deterministic onscreen-pad axes, no teleports after initial placement, no renderer",
+    "from": [
+      -610,
+      120
+    ],
+    "intended": [
+      530,
+      7890
+    ],
+    "to": [
+      529.9889881346195,
+      7888.682636008539
+    ],
+    "steps": 2327,
+    "waypoints": 46,
+    "travelled": 9235.134558818063,
+    "simulatedSeconds": 53.005225268353676,
+    "wadingUnits": 1179.735451107318,
+    "maxWaterDepth": 13.955637246320414,
+    "maxPermitted": 27,
+    "wetFootfalls": 24,
+    "dryFootfalls": 168,
+    "maxPenetration": 0,
+    "stalls": [],
+    "stations": [
+      [
+        -610,
+        179
+      ],
+      [
+        -580,
+        1259
+      ],
+      [
+        -610,
+        2158
+      ],
+      [
+        -550,
+        2968
+      ],
+      [
+        -610,
+        3899
+      ],
+      [
+        529,
+        4439
+      ],
+      [
+        890,
+        5340
+      ],
+      [
+        830,
+        6750
+      ],
+      [
+        500,
+        7738
+      ]
+    ]
+  }
+}
