@@ -6,6 +6,10 @@ function fieldPanel(wrap,name){
   const layer=document.createElement('div');layer.style.cssText='position:absolute;inset:0;pointer-events:none;z-index:5';wrap.append(layer);
   const panel=document.createElement('div');panel.style.cssText=panelStyle;
   panel.setAttribute('role','group');panel.setAttribute('aria-label',name);
+  // A shadow can swim under the map, album or bag button. During an encounter
+  // the whole water view belongs to aiming; the pad below owns the controls.
+  const exploration=Array.from(wrap.querySelectorAll?.(':scope > button')||[],element=>({element,visibility:element.style.visibility,inert:element.inert}));
+  for(const {element} of exploration){element.style.visibility='hidden';element.inert=true;}
   const row=wrap.parentElement?.querySelector('.mg-pad-row');
   const position=row?.style.position,minHeight=row?.style.minHeight;
   const padChildren=row?Array.from(row.children,element=>({element,hidden:element.style.visibility,inert:element.inert})):[];
@@ -28,6 +32,7 @@ function fieldPanel(wrap,name){
     if(closed)return;closed=true;
     panel.remove();layer.remove();
     if(row){row.style.position=position;row.style.minHeight=minHeight;}
+    for(const {element,visibility,inert} of exploration){element.style.visibility=visibility;element.inert=inert;}
     for(const {element,hidden,inert} of padChildren){element.style.visibility=hidden;element.inert=inert;}
 
   }
