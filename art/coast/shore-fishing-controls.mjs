@@ -20,7 +20,7 @@ export function aimLine(T,wrap,camera,waterAt,visibleShadow,drop,cancel,signal){
   ui.status.textContent='魚影のそばの水面をタップ。なぞると見回せるよ。';
   const ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),-2.2);
   const ndc=new T.Vector2(),hit=new T.Vector3(),scope=new AbortController();
-  let touch=null,selected=null,lastTrack=0;
+  let touch=null,selected=null,lastTrack=0,castAhead=false;
   const marker=document.createElement('span');marker.hidden=true;marker.setAttribute('aria-hidden','true');
   marker.style.cssText='position:absolute;pointer-events:none;width:31px;height:22px;border:1.5px dashed #ffe6a9;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 1px #163c4690';
   ui.layer.prepend(marker);
@@ -28,18 +28,22 @@ export function aimLine(T,wrap,camera,waterAt,visibleShadow,drop,cancel,signal){
     selected=f;marker.hidden=!f;
     if(f){marker.style.left=(f.u*100)+'%';marker.style.top=(f.v*100)+'%';}
   }
+  function waterOnScreen(x,y){
+    ray.setFromCamera(ndc.set(x,y),camera);
+    return ray.ray.intersectPlane(plane,hit)?waterAt(hit.x,-hit.z):{error:'沖の水面を見てみよう。'};
+  }
   function resetGuide(){
-    pointAt(null);assist.textContent='魚影をさがす';
-    ui.status.textContent='沖のほうを見回して、もう一度さがしてね。';
+    pointAt(null);castAhead=!waterOnScreen(0,-.22).error;
+    assist.textContent=castAhead?'正面へ垂らす':'魚影をさがす';
+    ui.status.textContent=castAhead?'魚影は見えないけれど、正面の水面で待てるよ。':'沖のほうを見回して、もう一度さがしてね。';
   }
   function at(x,y){
-    ray.setFromCamera(ndc.set(x,y),camera);
-    if(!ray.ray.intersectPlane(plane,hit)){ui.status.textContent='魚が泳いでいる水面を見てみよう。';return;}
-    const target=waterAt(hit.x,-hit.z);
+    const target=waterOnScreen(x,y);
     if(target.error){ui.status.textContent=target.error;return;}
     drop(target);
   }
   const assist=ui.button('魚影をさがす',()=>{
+    if(castAhead){castAhead=false;assist.textContent='魚影をさがす';at(0,-.22);return;}
     if(selected){
       const f=visibleShadow(selected.key);
       if(!f){resetGuide();return;}
@@ -60,7 +64,13 @@ export function aimLine(T,wrap,camera,waterAt,visibleShadow,drop,cancel,signal){
   wrap.addEventListener('pointercancel',()=>{touch=null;},{capture:true,signal:scope.signal});
   wrap.addEventListener('pointerup',e=>{
     const start=touch;touch=null;
-    if(!start||start.id!==e.pointerId||Math.hypot(e.clientX-start.x,e.clientY-start.y)>8)return;
+    if(!start||start.id!==e.pointerId)return;
+    if(Math.hypot(e.clientX-start.x,e.clientY-start.y)>8){
+      if(castAhead){
+        castAhead=false;assist.textContent='魚影をさがす';ui.status.textContent='泳いでいる影をさがしてみよう。';
+      }
+      return;
+    }
     const r=wrap.getBoundingClientRect();
     at(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height);
   },{capture:true,signal:scope.signal});

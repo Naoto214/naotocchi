@@ -15,8 +15,10 @@ function bodyProfile(shape,form){
     const height=Math.min(2.2,w*(form===1?.17:.52));
     return [x,height*(1-Math.abs(side)),w*side];
   }
+  // The shoulder is shaded continuously between ridge and fin. Intermediate
+  // points on those planes add no curvature and double the submitted triangles.
+  const strips=[-1,0,1];
   for(let i=0;i<shape.length-1;i++){
-    const strips=[-1,-.52,0,.52,1];
     for(let j=1;j<strips.length;j++){
       const a=rib(i,strips[j-1]),b=rib(i,strips[j]),c=rib(i+1,strips[j-1]),d=rib(i+1,strips[j]);
       vertices.push(...a,...b,...c,...c,...b,...d);
