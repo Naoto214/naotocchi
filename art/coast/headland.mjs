@@ -28,8 +28,9 @@ export function seaRangePoint(range,u,v){
 // weathered ridge, around its soil pockets and through the entire wave-cut
 // opening. All distances are in the existing simulation's world units.
 function marketLimestone({side,bank,archZ,tri,quad,pineRoots,scrubBeds,coastLiving}){
-  const segments=68,roofBands=6;
-  const wallBands=[0,.06,.17,.31,.46,.62,.79,.92,1];
+  const segments=68,roofBands=coastLiving?8:6;
+  const wallBands=coastLiving?[0,.075,.15,.22,.32,.49,.67,.82,.94,1]:
+    [0,.06,.17,.31,.46,.62,.79,.92,1];
   const mix=(a,b,t)=>a+(b-a)*t;
   const lerp=(a,b,t)=>a.map((v,k)=>mix(v,b[k],t));
   const bell=(x,center,spread)=>Math.exp(-(((x-center)/spread)**2));
@@ -57,6 +58,16 @@ function marketLimestone({side,bank,archZ,tri,quad,pineRoots,scrubBeds,coastLivi
     const center=.51+.085*Math.sin(11*u);
     // Narrow fracture edges with longer slumped shoulders interrupt the crest.
     const fault=(v,width)=>Math.exp(-Math.abs(v)/(v<0?width*.18:width));
+    // This spur is the end of an oblique limestone bed. Two resistant
+    // blocks remain on opposing shoulders of a jointed, lower saddle.
+    // Trace their outlines through both walls and across the top surface.
+    const spine=t=>coastLiving ? (31+18*t)*bell(u,.248+.108*t,.116)
+      +39*bell(u,.795-.077*t,.086)-34*bell(u,.428+.09*t,.088)
+      -27*bell(u,.835-.19*t,.049)-19*bell(u,.294+.059*t,.026)*bell(t,.27,.45) : 0;
+    const outerRib=(t,h)=>!coastLiving ? 0 : (t>.5?1:-1)*(
+      (93-48*h)*bell(u,.235+.068*h+.083*t,.055+.034*h)
+      +(62-20*h)*bell(u,.801-.072*h-.046*t,.054+.019*h)
+      -29*bell(u,.341+.065*h+.03*t,.040))*(.54+.46*envelope);
     const roof=t=>{
       const curvature=1-((t-center)/Math.max(center,1-center))**2;
       // A longitudinal joint released the cap at the seaward shoulder. It
@@ -67,12 +78,21 @@ function marketLimestone({side,bank,archZ,tri,quad,pineRoots,scrubBeds,coastLivi
         -25*fault(u-.218-.052*t,.067)*bell(t,.30,.40)
         -19*fault(u-.646+.071*t,.054)*bell(t,.66,.48)
         +11*fault(.775+.046*t-u,.048)*bell(t,.42,.41)):0;
-      const y=Math.max(crest+slipped+envelope*(53*curvature+8*grain(u,t)-26*(t-.52)),
+      // Caprock is part of the continuous roof, including its eroded
+      // hollows. Detached strips here used to resemble branches from above.
+      const caprock=coastLiving ? envelope*(
+        21*bell(t,.37+.26*u,.19)*fault(u-.19-.074*t,.096)
+        +19*bell(t,.58-.11*u,.22)*fault(.374-.08*t-u,.076)
+        +18*bell(t,.66-.17*u,.24)*fault(u-.701+.086*t,.105)
+        -15*bell(t,.42+.13*u,.27)*bell(u,.767-.060*t,.037)) : 0;
+      const y=Math.max(crest+slipped+spine(t)+caprock+envelope*(53*curvature+8*grain(u,t)-26*(t-.52)),
         vault(t)+(coastLiving?55:32)+12*curvature);
       const shoulder=10*Math.sin(23*u+3*t)+7*Math.cos(50*u-2*t);
       return [x+side*(16*Math.sin(8*u)+t*(36+46*envelope)+shoulder),y,
-        -archFront+mix(-forward*.55,back*.64,t)+9*Math.sin(24*u+2*t)];
+        -archFront+mix(-forward*.55+outerRib(0,1),back*.64+outerRib(1,1),t)+9*Math.sin(24*u+2*t)];
     };
+    const bedY=(band,t)=>band===0 ? 81+.048*along+8*Math.sin(13*u+.8*t)
+      : 174+.059*along+9*Math.sin(10*u-.9*t);
     const face=(rear,h)=>{
       const t=rear?1:0,lip=roof(t);
       const y=mix(vault(t),lip[1],h);
@@ -82,7 +102,24 @@ function marketLimestone({side,bank,archZ,tri,quad,pineRoots,scrubBeds,coastLivi
       // bench. Its width dies out through the vault to preserve headroom.
       const step=coastLiving?feet*(24*Math.exp(-(((h-.25)/.11)**2))+
         13*Math.exp(-(((h-.63)/.055)**2)))*(1+.34*Math.sin(29*u)):0;
-      const wall=mix(rear?back:-forward,lip[2]+archFront,h)+(rear?step:-step);
+      // An undercut beside the marine bench is deepest on the two waveward
+      // toes. It dies out along the vault; the opening keeps its full width.
+      const notch=coastLiving ? 23*bell(y,35+13*Math.sin(u*11),19)*feet : 0;
+      let outcrop=0;
+      if(coastLiving){
+        // Softer marl retreats under the lower edge of a dense limestone
+        // bed. Its exposed top slopes back gradually. The wall itself folds
+        // through this lip, including around either entrance of the tunnel.
+        for(let band=0;band<2;band++){
+          const dy=y-bedY(band,t),profile=Math.exp(-Math.abs(dy)/(dy<0?5:21));
+          const strength=band===0?bell(u,.21+.05*t,.18)+.72*bell(u,.79,.13)
+            : .69*bell(u,.32,.14)+bell(u,.81-.045*t,.13);
+          outcrop+=profile*strength*(band===0?24:17);
+        }
+        outcrop*=Math.min(1,9*h,9*(1-h));
+      }
+      const wall=mix(rear?back:-forward,lip[2]+archFront-outerRib(t,1),h)
+        +outerRib(t,h)+(rear?1:-1)*(step-notch+outcrop);
       const roll=Math.sin(Math.PI*h),direction=rear?1:-1;
       const broken=coastLiving?(-29*fault(u-.234-.054*h-(rear?.06:0),.052)
         -21*fault(u-.724+.067*h+(rear?.08:0),.049)
@@ -91,7 +128,19 @@ function marketLimestone({side,bank,archZ,tri,quad,pineRoots,scrubBeds,coastLivi
         y,-archFront+wall+direction*(roll*((rear?25:35)*flutes+9*bed)+broken)+
         direction*(1-h)*(10*grain(u,t)+7*Math.cos(24*u))];
     };
-    const seaward=wallBands.map(h=>face(false,h)),landward=wallBands.map(h=>face(true,h));
+    const wallRow=rear=>{
+      if(!coastLiving)return wallBands.map(h=>face(rear,h));
+      const t=rear?1:0,bottom=vault(t),height=roof(t)[1]-bottom;
+      const knots=[...wallBands];
+      for(let band=0;band<2;band++)for(const rise of [-8,1,15]){
+        const h=(bedY(band,t)+rise-bottom)/height;
+        // Outside the vault, keep the strip continuous using interior
+        // samples. The two banks of the cave never bridge the open span.
+        knots.push(h>0 && h<1 ? h : .13+.37*band+.006*(rise+8));
+      }
+      return knots.sort((a,b)=>a-b).map(h=>face(rear,h));
+    };
+    const seaward=wallRow(false),landward=wallRow(true);
     const roofRow=Array.from({length:roofBands+1},(_,k)=>roof(k/roofBands));
     roofRow[0]=seaward.at(-1);roofRow[roofBands]=landward.at(-1);
     const soffit=Array.from({length:9},(_,k)=>{
@@ -99,6 +148,11 @@ function marketLimestone({side,bank,archZ,tri,quad,pineRoots,scrubBeds,coastLivi
       const scour=Math.sin(t*Math.PI)*grain(u,t);
       p[0]+=6*scour;
       p[1]=vault(t)+10*scour;
+      if(coastLiving && Math.abs(q)<.96){
+        // The sea opens two diagonal joints above the arch. Look up from
+        // either entrance and the roof rises into their eroded channels.
+        p[1]+=(32*bell(u,.46+.091*t,.054)+24*bell(u,.614-.056*t,.046))*Math.sin(Math.PI*t);
+      }
       return p;
     });
     const current={seaward,landward,roofRow,soffit};
@@ -126,39 +180,11 @@ function marketLimestone({side,bank,archZ,tri,quad,pineRoots,scrubBeds,coastLivi
     }
     // The end closes below low water, at the same profile used by both faces.
     if(!i || i===segments){
-      const end=lerp(seaward[0],landward[0],.5);end[1]=(end[1]+roofRow[3][1])*.5;
+      const end=lerp(seaward[0],landward[0],.5);end[1]=(end[1]+roofRow[roofBands/2][1])*.5;
       const outline=[...seaward,...roofRow.slice(1),...landward.slice(0,-1).reverse(),...soffit.slice(1,-1).reverse()];
       for(let k=0;k<outline.length;k++)tri(end,outline[k],outline[(k+1)%outline.length],'#beb19c');
     }
     columns.push(current);
-  }
-  if(coastLiving){
-    // Several harder marl beds stand proud of the weathered faces. Their
-    // strike follows the same inclined bedding through both abutments.
-    // Clip each bed to its actual wall, including the open vault beneath.
-    for(const rear of [false,true])for(let band=0;band<11;band++){
-      const first=Math.floor((.06+.73*((band*.618+(rear?.28:0))%1))*segments);
-      const length=7+(band*7)%14,base=69+(band*39)%202,sideZ=rear?1:-1;
-      let previous=null;
-      for(let n=0;n<=length && first+n<columns.length;n++){
-        const idx=first+n,wall=rear?columns[idx].landward:columns[idx].seaward;
-        const along=(idx/segments)*878, y=base+.052*along+5*Math.sin(along*.014+band*.9);
-        let j=1;
-        while(j<wall.length && y>wall[j][1])j++;
-        if(j===wall.length || y<wall[0][1]+14 || y>wall.at(-1)[1]-10){previous=null;continue;}
-        const a=wall[j-1],b=wall[j],t=(y-a[1])/(b[1]-a[1]||1),v=lerp(a,b,t);
-        const lens=Math.sin(n*Math.PI/length)**.72;
-        const strike=4+(.5+.5*Math.sin(idx*.62+band))*3;
-        const rim=(rise,depth)=>[v[0]+2*lens*Math.cos(idx*.41),v[1]+rise,v[2]+sideZ*depth];
-        const slice=[rim(5*lens,-2),rim(3*lens,lens*(5+strike)),
-          rim(-2*lens,lens*(7+strike)),rim(-6*lens,-2)];
-        if(previous){
-          const paints=['#dcceb4','#c2ae91','#998f84'];
-          for(let k=0;k<3;k++)quad(previous[k],slice[k],slice[k+1],previous[k+1],paints[k]);
-        }
-        previous=slice;
-      }
-    }
   }
   // Pick a barycentric point on the roof triangles already rendered, including
   // where the spur curves steeply. Wind-scoured saddles carry bare limestone.
@@ -167,39 +193,6 @@ function marketLimestone({side,bank,archZ,tri,quad,pineRoots,scrubBeds,coastLivi
     const a=columns[i].roofRow[j],c=columns[i+1].roofRow[j+1];
     const b0=v>w?columns[i+1].roofRow[j]:columns[i].roofRow[j+1];
     return a.map((x,k)=>x*(1-Math.max(v,w))+b0[k]*Math.abs(v-w)+c[k]*Math.min(v,w));
-  }
-  if(coastLiving){
-    // Resistant cap beds stand slightly proud of a softer roof. Their toes
-    // enter the actual roof triangles on both sides; the fault displaces
-    // adjoining beds into short inclined blocks and sheltered notches.
-    const shelves=[
-      [.11,.41,.16,.13,.036,16],[.18,.59,.18,.08,.043,23],
-      [.28,.40,.16,-.095,.049,19],[.32,.51,.15,-.09,.028,12],
-      [.59,.60,.13,.12,.029,14],[.71,.46,.17,.095,.054,21],
-      [.75,.68,.11,.10,.033,15]
-    ];
-    for(const [j,[start,depth,run,dip,breadth,thickness]] of shelves.entries()){
-      let last=null;
-      const divisions=7;
-      for(let n=0;n<=divisions;n++){
-        const f=n/divisions,u=start+run*f,t=depth+dip*f+.015*Math.sin(3.7*f+j);
-        const broken=n===2+j%3,shape=Math.sin(Math.PI*(.055+.89*f))**.63;
-        const width=breadth*shape*(.87+.13*Math.sin(7.8*f+j));
-        const rise=thickness*shape*(.85+.15*Math.cos(9*f+j));
-        const layer=(v,y)=>{const p=grounded(u,t+v*width);p[1]+=y;return p;};
-        const ring=[layer(-1,-4),layer(-.70,rise*.46),layer(-.38,rise),
-          layer(.57,rise*.89),layer(.83,rise*.32),layer(1,-4)];
-        if(last && !broken){
-          const tones=['#aa9d87','#c9b99d','#dfcdb1','#c5b297','#aa9d87'];
-          for(let k=0;k<ring.length-1;k++)quad(last[k],ring[k],ring[k+1],last[k+1],tones[k],.97);
-        }
-        if(!n || n===divisions || broken || n===1+j%3){
-          const centre=layer(0,0);
-          for(let k=0;k<ring.length-1;k++)tri(centre,ring[k],ring[k+1],'#b8a58e');
-        }
-        last=ring;
-      }
-    }
   }
   for(const [u,t,s] of [[.16,.58,9],[.205,.45,15],[.275,.78,13],[.33,.61,31],
     [.395,.44,17],[.725,.62,27],[.782,.36,21],[.846,.67,39]]){
@@ -214,7 +207,7 @@ function marketLimestone({side,bank,archZ,tri,quad,pineRoots,scrubBeds,coastLivi
   return columns;
 }
 
-export function addHeadland(T, scene, world, M, terr, keep, cache, weather) {
+export function addHeadland(T, scene, world, M, terr, keep, cache, weather, sharedLimestone) {
   if (world.regionId !== 'sea' || world.terrain?.kind !== 'coast') return;
   const side = world.terrain.side, bank = z => M.shoreX(world, z);
   const xyz = (off, y, z) => [bank(z) + side * off, y, -z];
@@ -289,7 +282,9 @@ export function addHeadland(T, scene, world, M, terr, keep, cache, weather) {
       geo.setAttribute('normal',new T.BufferAttribute(Int16Array.from(normal,n=>Math.round(n*32767)),3,true));
       geo.setAttribute('color',new T.BufferAttribute(Uint16Array.from(colors,c=>Math.round(Math.min(1,c)*65535)),3,true));
     }
-    if(world.harbour.artStudy?.harborLife && name==='far-beach:arch-and-stacks'){
+    // World-projected limestone uses positions and normals. Ordinary
+    // mapped versions of the cape still need their baked UV stream.
+    if(world.harbour.artStudy?.harborLife && name==='far-beach:arch-and-stacks' && !(study?.coastLiving && world.hinterland)){
       const uv=[],n=geo.attributes.normal;
       for(let i=0;i<n.count;i++){
         const x=positions[i*3],y=positions[i*3+1],z=positions[i*3+2];
@@ -310,11 +305,11 @@ export function addHeadland(T, scene, world, M, terr, keep, cache, weather) {
     const mat = keep(coastRock ? new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.82})
       : new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}));
     if(world.harbour.artStudy?.harborLife && name==='far-beach:arch-and-stacks'){
-      const surface=keep(new T.TextureLoader().load(new URL('./surfaces/limestone-grain.webp',import.meta.url).href));
+      const surface=sharedLimestone??keep(new T.TextureLoader().load(new URL('./surfaces/limestone-grain.webp',import.meta.url).href));
       surface.wrapS=surface.wrapT=T.RepeatWrapping;
       mat.map=surface;
       if(coastRock){
-        mat.customProgramCacheKey=()=>study?.coastLiving?'coast-weathered-limestone-4':'coast-tilted-limestone-1';
+        mat.customProgramCacheKey=()=>study?.coastLiving?'coast-weathered-limestone-5':'coast-tilted-limestone-1';
         mat.onBeforeCompile=shader=>{
           if(study?.coastLiving){
             shader.uniforms.capeRain=weather?.rainfall??{value:0};
@@ -333,11 +328,17 @@ export function addHeadland(T, scene, world, M, terr, keep, cache, weather) {
             ${study?.coastLiving?'strata+=.40*sin(q.x*.013-q.z*.008+q.y*.009)+.22*sin(q.z*.027+q.y*.008);':''}
             vec2 faceUv=vec2(q.x*.0032+q.z*.0043,q.y*.0058);
             vec2 topUv=q.xz*vec2(.0044,.0049);
-            ${study?.coastLiving?`// Blending world coordinates on a curved face stretches grain into bands.
-            // Crossfade stable samples only where both projection planes contribute.
-            float topMix=smoothstep(.43,.83,ledgeAxis.y);
-            vec3 grain=topMix>.997?texture2D(map,topUv).rgb:texture2D(map,faceUv).rgb;
-            if(topMix>.003 && topMix<.997)grain=mix(grain,texture2D(map,topUv).rgb,topMix);
+            ${study?.coastLiving?`// A single oblique coordinate collapses on some diagonal cliffs.
+            // Use world projections with the same scale on all three faces;
+            // steep normals usually need only one or two filtered samples.
+            vec3 weight=ledgeAxis*ledgeAxis;
+            weight*=weight;
+            weight=max(weight-vec3(.018),vec3(0.));
+            weight/=max(.001,weight.x+weight.y+weight.z);
+            vec3 grain=vec3(0.);
+            if(weight.x>.0)grain+=weight.x*texture2D(map,vec2(q.z*.0041+.21,q.y*.0041+.37)).rgb;
+            if(weight.y>.0)grain+=weight.y*texture2D(map,q.xz*.0041+vec2(.47,.13)).rgb;
+            if(weight.z>.0)grain+=weight.z*texture2D(map,vec2(q.x*.0041,q.y*.0041)).rgb;
             `:`vec3 grain=texture2D(map,mix(faceUv,topUv,smoothstep(.43,.85,ledgeAxis.y))).rgb;`}
             float seam=1.-smoothstep(.04,.20,abs(sin(strata+(grain.r-.7)*.88)));
             float joint=1.-smoothstep(.025,.16,abs(sin(q.x*.024+q.z*.019+.41*sin(q.y*.019)+.48*sin(q.z*.043))));
@@ -376,6 +377,15 @@ export function addHeadland(T, scene, world, M, terr, keep, cache, weather) {
             surfaceColour*=1.-.26*eroded-.25*crack*(.54+.46*shale);
             surfaceColour+=vec3(.095,.076,.044)*pale*(1.-cap);
             surfaceColour*=mix(vec3(1.),vec3(.86,.82,.78),shale*.55);
+            // Chalk lenses, honey-coloured calcite and cool marl follow
+            // inclined bedding. Break their edges with the actual joint map.
+            float lens=.48+.29*sin(strata*.30+q.z*.004)+.24*cos(q.x*.008-q.z*.005)+.25*(grain.r-.5);
+            float chalk=smoothstep(.48,.86,lens)*(1.-.75*cap);
+            float ochre=smoothstep(.46,.94,shale+.34*(1.-grain.g))*(1.-chalk);
+            surfaceColour=mix(surfaceColour,surfaceColour*vec3(1.32,1.28,1.17),chalk);
+            surfaceColour*=mix(vec3(1.),vec3(1.10,.95,.77),ochre*.78);
+            float splashZone=(1.-smoothstep(10.,47.,q.y+17.*(grain.r-.5)))*(1.-ledgeAxis.y*.55);
+            surfaceColour*=mix(vec3(1.),vec3(.65,.85,.75),splashZone*.73);
             capeRelief+=.52*pale-1.07*crack;
             capeRelief-=1.50*eroded;
             float spray=1.-smoothstep(8.,29.+12.*clamp(capeSwell,0.,1.)+11.*sin(q.z*.035+grain.b*2.),q.y);
@@ -455,6 +465,14 @@ export function addHeadland(T, scene, world, M, terr, keep, cache, weather) {
     };
     const soffit=through(front[0],back[0],Math.abs(w)<1?30:6);
     const summit=through(front.at(-1),back.at(-1),24*shoulders);
+    if(study?.coastLiving){
+      for(let k=1;k<summit.length-1;k++){
+        const t=k/(summit.length-1),across=Math.sin(t*Math.PI);
+        const cleft=(centre,breadth)=>Math.exp(-Math.abs(u-centre)/breadth);
+        summit[k][1]+=across*shoulders*(53*cleft(.24+.14*t,.085)
+          +39*cleft(.76-.10*t,.065)-57*cleft(.38+.11*t,.041)-36*cleft(.68-.13*t,.046));
+      }
+    }
     if(i) {
       const [f,b,lastSoffit,lastSummit]=previous;
       if(caveSections){
@@ -506,9 +524,17 @@ export function addHeadland(T, scene, world, M, terr, keep, cache, weather) {
     for(let j=0;j<rings.length;j++) {
       const [y,r]=rings[j];
       const ring=angles.map((a,i)=>{
-        const along=z+Math.sin(a)*rz*r*radii[i]+y*.13*rz;
-        const d=off+Math.cos(a)*rx*r*radii[i]+y*.15*rx;
-        return xyz(d,height*(y+.024*Math.sin(a+phase)+.018*Math.sin(a*3+2*y)),along);
+        // An inclined fracture truncates some stacks while softer seams
+        // undercut their sheltered flank. The old circular rings stayed
+        // horizontal on every stack, like identical layers of masonry.
+        const high=Math.max(0,y),flank=Math.cos(a-phase),joint=Math.cos(a*2+phase*.71);
+        const cut=study?.coastLiving ? 1-.25*high*Math.max(0,joint)
+          -.14*Math.exp(-(((y-.33)/.12)**2))*Math.max(0,-flank) : 1;
+        const radius=r*radii[i]*cut;
+        const along=z+Math.sin(a)*rz*radius+y*.13*rz;
+        const d=off+Math.cos(a)*rx*radius+y*.15*rx;
+        const bedDip=study?.coastLiving ? (.085*flank+.043*joint)*(.55+.45*high) : 0;
+        return xyz(d,height*(y+bedDip+.024*Math.sin(a+phase)+.018*Math.sin(a*3+2*y)),along);
       });
       if(last) for(let i=0;i<n;i++) {
         const k=(i+1)%n;
@@ -601,9 +627,12 @@ export function addHeadland(T, scene, world, M, terr, keep, cache, weather) {
         const [h,r]=bands[j];
         const ring=radii.map((v,k)=>{
           const a=k*2*Math.PI/sides+phase+.09*h;
-          return [x+rx*(Math.cos(a)*v*r+.12*h),
-            y+ry*(h+.094*Math.sin(a+phase)+.06*Math.sin(2*a+j*.6)),
-            z+rz*(Math.sin(a)*r*v-.13*h)];
+          const dx=Math.cos(a),dz=Math.sin(a);
+          const chip=study?.coastLiving ? 1-.37*Math.max(h,0)*Math.max(0,dx*.82-dz*.58) : 1;
+          const dip=study?.coastLiving ? .17*r*(dx+.37*dz)+.075*dx*dz : 0;
+          return [x+rx*(dx*v*r*chip+.12*h),
+            y+ry*(h+dip+.094*Math.sin(a+phase)+.06*Math.sin(2*a+j*.6)),
+            z+rz*(dz*r*v*chip-.13*h)];
         });
         if(prev)for(let k=0;k<sides;k++){
           const n=(k+1)%sides;
@@ -613,7 +642,7 @@ export function addHeadland(T, scene, world, M, terr, keep, cache, weather) {
         prev=ring;
       }
       for(let k=0;k<sides;k++)tri(prev[k],cap,prev[(k+1)%sides],
-        cover?'#929a72':'#d0c3a7',.91+.12*random());
+        cover?'#929a72':study?.coastLiving?'#c0b79e':'#d0c3a7',.91+.12*random());
     }
     for(let i=0;i<94;i++){
       const u=.035+random()*.92,along=alongAt(u),q=throat(along);

@@ -43,24 +43,32 @@ export function exposedMoundGeometry(source, withRockMap) {
 // cliff footprints. Surface colour and bedding continue over the summit.
 // Rounded wave-cut toes give way to angular split crowns. Both variants keep
 // the radius of the simulated rock where it meets the sand.
-function strandBoulder(T,variant){
+function strandBoulder(T,variant,seaClast=false){
   const positions=[],colors=[],uv=[],indices=[],sides=11,tint=new T.Color();
   const phase=variant?2.17:.46;
-  const bands=[[-.19,1],[.06,.98],[.29,.93],[.54,.83],[.73,.67],[.82,.38],[.85,.14]];
+  const bands=seaClast ? (variant
+    ? [[-.19,1],[.07,.98],[.28,.96],[.54,.84],[.69,.65],[.77,.42],[.79,.17]]
+    : [[-.19,1],[.06,.98],[.24,.94],[.37,.88],[.43,.80],[.59,.65],[.64,.32]])
+    : [[-.19,1],[.06,.98],[.29,.93],[.54,.83],[.73,.67],[.82,.38],[.85,.14]];
   for(const [j,[height,width]] of bands.entries()){
     for(let k=0;k<sides;k++){
       const a=2*Math.PI*k/sides,dx=Math.cos(a),dz=Math.sin(a);
       const bulge=.95+.047*Math.cos(3*a+phase)+.034*Math.sin(4*a-2*phase);
       const joint=.065*Math.cos(4*a+phase)+.04*Math.sin(6*a-phase);
-      const r=width*(bulge+joint*Math.max(0,height));
+      // A through-joint truncates one shoulder. Both tidal blocks keep the
+      // original basal footprint; the compact sandstone has a lower cap.
+      const breakage=seaClast ? Math.max(0,height-.06)*Math.max(0,dx*.84-dz*.54)*(.40+.12*variant) : 0;
+      const r=width*(bulge+joint*Math.max(0,height)-breakage);
       const x=r*dx+height*(variant?.18:-.12),z=r*dz+height*(variant?-.14:.22);
       // A single bedding plane crosses both faces. Hard corners sit on the
       // fractured crown; the intertidal base has gentler curvature.
-      const y=height*(1+.12*dx+.055*Math.cos(a*3+phase))+
-        Math.max(0,height)*.15*Math.sin(2*a+phase);
+      // Carry the inclined bed across the actual X/Z section. Its relief
+      // converges at the crown instead of leaving angular spikes at the pole.
+      const y=seaClast ? height+Math.max(0,height)*width*(.26*dx-.14*dz+.065*Math.sin(2*a+phase))
+        : height*(1+.12*dx+.055*Math.cos(a*3+phase))+Math.max(0,height)*.15*Math.sin(2*a+phase);
       positions.push(x,y,z);uv.push((x*.74+z*.83)*.94,y*.97-.12*z);
       const belt=.5+.5*Math.cos(9*y+.7*x-.8*z+phase);
-      tint.set(variant?'#aeaa96':'#b3ac9a').multiplyScalar(.86+.16*belt);
+      tint.set(seaClast?(variant?'#afb0a1':'#c2ac92'):(variant?'#aeaa96':'#b3ac9a')).multiplyScalar(.86+.16*belt);
       if(j<2)tint.multiplyScalar(.76);
       colors.push(tint.r,tint.g,tint.b);
       if(j){
@@ -70,7 +78,7 @@ function strandBoulder(T,variant){
     }
   }
   const cap=positions.length/3,top=(bands.length-1)*sides;
-  positions.push(variant?.14:-.14,.86,variant?-.09:.17);uv.push(.5,.91);
+  positions.push(variant?.14:-.14,seaClast?bands.at(-1)[0]+.005:.86,variant?-.09:.17);uv.push(.5,.91);
   tint.set('#b3af9d');colors.push(tint.r,tint.g,tint.b);
   for(let k=0;k<sides;k++)indices.push(top+k,cap,top+(k+1)%sides);
   const geometry=new T.BufferGeometry();
@@ -78,7 +86,26 @@ function strandBoulder(T,variant){
   geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));
   geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
   geometry.setIndex(indices);geometry.computeVertexNormals();
-  return geometry;
+  if(!seaClast)return geometry;
+  // Keep smooth corners on the wave-worn side and a planar broken face on
+  // the other. Project the mineral photograph onto each face in its own
+  // dominant plane; no oblique face collapses to a line of stretched grain.
+  const clast=geometry.toNonIndexed(),p=clast.attributes.position,n=clast.attributes.normal,tex=clast.attributes.uv;
+  const a=new T.Vector3(),b=new T.Vector3(),face=new T.Vector3(),normal=new T.Vector3();
+  for(let f=0;f<p.count;f+=3){
+    face.fromBufferAttribute(p,f);
+    a.fromBufferAttribute(p,f+1).sub(face);b.fromBufferAttribute(p,f+2).sub(face);
+    face.crossVectors(a,b).normalize();
+    const side=Math.abs(face.x)>Math.abs(face.z),up=Math.abs(face.y)>Math.max(Math.abs(face.x),Math.abs(face.z));
+    for(let i=f;i<f+3;i++){
+      const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+      tex.setXY(i,.77*(up?x:side?z:x),.77*(up?z:y));
+      normal.fromBufferAttribute(n,i).lerp(face,face.x*.84-face.z*.54>.51?.64:.14).normalize();
+      n.setXYZ(i,normal.x,normal.y,normal.z);
+    }
+  }
+  geometry.dispose();
+  return clast;
 }
 
 // A bleached root log with interrupted bark, an eroded tip and a broken
@@ -2126,7 +2153,7 @@ function create3DRenderer(M, o, onLost) {
       const mineral=keep(new THREE.MeshLambertMaterial({map:grain,vertexColors:true}));
       for(let i=0;i<2;i++){
         const name='shoreCrag'+i;GEO[name]=keep(raisedBeachGeometry(THREE,i));MAT[name]=mineral;
-        const boulder='strandBoulder'+i;GEO[boulder]=keep(strandBoulder(THREE,i));MAT[boulder]=mineral;
+        const boulder='strandBoulder'+i;GEO[boulder]=keep(strandBoulder(THREE,i,!!world.harbour?.artStudy?.coastLiving));MAT[boulder]=mineral;
       }
     }
     if(world.harbour?.artStudy?.coastLiving){

@@ -1,4 +1,5 @@
 import { marketTransect, reefGrid } from './intertidal.mjs';
+import {soundShallows} from './continuous-sea.mjs';
 import {swashShape,tidalSand} from './strand-material.mjs';
 import {addGondolaValley} from './gondola-valley.mjs';
 import {addSlipway} from './slipway.mjs';
@@ -122,7 +123,7 @@ function harborSea(skyLookup,baked,facets,wading) {
   return `${facets?'#define FACET_SUN 1\n':''}varying float depthM; varying vec3 point;
     uniform sampler2D rippleAtlas, bayFloor, islandCrests;
     uniform float rainfall;
-    ${wading?'uniform vec3 footWash[3]; uniform vec3 wader;':''}
+    ${wading?'uniform vec3 footWash[3]; uniform vec3 wader; varying vec4 bedSection;':''}
     uniform vec4 ridgeBounds;
     uniform float ridgeHeight;
     #ifdef FACET_SUN
@@ -218,22 +219,41 @@ function harborSea(skyLookup,baked,facets,wading) {
       // Refracted sunlight stays attached to the floor, with a small oscillation
       // driven by the surface; it fades with depth, clouds and nightfall.
       if(depthM<550.){
-        vec2 floorUV=vec2(.0015*point.x+.00032*point.z,.00122*point.z-.0004*point.x);
+        ${wading?`// depthM measures the oblique survey strip along X, not water depth.
+        // The soundings come from the same inclined sand on which the feet land.
+        float width=max(0.,depthM);
+        float height= width<48. ? mix(bedSection.x,bedSection.y,width/48.) :
+          width<144. ? mix(bedSection.y,bedSection.z,(width-48.)/96.) :
+          mix(bedSection.z,bedSection.w,clamp((width-144.)/192.,0.,1.));
+        vec3 through=refract(-eye,n,.75188);
+        float pathLength=height/max(.45,-through.y);
+        vec2 floorPoint=point.xz+through.xz*pathLength;
+        `:'vec2 floorPoint=point.xz;'}
+        vec2 floorUV=vec2(.0015*floorPoint.x+.00032*floorPoint.y,.00122*floorPoint.y-.0004*floorPoint.x);
         bedData=texture2D(bayFloor,floorUV).rgb;
         float rock=smoothstep(.48,.76,bedData.r+.055*(wave.b-.5));
         vec3 bottom=mix(vec3(.63,.552,.35),vec3(.105,.18,.124),rock);
-        vec2 rayUV=point.xz*.0027+slope*.033+vec2(elapsed*.0026,-elapsed*.0011);
-        ${wading?`// Close to the feet, ripples refract the bed most when looking obliquely.
-        // Use the existing atlas reads for a quiet trough and a spreading fan of light.
-        float refraction=clamp(depthM/108.,.0,1.)*(1.-smoothstep(170.,550.,depthM));
-        rayUV+=refraction*(.026*swell+.015*reflected.xz);
-        float sandWave=.5+.5*sin(dot(point.xz,vec2(.094,.041))+6.*bedData.b+swell.y*.25);
-        bottom*=1.+.084*(sandWave-.5)*(1.-rock)*refraction;`:''}
+        vec2 rayUV=floorPoint*.0027+slope*.033+vec2(elapsed*.0026,-elapsed*.0011);
+        ${wading?`rayUV+=swell*.032+vec2(wave.g,-wave.r)*.047+(bedData.rb-.5)*.062;`:''}
         float caustic=texture2D(bayFloor,rayUV).g;
-        bottom+=vec3(.27,.31,.19)*caustic*(1.-cloud*.86)*(1.-dark);
+        ${wading?`// Sand waves and their fine lee shadows remain fixed to the bed. The
+        // light net travels across them independently as waves turn overhead.
+        float flank=dot(floorPoint,vec2(.087,.039))+7.3*bedData.b;
+        float ripple=.5+.5*sin(flank+.65*sin(flank*.51+bedData.r*4.));
+        float rippledSand=(1.-rock)*(1.-smoothstep(330.,940.,dist));
+        bottom*=1.+.22*(ripple-.48)*rippledSand;
+        float sunlit=(1.-.90*cloud)*(1.-dark)*(.45+.55*clamp(solar.y,0.,1.));
+        float focusing=smoothstep(.20,.71,wave.b*.67+bedData.b*.38+.13*swell.y);
+        bottom+=vec3(.24,.27,.16)*caustic*sunlit*(.20+.80*focusing)*(.56+.44*ripple);
+        // Red light disappears before blue/green. A deep side of a cove can
+        // read cool right beside a bright sandbar at the same X coordinate.
+        vec3 transmission=exp(-pathLength*vec3(.024,.013,.010));
+        vec3 body=mix(vec3(.022,.345,.315),vec3(.010,.215,.240),smoothstep(22.,119.,pathLength));
+        vec3 floorColor=mix(body,bottom,transmission);
+        `:`bottom+=vec3(.27,.31,.19)*caustic*(1.-cloud*.86)*(1.-dark);
         float pool=smoothstep(-8.,480.,depthM+22.*(bedData.b-.5));
         vec3 lagoon=mix(vec3(.038,.44,.38),vec3(.015,.27,.276),pool);
-        vec3 floorColor=mix(bottom,lagoon,.29+.71*smoothstep(-8.,284.,depthM));
+        vec3 floorColor=mix(bottom,lagoon,.29+.71*smoothstep(-8.,284.,depthM));`}
         sea=mix(floorColor,sea,smoothstep(170.,550.,depthM));
       }
       sea=mix(sea,vec3(.006,.087,.126),smoothstep(430.,1800.,depthM));
@@ -323,7 +343,14 @@ function harborSea(skyLookup,baked,facets,wading) {
         float elevation=eye.y-solar.y;
         float path=exp(-skew*skew/(spread*spread)-6.5*elevation*elevation);
         vec3 skylit=mix(vec3(.92,.86,.68),vec3(1.32,.60,.19),late);
-        col+=skylit*(.052+glints*1.20)*path*sunVisibility*(1.-.94*cloud)*(1.-dark)*(1.-.86*hills);
+        ${wading?`// At low sun the unresolved facets join into a narrow copper
+        // path beneath the disc. Nearer swells break that path into flashes.
+        float core=exp(-skew*skew/(spread*spread*.36)-4.4*elevation*elevation);
+        float distanceGlow=.23+.77*smoothstep(520.,2700.,dist);
+        vec3 glimmer=skylit*(.052+glints*1.20)*path+
+          vec3(1.45,.69,.26)*late*core*(.055+.16*distanceGlow)*(.65+.35*wave.r);
+        col+=glimmer*sunVisibility*(1.-.94*cloud)*(1.-dark)*(1.-.86*hills);`:
+        `col+=skylit*(.052+glints*1.20)*path*sunVisibility*(1.-.94*cloud)*(1.-dark)*(1.-.86*hills);`}
       }
       #else
       vec3 halfAngle=normalize(eye+solar);
@@ -800,10 +827,13 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
     }
     if(harborLife){p.needsUpdate=true;g.computeBoundingSphere();}
     g.setAttribute('shoreDistance',new T.BufferAttribute(d,1));
+    if(uniforms.footWash)soundShallows(T,world,M,g);
     water.material=keep(new T.ShaderMaterial({uniforms,side:T.DoubleSide,transparent:true,depthWrite:false,
       vertexShader:`attribute float shoreDistance; varying float depthM; varying vec3 point;
+        ${uniforms.footWash?'attribute vec4 shoreSoundings; varying vec4 bedSection;':''}
         uniform float elapsed,surf;uniform vec2 gust;
         void main(){depthM=shoreDistance;point=position;
+          ${uniforms.footWash?'bedSection=shoreSoundings;':''}
           point.x-=surf*10.*exp(-abs(depthM)*.008);
           point.y+=sin(point.x*.009+point.z*.004+elapsed)*(1.+.7*length(gust));
           gl_Position=projectionMatrix*modelViewMatrix*vec4(point,1.);}`,
@@ -845,7 +875,7 @@ export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere,
     }
     const foam=scene.getObjectByName('water:foam');if(foam)foam.visible=false;
   }
-  addHeadland(T,scene,world,M,terr,keep,headlandCache,uniforms);
+  addHeadland(T,scene,world,M,terr,keep,headlandCache,uniforms,strataTexture);
   if(harborLife && water){
     const ridge=scene.getObjectByName('far-beach:offshore-ridges');
     if(ridge){

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {BufferGeometry,Float32BufferAttribute} from '../../../vendor/three-0.170.0/three.module.min.js';
-import {continuousSeaRows} from '../../../art/coast/continuous-sea.mjs';
+import {BufferGeometry,Float32BufferAttribute,Uint8BufferAttribute} from '../../../vendor/three-0.170.0/three.module.min.js';
+import {continuousSeaRows,soundShallows} from '../../../art/coast/continuous-sea.mjs';
 
 test('one reflective survey hugs the continuing beach in either direction without growing',()=>{
   const M={shoreX:(_,z)=>236*Math.sin(z/910)+128*Math.sin(z/430)};
@@ -36,4 +36,28 @@ test('one reflective survey hugs the continuing beach in either direction withou
   const version=coords.version;
   sea.follow(geometry,500);
   assert.equal(coords.version,version,'ordinary walks must not upload sea vertices');
+});
+
+test('optical depth follows the rendered sand shelf when the continuing coast changes station',()=>{
+  const M={shoreX:(_,z)=>210+.09*z+50*Math.sin(z/312)};
+  const world={terrain:{pts:[200,360,520,680].map(z=>[M.shoreX(null,z),z])},
+    harbour:{wadeGround:(x,z)=>2.2-(3+Math.max(0,M.shoreX(null,z)-x)*(.27+.09*Math.sin(z/332)))}};
+  const sea=continuousSeaRows(world,M,1200),g=new BufferGeometry(),pos=[];
+  for(const [x,z] of sea.rows)for(const dx of [46,-150,-520])pos.push(x+dx,2.2,-z);
+  g.setAttribute('position',new Float32BufferAttribute(pos,3));
+  soundShallows({Uint8BufferAttribute},world,M,g);
+  const soundings=g.attributes.shoreSoundings;
+  for(const z of [0,63000,-72000,400]){
+    sea.follow(g,z);
+    for(let row=0;row<sea.rows.length;row++){
+      const [shore,at]=sea.rows[row];
+      const expected=[0,48,144,336].map(off=>Math.round(2.2-world.harbour.wadeGround(shore-off,at)));
+      for(let lane=0;lane<3;lane++){
+        const offset=(row*3+lane)*4;
+        assert.deepEqual(Array.from(soundings.array.slice(offset,offset+4)),expected);
+      }
+    }
+  }
+  const version=soundings.version;sea.follow(g,450);
+  assert.equal(soundings.version,version,'ordinary steps reuse the packed soundings');
 });
