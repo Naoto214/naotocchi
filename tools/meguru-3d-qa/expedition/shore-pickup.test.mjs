@@ -57,7 +57,8 @@ test('a collected shore find stays in place until contact, with one reward and o
   assert.equal(meal(player,'いただきます'),true);
   assert.equal(player.coastBedRest,undefined);
   assert.equal(player.coastBedRise.rest.kind,'bed');
-  assert.equal(player.coastGesture.began-player.coastBedRise.began,360);
+  const wakeDelay=player.coastGesture.began-player.coastBedRise.began;
+  assert.ok(Math.abs(wakeDelay-360)<1e-6,'the meal gesture waits for the 360 ms rise');
   scope.abort();
   assert.equal(sim.world.harbour.artStudy.eatBeachMeal,undefined);
   assert.equal(meal(player,'いただきます'),false);
