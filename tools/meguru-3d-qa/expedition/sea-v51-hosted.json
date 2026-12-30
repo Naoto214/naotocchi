@@ -1,0 +1,66 @@
+{
+  "edition": 51,
+  "game": "27ad38340480f4eb8d0aae6b0354fc776b4f5adc",
+  "room": "6da927c9037b094a67bdc9e090857ed2fa02ea5b",
+  "archivedEdition50": "39806dbc036262443c8542a68b3084665f09b608",
+  "scope": "Owner-only hosted trial. Touch or pointer on phone-sized desktop Chromium and WebKit. Physical phone performance was not measured.",
+  "signedOutHttpResponses": [
+    401,
+    401,
+    401,
+    401,
+    401,
+    401
+  ],
+  "matchingEdition50FishingModules": 4,
+  "actualPlayImageHttpStatus": 200,
+  "browsers": {
+    "chromium": {
+      "walkAndBag": [
+        {
+          "edition": 51,
+          "distance": 65.0,
+          "openedBagAndDex": true
+        },
+        {
+          "edition": 50,
+          "distance": 65.0,
+          "openedBagAndDex": true
+        }
+      ],
+      "pageErrors": 0,
+      "reelControls": {
+        "recommended": "↓",
+        "shore": "0",
+        "tension": "49",
+        "onlyArrows": true
+      },
+      "rodAfterCancel": [
+        true,
+        true
+      ]
+    },
+    "webkit": {
+      "walkAndBag": [
+        {
+          "edition": 51,
+          "distance": 39.0,
+          "openedBagAndDex": true
+        },
+        {
+          "edition": 50,
+          "distance": 39.0,
+          "openedBagAndDex": true
+        }
+      ],
+      "pageErrors": 0,
+      "marketAndBoat": {
+        "purchased": "アジ",
+        "tickets": 1,
+        "reopenedOnIsland": true,
+        "reopenedOnMainland": true,
+        "reloaded": true
+      }
+    }
+  }
+}
