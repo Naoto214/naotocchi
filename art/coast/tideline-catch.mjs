@@ -288,7 +288,11 @@ export function mountCatchEffects(T,scene,keep,animal,skin,terrain,trial,signal,
       dz=(-animal.position.z-player.z)*transfer;
     }
     const reach=Math.hypot(dx,dz);
-    const offset=show?portraitTurn:(dx*Math.cos(camera.yaw)-dz*Math.sin(camera.yaw)>0?-.39:.39);
+    // Pick one shoulder for the cast. Reversing the camera at every sideways
+    // dash can put both the fish and float behind the angler's head.
+    if(!show && view.shoulder==null)view.shoulder=dx*Math.cos(camera.yaw)-dz*Math.sin(camera.yaw)>0?-1:1;
+    const closeWater=1-unit((reach-75)/125);
+    const offset=show?portraitTurn:view.shoulder*(.72+.28*closeWater);
     const desired=show?view.heading+offset:Math.atan2(dx,dz)+offset;
     if(angle===null)angle=camera.yaw;
     const delta=Math.atan2(Math.sin(desired-angle),Math.cos(desired-angle));
@@ -296,7 +300,7 @@ export function mountCatchEffects(T,scene,keep,animal,skin,terrain,trial,signal,
     angle+=delta*(1-Math.exp(-dt*(show?4.5:3.4)));view.last=now;
     const f=reduced?1:ease((now-view.at)/(show?770:620));
     const yaw=camera.yaw+Math.atan2(Math.sin(angle-camera.yaw),Math.cos(angle-camera.yaw))*f;
-    const pitch=(show?.07:.29)-camera.pitch;
+    const pitch=(show?.07:.34+.10*closeWater)-camera.pitch;
     const bounds=animal.geometry.boundingBox;
     const span=show&&bounds?(bounds.max.x-bounds.min.x)*animal.scale.x:0;
     const zoom=(show?Math.max(218,39+1.52*(reach+span*.5+43)):Math.max(295,220+reach*.54))-430;

@@ -1,3 +1,4 @@
+import {mountFieldCarrier} from './field-collecting.mjs';
 import {shoalSpecies,tackle} from './fish-journal.mjs';
 export {shoalSpecies};
 import {fish,operationId,fishingPlaces,privatePantry} from './beach-pantry.mjs';
@@ -198,7 +199,7 @@ function rodAndFloat(T,scene,keep){
     flight=kind==='cast'?clamp((seconds-.16)/.39,0,1):1;
     ring.visible=float.visible&&flight===1;
     if(!target)return;
-    slack=1-strain;
+    slack=phase==='fight'?2.8*(1-strain)**1.65:1-strain;
     surfaceEnd.set(target.x,target.y??(3.2+Math.sin(t*3.2)*1.4-strain*4),-target.z);
     nightTip.value=env.time==='night'?.83:env.time==='evening'?.20:0;
     if(ring.visible){
@@ -421,14 +422,19 @@ function carryController(pantry,signal,extras=()=>({}),startAtWater){
 }
 
 export function mountTravellingRod(T,scene,keep,trial,signal,footHeight){
-  const carry=carryController(privatePantry(),signal);
+  const pantry=privatePantry(),carry=carryController(pantry,signal),field=mountFieldCarrier(T,scene,keep,pantry);
+  let roomActive=true;
   let gear=null;
-  const fit=rig=>gear?.fitGrip(rig);
-  trial.fitRodGrip=fit;trial.setRodSceneActive=active=>{carry.setActive(active);if(!active)gear?.stow();};
-  signal.addEventListener('abort',()=>{gear?.stow();if(trial.fitRodGrip===fit){delete trial.fitRodGrip;delete trial.setRodSceneActive;}},{once:true});
+  const fit=rig=>gear?.fitGrip(rig,field.contact());
+  trial.fitRodGrip=fit;trial.setRodSceneActive=active=>{roomActive=active;carry.setActive(active);if(!active){gear?.stow();field.hide();}};
+  signal.addEventListener('abort',()=>{gear?.stow();field.group.removeFromParent();if(trial.fitRodGrip===fit){delete trial.fitRodGrip;delete trial.setRodSceneActive;}},{once:true});
   return {update(t,player,env){
     const now=performance.now(),pose=carry.frame(player,false,now);
-    if(!pose){gear?.stow();return;}
+    if(roomActive)field.update(player,footHeight(player),now);
+    if(!pose){
+      if(field.group.visible&&!gear)gear=rodAndFloat(T,scene,keep);
+      gear?.stow();return;
+    }
     if(!gear)gear=rodAndFloat(T,scene,keep);
     gear.draw(player,footHeight(player),pose,null,t,0,'carry',env,now);
   }};
@@ -442,7 +448,7 @@ export function mountShoreAngling(T,scene,world,M,terrain,keep,trial,pantry,sign
   const skin=catchMaterial(T,keep),catchMat=skin.mat;
   const animal=new T.Mesh(keep(new T.BufferGeometry()),catchMat);animal.visible=false;animal.name='coast:hooked-fish';scene.add(animal);
   const effects=mountCatchEffects(T,scene,keep,animal,skin,terrain,trial,signal,(x,z)=>M.coastWadeDepth(world,x,z));
-  trial.fitRodGrip=rig=>gear.fitGrip(rig,effects.holding?effects.socket:null);
+  trial.fitRodGrip=rig=>gear.fitGrip(rig,effects.holding?effects.socket:trial.fieldGripContact?.());
   let cast=null,aim=null,watch=null,play=null,landed=null,player=null,env={},saving=false,waterClock=0;
   const wrap=()=>globalThis.document?.querySelector('.mgr-wrap');
   const options={assisted:true};
@@ -550,18 +556,35 @@ export function mountShoreAngling(T,scene,world,M,terrain,keep,trial,pantry,sign
     if(nearWater(p)&&gap(p,h.artStudy.fishing)<100)return item('line-guide','釣具店への案内','桟橋を浜へ戻って右手。青と生成りのひさしが釣具店だよ。');
     return null;
   }
-  const projection=new T.Vector3();
-  function seesWater(camera,x,z){
+  const projection=new T.Vector3(),anglerProjection=new T.Vector3();
+  function seesWater(camera,x,z,height=2.2){
     const eye=camera.position,dx=x-eye.x,dz=z+eye.z;
     const steps=Math.ceil(Math.hypot(dx,dz)/22);
     for(let i=1;i<steps;i++){
       const f=i/steps,px=eye.x+dx*f,pz=-eye.z+dz*f;
-      const rayY=eye.y+(2.2-eye.y)*f;
+      const rayY=eye.y+(height-eye.y)*f;
       if(terrain.surfaceY(px,pz)>rayY+1 ||
          (M.reefShelfY(world,px,pz)??-Infinity)>rayY+1 ||
          (M.harbourDeckY(M.pierAtZ(h,pz),px,pz)??-Infinity)>rayY+1)return false;
     }
     return true;
+  }
+  function followHookedFish(now,feet){
+    const panel=play||watch;
+    if(!panel || !cast || (cast.phase!=='bite' && cast.phase!=='fight'))return;
+    const camera=trial.camera;
+    const body=animal.position;
+    // Match the fish shader's apparent underwater depth. At the bite the
+    // player's attention is on the dipping float; afterwards follow the body.
+    if(cast.phase==='bite')projection.set(cast.float.x,2.2,-cast.float.z);
+    else projection.set(body.x,body.y+Math.max(0,2.2-body.y)*.28,body.z);
+    if(now>=(cast.sightAt??0)){
+      cast.inSight=seesWater(camera,projection.x,-projection.z,Math.max(2.2,projection.y));
+      cast.sightAt=now+140;
+    }
+    if(!cast.inSight){panel.follow(null);return;}
+    anglerProjection.set(player.x,feet+40,-player.z).project(camera);
+    panel.follow(projection.project(camera),anglerProjection.x);
   }
   function visibleShadow(key){
     const camera=trial.camera;
@@ -718,6 +741,7 @@ export function mountShoreAngling(T,scene,world,M,terrain,keep,trial,pantry,sign
         animal.position.set(f.x+(x-cast.jaw*Math.cos(turning)*Math.cos(pitch)-f.x)*progress,
           f.y+(y-cast.jaw*Math.sin(pitch)-f.y)*progress,-f.z+(-z+cast.jaw*Math.sin(turning)*Math.cos(pitch)+f.z)*progress);
         effects.swimming(cast,p,env,now);
+        followHookedFish(now,feet);
       }
     }else if(landed){
       effects.awardFrame(now);

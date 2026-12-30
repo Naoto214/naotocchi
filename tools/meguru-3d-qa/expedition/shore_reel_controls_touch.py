@@ -17,6 +17,7 @@ const state={id:'kisu',running:false,tension:.49,progress:0,control:'rest'};
 let panel;window.inputs=[];
 window.waitForBite=()=>{panel=watchFloat(shore,()=>{inputs.push('hook');panel.close();panel=playLine(shore,(kind,event)=>inputs.push(kind+' '+event),()=>panel.close(),life.signal,true);panel.update(state);},()=>panel.close(),life.signal);panel.update('wait');};
 window.bite=()=>panel.update('bite');
+window.placeCue=(x,y,z)=>panel.follow({x,y,z});
 window.advance=(partial)=>panel.update(Object.assign(state,partial));
 window.ready=true;
 </script></html>"""
@@ -32,7 +33,8 @@ def run(browser, width):
         else:
             route.abort()
 
-    ctx = browser.new_context(viewport={'width': width, 'height': 568}, has_touch=True, is_mobile=True)
+    ctx = browser.new_context(viewport={'width': width, 'height': 568}, has_touch=True, is_mobile=True,
+                              reduced_motion='reduce' if width == 320 else 'no-preference')
     try:
         ctx.route('**/*', serve)
         page = ctx.new_page()
@@ -44,7 +46,19 @@ def run(browser, width):
         quit_button = page.get_by_role('button', name='釣りをやめる', exact=True)
         assert wind.inner_text() == '↓' and ease.inner_text() == '↑'
         assert wind.is_disabled() and ease.is_disabled()
-        page.evaluate('bite()')
+        marker = page.locator('.shore-water-cue > span')
+        page.evaluate('placeCue(0,0,.8)')
+        assert marker.is_hidden()
+        page.evaluate('bite();placeCue(.99,.99,.8)')
+        assert 'ひく！' in marker.inner_text()
+        corner = marker.bounding_box()
+        shore = page.locator('#shore').bounding_box()
+        assert corner['x'] + corner['width'] <= shore['x'] + shore['width']
+        assert corner['y'] >= shore['y']
+        assert marker.evaluate("m=>getComputedStyle(m).pointerEvents") == 'none'
+        page.evaluate('placeCue(0,0,1.2)')
+        assert marker.is_hidden()
+        page.evaluate('placeCue(0,0,.8)')
         assert wind.is_enabled() and wind.get_attribute('data-recommended') == 'true'
         old_positions = [button.bounding_box() for button in (wind, ease, quit_button)]
         wind.tap()
@@ -58,6 +72,11 @@ def run(browser, width):
 
         wind.tap()
         page.evaluate("advance({running:true, tension:.82, progress:.37, control:'wind'})")
+        page.evaluate('placeCue(-.99,-.99,.8)')
+        assert marker.locator('b').inner_text() == '↑↑' and 'ゆるめる' in marker.inner_text()
+        corner = marker.bounding_box()
+        assert corner['x'] >= shore['x'] and corner['y'] + corner['height'] <= shore['y'] + shore['height']
+        taut = marker.locator('path').get_attribute('d')
         assert wind.get_attribute('aria-pressed') == 'true' and ease.get_attribute('data-recommended') == 'true'
         assert page.get_by_role('progressbar', name='引きよせ').get_attribute('aria-valuenow') == '37'
         assert page.get_by_role('meter', name='糸のはり').get_attribute('aria-valuenow') == '82'
@@ -66,10 +85,17 @@ def run(browser, width):
         assert page.get_by_role('status').bounding_box()['y'] >= page.locator('#shore').bounding_box()['height']
         ease.tap()
         page.evaluate("advance({control:'ease'})")
+        assert marker.locator('b').inner_text() == '↑' and 'そのまま' in marker.inner_text()
         assert 'ゆるめている' in page.get_by_role('status').inner_text()
         assert page.get_by_role('meter', name='糸のはり').get_attribute('aria-valuenow') == '82'
         assert page.evaluate('inputs') == ['hook','wind down','wind up','ease down','ease up']
+        page.evaluate("advance({running:false,tension:.12})")
+        assert marker.locator('b').inner_text() == '↓↓' and 'ひく' in marker.inner_text()
+        assert marker.locator('path').get_attribute('d') != taut
+        page.evaluate('placeCue(2,.2,.8)')
+        assert marker.is_hidden()
         quit_button.tap()
+        assert marker.count() == 0
         assert page.get_by_role('button', name='もちもの').is_visible()
         print(f'{width}px: waiting, hook, both real taps, gauges, target positions and cancellation passed')
     finally:

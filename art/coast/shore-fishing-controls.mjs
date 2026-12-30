@@ -148,9 +148,64 @@ function stopReeling(ui,cancel){
   const stop=ui.button('やめる',cancel);
   stop.setAttribute('aria-label','釣りをやめる');stop.style.cssText+=';min-width:48px;padding:2px 8px';
 }
+// This label is anchored to the same projected water point as the live fish.
+// It does not receive input. The lower arrows remain the only reel controls.
+function waterCue(layer,events){
+  const anchor=document.createElement('div'),tag=document.createElement('span');
+  anchor.className='shore-water-cue';anchor.hidden=true;anchor.setAttribute('aria-hidden','true');
+  anchor.style.cssText='position:absolute;left:0;top:0;width:0;height:0;pointer-events:none';
+  tag.style.cssText='position:absolute;display:grid;grid-template-columns:auto auto;align-items:center;column-gap:3px;white-space:nowrap;padding:2px 6px 3px;border:1.5px solid #fff5dc;border-radius:9px;color:#fff9df;background:#153a41;font:700 12px/1.2 system-ui,sans-serif;box-shadow:0 1px 3px #172e32a6';
+  const arrow=document.createElement('b'),caption=document.createElement('span');
+  arrow.style.cssText='grid-row:span 2;font:700 21px/1 system-ui,sans-serif';
+  const ns='http://www.w3.org/2000/svg';
+  const line=document.createElementNS(ns,'svg'),strand=document.createElementNS(ns,'path');
+  line.setAttribute('viewBox','0 0 32 9');line.setAttribute('height','8');line.setAttribute('width','32');
+  line.style.cssText='justify-self:center';
+  strand.setAttribute('fill','none');strand.setAttribute('stroke','#c8efdf');strand.setAttribute('stroke-width','2.1');strand.setAttribute('stroke-linecap','round');
+  line.append(strand);tag.append(arrow,caption,line);anchor.append(tag);layer.prepend(anchor);
+  let lastAction='',lastCaption='',bend=-1,side,below,drawnX,drawnY,enabled=false;
+  let width=layer.clientWidth;
+  window.addEventListener('resize',()=>{width=layer.clientWidth;},{signal:events});
+  function describe(action,words,tension,urgent=false){
+    enabled=!!action;
+    if(!enabled){anchor.hidden=true;return;}
+    const symbol=action==='ease'?'↑':'↓';
+    const arrows=urgent?symbol+symbol:symbol;
+    if(lastAction!==arrows){
+      arrow.textContent=arrows;lastAction=arrows;
+      tag.style.background=urgent?'#623823':'#153a41';
+    }
+    if(lastCaption!==words){caption.textContent=words;lastCaption=words;}
+    // The strand droops when there is slack and pulls straight under load.
+    // Quantise just the drawing; the simulation keeps its original precision.
+    const curve=Math.round(8*(1-tension));
+    if(bend!==curve){bend=curve;strand.setAttribute('d','M2 1 Q16 '+(curve*2+1)+' 30 1');}
+  }
+  function follow(point,actorX){
+    if(!enabled || !point || point.z< -1 || point.z>1 || Math.abs(point.x)>1 || Math.abs(point.y)>1){
+      anchor.hidden=true;return;
+    }
+    // Keep the fish uncovered and let the label grow inward at the edges.
+    // Prefer the open water side, away from the angler, with a small
+    // deadband so a swimmer crossing the centre does not flip the label.
+    const leftRoom=(point.x+1)*width/2;
+    const needed=26+lastAction.length*21+Math.max(32,lastCaption.length*12);
+    const towardsRight=actorX==null?point.x<=(side ? .26 : .02):point.x-actorX>(side ? -.08 : .08);
+    const right=leftRoom<needed || (width-leftRoom>=needed && towardsRight);
+    const under=point.y>(below ? .49 : .64);
+    if(right!==side){tag.style.left=right?'8px':'auto';tag.style.right=right?'auto':'8px';side=right;}
+    if(under!==below){tag.style.top=under?'9px':'auto';tag.style.bottom=under?'auto':'9px';below=under;}
+    const x=Math.round(5000*(1+point.x)),y=Math.round(5000*(1-point.y));
+    if(x!==drawnX){anchor.style.left=x/100+'%';drawnX=x;}
+    if(y!==drawnY){anchor.style.top=y/100+'%';drawnY=y;}
+    if(anchor.hidden)anchor.hidden=false;
+  }
+  return {describe,follow};
+}
 export function watchFloat(wrap,hook,cancel,signal){
   const ui=fieldPanel(wrap,'浮きを見る'),life=bindLifetime(ui,signal,cancel);
   arrangeReel(ui);
+  const water=waterCue(ui.layer,life.events);
   const legend=document.createElement('div');
   legend.textContent='↓ ひく　　 ↑ ゆるめる';legend.style.cssText='font-size:14px;color:#365651';
   ui.panel.insertBefore(legend,ui.keys);
@@ -158,8 +213,9 @@ export function watchFloat(wrap,hook,cancel,signal){
   const ease=reelArrow(ui,'↑','糸をゆるめる',()=>{});
   lift.disabled=ease.disabled=true;markArrow(lift,false);markArrow(ease,false);
   stopReeling(ui,cancel);
-  return {close:life.close,update(phase,nibble){
+  return {close:life.close,follow:water.follow,update(phase,nibble){
     const bite=phase==='bite';
+    water.describe(bite?'wind':null,'ひく！',.85);
     const cue=bite?'浮きがしずんだ！　↓ でひこう':nibble||
       (phase==='approach'?'魚が近づいてきたよ。':'浮きがしずむまで待とう。');
     if(ui.status.textContent!==cue)ui.status.textContent=cue;
@@ -187,6 +243,7 @@ function percentage(gauges,label,role){
 export function playLine(wrap,action,cancel,signal,assisted){
   const ui=fieldPanel(wrap,'魚とのやりとり'),life=bindLifetime(ui,signal,cancel);
   arrangeReel(ui);
+  const water=waterCue(ui.layer,life.events);
   const gauges=document.createElement('div');
   gauges.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:left;font-size:14px';
   const approach=percentage(gauges,'引きよせ','progressbar'),strain=percentage(gauges,'糸のはり','meter');
@@ -203,7 +260,12 @@ export function playLine(wrap,action,cancel,signal,assisted){
   }
   const wind=control('↓','ひく・巻く','wind'),ease=control('↑','糸をゆるめる','ease');stopReeling(ui,cancel);
   let lastHint='',lastControl='',lastRunning=null;
-  return {close:life.close,update(fight){
+  return {close:life.close,follow:water.follow,update(fight){
+    const action=fight.running?'ease':'wind';
+    const continuing=fight.control===action;
+    const words=continuing?(assisted?'そのまま':fight.held?'押したまま':'長おし'):
+      fight.running?'ゆるめる':'ひく';
+    water.describe(action,words,fight.tension,!continuing && (fight.running?fight.tension>=.76:fight.tension<=.27));
     const tension=Math.round(fight.tension*100);
     approach(Math.floor(fight.progress*100),'#1b7673');
     strain(tension,tension>=76?'#a44336':tension<=27?'#53699b':'#8d642a');
