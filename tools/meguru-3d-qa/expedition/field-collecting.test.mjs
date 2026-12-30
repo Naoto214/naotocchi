@@ -5,7 +5,8 @@ import {harness} from '../../../tests/helpers/runtime-harness.cjs';
 import {terrainGrid} from '../../../meguru-3d.mjs';
 import {locateFieldSites,mountFieldCollecting} from '../../../art/coast/field-collecting.mjs';
 import {specimens} from '../../../art/coast/shore-specimens.mjs';
-import {tideInterval} from '../../../art/coast/beach-pantry.mjs';
+import {mountBeachLife,lifeLayout} from '../../../art/coast/beach-activities.mjs';
+import {privatePantry,tideInterval} from '../../../art/coast/beach-pantry.mjs';
 
 const host=harness({deterministic:true,fullDisplay:true});
 host.sandbox.URLSearchParams=URLSearchParams;
@@ -55,4 +56,29 @@ test('field tools contact once, can miss, reappear with the tide and stow while 
   assert.equal(log.length,2);assert.equal(log[1].spot,rock.spot);assert.ok(!rock.obj.visible);
   pantry.current.picked[rock.spot]-=tideInterval+1;clock(16,p);assert.ok(rock.obj.visible);
   stop.abort();assert.equal(trial.fieldGripContact,undefined);assert.ok(!holder.parent);
+});
+
+
+test('the original counter lends its rod beside a fossil; equipped tools keep their own actions',async t=>{
+  // Use the same complete activity resolver as the walking HUD, at both actual entrances.
+  const data=new Map();
+  Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:key=>data.get(key)??null,setItem:(key,value)=>data.set(key,value)}});
+  t.after(()=>{delete globalThis.localStorage;});
+  const trial={},stop=new AbortController(),notes={entries:()=>[],record(){}};
+  const coast=mountBeachLife(T,new T.Scene(),terr,v=>v,world,lifeLayout(world,M),[],trial,{notes},stop.signal,M);
+  t.after(()=>stop.abort());
+  const ledger=privatePantry(),shop=world.harbour.artStudy.tackleShop;
+  const counter={x:shop.x,z:shop.z+94,heading:Math.PI},openBed={x:-453.49,z:3325,heading:-Math.PI/2};
+  assert.equal(coast.near(counter).label,'釣具店で竿を借りる');
+  assert.equal(coast.near(openBed).label,'スコップを持つ');
+  await ledger.commit({kind:'equip-field',tool:'shovel'},'carry-spade-at-counter');
+  assert.equal(coast.near(counter).label,'スコップで掘る');
+  assert.equal(coast.near(openBed).label,'スコップで掘る');
+  await ledger.commit({kind:'rod',borrow:true},'borrow-at-counter');
+  await ledger.commit({kind:'equip-rod',equipped:true},'hold-rod-on-strand');
+  assert.equal(coast.near(counter).label,'釣具店で竿を返す');
+  const shore={x:M.shoreX(world,3325)+105,z:3325,heading:-Math.PI/2};
+  assert.equal(coast.near(shore).beach,'line-aim');
+  await ledger.commit({kind:'equip-rod',equipped:false},'stow-rod-on-strand');
+  assert.equal(coast.near(shore).label,'スコップを持つ');
 });

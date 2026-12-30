@@ -213,7 +213,7 @@ export function mountFieldCollecting(T,scene,terr,keep,world,trial,pantry,signal
     const equipped=pantry.current.fieldTool,site=close(player,equipped)||close(player);
     if(!site)return null;
     const tool=needs(site.id),ready=tool===equipped;
-    return {beach:'field-use',site,label:ready?toolVerb(tool):tool==='net'?'虫あみを持つ':'スコップを持つ',
+    return {beach:'field-use',site,equipped:ready,label:ready?toolVerb(tool):tool==='net'?'虫あみを持つ':'スコップを持つ',
       hint:ready?(tool==='net'?'虫のほうを向いて、あみをひと振り。':'小石の筋のそばで、そっと掘ろう。'):specimens[site.id].hint};
   }
   async function act(found,p){

@@ -159,7 +159,12 @@ export function mountBeachLife(T,scene,terr,keep,world,layout,pieces,trial,legac
     if(near(player,layout.gameFlag,63) || sellerDist<83 && (marketDist>=78 || sellerDist<marketDist))return result('seller',...sheetHint.seller);
     if(marketDist<83)return serviceAction('market');
     if(near(player,layout.camp,147))return result('grill',...sheetHint.grill);
-    return field.near(player) || angler.near(player);
+    const specimen=field.near(player),line=angler.near(player);
+    if(specimen?.equipped)return specimen;
+    // A hint to get out a different tool must leave the counter usable.
+    // Likewise an angler already carrying a rod can cast at the water here.
+    if(line?.beach==='rod' || (line?.beach==='line-aim' && pantry.current.rodEquipped))return line;
+    return specimen || line;
   }
   async function gather(p,player){
     if(pending||!available(p)||!near(player,p,69))return;
