@@ -3074,13 +3074,66 @@ function create3DRenderer(M, o, onLost) {
   const boomMaterial = new THREE.MeshBasicMaterial({side: THREE.DoubleSide});
   const cabinBounds = new THREE.Box3(new THREE.Vector3(-1.09,.49,-2.89),new THREE.Vector3(1.09,2.9,.40));
   const houseEnvelope=new THREE.Box3();
+  const capeRay=new THREE.Ray(),capeDirection=new THREE.Vector3(),capeRight=new THREE.Vector3();
+  const capeUp=new THREE.Vector3(0,1,0);
+  function capeClearance(distance, direction, length, lane){
+    capeRight.set(direction.z,0,-direction.x).normalize();
+    let best=length;
+    for(const side of trunkRayOffsets){
+      capeRay.origin.copy(boomAnchor).addScaledVector(capeRight,side*M.ACTOR_SIZE*.22);
+      capeRay.direction.copy(direction);
+      best=Math.min(best,distance(capeRay,length,lane++));
+    }
+    return best;
+  }
+  function frameCape(b,sight,length,now,player,orbitAllowed){
+    const straight=capeClearance(sight,boomVector,length,0);
+    const framing=M.ACTOR_SIZE*2.65;
+    let target=0,best=straight;
+    // Sweep for a clear shoulder along the open water instead of placing
+    // the eye against the animal. The centre of the vault stays transparent
+    // to all sight tests. The ordinary foreground pass handles the new ray.
+    if(orbitAllowed && straight<framing){
+      const previous=b.capeTarget??0;
+      if(previous){
+        capeDirection.copy(boomVector).applyAxisAngle(capeUp,previous);
+        const d=capeClearance(sight,capeDirection,length,3);
+        if(d>=framing*.9){best=d;target=previous;}
+      }
+      if(!target){
+        for(let i=1;i<=4 && best<framing;i++){
+          for(const sign of [-1,1]){
+            const angle=sign*i*.68;
+            capeDirection.copy(boomVector).applyAxisAngle(capeUp,angle);
+            const d=capeClearance(sight,capeDirection,length,6+((i-1)*2+(sign===1?1:0))*3);
+            if(d>best+12){best=d;target=angle;}
+          }
+        }
+      }
+    }
+    b.capeTarget=target;
+    const elapsed=Math.max(0,Math.min(.12,(now-(b.boomTime??now))/1000));
+    const relocated=b.capeX==null || Math.hypot(player.x-b.capeX,player.z-b.capeZ)>M.ACTOR_SIZE;
+    b.capeX=player.x;b.capeZ=player.z;
+    let turn=relocated||!orbitAllowed ? target : (b.capeTurn??0)+(target-(b.capeTurn??0))*(-Math.expm1(-8*elapsed));
+    if(Math.abs(turn-target)<.012)turn=target;
+    b.capeTurn=turn;
+    if(!turn)return straight;
+    boomVector.applyAxisAngle(capeUp,turn);
+    camera.position.copy(boomAnchor).addScaledVector(boomVector,length);
+    camera.rotateOnWorldAxis(capeUp,turn);
+    lastView.world.harbour.capeViewTurn=-turn;
+    return turn===target ? best : capeClearance(sight,boomVector,length,36);
+  }
   const cabinRay=new THREE.Ray(), localShip=new THREE.Matrix4(), cabinHit=new THREE.Vector3();
-  function clipForeground(b, player, groundY, now) {
+  function clipForeground(b, player, groundY, now, orbitAllowed) {
     boomAnchor.set(player.x, groundY + M.ACTOR_SIZE * .5, -player.z);
     boomVector.subVectors(camera.position, boomAnchor);
     const length = boomVector.length();
     if (length < 1) return;
     boomVector.divideScalar(length);
+    const cape=b.sc.userData.capeSightDistance;
+    const rock=cape ? frameCape(b,cape,length,now,player,orbitAllowed) : length;
     rc.set(boomAnchor, boomVector); rc.near = 0; rc.far = length;
     const coastWalk=lastView?.world?.harbour?.artStudy?.coastLiving;
     const sweep=coastWalk ? (b.cameraSweep ||= coastalCameraSweep(THREE,b.rayGrid,RAY_CELL)):null;
@@ -3194,12 +3247,10 @@ function create3DRenderer(M, o, onLost) {
       // can lie between the walker and the desired eye. Set the lens on the
       // walker's side of that eave; the eye need never enter the neighbour.
       let available=length;
-      if(b.sc.userData.capeSightDistance){
-        const rock=b.sc.userData.capeSightDistance(rc.ray,length);
-        if(rock<length){
-          available=Math.max(1,rock-30);
-          safeLength=Math.min(safeLength,available);
-        }
+      const closeRock=rock<length && rock<M.ACTOR_SIZE*2.65;
+      if(rock<length){
+        available=Math.max(1,rock-24);
+        safeLength=Math.min(safeLength,available);
       }
       for(const {f,loft} of b.roomRoofs){
         if(!loft || Math.abs(player.x-f.x)<f.width/2+53 && Math.abs(player.z-f.z)<f.depth/2+53)continue;
@@ -3215,7 +3266,7 @@ function create3DRenderer(M, o, onLost) {
         const fraction=Math.max(.23,available/length);
         camera.position.copy(boomAnchor).addScaledVector(boomVector,length*fraction);
         // A shorter lens keeps the animal framed while preserving heading.
-        const widen=Math.max(.69,fraction);
+        const widen=Math.max(closeRock ? .46 : .69,fraction);
         camera.fov=2*Math.atan(Math.tan(camera.fov*Math.PI/360)/widen)*180/Math.PI;
         camera.getWorldDirection(cabinHit);
         const cosine=Math.max(0,-cabinHit.dot(boomVector)),newLength=length*fraction;
@@ -3316,6 +3367,7 @@ function create3DRenderer(M, o, onLost) {
       root.rotation.set(swell*.004*Math.sin(t*.9),motion?.yaw??Math.PI/2,swell*.007*Math.sin(t*.72),'YXZ');
       brow.visible=!motion || speed===0; wake.visible=speed>.04;foam.opacity=speed*(.38+.06*Math.sin(t*4));
     }
+    if(world.harbour?.capeViewTurn)world.harbour.capeViewTurn=0;
     let c=view.camera;
     const env=view.env||{},mood=view.mood||{};
     const resting=view.player.coastBedRest||view.player.coastBedRise?.rest;
@@ -3402,7 +3454,7 @@ function create3DRenderer(M, o, onLost) {
         built.foregroundNear=null;
         built.boomLength=Math.hypot(view.player.x-camera.position.x,view.player.z+camera.position.z,
           camera.position.y-pyT-M.ACTOR_SIZE*.5);
-      }else if(!inShaft)clipForeground(built,view.player,pyT,now ?? t0);
+      }else if(!inShaft)clipForeground(built,view.player,pyT,now ?? t0,c===view.camera);
     }
     camera.updateProjectionMatrix();camera.updateMatrixWorld();
     if(o.home)alignHomeGround(camera,W,H,view.homeGroundY);

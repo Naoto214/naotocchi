@@ -5669,6 +5669,7 @@
         const list = collidersAt(world, pt.x, pt.z);
         let hit = false;
         for (let i = 0; i < list.length; i++) { const o = list[i]; if (skipWater && o.role === 'water') continue; if (pushOutCollider(pt, o, r)) hit = true; }
+        if (!skipWater && world.harbour?.capeBodyContact?.(pt.x,pt.z,r,pt) > .001) hit = true;
         if (!hit) break;
       }
       return pt;
@@ -5687,6 +5688,7 @@
       const list = collidersAt(world, x, z);
       let sum = 0;
       for (let i = 0; i < list.length; i++) { const o = list[i]; if (skipWater && o.role === 'water') continue; sum += colliderPenetration(o, x, z, r); }
+      if (!skipWater && world.harbour?.capeBodyContact) sum += world.harbour.capeBodyContact(x,z,r);
       return sum;
     }
     const collidesAt = (world, x, z, rad, skipWater) => penetrationAt(world, x, z, rad, skipWater) > 0;
@@ -6301,7 +6303,7 @@
         const events = [];
         const v = input || { x: 0, y: 0 };
         player.moving = !!(v.x || v.y);
-        if (screenRelative) inputYaw = controls.sample(dt, v, camFor(camFxOn).yaw, player);
+        if (screenRelative) inputYaw = controls.sample(dt, v, camFor(camFxOn).yaw+(world.harbour?.capeViewTurn||0), player);
         if (!player.moving) { inputActive = false; player.speed = 0; }
         else if (!screenRelative && !inputActive) { inputActive = true; inputYaw = camera.yaw; }
         if (player.moving) {
