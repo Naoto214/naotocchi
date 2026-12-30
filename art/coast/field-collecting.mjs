@@ -13,10 +13,10 @@ const guides={aburazemi:'セミがとまる木',tonosama:'バッタの草むら'
 
 export function locateFieldSites(world,M,terr){
   const art=world.harbour.artStudy,sites=[];
+  const buildings=[...world.harbour.facilities,art.tackleShop].filter(Boolean);
   function outdoors(x,z,r){
     if(x<(world.minX??-world.halfW)+40 || x>(world.maxX??world.halfW)-40 || x<M.shoreX(world,z)+48 ||
        M.harbourDeckY(M.pierAtZ(world.harbour,z),x,z)!=null || M.collidesAt(world,x,z,r))return false;
-    const buildings=[...world.harbour.facilities,art.tackleShop].filter(Boolean);
     return !buildings.some(b=>Math.abs(x-b.x)<b.width*.5+48 && Math.abs(z-b.z)<b.depth*.5+48);
   }
   function add(id,i,x,z,extra={}){
@@ -38,7 +38,7 @@ export function locateFieldSites(world,M,terr){
       }
       if(!landing)continue;
       const x=trunk.x+radius*landing.dx,z=trunk.z+radius*landing.dz;
-      add('aburazemi',selected.length,x,z,{landing,dy:clamp(trunk.h*.19,40,62),barkYaw:Math.atan2(landing.dx,-landing.dz)});
+      add('aburazemi',selected.length,x,z,{landing,dy:clamp(trunk.h*.19,40,62),trunkX:trunk.x,trunkZ:trunk.z,barkYaw:Math.atan2(-landing.dx,landing.dz)});
       selected.push(trunk);break;
     }
   }
@@ -132,6 +132,33 @@ export function mountFieldCollecting(T,scene,terr,keep,world,trial,pantry,signal
   const hollow=model('digging');hollow.visible=false;scene.add(hollow);
   const grit=model('grains'),spray=new T.InstancedMesh(grit.geometry,grit.material,7),grain=new T.Object3D();
   spray.visible=false;spray.frustumCulled=false;scene.add(keep(spray));let digSite=null;
+  const treePose=new T.Matrix4(),barkFace=new T.Mesh(grit.geometry,grit.material),probe=new T.Raycaster();
+  // Sample a single matching instanced tree when it enters the detailed grove.
+  // Lower boles bend away from the nominal centre and grow at different widths.
+  // Share its surface so the cicada's legs meet bark on either side of a curve.
+  function findPerch(s,t){
+    if(s.perch||t<(s.afterProbe??0))return;
+    s.afterProbe=t+1.6;
+    const direction=probe.ray.direction.set(-s.landing.dx,0,s.landing.dz);
+    probe.ray.origin.set(s.x-direction.x*48,s.baseY+s.dy,-s.z-direction.z*48);
+    probe.near=0;probe.far=86;
+    for(const trees of scene.children){
+      if(trees.name!=='groves:laurel'||!trees.visible||!trees.count)continue;
+      for(let i=0;i<trees.count;i++){
+        trees.getMatrixAt(i,treePose);
+        const e=treePose.elements;
+        if(Math.abs(e[12]-s.trunkX)>2||Math.abs(e[14]+s.trunkZ)>2)continue;
+        barkFace.geometry=trees.geometry;barkFace.material=trees.material;
+        barkFace.matrixWorld.multiplyMatrices(trees.matrixWorld,treePose);
+        const hits=[];barkFace.raycast(probe,hits);
+        if(hits.length){
+          hits.sort((a,b)=>a.distance-b.distance);
+          s.perch=hits[0].point.clone().addScaledVector(direction,-2.4);
+        }
+        return;
+      }
+    }
+  }
   const ripe=(s,now=Date.now())=>pantry.current.picked[s.spot]===undefined||now-pantry.current.picked[s.spot]>=tideInterval;
   function move(s,t,env){
     let x=s.x,z=s.z,y=s.baseY;
@@ -151,15 +178,17 @@ export function mountFieldCollecting(T,scene,terr,keep,world,trial,pantry,signal
       s.obj.rotation.y=phase<1?2.03:2.03+Math.PI;
       s.obj.rotation.x=p<.26?-.53*Math.cos(Math.PI*jump):0;
     }else if(s.id==='aburazemi'){
+      findPerch(s,t);
+      if(s.perch){x=s.perch.x;z=-s.perch.z;}
       y+=s.dy;s.obj.rotation.z=.035*Math.sin(t*2.2+s.i);
     }
     s.wx=x;s.wz=z;s.obj.position.set(x,y,-z);
   }
   const visibleArea=(p,s)=>Math.abs(s.x-p.x)<670 && Math.abs(s.z-p.z)<670;
   function close(p,tool=null){
-    let best=null,rank=Infinity;
+    const now=Date.now();let best=null,rank=Infinity;
     for(const s of sites){
-      if(!ripe(s)||tool&&tool!==needs(s.id))continue;
+      if(!ripe(s,now)||tool&&tool!==needs(s.id))continue;
       const dx=s.wx-p.x,dz=s.wz-p.z,d=Math.hypot(dx,dz);
       if(d>100)continue;
       if(s.id==='aburazemi' && (dx*s.landing.dx+dz*s.landing.dz)>4)continue; // solid tree between player and insect
