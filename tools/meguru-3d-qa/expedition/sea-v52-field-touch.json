@@ -1,0 +1,72 @@
+{
+  "edition": 52,
+  "device": "Chromium, 390 x 844 CSS px, touch emulation, software WebGL",
+  "entry": "魚市場から歩く",
+  "conditions": [
+    "summer",
+    "morning",
+    "sunny"
+  ],
+  "approach": "The starting point of each species was selected in the sea simulation. The final approach used the movement pad, then the visible net or spade action.",
+  "guideOpened": "浜のむし図鑑",
+  "openBedPhoto": {
+    "id": "field:hadrosaur-tooth:6",
+    "player": {
+      "x": -453.493,
+      "z": 3325,
+      "heading": -1.570796
+    },
+    "action": "スコップで掘る",
+    "image": "room/sea-v52-field.webp"
+  },
+  "afterReload": {
+    "tool": "shovel",
+    "book": {
+      "ageha": {
+        "count": 1,
+        "first": "2026-12-30T02:17:15.380Z",
+        "place": "アゲハの花辺",
+        "last": "2026-12-30T02:17:15.380Z"
+      },
+      "hadrosaur-tooth": {
+        "count": 1,
+        "first": "2026-12-30T02:17:58.451Z",
+        "place": "化石がのぞく地面",
+        "last": "2026-12-30T02:17:58.451Z"
+      },
+      "aburazemi": {
+        "count": 1,
+        "first": "2026-12-30T02:18:38.081Z",
+        "place": "セミがとまる木",
+        "last": "2026-12-30T02:18:38.081Z"
+      },
+      "tonosama": {
+        "count": 1,
+        "first": "2026-12-30T02:19:01.450Z",
+        "place": "バッタの草むら",
+        "last": "2026-12-30T02:19:01.450Z"
+      },
+      "theropod-track": {
+        "count": 1,
+        "first": "2026-12-30T02:19:40.662Z",
+        "place": "化石がのぞく地面",
+        "last": "2026-12-30T02:19:40.662Z"
+      },
+      "ceratopsian-frill": {
+        "count": 1,
+        "first": "2026-12-30T02:20:08.379Z",
+        "place": "化石がのぞく地面",
+        "last": "2026-12-30T02:20:08.379Z"
+      }
+    },
+    "items": {
+      "ageha": 1,
+      "hadrosaur-tooth": 1,
+      "aburazemi": 1,
+      "tonosama": 1,
+      "theropod-track": 1,
+      "ceratopsian-frill": 1
+    }
+  },
+  "pageErrors": []
+}
