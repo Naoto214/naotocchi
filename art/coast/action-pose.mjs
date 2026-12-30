@@ -1,6 +1,8 @@
 // One-shot gestures are measured from the accepted input, independently of frame rate.
 // Columns: milliseconds, lean towards the activity, leading limb, pull back, mouth, turn.
 const clips = {
+  sweep:  [[0,0,0,0,0,0],[160,.10,.36,.65,0,-.85],[350,.60,1,0,0,.72],[540,.37,.83,0,0,.32],[810,.07,.55,.21,0,-.10],[1040,0,0,0,0,0]],
+  dig:    [[0,0,0,0,0,0],[160,.07,.55,.3,0,-.22],[350,.91,1,0,0,.1],[560,.76,.82,0,0,.12],[840,.1,.72,.37,0,-.25],[1040,0,0,0,0,0]],
   pickup: [[0,0,0,0,0,0], [140,.20,.12,0,0,.08], [380,1,1,0,0,.10], [490,.96,.94,0,0,.10], [720,.24,.49,.10,0,-.06], [940,0,0,0,0,0]],
   eat:    [[0,0,0,0,0,0], [230,.55,.86,0,.75,.06], [390,.30,1,0,1,.08], [530,.18,.85,0,0,.05],
            [675,.24,.78,0,.75,.04], [810,.11,.66,0,0,0], [980,.17,.46,0,.68,-.05], [1110,.06,.31,0,0,-.06],
@@ -146,7 +148,7 @@ export function applyCoastGesture(instance,pose,seated=false) {
   const body=bones.body || bones.root;
   const head=bones.head || bones[tpl.rig.faceSpec?.bone];
   const size=tpl.size.y;
-  const pickup=kind==='pickup', eat=kind==='eat', four=locomotion==='quadWalk';
+  const pickup=kind==='pickup' || kind==='dig', eat=kind==='eat', four=locomotion==='quadWalk';
   const shelled=tpl.id==='turtle' || tpl.id==='frog';
   const low=locomotion==='insectWalk' || locomotion==='inchCrawl' || locomotion==='crawl';
   const rooted=locomotion==='plantSway' || locomotion==='squashHop' || !bones.body;

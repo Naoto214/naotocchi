@@ -1,3 +1,4 @@
+import {mountFieldCollecting} from './field-collecting.mjs';
 import {mountShoreAngling} from './shore-angling.mjs';
 import {sitAtFire,campCompany} from './beach-hearth.mjs';
 import {fish,finds,shellIds,privatePantry,operationId,tideInterval} from './beach-pantry.mjs';
@@ -42,6 +43,7 @@ export function beachDoorBearing(rooms,goal,player,radius){
 export function mountBeachLife(T,scene,terr,keep,world,layout,pieces,trial,legacy,signal,M){
   const pantry=privatePantry(),props=addBeachProps(T,scene,terr,keep,layout,trial.packShoreFinds);
   const angler=mountShoreAngling(T,scene,world,M,terr,keep,trial,pantry,signal,banner,name=>legacy.notes.record(name));
+  const field=mountFieldCollecting(T,scene,terr,keep,world,trial,pantry,signal,M,banner);
   const pickups=[...props.debris,...props.shells];
   // A collected item is already in the ledger. Leave its one mesh on the sand
   // until the paw or beak reaches it, but never offer it for collection again.
@@ -77,7 +79,8 @@ export function mountBeachLife(T,scene,terr,keep,world,layout,pieces,trial,legac
       landmark(layout.gameFlag,'魚屋さんのじゃんけん旗','seller'),
       ...(shell?[pickup(shell,'貝の寄る波打ち際')]:[]),
       landmark({x:stall.x,z:stall.z+stall.depth/2+32},'しおかぜ釣具店','rod'),
-      landmark(layout.camp,'外港の焚き火','grill')
+      landmark(layout.camp,'外港の焚き火','grill'),
+      ...field.directions(player)
     ];
   };
   const facilities=world.harbour.facilities.filter(f=>f.use==='fish'||f.spot==='hut');
@@ -156,7 +159,7 @@ export function mountBeachLife(T,scene,terr,keep,world,layout,pieces,trial,legac
     if(near(player,layout.gameFlag,63) || sellerDist<83 && (marketDist>=78 || sellerDist<marketDist))return result('seller',...sheetHint.seller);
     if(marketDist<83)return serviceAction('market');
     if(near(player,layout.camp,147))return result('grill',...sheetHint.grill);
-    return angler.near(player);
+    return field.near(player) || angler.near(player);
   }
   async function gather(p,player){
     if(pending||!available(p)||!near(player,p,69))return;
@@ -174,6 +177,7 @@ export function mountBeachLife(T,scene,terr,keep,world,layout,pieces,trial,legac
     banner(op.message);
   }
   function act(found,player){
+    if(found.beach==='field-use')return field.act(found,player);
     if(found.beach==='gather'){gather(found.point,player);return;}
     if(found.beach.startsWith('line-'))return angler.act(found.beach);
 
@@ -230,7 +234,7 @@ export function mountBeachLife(T,scene,terr,keep,world,layout,pieces,trial,legac
     lastPlayer=player;env=environment;props.update(t,player,env,air);scene.userData.coastKitchen?.update();
     const distance=Math.hypot(layout.camp.x-player.x,layout.camp.z-player.z);
     trial.fireLevel=env.weather==='rain'||env.weather==='snow'?0:Math.max(0,1-distance/280)**2;
-    angler.update(t,player,env);
+    angler.update(t,player,env);field.update(t,player,env);
     if(performance.now()-lastStock>2500){lastStock=performance.now();displayStock();}
   }
   signal.addEventListener('abort',()=>{
