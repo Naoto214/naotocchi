@@ -177,3 +177,57 @@ test('the seasonal notebook hints point to a real visitor within one twelve-slot
     assert.equal(presentWaters('kawahagi',day).includes('岬の磯'),warm);
   }
 });
+
+test('v51 fishing records and an outstanding loan survive switching between the three tools',async()=>{
+  const {pantry,doIt,open,rows}=fixture();
+  await doIt({kind:'rod',borrow:true});
+  await doIt({kind:'equip-rod',equipped:true});
+  await doIt({kind:'catch',species:'aji',cm:21});
+  const old=JSON.parse(rows.get(pantryKey));
+  delete old.fieldTool;delete old.fieldBook;
+  rows.set(pantryKey,JSON.stringify(old));
+  const loaded=open();
+  assert.deepEqual(loaded.current.fieldBook,{});
+  assert.equal(loaded.current.fieldTool,null);
+  assert.equal(loaded.current.rodEquipped,true);
+  assert.equal(rows.get(pantryKey),JSON.stringify(old));
+  for(const tool of ['net','shovel']){
+    await doIt({kind:'equip-field',tool});
+    const state=open().current;
+    assert.deepEqual([state.fieldTool,state.rodEquipped,state.rod],[tool,false,true]);
+  }
+  await doIt({kind:'equip-rod',equipped:true});
+  assert.equal(open().current.fieldTool,null);
+  await doIt({kind:'equip-field',tool:'net'});await doIt({kind:'equip-field',tool:null});
+  assert.deepEqual([pantry.current.fieldTool,pantry.current.rodEquipped],[null,false]);
+  assert.deepEqual(pantry.current.dex,old.dex);assert.deepEqual(pantry.current.items,old.items);
+  assert.equal(pantry.current.tickets,old.tickets);
+});
+
+test('each coastal insect and fossil has one durable acquisition per find and its own notebook entry',async()=>{
+  const {open,pantry,doIt,rows,advance}=fixture();
+  const groups={net:['aburazemi','tonosama','ageha'],shovel:['hadrosaur-tooth','theropod-track','ceratopsian-frill']};
+  for(const [tool,ids] of Object.entries(groups)){
+    for(const id of ids){
+      const op={kind:'collect-field',id,spot:'field:'+id+':0',place:'最初の浜'};
+      assert.equal((await pantry.commit(op,'wrong-'+id)).ok,false);
+      await doIt({kind:'equip-field',tool});
+      assert.equal((await pantry.commit({...op,spot:'field:other:0'},'mismatch-'+id)).ok,false);
+      const receipts=await Promise.all([open().commit(op,'one-'+id),open().commit(op,'two-'+id)]);
+      const first=receipts.filter(r=>r.ok);
+      assert.equal(first.length,1);assert.equal(first[0].firstFind,true);
+      assert.equal((await open().commit(op,'one-'+id)).ok,false);
+      const saved=open().current.fieldBook[id];assert.equal(saved.place,op.place);assert.equal(saved.count,1);
+      advance();
+      const newFind=await pantry.commit({...op,place:'別の浜'},'later-'+id);
+      assert.deepEqual([newFind.ok,newFind.firstFind,newFind.count],[true,false,2]);
+      const book=open().current.fieldBook[id];
+      assert.equal(book.first,saved.first);assert.equal(book.place,saved.place);assert.ok(book.last>book.first);
+      assert.equal(open().current.items[id],2);await doIt({kind:'equip-field',tool:null});
+    }
+  }
+  const ledger=open().current;
+  assert.equal(Object.keys(ledger.fieldBook).length,6);
+  assert.deepEqual([ledger.tickets,ledger.dex,ledger.discovered],[2,{},{}]);
+  assert.deepEqual([...rows.keys()],['pet.save',pantryKey]);assert.equal(rows.get('pet.save'),'existing pet data');
+});

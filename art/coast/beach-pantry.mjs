@@ -1,4 +1,5 @@
 // Only the private seaside walk opens this ledger. It has no dependency on the pet save.
+import {fieldTools,specimens} from './shore-specimens.mjs';
 export const pantryKey = 'meguru:private-coast:beach-life:v1';
 export const tideInterval = 20 * 60 * 1000;
 export const fish = {
@@ -40,6 +41,7 @@ export const rawId=(origin,species)=>[origin,species].join(sep);
 export const dishId=(recipe,species)=>[recipe,species].join(sep);
 export function item(id){
   if(Object.hasOwn(finds,id))return finds[id];
+  if(Object.hasOwn(specimens,id))return specimens[id];
   const [type,idFish]=id.split(sep),species=fish[idFish];
   if(!Object.hasOwn(fish,idFish))return null;
   if(Object.hasOwn(sourceName,type))return {name:species.name,icon:species.icon,source:sourceName[type],note:'焚き火で焼くか、市場でさばけるよ。'+(type==='caught'?'食堂で料理してもらう、魚屋さんと浜券を交換する、水辺で逃がすこともできるよ。':'')};
@@ -47,7 +49,7 @@ export function item(id){
   return null;
 }
 const int=n=>Number.isSafeInteger(n)&&n>=0;
-const blank=()=>({v:1,tickets:2,welcomed:false,rod:false,rodEquipped:false,items:{},dex:{},picked:{},discovered:{},operations:[]});
+const blank=()=>({v:1,tickets:2,welcomed:false,rod:false,rodEquipped:false,fieldTool:null,fieldBook:{},items:{},dex:{},picked:{},discovered:{},operations:[]});
 function readLedger(serial){
   if(!serial)return blank();
   const data=JSON.parse(serial);
@@ -55,6 +57,9 @@ function readLedger(serial){
     !Array.isArray(data.operations) || typeof data.rod!=='boolean')throw Error('書き込み前に、浜の記録を読み直してください。');
   // Earlier loans were kept in the bag between fishing sessions.
   data.rodEquipped=data.rod && data.rodEquipped===true;
+  data.fieldTool=!data.rodEquipped && Object.hasOwn(fieldTools,data.fieldTool)?data.fieldTool:null;
+  data.fieldBook??={};
+  if(typeof data.fieldBook!=='object'||Array.isArray(data.fieldBook))throw Error('浜の採集記録を読み直してね。');
   return data;
 }
 function adjustment(bag,id,n){
@@ -96,7 +101,29 @@ export function trade(bag,op,now){
     case 'equip-rod':
       if(!bag.rod||typeof op.equipped!=='boolean')throw Error('まずはしおかぜ釣具店で竿を借りてね。');
       bag.rodEquipped=op.equipped;
+      if(op.equipped)bag.fieldTool=null;
       return bag.rodEquipped?'釣り竿を取り出したよ。持ったまま歩けるよ。':'釣り竿をもちものにしまったよ。';
+    case 'equip-field':{
+      if(op.tool!==null && !Object.hasOwn(fieldTools,op.tool))throw Error('道具を選び直してね。');
+      if(op.tool)bag.rodEquipped=false;
+      bag.fieldTool=op.tool;
+      return op.tool?fieldTools[op.tool].name+'を取り出したよ。':'道具をしまったよ。';
+    }
+    case 'collect-field':{
+      const sp=Object.hasOwn(specimens,id)?specimens[id]:null;
+      if(!sp || typeof op.spot!=='string')throw Error('もう一度、近くをさがしてね。');
+      const [prefix,siteId,index,...extra]=op.spot.split(':');
+      if(prefix!=='field'||siteId!==id||!/^\d{1,9}$/.test(index)||extra.length)throw Error('見つけた場所を確かめてね。');
+      if(bag.fieldTool!==(sp.kind==='insect'?'net':'shovel'))throw Error('もちものから道具を持ってみよう。');
+      if(bag.picked[op.spot]!==undefined && now-bag.picked[op.spot]<tideInterval)throw Error('ここではもう見つけたよ。ほかの場所も歩いてみよう。');
+      const date=new Date(now).toISOString();
+      const first=!Object.hasOwn(bag.fieldBook,id);
+      adjustment(bag,id,1);
+      const entry=bag.fieldBook[id]??={count:0,first:date,place:typeof op.place==='string'&&op.place.length<=40&&op.place?op.place:'海辺'};
+      entry.count++;entry.last=date;bag.picked[op.spot]=now;
+      const verb=sp.kind==='insect'?'をつかまえた！':'を掘り出した！';
+      return sp.name+verb+(first?(sp.kind==='insect'?' むし図鑑':' 化石図鑑')+'に初めて記録したよ。':'');
+    }
     case 'buy':spend(bag,fish[species].price);adjustment(bag,rawId('bought',species),1);return fish[species].name+'を1尾、もちものに入れたよ。';
     case 'order':{
       const method=recipe??'grill',course=houseMenu.find(c=>c.species===species&&c.recipe===method);
@@ -190,6 +217,7 @@ export function makePantry(storage,locks,clock=Date.now){
           }
           next.operations=[...next.operations.slice(-95),token];
           storage.setItem(pantryKey,JSON.stringify(next));cached=next;
+          if(op.kind==='collect-field')return {ok:true,message,firstFind:!before.fieldBook[op.id],count:next.fieldBook[op.id].count};
           if(op.kind==='catch'){
             const previous=before.dex[op.species],entry=next.dex[op.species],previousBest=previous?.best||0;
             return {ok:true,message,firstCatch:!previous?.count,newBest:op.cm>previousBest,

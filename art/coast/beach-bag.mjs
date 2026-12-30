@@ -1,7 +1,9 @@
 import {fishSketch as fishPortrait,renderFishBook} from './fish-journal.mjs';
 import {houseMenu,litterIds,fish,finds,item,dishId,sourceName,privatePantry,operationId,fishHabitats} from './beach-pantry.mjs';
 
-const titles={wallet:'浜券のさいふ',cleanup:'浜そうじ回収所',bag:'もちもの',dex:'浜の魚図鑑',market:'魚市場',seller:'浜の魚屋さん',exchange:'浜のおとどけ',rps:'魚屋さんとじゃんけん',fillet:'魚市場の調理台',grill:'浜の焚き火',dining:'海の家の食堂',rod:'しおかぜ釣具店'};
+import {fieldTools,specimens,specimenPortrait,renderSpecimenBook} from './shore-specimens.mjs';
+
+const titles={insects:'浜のむし図鑑',fossils:'浜の化石図鑑',wallet:'浜券のさいふ',cleanup:'浜そうじ回収所',bag:'もちもの',dex:'浜の魚図鑑',market:'魚市場',seller:'浜の魚屋さん',exchange:'浜のおとどけ',rps:'魚屋さんとじゃんけん',fillet:'魚市場の調理台',grill:'浜の焚き火',dining:'海の家の食堂',rod:'しおかぜ釣具店'};
 const instructions='浜券は海辺のお金。魚市場の外、競り場の「じゃんけん」の旗が魚屋さんの目印だよ。勝つと1枚。貝や漂着物も届けられるよ。';
 const css=`
 .fish-book-filters{display:flex;gap:5px}.fish-book-filters button{flex:1}.beach-sheet .fish-book-filters [aria-pressed=true]{background:#315954;color:white}
@@ -80,7 +82,7 @@ export function openBeachSheet(start,options={}){
   let page=start,notice='',round=null,busy=false,closed=false,revision=0,chefFish=null;
   const dialog=element('dialog',null,'beach-sheet'),style=element('style',css),header=element('header');
   const title=element('h2'),balance=element('small'),close=element('button','閉じる'),main=element('main');
-  dialog.setAttribute('aria-label',titles[start]||'浜辺');
+  title.id='beach-sheet-heading';dialog.setAttribute('aria-labelledby',title.id);
   close.type='button';header.append(title,balance,close);dialog.append(style,header,main);
   document.body.append(dialog);
   function finish(){
@@ -158,7 +160,16 @@ export function openBeachSheet(start,options={}){
       msg('この端末の試遊室に保存される、海辺のもちもの。');
       const shore={};
       window.dispatchEvent(new CustomEvent('meguru-beach-ready-rod',{detail:shore}));
-      action('📖 魚図鑑をひらく',()=>navigate('dex'));
+      const books=element('div',null,'beach-choices');main.append(books);
+      action('📖 魚図鑑をひらく',()=>navigate('dex'),books);
+      action('むし図鑑をひらく',()=>navigate('insects'),books);
+      action('化石図鑑をひらく',()=>navigate('fossils'),books);
+      const tools=element('div',null,'beach-choices');main.append(tools);
+      for(const [key,tool] of Object.entries(fieldTools)){
+        const held=bag.fieldTool===key;
+        action(held?tool.name+'をしまう':tool.verb,change({kind:'equip-field',tool:held?null:key},()=>dialog.close()),tools);
+        if(held)msg(tool.name+'を持っているよ。'+tool.hint);
+      }
       if(options.landmarks?.length && options.guide)action('浜の案内をひらく',()=>navigate('directions'));
       action('浜券の使い方・出入りをみる',()=>navigate('wallet'));
       row('🎟️','浜券 × '+bag.tickets,'魚市場と海の家で使えるよ。市場の海側、競り場の「じゃんけん」の旗にいる魚屋さんに、貝や釣った魚を届けてね。');
@@ -179,7 +190,7 @@ export function openBeachSheet(start,options={}){
       for(const [id,n] of Object.entries(bag.items)){
         const it=item(id);if(!it)continue;
         const species=id.split('|')[1],raw=!!it.source;
-        const icon=raw?fishPortrait(species):['takara','sakura','hotate'].includes(id)?findPortrait(id):it.icon;
+        const icon=Object.hasOwn(specimens,id)?specimenPortrait(id):raw?fishPortrait(species):['takara','sakura','hotate'].includes(id)?findPortrait(id):it.icon;
         row(icon,it.name+' × '+n,(it.source?it.source+'魚。':'')+it.note);
         if(id.startsWith('caught|')&&shore.canRelease?.()){
           action(it.name+'を海へ逃がす',()=>confirm(it.name+'を1尾、海へ逃がす',
@@ -193,6 +204,10 @@ export function openBeachSheet(start,options={}){
         }
       }
       return;
+    }
+    if(page==='insects'||page==='fossils'){
+      renderSpecimenBook(main,bag.fieldBook,page==='insects'?'insect':'fossil');
+      action('もちものに戻る',()=>navigate('bag'));return;
     }
     if(page==='dex'){
       renderFishBook(main,bag,fish,fishHabitats,options.environment,()=>action('もちものに戻る',()=>navigate('bag')));return;
