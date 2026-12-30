@@ -1,0 +1,112 @@
+{
+  "platform": "Linux Chromium, SwiftShader, iPhone 13 layout, touch emulation",
+  "method": "Seven independent camera/character starts at surveyed outdoor landmarks. After each starting placement the normal touch pad moved the character with ordinary collision for that entire leg. Measured by position after touch release. Draw buffer reduced to 190 × 182 for this functional input check. This run does not measure rendering performance.",
+  "inputs": {
+    "pad": 7,
+    "look": 0,
+    "buttons": 0,
+    "untrusted": 0
+  },
+  "pageErrors": [],
+  "httpErrors": [],
+  "sections": [
+    {
+      "location": "砂丘を横断",
+      "start": [
+        1220,
+        1000
+      ],
+      "end": [
+        1337.7067458512286,
+        1000
+      ],
+      "travelled": 117.71,
+      "hudAfter": "すなはま",
+      "actionAfter": "💬 はなす"
+    },
+    {
+      "location": "灯台の石積みを回る",
+      "start": [
+        1633,
+        6909
+      ],
+      "end": [
+        1750.7067458512286,
+        6909
+      ],
+      "travelled": 117.71,
+      "hudAfter": "はてのはま",
+      "actionAfter": "💬 はなす"
+    },
+    {
+      "location": "パラソルの足元",
+      "start": [
+        956,
+        1235
+      ],
+      "end": [
+        1072.4799999999996,
+        1235
+      ],
+      "travelled": 116.48,
+      "hudAfter": "さんばしのあたり",
+      "actionAfter": "💬 はなす"
+    },
+    {
+      "location": "海食岬の浜",
+      "start": [
+        326,
+        7590
+      ],
+      "end": [
+        456,
+        7590
+      ],
+      "travelled": 130.0,
+      "hudAfter": "さいはてのいわ",
+      "actionAfter": "💬 はなす"
+    },
+    {
+      "location": "林床と流木を歩く",
+      "start": [
+        1606,
+        7376
+      ],
+      "end": [
+        1736,
+        7376
+      ],
+      "travelled": 130.0,
+      "hudAfter": "はてのはま",
+      "actionAfter": "💬 はなす"
+    },
+    {
+      "location": "ヤシの林縁",
+      "start": [
+        626,
+        3105
+      ],
+      "end": [
+        756,
+        3105
+      ],
+      "travelled": 130.0,
+      "hudAfter": "いりえ",
+      "actionAfter": "💬 はなす"
+    },
+    {
+      "location": "釣り桟橋",
+      "start": [
+        155,
+        4666
+      ],
+      "end": [
+        272.70674585122936,
+        4666
+      ],
+      "travelled": 117.71,
+      "hudAfter": "みなと",
+      "actionAfter": "釣り竿を借りる"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "start": {
+    "x": 130.6059172257324,
+    "z": 60000,
+    "label": "釣具店で竿を返す",
+    "rod": true
+  },
+  "walkedTo": {
+    "x": -24.207477004612876,
+    "z": 60000,
+    "label": "水面に糸を垂らす",
+    "rod": true
+  },
+  "castRange": 103.9,
+  "actions": [
+    "糸を巻く",
+    "糸を送る",
+    "糸を巻く",
+    "糸を巻く",
+    "糸を送る",
+    "糸を巻く",
+    "糸を送る",
+    "糸を巻く"
+  ],
+  "bag": {
+    "caught|aji": 1
+  },
+  "dex": {
+    "aji": {
+      "count": 1,
+      "best": 16,
+      "first": "2026-12-29T00:25:45.010Z",
+      "place": "浜の浅瀬",
+      "habitat": "sand",
+      "season": "summer",
+      "time": "evening",
+      "weather": "sunny"
+    }
+  },
+  "returned": true,
+  "trustedTouches": 26,
+  "errors": [],
+  "method": "390×844のChromiumでタッチ。店で借りた後、遠方の岸の検証用出発点(z=60000)を選び、最後の区間は移動パッド。水面を押し、浮き・巻き・糸送り、図鑑・返却まで操作。"
+}

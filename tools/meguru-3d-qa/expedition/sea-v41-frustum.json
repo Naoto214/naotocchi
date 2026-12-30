@@ -1,0 +1,141 @@
+{
+  "method": "Linux WebKit with an iPhone 13 viewport, 338 × 323 WebGL buffer. Each frozen scene was rendered in full, then from ordered 96-triangle chunks intersecting the same camera frustum. Compared every RGB channel of every pixel. No other mesh, light, material, pose, cached shadow or camera setting changed between images. Four headings per site.",
+  "targets": [
+    "far-beach:wind-pines",
+    "far-beach:offshore-ridges",
+    "groves:rootshade"
+  ],
+  "positionsAndBaseBearing": {
+    "market": [
+      900,
+      5290,
+      -143
+    ],
+    "forest": [
+      880,
+      3090,
+      -54
+    ],
+    "cape": [
+      1420,
+      6795,
+      54
+    ],
+    "cave": [
+      125,
+      3910,
+      -42
+    ]
+  },
+  "pitchRadians": -0.055,
+  "headingsRelativeDegrees": [
+    0,
+    90,
+    180,
+    270
+  ],
+  "views": {
+    "market-0": {
+      "fullTriangles": 180813,
+      "culledTriangles": 172949,
+      "changedPixels": 0,
+      "maxChannelDifference": 0
+    },
+    "market-90": {
+      "fullTriangles": 147199,
+      "culledTriangles": 131515,
+      "changedPixels": 0,
+      "maxChannelDifference": 0
+    },
+    "market-180": {
+      "fullTriangles": 163709,
+      "culledTriangles": 144133,
+      "changedPixels": 0,
+      "maxChannelDifference": 0
+    },
+    "market-270": {
+      "fullTriangles": 161006,
+      "culledTriangles": 140986,
+      "changedPixels": 0,
+      "maxChannelDifference": 0
+    },
+    "forest-0": {
+      "fullTriangles": 164024,
+      "culledTriangles": 156256,
+      "changedPixels": 0,
+      "maxChannelDifference": 0
+    },
+    "forest-90": {
+      "fullTriangles": 213642,
+      "culledTriangles": 196598,
+      "changedPixels": 0,
+      "maxChannelDifference": 0
+    },
+    "forest-180": {
+      "fullTriangles": 123215,
+      "culledTriangles": 116939,
+      "changedPixels": 0,
+      "maxChannelDifference": 0
+    },
+    "forest-270": {
+      "fullTriangles": 107014,
+      "culledTriangles": 101698,
+      "changedPixels": 0,
+      "maxChannelDifference": 0
+    },
+    "cape-0": {
+      "fullTriangles": 118023,
+      "culledTriangles": 97487,
+      "changedPixels": 0,
+      "maxChannelDifference": 0
+    },
+    "cape-90": {
+      "fullTriangles": 159603,
+      "culledTriangles": 140063,
+      "changedPixels": 0,
+      "maxChannelDifference": 0
+    },
+    "cape-180": {
+      "fullTriangles": 173887,
+      "culledTriangles": 165735,
+      "changedPixels": 0,
+      "maxChannelDifference": 0
+    },
+    "cape-270": {
+      "fullTriangles": 93167,
+      "culledTriangles": 76375,
+      "changedPixels": 0,
+      "maxChannelDifference": 0
+    },
+    "cave-0": {
+      "fullTriangles": 109732,
+      "culledTriangles": 99660,
+      "changedPixels": 0,
+      "maxChannelDifference": 0
+    },
+    "cave-90": {
+      "fullTriangles": 217599,
+      "culledTriangles": 198827,
+      "changedPixels": 0,
+      "maxChannelDifference": 0
+    },
+    "cave-180": {
+      "fullTriangles": 118634,
+      "culledTriangles": 101170,
+      "changedPixels": 0,
+      "maxChannelDifference": 0
+    },
+    "cave-270": {
+      "fullTriangles": 108861,
+      "culledTriangles": 103161,
+      "changedPixels": 0,
+      "maxChannelDifference": 0
+    }
+  },
+  "totalPixelsCompared": 1746784,
+  "medianTrianglesRemoved": 16238.0,
+  "rangeTrianglesRemoved": [
+    5316,
+    20536
+  ]
+}

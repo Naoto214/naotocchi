@@ -1,0 +1,162 @@
+{
+  "edition": 53,
+  "game": "20f95b92ec56fec95b4e86fc4e8498e746d50067",
+  "room": "eca08b883f01010e6017a8d6b4740c63ff46006d",
+  "archivedEdition52": "aacc0f720d47f7186abddc1fcac02ca84ffdc18a",
+  "scope": "Owner-only hosted trial. Desktop Chromium with touch input and WebKit in a phone-sized viewport. Physical phones and sustained frame rate were not measured.",
+  "signedOutHttp": [
+    401,
+    401,
+    401,
+    401,
+    401,
+    401,
+    401,
+    401
+  ],
+  "matchingArchivedModules": 8,
+  "photos": {
+    "sea-v52-line.webp": 200,
+    "sea-v52-field.webp": 200,
+    "sea-v52-arch.webp": 200
+  },
+  "browsers": {
+    "chromium": {
+      "walks": [
+        {
+          "edition": 53,
+          "initial": [
+            900,
+            5290,
+            -2.4958208303518914,
+            -0.055
+          ],
+          "ending": [
+            860.8820234951168,
+            5238.088691846924,
+            -2.4958208303518914,
+            -0.055
+          ],
+          "distance": 65.0,
+          "openedBagAndDex": true
+        },
+        {
+          "edition": 52,
+          "initial": [
+            900,
+            5290,
+            -2.4958208303518914,
+            -0.055
+          ],
+          "ending": [
+            860.8820234951168,
+            5238.088691846924,
+            -2.4958208303518914,
+            -0.055
+          ],
+          "distance": 65.0,
+          "openedBagAndDex": true
+        }
+      ],
+      "openedJournals": [
+        "浜のむし図鑑",
+        "浜の化石図鑑"
+      ],
+      "equippedAndStowedBothTools": true,
+      "pageErrors": 0,
+      "fishControls": {
+        "recommended": "↓",
+        "shore": "0",
+        "tension": "49",
+        "onlyArrows": true
+      }
+    },
+    "webkit": {
+      "walks": [
+        {
+          "edition": 53,
+          "initial": [
+            900,
+            5290,
+            -2.4958208303518914,
+            -0.055
+          ],
+          "ending": [
+            874.1821355067771,
+            5255.73853661897,
+            -2.4958208303518914,
+            -0.055
+          ],
+          "distance": 42.9,
+          "openedBagAndDex": true
+        },
+        {
+          "edition": 52,
+          "initial": [
+            900,
+            5290,
+            -2.4958208303518914,
+            -0.055
+          ],
+          "ending": [
+            876.52921409707,
+            5258.8532151081545,
+            -2.4958208303518914,
+            -0.055
+          ],
+          "distance": 39.0,
+          "openedBagAndDex": true
+        }
+      ],
+      "openedJournals": [
+        "浜のむし図鑑",
+        "浜の化石図鑑"
+      ],
+      "equippedAndStowedBothTools": true,
+      "pageErrors": 0,
+      "marketAndBoat": {
+        "purchased": "アジ",
+        "tickets": 1,
+        "reopenedOnIsland": true,
+        "reopenedOnMainland": true,
+        "reloaded": true
+      }
+    }
+  },
+  "fieldEntrances": {
+    "edition": 53,
+    "device": "Chromium, 390 x 844, touch, software WebGL",
+    "entries": [
+      {
+        "entrance": "insect-tree",
+        "position": {
+          "x": 1706,
+          "z": 4728
+        },
+        "record": "aburazemi",
+        "quantity": 1,
+        "count": 1,
+        "place": "セミがとまる木",
+        "notebookOpened": true,
+        "trustedTouches": 6
+      },
+      {
+        "entrance": "fossil-strand",
+        "position": {
+          "x": -453.49,
+          "z": 3325
+        },
+        "record": "hadrosaur-tooth",
+        "quantity": 1,
+        "count": 1,
+        "place": "化石がのぞく地面",
+        "notebookOpened": true,
+        "trustedTouches": 6
+      }
+    ],
+    "restoredBoth": true,
+    "heldAfterReload": "shovel",
+    "pageErrors": 0
+  },
+  "regressionSummary": "The case of a field clue hiding the tackle-shop interaction at the usual approach was reproduced in edition 52 and corrected in edition 53."
+}

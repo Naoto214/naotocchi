@@ -1,0 +1,116 @@
+{
+  "gallery": {
+    "current": "/expedition/",
+    "archive": "/harbor-v40/",
+    "scene": "beach-door"
+  },
+  "files": {
+    "/expedition/art/coast/beach-activities.mjs": 200,
+    "/expedition/art/coast/beach-bag.mjs": 200,
+    "/expedition/art/coast/beach-pantry.mjs": 200,
+    "/expedition/art/coast/beach-props.mjs": 200,
+    "/expedition/art/coast/bed-rest.mjs": 200,
+    "/expedition/art/coast/pier-visitor.mjs": 200,
+    "/expedition/home-ambience.mjs": 200,
+    "/harbor-v40/meguru.js": 200,
+    "/harbor-v40/art/coast/room-carpentry.mjs": 200,
+    "/harbor-v40/art/coast/pier-visitor.mjs": 200,
+    "/harbor-v40/art/coast/field-notes.mjs": 200
+  },
+  "walks": [
+    {
+      "edition": 41,
+      "initial": [
+        584,
+        3980,
+        0,
+        0.025
+      ],
+      "ending": [
+        584,
+        4039.112039999999,
+        0,
+        0.025
+      ],
+      "distance": 59.1,
+      "openedBagAndDex": true
+    },
+    {
+      "edition": 40,
+      "initial": [
+        584,
+        3980,
+        0,
+        0.025
+      ],
+      "ending": [
+        584,
+        4036.4199999999996,
+        0,
+        0.025
+      ],
+      "distance": 56.4,
+      "openedBagAndDex": false
+    }
+  ],
+  "errors": [],
+  "video": {
+    "status": 206,
+    "range": "bytes 0-63/111230",
+    "size": 64
+  },
+  "availability": {
+    "siteVersion": 41,
+    "archiveVersion": 40,
+    "signedOutGallery": 401,
+    "signedOutFilm": 401,
+    "access": "existing single-account allowlist"
+  },
+  "browser": "Linux Chromium / iPhone 13 viewport, trusted touch on the published private playroom",
+  "webkitOnSameHostedBuild": {
+    "roundtrip": {
+      "purchased": "アジ",
+      "tickets": 1,
+      "reopenedOnIsland": true,
+      "reopenedOnMainland": true,
+      "reloaded": true
+    },
+    "walks": [
+      {
+        "edition": 41,
+        "initial": [
+          584,
+          3980,
+          0,
+          0.025
+        ],
+        "ending": [
+          584,
+          4020.2999999999997,
+          0,
+          0.025
+        ],
+        "distance": 40.3,
+        "openedBagAndDex": true
+      },
+      {
+        "edition": 40,
+        "initial": [
+          584,
+          3980,
+          0,
+          0.025
+        ],
+        "ending": [
+          584,
+          4020.2999999999997,
+          0,
+          0.025
+        ],
+        "distance": 40.3,
+        "openedBagAndDex": false
+      }
+    ],
+    "errors": []
+  }
+}

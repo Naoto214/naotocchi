@@ -1,0 +1,111 @@
+{
+  "environment": "ローカルの本人限定試遊ビルド。Linux上のChromium・WebKit、iPhone 13相当のタッチ画面。iPhone実機の性能測定は含まない。",
+  "roundtripAndRestart": {
+    "browser": "Linux WebKit・独立した永続ブラウザープロファイル",
+    "beforeBoarding": {
+      "tickets": 1,
+      "borrowedRod": true,
+      "inventory": {
+        "bought|aji": 1,
+        "caught|aji": 1
+      },
+      "fishBook": {
+        "aji": {
+          "count": 1,
+          "best": 13,
+          "first": "2026-12-27T02:47:00.654Z",
+          "place": "魚市場の釣り桟橋",
+          "season": "summer",
+          "time": "day"
+        }
+      }
+    },
+    "checkedCompleteLedgerEquality": [
+      "本土で買い物・実際のキャスト・釣り上げ",
+      "島行きの船内",
+      "島で下船",
+      "復路で本土に下船",
+      "同じタブで再読込",
+      "WebKitを閉じ、同じ保存領域で新しく起動"
+    ],
+    "pageErrors": 0
+  },
+  "walk": {
+    "engine": "Chromium",
+    "trustedTouches": 52,
+    "padLegs": 2,
+    "untrustedPointerDowns": 0,
+    "pageErrors": 0,
+    "actions": [
+      "漂着びんと貝を歩いて拾う",
+      "魚屋に届けて浜券を受け取る",
+      "じゃんけん",
+      "市場で購入を取り消して買い直す",
+      "無料貸し竿でアジを釣る",
+      "釣魚を焼いて食べる",
+      "魚図鑑を読み返す",
+      "購入魚をさばく",
+      "食堂で焼き魚を持ち帰る"
+    ],
+    "afterMeals": {
+      "tickets": 0,
+      "rod": true,
+      "items": {
+        "takara": 1,
+        "fillet|aji": 1,
+        "grill|aji": 1
+      },
+      "fishBook": {
+        "aji": {
+          "count": 1,
+          "bestCm": 12
+        }
+      }
+    },
+    "note": "漂着びんから貝までは通常パッドで連続歩行。離れた店・釣り場・焚火には開始地点を設定。自然接岸後に旧テストがスキップボタンを待ち続けたため、接岸済みなら下船へ進むよう検査を修正した。"
+  },
+  "twoTabs": {
+    "engine": "WebKit",
+    "method": "同一オリジンの2タブで実際のロックと保存領域を共有して同時に取引した",
+    "samePickup": {
+      "accepted": 1,
+      "duplicate": 1,
+      "resultingBottles": 1
+    },
+    "twoPurchasesWithTwoTickets": {
+      "priceEach": 2,
+      "accepted": 1,
+      "insufficientBalance": 1,
+      "remainingTickets": 0,
+      "purchasedMebaru": 1
+    }
+  },
+  "separation": {
+    "purchased": "購入魚はbought、釣果はcaughtとして管理。購入だけでは魚図鑑に登録されない。",
+    "record": "料理・食事・交換後も発見記録、最大サイズ、釣った回数を保持する。",
+    "tests": [
+      "beach-pantry.test.mjs",
+      "beach-fire.test.mjs",
+      "slow-cast.test.mjs",
+      "beach-life-touch.py",
+      "beach-water-touch.py"
+    ]
+  },
+  "video": {
+    "file": "expedition-living-catch.mp4",
+    "durationSeconds": 6.533333,
+    "bytes": 111230,
+    "video": "H.264・304×292",
+    "audio": "AACモノラル 44100Hz。実プレイ中の環境音バスから同時収録。",
+    "ambientRecordings": [
+      "ridge.mp3",
+      "shore-a.mp3",
+      "surf.mp3"
+    ],
+    "speed": 1,
+    "renderedFramesInSourceTake": 33,
+    "sourceTakeSeconds": 7.971,
+    "visibleAirborneFishFrames": 5,
+    "capture": "record_beach_fish.py"
+  }
+}

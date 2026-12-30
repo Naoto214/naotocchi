@@ -1,0 +1,630 @@
+{
+  "baseline": "12c1d39e04d732e24b50cbbd53de52dad13ec834",
+  "surface": "Private worker fixture, Chromium / SwiftShader, touch emulation 390 × 844 CSS px and DPR 1",
+  "method": "同じ地点の写真は位置と環境を固定。移動記録は各出発点でパッドを指で押して前へ歩いた距離。比較表はソフトウェア描画の単一フレームで、スマートフォン実機のFPS・発熱を表さない。",
+  "views": {
+    "arc-rain": {
+      "current": {
+        "x": 125,
+        "z": 3910,
+        "label": "いわばのしおだまり",
+        "season": "autumn",
+        "time": "day",
+        "weather": "rain",
+        "calls": 64,
+        "triangles": 142715
+      },
+      "baseline": {
+        "x": 125,
+        "z": 3910,
+        "label": "いわばのしおだまり",
+        "season": "autumn",
+        "time": "day",
+        "weather": "rain",
+        "calls": 62,
+        "triangles": 142967
+      }
+    },
+    "arc-sun": {
+      "current": {
+        "x": 125,
+        "z": 3910,
+        "label": "いわばのしおだまり",
+        "season": "summer",
+        "time": "evening",
+        "weather": "sunny",
+        "calls": 65,
+        "triangles": 149879
+      },
+      "baseline": {
+        "x": 125,
+        "z": 3910,
+        "label": "いわばのしおだまり",
+        "season": "summer",
+        "time": "evening",
+        "weather": "sunny",
+        "calls": 61,
+        "triangles": 142967
+      }
+    },
+    "arc-lee": {
+      "current": {
+        "x": -338.5120159450314,
+        "z": 3935,
+        "label": "いわば",
+        "season": "spring",
+        "time": "morning",
+        "weather": "cloudy",
+        "calls": 68,
+        "triangles": 174815
+      },
+      "baseline": {
+        "x": -338.5120159450314,
+        "z": 3935,
+        "label": "いわば",
+        "season": "spring",
+        "time": "morning",
+        "weather": "cloudy",
+        "calls": 67,
+        "triangles": 173927
+      }
+    },
+    "pines": {
+      "current": {
+        "x": 755,
+        "z": 6010,
+        "label": "みさき",
+        "season": "winter",
+        "time": "morning",
+        "weather": "snow",
+        "calls": 68,
+        "triangles": 169751
+      },
+      "baseline": {
+        "x": 755,
+        "z": 6010,
+        "label": "みさき",
+        "season": "winter",
+        "time": "morning",
+        "weather": "snow",
+        "calls": 66,
+        "triangles": 167033
+      }
+    },
+    "forest": {
+      "current": {
+        "x": 1028,
+        "z": 3100,
+        "label": "ヤシの浜",
+        "season": "spring",
+        "time": "morning",
+        "weather": "sunny",
+        "calls": 87,
+        "triangles": 193362
+      },
+      "baseline": {
+        "x": 1028,
+        "z": 3100,
+        "label": "ヤシの浜",
+        "season": "spring",
+        "time": "morning",
+        "weather": "sunny",
+        "calls": 86,
+        "triangles": 192970
+      }
+    },
+    "high-beach": {
+      "current": {
+        "x": 800,
+        "z": 1600,
+        "label": "パラソルの下",
+        "season": "spring",
+        "time": "morning",
+        "weather": "sunny",
+        "calls": 182,
+        "triangles": 295436
+      },
+      "baseline": {
+        "x": 800,
+        "z": 1600,
+        "label": "パラソルの下",
+        "season": "spring",
+        "time": "morning",
+        "weather": "sunny",
+        "calls": 173,
+        "triangles": 291742
+      }
+    },
+    "tide-night": {
+      "current": {
+        "x": 748,
+        "z": 4528,
+        "label": "みなと",
+        "season": "summer",
+        "time": "night",
+        "weather": "sunny",
+        "calls": 104,
+        "triangles": 210427
+      },
+      "baseline": {
+        "x": 748,
+        "z": 4528,
+        "label": "みなと",
+        "season": "summer",
+        "time": "night",
+        "weather": "sunny",
+        "calls": 102,
+        "triangles": 209059
+      }
+    },
+    "grotto": {
+      "current": {
+        "x": 420,
+        "z": 7590,
+        "label": "さいはてのいわ",
+        "season": "winter",
+        "time": "day",
+        "weather": "cloudy",
+        "calls": 42,
+        "triangles": 73029
+      },
+      "baseline": {
+        "x": 420,
+        "z": 7590,
+        "label": "さいはてのいわ",
+        "season": "winter",
+        "time": "day",
+        "weather": "cloudy",
+        "calls": 42,
+        "triangles": 72933
+      }
+    },
+    "docks": {
+      "current": {
+        "x": 900,
+        "z": 5290,
+        "label": "魚棚の表通り",
+        "season": "summer",
+        "time": "evening",
+        "weather": "sunny",
+        "calls": 123,
+        "triangles": 227690
+      },
+      "baseline": {
+        "x": 900,
+        "z": 5290,
+        "label": "魚棚の表通り",
+        "season": "summer",
+        "time": "evening",
+        "weather": "sunny",
+        "calls": 118,
+        "triangles": 227018
+      }
+    },
+    "bindweed-day": {
+      "current": {
+        "x": -533,
+        "z": 845,
+        "label": "しおだまりのあたり",
+        "season": "spring",
+        "time": "morning",
+        "weather": "sunny",
+        "calls": 60,
+        "triangles": 135874
+      },
+      "vine": {
+        "best": {
+          "x": -506.1996765136719,
+          "z": 868.889404296875,
+          "d": 35.90210267702131
+        },
+        "visible": 5,
+        "display": true
+      }
+    },
+    "bindweed-dusk": {
+      "current": {
+        "x": -533,
+        "z": 845,
+        "label": "しおだまりのあたり",
+        "season": "summer",
+        "time": "evening",
+        "weather": "sunny",
+        "calls": 60,
+        "triangles": 135874
+      },
+      "vine": {
+        "best": {
+          "x": -506.1996765136719,
+          "z": 868.889404296875,
+          "d": 35.90210267702131
+        },
+        "visible": 5,
+        "display": true
+      }
+    },
+    "bindweed-seed": {
+      "current": {
+        "x": -533,
+        "z": 845,
+        "label": "しおだまりのあたり",
+        "season": "autumn",
+        "time": "day",
+        "weather": "cloudy",
+        "calls": 60,
+        "triangles": 135874
+      },
+      "vine": {
+        "best": {
+          "x": -506.1996765136719,
+          "z": 868.889404296875,
+          "d": 35.90210267702131
+        },
+        "visible": 5,
+        "display": true
+      }
+    },
+    "bindweed-snow": {
+      "current": {
+        "x": -533,
+        "z": 845,
+        "label": "しおだまりのあたり",
+        "season": "winter",
+        "time": "morning",
+        "weather": "snow",
+        "calls": 60,
+        "triangles": 133914
+      },
+      "vine": {
+        "best": null,
+        "visible": 0,
+        "display": false
+      }
+    }
+  },
+  "walks": {
+    "sand-to-wash": {
+      "from": [
+        689.02,
+        5450
+      ],
+      "to": [
+        592.87,
+        5450
+      ],
+      "distance": 96.2,
+      "inputFrames": 16
+    },
+    "wash-to-sand": {
+      "from": [
+        592.87,
+        5450
+      ],
+      "to": [
+        640.29,
+        5450
+      ],
+      "distance": 47.4,
+      "inputFrames": 10
+    },
+    "northern-grove": {
+      "from": [
+        492,
+        5705
+      ],
+      "to": [
+        473.95,
+        5754.14
+      ],
+      "distance": 52.4,
+      "inputFrames": 12
+    },
+    "market-alley": {
+      "from": [
+        414,
+        4040
+      ],
+      "to": [
+        414,
+        4080.3
+      ],
+      "distance": 40.3,
+      "inputFrames": 9
+    },
+    "house-door": {
+      "from": [
+        544.95,
+        3965
+      ],
+      "to": [
+        544.95,
+        4005.3
+      ],
+      "distance": 40.3,
+      "inputFrames": 8
+    },
+    "dune": {
+      "from": [
+        1180,
+        910
+      ],
+      "to": [
+        1201.15,
+        934.33
+      ],
+      "distance": 32.2,
+      "inputFrames": 8
+    },
+    "tide-shelf": {
+      "from": [
+        126,
+        3920
+      ],
+      "to": [
+        91.21,
+        3958.64
+      ],
+      "distance": 52.0,
+      "inputFrames": 8
+    },
+    "southern-strand": {
+      "from": [
+        815,
+        1500
+      ],
+      "to": [
+        844.83,
+        1542.6
+      ],
+      "distance": 52.0,
+      "inputFrames": 8
+    }
+  },
+  "errors": [],
+  "finalComparison": {
+    "groundcoverCommit": "9cd3ef54",
+    "cleanupCommit": "e3c08c78",
+    "worldSHA256": "9b934f3ab35adf51ee9671a4ac15e323400dae0af942695d3ffda799b14f01df",
+    "coastalGrovesSHA256": "fd15c4b3b6d8ca47f49f1f9dc33c5323ca059bd1603a1022b7a95bbfa1deca1b",
+    "views": [
+      "arc-sun",
+      "pines"
+    ],
+    "change": "敷物の下草と回収かごの配置を確定後、同じ立ち位置・向き・環境で再撮影。"
+  },
+  "priorGroundcoverOnly": {
+    "commit": "9cd3ef54",
+    "coastalGrovesSHA256": "fd15c4b3b6d8ca47f49f1f9dc33c5323ca059bd1603a1022b7a95bbfa1deca1b",
+    "views": {
+      "pines": {
+        "x": 755,
+        "z": 6010,
+        "label": "みさき",
+        "season": "winter",
+        "time": "morning",
+        "weather": "snow",
+        "calls": 68,
+        "triangles": 169751
+      },
+      "arc-sun": {
+        "x": 125,
+        "z": 3910,
+        "label": "いわばのしおだまり",
+        "season": "summer",
+        "time": "evening",
+        "weather": "sunny",
+        "calls": 68,
+        "triangles": 150483
+      }
+    }
+  },
+  "focusedReplay": {
+    "two-trunk-passage": {
+      "from": [
+        781.58,
+        2986.44
+      ],
+      "to": [
+        852.36,
+        2832.05
+      ],
+      "distance": 169.8,
+      "inputFrames": 23
+    },
+    "sand-to-wash": {
+      "from": [
+        643.02,
+        5450
+      ],
+      "to": [
+        512.31,
+        5450
+      ],
+      "distance": 130.7,
+      "inputFrames": 20
+    },
+    "wash-to-sand": {
+      "from": [
+        512.31,
+        5450
+      ],
+      "to": [
+        621.44,
+        5450
+      ],
+      "distance": 109.1,
+      "inputFrames": 18
+    }
+  },
+  "trustedPointerDown": {
+    "regional": 8,
+    "focused": 3
+  },
+  "groveController": {
+    "pi": 24,
+    "n": "palmgrove",
+    "ni": 199,
+    "open": 62.37880767790483,
+    "oldClear": 38.99940116652059,
+    "x": 455.3278461140875,
+    "z": 2821.024341586823,
+    "startX": 383.51177155215044,
+    "startZ": 2796.1556577753645,
+    "yaw": 70.89990147889422,
+    "lateral": 1.7053025658242404e-12,
+    "length": 152.9840000000006,
+    "newRadius": 21.142315690407752,
+    "oldRadius": 30.080140000000004
+  },
+  "touchGap": {
+    "a": 191,
+    "b": 226,
+    "clear": 77.38828270810112,
+    "oldClear": 12.334005281313623,
+    "x": 802.3359589305111,
+    "z": 2935.11994299494,
+    "startX": 773.1647251554034,
+    "startZ": 2998.7520034679283,
+    "yaw": 155.3715693853754,
+    "crossedCentreLine": true,
+    "signedDistances": [
+      -55.31,
+      114.54
+    ]
+  },
+  "continuousControllerRoute": {
+    "version": "v44",
+    "input": "actual simulation step, deterministic onscreen-pad axes, no teleports after initial placement, no renderer",
+    "from": [
+      -610,
+      120
+    ],
+    "intended": [
+      530,
+      7890
+    ],
+    "to": [
+      529.9889881341568,
+      7888.682635999074
+    ],
+    "steps": 2321,
+    "waypoints": 48,
+    "travelled": 9233.946905330631,
+    "simulatedSeconds": 52.86451021190093,
+    "wadingUnits": 1122.5012703572315,
+    "maxWaterDepth": 7.200776166199789,
+    "maxPermitted": 27,
+    "wetFootfalls": 22,
+    "dryFootfalls": 170,
+    "maxPenetration": 0,
+    "stalls": [],
+    "stations": [
+      [
+        -610,
+        179
+      ],
+      [
+        -580,
+        1259
+      ],
+      [
+        -610,
+        2158
+      ],
+      [
+        -550,
+        2968
+      ],
+      [
+        -610,
+        3899
+      ],
+      [
+        529,
+        4439
+      ],
+      [
+        890,
+        5340
+      ],
+      [
+        830,
+        6750
+      ],
+      [
+        500,
+        7738
+      ]
+    ]
+  },
+  "wadingDepthAtTouchPositions": {
+    "bank": 609.0215003389314,
+    "depthLimit": 27,
+    "samples": {
+      "release:sand-to-wash": [
+        {
+          "x": 689.0215003389314,
+          "z": 5450,
+          "depth": 0
+        },
+        {
+          "x": 592.86992378036,
+          "z": 5450,
+          "depth": 3.4844665335701626
+        }
+      ],
+      "release:wash-to-sand": [
+        {
+          "x": 592.86992378036,
+          "z": 5450,
+          "depth": 3.4844665335701626
+        },
+        {
+          "x": 640.2856341955875,
+          "z": 5450,
+          "depth": 0
+        }
+      ],
+      "release-gap:sand-to-wash": [
+        {
+          "x": 643.0215003389314,
+          "z": 5450,
+          "depth": 0
+        },
+        {
+          "x": 512.3093297376715,
+          "z": 5450,
+          "depth": 9.041820670162448
+        }
+      ],
+      "release-gap:wash-to-sand": [
+        {
+          "x": 512.3093297376715,
+          "z": 5450,
+          "depth": 9.041820670162448
+        },
+        {
+          "x": 621.4403545008719,
+          "z": 5450,
+          "depth": 0
+        }
+      ]
+    }
+  },
+  "seasonalShadowReadback": {
+    "resolution": 256,
+    "summerWinterChanged": 5369,
+    "repeatSummerChanged": 0,
+    "programs": 2,
+    "errors": []
+  },
+  "tests": [
+    "strand-wading",
+    "strand-plants",
+    "harbor-groves",
+    "grove-lod",
+    "headland-reentry",
+    "room-envelope",
+    "strand-clearance"
+  ]
+}

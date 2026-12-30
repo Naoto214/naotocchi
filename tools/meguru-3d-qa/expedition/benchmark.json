@@ -1,0 +1,331 @@
+{
+  "environment": "Playwright WebKit on Linux, iPhone 13 viewport, software GL; no physical iPhone",
+  "pose": [
+    900,
+    5290,
+    -143,
+    -0.055
+  ],
+  "condition": "sunny summer evening",
+  "sampling": "6s warm-up and >=5.5s actual frame counter; processes sampled every 750ms during 3 round trips. Each variant runs in a separate cold browser sequentially. Asset bytes use resource entries for local sources.",
+  "pinned": "c0b07730",
+  "variants": {
+    "642": {
+      "entrySeconds": 5.31,
+      "renderedFPS": 7.7,
+      "walkingRenderFPS": 5.58,
+      "walkingPositionAfter": [
+        847.2488128519508,
+        5082.8503156152
+      ],
+      "rafHz": 7.7,
+      "p95FrameMs": 206,
+      "p95DrawMs": 110,
+      "triangles": 137737,
+      "drawCalls": 101,
+      "pixelRatio": 1,
+      "textures": 28,
+      "geometry": 127,
+      "entryPssMiB": 902.9,
+      "peakSampledPssMiB": 1222.7,
+      "mainlandReturns": [
+        {
+          "pssMiB": 955.4,
+          "textures": 25,
+          "geometry": 118
+        },
+        {
+          "pssMiB": 958.9,
+          "textures": 25,
+          "geometry": 118
+        },
+        {
+          "pssMiB": 967.3,
+          "textures": 25,
+          "geometry": 118
+        }
+      ],
+      "landingWorldCoordinates": [
+        [
+          -1200,
+          702
+        ],
+        [
+          115,
+          4742
+        ],
+        [
+          -1200,
+          702
+        ],
+        [
+          115,
+          4742
+        ],
+        [
+          -1200,
+          702
+        ],
+        [
+          115,
+          4742
+        ]
+      ],
+      "browserErrors": [],
+      "transfer": {
+        "resources": 196,
+        "totalBodyBytes": 15053827,
+        "coastBodyBytes": 1416110
+      }
+    },
+    "default": {
+      "entrySeconds": 7.09,
+      "renderedFPS": 7.91,
+      "walkingRenderFPS": 6.94,
+      "walkingPositionAfter": [
+        841.6650080919584,
+        5035.864242991704
+      ],
+      "rafHz": 7.91,
+      "p95FrameMs": 166,
+      "p95DrawMs": 144,
+      "triangles": 150459,
+      "drawCalls": 101,
+      "pixelRatio": 1,
+      "textures": 30,
+      "geometry": 128,
+      "entryPssMiB": 904.7,
+      "peakSampledPssMiB": 1157.9,
+      "mainlandReturns": [
+        {
+          "pssMiB": 979.2,
+          "textures": 27,
+          "geometry": 120
+        },
+        {
+          "pssMiB": 980.4,
+          "textures": 27,
+          "geometry": 120
+        },
+        {
+          "pssMiB": 1019.7,
+          "textures": 27,
+          "geometry": 120
+        }
+      ],
+      "landingWorldCoordinates": [
+        [
+          -1200,
+          702
+        ],
+        [
+          115,
+          4742
+        ],
+        [
+          -1200,
+          702
+        ],
+        [
+          115,
+          4742
+        ],
+        [
+          -1200,
+          702
+        ],
+        [
+          115,
+          4742
+        ]
+      ],
+      "browserErrors": [],
+      "transfer": {
+        "resources": 200,
+        "totalBodyBytes": 15266284,
+        "coastBodyBytes": 1615148
+      }
+    },
+    "baked": {
+      "entrySeconds": 5.63,
+      "renderedFPS": 6.43,
+      "walkingRenderFPS": 7.22,
+      "walkingPositionAfter": [
+        839.8293171208812,
+        5023.979611199171
+      ],
+      "rafHz": 6.43,
+      "p95FrameMs": 270,
+      "p95DrawMs": 135,
+      "triangles": 150459,
+      "drawCalls": 101,
+      "pixelRatio": 1,
+      "textures": 29,
+      "geometry": 128,
+      "entryPssMiB": 902.2,
+      "peakSampledPssMiB": 1237.6,
+      "mainlandReturns": [
+        {
+          "pssMiB": 957.3,
+          "textures": 26,
+          "geometry": 120
+        },
+        {
+          "pssMiB": 977.8,
+          "textures": 26,
+          "geometry": 120
+        },
+        {
+          "pssMiB": 964.9,
+          "textures": 26,
+          "geometry": 120
+        }
+      ],
+      "landingWorldCoordinates": [
+        [
+          -1200,
+          702
+        ],
+        [
+          115,
+          4742
+        ],
+        [
+          -1200,
+          702
+        ],
+        [
+          115,
+          4742
+        ],
+        [
+          -1200,
+          702
+        ],
+        [
+          115,
+          4742
+        ]
+      ],
+      "browserErrors": [],
+      "transfer": {
+        "resources": 199,
+        "totalBodyBytes": 15078240,
+        "coastBodyBytes": 1427032
+      }
+    }
+  },
+  "deviceProfileTrial": {
+    "load": 8.28,
+    "stats": {
+      "seconds": 5.571,
+      "raf": 7.898043439238916,
+      "rendered": 7.898043439238916,
+      "p95": 199,
+      "counter": [
+        43,
+        87
+      ],
+      "drawP95": 351,
+      "calls": 102,
+      "triangles": 151165,
+      "dpr": 0.72,
+      "textures": 29,
+      "geometries": 127,
+      "light": null
+    },
+    "walkingStats": {
+      "seconds": 3.386,
+      "raf": 7.67867690490254,
+      "rendered": 7.67867690490254,
+      "p95": 178,
+      "counter": [
+        100,
+        126
+      ],
+      "drawP95": 116,
+      "calls": 112,
+      "triangles": 152437,
+      "dpr": 0.72,
+      "textures": 29,
+      "geometries": 129,
+      "light": null
+    },
+    "transfer": {
+      "resources": 199,
+      "totalBodyBytes": 15084198,
+      "coastBodyBytes": 1430400
+    },
+    "errors": [],
+    "warnings": [],
+    "failed": []
+  },
+  "sameTabSoak": {
+    "durationSeconds": 215.05,
+    "sampleCounts": [
+      273,
+      54
+    ],
+    "peakPssMiB": 1273.7,
+    "peakAtSeconds": 31.78,
+    "sameCamera": [
+      {
+        "seconds": 21.75,
+        "place": "market-before",
+        "pssMiB": 990.6,
+        "textures": 30,
+        "geometries": 132,
+        "frames3D": 157
+      },
+      {
+        "seconds": 39.48,
+        "place": "market-after-roundtrip-1",
+        "pssMiB": 1054.4,
+        "textures": 28,
+        "geometries": 126,
+        "frames3D": 242
+      },
+      {
+        "seconds": 65.61,
+        "place": "market-after-roundtrip-2",
+        "pssMiB": 1024.9,
+        "textures": 28,
+        "geometries": 126,
+        "frames3D": 323
+      },
+      {
+        "seconds": 94.65,
+        "place": "market-after-roundtrip-3",
+        "pssMiB": 1032.7,
+        "textures": 28,
+        "geometries": 126,
+        "frames3D": 405
+      }
+    ],
+    "finalIdle": {
+      "seconds": 116.16,
+      "start": {
+        "seconds": 98.84,
+        "place": "idle-baseline",
+        "pssMiB": 1039.7,
+        "textures": 28,
+        "geometries": 126,
+        "frames3D": 420
+      },
+      "end": {
+        "seconds": 215.0,
+        "place": "idle-same-camera",
+        "pssMiB": 1024.1,
+        "textures": 28,
+        "geometries": 126,
+        "frames3D": 1089
+      },
+      "minMiB": 944.9,
+      "maxMiB": 1036.3,
+      "last20sMedianMiB": 1020.6
+    },
+    "heapCounter": false,
+    "errors": []
+  },
+  "releaseNote": "Sea-cave walking surface, vault camera bounds and coat lighting were visually retested after the three-way timing run. Do not assign timing changes to these isolated edits."
+}

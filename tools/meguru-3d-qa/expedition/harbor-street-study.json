@@ -1,0 +1,170 @@
+{
+  "comparisonBase": "d2e4e3b6be3a482e7cc8653076de69b3ba83a190",
+  "browser": "Linux Playwright WebKit, iPhone 13 viewport, software rendering",
+  "environment": [
+    "summer",
+    "evening",
+    "sunny"
+  ],
+  "scope": "Live comparison with identical scripts except village, grove, offshore range and pavilion. Counts are renderer submissions for these five poses, not frame-rate or physical iPhone measurements. Measured before dry-sand marker replacements and the final indoor visibility adjustment. Roof trials below used the corrected sightline.",
+  "poses": [
+    {
+      "view": "market",
+      "worldX": 900,
+      "worldZ": 5290,
+      "yawDegrees": -143,
+      "pitchRadians": -0.055,
+      "before": {
+        "triangles": 133325,
+        "calls": 102,
+        "textures": 29,
+        "geometries": 128
+      },
+      "after": {
+        "triangles": 136179,
+        "calls": 102,
+        "textures": 29,
+        "geometries": 128
+      }
+    },
+    {
+      "view": "jetty",
+      "worldX": 610,
+      "worldZ": 4700,
+      "yawDegrees": 65,
+      "pitchRadians": 0.025,
+      "before": {
+        "triangles": 107312,
+        "calls": 110,
+        "textures": 29,
+        "geometries": 132
+      },
+      "after": {
+        "triangles": 110886,
+        "calls": 111,
+        "textures": 29,
+        "geometries": 132
+      }
+    },
+    {
+      "view": "lane",
+      "worldX": 1220,
+      "worldZ": 4580,
+      "yawDegrees": 7,
+      "pitchRadians": 0.03,
+      "before": {
+        "triangles": 108776,
+        "calls": 83,
+        "textures": 29,
+        "geometries": 133
+      },
+      "after": {
+        "triangles": 113867,
+        "calls": 84,
+        "textures": 29,
+        "geometries": 133
+      }
+    },
+    {
+      "view": "islet",
+      "worldX": 310,
+      "worldZ": 4700,
+      "yawDegrees": -100,
+      "pitchRadians": -0.025,
+      "before": {
+        "triangles": 81242,
+        "calls": 59,
+        "textures": 29,
+        "geometries": 135
+      },
+      "after": {
+        "triangles": 84044,
+        "calls": 59,
+        "textures": 29,
+        "geometries": 135
+      }
+    },
+    {
+      "view": "quay",
+      "worldX": 1240,
+      "worldZ": 5300,
+      "yawDegrees": 141,
+      "pitchRadians": 0.03,
+      "before": {
+        "triangles": 97103,
+        "calls": 80,
+        "textures": 29,
+        "geometries": 135
+      },
+      "after": {
+        "triangles": 101433,
+        "calls": 81,
+        "textures": 29,
+        "geometries": 135
+      }
+    }
+  ],
+  "foliagePrototypeAttributes": {
+    "scope": "Sum of typed attribute arrays for the 14 geometry prototypes, before instance transforms. This is not total GPU memory.",
+    "before": {
+      "label": "d2e4e3b6",
+      "prototypes": 14,
+      "vertices": 32868,
+      "bytes": 1709136
+    },
+    "after": {
+      "label": "current",
+      "prototypes": 14,
+      "vertices": 33924,
+      "bytes": 1289112
+    }
+  },
+  "pageErrors": 0,
+  "httpErrors": 0,
+  "roofWalk": {
+    "conditions": "Live integrated Linux WebKit, walking through door and exiting the same room, ordinary pitch -0.10 versus overhead 1.30 radians. Auction shed measured separately at -0.13 and 1.28.",
+    "facilities": [
+      {
+        "spot": "hut",
+        "roofVisibleAtEyeLevel": true,
+        "roofVisibleOverhead": false,
+        "roofVisibleAfterExit": true
+      },
+      {
+        "spot": "fishmarket",
+        "roofVisibleAtEyeLevel": true,
+        "roofVisibleOverhead": false,
+        "roofVisibleAfterExit": true
+      },
+      {
+        "spot": "netHome",
+        "roofVisibleAtEyeLevel": true,
+        "roofVisibleOverhead": false,
+        "roofVisibleAfterExit": true
+      },
+      {
+        "spot": "capeHome",
+        "roofVisibleAtEyeLevel": true,
+        "roofVisibleOverhead": false,
+        "roofVisibleAfterExit": true
+      },
+      {
+        "spot": "portHome",
+        "roofVisibleAtEyeLevel": true,
+        "roofVisibleOverhead": false,
+        "roofVisibleAfterExit": true
+      },
+      {
+        "spot": "warehouse",
+        "roofVisibleAtEyeLevel": true,
+        "roofVisibleOverhead": false,
+        "roofVisibleAfterExit": true
+      }
+    ],
+    "auctionShed": {
+      "ordinary": true,
+      "overhead": false
+    },
+    "automaticGates": 0
+  }
+}

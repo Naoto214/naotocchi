@@ -1,0 +1,357 @@
+{
+  "runtime": "f8548ce1",
+  "platform": "Linux WebKit with the iPhone 13 viewport. Values are frozen-frame pixel differences on the software renderer.",
+  "conditions": "Each receiver compares the same camera and the same sun with the original and revised dusk illumination. Opaque indoor objects and the deck are measured separately from sand visible through open doors.",
+  "standard": {
+    "market": {
+      "oldShadow": {
+        "p95": 9.84,
+        "peak": 29.39
+      },
+      "newShadow": {
+        "p95": 24.61,
+        "peak": 70.91
+      },
+      "fullFrameResponse": {
+        "p95": 17.55,
+        "peak": 50.8
+      },
+      "centerFloorResponse": {
+        "p95": 20.83,
+        "peak": 33.03
+      },
+      "opaqueObjects": {
+        "pixels": 12113,
+        "share": 0.398,
+        "peakChannelDifference": 0
+      },
+      "casterMeshes": 11,
+      "map": [
+        512,
+        512
+      ],
+      "receivingMaterial": "MeshStandardMaterial"
+    },
+    "strand": {
+      "oldShadow": {
+        "p95": 11.84,
+        "peak": 27.18
+      },
+      "newShadow": {
+        "p95": 19.83,
+        "peak": 63.56
+      },
+      "fullFrameResponse": {
+        "p95": 21.76,
+        "peak": 53.09
+      },
+      "centerFloorResponse": {
+        "p95": 15.34,
+        "peak": 30.18
+      },
+      "opaqueObjects": {
+        "pixels": 8603,
+        "share": 0.283,
+        "peakChannelDifference": 0
+      },
+      "casterMeshes": 11,
+      "map": [
+        512,
+        512
+      ],
+      "receivingMaterial": "MeshStandardMaterial"
+    },
+    "night": {
+      "oldShadow": {
+        "p95": 0.07,
+        "peak": 2
+      },
+      "newShadow": {
+        "p95": 0.07,
+        "peak": 2
+      },
+      "fullFrameResponse": {
+        "p95": 0,
+        "peak": 0
+      },
+      "centerFloorResponse": {
+        "p95": 0,
+        "peak": 0
+      },
+      "opaqueObjects": {
+        "pixels": 8655,
+        "share": 0.285,
+        "peakChannelDifference": 0
+      },
+      "casterMeshes": 11,
+      "map": [
+        512,
+        512
+      ],
+      "receivingMaterial": "MeshStandardMaterial"
+    },
+    "day": {
+      "oldShadow": {
+        "p95": 0,
+        "peak": 30.91
+      },
+      "newShadow": {
+        "p95": 0,
+        "peak": 30.91
+      },
+      "fullFrameResponse": {
+        "p95": 0,
+        "peak": 0
+      },
+      "centerFloorResponse": {
+        "p95": 0,
+        "peak": 0
+      },
+      "opaqueObjects": {
+        "pixels": 8449,
+        "share": 0.278,
+        "peakChannelDifference": 0
+      },
+      "casterMeshes": 11,
+      "map": [
+        512,
+        512
+      ],
+      "receivingMaterial": "MeshStandardMaterial"
+    },
+    "shop": {
+      "oldShadow": {
+        "p95": 0,
+        "peak": 0
+      },
+      "newShadow": {
+        "p95": 0,
+        "peak": 0
+      },
+      "fullFrameResponse": {
+        "p95": 7.99,
+        "peak": 39.45
+      },
+      "centerFloorResponse": {
+        "p95": 11.34,
+        "peak": 21.04
+      },
+      "opaqueObjects": {
+        "pixels": 23393,
+        "share": 0.85,
+        "peakChannelDifference": 0
+      },
+      "casterMeshes": 11,
+      "map": [
+        512,
+        512
+      ],
+      "receivingMaterial": "MeshStandardMaterial"
+    },
+    "deck": {
+      "oldShadow": {
+        "p95": 5.85,
+        "peak": 6.77
+      },
+      "newShadow": {
+        "p95": 5.85,
+        "peak": 6.77
+      },
+      "fullFrameResponse": {
+        "p95": 0,
+        "peak": 23.97
+      },
+      "centerFloorResponse": {
+        "p95": 0,
+        "peak": 0
+      },
+      "opaqueObjects": {
+        "pixels": 26875,
+        "share": 0.977,
+        "peakChannelDifference": 0
+      },
+      "casterMeshes": 11,
+      "map": [
+        512,
+        512
+      ],
+      "receivingMaterial": "MeshStandardMaterial"
+    }
+  },
+  "baked": {
+    "market": {
+      "oldShadow": {
+        "p95": 8.7,
+        "peak": 12.27
+      },
+      "newShadow": {
+        "p95": 25.97,
+        "peak": 36.31
+      },
+      "fullFrameResponse": {
+        "p95": 20.62,
+        "peak": 32.32
+      },
+      "centerFloorResponse": {
+        "p95": 20.62,
+        "peak": 22.97
+      },
+      "opaqueObjects": {
+        "pixels": 11853,
+        "share": 0.39,
+        "peakChannelDifference": 0
+      },
+      "casterMeshes": 11,
+      "map": [
+        512,
+        512
+      ],
+      "receivingMaterial": "MeshLambertMaterial"
+    },
+    "strand": {
+      "oldShadow": {
+        "p95": 10.13,
+        "peak": 16.76
+      },
+      "newShadow": {
+        "p95": 19.54,
+        "peak": 47.51
+      },
+      "fullFrameResponse": {
+        "p95": 23.68,
+        "peak": 60.94
+      },
+      "centerFloorResponse": {
+        "p95": 15.12,
+        "peak": 28.97
+      },
+      "opaqueObjects": {
+        "pixels": 8465,
+        "share": 0.278,
+        "peakChannelDifference": 0
+      },
+      "casterMeshes": 11,
+      "map": [
+        512,
+        512
+      ],
+      "receivingMaterial": "MeshLambertMaterial"
+    },
+    "night": {
+      "oldShadow": {
+        "p95": 0.07,
+        "peak": 1.14
+      },
+      "newShadow": {
+        "p95": 0.07,
+        "peak": 1.14
+      },
+      "fullFrameResponse": {
+        "p95": 0,
+        "peak": 0
+      },
+      "centerFloorResponse": {
+        "p95": 0,
+        "peak": 0
+      },
+      "opaqueObjects": {
+        "pixels": 8575,
+        "share": 0.282,
+        "peakChannelDifference": 0
+      },
+      "casterMeshes": 11,
+      "map": [
+        512,
+        512
+      ],
+      "receivingMaterial": "MeshLambertMaterial"
+    },
+    "day": {
+      "oldShadow": {
+        "p95": 0,
+        "peak": 27.49
+      },
+      "newShadow": {
+        "p95": 0,
+        "peak": 27.49
+      },
+      "fullFrameResponse": {
+        "p95": 0,
+        "peak": 0
+      },
+      "centerFloorResponse": {
+        "p95": 0,
+        "peak": 0
+      },
+      "opaqueObjects": {
+        "pixels": 8402,
+        "share": 0.276,
+        "peakChannelDifference": 0
+      },
+      "casterMeshes": 11,
+      "map": [
+        512,
+        512
+      ],
+      "receivingMaterial": "MeshLambertMaterial"
+    },
+    "shop": {
+      "oldShadow": {
+        "p95": 0,
+        "peak": 0
+      },
+      "newShadow": {
+        "p95": 0,
+        "peak": 0
+      },
+      "fullFrameResponse": {
+        "p95": 11.34,
+        "peak": 15.62
+      },
+      "centerFloorResponse": {
+        "p95": 12.27,
+        "peak": 13.48
+      },
+      "opaqueObjects": {
+        "pixels": 23228,
+        "share": 0.844,
+        "peakChannelDifference": 0
+      },
+      "casterMeshes": 11,
+      "map": [
+        512,
+        512
+      ],
+      "receivingMaterial": "MeshLambertMaterial"
+    },
+    "deck": {
+      "oldShadow": {
+        "p95": 6.13,
+        "peak": 6.77
+      },
+      "newShadow": {
+        "p95": 6.13,
+        "peak": 6.77
+      },
+      "fullFrameResponse": {
+        "p95": 0,
+        "peak": 28.18
+      },
+      "centerFloorResponse": {
+        "p95": 0,
+        "peak": 0
+      },
+      "opaqueObjects": {
+        "pixels": 26852,
+        "share": 0.976,
+        "peakChannelDifference": 0
+      },
+      "casterMeshes": 11,
+      "map": [
+        512,
+        512
+      ],
+      "receivingMaterial": "MeshLambertMaterial"
+    }
+  }
+}

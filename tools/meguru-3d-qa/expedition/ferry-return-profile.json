@@ -1,0 +1,1277 @@
+{
+  "equipment": "Local Linux Playwright Chromium/SwiftShader or WebKit, 390x844 CSS pixels; shared CPU, not iPhone hardware",
+  "units": "seconds or MiB; time sampled by in-page requestAnimationFrame at real game buttons and after the actual render call.",
+  "runs": {
+    "old": {
+      "description": "c7baf162 sources in seeded local player",
+      "browser": "chromium",
+      "completed": true,
+      "pageErrors": [],
+      "sceneBuilds": 7,
+      "fullShaderCompiles": 7,
+      "GLBRequests": {
+        "/art/coast/tidepool.glb": 4,
+        "/art/coast/drying-rack.glb": 4
+      },
+      "trips": [
+        {
+          "to": "jungle",
+          "mode": "skip",
+          "boardToDock": 3.272,
+          "disembarkToControlFrame": 0.05,
+          "disembarkToDressedFrame": 0.05,
+          "dockedAt": [
+            -1200,
+            702
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 0,
+          "restoreCount": 0,
+          "geometries": 90,
+          "textures": 16,
+          "programs": 61,
+          "skipToDock": 1.27,
+          "liveBuffers": 482
+        },
+        {
+          "to": "sea",
+          "mode": "skip",
+          "boardToDock": 1.71,
+          "disembarkToControlFrame": 0.027,
+          "disembarkToDressedFrame": 6.924,
+          "dockedAt": [
+            -1335,
+            3592
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 0,
+          "restoreCount": 0,
+          "geometries": 142,
+          "textures": 32,
+          "programs": 82,
+          "skipToDock": 1.169,
+          "liveBuffers": 655
+        },
+        {
+          "to": "jungle",
+          "mode": "normal",
+          "boardToDock": 40.602,
+          "disembarkToControlFrame": 0.972,
+          "disembarkToDressedFrame": 0.972,
+          "dockedAt": [
+            -1200,
+            702
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 0,
+          "restoreCount": 0,
+          "geometries": 108,
+          "textures": 24,
+          "programs": 62,
+          "liveBuffers": 576
+        },
+        {
+          "to": "sea",
+          "mode": "normal",
+          "boardToDock": 31.539,
+          "disembarkToControlFrame": 0.612,
+          "disembarkToDressedFrame": 0.612,
+          "dockedAt": [
+            -1335,
+            3592
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 0,
+          "restoreCount": 0,
+          "geometries": 146,
+          "textures": 34,
+          "programs": 83,
+          "liveBuffers": 673
+        },
+        {
+          "to": "jungle",
+          "mode": "skip",
+          "boardToDock": 2.443,
+          "disembarkToControlFrame": 1.978,
+          "disembarkToDressedFrame": 1.978,
+          "dockedAt": [
+            -1200,
+            702
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 0,
+          "restoreCount": 0,
+          "geometries": 91,
+          "textures": 18,
+          "programs": 61,
+          "skipToDock": 1.958,
+          "liveBuffers": 484
+        },
+        {
+          "to": "sea",
+          "mode": "skip",
+          "boardToDock": 1.952,
+          "disembarkToControlFrame": 0.029,
+          "disembarkToDressedFrame": 16.436,
+          "dockedAt": [
+            -1335,
+            3592
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 0,
+          "restoreCount": 0,
+          "geometries": 143,
+          "textures": 34,
+          "programs": 82,
+          "skipToDock": 1.252,
+          "liveBuffers": 657
+        }
+      ],
+      "initialHeapMiB": 32.836,
+      "endHeapMiB": 49.18
+    },
+    "current": {
+      "description": "retained ports; old simulation-capped clock, same seeded player",
+      "browser": "chromium",
+      "completed": true,
+      "pageErrors": [],
+      "sceneBuilds": 2,
+      "fullShaderCompiles": 2,
+      "GLBRequests": {
+        "/art/coast/tidepool.glb": 1,
+        "/art/coast/drying-rack.glb": 1
+      },
+      "trips": [
+        {
+          "to": "jungle",
+          "mode": "skip",
+          "boardToDock": 3.299,
+          "disembarkToControlFrame": 0.031,
+          "disembarkToDressedFrame": 0.031,
+          "dockedAt": [
+            -1200,
+            702
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 1,
+          "restoreCount": 0,
+          "geometries": 90,
+          "textures": 18,
+          "programs": 105,
+          "skipToDock": 0.983,
+          "liveBuffers": 482
+        },
+        {
+          "to": "sea",
+          "mode": "skip",
+          "boardToDock": 1.364,
+          "disembarkToControlFrame": 0.08,
+          "disembarkToDressedFrame": 0.08,
+          "dockedAt": [
+            -1335,
+            3592
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 1,
+          "restoreCount": 1,
+          "geometries": 139,
+          "textures": 33,
+          "programs": 107,
+          "skipToDock": 1.341,
+          "liveBuffers": 646
+        },
+        {
+          "to": "jungle",
+          "mode": "normal",
+          "boardToDock": 55.31,
+          "disembarkToControlFrame": 0.592,
+          "disembarkToDressedFrame": 0.592,
+          "dockedAt": [
+            -1200,
+            702
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 1,
+          "restoreCount": 2,
+          "geometries": 108,
+          "textures": 26,
+          "programs": 109,
+          "liveBuffers": 578
+        },
+        {
+          "to": "sea",
+          "mode": "normal",
+          "boardToDock": 81.904,
+          "disembarkToControlFrame": 1.219,
+          "disembarkToDressedFrame": 1.219,
+          "dockedAt": [
+            -1335,
+            3592
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 1,
+          "restoreCount": 3,
+          "geometries": 145,
+          "textures": 36,
+          "programs": 108,
+          "liveBuffers": 676
+        },
+        {
+          "to": "jungle",
+          "mode": "skip",
+          "boardToDock": 12.399,
+          "disembarkToControlFrame": 4.806,
+          "disembarkToDressedFrame": 4.806,
+          "dockedAt": [
+            -1200,
+            702
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 1,
+          "restoreCount": 4,
+          "geometries": 89,
+          "textures": 20,
+          "programs": 108,
+          "skipToDock": 6.952,
+          "liveBuffers": 478
+        },
+        {
+          "to": "sea",
+          "mode": "skip",
+          "boardToDock": 5.345,
+          "disembarkToControlFrame": 0.245,
+          "disembarkToDressedFrame": 0.245,
+          "dockedAt": [
+            -1335,
+            3592
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 1,
+          "restoreCount": 5,
+          "geometries": 139,
+          "textures": 35,
+          "programs": 108,
+          "skipToDock": 4.847,
+          "liveBuffers": 646
+        }
+      ],
+      "initialHeapMiB": 33.357,
+      "endHeapMiB": 44.669
+    },
+    "final": {
+      "description": "private-room player with retained ports and visible-time itinerary",
+      "browser": "chromium",
+      "completed": true,
+      "pageErrors": [],
+      "sceneBuilds": 2,
+      "fullShaderCompiles": 2,
+      "GLBRequests": {
+        "/expedition/art/coast/tidepool.glb": 1,
+        "/expedition/art/coast/drying-rack.glb": 1
+      },
+      "trips": [
+        {
+          "to": "jungle",
+          "mode": "skip",
+          "boardToDock": 16.236,
+          "disembarkToControlFrame": 0.084,
+          "disembarkToDressedFrame": 0.084,
+          "dockedAt": [
+            -1200,
+            702
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 1,
+          "restoreCount": 0,
+          "geometries": 90,
+          "textures": 17,
+          "programs": 104,
+          "skipToDock": 4.154,
+          "liveBuffers": 482
+        },
+        {
+          "to": "sea",
+          "mode": "skip",
+          "boardToDock": 5.376,
+          "disembarkToControlFrame": 0.092,
+          "disembarkToDressedFrame": 0.092,
+          "dockedAt": [
+            -1335,
+            3592
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 1,
+          "restoreCount": 1,
+          "geometries": 139,
+          "textures": 33,
+          "programs": 106,
+          "skipToDock": 5.316,
+          "collectedHeapMiB": 43.689,
+          "liveBuffers": 646
+        },
+        {
+          "to": "jungle",
+          "mode": "normal",
+          "boardToDock": 25.495,
+          "disembarkToControlFrame": 1.959,
+          "disembarkToDressedFrame": 1.959,
+          "dockedAt": [
+            -1200,
+            702
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 1,
+          "restoreCount": 2,
+          "geometries": 108,
+          "textures": 24,
+          "programs": 108,
+          "liveBuffers": 578
+        },
+        {
+          "to": "sea",
+          "mode": "normal",
+          "boardToDock": 24.367,
+          "disembarkToControlFrame": 1.139,
+          "disembarkToDressedFrame": 1.139,
+          "dockedAt": [
+            -1335,
+            3592
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 1,
+          "restoreCount": 3,
+          "geometries": 145,
+          "textures": 36,
+          "programs": 107,
+          "collectedHeapMiB": 44.179,
+          "liveBuffers": 676
+        },
+        {
+          "to": "jungle",
+          "mode": "skip",
+          "boardToDock": 3.873,
+          "disembarkToControlFrame": 1.909,
+          "disembarkToDressedFrame": 1.909,
+          "dockedAt": [
+            -1200,
+            702
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 1,
+          "restoreCount": 4,
+          "geometries": 89,
+          "textures": 19,
+          "programs": 107,
+          "skipToDock": 1.699,
+          "liveBuffers": 478
+        },
+        {
+          "to": "sea",
+          "mode": "skip",
+          "boardToDock": 2.416,
+          "disembarkToControlFrame": 0.09,
+          "disembarkToDressedFrame": 0.09,
+          "dockedAt": [
+            -1335,
+            3592
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 1,
+          "restoreCount": 5,
+          "geometries": 139,
+          "textures": 35,
+          "programs": 107,
+          "skipToDock": 1.252,
+          "collectedHeapMiB": 44.367,
+          "liveBuffers": 646
+        }
+      ],
+      "initialHeapMiB": 33.582,
+      "endHeapMiB": 44.368,
+      "afterExit": {
+        "canvases": 0,
+        "contextLost": true,
+        "geometries": 26,
+        "textures": 2,
+        "counts": {
+          "createTexture": 164,
+          "deleteTexture": 158,
+          "createBuffer": 3463,
+          "deleteBuffer": 3337,
+          "createProgram": 109,
+          "deleteProgram": 99
+        }
+      }
+    },
+    "ten-rounds": {
+      "description": "60-second rounds, retained ports in seeded local player",
+      "browser": "chromium",
+      "completed": true,
+      "pageErrors": [],
+      "sceneBuilds": 2,
+      "fullShaderCompiles": 2,
+      "GLBRequests": {
+        "/art/coast/tidepool.glb": 1,
+        "/art/coast/drying-rack.glb": 1
+      },
+      "trips": [
+        {
+          "to": "jungle",
+          "mode": "skip",
+          "boardToDock": 13.786,
+          "disembarkToControlFrame": 0.227,
+          "disembarkToDressedFrame": 0.227,
+          "dockedAt": [
+            -1200,
+            702
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 1,
+          "restoreCount": 0,
+          "geometries": 90,
+          "textures": 17,
+          "programs": 105,
+          "skipToDock": 4.474,
+          "liveBuffers": 482
+        },
+        {
+          "to": "sea",
+          "mode": "skip",
+          "boardToDock": 6.795,
+          "disembarkToControlFrame": 0.248,
+          "disembarkToDressedFrame": 0.248,
+          "dockedAt": [
+            -1335,
+            3592
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 1,
+          "restoreCount": 1,
+          "geometries": 139,
+          "textures": 33,
+          "programs": 107,
+          "skipToDock": 2.554,
+          "collectedHeapMiB": 43.801,
+          "liveBuffers": 646
+        },
+        {
+          "to": "jungle",
+          "mode": "skip",
+          "boardToDock": 6.655,
+          "disembarkToControlFrame": 2.447,
+          "disembarkToDressedFrame": 2.447,
+          "dockedAt": [
+            -1200,
+            702
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 1,
+          "restoreCount": 2,
+          "geometries": 89,
+          "textures": 17,
+          "programs": 107,
+          "skipToDock": 3.751,
+          "liveBuffers": 478
+        },
+        {
+          "to": "sea",
+          "mode": "skip",
+          "boardToDock": 3.966,
+          "disembarkToControlFrame": 0.134,
+          "disembarkToDressedFrame": 0.134,
+          "dockedAt": [
+            -1335,
+            3592
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 1,
+          "restoreCount": 3,
+          "geometries": 140,
+          "textures": 33,
+          "programs": 107,
+          "skipToDock": 3.768,
+          "collectedHeapMiB": 44.045,
+          "liveBuffers": 650
+        },
+        {
+          "to": "jungle",
+          "mode": "skip",
+          "boardToDock": 6.01,
+          "disembarkToControlFrame": 3.363,
+          "disembarkToDressedFrame": 3.363,
+          "dockedAt": [
+            -1200,
+            702
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 1,
+          "restoreCount": 4,
+          "geometries": 89,
+          "textures": 17,
+          "programs": 107,
+          "skipToDock": 3.196,
+          "liveBuffers": 478
+        },
+        {
+          "to": "sea",
+          "mode": "skip",
+          "boardToDock": 4.516,
+          "disembarkToControlFrame": 0.103,
+          "disembarkToDressedFrame": 0.103,
+          "dockedAt": [
+            -1335,
+            3592
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 1,
+          "restoreCount": 5,
+          "geometries": 140,
+          "textures": 33,
+          "programs": 107,
+          "skipToDock": 3.946,
+          "collectedHeapMiB": 44.269,
+          "liveBuffers": 650
+        },
+        {
+          "to": "jungle",
+          "mode": "skip",
+          "boardToDock": 2.669,
+          "disembarkToControlFrame": 2.301,
+          "disembarkToDressedFrame": 2.301,
+          "dockedAt": [
+            -1200,
+            702
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 1,
+          "restoreCount": 6,
+          "geometries": 89,
+          "textures": 17,
+          "programs": 107,
+          "skipToDock": 1.236,
+          "liveBuffers": 478
+        },
+        {
+          "to": "sea",
+          "mode": "skip",
+          "boardToDock": 3.463,
+          "disembarkToControlFrame": 0.273,
+          "disembarkToDressedFrame": 0.273,
+          "dockedAt": [
+            -1335,
+            3592
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 1,
+          "restoreCount": 7,
+          "geometries": 140,
+          "textures": 33,
+          "programs": 107,
+          "skipToDock": 3.29,
+          "collectedHeapMiB": 44.54,
+          "liveBuffers": 650
+        },
+        {
+          "to": "jungle",
+          "mode": "skip",
+          "boardToDock": 5.74,
+          "disembarkToControlFrame": 1.968,
+          "disembarkToDressedFrame": 1.968,
+          "dockedAt": [
+            -1200,
+            702
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 1,
+          "restoreCount": 8,
+          "geometries": 89,
+          "textures": 17,
+          "programs": 107,
+          "skipToDock": 3.24,
+          "liveBuffers": 478
+        },
+        {
+          "to": "sea",
+          "mode": "skip",
+          "boardToDock": 4.851,
+          "disembarkToControlFrame": 0.242,
+          "disembarkToDressedFrame": 0.242,
+          "dockedAt": [
+            -1335,
+            3592
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 1,
+          "restoreCount": 9,
+          "geometries": 140,
+          "textures": 33,
+          "programs": 107,
+          "skipToDock": 2.196,
+          "collectedHeapMiB": 44.752,
+          "liveBuffers": 650
+        },
+        {
+          "to": "jungle",
+          "mode": "skip",
+          "boardToDock": 5.57,
+          "disembarkToControlFrame": 0.608,
+          "disembarkToDressedFrame": 0.608,
+          "dockedAt": [
+            -1200,
+            702
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 1,
+          "restoreCount": 10,
+          "geometries": 89,
+          "textures": 17,
+          "programs": 107,
+          "skipToDock": 3.441,
+          "liveBuffers": 478
+        },
+        {
+          "to": "sea",
+          "mode": "skip",
+          "boardToDock": 8.0,
+          "disembarkToControlFrame": 0.149,
+          "disembarkToDressedFrame": 0.149,
+          "dockedAt": [
+            -1335,
+            3592
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 1,
+          "restoreCount": 11,
+          "geometries": 140,
+          "textures": 33,
+          "programs": 107,
+          "skipToDock": 7.527,
+          "collectedHeapMiB": 44.857,
+          "liveBuffers": 650
+        },
+        {
+          "to": "jungle",
+          "mode": "skip",
+          "boardToDock": 7.426,
+          "disembarkToControlFrame": 3.236,
+          "disembarkToDressedFrame": 3.236,
+          "dockedAt": [
+            -1200,
+            702
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 1,
+          "restoreCount": 12,
+          "geometries": 89,
+          "textures": 17,
+          "programs": 107,
+          "skipToDock": 4.203,
+          "liveBuffers": 478
+        },
+        {
+          "to": "sea",
+          "mode": "skip",
+          "boardToDock": 4.747,
+          "disembarkToControlFrame": 0.262,
+          "disembarkToDressedFrame": 0.262,
+          "dockedAt": [
+            -1335,
+            3592
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 1,
+          "restoreCount": 13,
+          "geometries": 139,
+          "textures": 33,
+          "programs": 107,
+          "skipToDock": 4.1,
+          "collectedHeapMiB": 44.949,
+          "liveBuffers": 646
+        },
+        {
+          "to": "jungle",
+          "mode": "skip",
+          "boardToDock": 8.471,
+          "disembarkToControlFrame": 3.771,
+          "disembarkToDressedFrame": 3.771,
+          "dockedAt": [
+            -1200,
+            702
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 1,
+          "restoreCount": 14,
+          "geometries": 89,
+          "textures": 17,
+          "programs": 107,
+          "skipToDock": 4.44,
+          "liveBuffers": 478
+        },
+        {
+          "to": "sea",
+          "mode": "skip",
+          "boardToDock": 4.006,
+          "disembarkToControlFrame": 0.277,
+          "disembarkToDressedFrame": 0.277,
+          "dockedAt": [
+            -1335,
+            3592
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 1,
+          "restoreCount": 15,
+          "geometries": 139,
+          "textures": 33,
+          "programs": 107,
+          "skipToDock": 3.591,
+          "collectedHeapMiB": 45.023,
+          "liveBuffers": 646
+        },
+        {
+          "to": "jungle",
+          "mode": "skip",
+          "boardToDock": 6.328,
+          "disembarkToControlFrame": 1.677,
+          "disembarkToDressedFrame": 1.677,
+          "dockedAt": [
+            -1200,
+            702
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 1,
+          "restoreCount": 16,
+          "geometries": 89,
+          "textures": 17,
+          "programs": 107,
+          "skipToDock": 3.877,
+          "liveBuffers": 478
+        },
+        {
+          "to": "sea",
+          "mode": "skip",
+          "boardToDock": 5.485,
+          "disembarkToControlFrame": 0.3,
+          "disembarkToDressedFrame": 0.3,
+          "dockedAt": [
+            -1335,
+            3592
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 1,
+          "restoreCount": 17,
+          "geometries": 140,
+          "textures": 33,
+          "programs": 107,
+          "skipToDock": 5.023,
+          "collectedHeapMiB": 45.108,
+          "liveBuffers": 650
+        },
+        {
+          "to": "jungle",
+          "mode": "skip",
+          "boardToDock": 8.29,
+          "disembarkToControlFrame": 4.465,
+          "disembarkToDressedFrame": 4.465,
+          "dockedAt": [
+            -1200,
+            702
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 1,
+          "restoreCount": 18,
+          "geometries": 89,
+          "textures": 17,
+          "programs": 107,
+          "skipToDock": 4.343,
+          "liveBuffers": 478
+        },
+        {
+          "to": "sea",
+          "mode": "skip",
+          "boardToDock": 7.915,
+          "disembarkToControlFrame": 0.297,
+          "disembarkToDressedFrame": 0.297,
+          "dockedAt": [
+            -1335,
+            3592
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 1,
+          "restoreCount": 19,
+          "geometries": 139,
+          "textures": 33,
+          "programs": 107,
+          "skipToDock": 7.569,
+          "collectedHeapMiB": 45.12,
+          "liveBuffers": 646
+        }
+      ],
+      "initialHeapMiB": 34.398,
+      "endHeapMiB": 45.121,
+      "afterExit": {
+        "canvases": 0,
+        "contextLost": true,
+        "geometries": 26,
+        "textures": 2,
+        "counts": {
+          "createTexture": 421,
+          "deleteTexture": 415,
+          "createBuffer": 9496,
+          "deleteBuffer": 9370,
+          "createProgram": 109,
+          "deleteProgram": 99
+        }
+      }
+    },
+    "room-old": {
+      "description": "c7baf162 port observation in the fixed private-room player",
+      "browser": "chromium",
+      "completed": true,
+      "pageErrors": [],
+      "sceneBuilds": 3,
+      "fullShaderCompiles": 3,
+      "GLBRequests": {
+        "/expedition/art/coast/tidepool.glb": 2,
+        "/expedition/art/coast/drying-rack.glb": 2
+      },
+      "trips": [
+        {
+          "to": "jungle",
+          "mode": "skip",
+          "boardToDock": 14.491,
+          "disembarkToControlFrame": 0.098,
+          "disembarkToDressedFrame": 0.098,
+          "dockedAt": [
+            -1200,
+            702
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 0,
+          "restoreCount": 0,
+          "geometries": 90,
+          "textures": 16,
+          "programs": 61,
+          "skipToDock": 5.606,
+          "liveBuffers": 482
+        },
+        {
+          "to": "sea",
+          "mode": "skip",
+          "boardToDock": 8.384,
+          "disembarkToControlFrame": 0.082,
+          "disembarkToDressedFrame": 12.073,
+          "dockedAt": [
+            -1335,
+            3592
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 0,
+          "restoreCount": 0,
+          "geometries": 142,
+          "textures": 32,
+          "programs": 82,
+          "skipToDock": 3.188,
+          "collectedHeapMiB": 48.272,
+          "liveBuffers": 655
+        }
+      ],
+      "initialHeapMiB": 34.239,
+      "endHeapMiB": 48.273,
+      "afterExit": {
+        "canvases": 0,
+        "contextLost": true,
+        "geometries": 26,
+        "textures": 2,
+        "counts": {
+          "createTexture": 77,
+          "deleteTexture": 71,
+          "createBuffer": 1593,
+          "deleteBuffer": 1467,
+          "createProgram": 149,
+          "deleteProgram": 140
+        }
+      }
+    },
+    "room-visual": {
+      "description": "returned port, real fishing action and matching photos in the private-room player",
+      "browser": "chromium",
+      "completed": true,
+      "pageErrors": [],
+      "sceneBuilds": 2,
+      "fullShaderCompiles": 2,
+      "GLBRequests": {
+        "/expedition/art/coast/tidepool.glb": 1,
+        "/expedition/art/coast/drying-rack.glb": 1
+      },
+      "trips": [
+        {
+          "to": "jungle",
+          "mode": "skip",
+          "boardToDock": 9.4,
+          "disembarkToControlFrame": 0.086,
+          "disembarkToDressedFrame": 0.086,
+          "dockedAt": [
+            -1200,
+            702
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 1,
+          "restoreCount": 0,
+          "geometries": 90,
+          "textures": 17,
+          "programs": 104,
+          "skipToDock": 4.237,
+          "liveBuffers": 482
+        },
+        {
+          "to": "sea",
+          "mode": "skip",
+          "boardToDock": 9.563,
+          "disembarkToControlFrame": 0.133,
+          "disembarkToDressedFrame": 0.133,
+          "dockedAt": [
+            -1335,
+            3592
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 1,
+          "restoreCount": 1,
+          "geometries": 140,
+          "textures": 34,
+          "programs": 106,
+          "skipToDock": 2.004,
+          "collectedHeapMiB": 44.497,
+          "liveBuffers": 650
+        }
+      ],
+      "initialHeapMiB": 34.524,
+      "endHeapMiB": 44.497,
+      "afterExit": {
+        "canvases": 0,
+        "contextLost": true,
+        "geometries": 26,
+        "textures": 2,
+        "counts": {
+          "createTexture": 81,
+          "deleteTexture": 75,
+          "createBuffer": 1639,
+          "deleteBuffer": 1513,
+          "createProgram": 110,
+          "deleteProgram": 99
+        }
+      },
+      "returnCatchSeconds": 6.7489000000022354,
+      "sourceSHA256": {
+        "meguru.js": "bc40ca5a124e2727f33d7896e7d6d8ab7fc84404e77a97ff75a5d4a5c9aaac54",
+        "meguru-3d.mjs": "9df4da6c95b2fe6ac53f595192d09bca12dd19ee4725aed020c4ebec3cb84c47",
+        "art/coast/trial.mjs": "2a5760043582cb4fcaed390b4d2b06ce1201c98483c56f2d097ca184cc2a4b08"
+      }
+    },
+    "webkit": {
+      "description": "first WebKit run; identified pre-boarding RAF timing",
+      "browser": "webkit",
+      "completed": true,
+      "pageErrors": [],
+      "sceneBuilds": 2,
+      "fullShaderCompiles": 2,
+      "GLBRequests": {
+        "/expedition/art/coast/tidepool.glb": 1,
+        "/expedition/art/coast/drying-rack.glb": 1
+      },
+      "trips": [
+        {
+          "to": "jungle",
+          "mode": "normal",
+          "boardToDock": 22.614,
+          "disembarkToControlFrame": 0.805,
+          "disembarkToDressedFrame": 0.805,
+          "dockedAt": [
+            -1200,
+            702
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 1,
+          "restoreCount": 0,
+          "geometries": 108,
+          "textures": 25,
+          "programs": 106,
+          "liveBuffers": 576
+        },
+        {
+          "to": "sea",
+          "mode": "normal",
+          "boardToDock": 24.957,
+          "disembarkToControlFrame": 2.711,
+          "disembarkToDressedFrame": 2.711,
+          "dockedAt": [
+            -1335,
+            3592
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 1,
+          "restoreCount": 1,
+          "geometries": 145,
+          "textures": 36,
+          "programs": 107,
+          "liveBuffers": 674
+        }
+      ],
+      "afterExit": {
+        "canvases": 0,
+        "contextLost": true,
+        "geometries": 26,
+        "textures": 2,
+        "counts": {
+          "createTexture": 88,
+          "deleteTexture": 82,
+          "createBuffer": 1709,
+          "deleteBuffer": 1583,
+          "createProgram": 109,
+          "deleteProgram": 99
+        }
+      },
+      "sourceSHA256": {
+        "meguru.js": "2ac09d44494503781af03c8fd48c30d99975e5089c6c11b5662c03dedaec6caf",
+        "meguru-3d.mjs": "9df4da6c95b2fe6ac53f595192d09bca12dd19ee4725aed020c4ebec3cb84c47",
+        "art/coast/trial.mjs": "2a5760043582cb4fcaed390b4d2b06ce1201c98483c56f2d097ca184cc2a4b08"
+      }
+    },
+    "webkit-clock": {
+      "description": "WebKit after anchoring the route clock at the boarding input",
+      "browser": "webkit",
+      "completed": true,
+      "pageErrors": [],
+      "sceneBuilds": 2,
+      "fullShaderCompiles": 2,
+      "GLBRequests": {
+        "/expedition/art/coast/tidepool.glb": 1,
+        "/expedition/art/coast/drying-rack.glb": 1
+      },
+      "trips": [
+        {
+          "to": "jungle",
+          "mode": "normal",
+          "boardToDock": 25.012,
+          "disembarkToControlFrame": 1.297,
+          "disembarkToDressedFrame": 1.297,
+          "dockedAt": [
+            -1200,
+            702
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 1,
+          "restoreCount": 0,
+          "geometries": 108,
+          "textures": 25,
+          "programs": 106,
+          "liveBuffers": 576
+        },
+        {
+          "to": "sea",
+          "mode": "normal",
+          "boardToDock": 24.543,
+          "disembarkToControlFrame": 1.886,
+          "disembarkToDressedFrame": 1.886,
+          "dockedAt": [
+            -1335,
+            3592
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 1,
+          "restoreCount": 1,
+          "geometries": 145,
+          "textures": 36,
+          "programs": 107,
+          "liveBuffers": 674
+        }
+      ],
+      "afterExit": {
+        "canvases": 0,
+        "contextLost": true,
+        "geometries": 26,
+        "textures": 2,
+        "counts": {
+          "createTexture": 88,
+          "deleteTexture": 82,
+          "createBuffer": 1709,
+          "deleteBuffer": 1583,
+          "createProgram": 109,
+          "deleteProgram": 99
+        }
+      },
+      "sourceSHA256": {
+        "meguru.js": "8e491a89edcffacb00b5d2296fa3094483da809af495c907748fccb17a7fcb8a",
+        "meguru-3d.mjs": "9df4da6c95b2fe6ac53f595192d09bca12dd19ee4725aed020c4ebec3cb84c47",
+        "art/coast/trial.mjs": "2a5760043582cb4fcaed390b4d2b06ce1201c98483c56f2d097ca184cc2a4b08"
+      }
+    },
+    "chromium-clock": {
+      "description": "Final Chromium private room with the boarding-anchored clock",
+      "browser": "chromium",
+      "completed": true,
+      "pageErrors": [],
+      "sceneBuilds": 2,
+      "fullShaderCompiles": 2,
+      "GLBRequests": {
+        "/expedition/art/coast/tidepool.glb": 1,
+        "/expedition/art/coast/drying-rack.glb": 1
+      },
+      "trips": [
+        {
+          "to": "jungle",
+          "mode": "normal",
+          "boardToDock": 38.432,
+          "disembarkToControlFrame": 5.125,
+          "disembarkToDressedFrame": 5.125,
+          "dockedAt": [
+            -1200,
+            702
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 1,
+          "restoreCount": 0,
+          "geometries": 107,
+          "textures": 22,
+          "programs": 106,
+          "liveBuffers": 574
+        },
+        {
+          "to": "sea",
+          "mode": "normal",
+          "boardToDock": 25.328,
+          "disembarkToControlFrame": 1.817,
+          "disembarkToDressedFrame": 1.817,
+          "dockedAt": [
+            -1335,
+            3592
+          ],
+          "correctLanding": true,
+          "liveCanvas": 1,
+          "contextLost": false,
+          "suspendedShoreCount": 1,
+          "restoreCount": 1,
+          "geometries": 145,
+          "textures": 35,
+          "programs": 108,
+          "collectedHeapMiB": 43.989,
+          "liveBuffers": 676
+        }
+      ],
+      "initialHeapMiB": 32.828,
+      "endHeapMiB": 43.989,
+      "afterExit": {
+        "canvases": 0,
+        "contextLost": true,
+        "geometries": 26,
+        "textures": 2,
+        "counts": {
+          "createTexture": 86,
+          "deleteTexture": 80,
+          "createBuffer": 1711,
+          "deleteBuffer": 1585,
+          "createProgram": 111,
+          "deleteProgram": 101
+        }
+      },
+      "sourceSHA256": {
+        "meguru.js": "6db0b211ab0c93147569b4659144106d1e866266b66a00fdf50894f7287ff549",
+        "meguru-3d.mjs": "6ed4a1fd041f93e8113621073cdd6ac362f5fccf532943b0871bd944e209f9bb",
+        "art/coast/trial.mjs": "2a5760043582cb4fcaed390b4d2b06ce1201c98483c56f2d097ca184cc2a4b08"
+      }
+    }
+  }
+}

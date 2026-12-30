@@ -1,0 +1,258 @@
+{
+  "scenes": {
+    "shore": {
+      "stats": {
+        "calls": 89,
+        "triangles": 185030,
+        "textures": 44,
+        "geometries": 139
+      },
+      "env": {
+        "time": "evening",
+        "weather": "sunny",
+        "weatherSource": "manual",
+        "season": "summer",
+        "region": "sea"
+      },
+      "spot": null,
+      "area": [
+        550,
+        5450
+      ],
+      "parts": 9,
+      "contacts": 5,
+      "shaderErrorCheckingEnabled": true,
+      "bodyMaskPixels": 2270,
+      "bodyLuma": {
+        "v47": [
+          105.4,
+          110.2,
+          130.2
+        ],
+        "shadow": [
+          105.4,
+          110.2,
+          126.2
+        ],
+        "field": [
+          98.9,
+          101.8,
+          115.1
+        ]
+      }
+    },
+    "grove": {
+      "stats": {
+        "calls": 147,
+        "triangles": 219421,
+        "textures": 53,
+        "geometries": 188
+      },
+      "env": {
+        "time": "morning",
+        "weather": "sunny",
+        "weatherSource": "manual",
+        "season": "spring",
+        "region": "sea"
+      },
+      "spot": null,
+      "area": [
+        780,
+        2980
+      ],
+      "parts": 9,
+      "contacts": 6,
+      "shaderErrorCheckingEnabled": true,
+      "bodyMaskPixels": 2290,
+      "bodyLuma": {
+        "v47": [
+          95.6,
+          106.8,
+          124.4
+        ],
+        "shadow": [
+          95.4,
+          106.8,
+          112.5
+        ],
+        "field": [
+          96.6,
+          108.6,
+          115.5
+        ]
+      }
+    },
+    "rain": {
+      "stats": {
+        "calls": 65,
+        "triangles": 142256,
+        "textures": 53,
+        "geometries": 189
+      },
+      "env": {
+        "time": "day",
+        "weather": "rain",
+        "weatherSource": "manual",
+        "season": "autumn",
+        "region": "sea"
+      },
+      "spot": null,
+      "area": [
+        140.81030421436253,
+        3200.346701520589
+      ],
+      "parts": 9,
+      "contacts": 6,
+      "shaderErrorCheckingEnabled": true,
+      "bodyMaskPixels": 2242,
+      "bodyLuma": {
+        "v47": [
+          106.9,
+          117.0,
+          124.7
+        ],
+        "shadow": [
+          95.9,
+          102.9,
+          111.0
+        ],
+        "field": [
+          100.5,
+          105.9,
+          114.0
+        ]
+      }
+    },
+    "open-night": {
+      "stats": {
+        "calls": 109,
+        "triangles": 172189,
+        "textures": 54,
+        "geometries": 197
+      },
+      "env": {
+        "time": "night",
+        "weather": "sunny",
+        "weatherSource": "manual",
+        "season": "summer",
+        "region": "sea"
+      },
+      "spot": null,
+      "area": [
+        780,
+        5450
+      ],
+      "parts": 9,
+      "contacts": 5,
+      "shaderErrorCheckingEnabled": true,
+      "bodyMaskPixels": 2206,
+      "bodyLuma": {
+        "v47": [
+          79.2,
+          82.1,
+          87.6
+        ],
+        "shadow": [
+          79.0,
+          81.7,
+          87.5
+        ],
+        "field": [
+          77.7,
+          81.4,
+          86.9
+        ]
+      }
+    },
+    "window": {
+      "stats": {
+        "calls": 179,
+        "triangles": 306916,
+        "textures": 56,
+        "geometries": 207
+      },
+      "env": {
+        "time": "evening",
+        "weather": "sunny",
+        "weatherSource": "manual",
+        "season": "summer",
+        "region": "sea"
+      },
+      "spot": "hut",
+      "area": [
+        1152.2,
+        2145
+      ],
+      "parts": 9,
+      "contacts": 6,
+      "shaderErrorCheckingEnabled": true,
+      "bodyMaskPixels": 2699,
+      "bodyLuma": {
+        "v47": [
+          123.9,
+          151.6,
+          172.8
+        ],
+        "shadow": [
+          119.5,
+          126.1,
+          157.3
+        ],
+        "field": [
+          100.2,
+          106.0,
+          129.1
+        ]
+      }
+    },
+    "pendant": {
+      "stats": {
+        "calls": 179,
+        "triangles": 287168,
+        "textures": 56,
+        "geometries": 208
+      },
+      "env": {
+        "time": "night",
+        "weather": "snow",
+        "weatherSource": "manual",
+        "season": "winter",
+        "region": "sea"
+      },
+      "spot": "hut",
+      "area": [
+        1152.2,
+        2145
+      ],
+      "parts": 9,
+      "contacts": 6,
+      "shaderErrorCheckingEnabled": true,
+      "bodyMaskPixels": 2744,
+      "bodyLuma": {
+        "v47": [
+          74.1,
+          76.7,
+          82.5
+        ],
+        "shadow": [
+          73.9,
+          76.6,
+          82.3
+        ],
+        "field": [
+          65.9,
+          72.0,
+          80.6
+        ]
+      }
+    }
+  },
+  "errors": [],
+  "previous": "1f5975fd0225ee85f6559a159587acc90e6c10e7",
+  "method": "Three lighting methods rendered at the same instant with the same game camera, original rig and vertex palette. Body luma is sRGB-weighted (10th, 50th, 90th percentile across projected opaque skin), not a physical radiance or handset performance measurement.",
+  "variants": {
+    "v47": "Original coastal coat and no shadow reception",
+    "shadow": "Original coat with real sun shadow reception",
+    "field": "Shadow reception, warm physical pendant, sky through openings, palette-tinted albedo bounce; refined after initial excessively dark room trial."
+  }
+}

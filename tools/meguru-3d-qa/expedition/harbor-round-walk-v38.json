@@ -1,0 +1,778 @@
+{
+  "method": "One local gallery play link, one page, no direct player position writes after or before start. Long legs use unmodified collision simulation directional controls. Short landward and beach observations use trusted browser pad and view drags; both voyages use normal wall-clock travel with manual buttons. Coordinates are game units.",
+  "stops": [
+    {
+      "region": "sea",
+      "pos": [
+        900,
+        5290
+      ],
+      "yaw": 0.6457718232379019,
+      "where": "魚棚の表通り",
+      "calls": 87,
+      "triangles": 151585,
+      "mode": "webgl",
+      "panorama": true,
+      "curAction": "💬 はなす",
+      "env": "evening",
+      "weather": "sunny",
+      "frames": 22,
+      "visibleCrabInstances": 0,
+      "normalBatches": "Int16Array",
+      "glError": 0,
+      "name": "lane-entry",
+      "wallSeconds": 109.8
+    },
+    {
+      "region": "sea",
+      "pos": [
+        1138.36935589625,
+        5554.828
+      ],
+      "yaw": 0.6199813204357891,
+      "where": "みさき",
+      "calls": 77,
+      "triangles": 135504,
+      "mode": "webgl",
+      "panorama": true,
+      "curAction": "💬 はなす",
+      "env": "evening",
+      "weather": "sunny",
+      "frames": 66,
+      "visibleCrabInstances": 0,
+      "normalBatches": "Int16Array",
+      "glError": 0,
+      "name": "working-window",
+      "wallSeconds": 141.0
+    },
+    {
+      "region": "sea",
+      "pos": [
+        -1326.9596086471447,
+        3591.3661507746688
+      ],
+      "yaw": -1.4921259984492132,
+      "where": "いわば",
+      "calls": 47,
+      "triangles": 69258,
+      "mode": "webgl",
+      "panorama": true,
+      "curAction": "島行きのふねに のる",
+      "env": "evening",
+      "weather": "sunny",
+      "frames": 218,
+      "visibleCrabInstances": 0,
+      "normalBatches": "Int16Array",
+      "glError": 0,
+      "name": "outer-gangway",
+      "wallSeconds": 214.9
+    },
+    {
+      "region": "jungle",
+      "pos": [
+        -1200,
+        702
+      ],
+      "yaw": 1.5707963267948966,
+      "where": "本土行きのりば",
+      "calls": 100,
+      "triangles": 172388,
+      "mode": "webgl",
+      "panorama": false,
+      "curAction": "本土行きのふねに のる",
+      "env": "evening",
+      "weather": "sunny",
+      "frames": 299,
+      "visibleCrabInstances": 6,
+      "normalBatches": null,
+      "glError": 0,
+      "name": "island-landing",
+      "wallSeconds": 246.7
+    },
+    {
+      "region": "jungle",
+      "pos": [
+        -178.65539975783346,
+        608.3549387493181
+      ],
+      "yaw": -1.2779036362345484,
+      "where": "ジャングルのいりぐち",
+      "calls": 82,
+      "triangles": 145896,
+      "mode": "webgl",
+      "panorama": false,
+      "curAction": "本土行きのふねに のる",
+      "env": "evening",
+      "weather": "sunny",
+      "frames": 327,
+      "visibleCrabInstances": 6,
+      "normalBatches": null,
+      "glError": 0,
+      "name": "crab-shore",
+      "wallSeconds": 257.5
+    },
+    {
+      "region": "jungle",
+      "pos": [
+        -0.044874836977637896,
+        1676.206030208511
+      ],
+      "yaw": 0.0006046459688597849,
+      "where": "ジャングルのいりぐち",
+      "calls": 86,
+      "triangles": 249376,
+      "mode": "webgl",
+      "panorama": false,
+      "curAction": "本土行きのふねに のる",
+      "env": "evening",
+      "weather": "sunny",
+      "frames": 358,
+      "visibleCrabInstances": 6,
+      "normalBatches": null,
+      "glError": 0,
+      "name": "island-ruins",
+      "wallSeconds": 271.1
+    },
+    {
+      "region": "jungle",
+      "pos": [
+        -1197.2067387677293,
+        693.3201468281846
+      ],
+      "yaw": -0.40202647434007144,
+      "where": "ジャングルのいりぐち",
+      "calls": 86,
+      "triangles": 168021,
+      "mode": "webgl",
+      "panorama": false,
+      "curAction": "本土行きのふねに のる",
+      "env": "evening",
+      "weather": "sunny",
+      "frames": 368,
+      "visibleCrabInstances": 6,
+      "normalBatches": null,
+      "glError": 0,
+      "name": "island-gangway",
+      "wallSeconds": 276.1
+    },
+    {
+      "region": "sea",
+      "pos": [
+        -1335,
+        3592
+      ],
+      "yaw": 1.5707963267948966,
+      "where": "ぼうはてい",
+      "calls": 141,
+      "triangles": 198403,
+      "mode": "webgl",
+      "panorama": true,
+      "curAction": "島行きのふねに のる",
+      "env": "evening",
+      "weather": "sunny",
+      "frames": 481,
+      "visibleCrabInstances": 0,
+      "normalBatches": "Int16Array",
+      "glError": 0,
+      "name": "return-gangway",
+      "wallSeconds": 306.4
+    },
+    {
+      "region": "sea",
+      "pos": [
+        1228.2707318860132,
+        4912.41889841922
+      ],
+      "yaw": 0.05656304887709096,
+      "where": "魚市場",
+      "calls": 101,
+      "triangles": 151377,
+      "mode": "webgl",
+      "panorama": true,
+      "curAction": "川沿いに街へ向かう",
+      "env": "evening",
+      "weather": "sunny",
+      "frames": 495,
+      "visibleCrabInstances": 0,
+      "normalBatches": "Int16Array",
+      "glError": 0,
+      "name": "returned-inside-market",
+      "wallSeconds": 314.1
+    }
+  ],
+  "legs": [
+    {
+      "name": "working-window",
+      "target": [
+        1160,
+        5540
+      ],
+      "segments": [
+        {
+          "steps": 73,
+          "arrived": true
+        }
+      ]
+    },
+    {
+      "name": "market-to-ferry",
+      "target": [
+        900,
+        5290
+      ],
+      "segments": [
+        {
+          "steps": 70,
+          "arrived": true
+        }
+      ]
+    },
+    {
+      "name": "market-to-ferry",
+      "target": [
+        868,
+        5066
+      ],
+      "segments": [
+        {
+          "steps": 47,
+          "arrived": true
+        }
+      ]
+    },
+    {
+      "name": "market-to-ferry",
+      "target": [
+        900,
+        5002
+      ],
+      "segments": [
+        {
+          "steps": 22,
+          "arrived": true
+        }
+      ]
+    },
+    {
+      "name": "market-to-ferry",
+      "target": [
+        868,
+        4906
+      ],
+      "segments": [
+        {
+          "steps": 31,
+          "arrived": true
+        }
+      ]
+    },
+    {
+      "name": "market-to-ferry",
+      "target": [
+        955,
+        4700
+      ],
+      "segments": [
+        {
+          "steps": 59,
+          "arrived": true
+        }
+      ]
+    },
+    {
+      "name": "market-to-ferry",
+      "target": [
+        908,
+        3994
+      ],
+      "segments": [
+        {
+          "steps": 176,
+          "arrived": true
+        }
+      ]
+    },
+    {
+      "name": "market-to-ferry",
+      "target": [
+        876,
+        3962
+      ],
+      "segments": [
+        {
+          "steps": 8,
+          "arrived": true
+        }
+      ]
+    },
+    {
+      "name": "market-to-ferry",
+      "target": [
+        -599.695430486772,
+        3550
+      ],
+      "segments": [
+        {
+          "steps": 342,
+          "arrived": true
+        }
+      ]
+    },
+    {
+      "name": "market-to-ferry",
+      "target": [
+        -811.695430486772,
+        3550
+      ],
+      "segments": [
+        {
+          "steps": 41,
+          "arrived": true
+        }
+      ]
+    },
+    {
+      "name": "market-to-ferry",
+      "target": [
+        -1335,
+        3592
+      ],
+      "segments": [
+        {
+          "steps": 101,
+          "arrived": true
+        }
+      ]
+    },
+    {
+      "name": "quay",
+      "target": [
+        -360,
+        660
+      ],
+      "segments": [
+        {
+          "steps": 161,
+          "arrived": true
+        }
+      ]
+    },
+    {
+      "name": "islandBeach",
+      "target": [
+        -170,
+        610
+      ],
+      "segments": [
+        {
+          "steps": 37,
+          "arrived": true
+        }
+      ]
+    },
+    {
+      "name": "entry",
+      "target": [
+        0,
+        250
+      ],
+      "segments": [
+        {
+          "steps": 73,
+          "arrived": true
+        }
+      ]
+    },
+    {
+      "name": "clearing",
+      "target": [
+        0,
+        850
+      ],
+      "segments": [
+        {
+          "steps": 113,
+          "arrived": true
+        }
+      ]
+    },
+    {
+      "name": "ruins-turn",
+      "target": [
+        35,
+        920
+      ],
+      "segments": [
+        {
+          "steps": 10,
+          "arrived": true
+        }
+      ]
+    },
+    {
+      "name": "ruins-trail",
+      "target": [
+        0,
+        1330
+      ],
+      "segments": [
+        {
+          "steps": 77,
+          "arrived": true
+        }
+      ]
+    },
+    {
+      "name": "ruins",
+      "target": [
+        0,
+        1750
+      ],
+      "segments": [
+        {
+          "steps": 74,
+          "arrived": true
+        }
+      ]
+    },
+    {
+      "name": "ruins-return",
+      "target": [
+        0,
+        1260
+      ],
+      "segments": [
+        {
+          "steps": 73,
+          "arrived": true
+        }
+      ]
+    },
+    {
+      "name": "clearing",
+      "target": [
+        0,
+        850
+      ],
+      "segments": [
+        {
+          "steps": 81,
+          "arrived": true
+        }
+      ]
+    },
+    {
+      "name": "islandBeach",
+      "target": [
+        -170,
+        610
+      ],
+      "segments": [
+        {
+          "steps": 55,
+          "arrived": true
+        }
+      ]
+    },
+    {
+      "name": "quay",
+      "target": [
+        -360,
+        660
+      ],
+      "segments": [
+        {
+          "steps": 34,
+          "arrived": true
+        }
+      ]
+    },
+    {
+      "name": "islandPier",
+      "target": [
+        -1200,
+        660
+      ],
+      "segments": [
+        {
+          "steps": 162,
+          "arrived": true
+        }
+      ]
+    },
+    {
+      "name": "island-gangway",
+      "target": [
+        -1200,
+        702
+      ],
+      "segments": [
+        {
+          "steps": 9,
+          "arrived": true
+        }
+      ]
+    },
+    {
+      "name": "ferry-to-market-door",
+      "target": [
+        -811.695430486772,
+        3550
+      ],
+      "segments": [
+        {
+          "steps": 100,
+          "arrived": true
+        }
+      ]
+    },
+    {
+      "name": "ferry-to-market-door",
+      "target": [
+        -599.695430486772,
+        3550
+      ],
+      "segments": [
+        {
+          "steps": 40,
+          "arrived": true
+        }
+      ]
+    },
+    {
+      "name": "ferry-to-market-door",
+      "target": [
+        876,
+        3962
+      ],
+      "segments": [
+        {
+          "steps": 342,
+          "arrived": true
+        }
+      ]
+    },
+    {
+      "name": "ferry-to-market-door",
+      "target": [
+        908,
+        3994
+      ],
+      "segments": [
+        {
+          "steps": 9,
+          "arrived": true
+        }
+      ]
+    },
+    {
+      "name": "ferry-to-market-door",
+      "target": [
+        955,
+        4700
+      ],
+      "segments": [
+        {
+          "steps": 174,
+          "arrived": true
+        }
+      ]
+    },
+    {
+      "name": "ferry-to-market-door",
+      "target": [
+        1030,
+        4770
+      ],
+      "segments": [
+        {
+          "steps": 20,
+          "arrived": true
+        }
+      ]
+    },
+    {
+      "name": "ferry-to-market-door",
+      "target": [
+        1228.7,
+        4810
+      ],
+      "segments": [
+        {
+          "steps": 39,
+          "arrived": true
+        }
+      ]
+    },
+    {
+      "name": "ferry-to-market-door",
+      "target": [
+        1228.7,
+        4920
+      ],
+      "segments": [
+        {
+          "steps": 20,
+          "arrived": true
+        }
+      ]
+    }
+  ],
+  "voyages": [
+    {
+      "to": "jungle",
+      "departure": [
+        -1326.9596086471447,
+        3591.3661507746688
+      ],
+      "landing": [
+        -1200,
+        702
+      ],
+      "expected": [
+        -1200,
+        702
+      ],
+      "skip": false,
+      "boardingThroughDoorsSeconds": 26.84,
+      "chartX": [
+        216.15323070574155,
+        214.9182233892298
+      ],
+      "finalChart": "接岸　100%"
+    },
+    {
+      "to": "sea",
+      "departure": [
+        -1197.2067387677293,
+        693.3201468281846
+      ],
+      "landing": [
+        -1335,
+        3592
+      ],
+      "expected": [
+        -1335,
+        3592
+      ],
+      "skip": false,
+      "boardingThroughDoorsSeconds": 26.59,
+      "chartX": [
+        50.31508472061131,
+        51.768821144675115
+      ],
+      "finalChart": "接岸　100%"
+    }
+  ],
+  "errors": [],
+  "complete": true,
+  "galleryEntry": "/expedition/index.html?scene=market-lane&meguru3d=1&meguruEnvQA=1&coastArt=B&seaScenery=1&harborLife=1&coastHinterland=1&coastCity=1&coastShipyard=1&coastValley=1&coastRainshadow=1&coastFishing=shoal&coastGondola=1&coastHeadland=retained&coastOuterPort=1",
+  "trustedPad": [
+    {
+      "name": "market-lane",
+      "start": [
+        900,
+        5290
+      ],
+      "end": [
+        907.8235953009766,
+        5300.382261630615
+      ]
+    },
+    {
+      "name": "around-lane-trunk",
+      "start": [
+        1138.36935589625,
+        5554.828
+      ],
+      "end": [
+        1124.7996401476091,
+        5588.604068665567
+      ]
+    },
+    {
+      "name": "island-shore",
+      "start": [
+        -178.65539975783346,
+        608.3549387493181
+      ],
+      "end": [
+        -173.38019796796263,
+        596.4733460077643
+      ]
+    }
+  ],
+  "characterFraming": [
+    {
+      "visible": 1881,
+      "full": 3047,
+      "yaw": 0.6199813204357891,
+      "pos": [
+        1138.36935589625,
+        5554.828
+      ],
+      "size": [
+        338,
+        323
+      ],
+      "name": "net-at-original-bearing"
+    },
+    {
+      "visible": 2388,
+      "full": 3121,
+      "yaw": 0.8959813204357907,
+      "pos": [
+        1138.36935589625,
+        5554.828
+      ],
+      "size": [
+        338,
+        323
+      ],
+      "name": "net-turned-16deg"
+    },
+    {
+      "visible": 2775,
+      "full": 3115,
+      "yaw": 1.1959813204357932,
+      "pos": [
+        1138.36935589625,
+        5554.828
+      ],
+      "size": [
+        338,
+        323
+      ],
+      "name": "net-turned-33deg"
+    },
+    {
+      "visible": 2988,
+      "full": 2994,
+      "yaw": 0.7399813204357928,
+      "pos": [
+        1124.7996401476091,
+        5588.604068665567
+      ],
+      "size": [
+        338,
+        323
+      ],
+      "name": "net-after-step"
+    }
+  ],
+  "returnedDoor": [
+    1228.7,
+    4865
+  ],
+  "controlEvents": {
+    "pad": 3,
+    "orbit": 14,
+    "buttons": 6,
+    "allTrusted": true
+  },
+  "wallSeconds": 319.5,
+  "simulationDirectionalSteps": 2673,
+  "runtime": "414c8396",
+  "platform": "Linux WPE WebKit, iPhone 13 viewport with device scale 1, software WebGL. Rehearsal used the owner room v37 static package with the v38 coast modules. The core renderer and gameplay source are byte-identical at both commits.",
+  "actionObservation": "The original route recorder captured DOM text even from the hidden interaction button. curAction alone cannot establish an available action. The separate browser visibility check at the recorded last position found no visible action or gate."
+}

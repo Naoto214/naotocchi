@@ -1,0 +1,35 @@
+{
+  "scope": "Actual touch controls of the market, shell exchange and dining dialogs, isolated browser storage; no 3D renderer. A shell is seeded by a normal gathering transaction for this check.",
+  "payments": [
+    "いま 2枚　→　支払い後 1枚",
+    "いま 0枚　→　受け取り後 1枚"
+  ],
+  "start": 2,
+  "shortfall": "あと1枚で買えるよ。",
+  "zero": 0,
+  "afterExchange": 1,
+  "finalItems": {
+    "bought|aji": 1
+  },
+  "discovery": {
+    "sakura": 1
+  },
+  "reopened": true,
+  "ledger": [
+    {
+      "label": "魚市場",
+      "delta": -1
+    },
+    {
+      "label": "魚市場",
+      "delta": -1
+    },
+    {
+      "label": "魚屋さんにお届け",
+      "delta": 1
+    }
+  ],
+  "storageKeys": [
+    "meguru:private-coast:beach-life:v1"
+  ]
+}

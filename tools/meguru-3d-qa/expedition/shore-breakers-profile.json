@@ -1,0 +1,179 @@
+{
+  "scope": "Real WebGL game framebuffer, WebKit on Linux software graphics, iPhone 13 CSS viewport, 338 × 323 pixels DPR 1. Eight synchronized renders per variant sampled in alternating order on shared host. Counts columns: draw calls, triangles, allocated textures. No hardware GPU timer or handset. The same scene and pose renders all variants. The current shader runs only for intertidal batches in the default partitioned renderer.",
+  "reference": "f8548ce1",
+  "simulation": "summer / sunny / evening; canonical shorelinePulse(16.8) for both comparisons and shorelinePulse(19.3) for the second phase.",
+  "views": {
+    "market": {
+      "timings": {
+        "prior": [
+          485,
+          608,
+          555,
+          519,
+          449,
+          408,
+          410,
+          634
+        ],
+        "current": [
+          466,
+          643,
+          388,
+          320,
+          724,
+          516,
+          568,
+          538
+        ]
+      },
+      "counts": {
+        "prior": [
+          106,
+          130116,
+          35
+        ],
+        "current": [
+          106,
+          130116,
+          35
+        ],
+        "later": [
+          106,
+          130116,
+          35
+        ]
+      },
+      "changedPixelsByAtLeast4Levels": 2918,
+      "brighterByAtLeast12MeanLevels": 959
+    },
+    "strand": {
+      "timings": {
+        "prior": [
+          694,
+          603,
+          416,
+          553,
+          327,
+          663,
+          641,
+          580
+        ],
+        "current": [
+          932,
+          758,
+          407,
+          316,
+          400,
+          528,
+          533,
+          575
+        ]
+      },
+      "counts": {
+        "prior": [
+          110,
+          135318,
+          36
+        ],
+        "current": [
+          110,
+          135318,
+          36
+        ],
+        "later": [
+          110,
+          135318,
+          36
+        ]
+      },
+      "changedPixelsByAtLeast4Levels": 3177,
+      "brighterByAtLeast12MeanLevels": 1062
+    },
+    "bay": {
+      "timings": {
+        "prior": [
+          168,
+          186,
+          197,
+          175,
+          123,
+          154,
+          214,
+          251
+        ],
+        "current": [
+          191,
+          191,
+          170,
+          129,
+          137,
+          334,
+          339,
+          265
+        ]
+      },
+      "counts": {
+        "prior": [
+          46,
+          51346,
+          36
+        ],
+        "current": [
+          46,
+          51346,
+          36
+        ],
+        "later": [
+          46,
+          51346,
+          36
+        ]
+      },
+      "changedPixelsByAtLeast4Levels": 6336,
+      "brighterByAtLeast12MeanLevels": 1693
+    },
+    "cave": {
+      "timings": {
+        "prior": [
+          454,
+          164,
+          130,
+          147,
+          181,
+          458,
+          341,
+          284
+        ],
+        "current": [
+          188,
+          194,
+          195,
+          180,
+          163,
+          140,
+          224,
+          253
+        ]
+      },
+      "counts": {
+        "prior": [
+          41,
+          47033,
+          36
+        ],
+        "current": [
+          41,
+          47033,
+          36
+        ],
+        "later": [
+          41,
+          47033,
+          36
+        ]
+      },
+      "changedPixelsByAtLeast4Levels": 4718,
+      "brighterByAtLeast12MeanLevels": 1587
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "prototypes": 9,
+  "vertices": 14562,
+  "vertexInputBytes": [
+    524232,
+    305802
+  ],
+  "maxNormalComponent": 0.000015256939179088616,
+  "maxLinearColorComponent": 0.001959467065684936,
+  "setupMs": {
+    "scope": "Linux Node, 9 warm trials, prototype construction only. Excludes terrain and renderer.",
+    "first": [
+      217.46752000000004,
+      129.24321599999996
+    ],
+    "medianReturn": [
+      90.46145300000012,
+      0.07647300000007817
+    ]
+  }
+}

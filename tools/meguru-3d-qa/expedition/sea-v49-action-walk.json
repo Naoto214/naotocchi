@@ -1,0 +1,169 @@
+{
+  "edition": 49,
+  "scope": "Local trial, Chromium touch emulation and rendered character poses. Physical handset not measured. Fixtures select the paths to each activity. All interactions use the play controls.",
+  "sessions": {
+    "bag": {
+      "trustedTouches": 9,
+      "pageErrors": [],
+      "events": [
+        {
+          "event": "before shell",
+          "items": {},
+          "tickets": 2,
+          "picked": [],
+          "seat": false,
+          "label": "サクラガイを拾う",
+          "rod": false
+        },
+        {
+          "gesture": "pickup",
+          "tag": "shell",
+          "frameCount": 3,
+          "captureAtMs": 1863,
+          "capturedPoseAge": 380
+        },
+        {
+          "event": "after shell",
+          "items": {
+            "sakura": 1
+          },
+          "tickets": 2,
+          "picked": [
+            "strand-shell-0"
+          ],
+          "seat": false,
+          "label": "ホタテガイを拾う",
+          "rod": false
+        },
+        {
+          "event": "before litter",
+          "items": {
+            "sakura": 1
+          },
+          "tickets": 2,
+          "picked": [
+            "strand-shell-0"
+          ],
+          "seat": false,
+          "label": "流れついた空きびんを拾う",
+          "rod": false
+        },
+        {
+          "gesture": "pickup",
+          "tag": "litter",
+          "frameCount": 2,
+          "captureAtMs": 780,
+          "capturedPoseAge": 380
+        },
+        {
+          "event": "after litter",
+          "items": {
+            "sakura": 1,
+            "bottle": 1
+          },
+          "tickets": 2,
+          "picked": [
+            "strand-shell-0",
+            "strand-glass"
+          ],
+          "seat": false,
+          "label": "タカラガイを拾う",
+          "rod": false
+        },
+        {
+          "event": "takeaway",
+          "items": {
+            "sakura": 1,
+            "bottle": 1,
+            "grill|aji": 1
+          },
+          "tickets": 0,
+          "picked": [
+            "strand-shell-0",
+            "strand-glass"
+          ],
+          "seat": false,
+          "label": "食堂の献立をみる",
+          "rod": false
+        },
+        {
+          "gesture": "eat",
+          "tag": "bag-bite",
+          "frameCount": 2,
+          "captureAtMs": 960,
+          "capturedPoseAge": 390
+        },
+        {
+          "event": "bag bite",
+          "items": {
+            "sakura": 1,
+            "bottle": 1
+          },
+          "tickets": 0,
+          "picked": [
+            "strand-shell-0",
+            "strand-glass"
+          ],
+          "seat": false,
+          "label": "食堂の献立をみる",
+          "rod": false
+        }
+      ]
+    },
+    "table": {
+      "trustedTouches": 7,
+      "pageErrors": [],
+      "events": [
+        {
+          "gesture": "eat",
+          "tag": "seated-bite",
+          "frameCount": 2,
+          "captureAtMs": 3092,
+          "capturedPoseAge": 390
+        },
+        {
+          "event": "eat at table",
+          "items": {},
+          "tickets": 0,
+          "picked": [],
+          "seat": true,
+          "label": "食堂でゆっくり食べる・席を立つ",
+          "rod": false
+        },
+        {
+          "gesture": "eat",
+          "tag": "final-bite",
+          "frameCount": 2,
+          "captureAtMs": 692,
+          "capturedPoseAge": 390
+        },
+        {
+          "event": "stood up",
+          "items": {},
+          "tickets": 0,
+          "picked": [],
+          "seat": false,
+          "label": "食堂の席を立つ・献立をみる",
+          "rod": false
+        }
+      ]
+    },
+    "catch": {
+      "trustedTouches": 19,
+      "pageErrors": [],
+      "moves": [
+        "糸を巻く",
+        "糸を送る",
+        "糸を巻く",
+        "糸を巻く"
+      ],
+      "catch": "シロギス",
+      "place": "浜の浅瀬",
+      "sizeCm": 15,
+      "numberCaught": 1,
+      "items": {
+        "caught|kisu": 1
+      }
+    }
+  }
+}

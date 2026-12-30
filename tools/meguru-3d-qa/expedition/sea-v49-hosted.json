@@ -1,0 +1,112 @@
+{
+  "version": 49,
+  "archivedGameRevision": "46eae9d5a1b93ddfbc824c710821e2b0729578eb",
+  "nativePrivateRoomCommit": "2e08035baaa074d214abc42b7ffae7c2605c4c27",
+  "physicalHandset": "Not measured. Desktop Linux Chromium and WebKit do not measure phone thermals, battery or GPU frame times.",
+  "gameRevision": "d1de045fb7ab4a86661463778a4be712b878860c",
+  "ownerOnly": {
+    "permittedAccounts": 1,
+    "groups": 0,
+    "externalInvites": 0,
+    "unsignedHttpResponses": [
+      401,
+      401,
+      401,
+      401,
+      401,
+      401
+    ]
+  },
+  "verifiedEntrances": [
+    "tackle-shop",
+    "keepers-light",
+    "skewer-fire",
+    "crossfoot",
+    "supper-window",
+    "shore-baskets",
+    "shore-bench"
+  ],
+  "identicalFootstepRecordings": 6,
+  "identicalVersion48ModulesCheckedOnline": 6,
+  "checklistOpened": true,
+  "openedMethodStandard": true,
+  "archivedSleepSheets": 31,
+  "seasonalStartPresets": [
+    "dawn-quay",
+    "dune-blossoms",
+    "night-supper"
+  ],
+  "galleryHttpStatus": 200,
+  "newRoomPhotoChecks": {
+    "sea-v48-grove.webp": 200,
+    "sea-v48-cape.webp": 200,
+    "sea-v48-market.webp": 200,
+    "sea-v48-light.webp": 200,
+    "sea-v49-actions.webp": 200
+  },
+  "engines": {
+    "chromium": {
+      "profile": "iPhone 13 viewport in a desktop browser engine",
+      "input": "touch via Chromium DevTools",
+      "selectedScene": "market",
+      "matchedGameFiles": 39,
+      "walking": [
+        {
+          "edition": 49,
+          "distance": 65.0,
+          "openedBagAndDex": true
+        },
+        {
+          "edition": 48,
+          "distance": 65.0,
+          "openedBagAndDex": true
+        }
+      ],
+      "rangedVideoBytes": 64,
+      "pageErrors": 0,
+      "fishingRodInTheWorld": [
+        {
+          "edition": 49,
+          "walkingWithLoan": false,
+          "aiming": true,
+          "afterCancel": false,
+          "stillBorrowed": true
+        },
+        {
+          "edition": 48,
+          "walkingWithLoan": true,
+          "aiming": true,
+          "afterCancel": true,
+          "stillBorrowed": true
+        }
+      ]
+    },
+    "webkit": {
+      "profile": "iPhone 13 viewport in a desktop browser engine",
+      "input": "pointer on movement pad and taps on actions",
+      "selectedScene": "market",
+      "matchedGameFiles": 39,
+      "walking": [
+        {
+          "edition": 49,
+          "distance": 39.0,
+          "openedBagAndDex": true
+        },
+        {
+          "edition": 48,
+          "distance": 39.0,
+          "openedBagAndDex": true
+        }
+      ],
+      "rangedVideoBytes": 64,
+      "pageErrors": 0,
+      "marketAndFerry": {
+        "purchased": "アジ",
+        "tickets": 1,
+        "reopenedOnIsland": true,
+        "reopenedOnMainland": true,
+        "reloaded": true
+      }
+    }
+  }
+}

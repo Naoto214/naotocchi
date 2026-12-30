@@ -1,0 +1,142 @@
+{
+  "version": 50,
+  "environment": "Linux Chromium with touch input, 390 × 844 viewport, software-rendered 3D. Elapsed durations include rendering load and are not physical-phone performance measurements.",
+  "fixture": "The free loan was already equipped in an isolated trial ledger. The walker starts on ordinary sand facing a naturally occurring school. A fixed quarter-hour and summer, morning and sun select the schools. The swimming fish, its motion, and rewards use the ordinary trial code. Water targeting, casts, bite, line controls and result dismissal used real touch input.",
+  "iteration": [
+    "In the first actual trial a 19 cm whiting could be wound in through every run. Carrying overstress from one run to the next made that same input snap the line. The same swimmer could then be caught by winding during rests and giving line during runs.",
+    "A 63 cm bass could snap despite a delayed correct response after prior runs had been yielded. Beginner drag now cushions the start of the next run only when the angler yielded the previous run.",
+    "The dedicated controls occupy the walking pad footprint. The map and bag are inert during aiming so projected fish are touchable; regular controls return after the encounter."
+  ],
+  "cases": {
+    "easy": {
+      "fish": "kisu",
+      "shoreStart": [
+        -642.1047003126369,
+        2860
+      ],
+      "water": "sand",
+      "unsuccessful": {
+        "button": "ひく・巻く",
+        "numberOfChanges": 1,
+        "outcome": "ぷつん！ 糸が切れた。魚が走る間はゆるめてみよう。",
+        "savedFish": 0,
+        "fishBookSpecies": 0
+      },
+      "landed": {
+        "cm": 19,
+        "controls": "tap to switch",
+        "changes": 11,
+        "elapsedWallSeconds": 46.23,
+        "resultCard": [
+          "初めての一尾！　シロギス　19 cm",
+          "魚図鑑 新しく登録　1尾目　自己最高 19 cm"
+        ],
+        "afterClosing": {
+          "rodEquippedInLedger": true,
+          "items": {
+            "caught|kisu": 1
+          },
+          "fishBookCount": 1
+        }
+      },
+      "pageErrors": []
+    },
+    "medium": {
+      "fish": "aji",
+      "shoreStart": [
+        -660.0326790211591,
+        3035
+      ],
+      "water": "sand",
+      "unsuccessful": {
+        "button": "糸をゆるめる",
+        "numberOfChanges": 1,
+        "outcome": "糸がたるんで魚がすり抜けた。魚が休んだら巻いてみよう。",
+        "savedFish": 0,
+        "fishBookSpecies": 0
+      },
+      "landed": {
+        "cm": 26,
+        "controls": "tap to switch",
+        "changes": 11,
+        "elapsedWallSeconds": 19.73,
+        "resultCard": [
+          "初めての一尾！　アジ　26 cm",
+          "魚図鑑 新しく登録　1尾目　自己最高 26 cm"
+        ],
+        "afterClosing": {
+          "rodEquippedInLedger": true,
+          "items": {
+            "caught|aji": 1
+          },
+          "fishBookCount": 1
+        }
+      },
+      "pageErrors": []
+    },
+    "large": {
+      "fish": "suzuki",
+      "shoreStart": [
+        -672.9342823326933,
+        885
+      ],
+      "water": "outer",
+      "unsuccessful": {
+        "button": "ひく・巻く",
+        "numberOfChanges": 1,
+        "outcome": "ぷつん！ 糸が切れた。魚が走る間はゆるめてみよう。",
+        "savedFish": 0,
+        "fishBookSpecies": 0
+      },
+      "landed": {
+        "cm": 63,
+        "controls": "tap to switch",
+        "changes": 19,
+        "elapsedWallSeconds": 40.6,
+        "resultCard": [
+          "初めての一尾！　スズキ　63 cm",
+          "魚図鑑 新しく登録　1尾目　自己最高 63 cm"
+        ],
+        "afterClosing": {
+          "rodEquippedInLedger": true,
+          "items": {
+            "caught|suzuki": 1
+          },
+          "fishBookCount": 1
+        }
+      },
+      "pageErrors": []
+    }
+  },
+  "access": {
+    "medium": "Opened もちもの・魚図鑑 and tapped ここで竿を使う at the shoreline shared with the deep-sea travel interaction."
+  },
+  "additionalManualRounds": [
+    {
+      "fish": "aji",
+      "controls": "hold, assistance off",
+      "changes": 6,
+      "elapsedWallSeconds": 20.74,
+      "outcome": "ぷつん！ 糸が切れた。魚が走る間はゆるめてみよう。",
+      "inventoryDelta": 0,
+      "fishBookDelta": 0
+    },
+    {
+      "fish": "aji",
+      "controls": "hold, assistance off",
+      "technique": "A short deliberate wind during rests; feed line briefly during a run, then lift the finger.",
+      "changes": 21,
+      "elapsedWallSeconds": 43.69,
+      "result": [
+        "初めての一尾！　アジ　26 cm",
+        "魚図鑑 新しく登録　1尾目　自己最高 26 cm"
+      ],
+      "afterReturningToWalk": {
+        "equipped": true,
+        "visibleRodOnPlayerAfterNextFrame": true,
+        "caughtFish": 1,
+        "fishBookCount": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "version": 48,
+  "archivedGameRevision": "1f5975fd0225ee85f6559a159587acc90e6c10e7",
+  "nativePrivateRoomCommit": "308eded5f8bffddd3b4e24b2057ffaa807db97c5",
+  "localRegressionTests": {
+    "passed": 260,
+    "failed": 0,
+    "skipped": 0
+  },
+  "materialReadback": "An initial live sample of the roof texture did not match. Fresh requests for the five new materials and the forest floor all returned status 200, identical encoded bytes and decoded RGBA, both with and without a query string. Then the full live browser checks were rerun.",
+  "physicalHandset": "Not measured. Desktop Linux Chromium and WebKit do not measure phone thermals, battery or GPU frame times.",
+  "gameRevision": "46eae9d5a1b93ddfbc824c710821e2b0729578eb",
+  "ownerOnly": {
+    "permittedAccounts": 1,
+    "groups": 0,
+    "externalInvites": 0,
+    "unsignedHttpResponses": [
+      401,
+      401,
+      401,
+      401,
+      401
+    ]
+  },
+  "verifiedEntrances": [
+    "tackle-shop",
+    "keepers-light",
+    "skewer-fire",
+    "crossfoot",
+    "supper-window",
+    "shore-baskets",
+    "shore-bench"
+  ],
+  "identicalFootstepRecordings": 6,
+  "identicalVersion47ModulesCheckedOnline": 6,
+  "checklistOpened": true,
+  "openedMethodStandard": true,
+  "archivedSleepSheets": 31,
+  "seasonalStartPresets": [
+    "dawn-quay",
+    "dune-blossoms",
+    "night-supper"
+  ],
+  "galleryHttpStatus": 200,
+  "newRoomPhotoChecks": {
+    "sea-v48-grove.webp": 200,
+    "sea-v48-cape.webp": 200,
+    "sea-v48-market.webp": 200,
+    "sea-v48-light.webp": 200
+  },
+  "engines": {
+    "chromium": {
+      "profile": "iPhone 13 viewport in a desktop browser engine",
+      "input": "touch via Chromium DevTools",
+      "selectedScene": "market",
+      "matchedGameFiles": 36,
+      "walking": [
+        {
+          "edition": 48,
+          "distance": 65.0,
+          "openedBagAndDex": true
+        },
+        {
+          "edition": 47,
+          "distance": 65.0,
+          "openedBagAndDex": true
+        }
+      ],
+      "rangedVideoBytes": 64,
+      "pageErrors": 0
+    },
+    "webkit": {
+      "profile": "iPhone 13 viewport in a desktop browser engine",
+      "input": "pointer on movement pad and taps on actions",
+      "selectedScene": "market",
+      "matchedGameFiles": 36,
+      "walking": [
+        {
+          "edition": 48,
+          "distance": 39.0,
+          "openedBagAndDex": true
+        },
+        {
+          "edition": 47,
+          "distance": 39.0,
+          "openedBagAndDex": true
+        }
+      ],
+      "rangedVideoBytes": 64,
+      "pageErrors": 0,
+      "marketAndFerry": {
+        "purchased": "アジ",
+        "tickets": 1,
+        "reopenedOnIsland": true,
+        "reopenedOnMainland": true,
+        "reloaded": true
+      }
+    }
+  }
+}

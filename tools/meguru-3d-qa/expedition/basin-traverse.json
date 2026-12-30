@@ -1,0 +1,290 @@
+{
+  "engine": "Linux WebKit iPhone 13 viewport, software WebGL",
+  "start": "seeded fish-market entry; position preset once before walking",
+  "input": "fixed walking simulation steps and ordinary boarding buttons",
+  "stops": [
+    {
+      "name": "fishmarket",
+      "x": 1100,
+      "z": 4800,
+      "scene": "sea",
+      "ambient": "sea",
+      "calls": 102,
+      "triangles": 119029,
+      "spot": "さかないちば"
+    },
+    {
+      "name": "inland-grove",
+      "x": 3291.176361082653,
+      "z": 4773.365332145357,
+      "scene": "sea",
+      "ambient": "forest",
+      "calls": 68,
+      "triangles": 176200,
+      "spot": "こなら林"
+    },
+    {
+      "name": "inland-farmyard",
+      "x": 4944.9922636529955,
+      "z": 4808.672555133802,
+      "scene": "sea",
+      "ambient": "countryside",
+      "calls": 66,
+      "triangles": 136614,
+      "spot": "丘の農村"
+    },
+    {
+      "name": "inland-home-house",
+      "x": 5907.972676760346,
+      "z": 6941.55754594762,
+      "scene": "sea",
+      "ambient": "home",
+      "calls": 51,
+      "triangles": 70409,
+      "spot": "となりのこみち"
+    },
+    {
+      "name": "inland-gaugebeach",
+      "x": 4632.629418003782,
+      "z": 6267.6752556246365,
+      "scene": "sea",
+      "ambient": "river_lake",
+      "calls": 90,
+      "triangles": 179889,
+      "spot": "うらにわ"
+    },
+    {
+      "name": "inland-moraineseat",
+      "x": 3273.989595767659,
+      "z": 7637.800870389867,
+      "scene": "sea",
+      "ambient": "mountain",
+      "calls": 54,
+      "triangles": 100075,
+      "spot": "氷河の尾根"
+    },
+    {
+      "name": "inland-highsummit",
+      "x": 3709.7079665181773,
+      "z": 8847.322911009174,
+      "scene": "sea",
+      "ambient": "snow",
+      "calls": 34,
+      "triangles": 48934,
+      "spot": "風紋の雪原"
+    },
+    {
+      "name": "inland-dry-windnotch",
+      "x": 4901.55451269016,
+      "z": 8702.29335447014,
+      "scene": "sea",
+      "ambient": "desert",
+      "calls": 42,
+      "triangles": 51806,
+      "spot": "風紋の雪原"
+    },
+    {
+      "name": "inland-dry-oasis",
+      "x": 7623.05021052002,
+      "z": 11020.469690047295,
+      "scene": "sea",
+      "ambient": "desert",
+      "calls": 37,
+      "triangles": 58470,
+      "spot": "オアシス"
+    },
+    {
+      "name": "inland-dry-caravan",
+      "x": 6396.815381212213,
+      "z": 8987.178163238937,
+      "scene": "sea",
+      "ambient": "desert",
+      "calls": 47,
+      "triangles": 61384,
+      "spot": "キャラバンのあたり"
+    },
+    {
+      "name": "inland-city-eastbank",
+      "x": 9393.562197364683,
+      "z": 5941.500705198667,
+      "scene": "sea",
+      "ambient": "river_lake",
+      "calls": 33,
+      "triangles": 41310,
+      "spot": "かわぞいのみち"
+    },
+    {
+      "name": "inland-apron",
+      "x": 907.3618731612842,
+      "z": 5290.454001064716,
+      "scene": "sea",
+      "ambient": "sea",
+      "calls": 77,
+      "triangles": 119291,
+      "spot": "みさき"
+    },
+    {
+      "name": "quay",
+      "x": -604.2346642852632,
+      "z": 3551.0726996750286,
+      "scene": "sea",
+      "ambient": "sea",
+      "calls": 58,
+      "triangles": 93353,
+      "spot": "いわば"
+    },
+    {
+      "name": "landing",
+      "x": -1325.9037277035347,
+      "z": 3591.490553465085,
+      "scene": "sea",
+      "ambient": "sea",
+      "calls": 47,
+      "triangles": 60663,
+      "spot": "いわば"
+    },
+    {
+      "name": "quay",
+      "x": -369.0380540536353,
+      "z": 660.4519027026822,
+      "scene": "jungle",
+      "ambient": "sea",
+      "calls": 95,
+      "triangles": 150964,
+      "spot": "ジャングルのいりぐち"
+    },
+    {
+      "name": "islandBeach",
+      "x": -177.49570157116455,
+      "z": 611.9000005207786,
+      "scene": "jungle",
+      "ambient": "jungle",
+      "calls": 95,
+      "triangles": 150964,
+      "spot": "ジャングルのいりぐち"
+    },
+    {
+      "name": "entry",
+      "x": -3.4714719894871457,
+      "z": 257.07806275691433,
+      "scene": "jungle",
+      "ambient": "jungle",
+      "calls": 95,
+      "triangles": 150964,
+      "spot": "ジャングルのいりぐち"
+    },
+    {
+      "name": "clearing",
+      "x": -0.031218135351271784,
+      "z": 844.6679917494223,
+      "scene": "jungle",
+      "ambient": "jungle",
+      "calls": 111,
+      "triangles": 312990,
+      "spot": "ジャングルのいりぐち"
+    },
+    {
+      "name": "ruins",
+      "x": -0.00019765414728689906,
+      "z": 1744.2679912145834,
+      "scene": "jungle",
+      "ambient": "jungle",
+      "calls": 86,
+      "triangles": 247552,
+      "spot": "ジャングルのいりぐち"
+    },
+    {
+      "name": "clearing",
+      "x": -1.1201446198810134e-06,
+      "z": 855.0679912146145,
+      "scene": "jungle",
+      "ambient": "jungle",
+      "calls": 95,
+      "triangles": 137886,
+      "spot": "ジャングルのいりぐち"
+    },
+    {
+      "name": "islandBeach",
+      "x": -165.97665429330684,
+      "z": 615.7999603341061,
+      "scene": "jungle",
+      "ambient": "jungle",
+      "calls": 76,
+      "triangles": 121520,
+      "spot": "ジャングルのいりぐち"
+    },
+    {
+      "name": "quay",
+      "x": -353.5704974314895,
+      "z": 658.5353088953033,
+      "scene": "jungle",
+      "ambient": "sea",
+      "calls": 76,
+      "triangles": 121520,
+      "spot": "ジャングルのいりぐち"
+    },
+    {
+      "name": "islandPier",
+      "x": -1190.7692439764724,
+      "z": 659.9840267781351,
+      "scene": "jungle",
+      "ambient": "sea",
+      "calls": 66,
+      "triangles": 110620,
+      "spot": "ジャングルのいりぐち"
+    },
+    {
+      "name": "landing",
+      "x": -1198.5799155643,
+      "z": 695.5361492091108,
+      "scene": "jungle",
+      "ambient": "sea",
+      "calls": 66,
+      "triangles": 110620,
+      "spot": "ジャングルのいりぐち"
+    },
+    {
+      "name": "mainland-return",
+      "x": -1335,
+      "z": 3592,
+      "scene": "sea",
+      "ambient": "sea",
+      "calls": 49,
+      "triangles": 59439,
+      "spot": "ジャングルのいりぐち"
+    }
+  ],
+  "walkingLegs": 96,
+  "walkSteps": 9875,
+  "voyages": [
+    {
+      "to": "jungle",
+      "skipped": false,
+      "departure": [
+        -1325.9037277035347,
+        3591.490553465085
+      ],
+      "landing": [
+        -1200,
+        702,
+        -1200,
+        702
+      ]
+    },
+    {
+      "to": "sea",
+      "skipped": true,
+      "departure": [
+        -1198.5799155643,
+        695.5361492091108
+      ],
+      "landing": [
+        -1335,
+        3592,
+        -1335,
+        3592
+      ]
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,30 @@
+[
+  {
+    "kind": "before",
+    "atMarketMs": 4486.235000000001,
+    "marketVertices": 126526,
+    "atOasis": 126526,
+    "objects": 21
+  },
+  {
+    "kind": "after",
+    "atMarketMs": 0.5370299999995041,
+    "marketVertices": 0,
+    "atOasis": 126526,
+    "objects": 21
+  },
+  {
+    "kind": "after",
+    "atMarketMs": 0.10327600000164239,
+    "marketVertices": 0,
+    "atOasis": 126526,
+    "objects": 21
+  },
+  {
+    "kind": "before",
+    "atMarketMs": 945.8064379999996,
+    "marketVertices": 126526,
+    "atOasis": 126526,
+    "objects": 21
+  }
+]

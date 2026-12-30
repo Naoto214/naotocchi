@@ -1,0 +1,604 @@
+{
+  "revision": "15a8292d",
+  "platform": "Linux software graphics. iPhone 13 viewport simulation. Software backend times do not measure an actual iPhone.",
+  "technique": "128 × 128 RG8 texture, two independently wrapped bilinear fetches. Same ground geometry, base photographic albedo and normal map, shadows, moisture, waves and lighting as the unmodified game.",
+  "periodCheck": {
+    "bits": 8,
+    "size": 128,
+    "channels": 2,
+    "bytes": 32768,
+    "wrap": "repeat",
+    "filter": "bilinear texel centers",
+    "rows": [
+      {
+        "label": "ripple",
+        "ch": 0,
+        "probes": 289428,
+        "maxNormalizedError": 0.0021292794012242044,
+        "meanNormalizedError": 0.0006194706805226626,
+        "maxMaterialModulationError": 0.00010646397006121023,
+        "maxIntegerPhaseCycleDifference": 4.107825191113079e-15,
+        "maxChangeAcrossSeamAtTwoTimes1eMinus7": 1.0039215686541425e-06
+      },
+      {
+        "label": "inland fleck",
+        "ch": 1,
+        "probes": 289428,
+        "maxNormalizedError": 0.002264583874681314,
+        "meanNormalizedError": 0.0006672487812682107,
+        "maxMaterialModulationError": 0.0005435001299235153,
+        "maxIntegerPhaseCycleDifference": 4.829470157119431e-15,
+        "maxChangeAcrossSeamAtTwoTimes1eMinus7": 1.204705882384971e-06
+      }
+    ]
+  },
+  "engines": {
+    "webkit": {
+      "market": {
+        "pose": [900, 5290, -143, -0.055],
+        "dimensions": [338, 323],
+        "maskAtPlayer": 0,
+        "counts": {
+          "live": [106, 130116, 35],
+          "reference": [106, 130116, 35],
+          "lut": [106, 130116, 36]
+        },
+        "rgb": {
+          "pixels": 109174,
+          "changed": 248,
+          "changedAtLeast2": 0,
+          "max8BitChannelDifference": 1,
+          "meanAbsolute8BitChannelError": 0.0007633075030074316,
+          "unmodifiedCloneDifferentPixels": 0
+        },
+        "medianSynchronousMs": [85.0, 88.0],
+        "medianPairedChangeMs": -1.0,
+        "medianPairedChangePercent": -1.22,
+        "fasterPairs": 6,
+        "pairCount": 12,
+        "samples": {
+          "reference": [
+            [59, 46, 105],
+            [36, 44, 80],
+            [37, 47, 84],
+            [47, 55, 102],
+            [45, 73, 118],
+            [38, 45, 83],
+            [40, 46, 86],
+            [103, 44, 147],
+            [36, 54, 90],
+            [35, 40, 75],
+            [37, 45, 82],
+            [37, 45, 82]
+          ],
+          "lut": [
+            [51, 57, 108],
+            [52, 45, 97],
+            [46, 45, 91],
+            [41, 44, 85],
+            [46, 42, 88],
+            [43, 47, 90],
+            [39, 43, 82],
+            [41, 62, 103],
+            [37, 47, 84],
+            [33, 42, 75],
+            [35, 45, 80],
+            [33, 55, 88]
+          ]
+        },
+        "gpuMs": {
+          "reference": [],
+          "lut": []
+        },
+        "variantCount": 1,
+        "fixedCamera": true,
+        "lutBytes": 32768,
+        "gpuLabel": "Apple GPU",
+        "extension": false,
+        "environment": {
+          "time": "evening",
+          "season": "summer",
+          "weather": "sunny"
+        }
+      },
+      "quay": {
+        "pose": [310, 4700, 71, 0.04],
+        "dimensions": [338, 323],
+        "maskAtPlayer": 0,
+        "counts": {
+          "live": [121, 159054, 35],
+          "reference": [121, 159054, 35],
+          "lut": [121, 159054, 36]
+        },
+        "rgb": {
+          "pixels": 109174,
+          "changed": 121,
+          "changedAtLeast2": 0,
+          "max8BitChannelDifference": 1,
+          "meanAbsolute8BitChannelError": 0.0003724940614676266,
+          "unmodifiedCloneDifferentPixels": 0
+        },
+        "medianSynchronousMs": [97.0, 94.0],
+        "medianPairedChangeMs": -0.5,
+        "medianPairedChangePercent": -0.37,
+        "fasterPairs": 6,
+        "pairCount": 12,
+        "samples": {
+          "reference": [
+            [32, 64, 96],
+            [32, 58, 90],
+            [31, 69, 100],
+            [32, 58, 90],
+            [29, 55, 84],
+            [34, 56, 90],
+            [32, 57, 89],
+            [29, 114, 143],
+            [84, 59, 143],
+            [36, 62, 98],
+            [35, 80, 115],
+            [50, 55, 105]
+          ],
+          "lut": [
+            [40, 127, 167],
+            [63, 59, 122],
+            [37, 57, 94],
+            [31, 55, 86],
+            [33, 57, 90],
+            [35, 58, 93],
+            [36, 60, 96],
+            [33, 54, 87],
+            [32, 70, 102],
+            [38, 56, 94],
+            [33, 59, 92],
+            [45, 90, 135]
+          ]
+        },
+        "gpuMs": {
+          "reference": [],
+          "lut": []
+        },
+        "variantCount": 1,
+        "fixedCamera": true,
+        "lutBytes": 32768,
+        "gpuLabel": "Apple GPU",
+        "extension": false,
+        "environment": {
+          "time": "evening",
+          "season": "summer",
+          "weather": "sunny"
+        }
+      },
+      "grove": {
+        "pose": [3300, 4770, -25, -0.03],
+        "dimensions": [338, 323],
+        "maskAtPlayer": 1,
+        "counts": {
+          "live": [71, 216492, 35],
+          "reference": [71, 216492, 35],
+          "lut": [71, 216492, 36]
+        },
+        "rgb": {
+          "pixels": 109174,
+          "changed": 659,
+          "changedAtLeast2": 0,
+          "max8BitChannelDifference": 1,
+          "meanAbsolute8BitChannelError": 0.0020181850379516492,
+          "unmodifiedCloneDifferentPixels": 0
+        },
+        "medianSynchronousMs": [70.5, 71.5],
+        "medianPairedChangeMs": 2.0,
+        "medianPairedChangePercent": 3.13,
+        "fasterPairs": 3,
+        "pairCount": 12,
+        "samples": {
+          "reference": [
+            [28, 40, 68],
+            [27, 36, 63],
+            [27, 38, 65],
+            [25, 38, 63],
+            [25, 39, 64],
+            [26, 39, 65],
+            [30, 43, 73],
+            [29, 72, 101],
+            [29, 109, 138],
+            [35, 98, 133],
+            [29, 62, 91],
+            [31, 50, 81]
+          ],
+          "lut": [
+            [28, 37, 65],
+            [26, 39, 65],
+            [26, 43, 69],
+            [25, 39, 64],
+            [27, 40, 67],
+            [28, 39, 67],
+            [26, 48, 74],
+            [33, 56, 89],
+            [26, 85, 111],
+            [72, 74, 146],
+            [30, 71, 101],
+            [31, 68, 99]
+          ]
+        },
+        "gpuMs": {
+          "reference": [],
+          "lut": []
+        },
+        "variantCount": 1,
+        "fixedCamera": true,
+        "lutBytes": 32768,
+        "gpuLabel": "Apple GPU",
+        "extension": false,
+        "environment": {
+          "time": "evening",
+          "season": "summer",
+          "weather": "sunny"
+        }
+      }
+    },
+    "chromium": {
+      "market": {
+        "pose": [900, 5290, -143, -0.055],
+        "dimensions": [338, 323],
+        "maskAtPlayer": 0,
+        "counts": {
+          "live": [106, 130116, 34],
+          "reference": [106, 130116, 34],
+          "lut": [106, 130116, 35]
+        },
+        "rgb": {
+          "pixels": 109174,
+          "changed": 96,
+          "changedAtLeast2": 0,
+          "max8BitChannelDifference": 1,
+          "meanAbsolute8BitChannelError": 0.00029311008115485374,
+          "unmodifiedCloneDifferentPixels": 0
+        },
+        "medianSynchronousMs": [286.35, 282.75],
+        "medianPairedChangeMs": 4.85,
+        "medianPairedChangePercent": 1.71,
+        "fasterPairs": 4,
+        "pairCount": 8,
+        "medianSoftwareTimerMs": [281.11, 278.01],
+        "samples": {
+          "reference": [
+            [3.600000001490116, 256.5, 260.1000000014901],
+            [3.100000001490116, 281.69999999925494, 284.80000000074506],
+            [2.7999999970197678, 259.4000000022352, 262.19999999925494],
+            [3, 291.6000000014901, 294.6000000014901],
+            [3.400000002235174, 284.5, 287.9000000022352],
+            [2.800000000745058, 281.5999999977648, 284.3999999985099],
+            [3.199999999254942, 287.6000000014901, 290.80000000074506],
+            [3.699999999254942, 284.80000000074506, 288.5]
+          ],
+          "lut": [
+            [8.799999997019768, 267.80000000074506, 276.5999999977648],
+            [3.300000000745058, 296.8999999985099, 300.19999999925494],
+            [3.100000001490116, 280.19999999925494, 283.30000000074506],
+            [2.899999998509884, 282.6000000014901, 285.5],
+            [2.400000002235174, 279.79999999701977, 282.19999999925494],
+            [3, 255.5, 258.5],
+            [3.2000000029802322, 320.3999999985099, 323.6000000014901],
+            [9.5, 261.1000000014901, 270.6000000014901]
+          ]
+        },
+        "gpuMs": {
+          "reference": [254.638253, 279.417355, 257.37571199999996, 289.463265, 282.738697, 279.631779, 285.568154, 282.58555],
+          "lut": [265.634554, 291.776703, 278.066843, 280.444933, 277.957295, 253.734198, 316.783908, 258.220283]
+        },
+        "variantCount": 1,
+        "fixedCamera": true,
+        "lutBytes": 32768,
+        "gpuLabel": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "extension": true,
+        "environment": {
+          "time": "evening",
+          "season": "summer",
+          "weather": "sunny"
+        }
+      },
+      "quay": {
+        "pose": [310, 4700, 71, 0.04],
+        "dimensions": [338, 337],
+        "maskAtPlayer": 0,
+        "counts": {
+          "live": [119, 159050, 34],
+          "reference": [119, 159050, 34],
+          "lut": [119, 159050, 35]
+        },
+        "rgb": {
+          "pixels": 113906,
+          "changed": 60,
+          "changedAtLeast2": 0,
+          "max8BitChannelDifference": 1,
+          "meanAbsolute8BitChannelError": 0.00017558337576598247,
+          "unmodifiedCloneDifferentPixels": 0
+        },
+        "medianSynchronousMs": [323.6, 338.2],
+        "medianPairedChangeMs": 14.6,
+        "medianPairedChangePercent": 4.35,
+        "fasterPairs": 0,
+        "pairCount": 8,
+        "medianSoftwareTimerMs": [318.11, 331.8],
+        "samples": {
+          "reference": [
+            [3.400000002235174, 320.0999999977648, 323.5],
+            [3, 308.20000000298023, 311.20000000298023],
+            [2.899999998509884, 318.5, 321.3999999985099],
+            [2.800000000745058, 328.0999999977648, 330.8999999985099],
+            [6.600000001490116, 308.5999999977648, 315.19999999925494],
+            [3.399999998509884, 333.6000000014901, 337],
+            [3.199999999254942, 320.5, 323.69999999925494],
+            [3.2000000029802322, 343.3999999985099, 346.6000000014901]
+          ],
+          "lut": [
+            [4.300000000745058, 333, 337.30000000074506],
+            [4.099999997764826, 333.19999999925494, 337.29999999701977],
+            [3.399999998509884, 326.69999999925494, 330.0999999977648],
+            [2.800000000745058, 427.1000000014901, 429.9000000022352],
+            [3, 318.20000000298023, 321.20000000298023],
+            [4.199999999254942, 334.8999999985099, 339.0999999977648],
+            [3.699999999254942, 338.80000000074506, 342.5],
+            [3, 359, 362]
+          ]
+        },
+        "gpuMs": {
+          "reference": [318.490509, 305.095808, 314.942224, 326.09770599999996, 306.567521, 331.903148, 317.737648, 340.266463],
+          "lut": [330.85164599999996, 329.917647, 324.859151, 404.623748, 315.769137, 332.74831, 336.505726, 356.741557]
+        },
+        "variantCount": 1,
+        "fixedCamera": true,
+        "lutBytes": 32768,
+        "gpuLabel": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "extension": true,
+        "environment": {
+          "time": "evening",
+          "season": "summer",
+          "weather": "sunny"
+        }
+      },
+      "grove": {
+        "pose": [3300, 4770, -25, -0.03],
+        "dimensions": [338, 323],
+        "maskAtPlayer": 1,
+        "counts": {
+          "live": [71, 216492, 34],
+          "reference": [71, 216492, 34],
+          "lut": [71, 216492, 35]
+        },
+        "rgb": {
+          "pixels": 109174,
+          "changed": 353,
+          "changedAtLeast2": 0,
+          "max8BitChannelDifference": 1,
+          "meanAbsolute8BitChannelError": 0.0010838966542705529,
+          "unmodifiedCloneDifferentPixels": 0
+        },
+        "medianSynchronousMs": [286.8, 284.9],
+        "medianPairedChangeMs": -5.8,
+        "medianPairedChangePercent": -2.04,
+        "fasterPairs": 5,
+        "pairCount": 8,
+        "medianSoftwareTimerMs": [283.24, 280.8],
+        "samples": {
+          "reference": [
+            [1.8999999985098839, 268.1000000014901, 270],
+            [1.800000000745058, 293.30000000074506, 295.1000000014901],
+            [2.300000000745058, 276.19999999925494, 278.5],
+            [2.199999999254942, 609.1999999992549, 611.3999999985099],
+            [10.599999997764826, 304.5, 315.0999999977648],
+            [2, 275.30000000074506, 277.30000000074506],
+            [1.699999999254942, 313.4000000022352, 315.1000000014901],
+            [3, 273.8999999985099, 276.8999999985099]
+          ],
+          "lut": [
+            [4.300000000745058, 268.80000000074506, 273.1000000014901],
+            [2, 274.9000000022352, 276.9000000022352],
+            [2.800000000745058, 266, 268.80000000074506],
+            [2.5, 352.30000000074506, 354.80000000074506],
+            [2.199999999254942, 311, 313.19999999925494],
+            [1.800000000745058, 285.19999999925494, 287],
+            [2.5, 280.30000000074506, 282.80000000074506],
+            [3.100000001490116, 308.5999999977648, 311.69999999925494]
+          ]
+        },
+        "gpuMs": {
+          "reference": [264.732524, 291.828999, 274.66038, 589.162607, 298.93373199999996, 273.410417, 311.472656, 272.001415],
+          "lut": [266.610325, 273.345112, 263.691889, 352.779257, 309.393833, 283.394155, 278.21270599999997, 306.740373]
+        },
+        "variantCount": 1,
+        "fixedCamera": true,
+        "lutBytes": 32768,
+        "gpuLabel": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "extension": true,
+        "environment": {
+          "time": "evening",
+          "season": "summer",
+          "weather": "sunny"
+        }
+      }
+    },
+    "webkit-high-dpr": {
+      "market": {
+        "pose": [900, 5290, -143, -0.055],
+        "dimensions": [392, 374],
+        "maskAtPlayer": 0,
+        "counts": {
+          "live": [106, 130116, 35],
+          "reference": [106, 130116, 35],
+          "lut": [106, 130116, 36]
+        },
+        "rgb": {
+          "pixels": 146608,
+          "changed": 293,
+          "changedAtLeast2": 0,
+          "max8BitChannelDifference": 1,
+          "meanAbsolute8BitChannelError": 0.0006684491978609625,
+          "unmodifiedCloneDifferentPixels": 0
+        },
+        "medianSynchronousMs": [152.0, 137.5],
+        "medianPairedChangeMs": 0.5,
+        "medianPairedChangePercent": -0.3,
+        "fasterPairs": 4,
+        "pairCount": 8,
+        "samples": {
+          "reference": [
+            [35, 81, 116],
+            [30, 80, 110],
+            [45, 90, 135],
+            [61, 108, 169],
+            [85, 85, 170],
+            [36, 84, 120],
+            [56, 151, 207],
+            [127, 149, 276]
+          ],
+          "lut": [
+            [46, 92, 138],
+            [36, 101, 137],
+            [31, 96, 127],
+            [73, 105, 178],
+            [42, 80, 122],
+            [43, 91, 134],
+            [81, 105, 186],
+            [104, 113, 217]
+          ]
+        },
+        "gpuMs": {
+          "reference": [],
+          "lut": []
+        },
+        "variantCount": 1,
+        "fixedCamera": true,
+        "lutBytes": 32768,
+        "gpuLabel": "Apple GPU",
+        "extension": false,
+        "environment": {
+          "time": "evening",
+          "season": "summer",
+          "weather": "sunny"
+        }
+      },
+      "quay": {
+        "pose": [310, 4700, 71, 0.04],
+        "dimensions": [392, 374],
+        "maskAtPlayer": 0,
+        "counts": {
+          "live": [119, 159050, 35],
+          "reference": [119, 159050, 35],
+          "lut": [119, 159050, 36]
+        },
+        "rgb": {
+          "pixels": 146608,
+          "changed": 165,
+          "changedAtLeast2": 0,
+          "max8BitChannelDifference": 1,
+          "meanAbsolute8BitChannelError": 0.0003751500600240096,
+          "unmodifiedCloneDifferentPixels": 0
+        },
+        "medianSynchronousMs": [170.0, 164.5],
+        "medianPairedChangeMs": -9.5,
+        "medianPairedChangePercent": -5.47,
+        "fasterPairs": 6,
+        "pairCount": 8,
+        "samples": {
+          "reference": [
+            [54, 124, 178],
+            [50, 119, 169],
+            [57, 110, 167],
+            [76, 94, 170],
+            [75, 101, 176],
+            [46, 191, 237],
+            [70, 90, 160],
+            [94, 76, 170]
+          ],
+          "lut": [
+            [47, 122, 169],
+            [44, 132, 176],
+            [58, 107, 165],
+            [71, 89, 160],
+            [50, 97, 147],
+            [75, 89, 164],
+            [56, 79, 135],
+            [100, 150, 250]
+          ]
+        },
+        "gpuMs": {
+          "reference": [],
+          "lut": []
+        },
+        "variantCount": 1,
+        "fixedCamera": true,
+        "lutBytes": 32768,
+        "gpuLabel": "Apple GPU",
+        "extension": false,
+        "environment": {
+          "time": "evening",
+          "season": "summer",
+          "weather": "sunny"
+        }
+      },
+      "grove": {
+        "pose": [3300, 4770, -25, -0.03],
+        "dimensions": [392, 374],
+        "maskAtPlayer": 1,
+        "counts": {
+          "live": [71, 216492, 35],
+          "reference": [71, 216492, 35],
+          "lut": [71, 216492, 36]
+        },
+        "rgb": {
+          "pixels": 146608,
+          "changed": 979,
+          "changedAtLeast2": 0,
+          "max8BitChannelDifference": 1,
+          "meanAbsolute8BitChannelError": 0.0022463530866892213,
+          "unmodifiedCloneDifferentPixels": 0
+        },
+        "medianSynchronousMs": [151.0, 118.5],
+        "medianPairedChangeMs": -33.5,
+        "medianPairedChangePercent": -24.75,
+        "fasterPairs": 7,
+        "pairCount": 8,
+        "samples": {
+          "reference": [
+            [85, 55, 140],
+            [48, 114, 162],
+            [131, 80, 211],
+            [55, 150, 205],
+            [120, 89, 209],
+            [46, 62, 108],
+            [45, 55, 100],
+            [55, 62, 117]
+          ],
+          "lut": [
+            [47, 56, 103],
+            [66, 66, 132],
+            [49, 64, 113],
+            [54, 70, 124],
+            [79, 47, 126],
+            [66, 75, 141],
+            [33, 53, 86],
+            [37, 53, 90]
+          ]
+        },
+        "gpuMs": {
+          "reference": [],
+          "lut": []
+        },
+        "variantCount": 1,
+        "fixedCamera": true,
+        "lutBytes": 32768,
+        "gpuLabel": "Apple GPU",
+        "extension": false,
+        "environment": {
+          "time": "evening",
+          "season": "summer",
+          "weather": "sunny"
+        }
+      }
+    }
+  },
+  "method": "Elapsed rows are [WebGL renderer submission, blocking one-pixel read, total] in milliseconds. Each reference/LUT pair runs on one frozen scene, reverses order on alternating pairs, and uses the same photo, normals, light, shadow and water state. The third, unmodified-material clone controls for opaque sort order. Images compare RGB in the original drawing buffer.",
+  "cli": "sand_lut.py <LOCAL_GAME_URL> <OUTPUT_DIRECTORY> [--engine chromium] [--phone-display] [--rounds N]",
+  "decision": "Rejected for the default renderer. No pixel differed by two or more 8-bit levels, but the timing benefit did not reproduce across views and backends."
+}

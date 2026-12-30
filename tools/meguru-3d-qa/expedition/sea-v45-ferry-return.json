@@ -1,0 +1,139 @@
+{
+  "settings": {
+    "source": "loopback fixtures, same private-room flags",
+    "emulation": "Chromium SwiftShader, iPhone 13 touch viewport, DPR 1",
+    "cache": "separate fresh Chromium processes; HTTP cache disabled on both, service worker blocked; application modules and renderer warmed by outbound leg",
+    "order": "v44 then v45 sequentially",
+    "scene": "/expedition/index.html?scene=beach-door&meguru3d=1&meguruEnvQA=1&coastArt=B&seaScenery=1&harborLife=1&coastHinterland=1&coastCity=1&coastShipyard=1&coastValley=1&coastRainshadow=1&coastFishing=shoal&coastGondola=1&coastLiving=1&coastHeadland=retained&coastOuterPort=1",
+    "climate": "summer, sunny, day",
+    "samplesPerVersion": 1,
+    "steps": "At each berth use the normal board, skip and disembark buttons on the next animation frame. After disembarking, observe the first rendered destination frame with controls enabled, the first ground frame with coastArt ready and movement of more than 5 units using trusted pad touch.",
+    "limitations": "The two local fixtures have different file-serving implementations. Software rendering and shared host load affect timing. A single return cannot establish a typical difference."
+  },
+  "runs": [
+    {
+      "version": 44,
+      "port": 3544,
+      "browser": "156.0.8078.79",
+      "legs": [
+        {
+          "destination": "jungle",
+          "boardToSkipMs": 3263.1,
+          "boardToDisembarkClickMs": 6135.2,
+          "boardToFirstWalkFrameWithControlsMs": 6213.0,
+          "boardToReadyGroundFrameMs": 6213.0,
+          "disembarkToFirstWalkFrameWithControlsMs": 77.8,
+          "disembarkToReadyGroundFrameMs": 77.8,
+          "disembarkToObservedPadMovementMs": 13248.3,
+          "deliveredPadToMovementMs": 19.4,
+          "walkStarted": [
+            -1200,
+            702
+          ],
+          "walkEnded": [
+            -1187,
+            702
+          ],
+          "actionLabels": [
+            "島行きのふねに のる",
+            "入港まで スキップ",
+            "桟橋へ おりる",
+            "本土行きのふねに のる"
+          ]
+        },
+        {
+          "destination": "sea",
+          "boardToSkipMs": 2592.7,
+          "boardToDisembarkClickMs": 4743.9,
+          "boardToFirstWalkFrameWithControlsMs": 8249.4,
+          "boardToReadyGroundFrameMs": 8250.2,
+          "disembarkToFirstWalkFrameWithControlsMs": 3505.5,
+          "disembarkToReadyGroundFrameMs": 3506.3,
+          "disembarkToObservedPadMovementMs": 20421.6,
+          "deliveredPadToMovementMs": 29.7,
+          "walkStarted": [
+            -1335,
+            3592
+          ],
+          "walkEnded": [
+            -1322,
+            3592
+          ],
+          "actionLabels": [
+            "本土行きのふねに のる",
+            "入港まで スキップ",
+            "桟橋へ おりる",
+            "島行きのふねに のる"
+          ]
+        }
+      ],
+      "pageErrors": []
+    },
+    {
+      "version": 45,
+      "port": 3545,
+      "browser": "156.0.8078.79",
+      "legs": [
+        {
+          "destination": "jungle",
+          "boardToSkipMs": 103.6,
+          "boardToDisembarkClickMs": 3792.6,
+          "boardToFirstWalkFrameWithControlsMs": 6430.6,
+          "boardToReadyGroundFrameMs": 6430.6,
+          "disembarkToFirstWalkFrameWithControlsMs": 2638.0,
+          "disembarkToReadyGroundFrameMs": 2638.0,
+          "disembarkToObservedPadMovementMs": 6401.7,
+          "deliveredPadToMovementMs": 6.8,
+          "walkStarted": [
+            -1200,
+            702
+          ],
+          "walkEnded": [
+            -1187,
+            702
+          ],
+          "actionLabels": [
+            "島行きのふねに のる",
+            "入港まで スキップ",
+            "桟橋へ おりる",
+            "本土行きのふねに のる"
+          ]
+        },
+        {
+          "destination": "sea",
+          "boardToSkipMs": 1733.1,
+          "boardToDisembarkClickMs": 2598.6,
+          "boardToFirstWalkFrameWithControlsMs": 4120.9,
+          "boardToReadyGroundFrameMs": 4121.5,
+          "disembarkToFirstWalkFrameWithControlsMs": 1522.3,
+          "disembarkToReadyGroundFrameMs": 1522.9,
+          "disembarkToObservedPadMovementMs": 10675.1,
+          "deliveredPadToMovementMs": 34.4,
+          "walkStarted": [
+            -1335,
+            3592
+          ],
+          "walkEnded": [
+            -1322,
+            3592
+          ],
+          "actionLabels": [
+            "本土行きのふねに のる",
+            "入港まで スキップ",
+            "桟橋へ おりる",
+            "島行きのふねに のる"
+          ]
+        }
+      ],
+      "pageErrors": []
+    }
+  ],
+  "reading": [
+    "条件を揃えた各版1往復の個別観測。海→島は準備のための往路、島→海が比較対象。",
+    "帰港の起点は島で「本土行きのふねに のる」を押した時刻。乗船後に「入港まで スキップ」、接岸後に「桟橋へ おりる」を使った。",
+    "操作可能は下船後に初めて目的地が描画され、通常の操作が有効になったフレーム。3D準備完了は下船後の海でcoastArt.stateがreadyとなっている最初の描画。",
+    "第44版は帰港操作から操作可能まで8.249秒、3D準備完了まで8.250秒。第45版はそれぞれ4.121秒と4.122秒。下船ボタン起点では第44版3.506秒と3.506秒、第45版1.522秒と1.523秒。",
+    "両版とも同じ桟橋でタッチによる実移動を確認。配達済みのパッド操作から5単位以上の移動を観測するまで29.7msと34.4ms。disembarkToObservedPadMovementMsにはテストドライバーによる操作開始待ちが含まれる。",
+    "Linux Chromium 156.0.8078.79・SwiftShader。夏の晴れた昼。各版ごとに新しいブラウザーを使用し、HTTPキャッシュ・サービスワーカーは無効。帰港時には往路で読み込んだアプリ内データ・モジュールがある。共有ホストの瞬間負荷と両試遊室のファイル配信方式に差があるため、改善率や実機の待ち時間は判定できない。"
+  ]
+}

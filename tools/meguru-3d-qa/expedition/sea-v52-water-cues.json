@@ -1,0 +1,131 @@
+{
+  "edition": 52,
+  "environment": "Chromium with trusted touch, 390 x 844 CSS px, software WebGL, isolated private trial save. Setup selected the starting shore, season and weather and a previously borrowed, equipped rod.",
+  "method": "Tap a swimming animal on the water; strike and choose the two real lower buttons solely from the arrow and text drawn beside the float/fish. Compare the arrow anchor with the apparent underwater centre of the rendered animal.",
+  "catches": {
+    "day": {
+      "spot": {
+        "id": "kisu",
+        "cm": 19,
+        "zone": "sand",
+        "x": -642.1047003126369,
+        "z": 2860,
+        "spotX": -808.8605379749282,
+        "spotZ": 2858,
+        "yaw": -1.5827893348895732,
+        "score": 1.9374815698955814,
+        "stamp": 1798558200000
+      },
+      "hook": "↓\nひく！",
+      "lineDecisions": [
+        {
+          "symbol": "↑",
+          "word": "ゆるめる",
+          "strand": "M2 1 Q16 9 30 1",
+          "inside": true,
+          "anchorError": 0.012052385984167814,
+          "action": "糸をゆるめる",
+          "sec": 6.89
+        },
+        {
+          "symbol": "↓",
+          "word": "ひく",
+          "strand": "M2 1 Q16 9 30 1",
+          "inside": true,
+          "anchorError": 0.02391933788881918,
+          "action": "ひく・巻く",
+          "sec": 10.21
+        }
+      ],
+      "maxAnchorErrorPx": 0.03,
+      "trustedTouches": 7,
+      "afterWalking": {
+        "items": {
+          "caught|kisu": 1
+        },
+        "catchCount": 1,
+        "best": 19,
+        "equipped": true
+      }
+    },
+    "night-rematch": {
+      "spot": {
+        "id": "mebaru",
+        "cm": 21,
+        "zone": "outer",
+        "x": -596.849836276399,
+        "z": 2035,
+        "spotX": -751.9650925150346,
+        "spotZ": 2033,
+        "yaw": -1.5836892506048685,
+        "score": -3.389704538731581,
+        "stamp": 1798558200000
+      },
+      "hook": "↓\nひく！",
+      "lineDecisions": [
+        {
+          "symbol": "↑",
+          "word": "ゆるめる",
+          "strand": "M2 1 Q16 9 30 1",
+          "inside": true,
+          "anchorError": 0.013913037195442615,
+          "action": "糸をゆるめる",
+          "sec": 6.25
+        },
+        {
+          "symbol": "↓",
+          "word": "ひく",
+          "strand": "M2 1 Q16 9 30 1",
+          "inside": true,
+          "anchorError": 0.009012215034720893,
+          "action": "ひく・巻く",
+          "sec": 11.64
+        },
+        {
+          "symbol": "↑",
+          "word": "ゆるめる",
+          "strand": "M2 1 Q16 9 30 1",
+          "inside": true,
+          "anchorError": 0.01735233513667767,
+          "action": "糸をゆるめる",
+          "sec": 16.87
+        },
+        {
+          "symbol": "↓",
+          "word": "ひく",
+          "strand": "M2 1 Q16 9 30 1",
+          "inside": true,
+          "anchorError": 0.01506538825964044,
+          "action": "ひく・巻く",
+          "sec": 21.01
+        }
+      ],
+      "maxAnchorErrorPx": 0.03,
+      "trustedTouches": 9,
+      "afterWalking": {
+        "items": {
+          "caught|mebaru": 1
+        },
+        "catchCount": 1,
+        "best": 21,
+        "equipped": true
+      }
+    }
+  },
+  "lineBreakDuringPhotography": {
+    "banner": "ぷつん！ 糸が切れたよ。魚が走ったら ↑ でゆるめよう。",
+    "group": null,
+    "items": {},
+    "dex": {}
+  },
+  "uiRegression": [
+    "320px reduced motion",
+    "390px",
+    "urgent double arrows and safe hold",
+    "behind camera and outside clip",
+    "water cue pointer passthrough and dismissal"
+  ],
+  "limits": [
+    "Physical Android/iOS devices, heat, battery, and sustained 30 fps were not measured."
+  ]
+}

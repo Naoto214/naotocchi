@@ -1,0 +1,893 @@
+{
+  "environment": "Linux WebKit with iPhone 13 device settings. Site page links, fresh context per region. Tap unlocked existing ambient audio. No renderer, movement or data overrides. Screenshots of the actual game view.",
+  "initial": [
+    {
+      "region": "home",
+      "title": "おうち",
+      "spot": "gate",
+      "canvas": [
+        676,
+        646
+      ],
+      "frames": 10,
+      "triangles": 42208,
+      "native": true,
+      "contextLost": false,
+      "imageStddev": [
+        70.01,
+        42.76,
+        46.59
+      ],
+      "assetCount": 105,
+      "audio": {
+        "/expedition/assets/ambience/room.mp3": [
+          200
+        ],
+        "/expedition/assets/ambience/meadow.mp3": [
+          200
+        ]
+      },
+      "missing": [],
+      "failed": [],
+      "errors": [],
+      "shaders": []
+    },
+    {
+      "region": "sea",
+      "title": "うみ",
+      "spot": "beach",
+      "canvas": [
+        676,
+        646
+      ],
+      "frames": 10,
+      "triangles": 113086,
+      "native": true,
+      "contextLost": false,
+      "imageStddev": [
+        56.8,
+        41.48,
+        38.98
+      ],
+      "assetCount": 110,
+      "audio": {
+        "/expedition/assets/ambience/surf.mp3": [
+          200
+        ],
+        "/expedition/assets/ambience/ridge.mp3": [
+          200
+        ]
+      },
+      "missing": [],
+      "failed": [],
+      "errors": [],
+      "shaders": []
+    },
+    {
+      "region": "forest",
+      "title": "もり",
+      "spot": "entry",
+      "canvas": [
+        676,
+        646
+      ],
+      "frames": 10,
+      "triangles": 163548,
+      "native": true,
+      "contextLost": false,
+      "imageStddev": [
+        44.7,
+        28.62,
+        26.87
+      ],
+      "assetCount": 105,
+      "audio": {
+        "/expedition/assets/ambience/leaves.mp3": [
+          200
+        ]
+      },
+      "missing": [],
+      "failed": [],
+      "errors": [],
+      "shaders": []
+    },
+    {
+      "region": "river_lake",
+      "title": "川・みずうみ",
+      "spot": "bank",
+      "canvas": [
+        676,
+        652
+      ],
+      "frames": 10,
+      "triangles": 156744,
+      "native": true,
+      "contextLost": false,
+      "imageStddev": [
+        69.72,
+        38.3,
+        40.7
+      ],
+      "assetCount": 105,
+      "audio": {
+        "/expedition/assets/ambience/brook.mp3": [
+          200
+        ],
+        "/expedition/assets/ambience/leaves.mp3": [
+          200
+        ]
+      },
+      "missing": [],
+      "failed": [],
+      "errors": [],
+      "shaders": []
+    },
+    {
+      "region": "countryside",
+      "title": "いなか",
+      "spot": "gate",
+      "canvas": [
+        676,
+        646
+      ],
+      "frames": 10,
+      "triangles": 139258,
+      "native": true,
+      "contextLost": false,
+      "imageStddev": [
+        63.68,
+        42.0,
+        43.15
+      ],
+      "assetCount": 104,
+      "audio": {
+        "/expedition/assets/ambience/meadow.mp3": [
+          200
+        ]
+      },
+      "missing": [],
+      "failed": [],
+      "errors": [],
+      "shaders": []
+    },
+    {
+      "region": "city",
+      "title": "とかい",
+      "spot": "station",
+      "canvas": [
+        676,
+        646
+      ],
+      "frames": 10,
+      "triangles": 141498,
+      "native": true,
+      "contextLost": false,
+      "imageStddev": [
+        60.52,
+        40.42,
+        32.84
+      ],
+      "assetCount": 105,
+      "audio": {
+        "/expedition/assets/ambience/traffic.mp3": [
+          502
+        ],
+        "/expedition/assets/ambience/leaves.mp3": [
+          200
+        ]
+      },
+      "missing": [
+        [
+          502,
+          "/expedition/assets/ambience/traffic.mp3"
+        ]
+      ],
+      "failed": [],
+      "errors": [],
+      "shaders": []
+    },
+    {
+      "region": "mountain",
+      "title": "やま",
+      "spot": "foot",
+      "canvas": [
+        676,
+        646
+      ],
+      "frames": 10,
+      "triangles": 110734,
+      "native": true,
+      "contextLost": false,
+      "imageStddev": [
+        78.48,
+        51.01,
+        45.43
+      ],
+      "assetCount": 104,
+      "audio": {
+        "/expedition/assets/ambience/ridge.mp3": [
+          200
+        ]
+      },
+      "missing": [],
+      "failed": [],
+      "errors": [],
+      "shaders": []
+    },
+    {
+      "region": "snow",
+      "title": "雪原",
+      "spot": "gate",
+      "canvas": [
+        676,
+        646
+      ],
+      "frames": 10,
+      "triangles": 73538,
+      "native": true,
+      "contextLost": false,
+      "imageStddev": [
+        63.88,
+        45.39,
+        41.52
+      ],
+      "assetCount": 104,
+      "audio": {
+        "/expedition/assets/ambience/snow.mp3": [
+          502
+        ]
+      },
+      "missing": [
+        [
+          502,
+          "/expedition/assets/ambience/snow.mp3"
+        ]
+      ],
+      "failed": [],
+      "errors": [],
+      "shaders": []
+    },
+    {
+      "region": "desert",
+      "title": "砂漠",
+      "spot": "gate",
+      "canvas": [
+        676,
+        646
+      ],
+      "frames": 10,
+      "triangles": 97910,
+      "native": true,
+      "contextLost": false,
+      "imageStddev": [
+        57.49,
+        39.85,
+        39.58
+      ],
+      "assetCount": 104,
+      "audio": {
+        "/expedition/assets/ambience/sand.mp3": [
+          502
+        ]
+      },
+      "missing": [
+        [
+          502,
+          "/expedition/assets/ambience/sand.mp3"
+        ]
+      ],
+      "failed": [],
+      "errors": [],
+      "shaders": []
+    },
+    {
+      "region": "jungle",
+      "title": "ジャングル",
+      "spot": "entry",
+      "canvas": [
+        676,
+        646
+      ],
+      "frames": 10,
+      "triangles": 289506,
+      "native": true,
+      "contextLost": false,
+      "imageStddev": [
+        53.4,
+        41.85,
+        41.14
+      ],
+      "assetCount": 105,
+      "audio": {
+        "/expedition/assets/ambience/jungle.mp3": [
+          200
+        ],
+        "/expedition/assets/ambience/leaves.mp3": [
+          200
+        ]
+      },
+      "missing": [],
+      "failed": [],
+      "errors": [],
+      "shaders": []
+    },
+    {
+      "region": "deepsea",
+      "title": "深海",
+      "spot": "reef",
+      "canvas": [
+        676,
+        680
+      ],
+      "frames": 10,
+      "triangles": 86576,
+      "native": true,
+      "contextLost": false,
+      "imageStddev": [
+        31.88,
+        35.54,
+        40.8
+      ],
+      "assetCount": 105,
+      "audio": {
+        "/expedition/assets/ambience/abyss.mp3": [
+          200
+        ]
+      },
+      "missing": [],
+      "failed": [],
+      "errors": [],
+      "shaders": []
+    },
+    {
+      "region": "star_stop",
+      "title": "星空",
+      "spot": "stop",
+      "canvas": [
+        676,
+        680
+      ],
+      "frames": 10,
+      "triangles": 69940,
+      "native": true,
+      "contextLost": false,
+      "imageStddev": [
+        76.44,
+        57.75,
+        40.64
+      ],
+      "assetCount": 104,
+      "audio": {
+        "/expedition/assets/ambience/stars.mp3": [
+          200
+        ]
+      },
+      "missing": [],
+      "failed": [],
+      "errors": [],
+      "shaders": []
+    },
+    {
+      "region": "memory_lake",
+      "title": "記憶のみずうみ",
+      "spot": "shore",
+      "canvas": [
+        676,
+        646
+      ],
+      "frames": 10,
+      "triangles": 70124,
+      "native": true,
+      "contextLost": false,
+      "imageStddev": [
+        63.04,
+        44.63,
+        38.28
+      ],
+      "assetCount": 106,
+      "audio": {
+        "/expedition/assets/ambience/lake.mp3": [
+          502
+        ]
+      },
+      "missing": [
+        [
+          502,
+          "/expedition/assets/ambience/lake.mp3"
+        ]
+      ],
+      "failed": [],
+      "errors": [],
+      "shaders": []
+    }
+  ],
+  "updated": [
+    {
+      "region": "city",
+      "title": "とかい",
+      "spot": "station",
+      "canvas": [
+        676,
+        646
+      ],
+      "frames": 10,
+      "triangles": 141498,
+      "native": true,
+      "contextLost": false,
+      "imageStddev": [
+        60.52,
+        40.43,
+        32.84
+      ],
+      "assetCount": 105,
+      "audio": {
+        "/expedition/assets/ambience/traffic.mp3": [
+          200
+        ],
+        "/expedition/assets/ambience/leaves.mp3": [
+          200
+        ]
+      },
+      "missing": [],
+      "failed": [],
+      "errors": [],
+      "shaders": []
+    },
+    {
+      "region": "snow",
+      "title": "雪原",
+      "spot": "gate",
+      "canvas": [
+        676,
+        646
+      ],
+      "frames": 11,
+      "triangles": 73538,
+      "native": true,
+      "contextLost": false,
+      "imageStddev": [
+        63.87,
+        45.37,
+        41.46
+      ],
+      "assetCount": 104,
+      "audio": {
+        "/expedition/assets/ambience/snow.mp3": [
+          200
+        ]
+      },
+      "missing": [],
+      "failed": [],
+      "errors": [],
+      "shaders": []
+    },
+    {
+      "region": "desert",
+      "title": "砂漠",
+      "spot": "gate",
+      "canvas": [
+        676,
+        646
+      ],
+      "frames": 10,
+      "triangles": 97910,
+      "native": true,
+      "contextLost": false,
+      "imageStddev": [
+        57.44,
+        39.87,
+        39.57
+      ],
+      "assetCount": 104,
+      "audio": {
+        "/expedition/assets/ambience/sand.mp3": [
+          200
+        ]
+      },
+      "missing": [],
+      "failed": [],
+      "errors": [],
+      "shaders": []
+    },
+    {
+      "region": "memory_lake",
+      "title": "記憶のみずうみ",
+      "spot": "shore",
+      "canvas": [
+        676,
+        646
+      ],
+      "frames": 10,
+      "triangles": 70124,
+      "native": true,
+      "contextLost": false,
+      "imageStddev": [
+        63.05,
+        44.64,
+        38.28
+      ],
+      "assetCount": 106,
+      "audio": {
+        "/expedition/assets/ambience/lake.mp3": [
+          200
+        ]
+      },
+      "missing": [],
+      "failed": [],
+      "errors": [],
+      "shaders": []
+    }
+  ],
+  "environmentalAudio": [
+    {
+      "file": "abyss.mp3",
+      "length": 505052,
+      "status": 200,
+      "mime": "audio/mpeg",
+      "sha256": "5b5213706c88e3dbd9d88b1af60c1b1f406b8b33e182e5c8589085d6470bb831",
+      "identical": true,
+      "rangeGood": true,
+      "decoded": true
+    },
+    {
+      "file": "bird0.mp3",
+      "length": 20780,
+      "status": 200,
+      "mime": "audio/mpeg",
+      "sha256": "dba6a048ee1a66cc586d5ebe8b792139815fbb84aac39064360bdf26e3f6c188",
+      "identical": true,
+      "rangeGood": true,
+      "decoded": true
+    },
+    {
+      "file": "bird1.mp3",
+      "length": 19484,
+      "status": 200,
+      "mime": "audio/mpeg",
+      "sha256": "4bc2ae702974cf7208836d2c17a6998eb0c531f70efd7b5e75c7a7f67456e4b5",
+      "identical": true,
+      "rangeGood": true,
+      "decoded": true
+    },
+    {
+      "file": "brook.mp3",
+      "length": 432908,
+      "status": 200,
+      "mime": "audio/mpeg",
+      "sha256": "a6b96c08e416a590621eec6b428b7794dfc508e4d2e95898911ef12fda710470",
+      "identical": true,
+      "rangeGood": true,
+      "decoded": true
+    },
+    {
+      "file": "canopy-drop.mp3",
+      "length": 5228,
+      "status": 200,
+      "mime": "audio/mpeg",
+      "sha256": "89c71bfdeb27a6134f6a1d6d9e1e4bdc23537cc905f7bfcb639e176339f6c6e4",
+      "identical": true,
+      "rangeGood": true,
+      "decoded": true
+    },
+    {
+      "file": "cicada0.mp3",
+      "length": 67004,
+      "status": 200,
+      "mime": "audio/mpeg",
+      "sha256": "959c8fc573ea6d6719ae49eac4464aef05b8c11280b19a2dd14f8b0fc0f068bf",
+      "identical": true,
+      "rangeGood": true,
+      "decoded": true
+    },
+    {
+      "file": "cicada1.mp3",
+      "length": 66572,
+      "status": 200,
+      "mime": "audio/mpeg",
+      "sha256": "f0849d980001c351217235b7b58ad744edb8fa63749cfca216d69d6549a1a7d6",
+      "identical": true,
+      "rangeGood": true,
+      "decoded": true
+    },
+    {
+      "file": "cricket.mp3",
+      "length": 53612,
+      "status": 200,
+      "mime": "audio/mpeg",
+      "sha256": "a1d97fc01864ad61dfe1ca222b816e2d98238f6be9af448b5283929920fa0ac8",
+      "identical": true,
+      "rangeGood": true,
+      "decoded": true
+    },
+    {
+      "file": "frog0.mp3",
+      "length": 45404,
+      "status": 200,
+      "mime": "audio/mpeg",
+      "sha256": "624b43f02f66080904fda08890991fa341544f29635583264e80115ff171086d",
+      "identical": true,
+      "rangeGood": true,
+      "decoded": true
+    },
+    {
+      "file": "frog1.mp3",
+      "length": 25532,
+      "status": 200,
+      "mime": "audio/mpeg",
+      "sha256": "e0e5bea7d8cf5299c53f7acf52f14e93e8b87d4f756cdec8decf4fb90aa725eb",
+      "identical": true,
+      "rangeGood": true,
+      "decoded": true
+    },
+    {
+      "file": "gull0.mp3",
+      "length": 30716,
+      "status": 200,
+      "mime": "audio/mpeg",
+      "sha256": "3ff773cc1c0f6efcee2715c416ec8b3ac21546f4b993b14695e8b1bf0afb9a2d",
+      "identical": true,
+      "rangeGood": true,
+      "decoded": true
+    },
+    {
+      "file": "gull1.mp3",
+      "length": 16460,
+      "status": 200,
+      "mime": "audio/mpeg",
+      "sha256": "6a629e68082f8bb254cb7d377b33a7cd892c86200b1a6fa4415412cf16fca21d",
+      "identical": true,
+      "rangeGood": true,
+      "decoded": true
+    },
+    {
+      "file": "higurashi.mp3",
+      "length": 85580,
+      "status": 200,
+      "mime": "audio/mpeg",
+      "sha256": "095c53f3320118d70cdf180ef1f4d8ab65bdb0c02039e2b4ff2f8f43cdbc01bf",
+      "identical": true,
+      "rangeGood": true,
+      "decoded": true
+    },
+    {
+      "file": "insect0.mp3",
+      "length": 53612,
+      "status": 200,
+      "mime": "audio/mpeg",
+      "sha256": "fed715b2649c9d5bba57a4e7525ee9fec13b532cdce3eca5b08ff297d8a0d0b4",
+      "identical": true,
+      "rangeGood": true,
+      "decoded": true
+    },
+    {
+      "file": "insect1.mp3",
+      "length": 42812,
+      "status": 200,
+      "mime": "audio/mpeg",
+      "sha256": "49d3424faf4c0ecfbe3c1f86c26a62103ede8efb9902835f067104a4a9c034bb",
+      "identical": true,
+      "rangeGood": true,
+      "decoded": true
+    },
+    {
+      "file": "jungle.mp3",
+      "length": 421244,
+      "status": 200,
+      "mime": "audio/mpeg",
+      "sha256": "416c7767a15c95f356605cfcf99107b0250858dd2f05a61b2c44ed97a725aefb",
+      "identical": true,
+      "rangeGood": true,
+      "decoded": true
+    },
+    {
+      "file": "lake.mp3",
+      "length": 475244,
+      "status": 200,
+      "mime": "audio/mpeg",
+      "sha256": "efbc5b8640f39cc91a73c752ce2a515906998e0d255eb6a67aa768828a7e3de1",
+      "identical": true,
+      "rangeGood": true,
+      "decoded": true
+    },
+    {
+      "file": "leaves.mp3",
+      "length": 340964,
+      "status": 200,
+      "mime": "audio/mpeg",
+      "sha256": "efbb9d47ba8e3b76e8c2e060f42c8bbc1b0c49b5790964c62e9bb7f1734352f7",
+      "identical": true,
+      "rangeGood": true,
+      "decoded": true
+    },
+    {
+      "file": "meadow.mp3",
+      "length": 330884,
+      "status": 200,
+      "mime": "audio/mpeg",
+      "sha256": "bd0cfbb63de0ccd48a9c7be89c336dbc8ece6c6b0c76edc4f1387bbc038820ad",
+      "identical": true,
+      "rangeGood": true,
+      "decoded": true
+    },
+    {
+      "file": "miyajidake-gust.mp3",
+      "length": 25772,
+      "status": 200,
+      "mime": "audio/mpeg",
+      "sha256": "fba0d6a85f543e17d13ad2b744511ad7c018e4c96a92ac9617895353acc6dcf9",
+      "identical": true,
+      "rangeGood": true,
+      "decoded": true
+    },
+    {
+      "file": "miyajidake.mp3",
+      "length": 23852,
+      "status": 200,
+      "mime": "audio/mpeg",
+      "sha256": "3cd6b9e7914775d86c15b9b58ff61a3fc896634df67668ef719ba6887bfcca04",
+      "identical": true,
+      "rangeGood": true,
+      "decoded": true
+    },
+    {
+      "file": "rain-leaves.mp3",
+      "length": 409148,
+      "status": 200,
+      "mime": "audio/mpeg",
+      "sha256": "14e09b75e0b4116faae0514dec06b5a7c5057ec8370344c3a3063dba40221a71",
+      "identical": true,
+      "rangeGood": true,
+      "decoded": true
+    },
+    {
+      "file": "rain-soil.mp3",
+      "length": 421244,
+      "status": 200,
+      "mime": "audio/mpeg",
+      "sha256": "d90dab4e96008249d2df6900eba20c4f36cb6d4eaead47f067ca0c12b0c8a401",
+      "identical": true,
+      "rangeGood": true,
+      "decoded": true
+    },
+    {
+      "file": "rain-water.mp3",
+      "length": 384956,
+      "status": 200,
+      "mime": "audio/mpeg",
+      "sha256": "d980e235330649877de26dd9b4c062c43c325438dd0b9788bc42f6843b86ae7b",
+      "identical": true,
+      "rangeGood": true,
+      "decoded": true
+    },
+    {
+      "file": "rain-window.mp3",
+      "length": 384956,
+      "status": 200,
+      "mime": "audio/mpeg",
+      "sha256": "69864e9a3e1e6dd1a8d4a0adddd3c782c8f31461518bcdda7d3c62de7c5b5803",
+      "identical": true,
+      "rangeGood": true,
+      "decoded": true
+    },
+    {
+      "file": "ridge.mp3",
+      "length": 397052,
+      "status": 200,
+      "mime": "audio/mpeg",
+      "sha256": "be4a17036dfdeea8ad177686f182a83b8f4193d8b20d88a592ada096ec2bace9",
+      "identical": true,
+      "rangeGood": true,
+      "decoded": true
+    },
+    {
+      "file": "room.mp3",
+      "length": 373292,
+      "status": 200,
+      "mime": "audio/mpeg",
+      "sha256": "ef6299ad6ca7320f97a11671b37260c598cb88d9a1534e5e1d3dd7e46ea63692",
+      "identical": true,
+      "rangeGood": true,
+      "decoded": true
+    },
+    {
+      "file": "sand.mp3",
+      "length": 397052,
+      "status": 200,
+      "mime": "audio/mpeg",
+      "sha256": "bd6e041a0c6b543e5a5f50f63cc55e9a5b09ba5acb5a9d92ac6d46b91434c3aa",
+      "identical": true,
+      "rangeGood": true,
+      "decoded": true
+    },
+    {
+      "file": "shore-a.mp3",
+      "length": 49292,
+      "status": 200,
+      "mime": "audio/mpeg",
+      "sha256": "75ebb2f74cea88ef78a0db60fbda8458c741fd875cb516ae71c7c63fb7543f47",
+      "identical": true,
+      "rangeGood": true,
+      "decoded": true
+    },
+    {
+      "file": "shore-b.mp3",
+      "length": 43244,
+      "status": 200,
+      "mime": "audio/mpeg",
+      "sha256": "3d49e70a4573408509fa18aab3394e26afd29cf3959154441949363d5aaef279",
+      "identical": true,
+      "rangeGood": true,
+      "decoded": true
+    },
+    {
+      "file": "snow.mp3",
+      "length": 445004,
+      "status": 200,
+      "mime": "audio/mpeg",
+      "sha256": "ec0f4cb07dbe08cc1134431729248b22ffecca91e757c550e1f8ae5a870faed9",
+      "identical": true,
+      "rangeGood": true,
+      "decoded": true
+    },
+    {
+      "file": "stars.mp3",
+      "length": 529244,
+      "status": 200,
+      "mime": "audio/mpeg",
+      "sha256": "b726a209956da87ac377c8ca024a7b4012bf1ef4e43795b86b431ef19f28cf5e",
+      "identical": true,
+      "rangeGood": true,
+      "decoded": true
+    },
+    {
+      "file": "surf.mp3",
+      "length": 388844,
+      "status": 200,
+      "mime": "audio/mpeg",
+      "sha256": "9a33dfa9bbf2063f0e63e4456381bcc63497c8fea29a9750fdcb0c06339b21ad",
+      "identical": true,
+      "rangeGood": true,
+      "decoded": true
+    },
+    {
+      "file": "traffic.mp3",
+      "length": 340964,
+      "status": 200,
+      "mime": "audio/mpeg",
+      "sha256": "b99d220ec4bdb2cbb8118d6166381b0f6bf698298bd7e6889bfc2f50351c340a",
+      "identical": true,
+      "rangeGood": true,
+      "decoded": true
+    },
+    {
+      "file": "tropic0.mp3",
+      "length": 36332,
+      "status": 200,
+      "mime": "audio/mpeg",
+      "sha256": "6f47d8d3e7ac9bed9bd3a68021250b75119b2bf2de8d134a0021f5075a683bf0",
+      "identical": true,
+      "rangeGood": true,
+      "decoded": true
+    },
+    {
+      "file": "tropic1.mp3",
+      "length": 37628,
+      "status": 200,
+      "mime": "audio/mpeg",
+      "sha256": "170849ad3a2d285251bdeaa52c66819afe851a5e25780d6d77e95dd1d0bdb858",
+      "identical": true,
+      "rangeGood": true,
+      "decoded": true
+    },
+    {
+      "file": "water-drop.mp3",
+      "length": 7388,
+      "status": 200,
+      "mime": "audio/mpeg",
+      "sha256": "03888d961d31a0585a937c19c61e1038e48ce10aaff2da18817b9b54101ad8df",
+      "identical": true,
+      "rangeGood": true,
+      "decoded": true
+    }
+  ]
+}

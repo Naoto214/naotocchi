@@ -1,0 +1,387 @@
+{
+  "reference": "bfda1922",
+  "workfront": "61c6ba9a",
+  "packed": "b4991cf6",
+  "camera": "Linux WPE WebKit, iPhone 13 viewport/DPR 1, summer/evening/sunny. 8 settled WebGL frames after each setup.",
+  "views": {
+    "reverse": {
+      "actor": [
+        900,
+        5290
+      ],
+      "near": [
+        20,
+        20
+      ],
+      "calls": [
+        87,
+        87
+      ],
+      "triangles": [
+        134911,
+        141706
+      ],
+      "geometries": [
+        146,
+        146
+      ],
+      "textures": [
+        40,
+        40
+      ]
+    },
+    "west": {
+      "actor": [
+        900,
+        5290
+      ],
+      "near": [
+        20,
+        20
+      ],
+      "calls": [
+        99,
+        99
+      ],
+      "triangles": [
+        151466,
+        158261
+      ],
+      "geometries": [
+        155,
+        155
+      ],
+      "textures": [
+        40,
+        40
+      ]
+    },
+    "street": {
+      "actor": [
+        1160,
+        5554.828
+      ],
+      "near": [
+        20,
+        20
+      ],
+      "calls": [
+        78,
+        78
+      ],
+      "triangles": [
+        120557,
+        127352
+      ],
+      "geometries": [
+        155,
+        155
+      ],
+      "textures": [
+        40,
+        40
+      ]
+    },
+    "corner": {
+      "actor": [
+        1100,
+        5780
+      ],
+      "near": [
+        20,
+        20
+      ],
+      "calls": [
+        80,
+        80
+      ],
+      "triangles": [
+        143547,
+        150342
+      ],
+      "geometries": [
+        157,
+        157
+      ],
+      "textures": [
+        40,
+        40
+      ]
+    }
+  },
+  "browserErrors": [],
+  "habitat": {
+    "colonies": 5,
+    "roots": 42,
+    "rootAltitude": [
+      44.35782795693329,
+      81.66290710807435
+    ],
+    "minimumAuthoredPathRadiusPlus": 29,
+    "sourceMesh": "coast:port-facades"
+  },
+  "constructionPairs": [
+    {
+      "reference": "bfda1922",
+      "method": "Node process.cpuUsage, seven interleaved village assemblies per version, one warmup, no GPU or font rasterization",
+      "versions": {
+        "prior": {
+          "geometryBytes": 1853023,
+          "indices": 88131,
+          "meshes": 20,
+          "medianCPUMs": 217.415,
+          "cpuMs": [
+            172.966,
+            179.583,
+            194.718,
+            217.415,
+            251.594,
+            273.566,
+            308.29
+          ]
+        },
+        "current": {
+          "geometryBytes": 2340454,
+          "indices": 108516,
+          "meshes": 20,
+          "medianCPUMs": 243.557,
+          "cpuMs": [
+            216.16,
+            219.327,
+            222.788,
+            243.557,
+            252.879,
+            329.256,
+            429.761
+          ]
+        }
+      }
+    },
+    {
+      "reference": "bfda1922",
+      "method": "Node process.cpuUsage, seven interleaved village assemblies per version, one warmup, no GPU or font rasterization",
+      "versions": {
+        "prior": {
+          "geometryBytes": 1853023,
+          "indices": 88131,
+          "meshes": 20,
+          "medianCPUMs": 222.098,
+          "cpuMs": [
+            182.518,
+            203.428,
+            210.522,
+            222.098,
+            226.175,
+            235.244,
+            238.544
+          ]
+        },
+        "current": {
+          "geometryBytes": 1906510,
+          "indices": 108516,
+          "meshes": 20,
+          "medianCPUMs": 319.388,
+          "cpuMs": [
+            212.937,
+            253.329,
+            275.596,
+            319.388,
+            337.131,
+            350.784,
+            390.121
+          ]
+        }
+      }
+    }
+  ],
+  "batchBytes": {
+    "bfda1922": {
+      "coast:market-noren": 32832,
+      "coast:market-serving-hand": 7338,
+      "coast:market-fishmonger": 61278,
+      "coast:market-quay-cook": 113436,
+      "coast:market-signwritten-boards": 280,
+      "coast:market-cedar": 133320,
+      "coast:market-fittings": 93600,
+      "coast:market-catch": 69624,
+      "coast:market-slate": 88734,
+      "coast:market-lanterns": 9600,
+      "coast:market-working-bream": 7137,
+      "coast:roof-hut": 49134,
+      "coast:market-hall-timber": 52440,
+      "coast:roof-fishmarket": 104334,
+      "coast:roof-netHome": 82701,
+      "coast:roof-capeHome": 82701,
+      "coast:roof-portHome": 95181,
+      "coast:roof-warehouse": 81501,
+      "coast:port-facades": 682092,
+      "coast:lantern-glass": 5760
+    },
+    "61c6ba9a": {
+      "coast:market-noren": 32832,
+      "coast:market-serving-hand": 7338,
+      "coast:market-fishmonger": 61278,
+      "coast:market-quay-cook": 113436,
+      "coast:market-signwritten-boards": 280,
+      "coast:market-cedar": 133320,
+      "coast:market-fittings": 93600,
+      "coast:market-catch": 69624,
+      "coast:market-slate": 88734,
+      "coast:market-lanterns": 9600,
+      "coast:market-working-bream": 7137,
+      "coast:roof-hut": 49134,
+      "coast:market-hall-timber": 52440,
+      "coast:roof-fishmarket": 104334,
+      "coast:roof-netHome": 82701,
+      "coast:roof-capeHome": 82701,
+      "coast:roof-portHome": 95181,
+      "coast:roof-warehouse": 81501,
+      "coast:port-facades": 1169523,
+      "coast:lantern-glass": 5760
+    },
+    "b4991cf6": {
+      "coast:market-noren": 27648,
+      "coast:market-serving-hand": 5838,
+      "coast:market-fishmonger": 61278,
+      "coast:market-quay-cook": 113436,
+      "coast:market-signwritten-boards": 280,
+      "coast:market-cedar": 106656,
+      "coast:market-fittings": 74736,
+      "coast:market-catch": 55464,
+      "coast:market-slate": 70986,
+      "coast:market-lanterns": 7680,
+      "coast:market-working-bream": 5691,
+      "coast:roof-hut": 39306,
+      "coast:market-hall-timber": 41952,
+      "coast:roof-fishmarket": 83466,
+      "coast:roof-netHome": 66159,
+      "coast:roof-capeHome": 66159,
+      "coast:roof-portHome": 76143,
+      "coast:roof-warehouse": 65199,
+      "coast:port-facades": 933825,
+      "coast:lantern-glass": 4608
+    }
+  },
+  "repeatCPU": [
+    {
+      "bfda1922": [
+        1853023,
+        [
+          109.835,
+          166.965,
+          167.499,
+          190.616,
+          210.109,
+          269.553,
+          314.19
+        ]
+      ],
+      "61c6ba9a": [
+        2340454,
+        [
+          174.161,
+          178.763,
+          223.018,
+          243.942,
+          270.88,
+          274.541,
+          306.813
+        ]
+      ]
+    },
+    {
+      "bfda1922": [
+        1853023,
+        [
+          186.205,
+          208.187,
+          211.181,
+          232.009,
+          258.457,
+          258.504,
+          275.897
+        ]
+      ],
+      "b4991cf6": [
+        1906510,
+        [
+          241.565,
+          246.829,
+          273.216,
+          280.414,
+          283.944,
+          299.079,
+          393.558
+        ]
+      ]
+    }
+  ],
+  "trustedInput": {
+    "browser": "Linux Chromium, iPhone 13 viewport, SwiftShader, CDP touch dispatched through the visible pad and camera; start placement only.",
+    "walk": [
+      {
+        "name": "魚棚の表通り",
+        "x": 900,
+        "z": 5290,
+        "yaw": 0.6457718232379019,
+        "area": "魚棚の表通り",
+        "action": "💬 はなす",
+        "input": {
+          "walking": 0,
+          "looking": 0,
+          "untrusted": 0,
+          "kind": {}
+        }
+      },
+      {
+        "name": "網直し台",
+        "x": 1173.2883236032735,
+        "z": 5791.908584557948,
+        "yaw": 1.570000018428332,
+        "area": "みさき",
+        "action": "浜の小鳥を観察する",
+        "input": {
+          "walking": 4,
+          "looking": 5,
+          "untrusted": 0,
+          "kind": {
+            "touch": 9
+          }
+        }
+      },
+      {
+        "name": "岬の家の中",
+        "x": 1377.4685583578275,
+        "z": 5706.1302893208895,
+        "yaw": -0.17427805774354477,
+        "area": "岬の家",
+        "action": "浜の小鳥を観察する",
+        "input": {
+          "walking": 8,
+          "looking": 12,
+          "untrusted": 0,
+          "kind": {
+            "touch": 20
+          }
+        }
+      },
+      {
+        "name": "同じ戸口から浜道",
+        "x": 1379.0025999107597,
+        "z": 5563.458680719176,
+        "yaw": 3.1308408126684633,
+        "area": "すなおか",
+        "action": "浜の小鳥を観察する",
+        "input": {
+          "walking": 9,
+          "looking": 15,
+          "untrusted": 0,
+          "kind": {
+            "touch": 24
+          }
+        }
+      }
+    ],
+    "errors": []
+  }
+}

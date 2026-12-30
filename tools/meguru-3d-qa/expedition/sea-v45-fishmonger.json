@@ -1,0 +1,32 @@
+{
+  "profile": "Direct real shop dialog on Chromium touchscreen. This check isolates the transaction from the 3D approach.",
+  "errors": [],
+  "rounds": [
+    {
+      "choice": "✊ グー",
+      "shown": "あなた\n✊ グー\n魚屋さん\n✌️ チョキ",
+      "message": "魚屋さんはチョキ。勝ったね！ 浜券 ＋1枚。",
+      "balance": 3
+    },
+    {
+      "choice": "✌️ チョキ",
+      "shown": "あなた\n✌️ チョキ\n魚屋さん\n✊ グー",
+      "message": "魚屋さんはグー。今回は魚屋さんの勝ち。もう一度遊べるよ。",
+      "balance": 3
+    },
+    {
+      "choice": "✋ パー",
+      "shown": "あなた\n✋ パー\n魚屋さん\n✊ グー",
+      "message": "魚屋さんはグー。勝ったね！ 浜券 ＋1枚。",
+      "balance": 4
+    },
+    {
+      "choice": "✊ グー",
+      "shown": "あなた\n✊ グー\n魚屋さん\n✋ パー",
+      "message": "魚屋さんはパー。今回は魚屋さんの勝ち。もう一度遊べるよ。",
+      "balance": 4
+    }
+  ],
+  "touches": 9,
+  "balance": 4
+}

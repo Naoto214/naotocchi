@@ -1,0 +1,205 @@
+{
+  "platform": "Linux Chromium, ANGLE SwiftShader",
+  "browserVersion": "156.0.8078.79",
+  "moduleSha256": "7f8eab65e4bc17923903eb3035ec3115af94cfd684dba076af1976865a5071cb",
+  "trips": [
+    {
+      "trip": 1,
+      "departure": [
+        {
+          "id": 382,
+          "bytes": 9984,
+          "deleted": false
+        },
+        {
+          "id": 386,
+          "bytes": 3776,
+          "deleted": false
+        },
+        {
+          "id": 390,
+          "bytes": 7872,
+          "deleted": false
+        },
+        {
+          "id": 394,
+          "bytes": 9984,
+          "deleted": false
+        },
+        {
+          "id": 398,
+          "bytes": 3776,
+          "deleted": false
+        },
+        {
+          "id": 402,
+          "bytes": 7872,
+          "deleted": false
+        }
+      ],
+      "onIsland": [
+        {
+          "id": 382,
+          "bytes": 9984,
+          "deleted": true
+        },
+        {
+          "id": 386,
+          "bytes": 3776,
+          "deleted": true
+        },
+        {
+          "id": 390,
+          "bytes": 7872,
+          "deleted": true
+        },
+        {
+          "id": 394,
+          "bytes": 9984,
+          "deleted": true
+        },
+        {
+          "id": 398,
+          "bytes": 3776,
+          "deleted": true
+        },
+        {
+          "id": 402,
+          "bytes": 7872,
+          "deleted": true
+        }
+      ],
+      "returnToForest": [
+        {
+          "id": 1472,
+          "bytes": 9984,
+          "deleted": false
+        },
+        {
+          "id": 1476,
+          "bytes": 3776,
+          "deleted": false
+        },
+        {
+          "id": 1480,
+          "bytes": 7872,
+          "deleted": false
+        },
+        {
+          "id": 1171,
+          "bytes": 9984,
+          "deleted": false
+        },
+        {
+          "id": 1175,
+          "bytes": 3776,
+          "deleted": false
+        },
+        {
+          "id": 1179,
+          "bytes": 7872,
+          "deleted": false
+        }
+      ]
+    },
+    {
+      "trip": 2,
+      "departure": [
+        {
+          "id": 1472,
+          "bytes": 9984,
+          "deleted": false
+        },
+        {
+          "id": 1476,
+          "bytes": 3776,
+          "deleted": false
+        },
+        {
+          "id": 1480,
+          "bytes": 7872,
+          "deleted": false
+        },
+        {
+          "id": 1171,
+          "bytes": 9984,
+          "deleted": false
+        },
+        {
+          "id": 1175,
+          "bytes": 3776,
+          "deleted": false
+        },
+        {
+          "id": 1179,
+          "bytes": 7872,
+          "deleted": false
+        }
+      ],
+      "onIsland": [
+        {
+          "id": 1472,
+          "bytes": 9984,
+          "deleted": true
+        },
+        {
+          "id": 1476,
+          "bytes": 3776,
+          "deleted": true
+        },
+        {
+          "id": 1480,
+          "bytes": 7872,
+          "deleted": true
+        },
+        {
+          "id": 1171,
+          "bytes": 9984,
+          "deleted": true
+        },
+        {
+          "id": 1175,
+          "bytes": 3776,
+          "deleted": true
+        },
+        {
+          "id": 1179,
+          "bytes": 7872,
+          "deleted": true
+        }
+      ],
+      "returnToForest": [
+        {
+          "id": 2313,
+          "bytes": 9984,
+          "deleted": false
+        },
+        {
+          "id": 2317,
+          "bytes": 3776,
+          "deleted": false
+        },
+        {
+          "id": 2321,
+          "bytes": 7872,
+          "deleted": false
+        },
+        {
+          "id": 2017,
+          "bytes": 9984,
+          "deleted": false
+        },
+        {
+          "id": 2021,
+          "bytes": 3776,
+          "deleted": false
+        },
+        {
+          "id": 2025,
+          "bytes": 7872,
+          "deleted": false
+        }
+      ]
+    }
+  ]
+}

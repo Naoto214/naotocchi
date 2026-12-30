@@ -1,0 +1,1096 @@
+{
+  "art/coast/market-pavilion.mjs": {
+    "before": "bab882122d2c1e4c9440f499033dd3854209deb7",
+    "after": "c45a2ab74e3c7d59e9eae3196c6313a09016fa3f",
+    "size": 17050,
+    "reverse": [
+      [
+        14948,
+        16516,
+        "  frame.finish();detail.finish();const roofMesh=roof.finish();awning.finish();glow.finish();clerk.finish();arm.finish();\n"
+      ],
+      [
+        13560,
+        13679,
+        ""
+      ],
+      [
+        12949,
+        13155,
+        ""
+      ],
+      [
+        12395,
+        12458,
+        "    for(let j=0;j<=15;j++){\n      const a=j*tau/15,r=12+i*.25;\n"
+      ],
+      [
+        12350,
+        12374,
+        "  for(let i=0;i<5;i++){\n"
+      ],
+      [
+        11431,
+        11884,
+        ""
+      ],
+      [
+        9771,
+        10013,
+        ""
+      ],
+      [
+        8435,
+        9119,
+        "    glow.box(x,y,z,13,24,13,'#ffd783');\n"
+      ],
+      [
+        7614,
+        8341,
+        ""
+      ],
+      [
+        7055,
+        7608,
+        "    for(let i=0;i<26;i++){\n      const stamp=k=>{\n        const t=k/26, angle=t*tau*1.28;\n        return at(.52+(.029+.125*t)*Math.cos(angle),.55+(.035+.21*t)*Math.sin(angle)).map((value,j)=>j===2?value+.9:value);\n      };\n      const a=stamp(i),b=stamp(i+1);\n      awning.quad(a,b,[b[0],b[1]+2.2,b[2]],[a[0],a[1]+2.2,a[2]],indigo);\n"
+      ],
+      [
+        6147,
+        7049,
+        "  // Three separate folded sailcloth panels, hand-printed with an indigo whirl.\n  // The spaces between them are real gaps; cloth, figures and timber are opaque.\n  frame.rod([-139,172,99],[140,172,99],2.3,'#5d5640',8);\n  for(const x of [-132,0,132])frame.rod([x,180,78],[x,170,99],2.3,wood);\n  for(let panel=0;panel<3;panel++){\n    const cx=-82+panel*81,w=76,top=171,drop=34+panel%2*6;\n    const at=(u,v)=>[cx+(u-.5)*w+1.4*v*Math.sin(u*5+panel),top-v*drop+v*v*(2*Math.sin(u*5+panel)-.9*Math.sin(u*15)),\n      98+v*7+3*Math.sin(u*8+panel)*v+2*Math.sin(u*13+v)*v];\n    for(let j=0;j<10;j++)for(let i=0;i<5;i++){\n      const a=j/10,b=(j+1)/10,s=i/5,t=(i+1)/5;\n      awning.quad(at(a,s),at(b,s),at(b,t),at(a,t),j%5===0?'#e2d4b2':'#eee3c4');\n"
+      ],
+      [
+        5496,
+        5522,
+        "    const rows=10,cols=18;\n"
+      ],
+      [
+        4686,
+        5231,
+        ""
+      ],
+      [
+        1956,
+        2085,
+        "  const vendor=new T.Group();vendor.position.set(-54,6,14);root.add(vendor);\n"
+      ]
+    ]
+  },
+  "art/coast/shore-life.mjs": {
+    "before": "318247166c28a24c91b3086c89c0d77d52a67d5b",
+    "after": "64f5b399a9c8d02234c3ef53ebb1fe2d1044a569",
+    "size": 5897,
+    "reverse": [
+      [
+        5861,
+        5895,
+        "  return {near,act,update};\n"
+      ],
+      [
+        5704,
+        5857,
+        "    visit.caught++;return 'アジが釣れた！　魚かごに'+visit.caught+'尾。魚市場へ持っていこう。';\n"
+      ],
+      [
+        5233,
+        5588,
+        "    if(action==='crab'){visit.crabSeen=true;return '磯の観察記録：イソガニ。石の色にまぎれ、小さなはさみを動かしている。';}\n    if(castAt===null){castAt=performance.now();return '糸をたらした。赤い浮きに注目しよう。';}\n"
+      ],
+      [
+        4604,
+        4820,
+        ""
+      ],
+      [
+        3533,
+        3651,
+        "      let label='釣り糸をたらす',hint='桟橋の竿を借りて釣りができる。';\n"
+      ],
+      [
+        3217,
+        3487,
+        ""
+      ],
+      [
+        2882,
+        2935,
+        ""
+      ],
+      [
+        2131,
+        2402,
+        "  let castAt=null;\n  function update(seconds,player){\n"
+      ],
+      [
+        440,
+        493,
+        ""
+      ],
+      [
+        149,
+        258,
+        ""
+      ]
+    ]
+  },
+  "art/coast/foreshore.mjs": {
+    "before": "0d5b06e3bfad5722c5520b9e1a34e25a2a2f0959",
+    "after": "6bf09e07c0efde72f98489305bb29c0aeb63bad4",
+    "size": 10409,
+    "reverse": [
+      [
+        6755,
+        6935,
+        ""
+      ],
+      [
+        4372,
+        6331,
+        ""
+      ]
+    ]
+  },
+  "art/coast/panorama.mjs": {
+    "before": "b94dc4c884b14118c84e583836dae1b9b645ae6c",
+    "after": "1a31318e07de1f48b2a569f8a8f621dec240b859",
+    "size": 20377,
+    "reverse": [
+      [
+        20198,
+        20370,
+        "    trees(air,seconds,env,player);town(air,seconds,env,player);\n"
+      ],
+      [
+        19692,
+        19880,
+        ""
+      ],
+      [
+        19289,
+        19652,
+        ""
+      ],
+      [
+        18896,
+        19245,
+        ""
+      ],
+      [
+        17927,
+        17927,
+        "          ${harborLife ? `\n            // Clear shallows reveal ribbons of sunlight over a mottled floor.\n            float shelf=1.-smoothstep(80.,410.,depthM);\n            float sunken=sin(p.x*.019+sin(p.y*.016)*1.6)*cos(p.y*.018-.65);\n            float caustic=1.-smoothstep(.028,.17,abs(a+b*.72+c*.32));\n            vec3 bottom=mix(vec3(.16,.40,.35),vec3(.36,.64,.50),.5+.5*sunken);\n            bottom+=caustic*vec3(.18,.20,.105)*atten;\n            col=mix(col,bottom*(1.-dark*.89)*(1.-cloud*.28),shelf*(1.-fres)*.67);\n            float rolls=sin(depthM*.060+t*1.22+p.y*.009+sin(p.y*.028-t*.30));\n            float lace=smoothstep(.76,.96,rolls)*(.50+.5*sin(p.y*.105+a*1.5));\n            col+=vec3(.23,.24,.20)*lace*shelf*atten*(1.-dark*.85);\n          ` : ''}\n"
+      ],
+      [
+        16793,
+        16936,
+        "      fragmentShader:`varying float depthM;varying vec3 point;uniform vec2 gust;uniform float surf;\n"
+      ],
+      [
+        15770,
+        16211,
+        "    for(let i=0;i<p.count;i++)d[i]=M.shoreX(world,-p.getZ(i))-p.getX(i);\n"
+      ],
+      [
+        15343,
+        15419,
+        "            vec3 sand=mix(vec3(.94,.81,.62),vec3(.60,.475,.33),moisture);\n"
+      ],
+      [
+        15095,
+        15281,
+        "            float shell=clamp(.72+.88*grit,.66,1.06);\n"
+      ],
+      [
+        14483,
+        14571,
+        "      granular.customProgramCacheKey=()=> 'tidal-harbor-quartz-v2';\n"
+      ],
+      [
+        14392,
+        14434,
+        "      granular.normalScale.set(.24,.24);\n"
+      ],
+      [
+        13517,
+        13783,
+        "    const granular=keep(new T.MeshStandardMaterial({map:albedo,normalMap:normal,normalScale:new T.Vector2(.62,.62),\n      color:'#fff1d9',roughness:.91,vertexColors:true}));\n"
+      ],
+      [
+        12690,
+        12861,
+        "    const normal=image(new URL('./surfaces/sand-normal.webp',import.meta.url),false,true);\n    albedo.repeat.setScalar(1.7);normal.repeat.copy(albedo.repeat);\n"
+      ],
+      [
+        12154,
+        12383,
+        "  sky.frustumCulled=false;sky.renderOrder=-100;scene.add(sky);\n"
+      ],
+      [
+        11738,
+        12042,
+        "    uniforms,side:T.BackSide,depthWrite:false,depthTest:false,\n    vertexShader:'varying vec3 ray; void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',\n    fragmentShader:`varying vec3 ray; ${skyLookup}\n"
+      ],
+      [
+        11038,
+        11647,
+        ""
+      ],
+      [
+        9336,
+        10303,
+        ""
+      ],
+      [
+        8527,
+        8878,
+        "  const skyLookup=harborLife ? baseSkyLookup.replace('vec3 col=mix(noon,dusk,late);', `\n"
+      ],
+      [
+        2105,
+        8469,
+        "export function composeCoast(T,scene,world,M,terr,keep,objects,ferry,atmosphere) {\n"
+      ],
+      [
+        1400,
+        2100,
+        "  float orb=max(0.,dot(ray,solar));\n  return col+(1.-cloud*.88)*mix(vec3(.9,.65,.39),vec3(.54,.68,.95),dark)*\n      (pow(orb,350.)*.23+smoothstep(.99979,.99997,orb)*1.25);\n"
+      ],
+      [
+        703,
+        742,
+        "vec3 skyRadiance(vec3 ray) {\n"
+      ],
+      [
+        359,
+        581,
+        ""
+      ],
+      [
+        212,
+        273,
+        ""
+      ]
+    ]
+  },
+  "art/coast/groves.mjs": {
+    "before": "f749f1d154c3358cc0f7bb80f8af8d1503ed6fd1",
+    "after": "8f57d72d6d2eaebaeb334914b35d6a981af9d0a4",
+    "size": 26478,
+    "reverse": [
+      [
+        25355,
+        26277,
+        ""
+      ],
+      [
+        24708,
+        25153,
+        "          const lateral=Math.abs(row.column-column),near=delta<=1 && lateral<=1;\n"
+      ],
+      [
+        24569,
+        24606,
+        "      const m=b.instances;let n=0;\n"
+      ],
+      [
+        23988,
+        24503,
+        "    if(band===lastBand && column===lastColumn)return;\n"
+      ],
+      [
+        23559,
+        23805,
+        ""
+      ],
+      [
+        23267,
+        23459,
+        "  return (air,seconds,env,player)=>{\n"
+      ],
+      [
+        23040,
+        23240,
+        "  if(harborLife){batch('laurel',0,crown[0],false);batch('laurel',0,crown[1],true);batch('grass',3,plants[3],false);}\n"
+      ],
+      [
+        22614,
+        22761,
+        ""
+      ],
+      [
+        22072,
+        22265,
+        ""
+      ],
+      [
+        21812,
+        21875,
+        ""
+      ],
+      [
+        19001,
+        19783,
+        ""
+      ],
+      [
+        17354,
+        17503,
+        "  for(const tree of world.harbour.artStudy?.shadeTrees||[]){\n    record('laurel',0,tree.x,tree.z,tree.h,tree.z*.07);\n"
+      ],
+      [
+        15924,
+        16021,
+        "  const crown=harborLife?[laurel(false),laurel(true)]:null;\n"
+      ],
+      [
+        12583,
+        13641,
+        "        const t=j*.25,e=t+.25,col=sg>0?'#77934b':'#557b46';\n        face(edge(t,0),edge(t,sg),edge(e,sg),col);face(edge(t,0),edge(e,sg),edge(e,0),col);\n"
+      ],
+      [
+        12233,
+        12524,
+        "        const w=.083*Math.sin(Math.PI*t)*sg;\n        return [cx+co*t*len-si*w,h*Math.sin(Math.PI*.83*t)+(.04*(1-Math.abs(sg))*Math.sin(Math.PI*t)),cz+si*t*len+co*w,.025*t*t];\n"
+      ],
+      [
+        11813,
+        12206,
+        "    for(let i=0;i<17;i++) {\n      const a=i*2.39996, cx=.26*Math.cos(3*a),cz=.23*Math.sin(2*a),co=Math.cos(a),si=Math.sin(a);\n      const len=.38+.32*(.5+.5*Math.cos(a*3)),h=.43+.26*Math.sin(i*.67);\n"
+      ],
+      [
+        10748,
+        11730,
+        "    leaves(fork[0],1.05,fork[2],1);\n"
+      ],
+      [
+        8958,
+        9899,
+        ""
+      ],
+      [
+        8278,
+        8717,
+        "        const angle=phase+k*2.399963, r=.24*Math.sqrt((k+.5)/n);\n        const x=cx+Math.cos(angle)*r,y=cy+.14*(1-r/.25)+.035*Math.sin(angle*2),z=cz+Math.sin(angle)*r;\n        const d=phase+.56*Math.sin(k)+k*1.7, co=Math.cos(d),si=Math.sin(d);\n        const len=far?.13:.079, w=len*.36, flex=.004;\n"
+      ],
+      [
+        7628,
+        8250,
+        "      const tones=['#768d46','#698949','#8b9e4b','#587744','#80943e'];\n      const n=far?6:19;\n"
+      ],
+      [
+        7305,
+        7440,
+        "      const point=(p,r,k)=>p.map((c,j)=>c+r*(u[j]*Math.cos(k*tau/7)+v[j]*Math.sin(k*tau/7)));\n      for(let k=0;k<7;k++) {\n"
+      ],
+      [
+        7052,
+        7091,
+        "    function limb(a,b,r0,r1) {\n"
+      ],
+      [
+        6976,
+        7019,
+        "  function laurel(far) {\n"
+      ],
+      [
+        6321,
+        6775,
+        "          face(start,ridge,tip,light);face(ridge,back,tip,dark);\n"
+      ],
+      [
+        3896,
+        3990,
+        ""
+      ],
+      [
+        3460,
+        3642,
+        "      for(const p of [a,b,c]) {xyz.push(...p.slice(0,3));rgb.push(color.r,color.g,color.b);flex.push(p[3]??weight);blossom.push(flower);}\n"
+      ],
+      [
+        3302,
+        3356,
+        "    const xyz=[],rgb=[],flex=[],blossom=[];\n"
+      ],
+      [
+        1758,
+        3106,
+        ""
+      ],
+      [
+        740,
+        827,
+        ""
+      ],
+      [
+        340,
+        450,
+        ""
+      ]
+    ]
+  },
+  "art/coast/headland.mjs": {
+    "before": "677b8d86ab04e1efa976af55201de80f1ab8e385",
+    "after": "148650d73c6883aa53aed1d0e69ded1d8c1d19d0",
+    "size": 13879,
+    "reverse": [
+      [
+        10515,
+        12797,
+        "  if(world.harbour.artStudy?.harborLife){\n    // Intertidal groups crest above the actual water, with low, stained\n    // undercuts and sun-bleached shoulders. Keep the ferry channel clear.\n    for(const [z0,off] of [[5350,38],[5245,65],[5162,104],[5040,71],[4820,117],[4330,86],[4200,170]]){\n      for(let i=0;i<4;i++){\n        const z=z0+(random()-.5)*73,x=bank(z)-off-random()*43;\n        const radius=11+random()*29,height=radius*(.26+.27*random());\n        let last;\n        for(const [h,r,tone] of [[-12,.76,'#677b72'],[1,1,'#718477'],[height*.57,.85,'#968e7e'],[height,.36,'#c3b29b']]){\n          const ring=[];\n          for(let j=0;j<10;j++){\n            const a=j*Math.PI/5,spread=r*radius*(.92+.12*Math.sin(3*a+i));\n            ring.push([x+Math.cos(a)*spread*1.4,h+Math.cos(a+i)*height*.12,-z+Math.sin(a)*spread*.67]);\n          }\n          if(last)for(let j=0;j<10;j++){\n            const n=(j+1)%10;quad(last[j],ring[j],ring[n],last[n],tone,.92+random()*.13);\n          }\n          last=ring;\n        }\n        for(let k=1;k<9;k++)tri(last[0],last[k],last[k+1],'#bdae98');\n"
+      ],
+      [
+        9771,
+        10505,
+        "      if(i===0 || i===56)quad(face[0],away[0],away.at(-1),face.at(-1),'#cfbea3');\n      prev=[face,away];\n"
+      ],
+      [
+        9744,
+        9763,
+        ""
+      ],
+      [
+        8476,
+        9734,
+        "        quad(a[0],face[0],away[0],b[0],'#89948d');\n        quad(a.at(-1),b.at(-1),away.at(-1),face.at(-1),'#789268');\n        // Silhouetted coastal scrub in small clumps, growing from the crest.\n        if (i%2===0 && roof>80){\n          const v=face.at(-1), r=10+random()*20, y=v[1]-3;\n          const peak=[v[0]-3,y+8+random()*15,v[2]+r*.2];\n          for(let k=0;k<7;k++){\n            const a=k*Math.PI*2/7,b=(k+1)*Math.PI*2/7;\n            tri([v[0]+r*Math.cos(a),y,v[2]+r*.72*Math.sin(a)],peak,\n              [v[0]+r*Math.cos(b),y,v[2]+r*.72*Math.sin(b)],k%2?'#768966':'#697e59');\n          }\n"
+      ],
+      [
+        7918,
+        8466,
+        "      if(prev){\n        const [a,b]=prev;\n        for(let j=0;j<layers.length-1;j++) {\n          const daylight=.98+.07*Math.cos(18*u+layers[j]*.8)+.018*random();\n          quad(a[j],a[j+1],face[j+1],face[j],strata[j],daylight);\n          quad(b[j],away[j],away[j+1],b[j+1],strata[j],daylight*.89);\n"
+      ],
+      [
+        5948,
+        7910,
+        "    const strata=['#c0b59b','#c2b7a1','#ccc3aa','#c8bda4','#d0c4ac','#c6bfa8',\n      '#d9cbb0','#cec3ac','#d6cab2','#d3c8ae','#d8ceba','#c8c0a7'];\n    let prev=null;\n    for(let i=0;i<=56;i++) {\n      const u=i/56, along=-38+u*765, q=(along-420)/120;\n      const frontZ=archZ-21*Math.sin(u*8)-51*u;\n      const lower=Math.abs(q)<1 ? 172*Math.pow(1-q*q,.56) : -19;\n      const shape=Math.pow(Math.max(0,Math.sin(Math.PI*u)),.48);\n      const roof=Math.max(lower+18,12+shape*(253+44*Math.sin(6*u)+21*Math.sin(17*u)+7*Math.cos(38*u)));\n      const face=[],away=[];\n      for (let j=0;j<layers.length;j++){\n        const h=layers[j], bend=h*(1-h)*(.13*Math.sin(6*u+.6*h)+.12*Math.sin(21*u+3*h));\n        const y=lower+(roof-lower)*(h+bend);\n        const crack=6*Math.cos(32*u+1.6*h)+3*Math.sin(87*u+3*h);\n        const z=frontZ+Math.sin(j*1.2+u*18)*1.5+crack-h*h*14+15*Math.cos(19*u+2*h);\n        // Keep the closing end of the cape on the water side of the bank.\n        const off=50+along+12*Math.sin(u*18);\n        face.push(xyz(off,y,z));\n        const bz=z-45-116*shape;\n        away.push([face[j][0]-18*shape,y+5*h,-bz]);\n"
+      ],
+      [
+        3422,
+        3642,
+        ""
+      ],
+      [
+        2429,
+        2557,
+        ""
+      ]
+    ]
+  },
+  "art/coast/trial.mjs": {
+    "before": "cbc2774bf8250638926fdc91265fbc0392697602",
+    "after": "ded67d8e472455f10dc51d8a60f4d9ad3f7ffcd2",
+    "size": 7637,
+    "reverse": [
+      [
+        5561,
+        5665,
+        "  trial.update=(air,seconds,player)=>{update(air,seconds);activities?.update(seconds,player);};\n"
+      ],
+      [
+        5381,
+        5414,
+        ""
+      ],
+      [
+        4424,
+        4457,
+        ""
+      ]
+    ]
+  },
+  "art/coast/village.mjs": {
+    "before": "ed40291aad8370c06f196dfac2327bca9c9b255d",
+    "after": "3387a944140edfdd4277dc5495fc6111bd907e16",
+    "size": 22977,
+    "reverse": [
+      [
+        19764,
+        22258,
+        ""
+      ],
+      [
+        17586,
+        18027,
+        ""
+      ],
+      [
+        11308,
+        12227,
+        ""
+      ],
+      [
+        9339,
+        9413,
+        "    const rows=10,columns=Math.ceil(D*2/24);\n"
+      ],
+      [
+        8032,
+        8243,
+        "    const tiles=f.use==='fish'?['#924c3a','#ab6148','#ba7054','#c9825d'] :\n      f.use==='hut'?['#4a716f','#638783','#70928c','#587b78'] :\n      (i%2?['#916648','#ae7858','#b88662','#996b51']:['#636f60','#7c8978','#8b9582','#768574']);\n"
+      ],
+      [
+        4085,
+        7651,
+        ""
+      ],
+      [
+        3379,
+        3838,
+        ""
+      ],
+      [
+        3279,
+        3279,
+        "  const harborLife=world.harbour.artStudy?.harborLife;\n"
+      ],
+      [
+        2718,
+        2957,
+        "      geometry.setAttribute('color',new T.Float32BufferAttribute(c,3));\n"
+      ],
+      [
+        1331,
+        1519,
+        "    function quad(a,b,d,e,col) {tri(a,b,d,col);tri(a,d,e,col);}\n"
+      ],
+      [
+        1241,
+        1325,
+        "      if(!colors.has(color)) colors.set(color,new T.Color(color));\n      const rgb=colors.get(color);\n      p.push(...a,...b,...d);\n      for(let i=0;i<3;i++)c.push(rgb.r,rgb.g,rgb.b);\n"
+      ],
+      [
+        920,
+        1209,
+        "    const p=[], c=[];\n"
+      ],
+      [
+        568,
+        625,
+        ""
+      ]
+    ]
+  },
+  "meguru.js": {
+    "before": "f5fc6a4543d14a8d82b8ff345c6d11001e311042",
+    "after": "93ac6427a268e0b0640278a0d9d14cf86a0ca70a",
+    "size": 1114990,
+    "reverse": [
+      [
+        1111506,
+        1114597,
+        "    return { socialSession, computeMapData, prepareExpressions, suspendExpressions: () => expressionView?.suspend(), expressionEvents: expressionView?.session, resetExpressions: () => expressionView?.reset(), mapSpotShown, WORLD_GEOGRAPHY, REGION_FRAME, REGION_LAYER_Y, FRAMED_REGIONS, hasFrame, regionFrame, toGlobal, toLocal, dirToGlobal, dirToLocal, yawToGlobal, yawToLocal, CORRIDOR_STAGE_LEN, CORRIDOR_WAY_FACTOR, worldCorridors, orientCorridor, corridorsFrom, corridorDirection, corridorGraph, findRegionRoute, compassLabel, DISTANT_KIND_OF, DISTANT_RULES, distantFeatures, distantRegistry, distantInView, visibleDistant, CORRIDOR_STAGE_WALK, CORRIDOR_TURN_SPREAD, corridorTurnSpread, CORRIDOR_WIDTH, CORRIDOR_TERRAIN_WIDTH, CORRIDOR_STATE_KEYS, walkCorridorSpecs, walkCorridorSpec, orientWalkCorridor, corridorHeadingAt, corridorStageAt, corridorMode, makeCorridorState, corridorEnterState, corridorExitPose, CONTINUOUS_WALK_ALLOWLIST, continuousWalkMode, corridorDistantBlend, CORRIDOR_COVER_SKIP, corridorCoverSkip, CORRIDOR_PRELOAD, CORRIDOR_PRELOAD_LEAD, CORRIDOR_PRELOAD_STATES, corridorPreloadAction, CORRIDOR_REGION_LOOK, CORRIDOR_REGION_TERRAIN, CORRIDOR_END_MIX, corridorStageLook, corridorSceneryEmojis, createCorridorWalk, worldMapPalette, worldMapLayout, drawWorldMap, WMAP_BOUNDS, worldMapSide, worldMapShape, worldTier1, worldCountable, worldMapData, seedWorldRegions, worldLinksFrom, WORLD_PROGRESS_WEIGHT, spotDiscoveryLevel, WORLDS, WORLD_STYLE, HABITAT, NORMAL_REGIONS, RULES, PATH_HALF, CAM_PROFILES, sampleGroundDetails, shoreX, harbourDeckY, SCENERY_FAUNA, isFaunaEmoji, sceneryPools, auditSceneryFauna, auditSceneryCharacters, characterEmojiMap, SCENERY_CHARACTER_ALLOW, SPOT_STATUE_ALLOW, SCENERY_LINES, moodAt, buildRegistry, auditRegistry, auditScenery, sceneryEmojis, EMOJI_MIST, emojiMistFactor, EMOJI_VARY, emojiVary, RIVERMIST_STOPS, NIGHT_LIFT, LEAF_NIGHT, HORIZON_HAZE, LANDMARK_NEAR, landmarkNearAlpha, buildWorld, buildWorldSteps, worldLayers, STRUCT_ROLE, AREA_ROLE, SPOT_PROP_STRUCT, RENDER_TUNING, OCCLUDER_BOX, OCCLUDER_SHIFT, OCCLUDER_LAYERS, SWAY_AMOUNT, companionsOf, partyFormationSlots, PARTY_LOD, partyLod, talkLine, updateActor, wantActivity, spotLife, routeTo, goalFor, stepDistant, lifeTraits, RESIDENT_EMOTIONS, applyReaction, syncExpression, residentExpression, EXPRESSION_QA_RESIDENTS, expressionQaRegistry, LIFE, REGION_LIFE, SPOT_LIFE, TIME_LIFE, WEATHER_LIFE, createSimulation, createCanvasRenderer, start, pathKey, segKey, MARK_SIGHT, seedMapRecords, mapPalette, mapLayout, drawMap, openMapScreen, reachableSpots, pathSegments, nearestPath, onPath, facingOf, spriteFor, wrapAngle, COLLIDER, COLLIDER_ROLE, colliderOf, buildObstacles, buildCollisionGrid, collidersAt, resolveObstacles, collidesAt, penetrationAt, colliderPenetration, moveWithCollision, clampToWorld, standClear, STAND_CLEAR, setRandom, reenterDetail, TRANSITION, transitionPlan, transitionPhaseAt, transitionCover, wayBetween, regionGates, resolveGate, GATE_PICK, WORLD_THEME, WORLD_MOTION, WORLD_SPACE, REGION_LINE, SKY_OVERRIDE, GEO_AREA, GEO_ASPECT,\n"
+      ],
+      [
+        1107945,
+        1108590,
+        ""
+      ],
+      [
+        1107749,
+        1107915,
+        "          title: () => landscape ? '森と農村のちず' : `${plainLabel(sim.world.regionId)}の ちず`,\n"
+      ],
+      [
+        1106295,
+        1107169,
+        ""
+      ],
+      [
+        1104824,
+        1105021,
+        "        guide.textContent = Math.hypot(dx, dz) < 120 ? destination.label + 'に到着' : arrow + ' ' + destination.label;\n"
+      ],
+      [
+        1103990,
+        1104599,
+        "        const dx = destination.x - sim.player.x, dz = destination.z - sim.player.z;\n"
+      ],
+      [
+        1082458,
+        1082555,
+        ""
+      ],
+      [
+        1081434,
+        1081517,
+        ""
+      ],
+      [
+        1081036,
+        1081161,
+        ""
+      ],
+      [
+        1078105,
+        1078716,
+        "            spotEl.textContent = weight < .32 ? 'こならの森' : weight > .68 ? '丘の農村' : '森と牧草地のあいだ';\n"
+      ],
+      [
+        1078009,
+        1078009,
+        "          updateGuide();\n"
+      ],
+      [
+        1077914,
+        1077978,
+        ""
+      ],
+      [
+        987333,
+        987611,
+        "      const sim = createSimulation({ landscape, socialSession, regionId: regionId0, locality, discovered: typeof S.discoveredSpots === 'function' ? S.discoveredSpots(regionId0) : [],\n"
+      ],
+      [
+        984439,
+        984684,
+        "      const close = () => { if (!box.parentNode) return; box.parentNode.removeChild(box); if (typeof window !== 'undefined') window.removeEventListener('resize', onResize); if (hooks.onClose) hooks.onClose(); };\n"
+      ],
+      [
+        972366,
+        974656,
+        ""
+      ],
+      [
+        936309,
+        937038,
+        ""
+      ],
+      [
+        534658,
+        534915,
+        "        world = buildWorld(regionId, registry, { locality: opts.locality != null ? opts.locality : init.locality, world3d: init.world3d, landscape: init.landscape });   // world3d: テストだけ(ふだんは フラグ)\n"
+      ],
+      [
+        504976,
+        505179,
+        ""
+      ],
+      [
+        497649,
+        498149,
+        ""
+      ],
+      [
+        496638,
+        497229,
+        ""
+      ],
+      [
+        395154,
+        396198,
+        ""
+      ],
+      [
+        392118,
+        392223,
+        "      let base = opts.landscape ? woodlandMeadow() : WORLDS[regionId] || WORLDS.home;\n"
+      ],
+      [
+        391194,
+        391396,
+        ""
+      ],
+      [
+        390892,
+        391126,
+        "      for(let i=0;i<690;i++){\n        const x=(hrand('wood-x'+i)*2-1)*world.halfW,z=85+hrand('wood-z'+i)*(world.len-170);\n"
+      ],
+      [
+        389092,
+        390681,
+        ""
+      ],
+      [
+        387498,
+        388216,
+        "    function woodlandMeadow() {\n      return { ...WORLDS.forest, halfW: 1400, len: 2200, terrain: null,\n"
+      ],
+      [
+        386061,
+        386252,
+        "        ground: world.ground, terrain: world.terrain || null, streaming: L.streaming,\n"
+      ],
+      [
+        378318,
+        378496,
+        "        artStudy.shadeTrees=[{x:1270,z:5395,h:412},{x:1165,z:5510,h:439},{x:1250,z:4780,h:363}];\n"
+      ],
+      [
+        378048,
+        378263,
+        ""
+      ],
+      [
+        377662,
+        377914,
+        "        const yaw=-124*Math.PI/180;\n        const stall=artStudy.marketStall={x:1045,z:5060,yaw};\n"
+      ],
+      [
+        376230,
+        376323,
+        "        room('hut','海の家',spot('hut').x+45,spot('hut').z+65,3.4,2.8,'#427f89','hut'),\n"
+      ],
+      [
+        320929,
+        321018,
+        ""
+      ],
+      [
+        318958,
+        320888,
+        ""
+      ]
+    ]
+  },
+  "meguru-3d.mjs": {
+    "before": "4b9efa2899802a53ae727164d7f2203acaa743eb",
+    "after": "77730cbcda43ecaed1a9c04a55177646553ccf06",
+    "size": 218228,
+    "reverse": [
+      [
+        217015,
+        217295,
+        ""
+      ],
+      [
+        213451,
+        213894,
+        ""
+      ],
+      [
+        212176,
+        212266,
+        ""
+      ],
+      [
+        211173,
+        211397,
+        "      const region = islandShore ? 'sea' : air?.region || world.regionId;\n"
+      ],
+      [
+        210649,
+        210716,
+        "    for (const x of b.disposables) if (x && x.dispose) x.dispose();\n"
+      ],
+      [
+        210358,
+        210433,
+        "    for (const m of b.ghostTint.values()) m.dispose(); b.ghostTint.clear();\n"
+      ],
+      [
+        210166,
+        210246,
+        "    if (charPresenter) charPresenter.reset();\n    for (const m of b.actors.values()) { b.sc.remove(m); m.material.dispose(); }\n"
+      ],
+      [
+        209728,
+        210028,
+        "  function disposeScene(b) {\n"
+      ],
+      [
+        204794,
+        204951,
+        "    const floor=harborLife ? 1 : 1.5;\n    if (med > (harborLife ? 34 : 22) && dpr > floor + 1e-6) { const nd = Math.max(floor, dpr - 0.25); renderer.setPixelRatio(nd); renderer.setSize(W, H, false); diag.dprSteps.push(nd); }\n"
+      ],
+      [
+        204589,
+        204682,
+        "    if (!diag.adaptive || gapsA.length < (harborLife ? 36 : 90)) return;\n"
+      ],
+      [
+        204357,
+        204522,
+        "    if (lastNow3) { const g = now - lastNow3; if (g > 50 && g < 1000) diag.longFrames++; if (g < 250) gapsA.push(g); }\n"
+      ],
+      [
+        191723,
+        192601,
+        "    renderer.render(scene, camera);\n"
+      ],
+      [
+        186935,
+        188837,
+        ""
+      ],
+      [
+        175437,
+        175910,
+        ""
+      ],
+      [
+        174789,
+        175141,
+        "      built.coast?.update?.(air,built.atmosphere.clock.value,view.player);\n"
+      ],
+      [
+        169637,
+        170556,
+        "    if (sceneOf !== world) { if (built) disposeScene(built); renderer.renderLists.dispose(); built = buildWorldScene(world); scene = built.sc; sceneOf = world; renderer.compile(scene, camera); gapsA.length = 0; lastNow3 = 0; }   // shader は 入る ときに ぜんぶ 組む(あるいて いる とちゅうで つまずかない)。古い scene の ghost・キャラも ここで すてる(v2 F2)\n"
+      ],
+      [
+        166852,
+        167248,
+        ""
+      ],
+      [
+        161026,
+        161557,
+        "    return { coast, roomRoofs, ferry, leaves: atmosphere ? createLeafFall(THREE, sc, keep) : null, atmosphere, climate, roofSnow, aquatic, livingClock, homeCars, homeWheels, homeWindowMaterial:MAT.homewindowwpanel, rid: world.regionId, motion: world.motion || null, sc, hemi, sun, amb, meshes, boards, actorGeo, shadows, actors: new Map(), disposables, objects: count, lastYaw: null, seasonKey: null, refreshGround, water, waterAnim,\n"
+      ],
+      [
+        159958,
+        160068,
+        "            const mapSize=coast.harborLife && renderer.getPixelRatio()<=1.4 ? 512 : 768;\n"
+      ],
+      [
+        159072,
+        159879,
+        ""
+      ],
+      [
+        158331,
+        158431,
+        "          coast.scenery=composeCoast(THREE,sc,world,M,terr,keep,objects,ferry,atmosphere);\n"
+      ],
+      [
+        157743,
+        157833,
+        "      const coastalDpr=world.harbour.artStudy.harborLife ? 1.16 : 1.4;\n"
+      ],
+      [
+        146181,
+        146521,
+        ""
+      ],
+      [
+        139627,
+        139689,
+        ""
+      ],
+      [
+        139049,
+        139208,
+        "        water.meshes.push(stripMesh(streamStripData(st.pts, bed, terr.sample), bankMat, river ? 'water:bank' : 'water:creekbed'));\n"
+      ],
+      [
+        135640,
+        137979,
+        "      const streamMat = keep(new THREE.MeshPhongMaterial({ vertexColors: true, map: streamTex, transparent: true, opacity: 0.86, shininess: 60, specular: '#cfe6ff', depthWrite: false, side: THREE.DoubleSide }));\n"
+      ],
+      [
+        133154,
+        133254,
+        ""
+      ],
+      [
+        117607,
+        118782,
+        ""
+      ],
+      [
+        115865,
+        116001,
+        ""
+      ],
+      [
+        112702,
+        112762,
+        ""
+      ],
+      [
+        105869,
+        106140,
+        "      board: up(new THREE.BoxGeometry(1, 1, 0.12)), mound: keep(ruggedMound()), box: up(noBottom(new THREE.BoxGeometry(2, 1, 2))), roof4: up(new THREE.ConeGeometry(1, 1, 4)), roof6: up(new THREE.ConeGeometry(1, 1, 6)), roof8: up(new THREE.ConeGeometry(1, 1, 8)),\n"
+      ],
+      [
+        103865,
+        104144,
+        "      trunk2: up(new THREE.CylinderGeometry(0.5, 1, 1, 7, 1, true)), crownSmall: keep(new THREE.IcosahedronGeometry(1, 0)), kelpblade: up(kelpBladeGeometry()), frond: keep(frondGeometry()), palmLeaf: keep(palmLeafGeometry(coastalScale)),\n"
+      ],
+      [
+        103535,
+        103734,
+        "      trunk: up(new THREE.CylinderGeometry(0.72, 1, 1, 7, 1, true)), cone: up(new THREE.ConeGeometry(1, 1, 8)), crown: keep(new THREE.IcosahedronGeometry(1, 1)),\n"
+      ],
+      [
+        102704,
+        102778,
+        "    tuft.count = marks.length;tuft.visible=!panorama; sc.add(tuft);\n"
+      ],
+      [
+        102087,
+        102136,
+        "      bm.count = bumps.length; sc.add(bm);\n"
+      ],
+      [
+        100824,
+        101082,
+        "    if (patch) { areas.forEach((a, i) => { tmp.position.set(a.x, 0.3, -a.z); tmp.rotation.set(0, a.ang || 0, 0); tmp.scale.set(a.w / 2, 1, a.h / 2); tmp.updateMatrix(); patch.setMatrixAt(i, tmp.matrix); }); patch.count = areas.length; sc.add(patch); }\n"
+      ],
+      [
+        100248,
+        100416,
+        "    pads.count = land.length; pads.visible=!panorama; pads.userData.softwareSurface=-2;road.userData.softwareSurface=-2;sc.add(pads);\n"
+      ],
+      [
+        99165,
+        99269,
+        "    road.count = pieces.length; road.visible=!panorama; sc.add(road);\n"
+      ],
+      [
+        98218,
+        98370,
+        ""
+      ],
+      [
+        94062,
+        94476,
+        ""
+      ],
+      [
+        83278,
+        83298,
+        "    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(keepTri, 3)); g.computeVertexNormals();\n    return g;\n"
+      ],
+      [
+        83201,
+        83260,
+        "    const keepTri = []; for (let f = 0; f < pos.count; f += 3) if (!(pos.getY(f) < -0.15 && pos.getY(f + 1) < -0.15 && pos.getY(f + 2) < -0.15)) for (let k = 0; k < 3; k++) keepTri.push(pos.getX(f + k), pos.getY(f + k), pos.getZ(f + k));\n"
+      ],
+      [
+        82683,
+        82729,
+        "  function ruggedMound() {\n"
+      ],
+      [
+        68595,
+        68819,
+        "  renderer = o.home && !webgl2Available(doc) ? createSoftwareRenderer(gl) : new THREE.WebGLRenderer({ canvas: gl, antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: false });\n"
+      ],
+      [
+        68222,
+        68267,
+        ""
+      ],
+      [
+        67808,
+        67956,
+        ""
+      ],
+      [
+        67460,
+        67603,
+        "  let lost = false;\n  const onContextLost = (e) => { e.preventDefault(); lost = true; onLost(); };\n"
+      ],
+      [
+        66566,
+        66588,
+        ""
+      ],
+      [
+        66233,
+        66524,
+        ""
+      ],
+      [
+        49869,
+        50461,
+        ""
+      ],
+      [
+        49196,
+        49496,
+        "  const surfaceY = (x, z) => { if(homePartition)return homePartitionHeight(homePartition,x,z); const g = sample(x, z), sd = sDist(x, z), b = sd.d < sd.w + 75 ? streamBedY(sd.d, sd.w, sd.river, sd.ditch) : null; return b == null ? g : Math.max(g, b); };\n"
+      ],
+      [
+        48590,
+        49119,
+        "  const sample = (x, z) => { const fx = Math.max(0, Math.min(nx - 1e-6, (x - x0) / cell)), fz = Math.max(0, Math.min(nz - 1e-6, (z - z0) / cell)), i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j, k = j * (nx + 1) + i; if(world.homeHabitat || world.harbour?.artStudy?.panorama)return u+v<=1?H[k]*(1-u-v)+H[k+1]*u+H[k+nx+1]*v:H[k+1]*(1-v)+H[k+nx+2]*(u+v-1)+H[k+nx+1]*(1-u); return H[k] * (1 - u) * (1 - v) + H[k + 1] * u * (1 - v) + H[k + nx + 1] * (1 - u) * v + H[k + nx + 2] * u * v; };\n"
+      ],
+      [
+        47447,
+        48073,
+        ""
+      ],
+      [
+        42539,
+        43093,
+        "  const sDist = (x, z) => { let best = { d: Infinity, w: 0, river: false, ditch: false }; for (const st of streams) for (let i = 0; i < st.pts.length - 1; i++) { const a = st.pts[i], b = st.pts[i + 1], dx = b.x - a.x, dz = b.z - a.z, L2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / L2)), d = Math.hypot(x - a.x - dx * t, z - a.z - dz * t); if (d < best.d) best = { d, w: a.w + (b.w - a.w) * t, river: st.kind === 'river', ditch: st.kind === 'ditch' }; } return best; };\n"
+      ],
+      [
+        40206,
+        40382,
+        "  const lo = world.minX != null ? world.minX : -world.halfW, hi = world.maxX != null ? world.maxX : world.halfW, pad = 400, cell = TERRAIN_CELL;\n"
+      ],
+      [
+        32883,
+        40069,
+        ""
+      ],
+      [
+        15420,
+        15500,
+        ""
+      ],
+      [
+        15054,
+        15278,
+        ""
+      ],
+      [
+        1839,
+        2724,
+        ""
+      ]
+    ]
+  },
+  "index.html": {
+    "before": "72afe22f143ee5a40031fa7fab222b1d529a284d",
+    "after": "50d8fc108d17e1056e6d5b06c40437c36e2a3270",
+    "size": 73934,
+    "reverse": [
+      [
+        71489,
+        71540,
+        "  <script src=\"meguru.js?v=2ffc5a4cfecb\"></script>\n"
+      ],
+      [
+        71343,
+        71427,
+        "  <template id=\"meguru3dModule\" data-src=\"meguru-3d.mjs?v=65160098290b\"></template>\n"
+      ]
+    ]
+  },
+  "tools/pages/allowlist.json": {
+    "before": "0d5eb1bf77514ea990a50802c6d778c8b33d190c",
+    "after": "d2fd038c629e519092b2b829689db5c88edbd041",
+    "size": 332742,
+    "reverse": [
+      [
+        330650,
+        331847,
+        "    \"art/coast/village.mjs\": \"bce3a108285dc226a45d4247d31cf67e7474de464ad89f50037149b7d7fb56d3\",\n    \"art/coast/panorama.mjs\": \"91c8613f6a95e58e21a7a3eef676fa271875800621ce73451c8ff5b9e416cfe8\",\n    \"art/coast/headland.mjs\": \"96eba4113bc07a98c8d6bf50bcfc8e6452ed30627ae521b39b04c59ddd98e359\",\n    \"art/coast/groves.mjs\": \"4661050a0a89ec70db9ea0cfb7ca4fc79a271b58a36740391a65258546a16372\",\n    \"art/coast/market-pavilion.mjs\": \"20586e2b35622377ff86b16ba2e04ff2308b8bdf4eb1024004bbf49f41d6d9d9\",\n    \"art/coast/shore-life.mjs\": \"3c01c6b2c6e8e0533b1670c3ae045eaefdf831d75e8f90d11a152e9865536a33\"\n"
+      ],
+      [
+        330213,
+        330407,
+        "    \"art/coast/trial.mjs\": \"66aa63285caa53d915c59003fc278260d590360bc374e1f7d3648bc6c1fbcfe7\",\n    \"art/coast/foreshore.mjs\": \"fb647e3938397856feb161c7f3eb213b254a42b8b6916d402b745404b2e073bc\",\n"
+      ],
+      [
+        295254,
+        295428,
+        "    \"meguru-3d.mjs\": \"65160098290bb769319e77aa51e4cc15e77bff5ae0214036ea63ca1c20cc0223\",\n    \"meguru.js\": \"2ffc5a4cfecb9e70ea5551a51f63d12d6f2a62909de239100bd665fc7e2a88b1\",\n"
+      ],
+      [
+        294514,
+        294600,
+        "    \"index.html\": \"14f054f1e5a7abffe934eac33834410aad064490237cb6679b8ba4ee3fe4e396\",\n"
+      ],
+      [
+        286415,
+        286746,
+        "    \"art/coast/surfaces/limestone-grain.webp\"\n"
+      ]
+    ]
+  }
+}

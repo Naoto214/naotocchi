@@ -1,0 +1,75 @@
+{
+  "runtime": "local Sites worker v38, compared with preflight before terminal packing",
+  "pathsCompared": 4873,
+  "oldPathCount": 4873,
+  "sortedPathSha256": "5fffbd63a089d716d0e6a7c96ca709fadb375142bf03bd7da3810dd3e57512e0",
+  "identicalSet": true,
+  "archivedAudioAndVideos": 64,
+  "historicalAudio": 38,
+  "historicalVideos": 26,
+  "newVideo": {
+    "bytes": 111488,
+    "sha256": "68ac2d6822fe47b19dec487cd7dfe2de5353339b6f906cb3c3bfa3e7a54e2174",
+    "mime": "video/mp4"
+  },
+  "newVideoSourceByteIdentical": true,
+  "requestsPerRelease": {
+    "files": 65,
+    "HEAD": 65,
+    "full": 65,
+    "partial": 195,
+    "invalid": 65
+  },
+  "totalPicturesInPreflight": 181,
+  "unchangedPictures": 179,
+  "changedPictures": [
+    "/evidence/expedition-harbor-v38.webp",
+    "/evidence/expedition-market-current.webp"
+  ],
+  "missingPictures": [],
+  "newPictures": [],
+  "workerBytes": 66909166,
+  "privateDeployment": {
+    "siteVersion": 38,
+    "siteSource": "2cbaeabe26d86dfcec427e011e6c02fd2089e5e1",
+    "gameRuntime": "414c8396938fda3d08d8fd8f583f2a5b5e78bb7f",
+    "status": "succeeded",
+    "audience": {
+      "owner": 1,
+      "externalVisitors": 0,
+      "groups": 0
+    },
+    "anonymousStatus": {
+      "/expedition/": 401,
+      "/evidence/expedition-rockpool.mp4": 401
+    }
+  },
+  "regionEntrances": {
+    "runtime": "414c8396",
+    "method": "Open each gallery entrance in the built worker with upstream disabled, and inspect its initial game save. Rendering is tested separately at the coast.",
+    "entrances": [
+      "home",
+      "sea",
+      "forest",
+      "river_lake",
+      "countryside",
+      "city",
+      "mountain",
+      "snow",
+      "desert",
+      "jungle",
+      "deepsea",
+      "star_stop",
+      "memory_lake"
+    ]
+  },
+  "chromiumStartup": {
+    "requests": 261,
+    "httpError": {
+      "status": 404,
+      "path": "/favicon.ico"
+    },
+    "pageErrors": 0,
+    "end": "Three seconds after talking to the cook"
+  }
+}

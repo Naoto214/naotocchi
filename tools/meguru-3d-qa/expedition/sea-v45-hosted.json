@@ -1,0 +1,84 @@
+{
+  "version": 45,
+  "gameRevision": "7c1baf4496d596ed3fcc5bda27beaf88f5a6c271",
+  "ownerOnly": {
+    "permittedAccounts": 1,
+    "groups": 0,
+    "externalInvites": 0,
+    "unsignedHttpResponses": [
+      401,
+      401,
+      401,
+      401,
+      401
+    ]
+  },
+  "verifiedEntrances": [
+    "tackle-shop",
+    "keepers-light",
+    "skewer-fire",
+    "crossfoot",
+    "supper-window",
+    "shore-baskets",
+    "shore-bench"
+  ],
+  "identicalFootstepRecordings": 6,
+  "identicalVersion44ModulesCheckedOnline": 4,
+  "checklistOpened": true,
+  "archivedSleepSheets": 31,
+  "seasonalStartPresets": [
+    "dawn-quay",
+    "dune-blossoms",
+    "night-supper"
+  ],
+  "galleryHttpStatus": 200,
+  "engines": {
+    "chromium": {
+      "profile": "iPhone 13 viewport in a desktop browser engine",
+      "input": "touch via Chromium DevTools",
+      "selectedScene": "beach-door",
+      "matchedGameFiles": 21,
+      "walking": [
+        {
+          "edition": 45,
+          "distance": 56.4,
+          "openedBagAndDex": true
+        },
+        {
+          "edition": 40,
+          "distance": 59.1,
+          "openedBagAndDex": false
+        }
+      ],
+      "rangedVideoBytes": 64,
+      "pageErrors": 0
+    },
+    "webkit": {
+      "profile": "iPhone 13 viewport in a desktop browser engine",
+      "input": "pointer on movement pad and taps on actions",
+      "selectedScene": "beach-door",
+      "matchedGameFiles": 21,
+      "walking": [
+        {
+          "edition": 45,
+          "distance": 40.3,
+          "openedBagAndDex": true
+        },
+        {
+          "edition": 40,
+          "distance": 40.3,
+          "openedBagAndDex": false
+        }
+      ],
+      "rangedVideoBytes": 64,
+      "pageErrors": 0,
+      "marketAndFerry": {
+        "purchased": "アジ",
+        "tickets": 1,
+        "reopenedOnIsland": true,
+        "reopenedOnMainland": true,
+        "reloaded": true
+      }
+    }
+  }
+}

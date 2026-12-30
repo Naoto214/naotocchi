@@ -1,0 +1,528 @@
+{
+  "source": "b4991cf6",
+  "method": "Exact in-game WebGL RGBA8 framebuffer comparison at five posed viewpoints. Same instantaneous simulation state. Render actual packed, replace only emitted packed normal attribute references with originals, restore actual, hide the packed batches as a coverage control. Shadow map frozen during synchronous comparisons. Source checked and debug references wired before final packing; report has no iPhone hardware or timing measurements.",
+  "host": "linux",
+  "driRenderDevice": false,
+  "views": {
+    "front": {
+      "width": 392,
+      "height": 374,
+      "realPackedBatches": 17,
+      "sourceBytes": 867888,
+      "actualPackedBytes": 433944,
+      "calls": [
+        110,
+        110,
+        110
+      ],
+      "triangles": [
+        152765,
+        152765,
+        152765
+      ],
+      "drawnPackedMeshes": [
+        {
+          "coast:lantern-glass": 1,
+          "coast:market-catch": 1,
+          "coast:market-cedar": 1,
+          "coast:market-fittings": 1,
+          "coast:market-hall-timber": 1,
+          "coast:market-lanterns": 1,
+          "coast:market-noren": 1,
+          "coast:market-serving-hand": 1,
+          "coast:market-slate": 1,
+          "coast:market-working-bream": 1,
+          "coast:port-facades": 1,
+          "coast:roof-fishmarket": 1,
+          "coast:roof-portHome": 1
+        },
+        {
+          "coast:lantern-glass": 1,
+          "coast:market-catch": 1,
+          "coast:market-cedar": 1,
+          "coast:market-fittings": 1,
+          "coast:market-hall-timber": 1,
+          "coast:market-lanterns": 1,
+          "coast:market-noren": 1,
+          "coast:market-serving-hand": 1,
+          "coast:market-slate": 1,
+          "coast:market-working-bream": 1,
+          "coast:port-facades": 1,
+          "coast:roof-fishmarket": 1,
+          "coast:roof-portHome": 1
+        },
+        {
+          "coast:lantern-glass": 1,
+          "coast:market-catch": 1,
+          "coast:market-cedar": 1,
+          "coast:market-fittings": 1,
+          "coast:market-hall-timber": 1,
+          "coast:market-lanterns": 1,
+          "coast:market-noren": 1,
+          "coast:market-serving-hand": 1,
+          "coast:market-slate": 1,
+          "coast:market-working-bream": 1,
+          "coast:port-facades": 1,
+          "coast:roof-fishmarket": 1,
+          "coast:roof-portHome": 1
+        }
+      ],
+      "sourceVsPacked": {
+        "changed": 5,
+        "aboveOne": 0,
+        "alpha": 0,
+        "maxRGB": 1,
+        "meanRGB8": 1.13681836370912e-05
+      },
+      "packedControl": {
+        "changed": 0,
+        "aboveOne": 0,
+        "alpha": 0,
+        "maxRGB": 0,
+        "meanRGB8": 0
+      },
+      "hiddenObjectsControl": {
+        "changed": 24420,
+        "aboveOne": 24368,
+        "alpha": 0,
+        "maxRGB": 226,
+        "meanRGB8": 8.050251918949398
+      },
+      "glError": 0,
+      "camera": [
+        1162.6367931768582,
+        163.74515608666673,
+        -5638.53079635234
+      ],
+      "near": 20,
+      "player": [
+        900,
+        5290
+      ],
+      "cameraYaw": -2.4958208303518914,
+      "cameraPitch": -0.055
+    },
+    "reverse": {
+      "width": 392,
+      "height": 374,
+      "realPackedBatches": 17,
+      "sourceBytes": 867888,
+      "actualPackedBytes": 433944,
+      "calls": [
+        87,
+        87,
+        87
+      ],
+      "triangles": [
+        141860,
+        141860,
+        141860
+      ],
+      "drawnPackedMeshes": [
+        {
+          "coast:lantern-glass": 1,
+          "coast:market-catch": 1,
+          "coast:market-cedar": 1,
+          "coast:market-fittings": 1,
+          "coast:market-hall-timber": 1,
+          "coast:market-lanterns": 1,
+          "coast:market-noren": 1,
+          "coast:market-slate": 1,
+          "coast:port-facades": 1,
+          "coast:roof-capeHome": 1,
+          "coast:roof-fishmarket": 1
+        },
+        {
+          "coast:lantern-glass": 1,
+          "coast:market-catch": 1,
+          "coast:market-cedar": 1,
+          "coast:market-fittings": 1,
+          "coast:market-hall-timber": 1,
+          "coast:market-lanterns": 1,
+          "coast:market-noren": 1,
+          "coast:market-slate": 1,
+          "coast:port-facades": 1,
+          "coast:roof-capeHome": 1,
+          "coast:roof-fishmarket": 1
+        },
+        {
+          "coast:lantern-glass": 1,
+          "coast:market-catch": 1,
+          "coast:market-cedar": 1,
+          "coast:market-fittings": 1,
+          "coast:market-hall-timber": 1,
+          "coast:market-lanterns": 1,
+          "coast:market-noren": 1,
+          "coast:market-slate": 1,
+          "coast:port-facades": 1,
+          "coast:roof-capeHome": 1,
+          "coast:roof-fishmarket": 1
+        }
+      ],
+      "sourceVsPacked": {
+        "changed": 18,
+        "aboveOne": 0,
+        "alpha": 0,
+        "maxRGB": 1,
+        "meanRGB8": 4.319909782094656e-05
+      },
+      "packedControl": {
+        "changed": 0,
+        "aboveOne": 0,
+        "alpha": 0,
+        "maxRGB": 0,
+        "meanRGB8": 0
+      },
+      "hiddenObjectsControl": {
+        "changed": 36312,
+        "aboveOne": 36307,
+        "alpha": 0,
+        "maxRGB": 179,
+        "meanRGB8": 10.801177289097458
+      },
+      "glError": 0,
+      "camera": [
+        637.3632068231419,
+        160.9075831335183,
+        -4941.46920364766
+      ],
+      "near": 20,
+      "player": [
+        900,
+        5290
+      ],
+      "cameraYaw": 0.6457718232379019,
+      "cameraPitch": -0.055
+    },
+    "loading": {
+      "width": 392,
+      "height": 374,
+      "realPackedBatches": 17,
+      "sourceBytes": 867888,
+      "actualPackedBytes": 433944,
+      "calls": [
+        94,
+        94,
+        94
+      ],
+      "triangles": [
+        140394,
+        140394,
+        140394
+      ],
+      "drawnPackedMeshes": [
+        {
+          "coast:lantern-glass": 1,
+          "coast:market-catch": 1,
+          "coast:market-cedar": 1,
+          "coast:market-fittings": 1,
+          "coast:market-hall-timber": 1,
+          "coast:market-lanterns": 1,
+          "coast:market-noren": 1,
+          "coast:market-serving-hand": 1,
+          "coast:market-slate": 1,
+          "coast:market-working-bream": 1,
+          "coast:port-facades": 1,
+          "coast:roof-capeHome": 1,
+          "coast:roof-fishmarket": 1
+        },
+        {
+          "coast:lantern-glass": 1,
+          "coast:market-catch": 1,
+          "coast:market-cedar": 1,
+          "coast:market-fittings": 1,
+          "coast:market-hall-timber": 1,
+          "coast:market-lanterns": 1,
+          "coast:market-noren": 1,
+          "coast:market-serving-hand": 1,
+          "coast:market-slate": 1,
+          "coast:market-working-bream": 1,
+          "coast:port-facades": 1,
+          "coast:roof-capeHome": 1,
+          "coast:roof-fishmarket": 1
+        },
+        {
+          "coast:lantern-glass": 1,
+          "coast:market-catch": 1,
+          "coast:market-cedar": 1,
+          "coast:market-fittings": 1,
+          "coast:market-hall-timber": 1,
+          "coast:market-lanterns": 1,
+          "coast:market-noren": 1,
+          "coast:market-serving-hand": 1,
+          "coast:market-slate": 1,
+          "coast:market-working-bream": 1,
+          "coast:port-facades": 1,
+          "coast:roof-capeHome": 1,
+          "coast:roof-fishmarket": 1
+        }
+      ],
+      "sourceVsPacked": {
+        "changed": 4,
+        "aboveOne": 0,
+        "alpha": 0,
+        "maxRGB": 1,
+        "meanRGB8": 9.09454690967296e-06
+      },
+      "packedControl": {
+        "changed": 0,
+        "aboveOne": 0,
+        "alpha": 0,
+        "maxRGB": 0,
+        "meanRGB8": 0
+      },
+      "hiddenObjectsControl": {
+        "changed": 49461,
+        "aboveOne": 49449,
+        "alpha": 0,
+        "maxRGB": 213,
+        "meanRGB8": 16.40768125431991
+      },
+      "glError": 0,
+      "camera": [
+        1129.0778204984204,
+        159.99291083863483,
+        -4412.937094447846
+      ],
+      "near": 20,
+      "player": [
+        1041.6985267785722,
+        4840.50774377406
+      ],
+      "cameraYaw": -0.20158647675629932,
+      "cameraPitch": -0.055
+    },
+    "hall": {
+      "width": 392,
+      "height": 374,
+      "realPackedBatches": 17,
+      "sourceBytes": 867888,
+      "actualPackedBytes": 433944,
+      "calls": [
+        89,
+        89,
+        89
+      ],
+      "triangles": [
+        144257,
+        144257,
+        144257
+      ],
+      "drawnPackedMeshes": [
+        {
+          "coast:lantern-glass": 1,
+          "coast:market-catch": 1,
+          "coast:market-cedar": 1,
+          "coast:market-fittings": 1,
+          "coast:market-hall-timber": 1,
+          "coast:market-lanterns": 1,
+          "coast:market-noren": 1,
+          "coast:market-slate": 1,
+          "coast:port-facades": 1,
+          "coast:roof-capeHome": 1,
+          "coast:roof-fishmarket": 1
+        },
+        {
+          "coast:lantern-glass": 1,
+          "coast:market-catch": 1,
+          "coast:market-cedar": 1,
+          "coast:market-fittings": 1,
+          "coast:market-hall-timber": 1,
+          "coast:market-lanterns": 1,
+          "coast:market-noren": 1,
+          "coast:market-slate": 1,
+          "coast:port-facades": 1,
+          "coast:roof-capeHome": 1,
+          "coast:roof-fishmarket": 1
+        },
+        {
+          "coast:lantern-glass": 1,
+          "coast:market-catch": 1,
+          "coast:market-cedar": 1,
+          "coast:market-fittings": 1,
+          "coast:market-hall-timber": 1,
+          "coast:market-lanterns": 1,
+          "coast:market-noren": 1,
+          "coast:market-slate": 1,
+          "coast:port-facades": 1,
+          "coast:roof-capeHome": 1,
+          "coast:roof-fishmarket": 1
+        }
+      ],
+      "sourceVsPacked": {
+        "changed": 1,
+        "aboveOne": 0,
+        "alpha": 0,
+        "maxRGB": 1,
+        "meanRGB8": 2.27363672741824e-06
+      },
+      "packedControl": {
+        "changed": 0,
+        "aboveOne": 0,
+        "alpha": 0,
+        "maxRGB": 0,
+        "meanRGB8": 0
+      },
+      "hiddenObjectsControl": {
+        "changed": 94209,
+        "aboveOne": 94208,
+        "alpha": 0,
+        "maxRGB": 224,
+        "meanRGB8": 29.46783031394376
+      },
+      "glError": 0,
+      "camera": [
+        1254.7025464024239,
+        209.0849411472257,
+        -4591.536677396811
+      ],
+      "near": 20,
+      "player": [
+        1276.5,
+        5012.5
+      ],
+      "cameraYaw": 0.05173373278509932,
+      "cameraPitch": 0.06
+    },
+    "quay": {
+      "width": 392,
+      "height": 374,
+      "realPackedBatches": 17,
+      "sourceBytes": 867888,
+      "actualPackedBytes": 433944,
+      "calls": [
+        125,
+        125,
+        125
+      ],
+      "triangles": [
+        170997,
+        170997,
+        170997
+      ],
+      "drawnPackedMeshes": [
+        {
+          "coast:lantern-glass": 1,
+          "coast:market-catch": 1,
+          "coast:market-cedar": 1,
+          "coast:market-fittings": 1,
+          "coast:market-hall-timber": 1,
+          "coast:market-lanterns": 1,
+          "coast:market-noren": 1,
+          "coast:market-serving-hand": 1,
+          "coast:market-slate": 1,
+          "coast:market-working-bream": 1,
+          "coast:port-facades": 1,
+          "coast:roof-capeHome": 1,
+          "coast:roof-fishmarket": 1,
+          "coast:roof-warehouse": 1
+        },
+        {
+          "coast:lantern-glass": 1,
+          "coast:market-catch": 1,
+          "coast:market-cedar": 1,
+          "coast:market-fittings": 1,
+          "coast:market-hall-timber": 1,
+          "coast:market-lanterns": 1,
+          "coast:market-noren": 1,
+          "coast:market-serving-hand": 1,
+          "coast:market-slate": 1,
+          "coast:market-working-bream": 1,
+          "coast:port-facades": 1,
+          "coast:roof-capeHome": 1,
+          "coast:roof-fishmarket": 1,
+          "coast:roof-warehouse": 1
+        },
+        {
+          "coast:lantern-glass": 1,
+          "coast:market-catch": 1,
+          "coast:market-cedar": 1,
+          "coast:market-fittings": 1,
+          "coast:market-hall-timber": 1,
+          "coast:market-lanterns": 1,
+          "coast:market-noren": 1,
+          "coast:market-serving-hand": 1,
+          "coast:market-slate": 1,
+          "coast:market-working-bream": 1,
+          "coast:port-facades": 1,
+          "coast:roof-capeHome": 1,
+          "coast:roof-fishmarket": 1,
+          "coast:roof-warehouse": 1
+        }
+      ],
+      "sourceVsPacked": {
+        "changed": 6,
+        "aboveOne": 1,
+        "alpha": 0,
+        "maxRGB": 2,
+        "meanRGB8": 2.046273054676416e-05
+      },
+      "packedControl": {
+        "changed": 0,
+        "aboveOne": 0,
+        "alpha": 0,
+        "maxRGB": 0,
+        "meanRGB8": 0
+      },
+      "hiddenObjectsControl": {
+        "changed": 26073,
+        "aboveOne": 26047,
+        "alpha": 0,
+        "maxRGB": 210,
+        "meanRGB8": 8.9433296045691
+      },
+      "glError": 0,
+      "camera": [
+        -91.39315287001853,
+        234.78679947124277,
+        -4561.7892536814525
+      ],
+      "near": 20,
+      "player": [
+        310,
+        4700
+      ],
+      "cameraYaw": 1.239183768915974,
+      "cameraPitch": 0.04
+    }
+  },
+  "sourceSHA256": {
+    "meguru.js": "7123717f17b8f74f2f096f2b34286fc10a48aa8f48a1f536157c8db0e34c9994",
+    "meguru-3d.mjs": "c42fb2c36aaf89bbbf63f7ee34e8a07e4a9b1c4ef8d8f315d13ca4fd23a6012b",
+    "art/coast/reef-passage.mjs": "4d7aa0e362e34a8acc5b76e2b2cf8e175b1807dc216c7d627c7ee6caee3bda92",
+    "art/coast/packet-boat.mjs": "314dc616459279450757b58aa6b3b2ecfc2ead677827a3093e02b1588b24fa65",
+    "art/coast/offshore-passage.mjs": "97d6e26a8228f6e58e1c7d947f2ce47de6b01d7b75ab0ce898e78b5acf998a15",
+    "art/coast/panorama.mjs": "75f3dd4bd2f42469b80ba04a014006222518ff7e450e77b763d030a45da31ad1",
+    "art/coast/tidal-grotto.mjs": "f9a4092dd4ed6be303a86a807d430113f4ed75f7a39cd4ea50c26746e9637acb",
+    "art/coast/trial.mjs": "2a5760043582cb4fcaed390b4d2b06ce1201c98483c56f2d097ca184cc2a4b08",
+    "art/coast/voyage-relief.mjs": "fc74c4dcd87e902425f5ea8bc2fb2fcb81b497ca5a1e8bc43be5fed92a46a37f",
+    "art/coast/slipway.mjs": "029a738731148925216d69f324a71eacdbc74cb9fb9bb15fbc6001b3b1a1b0fe",
+    "art/coast/strand-material.mjs": "167e6e3b916d1cb04a3fb8be00b1d0a6c4ad77cfc0b2350f813f7bdc5c7bab66",
+    "art/coast/gondola-valley.mjs": "04b13482dccb6df0d72507199978527cdb9644930695fd1792fab3734421f0b4",
+    "art/coast/visible-surface.mjs": "61122aa51ba41485e80f3c30eb7a347a7f8a7432af5e3a55693e14c01a2faadb",
+    "art/coast/headland.mjs": "68cce613d8162adf92289511852417d3ecdb3372726053e07c54520927ea1ed7",
+    "art/coast/farmstead.mjs": "b168b3ac9d98939cb7d8e3bbb974a5401e7750a5f25afc10dba72487c6cc594b",
+    "art/coast/rainshadow.mjs": "ae9e49132e29aae69e8f4e565e7b71753fc21263fc5fc08bc948011c8b7b3cd1",
+    "art/coast/city-quarter.mjs": "1c783c81b58087bd617fde23920e349cfb8b242eab42d475403f99c80d39abc9",
+    "art/coast/hinterland.mjs": "45499954a3584e29918a88c01948a615c169784a27dcfcffb811cc2bc1429afd",
+    "art/coast/breakwater.mjs": "2af53f7dc30597e68c2bef41825bcffa2298982da10df4c35811e46ed20fb3ce",
+    "art/coast/home-valley.mjs": "262ac6c3234daf50fe10870c6060708ef3070c5aa7ecc4745aa5a4cb7046b604",
+    "art/coast/groves.mjs": "5d68b27fdf901b90df165f6f2a950d0912f610bfed69594ee8fd60a0c86257f9",
+    "art/coast/village.mjs": "e10d7a75a3c1b3876147f1b4e228c99b73fda8548a1c3a636c24dfedc4d85643",
+    "art/coast/foreshore.mjs": "f12177b6d54364b515e4c094d0e06faaaaab90c4d46354ebfdb35b60a719bed0",
+    "art/coast/shipyard-silhouette.mjs": "20ced78a1c2d58256ccc76bdf0a25aeae7ee9f6a06af2c6965f512cdaa64b6ef",
+    "art/coast/woodland-crowns.mjs": "fd1ed032eb3067eb4e5e6886fa60648927b23ba36c34109c2d4ea4cfdaef2b0b",
+    "art/coast/quad-indices.mjs": "99801671a03dad9ec89a6387b08663bfa0f5f73b2b02d541c061865cd4a7323e",
+    "art/coast/woodland-birds.mjs": "7baba02e0f8e499739d0ce907150b2209df96035d01d1374eb9596e7b7bb2fbe",
+    "art/coast/market-pavilion.mjs": "efcb2939c9cfd8e1c62de19fa7e34af7d5da371c484fb94a7ebaa3075519f3a6",
+    "art/coast/shore-life.mjs": "edf621bd50d76a34d2e11cf53db8c63b1b07d87c43fd5a91be537e3bd129a50d",
+    "art/coast/field-notes.mjs": "f11b552d9df9358c246fa7c96eb275f26efb5f1206fa3350399f4fc6ebf9dd59",
+    "art/coast/strand-plovers.mjs": "92482dc327bf0c68070dbf917c00ea10bfe73e87c253255cf9abf0cef43e9c4c",
+    "art/coast/reedbed-watch.mjs": "c5e166d0821bb468e20dc1a85cc18ca8ecf9c37e5457cc219c436ce14c664a65",
+    "art/coast/marsh-fireflies.mjs": "4e00f57215a9ae96b081535b5e6acd676058860a962781f19c4d53c08a730006",
+    "art/coast/pier-visitor.mjs": "2c1779d3aab055f06e9eb7ea0dd9a664cfcccc2ec6e0ccef13a13c34a4974af7",
+    "art/coast/pier-shoal.mjs": "daadc669d951ba97dc1de8c21bbbccd04550129a211f1c17bf153d17c5c03cfe"
+  },
+  "errors": [],
+  "browser": "26.5"
+}

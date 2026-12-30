@@ -1,0 +1,34 @@
+{
+  "browser": "webkit",
+  "scope": "material-neutral, static geometry",
+  "engines": {
+    "three": {
+      "initialMs": 679,
+      "browserPssMiB": 336.2,
+      "stats": {
+        "draws": 95,
+        "triangles": 115573,
+        "api": "WebGL 2.0"
+      },
+      "frames": 232,
+      "seconds": 5.019,
+      "fps": 46.2243474795776,
+      "p95FrameMs": 27,
+      "medianSubmitMs": 12
+    },
+    "babylon": {
+      "initialMs": 1167,
+      "browserPssMiB": 460.0,
+      "stats": {
+        "draws": 95,
+        "triangles": 115573,
+        "api": 2
+      },
+      "frames": 167,
+      "seconds": 5.001,
+      "fps": 33.39332133573286,
+      "p95FrameMs": 42,
+      "medianSubmitMs": 17
+    }
+  }
+}

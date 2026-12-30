@@ -1,0 +1,222 @@
+{
+  "scope": "Node on shared Linux; 3D fish market, houses, pier fittings, no GPU or network. Real weathered harbor B geometry.",
+  "experiment": "Prepack shared colour triples and reuse endpoints on timber rods during construction",
+  "decision": "Keep the existing builder. Identical geometry; the median elapsed time changed sign between repeated comparisons, and median process CPU time increased in the controlled run.",
+  "baseline": {
+    "scope": "Node building the occupied harbor architecture and boat fittings; no GPU or network; three independent scenes, shared host",
+    "builds": [
+      {
+        "constructMs": 219.95732800000042,
+        "meshes": 16,
+        "verts": 53835,
+        "attributeAndIndexBytes": 1617987
+      },
+      {
+        "constructMs": 184.93687499999942,
+        "meshes": 16,
+        "verts": 53835,
+        "attributeAndIndexBytes": 1617987
+      },
+      {
+        "constructMs": 176.34298400000262,
+        "meshes": 16,
+        "verts": 53835,
+        "attributeAndIndexBytes": 1617987
+      }
+    ],
+    "topExclusiveSampledMs": [
+      [
+        "node:inspector:post:115",
+        202.793
+      ],
+      [
+        "runtime:(garbage collector):0",
+        105.987
+      ],
+      [
+        "village.mjs:vertices:35",
+        98.852
+      ],
+      [
+        "village.mjs:finish:66",
+        49.46200000000001
+      ],
+      [
+        "three.module.min.js:computeVertexNormals:6",
+        34.681
+      ],
+      [
+        "village.mjs:rod:55",
+        24.816
+      ],
+      [
+        "village.mjs:addVillage:6",
+        24.379
+      ],
+      [
+        "three.module.min.js:normalize:6",
+        22.240000000000002
+      ],
+      [
+        "market-pavilion.mjs:addMarketPavilion:18",
+        15.187
+      ],
+      [
+        "village.mjs:box:50",
+        14.968000000000002
+      ],
+      [
+        "profile-village.mjs:anonymous:0",
+        14.942
+      ],
+      [
+        "market-pavilion.mjs:anonymous:447",
+        14.741000000000001
+      ],
+      [
+        "three.module.min.js:fromBufferAttribute:6",
+        11.608
+      ],
+      [
+        "three.module.min.js:clone:6",
+        11.323
+      ]
+    ]
+  },
+  "firstWallSeries": {
+    "warmupBuildsExcluded": 4,
+    "sequence": "ABBA repeat",
+    "sameGeometryHashes": true,
+    "geometryDigest": "abae2c0d5d59b63d69173006998ec9b6b2804eea91e13ef59af80aefcd65384c",
+    "msAfterWarmup": [
+      {
+        "v": 0,
+        "elapsed": 103.22117300000173
+      },
+      {
+        "v": 1,
+        "elapsed": 119.65025200000309
+      },
+      {
+        "v": 1,
+        "elapsed": 145.3344160000015
+      },
+      {
+        "v": 0,
+        "elapsed": 150.6756150000001
+      },
+      {
+        "v": 0,
+        "elapsed": 234.8466589999989
+      },
+      {
+        "v": 1,
+        "elapsed": 493.48511900000085
+      },
+      {
+        "v": 1,
+        "elapsed": 196.4828639999978
+      },
+      {
+        "v": 0,
+        "elapsed": 484.555006999999
+      },
+      {
+        "v": 0,
+        "elapsed": 246.02228100000139
+      },
+      {
+        "v": 1,
+        "elapsed": 162.12996999999814
+      }
+    ]
+  },
+  "cpuAndWallSeries": {
+    "warmupBuildsExcluded": 4,
+    "sequence": "ABBA repeat",
+    "sameGeometryHashes": true,
+    "geometryDigest": "abae2c0d5d59b63d69173006998ec9b6b2804eea91e13ef59af80aefcd65384c",
+    "msAfterWarmup": [
+      {
+        "v": 0,
+        "elapsed": 185.45776800000021,
+        "cpuMs": 60.928
+      },
+      {
+        "v": 1,
+        "elapsed": 95.81913699999859,
+        "cpuMs": 64.019
+      },
+      {
+        "v": 1,
+        "elapsed": 240.13061500000185,
+        "cpuMs": 151.735
+      },
+      {
+        "v": 0,
+        "elapsed": 296.13713299999654,
+        "cpuMs": 180.357
+      },
+      {
+        "v": 0,
+        "elapsed": 452.47871499999746,
+        "cpuMs": 122.389
+      },
+      {
+        "v": 1,
+        "elapsed": 301.70991800000047,
+        "cpuMs": 136.784
+      },
+      {
+        "v": 1,
+        "elapsed": 938.1065959999978,
+        "cpuMs": 390.689
+      },
+      {
+        "v": 0,
+        "elapsed": 579.2104089999993,
+        "cpuMs": 246.928
+      },
+      {
+        "v": 0,
+        "elapsed": 569.9595539999937,
+        "cpuMs": 263.915
+      },
+      {
+        "v": 1,
+        "elapsed": 302.1492120000039,
+        "cpuMs": 189.115
+      },
+      {
+        "v": 1,
+        "elapsed": 322.6735259999987,
+        "cpuMs": 169.648
+      },
+      {
+        "v": 0,
+        "elapsed": 158.5694319999966,
+        "cpuMs": 82.101
+      },
+      {
+        "v": 0,
+        "elapsed": 149.28639499999554,
+        "cpuMs": 76.802
+      },
+      {
+        "v": 1,
+        "elapsed": 463.7886379999982,
+        "cpuMs": 133.719
+      },
+      {
+        "v": 1,
+        "elapsed": 825.100237000006,
+        "cpuMs": 285.052
+      },
+      {
+        "v": 0,
+        "elapsed": 262.29829400000017,
+        "cpuMs": 119.211
+      }
+    ]
+  }
+}

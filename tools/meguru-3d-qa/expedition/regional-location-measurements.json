@@ -1,0 +1,835 @@
+{
+  "source": "Linux WebKit, iPhone 13 viewport at DPR 1, ordinary local game and packaged prior comparison. Walking segments use repeated existing simulation input without changing position. Boundary probes use QA placement, then actual in-game map buttons and the normal WebGL canvas. Heights and coordinates are game units.",
+  "landWalk": {
+    "steps": 1525,
+    "segments": [
+      {
+        "label": "市場の東側の曲がり角",
+        "goal": [
+          1580,
+          5334
+        ],
+        "arrived": true,
+        "steps": 130,
+        "stop": null
+      },
+      {
+        "label": "干し場の裏",
+        "goal": [
+          1610,
+          4790
+        ],
+        "arrived": true,
+        "steps": 103,
+        "stop": null
+      },
+      {
+        "label": "魚市場前",
+        "goal": [
+          1100,
+          4800
+        ],
+        "arrived": true,
+        "steps": 97,
+        "stop": null
+      },
+      {
+        "label": "入口の前",
+        "goal": [
+          1228.7,
+          4820
+        ],
+        "arrived": true,
+        "steps": 23,
+        "stop": null
+      },
+      {
+        "label": "屋内の通路",
+        "goal": [
+          1228.7,
+          4937
+        ],
+        "arrived": true,
+        "steps": 22,
+        "stop": null
+      },
+      {
+        "label": "入口に戻る",
+        "goal": [
+          1228.7,
+          4820
+        ],
+        "arrived": true,
+        "steps": 20,
+        "stop": null
+      },
+      {
+        "label": "市場から山へ",
+        "goal": [
+          1100,
+          4800
+        ],
+        "arrived": true,
+        "steps": 29,
+        "stop": null
+      },
+      {
+        "label": "inland-yardturn",
+        "goal": [
+          1610,
+          4790
+        ],
+        "arrived": true,
+        "steps": 95,
+        "stop": null
+      },
+      {
+        "label": "inland-marketbend",
+        "goal": [
+          1580,
+          5334
+        ],
+        "arrived": true,
+        "steps": 103,
+        "stop": null
+      },
+      {
+        "label": "inland-dune",
+        "goal": [
+          2280,
+          5180
+        ],
+        "arrived": true,
+        "steps": 136,
+        "stop": null
+      },
+      {
+        "label": "inland-hedge",
+        "goal": [
+          2670,
+          5010
+        ],
+        "arrived": true,
+        "steps": 82,
+        "stop": null
+      },
+      {
+        "label": "inland-grove",
+        "goal": [
+          3300,
+          4770
+        ],
+        "arrived": true,
+        "steps": 129,
+        "stop": null
+      },
+      {
+        "label": "inland-westshore",
+        "goal": [
+          3215,
+          5700
+        ],
+        "arrived": true,
+        "steps": 177,
+        "stop": null
+      },
+      {
+        "label": "inland-treeline",
+        "goal": [
+          3070,
+          6540
+        ],
+        "arrived": true,
+        "steps": 164,
+        "stop": null
+      },
+      {
+        "label": "inland-moraineseat",
+        "goal": [
+          3265,
+          7640
+        ],
+        "arrived": true,
+        "steps": 215,
+        "stop": null
+      }
+    ],
+    "stops": [
+      {
+        "id": "door",
+        "x": 1222.8671623047892,
+        "z": 4814.878876911723,
+        "room": null,
+        "localGround": 0,
+        "overviewGround": 1.2794141703852657,
+        "localMarker": [
+          2.183691361258552,
+          8.597997994485219
+        ],
+        "wideMarker": [
+          2.2690485041156947,
+          -0.19575200551478084
+        ],
+        "errorPixels": [
+          0,
+          0
+        ],
+        "afterClose": [
+          1222.8671623047892,
+          4814.878876911723
+        ]
+      },
+      {
+        "id": "inside",
+        "x": 1228.3249962447064,
+        "z": 4929.148610650288,
+        "room": "魚市場",
+        "localGround": 0,
+        "overviewGround": 0,
+        "localMarker": [
+          2.1934374932941187,
+          8.802051090446943
+        ],
+        "wideMarker": [
+          2.2787946361512614,
+          0.008301090446942843
+        ],
+        "errorPixels": [
+          0,
+          0
+        ],
+        "afterClose": [
+          1228.3249962447064,
+          4929.148610650288
+        ]
+      },
+      {
+        "id": "inland-moraineseat",
+        "x": 3263.697904016559,
+        "z": 7632.538024338726,
+        "room": null,
+        "localGround": 523.4630208211282,
+        "overviewGround": 524.1485135434657,
+        "localMarker": [
+          5.828031971458141,
+          13.629532186319153
+        ],
+        "wideMarker": [
+          5.913389114315284,
+          4.835782186319154
+        ],
+        "errorPixels": [
+          0,
+          0
+        ],
+        "afterClose": [
+          3263.697904016559,
+          7632.538024338726
+        ]
+      }
+    ]
+  },
+  "shoreReliefAtPreviousWalkStops": [
+    {
+      "spot": "fishmarket",
+      "scene": "sea",
+      "x": 1100,
+      "z": 4800,
+      "terrain": 0,
+      "baked": 0.625
+    },
+    {
+      "spot": "inland-grove",
+      "scene": "sea",
+      "x": 3291.176361082653,
+      "z": 4773.365332145357,
+      "terrain": 2.5066745516720556e-06,
+      "baked": 0.12048668686562501
+    },
+    {
+      "spot": "inland-farmyard",
+      "scene": "sea",
+      "x": 4940.796240414798,
+      "z": 4807.403263304746,
+      "terrain": 1.1055412671189005e-09,
+      "baked": -0.25235309637712283
+    },
+    {
+      "spot": "inland-home-house",
+      "scene": "sea",
+      "x": 5907.95819145301,
+      "z": 6941.36300477256,
+      "terrain": 53.43987590304798,
+      "baked": 52.045224149099916
+    },
+    {
+      "spot": "inland-gaugebeach",
+      "scene": "sea",
+      "x": 4632.628275739141,
+      "z": 6267.678146949759,
+      "terrain": 0.5391411390097582,
+      "baked": 0.036942947191627606
+    },
+    {
+      "spot": "inland-moraineseat",
+      "scene": "sea",
+      "x": 3273.9881161300236,
+      "z": 7637.801257330986,
+      "terrain": 520.4020498068305,
+      "baked": 521.3862433468604
+    },
+    {
+      "spot": "inland-highsummit",
+      "scene": "sea",
+      "x": 3709.707989368379,
+      "z": 8847.322863136103,
+      "terrain": 828.7526922148206,
+      "baked": 806.2915095267617
+    },
+    {
+      "spot": "inland-dry-windnotch",
+      "scene": "sea",
+      "x": 4901.554512282618,
+      "z": 8702.293353568655,
+      "terrain": 388.5526297119588,
+      "baked": 404.81849036286695
+    },
+    {
+      "spot": "inland-dry-oasis",
+      "scene": "sea",
+      "x": 7623.050210521354,
+      "z": 11020.469690047075,
+      "terrain": -6.910751634830641,
+      "baked": 2.365027858198144
+    },
+    {
+      "spot": "inland-dry-caravan",
+      "scene": "sea",
+      "x": 6396.815381212239,
+      "z": 8987.178163238917,
+      "terrain": 88.87806085009805,
+      "baked": 89.78508000365503
+    },
+    {
+      "spot": "inland-city-eastbank",
+      "scene": "sea",
+      "x": 9393.562197364656,
+      "z": 5941.500705198668,
+      "terrain": 13.83787451264407,
+      "baked": 14.019101909699897
+    },
+    {
+      "spot": "inland-apron",
+      "scene": "sea",
+      "x": 907.3618731612842,
+      "z": 5290.454001064715,
+      "terrain": 0.00841123014337955,
+      "baked": -0.13232839945114944
+    },
+    {
+      "spot": "quay",
+      "scene": "sea",
+      "x": -604.2346642852632,
+      "z": 3551.0726996750286,
+      "terrain": 1.4422134350164084,
+      "baked": 21.749631880705714
+    },
+    {
+      "spot": "landing",
+      "scene": "sea",
+      "x": -1325.9037277035347,
+      "z": 3591.490553465085,
+      "terrain": 55,
+      "baked": null
+    },
+    {
+      "spot": "quay",
+      "scene": "jungle",
+      "x": -369.0380540536353,
+      "z": 660.4519027026822,
+      "terrain": 2.4854648647497015,
+      "baked": 11.125774926755653
+    },
+    {
+      "spot": "islandBeach",
+      "scene": "jungle",
+      "x": -177.49570157116455,
+      "z": 611.9000005207786,
+      "terrain": 0,
+      "baked": 0
+    },
+    {
+      "spot": "entry",
+      "scene": "jungle",
+      "x": -3.4714719894871457,
+      "z": 257.07806275691433,
+      "terrain": 0,
+      "baked": 0
+    },
+    {
+      "spot": "clearing",
+      "scene": "jungle",
+      "x": -0.031218135351271784,
+      "z": 844.6679917494223,
+      "terrain": 0,
+      "baked": 0
+    },
+    {
+      "spot": "ruins",
+      "scene": "jungle",
+      "x": -0.00019765414728689906,
+      "z": 1744.2679912145834,
+      "terrain": 0,
+      "baked": 0
+    },
+    {
+      "spot": "clearing",
+      "scene": "jungle",
+      "x": -1.1201446198810134e-06,
+      "z": 855.0679912146145,
+      "terrain": 0,
+      "baked": 0
+    },
+    {
+      "spot": "islandBeach",
+      "scene": "jungle",
+      "x": -165.97665429330684,
+      "z": 615.7999603341061,
+      "terrain": 0,
+      "baked": 0
+    },
+    {
+      "spot": "quay",
+      "scene": "jungle",
+      "x": -353.5704974314895,
+      "z": 658.5353088953033,
+      "terrain": 0,
+      "baked": 8.821864080737681
+    },
+    {
+      "spot": "islandPier",
+      "scene": "jungle",
+      "x": -1190.7692439764724,
+      "z": 659.9840267781351,
+      "terrain": 55,
+      "baked": null
+    },
+    {
+      "spot": "landing",
+      "scene": "jungle",
+      "x": -1198.5799155643,
+      "z": 695.5361492091108,
+      "terrain": 55,
+      "baked": null
+    },
+    {
+      "spot": "mainland-return",
+      "scene": "sea",
+      "x": -1335,
+      "z": 3592,
+      "terrain": 55,
+      "baked": null
+    }
+  ],
+  "bothPorts": [
+    {
+      "id": "mainland-landing",
+      "requested": [
+        -1335,
+        3592
+      ],
+      "expected": 55,
+      "standing": [
+        -1335,
+        3592
+      ],
+      "heightReadFromLocalAndWidePins": [
+        55.000000000000334,
+        54.9999999999999
+      ]
+    },
+    {
+      "id": "mainland-edge",
+      "requested": [
+        -1407,
+        3612
+      ],
+      "expected": 12.035553117646014,
+      "standing": [
+        -655.461078187303,
+        3612
+      ],
+      "heightReadFromLocalAndWidePins": [
+        12.035553117646185,
+        12.035553117646618
+      ]
+    },
+    {
+      "id": "mainland-slope",
+      "requested": [
+        -711.695430486772,
+        3550
+      ],
+      "expected": 27.5,
+      "standing": [
+        -711.695430486772,
+        3550
+      ],
+      "heightReadFromLocalAndWidePins": [
+        27.500000000000167,
+        27.49999999999995
+      ]
+    },
+    {
+      "id": "mainland-land",
+      "requested": [
+        -611.695430486772,
+        3550
+      ],
+      "expected": 0.0,
+      "standing": [
+        -611.695430486772,
+        3550
+      ],
+      "heightReadFromLocalAndWidePins": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "mainland-beside",
+      "requested": [
+        -621.695430486772,
+        3614
+      ],
+      "expected": null,
+      "standing": [
+        -621.695430486772,
+        3614
+      ],
+      "heightReadFromLocalAndWidePins": [
+        28.21358737005228,
+        31.557747601608934
+      ]
+    },
+    {
+      "id": "island-landing",
+      "requested": [
+        -1200,
+        702
+      ],
+      "expected": 55,
+      "standing": [
+        -1200,
+        702
+      ],
+      "heightReadFromLocalAndWidePins": [
+        54.99999999999983,
+        54.9999999999999
+      ]
+    },
+    {
+      "id": "island-edge",
+      "requested": [
+        -1272,
+        722
+      ],
+      "expected": 55,
+      "standing": [
+        -560.1310344827587,
+        722
+      ],
+      "heightReadFromLocalAndWidePins": [
+        54.99999999999983,
+        54.9999999999999
+      ]
+    },
+    {
+      "id": "island-slope",
+      "requested": [
+        -460.0,
+        660
+      ],
+      "expected": 27.5,
+      "standing": [
+        -460,
+        660
+      ],
+      "heightReadFromLocalAndWidePins": [
+        27.500000000000217,
+        27.49999999999995
+      ]
+    },
+    {
+      "id": "island-land",
+      "requested": [
+        -360,
+        660
+      ],
+      "expected": 0.0,
+      "standing": [
+        -360,
+        660
+      ],
+      "heightReadFromLocalAndWidePins": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "island-beside",
+      "requested": [
+        -370,
+        724
+      ],
+      "expected": null,
+      "standing": [
+        -370,
+        724
+      ],
+      "heightReadFromLocalAndWidePins": [
+        28.00000000000023,
+        31.272562358276332
+      ]
+    }
+  ],
+  "vehicle": {
+    "ferry": {
+      "shipPositions": [
+        [
+          "151.107942px",
+          "169.266196px"
+        ],
+        [
+          "148.050621px",
+          "170.558399px"
+        ],
+        [
+          "144.726344px",
+          "171.963434px"
+        ],
+        [
+          "114.537603px",
+          "184.722967px"
+        ],
+        [
+          "106.736021px",
+          "188.020373px"
+        ],
+        [
+          "101.931117px",
+          "189.856066px"
+        ]
+      ],
+      "islandLanding": [
+        -1200,
+        702
+      ],
+      "pageErrors": [],
+      "http": []
+    },
+    "gondola": {
+      "positions": [
+        [
+          "244.198047px",
+          "136.562115px"
+        ],
+        [
+          "242.384974px",
+          "132.163082px"
+        ],
+        [
+          "241.828196px",
+          "130.747961px"
+        ],
+        [
+          "240.608023px",
+          "127.476751px"
+        ]
+      ],
+      "errors": []
+    },
+    "carAtGround": {
+      "x": 5382,
+      "z": 3700,
+      "height": 146
+    },
+    "carAtTop": {
+      "x": 3962,
+      "z": 8140,
+      "height": 4800
+    },
+    "upperWalkingMarker": {
+      "x": 7.335357142857143,
+      "z": 5.741964285714285,
+      "h": 8.571428571428571
+    },
+    "reefWalkingMarker": {
+      "x": 0.7996428571428571,
+      "z": 2.2776785714285714,
+      "h": -2.857142857142857
+    }
+  },
+  "pinPixels": {
+    "market local overview": {
+      "before": {
+        "red": 18,
+        "halo": 0,
+        "darkSpots": 3100,
+        "dot": [
+          98.09302671525927,
+          230.7459572246517
+        ]
+      },
+      "current": {
+        "red": 63,
+        "halo": 8,
+        "darkSpots": 3092,
+        "dot": [
+          98.09302671525927,
+          230.7459572246517
+        ]
+      }
+    },
+    "market local close": {
+      "before": {
+        "red": 60,
+        "halo": 0,
+        "darkSpots": 1616,
+        "dot": [
+          161,
+          201.74829861028266
+        ]
+      },
+      "current": {
+        "red": 60,
+        "halo": 14,
+        "darkSpots": 1526,
+        "dot": [
+          161,
+          201.74829861028266
+        ]
+      }
+    },
+    "market basin overview": {
+      "before": {
+        "red": 22,
+        "halo": 0,
+        "darkSpots": 793,
+        "dot": [
+          207.91932160041853,
+          216.6559133860189
+        ]
+      },
+      "current": {
+        "red": 63,
+        "halo": 7,
+        "darkSpots": 635,
+        "dot": [
+          207.91932160041853,
+          216.6559133860189
+        ]
+      }
+    },
+    "market basin close": {
+      "before": {
+        "red": 42,
+        "halo": 0,
+        "darkSpots": 1101,
+        "dot": [
+          161,
+          236.15565260004163
+        ]
+      },
+      "current": {
+        "red": 62,
+        "halo": 14,
+        "darkSpots": 1085,
+        "dot": [
+          161,
+          236.15565260004163
+        ]
+      }
+    },
+    "outer-port local overview": {
+      "before": {
+        "red": 26,
+        "halo": 0,
+        "darkSpots": 3126,
+        "dot": [
+          45.18374994473906,
+          259.7339844339317
+        ]
+      },
+      "current": {
+        "red": 65,
+        "halo": 8,
+        "darkSpots": 3112,
+        "dot": [
+          45.18374994473906,
+          259.32832818361214
+        ]
+      }
+    },
+    "outer-port local close": {
+      "before": {
+        "red": 30,
+        "halo": 0,
+        "darkSpots": 780,
+        "dot": [
+          161,
+          201.74829861028266
+        ]
+      },
+      "current": {
+        "red": 62,
+        "halo": 11,
+        "darkSpots": 764,
+        "dot": [
+          161,
+          200.73415798448377
+        ]
+      }
+    },
+    "outer-port basin overview": {
+      "before": {
+        "red": 31,
+        "halo": 0,
+        "darkSpots": 604,
+        "dot": [
+          191.6424116446299,
+          238.47468877673148
+        ]
+      },
+      "current": {
+        "red": 65,
+        "halo": 8,
+        "darkSpots": 580,
+        "dot": [
+          191.6424116446299,
+          238.31078686627575
+        ]
+      }
+    },
+    "outer-port basin close": {
+      "before": {
+        "red": 30,
+        "halo": 0,
+        "darkSpots": 888,
+        "dot": [
+          161,
+          236.17506912104074
+        ]
+      },
+      "current": {
+        "red": 62,
+        "halo": 15,
+        "darkSpots": 874,
+        "dot": [
+          161,
+          235.76531434490144
+        ]
+      }
+    }
+  }
+}

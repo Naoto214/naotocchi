@@ -1,0 +1,188 @@
+{
+  "environment": "Chronium / SwiftShader / touch viewport 390 × 844 CSS px / DPR 1",
+  "deviceMeasurement": false,
+  "baseline": 46,
+  "candidate": 47,
+  "method": "各観察地点への初期配置後、通常の三人称カメラで撮影。歩行区間は画面の移動パッドにタッチを送り、押し続けて位置と足元を測定した。",
+  "reference": "比較原画は海辺の市場のコンセプトC、既存ホーム背景は comparisons/dayparts-20261103/v4/originals/sea.png。",
+  "views": [
+    {
+      "name": "forest-path",
+      "season": "spring",
+      "time": "morning",
+      "weather": "sunny",
+      "position": [
+        780,
+        2980
+      ],
+      "drawCalls": [
+        147,
+        147
+      ],
+      "triangles": [
+        211901,
+        217899
+      ],
+      "clipNear": 353.2432833089519
+    },
+    {
+      "name": "wet-canopy",
+      "season": "autumn",
+      "time": "day",
+      "weather": "rain",
+      "position": [
+        140.81,
+        3200.35
+      ],
+      "drawCalls": [
+        65,
+        65
+      ],
+      "triangles": [
+        131914,
+        141534
+      ],
+      "clipNear": 350.77776084273614
+    },
+    {
+      "name": "fern-floor",
+      "season": "summer",
+      "time": "day",
+      "weather": "cloudy",
+      "position": [
+        810,
+        3003
+      ],
+      "drawCalls": [
+        65,
+        65
+      ],
+      "triangles": [
+        108354,
+        117592
+      ],
+      "clipNear": 353.4361108324123
+    },
+    {
+      "name": "snow-tree",
+      "season": "winter",
+      "time": "morning",
+      "weather": "snow",
+      "position": [
+        755,
+        6010
+      ],
+      "drawCalls": [
+        65,
+        65
+      ],
+      "triangles": [
+        134206,
+        135814
+      ],
+      "clipNear": null
+    }
+  ],
+  "walkInput": {
+    "trustedStarts": 3,
+    "segments": {
+      "tree-gap": {
+        "distance": 183.9,
+        "lastFootfallWetBefore": false,
+        "lastFootfallWetAfter": false,
+        "fromXZ": [
+          781.57,
+          2986.44
+        ],
+        "toXZ": [
+          858.22,
+          2819.26
+        ]
+      },
+      "walk-into-sea": {
+        "distance": 123.3,
+        "lastFootfallWetBefore": false,
+        "lastFootfallWetAfter": true,
+        "fromXZ": [
+          643.02,
+          5450
+        ],
+        "toXZ": [
+          519.73,
+          5450
+        ]
+      },
+      "back-to-sand": {
+        "distance": 134.9,
+        "lastFootfallWetBefore": true,
+        "lastFootfallWetAfter": true,
+        "fromXZ": [
+          519.73,
+          5450
+        ],
+        "toXZ": [
+          654.6,
+          5450
+        ]
+      }
+    }
+  },
+  "rootContact": {
+    "palm": {
+      "surveyed": 68,
+      "exposedTips": 0,
+      "highestOffset": -2.589
+    },
+    "laurel": {
+      "surveyed": 18,
+      "exposedTips": 0,
+      "highestOffset": -0.25
+    }
+  },
+  "closeup": {
+    "v46": {
+      "floor": {
+        "max": 1,
+        "leafyVerts": 11,
+        "total": 25099,
+        "hasDuffUniform": false
+      },
+      "errors": []
+    },
+    "v47": {
+      "floor": {
+        "max": 1,
+        "leafyVerts": 11,
+        "total": 25099,
+        "hasDuffUniform": true
+      },
+      "errors": []
+    }
+  },
+  "wadingEndpointCheck": {
+    "method": "同じ海岸の地形を再生成して水深を取得。歩行中は約48〜57単位ごとに足跡が記録されるため、最後の足跡の wet と現在地の水深は別に記載する。",
+    "samples": [
+      {
+        "x": 520,
+        "z": 5450,
+        "bank": 609.0215003389314,
+        "inland": -89.02150033893145,
+        "depth": 8.540802337998262
+      },
+      {
+        "x": 643,
+        "z": 5450,
+        "bank": 609.0215003389314,
+        "inland": 33.978499661068554,
+        "depth": 0
+      },
+      {
+        "x": 655,
+        "z": 5450,
+        "bank": 609.0215003389314,
+        "inland": 45.978499661068554,
+        "depth": 0
+      }
+    ]
+  }
+}

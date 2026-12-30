@@ -1,0 +1,129 @@
+{
+  "phases": [
+    {
+      "phase": "feeding",
+      "x": 815,
+      "z": 4592,
+      "crab": [
+        751.2845195872775,
+        2.0303125198344434,
+        -4590.696621266013
+      ],
+      "visible": true,
+      "nearest": "crab",
+      "elapsed": 2.035,
+      "frames": 3,
+      "audio": 26
+    },
+    {
+      "phase": "approach",
+      "x": 790.8214923768782,
+      "z": 4591.731356893565,
+      "crab": [
+        726.6750486348918,
+        6.371179507317689,
+        -4599.539645598966
+      ],
+      "visible": true,
+      "nearest": "crevice",
+      "elapsed": 5.812,
+      "frames": 8,
+      "audio": 66
+    },
+    {
+      "phase": "hidden",
+      "x": 790.8214923768782,
+      "z": 4591.731356893565,
+      "crab": [
+        685.3754896285787,
+        7.110536353976996,
+        -4596.7793648824545
+      ],
+      "visible": false,
+      "nearest": "crevice",
+      "elapsed": 7.84,
+      "frames": 12,
+      "audio": 88
+    },
+    {
+      "phase": "step-back",
+      "x": 822.4932538447978,
+      "z": 4597.757726075685,
+      "crab": [
+        685.3754896285787,
+        7.110536353976996,
+        -4596.7793648824545
+      ],
+      "visible": false,
+      "nearest": null,
+      "elapsed": 10.921,
+      "frames": 17,
+      "audio": 121
+    },
+    {
+      "phase": "reappears",
+      "x": 822.4932538447978,
+      "z": 4597.757726075685,
+      "crab": [
+        685.3754896285787,
+        7.110536353976996,
+        -4596.7793648824545
+      ],
+      "visible": true,
+      "nearest": null,
+      "elapsed": 16.687,
+      "frames": 27,
+      "audio": 183
+    },
+    {
+      "phase": "feeding-again",
+      "x": 822.4932538447978,
+      "z": 4597.757726075685,
+      "crab": [
+        751.2845195872775,
+        2.0303125198344434,
+        -4590.696621266013
+      ],
+      "visible": true,
+      "nearest": "crab",
+      "elapsed": 24.356,
+      "frames": 40,
+      "audio": 264
+    }
+  ],
+  "audioSources": [
+    "gull1.mp3",
+    "ridge.mp3",
+    "shore-a.mp3",
+    "surf.mp3"
+  ],
+  "audioDuration": 26.749387755102042,
+  "errors": [],
+  "processing": {
+    "regular": 25.436999999999998,
+    "roomSeconds": 10.6,
+    "roomPlaybackSpeed": 2.4,
+    "roomBytes": 111488,
+    "capturedFrames": 42,
+    "environmentSound": true
+  },
+  "source": "Linux WebKit. One fixed starting pose, then pointer input on the normal movement pad. Pixels copied immediately after actual game draws, original game audio bus recorded concurrently with BGM disabled.",
+  "originalSHA256": "93bad3ec9251744d01e23bce114922887e28160b2575931625cc85be5e4efe65",
+  "roomSHA256": "68ac2d6822fe47b19dec487cd7dfe2de5353339b6f906cb3c3bfa3e7a54e2174",
+  "capture": {
+    "sourceArchive": "rockpool-take.tar.xz",
+    "archiveBytes": 1802480,
+    "archiveSHA256": "d5af168ed1b603c9bed065ec8c2d97563ae62c4be15ef4e454c0674b07ccba2e",
+    "wallSeconds": 26.097,
+    "firstFrameSeconds": 0.385,
+    "lastFrameSeconds": 25.822,
+    "pcmSampleRateHz": 44100,
+    "pcmBits": 16,
+    "pcmChannels": 1,
+    "sampleBlockLength": 4096,
+    "peakLinearBeforeEncoding": 0.13836810737848282,
+    "aacMeanDbfs": -37.9,
+    "aacMaxDbfs": -18.8,
+    "aacMeasurement": "ffmpeg -i expedition-rockpool.mp4 -vn -af volumedetect -f null -"
+  }
+}

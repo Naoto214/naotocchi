@@ -1,0 +1,142 @@
+{
+  "context": "Local private-room fixture, desktop Chromium 390×844 touch viewport. One isolated v49-format blank loan. Entered the playable city, forest and winter-night rooms in the same browser profile. Normal pad and inventory actions; only the sea casting approach was positioned by fixture. Physical phone rates not measured.",
+  "trustedTouches": 12,
+  "pageErrors": [],
+  "walks": [
+    {
+      "step": "city-equipped",
+      "region": "city",
+      "visible": true,
+      "line": false,
+      "float": false,
+      "owned": true,
+      "held": true,
+      "fishAction": "💬 はなす"
+    },
+    {
+      "step": "city-walked",
+      "region": "city",
+      "visible": true,
+      "line": false,
+      "float": false,
+      "owned": true,
+      "held": true,
+      "fishAction": "💬 はなす",
+      "touchPadDistance": 34.7
+    },
+    {
+      "step": "city-stowed-by-bottom-button",
+      "region": "city",
+      "visible": false,
+      "line": false,
+      "float": false,
+      "owned": true,
+      "held": false,
+      "fishAction": "💬 はなす"
+    },
+    {
+      "step": "city-re-equipped",
+      "region": "city",
+      "visible": true,
+      "line": false,
+      "float": false,
+      "owned": true,
+      "held": true,
+      "fishAction": "💬 はなす"
+    },
+    {
+      "step": "forest-equipped",
+      "region": "forest",
+      "visible": true,
+      "line": false,
+      "float": false,
+      "owned": true,
+      "held": true,
+      "fishAction": "💬 はなす"
+    },
+    {
+      "step": "forest-walked",
+      "region": "forest",
+      "visible": true,
+      "line": false,
+      "float": false,
+      "owned": true,
+      "held": true,
+      "fishAction": "💬 はなす",
+      "touchPadDistance": 43.3
+    },
+    {
+      "step": "forest-stowed-by-bottom-button",
+      "region": "forest",
+      "visible": false,
+      "line": false,
+      "float": false,
+      "owned": true,
+      "held": false,
+      "fishAction": "💬 はなす"
+    },
+    {
+      "step": "forest-re-equipped",
+      "region": "forest",
+      "visible": true,
+      "line": false,
+      "float": false,
+      "owned": true,
+      "held": true,
+      "fishAction": "💬 はなす"
+    },
+    {
+      "step": "carried-back-to-sea",
+      "region": "sea",
+      "visible": true,
+      "line": false,
+      "float": false,
+      "owned": true,
+      "held": true,
+      "fishAction": "食堂の献立をみる"
+    },
+    {
+      "step": "night-fishing",
+      "env": {
+        "time": "night",
+        "season": "winter",
+        "weather": "snow"
+      },
+      "buttons": [
+        "なげる",
+        "釣りをやめる"
+      ]
+    }
+  ],
+  "winterCasting": {
+    "context": "Desktop Chromium with a 390×844 touch viewport. Normal private-room environment controls selected winter, night and either snow or rain. Player was placed at the beach approach and aimed using the visible-shoal finder. Contrast values use the controls’ computed colors.",
+    "trustedTouches": 10,
+    "checks": [
+      {
+        "winterNight": "snow",
+        "panelText": "rgb(35, 63, 65)",
+        "panelFill": "rgb(247, 243, 232)",
+        "buttonText": "rgb(41, 72, 68)",
+        "buttonFill": "rgb(255, 253, 246)",
+        "width": 156.5,
+        "height": 44,
+        "signal": "浮きを見よう。あわてず待ってね。",
+        "panelContrast": 10.19,
+        "buttonContrast": 9.8
+      },
+      {
+        "winterNight": "rain",
+        "panelText": "rgb(35, 63, 65)",
+        "panelFill": "rgb(247, 243, 232)",
+        "buttonText": "rgb(41, 72, 68)",
+        "buttonFill": "rgb(255, 253, 246)",
+        "width": 156.5,
+        "height": 44,
+        "signal": "浮きを見よう。あわてず待ってね。",
+        "panelContrast": 10.19,
+        "buttonContrast": 9.8
+      }
+    ],
+    "pageErrors": []
+  }
+}

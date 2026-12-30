@@ -1,0 +1,488 @@
+{
+  "edition": 48,
+  "scope": "Local owner trial in Linux Chromium using software WebGL and emulated touch. Fresh private trial data per session. World distances are engine units.",
+  "continuousWalk": {
+    "mode": "Start placed once. Physical in-game character movement driven by simulated touchscreen events on the actual pad. Camera bearing held north for steering; WebGL sampled once in 80 frames, plus requested photographs. Navigation test only.",
+    "completed": true,
+    "waypointsReached": 30,
+    "waypointsPlanned": 30,
+    "distanceWorldUnits": 9366.9,
+    "elapsedSeconds": 450.7,
+    "steeringSamples": 418,
+    "wetSamples": 68,
+    "startXZ": [
+      -610,
+      120
+    ],
+    "endXZ": [
+      530.39,
+      7890.49
+    ],
+    "areasInWalkingOrder": [
+      {
+        "waypoint": 1,
+        "area": "すなはま"
+      },
+      {
+        "waypoint": 2,
+        "area": "しおだまりのあたり"
+      },
+      {
+        "waypoint": 7,
+        "area": "いりえ"
+      },
+      {
+        "waypoint": 8,
+        "area": "外港の焚き火"
+      },
+      {
+        "waypoint": 10,
+        "area": "いりえ"
+      },
+      {
+        "waypoint": 11,
+        "area": "いわば"
+      },
+      {
+        "waypoint": 13,
+        "area": "みなと"
+      },
+      {
+        "waypoint": 18,
+        "area": "さかないちば"
+      },
+      {
+        "waypoint": 19,
+        "area": "魚市場・浜の競り場"
+      },
+      {
+        "waypoint": 20,
+        "area": "みさき"
+      },
+      {
+        "waypoint": 23,
+        "area": "かいしょくどうくつ"
+      },
+      {
+        "waypoint": 25,
+        "area": "こだまのいわま"
+      },
+      {
+        "waypoint": 26,
+        "area": "はてのはま"
+      },
+      {
+        "waypoint": 27,
+        "area": "さいはてのいわ"
+      }
+    ],
+    "conditionsSelected": [
+      "夏・夕・晴",
+      "春・朝・晴",
+      "夏・昼・晴",
+      "秋・夕・晴",
+      "秋・昼・雨",
+      "冬・夜・雪",
+      "夏・夕・晴"
+    ],
+    "earlierAttempt": "The input harness sent a second touchEnd after a screenshot and CDP rejected it. The corrected harness tracks active touches. The reported retry completed the entire route.",
+    "errors": []
+  },
+  "benchToWalk": {
+    "mode": "Separate uninterrupted same-room idle session. Standard game renderer, adaptive quality controls and real wall time, 390 × 844 mobile browser viewport. CDP garbage collection before each JS heap sample. Manual season/time/weather selections during the stay.",
+    "initialAction": "ベンチに すわる",
+    "seatedSamples": 13,
+    "lastSeatedElapsedSeconds": 720.2,
+    "manualEnvironmentChanges": [
+      {
+        "nominalMinute": 2,
+        "season": "summer",
+        "time": "evening",
+        "weather": "sunny"
+      },
+      {
+        "nominalMinute": 5,
+        "season": "autumn",
+        "time": "night",
+        "weather": "cloudy"
+      },
+      {
+        "nominalMinute": 8,
+        "season": "winter",
+        "time": "morning",
+        "weather": "snow"
+      },
+      {
+        "nominalMinute": 11,
+        "season": "spring",
+        "time": "day",
+        "weather": "sunny"
+      }
+    ],
+    "columns": [
+      "elapsedSeconds",
+      "actualTime",
+      "webglGeometries",
+      "webglTextures",
+      "renderFramesCounter",
+      "jsHeapAfterGCBytes"
+    ],
+    "samples": [
+      [
+        0.9,
+        "evening",
+        104,
+        39,
+        13,
+        43828792
+      ],
+      [
+        60.3,
+        "evening",
+        104,
+        39,
+        47,
+        44353444
+      ],
+      [
+        120.8,
+        "evening",
+        104,
+        39,
+        80,
+        44628620
+      ],
+      [
+        180.6,
+        "evening",
+        104,
+        39,
+        105,
+        44811240
+      ],
+      [
+        240.3,
+        "evening",
+        104,
+        39,
+        130,
+        44851012
+      ],
+      [
+        300.3,
+        "evening",
+        104,
+        39,
+        163,
+        44978648
+      ],
+      [
+        360.5,
+        "night",
+        105,
+        40,
+        204,
+        44985788
+      ],
+      [
+        420.5,
+        "night",
+        105,
+        40,
+        253,
+        45097464
+      ],
+      [
+        480.7,
+        "night",
+        105,
+        40,
+        348,
+        44458916
+      ],
+      [
+        540.4,
+        "morning",
+        108,
+        40,
+        433,
+        44526392
+      ],
+      [
+        600.2,
+        "morning",
+        108,
+        40,
+        559,
+        44575680
+      ],
+      [
+        660.4,
+        "morning",
+        108,
+        40,
+        706,
+        44662116
+      ],
+      [
+        720.2,
+        "day",
+        108,
+        40,
+        871,
+        44672460
+      ]
+    ],
+    "collectedHeapChangeBytes": 843668,
+    "returnedTo": "stand",
+    "resumedWalkWorldUnits": 32.24,
+    "errors": []
+  },
+  "simulationRoute": {
+    "version": "v48",
+    "input": "actual simulation step, deterministic onscreen-pad axes, no teleports after initial placement, no renderer",
+    "from": [
+      -610,
+      120
+    ],
+    "intended": [
+      530,
+      7890
+    ],
+    "to": [
+      528.9123412651862,
+      7889.304566650317
+    ],
+    "steps": 2216,
+    "waypoints": 30,
+    "travelled": 8805.029229474701,
+    "simulatedSeconds": 50.64542568960953,
+    "wadingUnits": 1075.0126689823112,
+    "maxWaterDepth": 15.997138874888606,
+    "maxPermitted": 27,
+    "wetFootfalls": 22,
+    "dryFootfalls": 161,
+    "maxPenetration": 0,
+    "stalls": [],
+    "stations": [
+      [
+        -602,
+        120
+      ],
+      [
+        -578,
+        998
+      ],
+      [
+        -622,
+        1857
+      ],
+      [
+        -556,
+        2714
+      ],
+      [
+        -468,
+        3595
+      ],
+      [
+        -139,
+        4166
+      ],
+      [
+        962,
+        4761
+      ],
+      [
+        852,
+        5377
+      ],
+      [
+        764,
+        6235
+      ],
+      [
+        566,
+        6895
+      ],
+      [
+        500,
+        7752
+      ]
+    ]
+  },
+  "nightFishing": {
+    "place": "浜の浅瀬",
+    "season": "autumn",
+    "time": "night",
+    "weather": "sunny",
+    "actions": [
+      "釣具店で無料レンタル",
+      "釣り竿を持って浅瀬に近づく",
+      "魚影をさがす",
+      "この魚影に垂らす",
+      "浮きが沈んだ時に竿を立てる",
+      "糸を巻く",
+      "もちもの・魚図鑑をひらく"
+    ],
+    "castingMode": "Guided selection of a visible fish shadow on this run.",
+    "trustedTouches": 17,
+    "reelInputs": [
+      "糸を巻く",
+      "糸を巻く",
+      "糸を巻く",
+      "糸を巻く"
+    ],
+    "privateBagAfter": {
+      "caught|ika": 1
+    },
+    "fishJournalAfter": {
+      "ika": {
+        "count": 1,
+        "best": 29,
+        "first": "2026-12-29T09:30:50.140Z",
+        "place": "浜の浅瀬",
+        "habitat": "sand",
+        "season": "autumn",
+        "time": "night",
+        "weather": "sunny"
+      }
+    },
+    "errors": []
+  },
+  "dining": {
+    "initialTickets": 2,
+    "initialItems": {},
+    "touchWalkToCookWorldUnits": 54.0,
+    "winterNightConversation": "「手を温めているの。こんな夜は、食堂の窓で浜汁をどうぞ。明るくなったら磯の平たい石ものぞいてみてね」",
+    "recipe": "アジの塩焼き",
+    "confirmedCostTickets": 2,
+    "servedPlateSpecies": "aji",
+    "mealEnd": {
+      "seat": false,
+      "tickets": 0
+    },
+    "touches": 9,
+    "conditions": [
+      {
+        "season": "spring",
+        "time": "morning",
+        "weather": "sunny",
+        "boat": "水揚げ",
+        "market": "水揚げに合わせて氷台をならす",
+        "cook": "水揚げに籠を差し出す"
+      },
+      {
+        "season": "summer",
+        "time": "day",
+        "weather": "sunny",
+        "boat": "出港",
+        "market": "氷台の魚を整える",
+        "cook": "荷受け口で籠の水を切る"
+      },
+      {
+        "season": "autumn",
+        "time": "evening",
+        "weather": "sunny",
+        "boat": "水揚げ",
+        "market": "水揚げに合わせて氷台をならす",
+        "cook": "水揚げに籠を差し出す"
+      },
+      {
+        "season": "winter",
+        "time": "night",
+        "weather": "snow",
+        "boat": "しけ待ち",
+        "market": "入荷かごを整える",
+        "cook": "軒の明かりで手を休める"
+      }
+    ],
+    "method": "Interaction buttons tapped in-game. Walk to the cook used the actual pad. Test positions at the quay and table were set for this separate dining check. Weather and work cycle changed by QA controls.",
+    "errors": []
+  },
+  "independentBedroomAndSupper": {
+    "beforeTickets": 2,
+    "bed": {
+      "emotion": "sleeping",
+      "season": "winter",
+      "time": "night"
+    },
+    "woke": true,
+    "atTable": {
+      "seated": true,
+      "dish": true
+    },
+    "after": {
+      "seated": false,
+      "tickets": 0,
+      "time": "night"
+    },
+    "errors": []
+  },
+  "limits": [
+    "The continuous route covers the listed coastal landmarks. Camera intersections at arbitrary locations and every possible cut-through were not tested here.",
+    "Bench sampling shows software-renderer resource counts and JS heap only. It does not establish a phone frame rate, peak GPU memory, energy use, thermal throttling or process survival on iOS/Android.",
+    "Night fishing and dining used separate fresh sessions. The restaurant served horse mackerel; the fishing session recorded squid."
+  ],
+  "zeroTicketRecovery": {
+    "method": "Separate private trial. Approach fixtures set at the objects, collection basket and restaurant table; actions confirmed through the actual controls.",
+    "cycles": [
+      {
+        "dish": "メバルの浜汁",
+        "beforeTickets": 0,
+        "pickedWorldObjects": [
+          "strand-glass",
+          "strand-twine",
+          "strand-can"
+        ],
+        "removedFromShoreCount": 3,
+        "basketAfterPickup": {
+          "bottle": 1,
+          "spool": 1,
+          "can": 1
+        },
+        "afterDelivery": {
+          "tickets": 3,
+          "bag": {}
+        },
+        "afterPayment": {
+          "tickets": 0,
+          "seated": true
+        },
+        "afterEating": {
+          "tickets": 0,
+          "seated": false
+        }
+      },
+      {
+        "dish": "マサバのだし茶づけ",
+        "beforeTickets": 0,
+        "pickedWorldObjects": [
+          "strand-green",
+          "strand-cord",
+          "strand-amber"
+        ],
+        "removedFromShoreCount": 3,
+        "basketAfterPickup": {
+          "bottle": 2,
+          "spool": 1
+        },
+        "afterDelivery": {
+          "tickets": 3,
+          "bag": {}
+        },
+        "afterPayment": {
+          "tickets": 0,
+          "seated": true
+        },
+        "afterEating": {
+          "tickets": 0,
+          "seated": false
+        }
+      }
+    ],
+    "touches": 35,
+    "errors": [],
+    "earlierAttempt": "The first menu run completed the grilled dish only because an old port filter skipped the two recovery cycles. The run reported here enabled both cycles on the v48 trial and completed them."
+  }
+}

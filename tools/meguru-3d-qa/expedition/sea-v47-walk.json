@@ -1,0 +1,1026 @@
+{
+  "edition": 47,
+  "scope": "Sea exploration trial only; Linux Chromium with trusted touch emulation and software WebGL. No physical phone. World distances use engine units.",
+  "continuousWalk": {
+    "mode": "Chromium with software WebGL at iPhone viewport 390x844. One continuous touch-steered walk. Start position set once. Free canvas orbit stays north for steering.",
+    "elapsed": 1099.2,
+    "distance": 755.1,
+    "steeringSamples": 115,
+    "heapStart": 43333252,
+    "heapEnd": 43615308,
+    "start": {
+      "x": -610,
+      "z": 120,
+      "wet": false,
+      "area": "すなはま",
+      "frames": 11,
+      "geom": 182,
+      "textures": 48,
+      "triangles": 299346,
+      "calls": 154,
+      "heading": 0
+    },
+    "end": {
+      "x": -524.4531976978731,
+      "z": 909.3034662634489,
+      "wet": false,
+      "area": "しおだまりのあたり",
+      "frames": 102,
+      "geom": 209,
+      "textures": 51,
+      "triangles": 297423,
+      "calls": 160,
+      "heading": 0.07795757189204355
+    },
+    "errors": []
+  },
+  "routeSimulation": {
+    "version": "v47",
+    "input": "actual simulation step, deterministic onscreen-pad axes, no teleports after initial placement, no renderer",
+    "from": [
+      -610,
+      120
+    ],
+    "intended": [
+      530,
+      7890
+    ],
+    "to": [
+      528.9123412651862,
+      7889.304566650317
+    ],
+    "steps": 2216,
+    "waypoints": 30,
+    "travelled": 8805.029229474701,
+    "simulatedSeconds": 50.64542568960953,
+    "wadingUnits": 1075.0126689823112,
+    "maxWaterDepth": 15.997138874888606,
+    "maxPermitted": 27,
+    "wetFootfalls": 22,
+    "dryFootfalls": 161,
+    "maxPenetration": 0,
+    "stalls": [],
+    "stations": [
+      [
+        -602,
+        120
+      ],
+      [
+        -578,
+        998
+      ],
+      [
+        -622,
+        1857
+      ],
+      [
+        -556,
+        2714
+      ],
+      [
+        -468,
+        3595
+      ],
+      [
+        -139,
+        4166
+      ],
+      [
+        962,
+        4761
+      ],
+      [
+        852,
+        5377
+      ],
+      [
+        764,
+        6235
+      ],
+      [
+        566,
+        6895
+      ],
+      [
+        500,
+        7752
+      ]
+    ],
+    "roomParameters": {
+      "scene": "beach-door",
+      "meguru3d": 1,
+      "meguruEnvQA": 1,
+      "coastArt": "B",
+      "seaScenery": 1,
+      "harborLife": 1,
+      "coastHinterland": 1,
+      "coastCity": 1,
+      "coastShipyard": 1,
+      "coastValley": 1,
+      "coastRainshadow": 1,
+      "coastFishing": "shoal",
+      "coastGondola": 1,
+      "coastHeadland": "retained",
+      "coastOuterPort": 1,
+      "coastLiving": 1
+    },
+    "route": [
+      [
+        -610,
+        120
+      ],
+      [
+        -600,
+        120
+      ],
+      [
+        -578,
+        560
+      ],
+      [
+        -578,
+        1000
+      ],
+      [
+        -622,
+        1418
+      ],
+      [
+        -622,
+        1858
+      ],
+      [
+        -578,
+        2276
+      ],
+      [
+        -556,
+        2716
+      ],
+      [
+        -644,
+        3134
+      ],
+      [
+        -666,
+        3178
+      ],
+      [
+        -666,
+        3200
+      ],
+      [
+        -468,
+        3596
+      ],
+      [
+        -292,
+        3772
+      ],
+      [
+        -138,
+        4168
+      ],
+      [
+        280,
+        4300
+      ],
+      [
+        324,
+        4344
+      ],
+      [
+        698,
+        4564
+      ],
+      [
+        962,
+        4630
+      ],
+      [
+        962,
+        4762
+      ],
+      [
+        874,
+        4938
+      ],
+      [
+        852,
+        5378
+      ],
+      [
+        764,
+        5796
+      ],
+      [
+        764,
+        6236
+      ],
+      [
+        698,
+        6324
+      ],
+      [
+        566,
+        6456
+      ],
+      [
+        566,
+        6896
+      ],
+      [
+        500,
+        7314
+      ],
+      [
+        500,
+        7754
+      ],
+      [
+        522,
+        7886
+      ],
+      [
+        530,
+        7890
+      ]
+    ]
+  },
+  "doorWalks": {
+    "engine": "Chromium SwiftShader, 390x844, trusted touch pad inputs. Visual sampling every 24 frames for this functional navigation test, normal camera/collisions. Starts outside each door.",
+    "touches": 12,
+    "errors": [],
+    "buildings": [
+      {
+        "id": "hut",
+        "building": "海の家",
+        "inside": true,
+        "outside": true
+      },
+      {
+        "id": "fishmarket",
+        "building": "魚市場",
+        "inside": true,
+        "outside": true
+      },
+      {
+        "id": "netHome",
+        "building": "網元の家",
+        "inside": true,
+        "outside": true
+      },
+      {
+        "id": "capeHome",
+        "building": "岬の家",
+        "inside": true,
+        "outside": true
+      },
+      {
+        "id": "portHome",
+        "building": "浜辺の家",
+        "inside": true,
+        "outside": true
+      },
+      {
+        "id": "warehouse",
+        "building": "港の家",
+        "inside": true,
+        "outside": true
+      }
+    ]
+  },
+  "supperTouch": {
+    "views": {
+      "initial": {
+        "tickets": 2,
+        "items": {},
+        "picked": [],
+        "seated": false
+      },
+      "supper": {
+        "at": [
+          1145,
+          2196
+        ],
+        "cook": [
+          51,
+          0,
+          -113
+        ],
+        "cookAction": null,
+        "boat": "帰港",
+        "market": null,
+        "service": "broth",
+        "env": {
+          "time": "night",
+          "weather": "snow",
+          "weatherSource": "manual",
+          "season": "winter",
+          "region": "sea"
+        },
+        "registered": 1021.2746866037694,
+        "plate": "aji",
+        "load": false,
+        "job": "沖から帰ってくる漁船を見守る",
+        "draw": {
+          "frame": 8,
+          "calls": 87,
+          "triangles": 122422,
+          "points": 193,
+          "lines": 0
+        }
+      },
+      "brothBefore": {
+        "tickets": 0,
+        "items": {},
+        "picked": [],
+        "seated": false
+      },
+      "strand-glass": {
+        "surface": [
+          694.1739130434783,
+          4520
+        ],
+        "choices": [
+          {
+            "label": "流れついた空きびんを拾う",
+            "player": [
+              694.1739130434783,
+              4502
+            ]
+          }
+        ],
+        "item": "bottle",
+        "prior": 0,
+        "count": 1,
+        "removedFromShore": true
+      },
+      "strand-twine": {
+        "surface": [
+          825.7351118125642,
+          4890
+        ],
+        "choices": [
+          {
+            "label": "古い糸巻きを拾う",
+            "player": [
+              825.7351118125642,
+              4872
+            ]
+          }
+        ],
+        "item": "spool",
+        "prior": 0,
+        "count": 1,
+        "removedFromShore": true
+      },
+      "strand-can": {
+        "surface": [
+          769.7692307692307,
+          4675
+        ],
+        "choices": [
+          {
+            "label": "波に洗われた空き缶を拾う",
+            "player": [
+              769.7692307692307,
+              4657
+            ]
+          }
+        ],
+        "item": "can",
+        "prior": 0,
+        "count": 1,
+        "removedFromShore": true
+      },
+      "brothBasket": {
+        "tickets": 0,
+        "items": {
+          "bottle": 1,
+          "spool": 1,
+          "can": 1
+        },
+        "picked": [
+          "strand-glass",
+          "strand-twine",
+          "strand-can"
+        ],
+        "seated": false
+      },
+      "brothVoucher": 3,
+      "brothDelivered": {
+        "tickets": 3,
+        "items": {},
+        "picked": [
+          "strand-glass",
+          "strand-twine",
+          "strand-can"
+        ],
+        "seated": false
+      },
+      "broth-table": {
+        "at": [
+          1145,
+          2196
+        ],
+        "cook": [
+          51,
+          0,
+          -113
+        ],
+        "cookAction": "水揚げに籠を差し出す",
+        "boat": "水揚げ",
+        "market": "タイを氷台に並べる",
+        "service": "broth",
+        "env": {
+          "time": "night",
+          "weather": "snow",
+          "weatherSource": "manual",
+          "season": "winter",
+          "region": "sea"
+        },
+        "registered": 1021.2746866037694,
+        "plate": "aji",
+        "load": true,
+        "job": "水揚げに籠を差し出す",
+        "draw": {
+          "frame": 20,
+          "calls": 75,
+          "triangles": 129317,
+          "points": 121,
+          "lines": 0
+        }
+      },
+      "brothPaid": {
+        "tickets": 0,
+        "items": {},
+        "picked": [
+          "strand-glass",
+          "strand-twine",
+          "strand-can"
+        ],
+        "seated": true
+      },
+      "brothStood": {
+        "tickets": 0,
+        "items": {},
+        "picked": [
+          "strand-glass",
+          "strand-twine",
+          "strand-can"
+        ],
+        "seated": false
+      },
+      "riceBefore": {
+        "tickets": 0,
+        "items": {},
+        "picked": [
+          "strand-glass",
+          "strand-twine",
+          "strand-can"
+        ],
+        "seated": false
+      },
+      "strand-green": {
+        "surface": [
+          -609.4481705246171,
+          6050
+        ],
+        "choices": [
+          {
+            "label": "流れついた空きびんを拾う",
+            "player": [
+              -605.9126366186844,
+              6053.535533905932
+            ]
+          }
+        ],
+        "item": "bottle",
+        "prior": 0,
+        "count": 1,
+        "removedFromShore": true
+      },
+      "strand-cord": {
+        "surface": [
+          -625.5533778929461,
+          3250
+        ],
+        "choices": [
+          {
+            "label": "古い糸巻きを拾う",
+            "player": [
+              -620.5533778929461,
+              3250
+            ]
+          }
+        ],
+        "item": "spool",
+        "prior": 0,
+        "count": 1,
+        "removedFromShore": true
+      },
+      "strand-amber": {
+        "surface": [
+          -632.3223819695842,
+          3790
+        ],
+        "choices": [
+          {
+            "label": "流れついた空きびんを拾う",
+            "player": [
+              -630.0120159450314,
+              3796
+            ]
+          }
+        ],
+        "item": "bottle",
+        "prior": 1,
+        "count": 2,
+        "removedFromShore": true
+      },
+      "riceBasket": {
+        "tickets": 0,
+        "items": {
+          "bottle": 2,
+          "spool": 1
+        },
+        "picked": [
+          "strand-glass",
+          "strand-twine",
+          "strand-can",
+          "strand-green",
+          "strand-cord",
+          "strand-amber"
+        ],
+        "seated": false
+      },
+      "riceVoucher": 3,
+      "riceDelivered": {
+        "tickets": 3,
+        "items": {},
+        "picked": [
+          "strand-glass",
+          "strand-twine",
+          "strand-can",
+          "strand-green",
+          "strand-cord",
+          "strand-amber"
+        ],
+        "seated": false
+      },
+      "rice-table": {
+        "at": [
+          1145,
+          2196
+        ],
+        "cook": [
+          81.99167768975269,
+          0,
+          -113.67373212369029
+        ],
+        "cookAction": "水揚げに籠を差し出す",
+        "boat": "港で網を繕う",
+        "market": "タイを氷台に並べる",
+        "service": "rice",
+        "env": {
+          "time": "morning",
+          "weather": "rain",
+          "weatherSource": "manual",
+          "season": "spring",
+          "region": "sea"
+        },
+        "registered": 996.9290943984095,
+        "plate": "aji",
+        "load": true,
+        "job": "魚を仕込み台へ届ける",
+        "draw": {
+          "frame": 30,
+          "calls": 76,
+          "triangles": 132255,
+          "points": 121,
+          "lines": 0
+        }
+      },
+      "ricePaid": {
+        "tickets": 0,
+        "items": {},
+        "picked": [
+          "strand-glass",
+          "strand-twine",
+          "strand-can",
+          "strand-green",
+          "strand-cord",
+          "strand-amber"
+        ],
+        "seated": true
+      },
+      "riceStood": {
+        "tickets": 0,
+        "items": {},
+        "picked": [
+          "strand-glass",
+          "strand-twine",
+          "strand-can",
+          "strand-green",
+          "strand-cord",
+          "strand-amber"
+        ],
+        "seated": false
+      },
+      "touches": 35,
+      "afterMeal": {
+        "seat": false,
+        "tickets": 0
+      }
+    },
+    "errors": []
+  },
+  "sleepWake": {
+    "scene": "portHome",
+    "wake": true,
+    "errors": []
+  },
+  "geometryBuffers": {
+    "previous": "039d61b6 pre-index art",
+    "before": {
+      "geometryCount": 26,
+      "bytes": 3368064,
+      "storedVertices": 93011,
+      "triangleCorners": 102288,
+      "orderedAttributes": "99d607aa52dc9c4cbbd62a98831cb072d9bab5781748e6f2b8d78e098d3e8a60"
+    },
+    "after": {
+      "geometryCount": 26,
+      "bytes": 1434636,
+      "storedVertices": 34273,
+      "triangleCorners": 102288,
+      "orderedAttributes": "99d607aa52dc9c4cbbd62a98831cb072d9bab5781748e6f2b8d78e098d3e8a60"
+    },
+    "bytesSaved": 1933428
+  },
+  "phone": {
+    "frameRate": null,
+    "battery": null,
+    "skinTemperature": null
+  },
+  "routeCorrection": {
+    "cause": "The first navigation plan omitted coastShipyard=1. Its waypoint 15 led through the physical hull on the boatwright’s cradle. The resumed route follows the sand around the bow.",
+    "obstacle": "slipway:hull",
+    "visibleMesh": "coast:boatwright-slip",
+    "visible": true,
+    "site": [
+      -562.0120159450314,
+      3822
+    ],
+    "collisionAndVerticalMeshRays": [
+      {
+        "x": -630,
+        "z": 3751,
+        "penetration": 0.012,
+        "meshY": null,
+        "terrainY": 0.297
+      },
+      {
+        "x": -630,
+        "z": 3770,
+        "penetration": 18.839,
+        "meshY": 125.748,
+        "terrainY": 0.318
+      },
+      {
+        "x": -610,
+        "z": 3780,
+        "penetration": 44,
+        "meshY": 33.668,
+        "terrainY": 1.089
+      },
+      {
+        "x": -610,
+        "z": 3822,
+        "penetration": 44,
+        "meshY": 212.654,
+        "terrainY": 1.095
+      },
+      {
+        "x": -610,
+        "z": 3850,
+        "penetration": 44,
+        "meshY": 61.03,
+        "terrainY": 1.092
+      },
+      {
+        "x": -610,
+        "z": 3900,
+        "penetration": 1.596,
+        "meshY": null,
+        "terrainY": 1.125
+      },
+      {
+        "x": -292,
+        "z": 3776,
+        "penetration": 0,
+        "meshY": null,
+        "terrainY": 69.349
+      }
+    ],
+    "initialRouteTarget": [
+      -610,
+      3900
+    ],
+    "stop": [
+      -630.012,
+      3751.173
+    ],
+    "correctedWaypointsNearYard": [
+      [
+        -630.0120159450314,
+        3751.17273921443
+      ],
+      [
+        -622,
+        3732
+      ],
+      [
+        -490,
+        3688
+      ],
+      [
+        -468,
+        3688
+      ],
+      [
+        -358,
+        3732
+      ],
+      [
+        -292,
+        3776
+      ]
+    ]
+  },
+  "touchCoverage": {
+    "scope": "Two touch sessions. The second starts at the exact endpoint of the first. Within each session movement used the normal pad; the player was positioned once at session start. This is a route test and does not measure phone endurance or FPS.",
+    "renderSampling": "Headless Chromium and SwiftShader, 390 × 844 CSS touch viewport. Full simulation and native touch handling, one WebGL draw per 80 simulation render requests. The separate continuousWalk above uses normal rendering.",
+    "initial": {
+      "from": [
+        -610,
+        120
+      ],
+      "to": [
+        -630.012,
+        3751.173
+      ],
+      "distance": 4082.9,
+      "hit": "slipway:hull",
+      "confirmedWaypoints": 14,
+      "targetWaypointAtStop": 15,
+      "errors": [],
+      "selectedClimates": [
+        [
+          "autumn",
+          "evening",
+          "sunny"
+        ],
+        [
+          "winter",
+          "night",
+          "snow"
+        ],
+        [
+          "spring",
+          "morning",
+          "rain"
+        ],
+        [
+          "summer",
+          "day",
+          "sunny"
+        ]
+      ]
+    },
+    "resumed": {
+      "from": [
+        -630.012,
+        3751.173
+      ],
+      "to": [
+        544.498,
+        7886.32
+      ],
+      "intended": [
+        544,
+        7890
+      ],
+      "distance": 5928.9,
+      "elapsedWallSeconds": 177.1,
+      "plannedPoints": 23,
+      "reachedPoints": 23,
+      "completed": true,
+      "steeringSamples": 275,
+      "steeringResetsAfterStall": 0,
+      "errors": [],
+      "waypoints": [
+        {
+          "xz": [
+            -627.571,
+            3739.929
+          ],
+          "label": "いわば",
+          "elapsed": 2.7,
+          "distance": 11.6
+        },
+        {
+          "xz": [
+            -488.823,
+            3696.83
+          ],
+          "label": "いわば",
+          "elapsed": 16.1,
+          "distance": 166.4
+        },
+        {
+          "xz": [
+            -474.704,
+            3689.549
+          ],
+          "label": "いわば",
+          "elapsed": 18.6,
+          "distance": 183.3
+        },
+        {
+          "xz": [
+            -360.323,
+            3722.677
+          ],
+          "label": "いわば",
+          "elapsed": 37.4,
+          "distance": 303.6
+        },
+        {
+          "xz": [
+            -292.274,
+            3772.199
+          ],
+          "label": "いわば",
+          "elapsed": 39.9,
+          "distance": 387.9
+        },
+        {
+          "xz": [
+            -110.662,
+            4177.117
+          ],
+          "label": "みなと",
+          "elapsed": 52.7,
+          "distance": 848.7
+        },
+        {
+          "xz": [
+            305.635,
+            4336.195
+          ],
+          "label": "みなと",
+          "elapsed": 64.1,
+          "distance": 1316.6
+        },
+        {
+          "xz": [
+            389.394,
+            4362.252
+          ],
+          "label": "みなと",
+          "elapsed": 67.2,
+          "distance": 1408.7
+        },
+        {
+          "xz": [
+            747.832,
+            4605.11
+          ],
+          "label": "みなと",
+          "elapsed": 76.0,
+          "distance": 1842.1
+        },
+        {
+          "xz": [
+            955.843,
+            4630.712
+          ],
+          "label": "みなと",
+          "elapsed": 80.3,
+          "distance": 2110.5
+        },
+        {
+          "xz": [
+            965.433,
+            4774.952
+          ],
+          "label": "さかないちば",
+          "elapsed": 84.9,
+          "distance": 2269.2
+        },
+        {
+          "xz": [
+            901.932,
+            4893.24
+          ],
+          "label": "魚市場・浜の競り場",
+          "elapsed": 93.2,
+          "distance": 2409.6
+        },
+        {
+          "xz": [
+            896.894,
+            4913.08
+          ],
+          "label": "魚市場・浜の競り場",
+          "elapsed": 95.0,
+          "distance": 2430.3
+        },
+        {
+          "xz": [
+            874.792,
+            5363.515
+          ],
+          "label": "みさき",
+          "elapsed": 103.9,
+          "distance": 2944.8
+        },
+        {
+          "xz": [
+            759.704,
+            5779.674
+          ],
+          "label": "みさき",
+          "elapsed": 108.2,
+          "distance": 3484.2
+        },
+        {
+          "xz": [
+            758.491,
+            6224.967
+          ],
+          "label": "みさき",
+          "elapsed": 114.6,
+          "distance": 3972.0
+        },
+        {
+          "xz": [
+            730.361,
+            6303.742
+          ],
+          "label": "かいしょくどうくつ",
+          "elapsed": 118.5,
+          "distance": 4066.0
+        },
+        {
+          "xz": [
+            556.09,
+            6463.81
+          ],
+          "label": "かいしょくどうくつ",
+          "elapsed": 130.8,
+          "distance": 4323.0
+        },
+        {
+          "xz": [
+            567.499,
+            6904.303
+          ],
+          "label": "こだまのいわま",
+          "elapsed": 141.9,
+          "distance": 4861.5
+        },
+        {
+          "xz": [
+            501.719,
+            7325.277
+          ],
+          "label": "はてのはま",
+          "elapsed": 156.6,
+          "distance": 5331.4
+        },
+        {
+          "xz": [
+            494.291,
+            7763.275
+          ],
+          "label": "さいはてのいわ",
+          "elapsed": 170.1,
+          "distance": 5795.5
+        },
+        {
+          "xz": [
+            543.082,
+            7880.721
+          ],
+          "label": "さいはてのいわ",
+          "elapsed": 176.9,
+          "distance": 5928.9
+        }
+      ]
+    },
+    "totalWalkedDistance": 10011.8
+  }
+}

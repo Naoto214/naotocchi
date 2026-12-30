@@ -1,0 +1,259 @@
+{
+  "environment": "Linux WebKit, iPhone 13 viewport, DPR 1, shared software renderer. One scripted 24-second-each-way return voyage per variant; runs overlap other QA/browser/Node workloads. No pixel readback in timing passes. These are timings of particular frames, not a physical iPhone target or an isolated speed ratio.",
+  "scene": "summer evening, sunny, coastHinterland=1, coastArt=B, seaScenery=1, harborLife=1",
+  "timing": "Elapsed performance.now() from advancing the simulation to finishing the first submission using the incoming coast. Includes JS/driver waiting; does not imply GPU fence completion.",
+  "variants": {
+    "blocking": {
+      "jungle-ordinary": {
+        "landing": [
+          -1200,
+          702
+        ],
+        "frames": 97,
+        "simReady": false,
+        "parts": {
+          "simulation": 1922,
+          "retire": 85,
+          "scene": 3758,
+          "compile": 1117,
+          "firstRender": 2887
+        },
+        "gridReady": false,
+        "total": 9919,
+        "preparationMs": {
+          "frames": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 0
+        }
+      },
+      "sea-ordinary": {
+        "landing": [
+          115,
+          4742
+        ],
+        "frames": 96,
+        "simReady": false,
+        "parts": {
+          "simulation": 1005,
+          "retire": 39,
+          "scene": 5302,
+          "compile": 525,
+          "firstRender": 798
+        },
+        "gridReady": false,
+        "total": 7777,
+        "preparationMs": {
+          "frames": 0,
+          "median": 0,
+          "p90": 0,
+          "max": 0
+        }
+      }
+    },
+    "streamed": {
+      "jungle-ordinary": {
+        "landing": [
+          -1200,
+          702
+        ],
+        "frames": 97,
+        "simReady": true,
+        "parts": {
+          "simulation": 201,
+          "retire": 80,
+          "scene": 2636,
+          "compile": 1253,
+          "firstRender": 1061
+        },
+        "gridReady": true,
+        "total": 6066,
+        "preparationMs": {
+          "frames": 47,
+          "median": 57,
+          "p90": 85,
+          "max": 845
+        }
+      },
+      "sea-ordinary": {
+        "landing": [
+          115,
+          4742
+        ],
+        "frames": 103,
+        "simReady": true,
+        "parts": {
+          "simulation": 89,
+          "retire": 23,
+          "scene": 437,
+          "compile": 241,
+          "firstRender": 107
+        },
+        "gridReady": true,
+        "total": 1028,
+        "preparationMs": {
+          "frames": 53,
+          "median": 0,
+          "p90": 53,
+          "max": 208
+        }
+      }
+    }
+  },
+  "pixelContinuity": {
+    "comparison": "Latest horizon against the previous native chart switch, outbound consecutive full gameplay frames, software WebKit. Moving water and vessel allow nonzero deviation.",
+    "frameSize": [
+      320,
+      333
+    ],
+    "formerMeanAbsoluteRGB255": 25.2825,
+    "sharedMeanAbsoluteRGB255": 2.3863,
+    "formerSkyROI": 24.3952,
+    "sharedSkyROI": 0.0
+  },
+  "samplesExactlyMatched": {
+    "channels": [
+      "H",
+      "S",
+      "wet",
+      "AR"
+    ],
+    "jungle": 8023,
+    "mainlandWithHinterland": 12319
+  },
+  "sameFrameLayerFiltering": {
+    "method": "8-second reduced-motion voyage. On the first frame from the incoming chart with full offshore cover, render again with the original camera layers; compare every RGB pixel before movement resumes.",
+    "jungle": {
+      "width": 338,
+      "height": 352,
+      "differingRGBPixels": 0
+    },
+    "sea": {
+      "width": 338,
+      "height": 352,
+      "differingRGBPixels": 0
+    }
+  },
+  "d9e07813ChartAndLanding": {
+    "jungle-ordinary": {
+      "landing": [
+        -1200,
+        702
+      ],
+      "frames": 340,
+      "chartFrames": 340,
+      "hiddenFramesWithPreviousDot": 0,
+      "leaving": {
+        "progress": 0.4978333333333334,
+        "swapped": false,
+        "deck": [
+          -0.65,
+          1.65
+        ],
+        "yaw": -2.4504422698000385,
+        "chartOpen": true,
+        "chart": [
+          149.4203333333333,
+          82.805
+        ],
+        "clock": 13.852999999999998,
+        "phase": 0.8413404592754681,
+        "hull": 1.5707963267948966,
+        "roll": 0.009549143856926845,
+        "sky": 1,
+        "coat": true,
+        "wind": 1.2764061925001444,
+        "passage": true
+      },
+      "arriving": {
+        "progress": 0.5005000000000001,
+        "swapped": true,
+        "deck": [
+          -0.65,
+          1.65
+        ],
+        "yaw": 0.6911503837897546,
+        "chartOpen": true,
+        "chart": [
+          148.903,
+          83.045
+        ],
+        "clock": 13.852999999999998,
+        "phase": 0.8413404592754681,
+        "hull": -1.5707963267948966,
+        "roll": 0.006598451330349466,
+        "sky": 1,
+        "coat": true,
+        "wind": 1.2764061925001444,
+        "passage": true
+      }
+    },
+    "sea-ordinary": {
+      "landing": [
+        115,
+        4742
+      ],
+      "frames": 405,
+      "chartFrames": 404,
+      "hiddenFramesWithPreviousDot": 1,
+      "leaving": {
+        "progress": 0.49925000000000014,
+        "swapped": false,
+        "deck": [
+          -0.65,
+          1.65
+        ],
+        "yaw": -2.4504422698000385,
+        "chartOpen": true,
+        "chart": [
+          148.85450000000003,
+          83.06749999999998
+        ],
+        "clock": 38.132000000000005,
+        "phase": -0.5580098546681747,
+        "hull": 1.5707963267948966,
+        "roll": 0.002597589947491601,
+        "sky": 1,
+        "coat": true,
+        "wind": 0.15318187189221383,
+        "passage": true
+      },
+      "arriving": {
+        "progress": 0.5040416666666668,
+        "swapped": true,
+        "deck": [
+          -0.65,
+          1.65
+        ],
+        "yaw": 0.6911503837897546,
+        "chartOpen": true,
+        "chart": [
+          149.78408333333337,
+          82.63624999999999
+        ],
+        "clock": 38.132000000000005,
+        "phase": -0.5580098546681747,
+        "hull": -1.5707963267948966,
+        "roll": 0.004491049481324015,
+        "sky": 1,
+        "coat": true,
+        "wind": 0.15318187189221383,
+        "passage": true
+      }
+    },
+    "jungle-skip": {
+      "landing": [
+        -1200,
+        702
+      ],
+      "frames": 2
+    },
+    "sea-skip": {
+      "landing": [
+        115,
+        4742
+      ],
+      "frames": 1
+    }
+  }
+}

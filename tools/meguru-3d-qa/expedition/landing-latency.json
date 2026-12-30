@@ -1,0 +1,901 @@
+{
+  "revision": "2724dd28561e6af0029b29c8fe821cbc737a9ee7",
+  "hardware": "Chromium mobile viewport 390 × 844 / SwiftShader / two allowed CPUs",
+  "trips": [
+    {
+      "destination": "jungle",
+      "observedMs": {
+        "board": 0.0,
+        "skip": 9256.7,
+        "destinationRender": 17604.7,
+        "docked": 17709.6,
+        "disembark": 17709.7,
+        "firstGroundRender": 17953.3,
+        "groundReady": 17953.3,
+        "walkReady": 17968.5,
+        "inputSent": 72642.4,
+        "moved": 100845.4
+      },
+      "disembarkToFirstGroundMs": 243.6,
+      "disembarkToWalkReadyMs": 258.8,
+      "inputToMotionMs": 28203.0,
+      "landing": [
+        -1200,
+        702
+      ],
+      "movedTo": [
+        -1187,
+        702
+      ],
+      "beforeGC": {
+        "region": "jungle",
+        "live": {
+          "Texture": 21,
+          "Buffer": 482,
+          "Program": 61,
+          "Framebuffer": 0,
+          "Renderbuffer": 0,
+          "VertexArray": 130
+        },
+        "allocations": {
+          "Texture": {
+            "create": 50,
+            "release": 29
+          },
+          "Buffer": {
+            "create": 867,
+            "release": 385
+          },
+          "Program": {
+            "create": 95,
+            "release": 34
+          },
+          "Framebuffer": {
+            "create": 2,
+            "release": 2
+          },
+          "Renderbuffer": {
+            "create": 1,
+            "release": 1
+          },
+          "VertexArray": {
+            "create": 254,
+            "release": 124
+          }
+        },
+        "contexts": 1,
+        "contextLost": 0,
+        "contextRestored": 0,
+        "frames": 16,
+        "walkingCanvases": 1,
+        "connectedCanvases": 4,
+        "geometry": 90,
+        "textures": 17,
+        "programs": 61,
+        "draws": 103,
+        "triangles": 171380,
+        "renderer3d": true,
+        "heapBytes": 44529672,
+        "heapCapacity": 48635904,
+        "dom": {
+          "documents": 14,
+          "nodes": 3533,
+          "jsEventListeners": 413
+        }
+      },
+      "retained": {
+        "region": "jungle",
+        "live": {
+          "Texture": 21,
+          "Buffer": 482,
+          "Program": 61,
+          "Framebuffer": 0,
+          "Renderbuffer": 0,
+          "VertexArray": 130
+        },
+        "allocations": {
+          "Texture": {
+            "create": 50,
+            "release": 29
+          },
+          "Buffer": {
+            "create": 867,
+            "release": 385
+          },
+          "Program": {
+            "create": 95,
+            "release": 34
+          },
+          "Framebuffer": {
+            "create": 2,
+            "release": 2
+          },
+          "Renderbuffer": {
+            "create": 1,
+            "release": 1
+          },
+          "VertexArray": {
+            "create": 254,
+            "release": 124
+          }
+        },
+        "contexts": 1,
+        "contextLost": 0,
+        "contextRestored": 0,
+        "frames": 16,
+        "walkingCanvases": 1,
+        "connectedCanvases": 4,
+        "geometry": 90,
+        "textures": 17,
+        "programs": 61,
+        "draws": 103,
+        "triangles": 171380,
+        "renderer3d": true,
+        "heapBytes": 44119476,
+        "heapCapacity": 45490176,
+        "dom": {
+          "documents": 14,
+          "nodes": 3508,
+          "jsEventListeners": 394
+        }
+      }
+    },
+    {
+      "destination": "sea",
+      "observedMs": {
+        "board": 0.0,
+        "skip": 4215.4,
+        "destinationRender": 18429.8,
+        "docked": 18492.6,
+        "disembark": 18492.6,
+        "firstGroundRender": 18649.4,
+        "groundReady": 106921.6,
+        "walkReady": 106969.0,
+        "inputSent": 130187.7,
+        "moved": 144488.7
+      },
+      "disembarkToFirstGroundMs": 156.8,
+      "disembarkToWalkReadyMs": 88476.4,
+      "inputToMotionMs": 14301.0,
+      "landing": [
+        -1335,
+        3592
+      ],
+      "movedTo": [
+        -1322,
+        3592
+      ],
+      "beforeGC": {
+        "region": "sea",
+        "live": {
+          "Texture": 37,
+          "Buffer": 650,
+          "Program": 82,
+          "Framebuffer": 2,
+          "Renderbuffer": 1,
+          "VertexArray": 253
+        },
+        "allocations": {
+          "Texture": {
+            "create": 78,
+            "release": 41
+          },
+          "Buffer": {
+            "create": 1400,
+            "release": 750
+          },
+          "Program": {
+            "create": 138,
+            "release": 56
+          },
+          "Framebuffer": {
+            "create": 4,
+            "release": 2
+          },
+          "Renderbuffer": {
+            "create": 2,
+            "release": 1
+          },
+          "VertexArray": {
+            "create": 469,
+            "release": 216
+          }
+        },
+        "contexts": 1,
+        "contextLost": 0,
+        "contextRestored": 0,
+        "frames": 32,
+        "walkingCanvases": 1,
+        "connectedCanvases": 4,
+        "geometry": 142,
+        "textures": 33,
+        "programs": 82,
+        "draws": 137,
+        "triangles": 183126,
+        "renderer3d": true,
+        "heapBytes": 51720832,
+        "heapCapacity": 53706752,
+        "dom": {
+          "documents": 14,
+          "nodes": 3549,
+          "jsEventListeners": 395
+        }
+      },
+      "retained": {
+        "region": "sea",
+        "live": {
+          "Texture": 37,
+          "Buffer": 650,
+          "Program": 82,
+          "Framebuffer": 2,
+          "Renderbuffer": 1,
+          "VertexArray": 253
+        },
+        "allocations": {
+          "Texture": {
+            "create": 78,
+            "release": 41
+          },
+          "Buffer": {
+            "create": 1400,
+            "release": 750
+          },
+          "Program": {
+            "create": 138,
+            "release": 56
+          },
+          "Framebuffer": {
+            "create": 4,
+            "release": 2
+          },
+          "Renderbuffer": {
+            "create": 2,
+            "release": 1
+          },
+          "VertexArray": {
+            "create": 469,
+            "release": 216
+          }
+        },
+        "contexts": 1,
+        "contextLost": 0,
+        "contextRestored": 0,
+        "frames": 32,
+        "walkingCanvases": 1,
+        "connectedCanvases": 4,
+        "geometry": 142,
+        "textures": 33,
+        "programs": 82,
+        "draws": 137,
+        "triangles": 183126,
+        "renderer3d": true,
+        "heapBytes": 50740492,
+        "heapCapacity": 52396032,
+        "dom": {
+          "documents": 14,
+          "nodes": 3525,
+          "jsEventListeners": 394
+        }
+      }
+    },
+    {
+      "destination": "jungle",
+      "observedMs": {
+        "board": 0.0,
+        "skip": 21816.7,
+        "destinationRender": 29561.1,
+        "docked": 29590.2,
+        "disembark": 29590.2,
+        "firstGroundRender": 41744.2,
+        "groundReady": 41744.2,
+        "walkReady": 41774.5,
+        "inputSent": 56801.3,
+        "moved": 70695.0
+      },
+      "disembarkToFirstGroundMs": 12154.0,
+      "disembarkToWalkReadyMs": 12184.3,
+      "inputToMotionMs": 13893.7,
+      "landing": [
+        -1200,
+        702
+      ],
+      "movedTo": [
+        -1187,
+        702
+      ],
+      "beforeGC": {
+        "region": "jungle",
+        "live": {
+          "Texture": 21,
+          "Buffer": 484,
+          "Program": 61,
+          "Framebuffer": 0,
+          "Renderbuffer": 0,
+          "VertexArray": 141
+        },
+        "allocations": {
+          "Texture": {
+            "create": 89,
+            "release": 68
+          },
+          "Buffer": {
+            "create": 1765,
+            "release": 1281
+          },
+          "Program": {
+            "create": 160,
+            "release": 99
+          },
+          "Framebuffer": {
+            "create": 4,
+            "release": 4
+          },
+          "Renderbuffer": {
+            "create": 2,
+            "release": 2
+          },
+          "VertexArray": {
+            "create": 560,
+            "release": 419
+          }
+        },
+        "contexts": 1,
+        "contextLost": 0,
+        "contextRestored": 0,
+        "frames": 39,
+        "walkingCanvases": 1,
+        "connectedCanvases": 4,
+        "geometry": 91,
+        "textures": 17,
+        "programs": 61,
+        "draws": 103,
+        "triangles": 171732,
+        "renderer3d": true,
+        "heapBytes": 44752792,
+        "heapCapacity": 46800896,
+        "dom": {
+          "documents": 14,
+          "nodes": 3520,
+          "jsEventListeners": 394
+        }
+      },
+      "retained": {
+        "region": "jungle",
+        "live": {
+          "Texture": 21,
+          "Buffer": 484,
+          "Program": 61,
+          "Framebuffer": 0,
+          "Renderbuffer": 0,
+          "VertexArray": 141
+        },
+        "allocations": {
+          "Texture": {
+            "create": 89,
+            "release": 68
+          },
+          "Buffer": {
+            "create": 1765,
+            "release": 1281
+          },
+          "Program": {
+            "create": 160,
+            "release": 99
+          },
+          "Framebuffer": {
+            "create": 4,
+            "release": 4
+          },
+          "Renderbuffer": {
+            "create": 2,
+            "release": 2
+          },
+          "VertexArray": {
+            "create": 560,
+            "release": 419
+          }
+        },
+        "contexts": 1,
+        "contextLost": 0,
+        "contextRestored": 0,
+        "frames": 39,
+        "walkingCanvases": 1,
+        "connectedCanvases": 4,
+        "geometry": 91,
+        "textures": 17,
+        "programs": 61,
+        "draws": 103,
+        "triangles": 171732,
+        "renderer3d": true,
+        "heapBytes": 44474528,
+        "heapCapacity": 46538752,
+        "dom": {
+          "documents": 14,
+          "nodes": 3508,
+          "jsEventListeners": 394
+        }
+      }
+    },
+    {
+      "destination": "sea",
+      "observedMs": {
+        "board": 0.0,
+        "skip": 543.8,
+        "destinationRender": 12942.8,
+        "docked": 12978.3,
+        "disembark": 12978.4,
+        "firstGroundRender": 13289.1,
+        "groundReady": 49206.9,
+        "walkReady": 49247.7,
+        "inputSent": 110772.2,
+        "moved": 128684.9
+      },
+      "disembarkToFirstGroundMs": 310.7,
+      "disembarkToWalkReadyMs": 36269.3,
+      "inputToMotionMs": 17912.7,
+      "landing": [
+        -1335,
+        3592
+      ],
+      "movedTo": [
+        -1322,
+        3592
+      ],
+      "beforeGC": {
+        "region": "sea",
+        "live": {
+          "Texture": 37,
+          "Buffer": 650,
+          "Program": 82,
+          "Framebuffer": 2,
+          "Renderbuffer": 1,
+          "VertexArray": 253
+        },
+        "allocations": {
+          "Texture": {
+            "create": 117,
+            "release": 80
+          },
+          "Buffer": {
+            "create": 2296,
+            "release": 1646
+          },
+          "Program": {
+            "create": 203,
+            "release": 121
+          },
+          "Framebuffer": {
+            "create": 6,
+            "release": 4
+          },
+          "Renderbuffer": {
+            "create": 3,
+            "release": 2
+          },
+          "VertexArray": {
+            "create": 763,
+            "release": 510
+          }
+        },
+        "contexts": 1,
+        "contextLost": 0,
+        "contextRestored": 0,
+        "frames": 53,
+        "walkingCanvases": 1,
+        "connectedCanvases": 4,
+        "geometry": 142,
+        "textures": 33,
+        "programs": 82,
+        "draws": 137,
+        "triangles": 182962,
+        "renderer3d": true,
+        "heapBytes": 50909112,
+        "heapCapacity": 53182464,
+        "dom": {
+          "documents": 14,
+          "nodes": 3546,
+          "jsEventListeners": 397
+        }
+      },
+      "retained": {
+        "region": "sea",
+        "live": {
+          "Texture": 37,
+          "Buffer": 650,
+          "Program": 82,
+          "Framebuffer": 2,
+          "Renderbuffer": 1,
+          "VertexArray": 253
+        },
+        "allocations": {
+          "Texture": {
+            "create": 117,
+            "release": 80
+          },
+          "Buffer": {
+            "create": 2296,
+            "release": 1646
+          },
+          "Program": {
+            "create": 203,
+            "release": 121
+          },
+          "Framebuffer": {
+            "create": 6,
+            "release": 4
+          },
+          "Renderbuffer": {
+            "create": 3,
+            "release": 2
+          },
+          "VertexArray": {
+            "create": 763,
+            "release": 510
+          }
+        },
+        "contexts": 1,
+        "contextLost": 0,
+        "contextRestored": 0,
+        "frames": 53,
+        "walkingCanvases": 1,
+        "connectedCanvases": 4,
+        "geometry": 142,
+        "textures": 33,
+        "programs": 82,
+        "draws": 137,
+        "triangles": 182962,
+        "renderer3d": true,
+        "heapBytes": 50528008,
+        "heapCapacity": 52133888,
+        "dom": {
+          "documents": 14,
+          "nodes": 3525,
+          "jsEventListeners": 393
+        }
+      }
+    },
+    {
+      "destination": "jungle",
+      "observedMs": {
+        "board": 0.0,
+        "skip": 18985.1,
+        "destinationRender": 25808.1,
+        "docked": 25859.9,
+        "disembark": 25859.9,
+        "firstGroundRender": 40406.6,
+        "groundReady": 40406.6,
+        "walkReady": 40445.0,
+        "inputSent": 49977.4,
+        "moved": 65468.0
+      },
+      "disembarkToFirstGroundMs": 14546.7,
+      "disembarkToWalkReadyMs": 14585.1,
+      "inputToMotionMs": 15490.6,
+      "landing": [
+        -1200,
+        702
+      ],
+      "movedTo": [
+        -1187,
+        702
+      ],
+      "beforeGC": {
+        "region": "jungle",
+        "live": {
+          "Texture": 21,
+          "Buffer": 484,
+          "Program": 61,
+          "Framebuffer": 0,
+          "Renderbuffer": 0,
+          "VertexArray": 141
+        },
+        "allocations": {
+          "Texture": {
+            "create": 128,
+            "release": 107
+          },
+          "Buffer": {
+            "create": 2661,
+            "release": 2177
+          },
+          "Program": {
+            "create": 225,
+            "release": 164
+          },
+          "Framebuffer": {
+            "create": 6,
+            "release": 6
+          },
+          "Renderbuffer": {
+            "create": 3,
+            "release": 3
+          },
+          "VertexArray": {
+            "create": 854,
+            "release": 713
+          }
+        },
+        "contexts": 1,
+        "contextLost": 0,
+        "contextRestored": 0,
+        "frames": 61,
+        "walkingCanvases": 1,
+        "connectedCanvases": 4,
+        "geometry": 91,
+        "textures": 17,
+        "programs": 61,
+        "draws": 103,
+        "triangles": 171400,
+        "renderer3d": true,
+        "heapBytes": 45848936,
+        "heapCapacity": 48898048,
+        "dom": {
+          "documents": 14,
+          "nodes": 3524,
+          "jsEventListeners": 393
+        }
+      },
+      "retained": {
+        "region": "jungle",
+        "live": {
+          "Texture": 21,
+          "Buffer": 484,
+          "Program": 61,
+          "Framebuffer": 0,
+          "Renderbuffer": 0,
+          "VertexArray": 141
+        },
+        "allocations": {
+          "Texture": {
+            "create": 128,
+            "release": 107
+          },
+          "Buffer": {
+            "create": 2661,
+            "release": 2177
+          },
+          "Program": {
+            "create": 225,
+            "release": 164
+          },
+          "Framebuffer": {
+            "create": 6,
+            "release": 6
+          },
+          "Renderbuffer": {
+            "create": 3,
+            "release": 3
+          },
+          "VertexArray": {
+            "create": 854,
+            "release": 713
+          }
+        },
+        "contexts": 1,
+        "contextLost": 0,
+        "contextRestored": 0,
+        "frames": 61,
+        "walkingCanvases": 1,
+        "connectedCanvases": 4,
+        "geometry": 91,
+        "textures": 17,
+        "programs": 61,
+        "draws": 103,
+        "triangles": 171400,
+        "renderer3d": true,
+        "heapBytes": 45072176,
+        "heapCapacity": 46800896,
+        "dom": {
+          "documents": 14,
+          "nodes": 3508,
+          "jsEventListeners": 393
+        }
+      }
+    },
+    {
+      "destination": "sea",
+      "observedMs": {
+        "board": 0.0,
+        "skip": 1177.4,
+        "destinationRender": 20191.0,
+        "docked": 20306.1,
+        "disembark": 20306.2,
+        "firstGroundRender": 21549.3,
+        "groundReady": 53419.3,
+        "walkReady": 53545.2,
+        "inputSent": 109914.4,
+        "moved": 135972.4
+      },
+      "disembarkToFirstGroundMs": 1243.1,
+      "disembarkToWalkReadyMs": 33239.0,
+      "inputToMotionMs": 26058.0,
+      "landing": [
+        -1335,
+        3592
+      ],
+      "movedTo": [
+        -1322,
+        3592
+      ],
+      "beforeGC": {
+        "region": "sea",
+        "live": {
+          "Texture": 37,
+          "Buffer": 650,
+          "Program": 82,
+          "Framebuffer": 2,
+          "Renderbuffer": 1,
+          "VertexArray": 253
+        },
+        "allocations": {
+          "Texture": {
+            "create": 156,
+            "release": 119
+          },
+          "Buffer": {
+            "create": 3192,
+            "release": 2542
+          },
+          "Program": {
+            "create": 268,
+            "release": 186
+          },
+          "Framebuffer": {
+            "create": 8,
+            "release": 6
+          },
+          "Renderbuffer": {
+            "create": 4,
+            "release": 3
+          },
+          "VertexArray": {
+            "create": 1057,
+            "release": 804
+          }
+        },
+        "contexts": 1,
+        "contextLost": 0,
+        "contextRestored": 0,
+        "frames": 74,
+        "walkingCanvases": 1,
+        "connectedCanvases": 4,
+        "geometry": 142,
+        "textures": 33,
+        "programs": 82,
+        "draws": 137,
+        "triangles": 182962,
+        "renderer3d": true,
+        "heapBytes": 52017616,
+        "heapCapacity": 53968896,
+        "dom": {
+          "documents": 14,
+          "nodes": 3546,
+          "jsEventListeners": 395
+        }
+      },
+      "retained": {
+        "region": "sea",
+        "live": {
+          "Texture": 37,
+          "Buffer": 650,
+          "Program": 82,
+          "Framebuffer": 2,
+          "Renderbuffer": 1,
+          "VertexArray": 253
+        },
+        "allocations": {
+          "Texture": {
+            "create": 156,
+            "release": 119
+          },
+          "Buffer": {
+            "create": 3192,
+            "release": 2542
+          },
+          "Program": {
+            "create": 268,
+            "release": 186
+          },
+          "Framebuffer": {
+            "create": 8,
+            "release": 6
+          },
+          "Renderbuffer": {
+            "create": 4,
+            "release": 3
+          },
+          "VertexArray": {
+            "create": 1057,
+            "release": 804
+          }
+        },
+        "contexts": 1,
+        "contextLost": 0,
+        "contextRestored": 0,
+        "frames": 74,
+        "walkingCanvases": 1,
+        "connectedCanvases": 4,
+        "geometry": 142,
+        "textures": 33,
+        "programs": 82,
+        "draws": 137,
+        "triangles": 182962,
+        "renderer3d": true,
+        "heapBytes": 51246376,
+        "heapCapacity": 52920320,
+        "dom": {
+          "documents": 14,
+          "nodes": 3525,
+          "jsEventListeners": 393
+        }
+      }
+    }
+  ],
+  "errors": [],
+  "checked": [
+    "meguru.js",
+    "meguru-3d.mjs",
+    "art/coast/panorama.mjs",
+    "art/coast/slipway.mjs",
+    "art/coast/rainshadow.mjs",
+    "art/coast/city-quarter.mjs"
+  ],
+  "initial": {
+    "region": "sea",
+    "live": {
+      "Texture": 37,
+      "Buffer": 438,
+      "Program": 66,
+      "Framebuffer": 2,
+      "Renderbuffer": 1,
+      "VertexArray": 135
+    },
+    "allocations": {
+      "Texture": {
+        "create": 37,
+        "release": 0
+      },
+      "Buffer": {
+        "create": 438,
+        "release": 0
+      },
+      "Program": {
+        "create": 66,
+        "release": 0
+      },
+      "Framebuffer": {
+        "create": 2,
+        "release": 0
+      },
+      "Renderbuffer": {
+        "create": 1,
+        "release": 0
+      },
+      "VertexArray": {
+        "create": 135,
+        "release": 0
+      }
+    },
+    "contexts": 1,
+    "contextLost": 0,
+    "contextRestored": 0,
+    "frames": 7,
+    "walkingCanvases": 1,
+    "connectedCanvases": 4,
+    "geometry": 92,
+    "textures": 33,
+    "programs": 66,
+    "draws": 46,
+    "triangles": 60397,
+    "renderer3d": true,
+    "heapBytes": 34851340,
+    "heapCapacity": 36532224,
+    "dom": {
+      "documents": 10,
+      "nodes": 3450,
+      "jsEventListeners": 372
+    }
+  },
+  "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "complete": true
+}

@@ -1,0 +1,259 @@
+{
+  "renderer": "Linux Playwright WebKit, software WebGL, iPhone 13 viewport, DPR 1",
+  "control": "same renderer and geometry, only reef contact sampling moved outside the view",
+  "timing": "4 alternating draws with synchronous readback. The environment has concurrent workloads.",
+  "views": {
+    "market": {
+      "width": 338,
+      "height": 323,
+      "control": [
+        112,
+        166371
+      ],
+      "counts": [
+        112,
+        166371
+      ],
+      "changed": 1837,
+      "channelDelta": 0.0941249748108524,
+      "frameTimeMs": {
+        "on": [
+          773,
+          808,
+          804,
+          913
+        ],
+        "off": [
+          771,
+          884,
+          704,
+          1084
+        ]
+      },
+      "sedgeInstances": 36,
+      "sedgeTrianglesPerTuft": 168,
+      "rockBytes": 920556,
+      "map": [
+        119,
+        136
+      ],
+      "player": [
+        900,
+        5290
+      ],
+      "region": "sea",
+      "medianMs": {
+        "on": 806.0,
+        "off": 827.5
+      },
+      "environment": [
+        "summer",
+        "evening",
+        "sunny"
+      ],
+      "bearingDegrees": -143,
+      "pitchRadians": -0.055
+    },
+    "cove": {
+      "width": 338,
+      "height": 323,
+      "control": [
+        111,
+        151915
+      ],
+      "counts": [
+        111,
+        151915
+      ],
+      "changed": 2520,
+      "channelDelta": 0.12211698756114094,
+      "frameTimeMs": {
+        "on": [
+          856,
+          1053,
+          427,
+          373
+        ],
+        "off": [
+          670,
+          1038,
+          458,
+          331
+        ]
+      },
+      "sedgeInstances": 41,
+      "sedgeTrianglesPerTuft": 168,
+      "rockBytes": 920556,
+      "map": [
+        119,
+        136
+      ],
+      "player": [
+        846,
+        5465
+      ],
+      "region": "sea",
+      "medianMs": {
+        "on": 641.5,
+        "off": 564.0
+      },
+      "environment": [
+        "summer",
+        "evening",
+        "sunny"
+      ],
+      "bearingDegrees": -152,
+      "pitchRadians": 0.09
+    },
+    "bank": {
+      "width": 338,
+      "height": 323,
+      "control": [
+        50,
+        97331
+      ],
+      "counts": [
+        50,
+        97331
+      ],
+      "changed": 0,
+      "channelDelta": 0,
+      "frameTimeMs": {
+        "on": [
+          198,
+          204,
+          180,
+          252
+        ],
+        "off": [
+          157,
+          207,
+          234,
+          210
+        ]
+      },
+      "sedgeInstances": 65,
+      "sedgeTrianglesPerTuft": 168,
+      "rockBytes": 920556,
+      "map": [
+        119,
+        136
+      ],
+      "player": [
+        -377,
+        5870
+      ],
+      "region": "sea",
+      "medianMs": {
+        "on": 201.0,
+        "off": 208.5
+      },
+      "environment": [
+        "autumn",
+        "day",
+        "sunny"
+      ],
+      "bearingDegrees": -32,
+      "pitchRadians": 0.08
+    },
+    "night": {
+      "width": 338,
+      "height": 323,
+      "control": [
+        111,
+        151661
+      ],
+      "counts": [
+        111,
+        151661
+      ],
+      "changed": 2164,
+      "channelDelta": 0.05175835516392792,
+      "frameTimeMs": {
+        "on": [
+          576,
+          488,
+          526,
+          549
+        ],
+        "off": [
+          526,
+          636,
+          464,
+          700
+        ]
+      },
+      "sedgeInstances": 41,
+      "sedgeTrianglesPerTuft": 168,
+      "rockBytes": 920556,
+      "map": [
+        119,
+        136
+      ],
+      "player": [
+        846,
+        5465
+      ],
+      "region": "sea",
+      "medianMs": {
+        "on": 537.5,
+        "off": 581.0
+      },
+      "environment": [
+        "winter",
+        "night",
+        "rain"
+      ],
+      "bearingDegrees": -152,
+      "pitchRadians": 0.09
+    }
+  },
+  "errors": [],
+  "runtime": "414c8396",
+  "v37AndV38VertexStreams": {
+    "baseline": "c4af19ad4f1346df887d2efbe7ba988317125451",
+    "method": "foreshore geometry attributes, indices and allocated instance matrices before culling",
+    "v37": {
+      "meshes": {
+        "foreshore:granite": {
+          "vertices": 37500,
+          "instances": null,
+          "bytes": 1350000
+        },
+        "foreshore:salt-grass": {
+          "vertices": 1836,
+          "instances": null,
+          "bytes": 66096
+        },
+        "foreshore:buoys": {
+          "vertices": 720,
+          "instances": null,
+          "bytes": 25920
+        }
+      },
+      "totalBytes": 1442016,
+      "draws": 3
+    },
+    "v38": {
+      "meshes": {
+        "foreshore:granite": {
+          "vertices": 43836,
+          "instances": null,
+          "bytes": 920556
+        },
+        "foreshore:salt-grass": {
+          "vertices": 504,
+          "instances": 36,
+          "bytes": 16776
+        },
+        "foreshore:buoys": {
+          "vertices": 720,
+          "instances": null,
+          "bytes": 25920
+        }
+      },
+      "totalBytes": 963252,
+      "draws": 3
+    }
+  }
+}

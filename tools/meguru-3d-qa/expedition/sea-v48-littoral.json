@@ -1,0 +1,208 @@
+{
+  "scope": "Private v48 trial. Market and northern sea caves, their surrounding water, shore and dune lighting.",
+  "method": "In-game Three.js Chromium/ANGLE SwiftShader with mobile viewport and touch. Stills at pixel ratio 1 (390 × 373 and 338 × 477). Controlled environmental settings, player position and third-person follow camera. Additional 580 × 350 fixed lenses view actual play meshes. Touch uses the game movement pad in Chromium mobile mode.",
+  "rootCause": "The coast reference shows weight in the vault, sky-lit rock faces, and changes in both transmitted and reflected light. Raising texture contrast did not change the triangular silhouette or account for rock between water and sky. Widen the irregular shoulders, bake directional sky accessibility on the actual game triangles, then trace short bounded upward rays against the occupied vertical interval in each atlas column.",
+  "iterations": [
+    "v47 original",
+    "Rebuilt multi-lobe rocky shoulders and offset bedding terraces; same triangle count",
+    "Blender sky-light transfer plus front/back elevation mask; rejected for straight-sided false reflections at a grazing view",
+    "Sealed vertical columns, actual shoreline-distance mask, cold transmitted shadow across submerged beds; retained"
+  ],
+  "runtimeCommit": "06365e9e",
+  "baseVersion": 47,
+  "gallery": "sea-v48-littoral.webp",
+  "surveyRepeat": "python tools/meguru-3d-qa/expedition/survey-cape-reflections.py",
+  "rockBake": {
+    "tool": "Blender 4.3.2 BVH",
+    "signature": "8567c1ab",
+    "triangles": 19352,
+    "uniqueSamples": 10128,
+    "skyDirections": 38,
+    "lateSunDirections": 5
+  },
+  "rayGroundTruth": {
+    "samples": 5001,
+    "order": [
+      "trueOpen",
+      "falseRock",
+      "missedRock",
+      "trueRock"
+    ],
+    "seed": 57,
+    "scope": "Rays inside two cape bounds. Blender intersections with actual game triangles. Does not quantify unbounded sky, distant sea or all possible directions.",
+    "byCape": {
+      "market": {
+        "flat": [
+          1311,
+          280,
+          267,
+          709
+        ],
+        "twoSidedElevation": [
+          1548,
+          43,
+          437,
+          539
+        ],
+        "verticalExtent": [
+          1590,
+          1,
+          131,
+          845
+        ]
+      },
+      "northern": {
+        "flat": [
+          964,
+          735,
+          116,
+          619
+        ],
+        "twoSidedElevation": [
+          1424,
+          275,
+          180,
+          555
+        ],
+        "verticalExtent": [
+          1666,
+          33,
+          149,
+          586
+        ]
+      }
+    },
+    "bothCapes": {
+      "flat": [
+        2275,
+        1015,
+        383,
+        1328
+      ],
+      "twoSidedElevation": [
+        2972,
+        318,
+        617,
+        1094
+      ],
+      "verticalExtent": [
+        3256,
+        34,
+        280,
+        1431
+      ]
+    }
+  },
+  "storage": {
+    "cacheV47Bytes": 2686176,
+    "cacheV48Bytes": 2628120,
+    "rockTrianglesBoth": 19352,
+    "opaqueBatchesBoth": 3,
+    "textures": {
+      "cape-irradiance": {
+        "dimensions": [
+          256,
+          40
+        ],
+        "bytes": 17958,
+        "sha256": "dd0cfe60a9bd475e404200817ab7e9b5a1622cda3f8b2299c8782c06837f815a"
+      },
+      "cape-reflection": {
+        "dimensions": [
+          256,
+          256
+        ],
+        "bytes": 30372,
+        "sha256": "e3ecd3b90536a5427380df26a3a9df2531a5a640617a8f7638b8db9a009b4d9c"
+      }
+    },
+    "nominalAtlasBytesRGBA8NoMip": 303104,
+    "compressedAtlasBytes": 48330
+  },
+  "sameFrameWaterToggle": {
+    "method": "Only the spatially baked water response toggled, at fixed scene/time/camera. Whole renderer draw count and submitted triangles read after each raw draw. Reported pixel differences require >6/255 in at least one channel; the dry dune is a negative control.",
+    "views": {
+      "pier-water": {
+        "environment": {
+          "time": "evening",
+          "weather": "sunny",
+          "weatherSource": "manual",
+          "season": "summer",
+          "region": "sea"
+        },
+        "callsBothModes": 72,
+        "trianglesBothModes": 145121,
+        "pixelsChangingOver6of255": 11016,
+        "totalPixels": 145470
+      },
+      "wet-pier": {
+        "environment": {
+          "time": "day",
+          "weather": "rain",
+          "weatherSource": "manual",
+          "season": "autumn",
+          "region": "sea"
+        },
+        "callsBothModes": 71,
+        "trianglesBothModes": 135482,
+        "pixelsChangingOver6of255": 3856,
+        "totalPixels": 161226
+      },
+      "dune-wake": {
+        "environment": {
+          "time": "morning",
+          "weather": "sunny",
+          "weatherSource": "manual",
+          "season": "spring",
+          "region": "sea"
+        },
+        "callsBothModes": 67,
+        "trianglesBothModes": 97264,
+        "pixelsChangingOver6of255": 0,
+        "totalPixels": 161226
+      },
+      "clear-shore": {
+        "environment": {
+          "time": "evening",
+          "weather": "sunny",
+          "weatherSource": "manual",
+          "season": "summer",
+          "region": "sea"
+        },
+        "callsBothModes": 90,
+        "trianglesBothModes": 179622,
+        "pixelsChangingOver6of255": 4451,
+        "totalPixels": 161226
+      },
+      "north-vault": {
+        "environment": {
+          "time": "day",
+          "weather": "sunny",
+          "weatherSource": "manual",
+          "season": "summer",
+          "region": "sea"
+        },
+        "callsBothModes": 40,
+        "trianglesBothModes": 56987,
+        "pixelsChangingOver6of255": 8018,
+        "totalPixels": 161226
+      }
+    },
+    "webglOrPageErrors": []
+  },
+  "walking": {
+    "location": "Cape beach near z 5450",
+    "input": "Chromium mobile-mode trusted touch on game movement pad",
+    "intoWaterWorldUnits": 109.916,
+    "depthAfterEntry": 7.69,
+    "lastFootWet": true,
+    "returnToSandWorldUnits": 199.817,
+    "depthAfterExit": 0,
+    "lastFootWetAfterExit": false
+  },
+  "limits": [
+    "Steep silhouettes and multiple disjoint rock intervals can differ from exact mesh rays. No planar reflection, real-time global illumination or scene rerender.",
+    "GPU time, energy, hot-device frame pacing, iPhone/Android memory pressure and sustained performance remain physically unverified. Desktop software timing is too noisy for a phone performance claim."
+  ],
+  "pairedWalkGallery": "sea-v48-shore-walk.webp"
+}

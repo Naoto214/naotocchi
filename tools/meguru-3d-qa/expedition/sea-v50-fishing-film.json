@@ -1,0 +1,136 @@
+{
+  "build": "v50",
+  "scenario": "Real-time summer morning on the sandy inlet. Initialized a known passage of the resident school and starting position on natural sand. Borrowed the free rod in the shop and equipped it through the inventory with real touch input before filming. Started recording in the shore exploration UI before starting to fish. No changes to fish state, catch progress, player stats, reward or playback speed.",
+  "device": {
+    "platform": "Chromium, SwiftShader software WebGL, Playwright trusted touchscreen input",
+    "viewportCssPixels": [
+      390,
+      706
+    ],
+    "sceneBufferWidthPixels": 272,
+    "physicalPhonePerformanceMeasured": false
+  },
+  "gameRevision": "39806dbc036262443c8542a68b3084665f09b608",
+  "recordedWallSeconds": 35.0274,
+  "originalBrowserFramesReceived": 137,
+  "trustedTouchDowns": 22,
+  "touchOrder": [
+    "釣具店で竿を借りる",
+    "🎣 釣り竿を借りる（無料）",
+    "散歩にもどる",
+    "もちもの・魚図鑑",
+    "竿を持って歩く",
+    "釣りをする",
+    "画面の魚影",
+    "魚影をさがす",
+    "なげる",
+    "ひく・巻く",
+    "ひく・巻く",
+    "糸をゆるめる",
+    "ひく・巻く",
+    "糸をゆるめる",
+    "ひく・巻く",
+    "糸をゆるめる",
+    "ひく・巻く",
+    "糸をゆるめる",
+    "ひく・巻く",
+    "写真に残す",
+    "閉じる",
+    "散歩をつづける"
+  ],
+  "firstCatch": "初めての一尾！　シロギス　19 cm\n魚図鑑 新しく登録　1尾目　自己最高 19 cm\n写真に残す\nもう一度なげる\n散歩をつづける",
+  "gameAlbumLabel": "シロギス 19 cm（初めての一匹）・いりえ・夏・朝・晴れ",
+  "afterReturningToWalk": {
+    "tickets": 2,
+    "rodBorrowed": true,
+    "equipped": true,
+    "inventory": {
+      "caught|kisu": 1
+    },
+    "fishJournal": {
+      "kisu": {
+        "count": 1,
+        "best": 19,
+        "first": "2026-12-29T15:41:17.101Z",
+        "place": "浜の浅瀬",
+        "habitat": "sand",
+        "season": "summer",
+        "time": "morning",
+        "weather": "sunny",
+        "bestDate": "2026-12-29T15:41:17.101Z",
+        "last": "2026-12-29T15:41:17.101Z"
+      }
+    }
+  },
+  "gameErrors": [],
+  "audio": {
+    "source": "The game audio output captured directly from the Web Audio mixer with music disabled. No new soundtrack or overdub.",
+    "requestedAmbientFiles": [
+      "surf.mp3",
+      "ridge.mp3",
+      "shore-a.mp3",
+      "gull1.mp3"
+    ],
+    "meanVolumeDbfs": -31.9,
+    "peakDbfs": -6.6
+  },
+  "roomMovie": {
+    "path": "sea-v50-fishing.mp4",
+    "sha256": "bfe49fc4f64e5643556bce3e7092eb69358d83123731d0930a2050d1b8f49078",
+    "probe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "width": 390,
+          "height": 706,
+          "time_base": "1/12288",
+          "duration": "35.011963",
+          "bit_rate": "181718",
+          "nb_frames": "143"
+        },
+        {
+          "codec_name": "aac",
+          "sample_rate": "32000",
+          "channels": 1,
+          "time_base": "1/32000",
+          "duration": "35.012000",
+          "bit_rate": "30860",
+          "nb_frames": "1046"
+        }
+      ],
+      "format": {
+        "duration": "35.012000",
+        "size": "947668"
+      }
+    },
+    "encoding": "Two-pass H.264 and mono AAC (32 kbps). mpdecimate removes repeated images while keeping the source presentation timestamps. Fit the last frame duration to the recorded audio endpoint."
+  },
+  "roomPhoto": {
+    "path": "sea-v50-landing.jpg",
+    "source": "The matching JPEG read directly from the in-game camera roll after touching 写真に残す. No crop or color retouch.",
+    "sha256": "aced1c9098b7734fe0b1cb9fd727fa8d99b8de17985f6ab7eb953ae048e3e776",
+    "bytes": 53918,
+    "pixels": [
+      440,
+      516
+    ]
+  },
+  "qualityReview": "Read the 390 × 706 film at 1, 7, 14, 20, 22.06, 28.47 and 33.27 seconds and viewed the exported album JPEG at its full 440 × 516. The player casts, hooks and works the line, the camera follows the lift, and the silver whiting stays against the smiling dog’s mouth for about eight seconds before taking the matching photograph. The postcard is visible in the film. Workflow was recorded using the touching and automatic photo-readiness behavior of fishing source revision 742dff5e.",
+  "secondsAfterRecordingStarted": {
+    "釣りをする": 0.45,
+    "魚影をさがす": 1.843,
+    "なげる": 2.238,
+    "ひく・巻く": 4.895,
+    "釣果が表示された": 21.564,
+    "写真に残す": 29.467,
+    "閉じる": 34.019
+  },
+  "afterCapture": {
+    "secondsAfterStart": 43.503,
+    "nextAction": "散歩をつづける",
+    "fishInInventory": 1,
+    "fishJournalCount": 1
+  }
+}

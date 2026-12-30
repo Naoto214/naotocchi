@@ -1,0 +1,233 @@
+{
+  "edition": 52,
+  "comparison": "Sea edition 51 vs the edition 52 market arch, under the same private coast entry and map seed.",
+  "platform": {
+    "browser": "Linux Chromium with SwiftShader",
+    "cssViewport": [
+      390,
+      820
+    ],
+    "touch": "Chromium CDP trusted touch on the normal movement pad",
+    "testRenderBuffer": [
+      285,
+      263
+    ],
+    "physicalPhoneVerified": false
+  },
+  "capture": {
+    "file": "room/sea-v52-arch.webp",
+    "requestedWorldPosition": {
+      "x": 54,
+      "z": 4255
+    },
+    "yaw": -2.1,
+    "pitch": 0.23,
+    "place": "みなと",
+    "order": [
+      "edition51",
+      "edition52"
+    ]
+  },
+  "method": "Set the same starting position, heading and camera pitch. For the two walking routes, press and drag the ordinary movement pad forward for 16 rendered frames, then release. Frame timing may vary. Distances are engine world units, measured from camera eye to torso. The intersection count is geometry on that sightline between the active lens and 16 units from torso centre.",
+  "routes": [
+    {
+      "route": "Same requested camera pose beside the market arch",
+      "edition51": {
+        "start": {
+          "x": 54,
+          "z": 4255,
+          "foot": -17.13260052246938,
+          "distance": 121,
+          "near": 5,
+          "fov": 106,
+          "eye": [
+            134.69870561239222,
+            114.67929126776852,
+            -4302.196460961526
+          ],
+          "intersections": 0
+        },
+        "end": {
+          "x": 54,
+          "z": 4255,
+          "foot": -17.13260052246938,
+          "distance": 121,
+          "near": 5,
+          "fov": 106,
+          "eye": [
+            134.69870561239222,
+            114.67929126776852,
+            -4302.196460961526
+          ],
+          "intersections": 0
+        }
+      },
+      "edition52": {
+        "start": {
+          "x": 49.47999099913389,
+          "z": 4258.411203072862,
+          "foot": -18.42760838714531,
+          "distance": 332,
+          "near": 5,
+          "fov": 106,
+          "eye": [
+            -151.04193023157836,
+            247.9412919184864,
+            -4417.956091639429
+          ],
+          "intersections": 0
+        },
+        "end": {
+          "x": 49.47999099913389,
+          "z": 4258.411203072862,
+          "foot": -18.42760838714531,
+          "distance": 332,
+          "near": 5,
+          "fov": 106,
+          "eye": [
+            -151.04193023157836,
+            247.9412919184864,
+            -4417.956091639429
+          ],
+          "intersections": 0
+        }
+      }
+    },
+    {
+      "route": "Touch approach from the beach towards the buttress",
+      "edition51": {
+        "start": {
+          "x": 100,
+          "z": 4160,
+          "foot": 6.795100883360274,
+          "distance": 469,
+          "near": 20,
+          "fov": 85,
+          "eye": [
+            100,
+            345.84968834792505,
+            -3787.4328112421513
+          ],
+          "intersections": 0
+        },
+        "end": {
+          "x": 116.13303113568406,
+          "z": 4293.842100894622,
+          "foot": -24.799730456714595,
+          "distance": 110,
+          "near": 24,
+          "fov": 106,
+          "eye": [
+            116.13303113568406,
+            99.4785572576314,
+            -4208.151647480317
+          ],
+          "intersections": 1
+        }
+      },
+      "edition52": {
+        "start": {
+          "x": 100,
+          "z": 4160,
+          "foot": 6.795100883360274,
+          "distance": 468,
+          "near": 20,
+          "fov": 85,
+          "eye": [
+            100,
+            344.8567936541043,
+            -3787.4328112421513
+          ],
+          "intersections": 0
+        },
+        "end": {
+          "x": 95.90142963171029,
+          "z": 4205.033195812102,
+          "foot": -0.12245085651347482,
+          "distance": 475,
+          "near": 20,
+          "fov": 85,
+          "eye": [
+            95.90142963171029,
+            349.9515092927709,
+            -3832.4660070542536
+          ],
+          "intersections": 0
+        }
+      }
+    },
+    {
+      "route": "Touch walk along the adjacent open strand",
+      "edition51": {
+        "start": {
+          "x": 360,
+          "z": 4160,
+          "foot": 6.887687688013444,
+          "distance": 466,
+          "near": 20,
+          "fov": 85,
+          "eye": [
+            360,
+            341.19414855389186,
+            -3787.4328112421513
+          ],
+          "intersections": 0
+        },
+        "end": {
+          "x": 322.54571898644343,
+          "z": 4322.26466782516,
+          "foot": -1.5798860011891784,
+          "distance": 476,
+          "near": 20,
+          "fov": 85,
+          "eye": [
+            322.54571898644343,
+            349.6474666744898,
+            -3949.6974790673116
+          ],
+          "intersections": 0
+        }
+      },
+      "edition52": {
+        "start": {
+          "x": 360,
+          "z": 4160,
+          "foot": 6.887687688013444,
+          "distance": 473,
+          "near": 20,
+          "fov": 85,
+          "eye": [
+            360,
+            353.20595406821326,
+            -3787.4328112421513
+          ],
+          "intersections": 0
+        },
+        "end": {
+          "x": 322.54571898644343,
+          "z": 4322.26466782516,
+          "foot": -1.5798860011891784,
+          "distance": 476,
+          "near": 20,
+          "fov": 85,
+          "eye": [
+            322.54571898644343,
+            349.59463146399196,
+            -3949.6974790673116
+          ],
+          "intersections": 0
+        }
+      }
+    }
+  ],
+  "assertions": {
+    "padEvents": {
+      "edition51": 2,
+      "edition52": 2
+    },
+    "solidLimestoneBlocksWaders": true,
+    "openShorelineWalkable": true,
+    "shelfPassageClear": "Verified against the drawn mesh every 8 units along the centre of the existing cave ledge, from 0 through 552.",
+    "testFile": "cape-camera.test.mjs"
+  }
+}

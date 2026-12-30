@@ -1,0 +1,341 @@
+{
+  "method": "Only initial mainland berth placement uses the QA helper. All subsequent movement comes from Playwright trusted mouse-pointer events on an iPhone 13 WebKit viewport. Disembark, seven walks, and view rotations use normal buttons and drags. No synthetic simulation steps or game-state changes after first boarding. Each stop is approached within 35 game units, so poses differ slightly between runs.",
+  "baseline": {
+    "chordDistanceAcrossStops": 3270.13,
+    "originalBerthDistance": 29.69,
+    "pointerEvents": {
+      "pads": 7,
+      "looks": 24,
+      "trusted": true,
+      "pointerType": "mouse"
+    },
+    "errors": [],
+    "ambientFilesRequested": [],
+    "checkpoints": [
+      {
+        "stop": "landing",
+        "x": -1200,
+        "z": 702,
+        "yawDegrees": 90.0,
+        "habitat": "sea",
+        "calls": 64,
+        "triangles": 105928
+      },
+      {
+        "stop": "pier-shore",
+        "x": -1200,
+        "z": 702,
+        "yawDegrees": 88.28,
+        "habitat": "sea",
+        "calls": 104,
+        "triangles": 177926
+      },
+      {
+        "stop": "quay-to-sea",
+        "x": -390.4,
+        "z": 657.06,
+        "yawDegrees": -107.04,
+        "habitat": "sea",
+        "calls": 80,
+        "triangles": 130204
+      },
+      {
+        "stop": "beach-fringe",
+        "x": -186.75,
+        "z": 601.62,
+        "yawDegrees": 25.72,
+        "habitat": "jungle",
+        "calls": 109,
+        "triangles": 287612
+      },
+      {
+        "stop": "entry-to-harbor",
+        "x": -23.68,
+        "z": 266.68,
+        "yawDegrees": -82.16,
+        "habitat": "jungle",
+        "calls": 80,
+        "triangles": 133378
+      },
+      {
+        "stop": "clearing",
+        "x": -12.44,
+        "z": 841.33,
+        "yawDegrees": 11.04,
+        "habitat": "jungle",
+        "calls": 111,
+        "triangles": 297602
+      },
+      {
+        "stop": "return-beach",
+        "x": -151.03,
+        "z": 636.14,
+        "yawDegrees": -90.72,
+        "habitat": "jungle",
+        "calls": 82,
+        "triangles": 134004
+      },
+      {
+        "stop": "return-quay",
+        "x": -329.06,
+        "z": 653.94,
+        "yawDegrees": -94.84,
+        "habitat": "sea",
+        "calls": 81,
+        "triangles": 131472
+      },
+      {
+        "stop": "returned",
+        "x": -1203.28,
+        "z": 672.5,
+        "yawDegrees": -88.47,
+        "habitat": "sea",
+        "calls": 66,
+        "triangles": 109620
+      }
+    ]
+  },
+  "firstRebuild": {
+    "chordDistanceAcrossStops": 3266.66,
+    "originalBerthDistance": 23.84,
+    "pointerEvents": {
+      "pads": 8,
+      "looks": 26,
+      "trusted": true,
+      "pointerType": "mouse"
+    },
+    "errors": [],
+    "ambientFilesRequested": [
+      "frog0.mp3",
+      "frog1.mp3",
+      "gull0.mp3",
+      "jungle.mp3",
+      "leaves.mp3",
+      "ridge.mp3",
+      "shore-a.mp3",
+      "shore-b.mp3",
+      "surf.mp3",
+      "tropic0.mp3",
+      "tropic1.mp3"
+    ],
+    "checkpoints": [
+      {
+        "stop": "landing",
+        "x": -1200,
+        "z": 702,
+        "yawDegrees": 90.0,
+        "habitat": "sea",
+        "calls": 64,
+        "triangles": 106304
+      },
+      {
+        "stop": "pier-shore",
+        "x": -1200,
+        "z": 702,
+        "yawDegrees": 88.28,
+        "habitat": "sea",
+        "calls": 104,
+        "triangles": 177836,
+        "ambientCapture": {
+          "seconds": 3.72,
+          "peak": 0.10995,
+          "rms": 0.0176
+        }
+      },
+      {
+        "stop": "quay-to-sea",
+        "x": -391.57,
+        "z": 656.08,
+        "yawDegrees": -106.99,
+        "habitat": "sea",
+        "calls": 80,
+        "triangles": 130580
+      },
+      {
+        "stop": "beach-fringe",
+        "x": -195.26,
+        "z": 605.0,
+        "yawDegrees": 25.78,
+        "habitat": "jungle",
+        "calls": 109,
+        "triangles": 292582,
+        "ambientCapture": {
+          "seconds": 3.67,
+          "peak": 0.18829,
+          "rms": 0.02612
+        }
+      },
+      {
+        "stop": "entry-to-harbor",
+        "x": -15.48,
+        "z": 259.09,
+        "yawDegrees": -82.33,
+        "habitat": "jungle",
+        "calls": 80,
+        "triangles": 133796
+      },
+      {
+        "stop": "clearing",
+        "x": -13.03,
+        "z": 827.71,
+        "yawDegrees": 10.8,
+        "habitat": "jungle",
+        "calls": 112,
+        "triangles": 299090,
+        "ambientCapture": {
+          "seconds": 4.13,
+          "peak": 0.14456,
+          "rms": 0.0226
+        }
+      },
+      {
+        "stop": "return-beach",
+        "x": -150.17,
+        "z": 637.88,
+        "yawDegrees": -90.96,
+        "habitat": "jungle",
+        "calls": 82,
+        "triangles": 134434
+      },
+      {
+        "stop": "return-quay",
+        "x": -342.0,
+        "z": 656.1,
+        "yawDegrees": -95.09,
+        "habitat": "sea",
+        "calls": 81,
+        "triangles": 131636
+      },
+      {
+        "stop": "returned",
+        "x": -1210.39,
+        "z": 680.54,
+        "yawDegrees": 26.66,
+        "habitat": "sea",
+        "calls": 96,
+        "triangles": 299708
+      }
+    ]
+  },
+  "final": {
+    "chordDistanceAcrossStops": 3234.5,
+    "originalBerthDistance": 33.63,
+    "pointerEvents": {
+      "pads": 7,
+      "looks": 24,
+      "trusted": true,
+      "pointerType": "mouse"
+    },
+    "errors": [],
+    "ambientFilesRequested": [
+      "frog0.mp3",
+      "frog1.mp3",
+      "gull1.mp3",
+      "jungle.mp3",
+      "leaves.mp3",
+      "ridge.mp3",
+      "shore-a.mp3",
+      "surf.mp3",
+      "tropic0.mp3",
+      "tropic1.mp3"
+    ],
+    "checkpoints": [
+      {
+        "stop": "landing",
+        "x": -1200,
+        "z": 702,
+        "yawDegrees": 90.0,
+        "habitat": "sea",
+        "calls": 64,
+        "triangles": 106304
+      },
+      {
+        "stop": "pier-shore",
+        "x": -1200,
+        "z": 702,
+        "yawDegrees": 88.28,
+        "habitat": "sea",
+        "calls": 104,
+        "triangles": 178064,
+        "ambientCapture": {
+          "seconds": 3.9,
+          "peak": 0.035,
+          "rms": 0.00524
+        }
+      },
+      {
+        "stop": "quay-to-sea",
+        "x": -377.93,
+        "z": 655.22,
+        "yawDegrees": -106.99,
+        "habitat": "sea",
+        "calls": 80,
+        "triangles": 130898
+      },
+      {
+        "stop": "beach-fringe",
+        "x": -203.29,
+        "z": 607.65,
+        "yawDegrees": 25.78,
+        "habitat": "jungle",
+        "calls": 110,
+        "triangles": 292064,
+        "ambientCapture": {
+          "seconds": 3.72,
+          "peak": 0.07098,
+          "rms": 0.01752
+        }
+      },
+      {
+        "stop": "entry-to-harbor",
+        "x": -22.71,
+        "z": 270.71,
+        "yawDegrees": -81.69,
+        "habitat": "jungle",
+        "calls": 81,
+        "triangles": 133896
+      },
+      {
+        "stop": "clearing",
+        "x": -13.76,
+        "z": 825.8,
+        "yawDegrees": 10.82,
+        "habitat": "jungle",
+        "calls": 112,
+        "triangles": 299234,
+        "ambientCapture": {
+          "seconds": 3.58,
+          "peak": 0.10577,
+          "rms": 0.01953
+        }
+      },
+      {
+        "stop": "return-beach",
+        "x": -155.07,
+        "z": 631.08,
+        "yawDegrees": -90.94,
+        "habitat": "jungle",
+        "calls": 81,
+        "triangles": 134254
+      },
+      {
+        "stop": "return-quay",
+        "x": -326.06,
+        "z": 653.38,
+        "yawDegrees": -95.06,
+        "habitat": "jungle",
+        "calls": 81,
+        "triangles": 131902
+      },
+      {
+        "stop": "returned",
+        "x": -1205.55,
+        "z": 668.83,
+        "yawDegrees": -88.69,
+        "habitat": "sea",
+        "calls": 66,
+        "triangles": 109870
+      }
+    ]
+  }
+}

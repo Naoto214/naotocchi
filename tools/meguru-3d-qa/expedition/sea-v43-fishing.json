@@ -1,0 +1,225 @@
+{
+  "method": "モバイル設定の Chromium。タッチ操作は実際の入力イベントを使用。実機計測は含まない。",
+  "jettyBeach": {
+    "start": {
+      "x": 934,
+      "z": 4592,
+      "label": "釣具店で竿を返す",
+      "rod": true
+    },
+    "walkedTo": {
+      "x": 663.3313810590424,
+      "z": 4592,
+      "label": "タカラガイを拾う",
+      "rod": true
+    },
+    "castRange": 151.8,
+    "actions": [
+      "糸を送る",
+      "糸を巻く",
+      "糸を送る",
+      "糸を巻く",
+      "糸を巻く",
+      "糸を送る",
+      "糸を巻く",
+      "糸を送る",
+      "糸を巻く"
+    ],
+    "bag": {
+      "caught|kurodai": 1
+    },
+    "dex": {
+      "kurodai": {
+        "count": 1,
+        "best": 37,
+        "first": "2026-12-27T06:32:16.784Z",
+        "place": "釣り桟橋わきの浜",
+        "habitat": "pier",
+        "season": "summer",
+        "time": "evening"
+      }
+    },
+    "returned": true,
+    "trustedTouches": 21,
+    "errors": []
+  },
+  "sandBeach": {
+    "start": {
+      "x": -526.9947424828467,
+      "z": 6300,
+      "label": "釣具店で竿を返す",
+      "rod": true
+    },
+    "walkedTo": {
+      "x": -682.5344193613196,
+      "z": 6300,
+      "label": "タカラガイを拾う",
+      "rod": true
+    },
+    "castRange": 166.8,
+    "actions": [
+      "糸を巻く",
+      "糸を送る",
+      "糸を巻く",
+      "糸を巻く"
+    ],
+    "bag": {
+      "caught|kisu": 1
+    },
+    "dex": {
+      "kisu": {
+        "count": 1,
+        "best": 20,
+        "first": "2026-12-27T06:29:32.673Z",
+        "place": "浜の浅瀬",
+        "habitat": "sand",
+        "season": "summer",
+        "time": "evening"
+      }
+    },
+    "returned": true,
+    "trustedTouches": 16,
+    "errors": []
+  },
+  "fixtures": "各試遊は店先から開始。桟橋わきは店から連続歩行。遠くの浜は店で借りた後、浜の背後に視点とキャラクターを配置し、最後の155.5単位をパッドで歩行。帰路は店先に配置して返却。",
+  "waterBefore": {
+    "shoreZ": 300,
+    "width": 338,
+    "height": 506,
+    "threshold": 12,
+    "differentPixels": 19729,
+    "comparison": "同一フレーム。外周地形と一緒に描画していた平面の水だけを非表示にして比較。"
+  },
+  "waterAfter": {
+    "captures": {
+      "edge": {
+        "depths": 2,
+        "rows": 428,
+        "activeExtensionMeshes": 1,
+        "overlap": false,
+        "seaLimits": [
+          -26220,
+          34320
+        ],
+        "foot": [
+          -686.99324323545,
+          300
+        ]
+      },
+      "hearth": {
+        "depths": 2,
+        "rows": 428,
+        "activeExtensionMeshes": 0,
+        "overlap": false,
+        "seaLimits": [
+          -26220,
+          34320
+        ],
+        "foot": [
+          -470,
+          3140
+        ]
+      },
+      "remote": {
+        "depths": 2,
+        "rows": 428,
+        "activeExtensionMeshes": 0,
+        "overlap": false,
+        "seaLimits": [
+          -26220,
+          34320
+        ],
+        "foot": [
+          -682.53,
+          6300
+        ]
+      },
+      "far-north": {
+        "depths": 2,
+        "rows": 428,
+        "activeExtensionMeshes": 1,
+        "overlap": false,
+        "seaLimits": [
+          -26220,
+          72720
+        ],
+        "foot": [
+          -4.394082774267588,
+          60000
+        ]
+      },
+      "far-south": {
+        "depths": 2,
+        "rows": 428,
+        "activeExtensionMeshes": 1,
+        "overlap": false,
+        "seaLimits": [
+          -72300,
+          34320
+        ],
+        "foot": [
+          -502.65477108650776,
+          -60000
+        ]
+      },
+      "returned": {
+        "depths": 2,
+        "rows": 428,
+        "activeExtensionMeshes": 1,
+        "overlap": false,
+        "seaLimits": [
+          -26220,
+          34320
+        ],
+        "foot": [
+          -686.99324323545,
+          300
+        ]
+      }
+    },
+    "errors": [],
+    "note": "同じ海面と材質で、外周地形の描画中と南北60,000単位の両方を撮影。焚き火の座標では配置時の衝突解決後の足元を記録。"
+  },
+  "sandBeachAfterWaterFix": {
+    "start": {
+      "x": -526.9947424828467,
+      "z": 6300,
+      "label": "釣具店で竿を返す",
+      "rod": true
+    },
+    "walkedTo": {
+      "x": -682.5344193613196,
+      "z": 6300,
+      "label": "タカラガイを拾う",
+      "rod": true
+    },
+    "castRange": 169.7,
+    "actions": [
+      "糸を巻く",
+      "糸を送る",
+      "糸を巻く",
+      "糸を巻く",
+      "糸を送る",
+      "糸を巻く",
+      "糸を送る",
+      "糸を巻く"
+    ],
+    "bag": {
+      "caught|kisu": 1
+    },
+    "dex": {
+      "kisu": {
+        "count": 1,
+        "best": 29,
+        "first": "2026-12-27T06:39:25.301Z",
+        "place": "浜の浅瀬",
+        "habitat": "sand",
+        "season": "summer",
+        "time": "evening"
+      }
+    },
+    "returned": true,
+    "trustedTouches": 20,
+    "errors": []
+  }
+}

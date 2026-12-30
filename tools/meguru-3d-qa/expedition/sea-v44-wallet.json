@@ -1,0 +1,150 @@
+{
+  "client": "Chromium, same-origin disposable storage in the private coastal module",
+  "initialTickets": 2,
+  "afterBuyingTwoAji": 0,
+  "cleanup": {
+    "bottle": 1,
+    "can": 1,
+    "spool": 1,
+    "ticketsEarned": 3,
+    "staleDepositRejected": true
+  },
+  "takeout": {
+    "dish": "broth|mebaru",
+    "ticketCost": 3
+  },
+  "persistence": {
+    "tabs": 3,
+    "afterReload": {
+      "bought|aji": 2,
+      "broth|mebaru": 1
+    },
+    "finalItems": {
+      "bought|aji": 2
+    },
+    "balance": 0,
+    "receipts": [
+      {
+        "label": "魚市場",
+        "delta": -1
+      },
+      {
+        "label": "魚市場",
+        "delta": -1
+      },
+      {
+        "label": "浜そうじ",
+        "delta": 3
+      },
+      {
+        "label": "浜の食堂",
+        "delta": -3
+      }
+    ],
+    "records": {
+      "bottle": 1,
+      "can": 1,
+      "spool": 1
+    },
+    "otherStorageKeys": []
+  },
+  "fullTrialTouchJourney": {
+    "dineIn": true,
+    "litterPaid": 3,
+    "wallet": [
+      {
+        "label": "浜の食堂",
+        "delta": -2
+      },
+      {
+        "label": "浜そうじ",
+        "delta": 3
+      },
+      {
+        "label": "浜の食堂",
+        "delta": -3
+      }
+    ],
+    "storedDiscoveries": {
+      "can": 1,
+      "bottle": 1,
+      "spool": 1
+    },
+    "finalTickets": 0,
+    "errors": []
+  },
+  "finalPhysicalDropOff": {
+    "site": {
+      "x": 373.8297872340429,
+      "z": 4290,
+      "yaw": -1.02
+    },
+    "player": [
+      330.9057218324258,
+      4263.528306969619
+    ],
+    "balance": 1,
+    "items": {
+      "bought|aji": 2
+    },
+    "discovered": {
+      "can": 1
+    }
+  },
+  "cameraChecks": [
+    {
+      "yaw": 1.02,
+      "boxAnchor": [
+        373.8297872340429,
+        4290
+      ],
+      "firstHits": [
+        [
+          "",
+          "beach:cleanup-crates",
+          521
+        ],
+        [
+          "beach:cleanup-crates",
+          "",
+          521
+        ]
+      ]
+    },
+    {
+      "yaw": -2.1,
+      "boxAnchor": [
+        373.8297872340429,
+        4290
+      ],
+      "firstHits": [
+        [
+          "",
+          "beach:cleanup-crates",
+          496
+        ],
+        [
+          "beach:cleanup-crates",
+          "",
+          496
+        ]
+      ]
+    },
+    {
+      "yaw": -0.32,
+      "boxAnchor": [
+        373.8297872340429,
+        4290
+      ],
+      "firstHits": []
+    }
+  ],
+  "resourceCheck": {
+    "test": "Chromium, iPhone 13 emulation, private-room entrance through dining",
+    "http404": [
+      "/favicon.ico",
+      "/favicon.ico"
+    ],
+    "pageExceptions": 0
+  }
+}

@@ -1,0 +1,267 @@
+{
+  "edition": 51,
+  "environment": "Chromium, Linux, 390 by 844 CSS pixels; trusted touch on the actual mobile controls. This is a software-rendered viewport, not a physical phone or an fps test.",
+  "fixture": "The sampler only located a naturally occurring swimmer. An isolated existing zero-fish save holds a free, already equipped rod. A fixed summer-morning passage and initial shore position allow repeatable school, size, and location. The test tapped the swimmer, cast, struck the bite, switched the reel controls, dismissed the actual result and read back inventory and the journal.",
+  "method": "All rounds used the default assistance. On edition 50, respond when each written cue appears. On edition 51, wait at least one second on the common fish and 0.4 seconds on the rare-fish rematch from each observed new cue before using the indicated arrow. The first down-arrow strike also winds. Control counts omit casting, the strike itself and dismissing the result. Wall times include software rendering. A screenshot during the ordinary catch shows both gauges and the recommended up arrow.",
+  "rareFirstAttempt": "With a one-second deliberate delay per cue and an additional capture during the first run, the rare bass escaped on the first attempt. The same individual was played again with a shorter wait and no mid-fight screenshots.",
+  "cases": [
+    {
+      "edition": 50,
+      "fish": "kisu",
+      "cm": 19,
+      "rarityInEdition51": "ordinary",
+      "cast": {
+        "shore": "sand",
+        "x": -642.1047003126369,
+        "z": 2860,
+        "summerMorningPass": 1798558200000
+      },
+      "delayAfterReadingCueSeconds": 0,
+      "hookButton": "ひく・巻く",
+      "additionalTouchesAfterHook": 11,
+      "secondsInContest": 20.06,
+      "hookStartedWinding": false,
+      "actions": [
+        {
+          "button": "ひく・巻く",
+          "seconds": 0.84,
+          "widthCssPx": 102.7,
+          "heightCssPx": 44
+        },
+        {
+          "button": "糸をゆるめる",
+          "seconds": 2.64,
+          "widthCssPx": 102.7,
+          "heightCssPx": 44
+        },
+        {
+          "button": "ひく・巻く",
+          "seconds": 4.76,
+          "widthCssPx": 102.7,
+          "heightCssPx": 44
+        },
+        {
+          "button": "糸をゆるめる",
+          "seconds": 5.99,
+          "widthCssPx": 102.7,
+          "heightCssPx": 44
+        },
+        {
+          "button": "ひく・巻く",
+          "seconds": 7.11,
+          "widthCssPx": 102.7,
+          "heightCssPx": 44
+        },
+        {
+          "button": "糸をゆるめる",
+          "seconds": 9.24,
+          "widthCssPx": 102.7,
+          "heightCssPx": 44
+        },
+        {
+          "button": "ひく・巻く",
+          "seconds": 10.96,
+          "widthCssPx": 102.7,
+          "heightCssPx": 44
+        },
+        {
+          "button": "糸をゆるめる",
+          "seconds": 13.07,
+          "widthCssPx": 102.7,
+          "heightCssPx": 44
+        },
+        {
+          "button": "ひく・巻く",
+          "seconds": 14.61,
+          "widthCssPx": 102.7,
+          "heightCssPx": 44
+        },
+        {
+          "button": "糸をゆるめる",
+          "seconds": 17.18,
+          "widthCssPx": 102.7,
+          "heightCssPx": 44
+        },
+        {
+          "button": "ひく・巻く",
+          "seconds": 18.69,
+          "widthCssPx": 102.7,
+          "heightCssPx": 44
+        }
+      ],
+      "afterWalking": {
+        "items": {
+          "caught|kisu": 1
+        },
+        "catchCount": 1,
+        "best": 19,
+        "equipped": true
+      },
+      "result": [
+        "初めての一尾！　シロギス　19 cm",
+        "魚図鑑 新しく登録　1尾目　自己最高 19 cm"
+      ],
+      "pageErrors": []
+    },
+    {
+      "edition": 51,
+      "fish": "kisu",
+      "cm": 19,
+      "rarityInEdition51": "ordinary",
+      "cast": {
+        "shore": "sand",
+        "x": -642.1047003126369,
+        "z": 2860,
+        "summerMorningPass": 1798558200000
+      },
+      "delayAfterReadingCueSeconds": 1,
+      "hookButton": "↓",
+      "additionalTouchesAfterHook": 2,
+      "secondsInContest": 11.53,
+      "hookStartedWinding": true,
+      "actions": [
+        {
+          "button": "↑",
+          "seconds": 5.22,
+          "widthCssPx": 123.5,
+          "heightCssPx": 49,
+          "reeledInPercent": 64,
+          "lineTensionPercent": 67
+        },
+        {
+          "button": "↓",
+          "seconds": 9.38,
+          "widthCssPx": 123.5,
+          "heightCssPx": 49,
+          "reeledInPercent": 64,
+          "lineTensionPercent": 36
+        }
+      ],
+      "afterWalking": {
+        "items": {
+          "caught|kisu": 1
+        },
+        "catchCount": 1,
+        "best": 19,
+        "equipped": true
+      },
+      "result": [
+        "初めての一尾！　シロギス　19 cm",
+        "魚図鑑 新しく登録　1尾目　自己最高 19 cm"
+      ],
+      "pageErrors": []
+    },
+    {
+      "edition": 51,
+      "fish": "suzuki",
+      "cm": 65,
+      "rarityInEdition51": "rare",
+      "cast": {
+        "shore": "outer",
+        "x": -626.1594731906737,
+        "z": 1385,
+        "summerMorningPass": 1798558200000
+      },
+      "delayAfterReadingCueSeconds": 0.4,
+      "hookButton": "↓",
+      "additionalTouchesAfterHook": 10,
+      "secondsInContest": 34.52,
+      "hookStartedWinding": true,
+      "actions": [
+        {
+          "button": "↑",
+          "seconds": 3.77,
+          "widthCssPx": 123.5,
+          "heightCssPx": 49,
+          "reeledInPercent": 20,
+          "lineTensionPercent": 57
+        },
+        {
+          "button": "↓",
+          "seconds": 7.42,
+          "widthCssPx": 123.5,
+          "heightCssPx": 49,
+          "reeledInPercent": 20,
+          "lineTensionPercent": 43
+        },
+        {
+          "button": "↑",
+          "seconds": 10.32,
+          "widthCssPx": 123.5,
+          "heightCssPx": 49,
+          "reeledInPercent": 36,
+          "lineTensionPercent": 57
+        },
+        {
+          "button": "↓",
+          "seconds": 13.56,
+          "widthCssPx": 123.5,
+          "heightCssPx": 49,
+          "reeledInPercent": 36,
+          "lineTensionPercent": 44
+        },
+        {
+          "button": "↑",
+          "seconds": 16.6,
+          "widthCssPx": 123.5,
+          "heightCssPx": 49,
+          "reeledInPercent": 53,
+          "lineTensionPercent": 57
+        },
+        {
+          "button": "↓",
+          "seconds": 19.9,
+          "widthCssPx": 123.5,
+          "heightCssPx": 49,
+          "reeledInPercent": 53,
+          "lineTensionPercent": 43
+        },
+        {
+          "button": "↑",
+          "seconds": 23.52,
+          "widthCssPx": 123.5,
+          "heightCssPx": 49,
+          "reeledInPercent": 74,
+          "lineTensionPercent": 57
+        },
+        {
+          "button": "↓",
+          "seconds": 27.2,
+          "widthCssPx": 123.5,
+          "heightCssPx": 49,
+          "reeledInPercent": 74,
+          "lineTensionPercent": 42
+        },
+        {
+          "button": "↑",
+          "seconds": 30.39,
+          "widthCssPx": 123.5,
+          "heightCssPx": 49,
+          "reeledInPercent": 93,
+          "lineTensionPercent": 57
+        },
+        {
+          "button": "↓",
+          "seconds": 33.6,
+          "widthCssPx": 123.5,
+          "heightCssPx": 49,
+          "reeledInPercent": 93,
+          "lineTensionPercent": 43
+        }
+      ],
+      "afterWalking": {
+        "items": {
+          "caught|suzuki": 1
+        },
+        "catchCount": 1,
+        "best": 65,
+        "equipped": true
+      },
+      "result": [
+        "初めての一尾！　スズキ　65 cm",
+        "魚図鑑 新しく登録　1尾目　自己最高 65 cm"
+      ],
+      "pageErrors": []
+    }
+  ]
+}

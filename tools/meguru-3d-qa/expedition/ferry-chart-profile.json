@@ -1,0 +1,217 @@
+{
+  "environment": "Linux WebKit; iPhone 13 viewport, DPR 1; shared software-rendering environment. Not measured on iPhone hardware.",
+  "perFrame": "WebGL gl.finish; three alternatives in rotating order with 12 observations per alternative, same animation frame.",
+  "marks": [
+    {
+      "mark": "三つ岩",
+      "routePosition": [
+        -4082.839703703706,
+        -520
+      ],
+      "progress": 0.34666666666666685,
+      "yaw": -0.13450315809787755,
+      "pairedMs": {
+        "off": [
+          26,
+          34,
+          64,
+          36,
+          35,
+          35,
+          35,
+          39,
+          54,
+          38,
+          66,
+          63
+        ],
+        "on": [
+          32,
+          41,
+          54,
+          84,
+          55,
+          42,
+          40,
+          33,
+          37,
+          59,
+          51,
+          58
+        ],
+        "all": [
+          45,
+          44,
+          41,
+          35,
+          37,
+          45,
+          66,
+          97,
+          34,
+          36,
+          49,
+          42
+        ],
+        "samePixels": true,
+        "triangles": 2856,
+        "unculled": 24813,
+        "total": 41638
+      }
+    },
+    {
+      "mark": "白波瀬",
+      "routePosition": [
+        -8484.494877335364,
+        -520
+      ],
+      "progress": 0.6282083333333336,
+      "yaw": -0.08004645361902529,
+      "pairedMs": {
+        "off": [
+          27,
+          24,
+          32,
+          30,
+          49,
+          73,
+          54,
+          55,
+          92,
+          92,
+          75,
+          56
+        ],
+        "on": [
+          29,
+          45,
+          59,
+          74,
+          63,
+          32,
+          30,
+          41,
+          106,
+          104,
+          69,
+          49
+        ],
+        "all": [
+          47,
+          67,
+          62,
+          42,
+          43,
+          38,
+          58,
+          68,
+          98,
+          72,
+          52,
+          89
+        ],
+        "samePixels": true,
+        "triangles": 2856,
+        "unculled": 24813,
+        "total": 38088
+      }
+    }
+  ],
+  "portApproach": [
+    {
+      "mark": "島の港",
+      "routePosition": [
+        -3562.4832915546867,
+        -520
+      ],
+      "progress": 0.31662499999999993,
+      "yaw": -1.5162632984481383
+    },
+    {
+      "mark": "島の港",
+      "routePosition": [
+        -7470.75912233565,
+        -520
+      ],
+      "progress": 0.5669166666666668,
+      "yaw": 1.6627313451043566
+    },
+    {
+      "mark": "島の港",
+      "routePosition": [
+        -11787.074936304689,
+        -520
+      ],
+      "progress": 0.8326250000000002,
+      "yaw": 1.9526742302680233
+    }
+  ],
+  "market": {
+    "jungle-ordinary": {
+      "landing": [
+        -1200,
+        702
+      ],
+      "frames": 126,
+      "chartFrames": 126,
+      "shoreDraws": 1
+    },
+    "sea-ordinary": {
+      "landing": [
+        115,
+        4742
+      ],
+      "frames": 135,
+      "chartFrames": 135,
+      "shoreDraws": 1
+    },
+    "jungle-skip": {
+      "landing": [
+        -1200,
+        702
+      ],
+      "frames": 2
+    },
+    "sea-skip": {
+      "landing": [
+        115,
+        4742
+      ],
+      "frames": 1
+    }
+  },
+  "outer": {
+    "jungle-ordinary": {
+      "landing": [
+        -1200,
+        702
+      ],
+      "frames": 50,
+      "chartFrames": 50,
+      "shoreDraws": 1
+    },
+    "sea-ordinary": {
+      "landing": [
+        -1335,
+        3592
+      ],
+      "frames": 68,
+      "chartFrames": 68,
+      "shoreDraws": 1
+    },
+    "jungle-skip": {
+      "landing": [
+        -1200,
+        702
+      ],
+      "frames": 1
+    },
+    "sea-skip": {
+      "landing": [
+        -1335,
+        3592
+      ],
+      "frames": 1
+    }
+  }
+}

@@ -1,0 +1,289 @@
+{
+  "procedure": "Original 3D engine; normal drag. Six actual frames per angle after settling. Host was shared with other game checks. Wall times from these separate bouts are not an iPhone fps comparison.",
+  "before": {
+    "source": "439ef108",
+    "platform": "Linux WebKit / software WebGL",
+    "pointer": "mouse drag",
+    "modules": {
+      "meguru.js": "df24bc29d0041aabb25e41cab954d5533594cdd8fda1e1c7e635dc937e982933",
+      "meguru-3d.mjs": "bda0b3d7307b3d82d5724548d7fea382d207702163a2bb9bd984b5b09d342372",
+      "art/coast/panorama.mjs": "5ee22e68395f7b386976afb54dd9f3d442ec3fe5b3498836b2ecbf27a38979c1",
+      "art/coast/market-pavilion.mjs": "5676d4465d3e2049ac3a7f0aa4d85e04f9c8c50725360999c106ecef5a89535f",
+      "art/coast/village.mjs": "10921bc028aadd393b3153971a0770877b80a291d024a8495e394ad4d6dfcd18",
+      "art/coast/strand-material.mjs": "e5f2a8a8a0531a72c88900a0d6cbcc2fae55d8444b7b70d5f9ec12dd5dfde94e"
+    },
+    "views": [
+      {
+        "offsetDegrees": 0,
+        "position": [
+          900,
+          5290
+        ],
+        "yaw": -2.4958208303518914,
+        "pitch": -0.055,
+        "frames": 6,
+        "dpr": 1.16,
+        "medianDrawCalls": 108.0,
+        "medianTriangles": 143258.0,
+        "medianPrepareMs": 8.5,
+        "medianSubmitMs": 663.0,
+        "medianObservedFrameIntervalMs": 1113
+      },
+      {
+        "offsetDegrees": 45,
+        "position": [
+          900,
+          5290
+        ],
+        "yaw": -1.7098208303518914,
+        "pitch": -0.055,
+        "frames": 6,
+        "dpr": 1.16,
+        "medianDrawCalls": 76.0,
+        "medianTriangles": 125128.0,
+        "medianPrepareMs": 10.0,
+        "medianSubmitMs": 433.5,
+        "medianObservedFrameIntervalMs": 1204
+      },
+      {
+        "offsetDegrees": 90,
+        "position": [
+          900,
+          5290
+        ],
+        "yaw": -0.9238208303518913,
+        "pitch": -0.055,
+        "frames": 6,
+        "dpr": 1.16,
+        "medianDrawCalls": 80.0,
+        "medianTriangles": 118973.0,
+        "medianPrepareMs": 9.0,
+        "medianSubmitMs": 483.5,
+        "medianObservedFrameIntervalMs": 1049
+      },
+      {
+        "offsetDegrees": 135,
+        "position": [
+          900,
+          5290
+        ],
+        "yaw": -0.1378208303518913,
+        "pitch": -0.055,
+        "frames": 6,
+        "dpr": 1.16,
+        "medianDrawCalls": 93.0,
+        "medianTriangles": 140007.0,
+        "medianPrepareMs": 19.5,
+        "medianSubmitMs": 1005.5,
+        "medianObservedFrameIntervalMs": 1516
+      },
+      {
+        "offsetDegrees": 180,
+        "position": [
+          900,
+          5290
+        ],
+        "yaw": 0.6481791696481087,
+        "pitch": -0.055,
+        "frames": 6,
+        "dpr": 1.16,
+        "medianDrawCalls": 86.0,
+        "medianTriangles": 133483.0,
+        "medianPrepareMs": 7.5,
+        "medianSubmitMs": 658.5,
+        "medianObservedFrameIntervalMs": 1332
+      },
+      {
+        "offsetDegrees": 225,
+        "position": [
+          900,
+          5290
+        ],
+        "yaw": 1.4341791696481083,
+        "pitch": -0.055,
+        "frames": 6,
+        "dpr": 1.16,
+        "medianDrawCalls": 98.0,
+        "medianTriangles": 149642.0,
+        "medianPrepareMs": 1.0,
+        "medianSubmitMs": 751.5,
+        "medianObservedFrameIntervalMs": 1125
+      },
+      {
+        "offsetDegrees": 270,
+        "position": [
+          900,
+          5290
+        ],
+        "yaw": 2.220179169648108,
+        "pitch": -0.055,
+        "frames": 6,
+        "dpr": 1.16,
+        "medianDrawCalls": 105.0,
+        "medianTriangles": 136670.0,
+        "medianPrepareMs": 1.0,
+        "medianSubmitMs": 706.0,
+        "medianObservedFrameIntervalMs": 1270
+      },
+      {
+        "offsetDegrees": 315,
+        "position": [
+          900,
+          5290
+        ],
+        "yaw": 3.0061791696481075,
+        "pitch": -0.055,
+        "frames": 6,
+        "dpr": 1.16,
+        "medianDrawCalls": 122.0,
+        "medianTriangles": 124651.0,
+        "medianPrepareMs": 1.5,
+        "medianSubmitMs": 506.0,
+        "medianObservedFrameIntervalMs": 1059
+      }
+    ]
+  },
+  "after": {
+    "source": "72a3c2ff",
+    "platform": "Linux WebKit / software WebGL",
+    "pointer": "mouse drag",
+    "modules": {
+      "meguru.js": "fbf5be1e1689b2a224be689c31f5d358bb23c55f223c42cf24f65a481542dd34",
+      "meguru-3d.mjs": "bda0b3d7307b3d82d5724548d7fea382d207702163a2bb9bd984b5b09d342372",
+      "art/coast/panorama.mjs": "75f3dd4bd2f42469b80ba04a014006222518ff7e450e77b763d030a45da31ad1",
+      "art/coast/market-pavilion.mjs": "efcb2939c9cfd8e1c62de19fa7e34af7d5da371c484fb94a7ebaa3075519f3a6",
+      "art/coast/village.mjs": "6416977ce04163b57b8b7eb1055e1780f951ad5efe2fb77183d95402295fdc91",
+      "art/coast/strand-material.mjs": "167e6e3b916d1cb04a3fb8be00b1d0a6c4ad77cfc0b2350f813f7bdc5c7bab66"
+    },
+    "views": [
+      {
+        "offsetDegrees": 0,
+        "position": [
+          900,
+          5290
+        ],
+        "yaw": -2.4958208303518914,
+        "pitch": -0.055,
+        "frames": 6,
+        "dpr": 1.16,
+        "medianDrawCalls": 110.0,
+        "medianTriangles": 145970.0,
+        "medianPrepareMs": 2.0,
+        "medianSubmitMs": 150.0,
+        "medianObservedFrameIntervalMs": 641
+      },
+      {
+        "offsetDegrees": 45,
+        "position": [
+          900,
+          5290
+        ],
+        "yaw": -1.7098208303518914,
+        "pitch": -0.055,
+        "frames": 6,
+        "dpr": 1.16,
+        "medianDrawCalls": 77.0,
+        "medianTriangles": 126744.0,
+        "medianPrepareMs": 4.0,
+        "medianSubmitMs": 106.0,
+        "medianObservedFrameIntervalMs": 455
+      },
+      {
+        "offsetDegrees": 90,
+        "position": [
+          900,
+          5290
+        ],
+        "yaw": -0.9238208303518913,
+        "pitch": -0.055,
+        "frames": 6,
+        "dpr": 1.16,
+        "medianDrawCalls": 81.0,
+        "medianTriangles": 120589.0,
+        "medianPrepareMs": 3.0,
+        "medianSubmitMs": 156.0,
+        "medianObservedFrameIntervalMs": 579
+      },
+      {
+        "offsetDegrees": 135,
+        "position": [
+          900,
+          5290
+        ],
+        "yaw": -0.1378208303518913,
+        "pitch": -0.055,
+        "frames": 6,
+        "dpr": 1.16,
+        "medianDrawCalls": 94.0,
+        "medianTriangles": 141623.0,
+        "medianPrepareMs": 2.5,
+        "medianSubmitMs": 279.5,
+        "medianObservedFrameIntervalMs": 778
+      },
+      {
+        "offsetDegrees": 180,
+        "position": [
+          900,
+          5290
+        ],
+        "yaw": 0.6481791696481087,
+        "pitch": -0.055,
+        "frames": 6,
+        "dpr": 1.16,
+        "medianDrawCalls": 87.0,
+        "medianTriangles": 135099.0,
+        "medianPrepareMs": 4.5,
+        "medianSubmitMs": 327.0,
+        "medianObservedFrameIntervalMs": 524
+      },
+      {
+        "offsetDegrees": 225,
+        "position": [
+          900,
+          5290
+        ],
+        "yaw": 1.4341791696481083,
+        "pitch": -0.055,
+        "frames": 6,
+        "dpr": 1.16,
+        "medianDrawCalls": 99.0,
+        "medianTriangles": 151258.0,
+        "medianPrepareMs": 3.0,
+        "medianSubmitMs": 495.0,
+        "medianObservedFrameIntervalMs": 731
+      },
+      {
+        "offsetDegrees": 270,
+        "position": [
+          900,
+          5290
+        ],
+        "yaw": 2.220179169648108,
+        "pitch": -0.055,
+        "frames": 6,
+        "dpr": 1.16,
+        "medianDrawCalls": 107.0,
+        "medianTriangles": 139382.0,
+        "medianPrepareMs": 7.5,
+        "medianSubmitMs": 315.5,
+        "medianObservedFrameIntervalMs": 587
+      },
+      {
+        "offsetDegrees": 315,
+        "position": [
+          900,
+          5290
+        ],
+        "yaw": 3.0061791696481075,
+        "pitch": -0.055,
+        "frames": 6,
+        "dpr": 1.16,
+        "medianDrawCalls": 124.0,
+        "medianTriangles": 127363.0,
+        "medianPrepareMs": 5.0,
+        "medianSubmitMs": 175.5,
+        "medianObservedFrameIntervalMs": 604
+      }
+    ]
+  }
+}

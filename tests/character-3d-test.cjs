@@ -289,7 +289,17 @@ test('19. 1 体の 失敗で world renderer 全体を 2D に おとさない(pre
   const { p } = await presenter({ hooks: { failUpdate: () => true } });
   assert.doesNotThrow(() => frame(p, [[actor(), info('dog', 4)]], 0));
   const src = M3D();
-  assert.match(src, /const ci = \(a, isP\) => \{ if \(!cp\) return null; try \{ return charInfo\(a, isP, dt\); \} catch \(_\) \{ return null; \} \};/);
+  // Exercise the renderer's per-actor delegate as well as the presenter. Its
+  // optional travel poses may change the result of a successful lookup.
+  const start = src.indexOf('    const ci = (a, isP) =>');
+  const end = src.indexOf('    for (const a of view.party', start);
+  assert.ok(start >= 0 && end > start);
+  const lookup = new Function('cp', 'charInfo', 'dt', 'view', src.slice(start, end) + '\nreturn ci;');
+  const broken = () => { throw new Error('missing rig'); };
+  assert.equal(lookup({}, broken, 0, {})(actor(), true), null);
+  assert.equal(lookup(null, broken, 0, {})(actor(), false), null);
+  const good = info('dog', 4);
+  assert.equal(lookup({}, () => good, 0, {})(actor(), true), good);
   // present の 例外は runtime の なかで actor 単位に とめる
   assert.match(fs.readFileSync(path.join(ROOT, 'character-3d/runtime.mjs'), 'utf8'), /broken\.add\(actor\); counters\.fallbacks\+\+;/);
 });
@@ -343,7 +353,17 @@ test('23. 地域の きりかえ(scene の つくりなおし)で 3D を のこ�
   frame(p, list, 16);
   assert.equal(holders(next), 2); assert.equal(holders(scene), 0);
   const src = M3D();
-  assert.match(src, /function disposeScene\(b\) \{\n\s+if \(charPresenter\) charPresenter\.reset\(\);/);
+  const declaration = src.match(/^  function disposeScene\([\s\S]*?^  \}/m);
+  assert.ok(declaration);
+  let resets = 0;
+  const retire = new Function('charPresenter', 'renderer', 'return (' + declaration[0] + ');')(
+    {reset() { resets++; }}, {});
+  const emptyShore = () => ({sun:{castShadow:false}, actors:new Map(), ghostPool:[], hidden:new Set(),
+    ghostTint:new Map(), meshes:{}, boards:[], water:{meshes:[]}, shadows:{dispose(){}}, disposables:[]});
+  retire(emptyShore(), new Set());
+  assert.equal(resets, 1, 'leaving the visible scene clears its actors');
+  retire(emptyShore(), new Set(), true);
+  assert.equal(resets, 1, 'retiring parked scenery preserves the visible scene’s actors');
 });
 test('24. 2D → 3D → 2D: 古い model / 顔 / かげ を のこさない', async () => {
   const { p, scene } = await presenter();

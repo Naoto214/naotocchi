@@ -1,0 +1,703 @@
+{
+  "edition": 46,
+  "method": "Chromium、390pxタッチ環境、ソフトウェアWebGL。撮影開始時は位置と季節・時刻・天候を指定。港の仕事場を定点から観察した。漁船の往来は既存の景観更新を0.25秒ずつ進めた。話しかける前の近寄りには移動パッド、会話・選択・回収・交換・食事は通常画面でのタッチを使用。卓上・棚の詳細写真では同じ位置、画角、解像度のカメラを使用。実機計測なし。",
+  "comparison": {
+    "45": {
+      "opening": {
+        "at": [
+          1104.6847400851436,
+          4846.65078319271
+        ],
+        "cook": [
+          97,
+          0,
+          -114
+        ],
+        "cookAction": "水揚げに籠を差し出す",
+        "boat": "水揚げ",
+        "market": "水揚げに合わせて氷台をならす",
+        "service": "rice",
+        "env": {
+          "time": "morning",
+          "weather": "sunny",
+          "weatherSource": "manual",
+          "season": "spring",
+          "region": "sea"
+        }
+      },
+      "summer-counter": {
+        "at": [
+          1104.6847400851436,
+          4846.65078319271
+        ],
+        "cook": [
+          97,
+          0,
+          -114
+        ],
+        "cookAction": "荷受け口で魚籠を確かめる",
+        "boat": "出港",
+        "market": "氷台の魚を整える",
+        "service": "grill",
+        "env": {
+          "time": "day",
+          "weather": "sunny",
+          "weatherSource": "manual",
+          "season": "summer",
+          "region": "sea"
+        }
+      },
+      "landing": {
+        "at": [
+          1104.6847400851436,
+          4846.65078319271
+        ],
+        "cook": [
+          97,
+          0,
+          -114
+        ],
+        "cookAction": "水揚げに籠を差し出す",
+        "boat": "水揚げ",
+        "market": "水揚げに合わせて氷台をならす",
+        "service": "grill",
+        "env": {
+          "time": "evening",
+          "weather": "sunny",
+          "weatherSource": "manual",
+          "season": "autumn",
+          "region": "sea"
+        }
+      },
+      "shelter": {
+        "at": [
+          1104.6847400851436,
+          4846.65078319271
+        ],
+        "cook": [
+          97,
+          0,
+          -114
+        ],
+        "cookAction": "荷受け口で明日の仕込みを待つ",
+        "boat": "しけ待ち",
+        "market": "入荷かごを整える",
+        "service": "broth",
+        "env": {
+          "time": "night",
+          "weather": "snow",
+          "weatherSource": "manual",
+          "season": "winter",
+          "region": "sea"
+        }
+      },
+      "touchWalk": 52.00000000000123,
+      "cookTalk": "「今日は籠をここで洗うわ。波が穏やかになったら、釣り桟橋の手前で平たい石を見てごらん」",
+      "conversation": {
+        "at": [
+          1008.0082390445239,
+          4880.231345227065
+        ],
+        "cook": [
+          97,
+          0,
+          -114
+        ],
+        "cookAction": "浜の食卓の話をする",
+        "boat": "しけ待ち",
+        "market": "入荷かごを整える",
+        "service": "broth",
+        "env": {
+          "time": "night",
+          "weather": "snow",
+          "weatherSource": "manual",
+          "season": "winter",
+          "region": "sea"
+        }
+      },
+      "supper": {
+        "at": [
+          1145,
+          2196
+        ],
+        "cook": [
+          97,
+          0,
+          -114
+        ],
+        "cookAction": null,
+        "boat": "帰港",
+        "market": null,
+        "service": "broth",
+        "load": null,
+        "job": null,
+        "env": {
+          "time": "night",
+          "weather": "snow",
+          "weatherSource": "manual",
+          "season": "winter",
+          "region": "sea"
+        },
+        "serving": "アジの塩焼き",
+        "speciesOnGrill": null
+      },
+      "afterMeal": {
+        "seat": false,
+        "tickets": 0
+      }
+    },
+    "46": {
+      "opening": {
+        "at": [
+          1104.6847400851436,
+          4846.65078319271
+        ],
+        "cook": [
+          51,
+          0,
+          -113
+        ],
+        "cookAction": "水揚げに籠を差し出す",
+        "boat": "水揚げ",
+        "market": "水揚げに合わせて氷台をならす",
+        "service": "rice",
+        "load": false,
+        "job": "水揚げに籠を差し出す",
+        "env": {
+          "time": "morning",
+          "weather": "sunny",
+          "weatherSource": "manual",
+          "season": "spring",
+          "region": "sea"
+        }
+      },
+      "summer-counter": {
+        "at": [
+          1104.6847400851436,
+          4846.65078319271
+        ],
+        "cook": [
+          -5,
+          0,
+          -114
+        ],
+        "cookAction": "荷受け口で籠の水を切る",
+        "boat": "出港",
+        "market": "氷台の魚を整える",
+        "service": "grill",
+        "load": false,
+        "job": "荷受け口で籠の水を切る",
+        "env": {
+          "time": "day",
+          "weather": "sunny",
+          "weatherSource": "manual",
+          "season": "summer",
+          "region": "sea"
+        }
+      },
+      "landing": {
+        "at": [
+          1104.6847400851436,
+          4846.65078319271
+        ],
+        "cook": [
+          51,
+          0,
+          -113
+        ],
+        "cookAction": "水揚げに籠を差し出す",
+        "boat": "水揚げ",
+        "market": "水揚げに合わせて氷台をならす",
+        "service": "grill",
+        "load": false,
+        "job": "水揚げに籠を差し出す",
+        "env": {
+          "time": "evening",
+          "weather": "sunny",
+          "weatherSource": "manual",
+          "season": "autumn",
+          "region": "sea"
+        }
+      },
+      "shelter": {
+        "at": [
+          1104.6847400851436,
+          4846.65078319271
+        ],
+        "cook": [
+          7,
+          0,
+          -113
+        ],
+        "cookAction": "軒の明かりで手を休める",
+        "boat": "しけ待ち",
+        "market": "入荷かごを整える",
+        "service": "broth",
+        "load": false,
+        "job": "軒の明かりで手を休める",
+        "env": {
+          "time": "night",
+          "weather": "snow",
+          "weatherSource": "manual",
+          "season": "winter",
+          "region": "sea"
+        }
+      },
+      "touchWalk": 52.00000000000123,
+      "cookTalk": "「手を温めているの。こんな夜は、食堂の窓で浜汁をどうぞ。明るくなったら磯の平たい石ものぞいてみてね」",
+      "conversation": {
+        "at": [
+          1079.283619925628,
+          4935.193332820796
+        ],
+        "cook": [
+          7,
+          0,
+          -113
+        ],
+        "cookAction": "浜の食卓の話をする",
+        "boat": "しけ待ち",
+        "market": "入荷かごを整える",
+        "service": "broth",
+        "load": false,
+        "job": "軒の明かりで手を休める",
+        "env": {
+          "time": "night",
+          "weather": "snow",
+          "weatherSource": "manual",
+          "season": "winter",
+          "region": "sea"
+        }
+      },
+      "supper": {
+        "at": [
+          1145,
+          2196
+        ],
+        "cook": [
+          7,
+          0,
+          -113
+        ],
+        "cookAction": "浜の食卓の話をする",
+        "boat": "しけ待ち",
+        "market": "入荷かごを整える",
+        "service": "broth",
+        "load": false,
+        "job": "軒の明かりで手を休める",
+        "env": {
+          "time": "night",
+          "weather": "snow",
+          "weatherSource": "manual",
+          "season": "winter",
+          "region": "sea"
+        },
+        "serving": "アジの塩焼き",
+        "speciesOnGrill": "aji"
+      },
+      "brothVoucher": 3,
+      "broth-table": {
+        "at": [
+          1145,
+          2196
+        ],
+        "cook": [
+          7,
+          0,
+          -113
+        ],
+        "cookAction": "軒の明かりで手を休める",
+        "boat": "しけ待ち",
+        "market": "入荷かごを整える",
+        "service": "broth",
+        "load": false,
+        "job": "軒の明かりで手を休める",
+        "env": {
+          "time": "night",
+          "weather": "snow",
+          "weatherSource": "manual",
+          "season": "winter",
+          "region": "sea"
+        },
+        "serving": "メバルの浜汁"
+      }
+    }
+  },
+  "correctedCourses": {
+    "method": "冬の雪夜の同じ食卓。修正前は浜券2枚から始め、塩焼きで0枚になった後に浜そうじで3枚を得て浜汁を注文。再撮影は一時的な試遊データを6枚で開始し、通常のタッチで浜汁と茶づけを順に注文し、最後のひとくちから離席まで操作。前後の写真は元画像の同じ矩形を切り出した。",
+    "visits": {
+      "brothShown": {
+        "meals": [
+          "beach:window-meal-broth"
+        ],
+        "grilled": false
+      },
+      "broth-table": {
+        "at": [
+          1145,
+          2196
+        ],
+        "cook": [
+          51,
+          0,
+          -113
+        ],
+        "cookAction": null,
+        "boat": "帰港",
+        "market": null,
+        "service": "broth",
+        "load": false,
+        "job": "沖から帰ってくる漁船を見守る",
+        "env": {
+          "time": "night",
+          "weather": "snow",
+          "weatherSource": "manual",
+          "season": "winter",
+          "region": "sea"
+        },
+        "serving": "メバルの浜汁"
+      },
+      "riceShown": {
+        "meals": [
+          "beach:window-meal-rice"
+        ],
+        "grilled": false
+      },
+      "rice-table": {
+        "at": [
+          1145,
+          2196
+        ],
+        "cook": [
+          51,
+          0,
+          -113
+        ],
+        "cookAction": null,
+        "boat": "水揚げ",
+        "market": null,
+        "service": "broth",
+        "load": false,
+        "job": "水揚げに籠を差し出す",
+        "env": {
+          "time": "night",
+          "weather": "snow",
+          "weatherSource": "manual",
+          "season": "winter",
+          "region": "sea"
+        },
+        "serving": "マサバのだし茶づけ"
+      },
+      "afterMeal": {
+        "seat": false,
+        "tickets": 0
+      }
+    },
+    "repeatPickup": {
+      "method": "最終版のChromiumで390×780のタッチ画面とソフトウェアWebGLを使用。各漂着物の近くから開始し、通常の操作ボタンに正しい品名が出る側へ回って、タッチ後の手持ち、地点別の拾得記録、該当メッシュの消失を照合した。回収所では通常の確認ボタンで交換した。",
+      "initialFinding": "びんと貝が近い場所では、びんの南側から立つと「サクラガイを拾う」が先に表示された。北側へ回ると同じびんを拾えた。もう一つの缶は修正前の地点では立てる位置から約79.9単位離れ、拾える距離69単位を超えていた。近くの開けた砂へ移し、地点の保存IDは引き継いだ。",
+      "initialThree": [
+        "strand-glass",
+        "strand-twine",
+        "strand-can"
+      ],
+      "initialThreeExchange": "最初の試遊でびん・糸巻き・缶をひとつずつ取得し、浜券3枚に交換してメバルの浜汁を注文した。",
+      "finalFive": {
+        "strand-green": {
+          "surface": [
+            -609.4481705246171,
+            6050
+          ],
+          "player": [
+            -605.9126366186844,
+            6053.535533905932
+          ],
+          "action": "流れついた空きびんを拾う",
+          "before": 0,
+          "after": 1,
+          "picked": true,
+          "visible": false,
+          "distanceFromPlayer": 5.0
+        },
+        "strand-cord": {
+          "surface": [
+            -625.5533778929461,
+            3250
+          ],
+          "player": [
+            -620.5533778929461,
+            3250
+          ],
+          "action": "古い糸巻きを拾う",
+          "before": 0,
+          "after": 1,
+          "picked": true,
+          "visible": false,
+          "distanceFromPlayer": 5.0
+        },
+        "strand-amber": {
+          "surface": [
+            -632.3223819695842,
+            3790
+          ],
+          "player": [
+            -630.0120159450314,
+            3796
+          ],
+          "action": "流れついた空きびんを拾う",
+          "before": 1,
+          "after": 2,
+          "picked": true,
+          "visible": false,
+          "distanceFromPlayer": 6.43
+        },
+        "strand-wrack": {
+          "surface": [
+            -530.921539543817,
+            6785
+          ],
+          "player": [
+            -527.3860056378842,
+            6788.535533905932
+          ],
+          "action": "波に洗われた空き缶を拾う",
+          "before": 0,
+          "after": 1,
+          "picked": true,
+          "visible": false,
+          "distanceFromPlayer": 5.0
+        },
+        "strand-reel": {
+          "surface": [
+            315.7575086781995,
+            5510
+          ],
+          "player": [
+            319.2930425841322,
+            5513.535533905932
+          ],
+          "action": "古い糸巻きを拾う",
+          "before": 1,
+          "after": 2,
+          "picked": true,
+          "visible": false,
+          "distanceFromPlayer": 5.0
+        }
+      },
+      "collectorExchange": {
+        "ticketsBefore": 2,
+        "delivered": 5,
+        "ticketsAfter": 7
+      },
+      "pageErrors": 0,
+      "directions": "実際に立てる側へ回って対象を拾う点検。これら5地点間の移動距離やスマートフォン実機性能は計測していない。"
+    }
+  },
+  "laterInspection": {
+    "45": {
+      "shelf-player": {
+        "at": [
+          1161,
+          2163
+        ],
+        "cook": [
+          97,
+          0,
+          -114
+        ],
+        "cookAction": null,
+        "boat": "帰港",
+        "market": null,
+        "service": "broth",
+        "load": null,
+        "job": null,
+        "env": {
+          "time": "night",
+          "weather": "snow",
+          "weatherSource": "manual",
+          "season": "winter",
+          "region": "sea"
+        }
+      },
+      "shelf-detail": {
+        "at": [
+          1161,
+          2163
+        ],
+        "cook": [
+          97,
+          0,
+          -114
+        ],
+        "cookAction": null,
+        "boat": "帰港",
+        "market": null,
+        "service": "broth",
+        "load": null,
+        "job": null,
+        "env": {
+          "time": "night",
+          "weather": "snow",
+          "weatherSource": "manual",
+          "season": "winter",
+          "region": "sea"
+        }
+      },
+      "hatch-player": {
+        "at": [
+          1098.019360580606,
+          4875.435722241811
+        ],
+        "cook": [
+          97,
+          0,
+          -114
+        ],
+        "cookAction": "水揚げに籠を差し出す",
+        "boat": "水揚げ",
+        "market": "タイを氷台に並べる",
+        "service": "broth",
+        "load": null,
+        "job": null,
+        "env": {
+          "time": "night",
+          "weather": "snow",
+          "weatherSource": "manual",
+          "season": "winter",
+          "region": "sea"
+        }
+      },
+      "hatch-close": {
+        "at": [
+          1098.019360580606,
+          4875.435722241811
+        ],
+        "cook": [
+          97,
+          0,
+          -114
+        ],
+        "cookAction": "水揚げに籠を差し出す",
+        "boat": "水揚げ",
+        "market": "タイを氷台に並べる",
+        "service": "broth",
+        "load": null,
+        "job": null,
+        "env": {
+          "time": "night",
+          "weather": "snow",
+          "weatherSource": "manual",
+          "season": "winter",
+          "region": "sea"
+        }
+      }
+    },
+    "46": {
+      "shelf-player": {
+        "at": [
+          1161,
+          2163
+        ],
+        "cook": [
+          61.25894443143973,
+          0,
+          -113.22302053111827
+        ],
+        "cookAction": null,
+        "boat": "帰港",
+        "market": null,
+        "service": "broth",
+        "load": false,
+        "job": "沖から帰ってくる漁船を見守る",
+        "env": {
+          "time": "night",
+          "weather": "snow",
+          "weatherSource": "manual",
+          "season": "winter",
+          "region": "sea"
+        }
+      },
+      "shelf-detail": {
+        "at": [
+          1161,
+          2163
+        ],
+        "cook": [
+          53.76071601526036,
+          0,
+          -113.06001556554914
+        ],
+        "cookAction": null,
+        "boat": "帰港",
+        "market": null,
+        "service": "broth",
+        "load": false,
+        "job": "沖から帰ってくる漁船を見守る",
+        "env": {
+          "time": "night",
+          "weather": "snow",
+          "weatherSource": "manual",
+          "season": "winter",
+          "region": "sea"
+        }
+      },
+      "hatch-player": {
+        "at": [
+          1098.019360580606,
+          4875.435722241811
+        ],
+        "cook": [
+          51,
+          0,
+          -113
+        ],
+        "cookAction": "水揚げに籠を差し出す",
+        "boat": "水揚げ",
+        "market": "タイを氷台に並べる",
+        "service": "broth",
+        "load": false,
+        "job": "水揚げに籠を差し出す",
+        "env": {
+          "time": "night",
+          "weather": "snow",
+          "weatherSource": "manual",
+          "season": "winter",
+          "region": "sea"
+        }
+      },
+      "hatch-close": {
+        "at": [
+          1098.019360580606,
+          4875.435722241811
+        ],
+        "cook": [
+          51,
+          0,
+          -113
+        ],
+        "cookAction": "水揚げに籠を差し出す",
+        "boat": "水揚げ",
+        "market": "タイを氷台に並べる",
+        "service": "broth",
+        "load": false,
+        "job": "水揚げに籠を差し出す",
+        "env": {
+          "time": "night",
+          "weather": "snow",
+          "weatherSource": "manual",
+          "season": "winter",
+          "region": "sea"
+        }
+      }
+    }
+  },
+  "pageOrShaderErrors": [],
+  "findings": [
+    "同じ荷受け口へ四季に行っても第45版の料理人はローカル座標(97,-114)にいた。第46版では水揚げは(51,-113)、水切りは(-5,-114)、夜の軒下は(7,-113)。会話と当たり判定はその時の身体に追従し、離れた台に戻ると以前の場所は通れる。",
+    "第45版の食堂でアジを実際に注文すると茶色い楕円の胴と三角の尾が出た。選んだ魚種が卓上の造形に渡らず、全魚が同じ形だった。第46版は市場・調理台と同じ魚種別の形状を取り出し、焼き目、すだち、皿を添える。姿を選び替えた12種の照合はquay-workday.test.mjsで実施。",
+    "夜に棚の後ろに並ぶ色箱は、商品読み込みが終わっても残っていた仮置きだった。食堂の棚だけ、部屋の仕上げと一緒に入れ替える。配膳待ちの椀、包んだ弁当、茶筒、ふきんをまとめて既存の家具メッシュで描く。",
+    "卓上で浜汁を注文すると、丸い椀の上面が具より高く、だしの上が一色に見えた。開口した器に変え、茶づけののりと浜汁の根菜を真上から検査した。",
+    "冬の荷受け口が暗く、魚籠と休んでいる料理人が見分けにくかった。雨戸の下に実際の持ち手・覆い・枠を持つランタンを吊り、その近くの木と衣服に届く暖色を加えた。"
+  ],
+  "limits": "全住民・全日程の再現、初見プレイヤーによる長期評価、実機での発熱・電池・FPSはこの検証に含まれない。"
+}

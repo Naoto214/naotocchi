@@ -1,0 +1,187 @@
+{
+  "environment": "Linux WebKit, iPhone 13 viewport, deviceScaleFactor 1, WebGL",
+  "input": "normal 20ms simulation steps and visible in-game action buttons",
+  "trips": [
+    {
+      "start": [
+        "sea.fishmarket",
+        [
+          1100,
+          4800
+        ]
+      ],
+      "walk": [
+        [
+          [
+            1048,
+            4800
+          ],
+          8
+        ],
+        [
+          [
+            918,
+            4852
+          ],
+          27
+        ],
+        [
+          [
+            866,
+            4930
+          ],
+          28
+        ],
+        [
+          [
+            892,
+            5060
+          ],
+          40
+        ],
+        [
+          [
+            814,
+            5372
+          ],
+          62
+        ],
+        [
+          [
+            580,
+            5866
+          ],
+          121
+        ],
+        [
+          [
+            400,
+            6200
+          ],
+          73
+        ]
+      ],
+      "boardAt": {
+        "region": "sea",
+        "spot": "seacave",
+        "xz": [
+          404.37,
+          6192.0
+        ]
+      },
+      "actions": [
+        "もぐる",
+        "うかぶ"
+      ],
+      "arrive": {
+        "region": "deepsea",
+        "spot": "reef",
+        "xz": [
+          0,
+          250
+        ]
+      },
+      "excursion": [
+        [
+          "shelfedge",
+          150
+        ],
+        [
+          "reef",
+          148
+        ]
+      ],
+      "return": {
+        "region": "sea",
+        "spot": "seacave",
+        "xz": [
+          400,
+          6200
+        ]
+      },
+      "pageErrors": []
+    },
+    {
+      "start": [
+        "countryside.torii",
+        [
+          1500,
+          6800
+        ]
+      ],
+      "walk": [
+        [
+          "mountpath",
+          120,
+          {
+            "region": "countryside",
+            "spot": "mountpath",
+            "xz": [
+              2091.98,
+              6997.33
+            ]
+          }
+        ],
+        [
+          "skyland",
+          90,
+          {
+            "region": "countryside",
+            "spot": "skyland",
+            "xz": [
+              2344.47,
+              7391.37
+            ]
+          }
+        ]
+      ],
+      "actions": [
+        "のる",
+        "のる"
+      ],
+      "arrive": {
+        "region": "star_stop",
+        "spot": "stop",
+        "xz": [
+          0,
+          250
+        ]
+      },
+      "excursion": [
+        [
+          "platform",
+          123,
+          {
+            "region": "star_stop",
+            "spot": "platform",
+            "xz": [
+              0,
+              889.6
+            ]
+          }
+        ],
+        [
+          "stop",
+          121,
+          {
+            "region": "star_stop",
+            "spot": "stop",
+            "xz": [
+              0.0,
+              260.4
+            ]
+          }
+        ]
+      ],
+      "return": {
+        "region": "countryside",
+        "spot": "skyland",
+        "xz": [
+          2350,
+          7400
+        ]
+      },
+      "pageErrors": []
+    }
+  ]
+}

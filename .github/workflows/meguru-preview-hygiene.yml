@@ -1,0 +1,19 @@
+name: Meguru preview source hygiene
+on:
+  pull_request:
+    paths:
+      - 'art/coast/**'
+      - 'tools/meguru-3d-qa/**'
+      - 'meguru.js'
+      - 'meguru-3d.mjs'
+      - '**/*meguru*.md'
+      - '.github/workflows/*meguru*'
+permissions:
+  contents: read
+jobs:
+  publication:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python tools/meguru-3d-qa/expedition/check_publication.py
+      - run: python tools/meguru-3d-qa/expedition/test_private_room.py

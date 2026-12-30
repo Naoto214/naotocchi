@@ -1,0 +1,146 @@
+{
+  "before": {
+    "revision": "58dd2d9786258ed0e37beb0ef20b7dc193906040",
+    "releaseFirst": true,
+    "crossings": [
+      {
+        "region": "jungle",
+        "epoch": 2,
+        "retired": [],
+        "compile": {
+          "created": 38,
+          "ms": 109.3
+        },
+        "createdPrograms": 98,
+        "deletedPrograms": 51
+      },
+      {
+        "region": "sea",
+        "epoch": 3,
+        "retired": [],
+        "compile": {
+          "created": 27,
+          "ms": 93.2
+        },
+        "createdPrograms": 151,
+        "deletedPrograms": 89
+      },
+      {
+        "region": "jungle",
+        "epoch": 4,
+        "retired": [],
+        "compile": {
+          "created": 38,
+          "ms": 147.1
+        },
+        "createdPrograms": 189,
+        "deletedPrograms": 142
+      },
+      {
+        "region": "sea",
+        "epoch": 5,
+        "retired": [],
+        "compile": {
+          "created": 27,
+          "ms": 86.3
+        },
+        "createdPrograms": 243,
+        "deletedPrograms": 180
+      },
+      {
+        "region": "jungle",
+        "epoch": 6,
+        "retired": [],
+        "compile": {
+          "created": 38,
+          "ms": 91.3
+        },
+        "createdPrograms": 281,
+        "deletedPrograms": 234
+      },
+      {
+        "region": "sea",
+        "epoch": 7,
+        "retired": [],
+        "compile": {
+          "created": 27,
+          "ms": 137.5
+        },
+        "createdPrograms": 334,
+        "deletedPrograms": 272
+      }
+    ]
+  },
+  "after": {
+    "revision": "58dd2d9786258ed0e37beb0ef20b7dc193906040",
+    "releaseFirst": false,
+    "crossings": [
+      {
+        "region": "jungle",
+        "epoch": 2,
+        "retired": [],
+        "compile": {
+          "created": 11,
+          "ms": 109.6
+        },
+        "createdPrograms": 72,
+        "deletedPrograms": 25
+      },
+      {
+        "region": "sea",
+        "epoch": 3,
+        "retired": [],
+        "compile": {
+          "created": 0,
+          "ms": 5.4
+        },
+        "createdPrograms": 98,
+        "deletedPrograms": 36
+      },
+      {
+        "region": "jungle",
+        "epoch": 4,
+        "retired": [],
+        "compile": {
+          "created": 11,
+          "ms": 112.1
+        },
+        "createdPrograms": 109,
+        "deletedPrograms": 62
+      },
+      {
+        "region": "sea",
+        "epoch": 5,
+        "retired": [],
+        "compile": {
+          "created": 0,
+          "ms": 7.4
+        },
+        "createdPrograms": 135,
+        "deletedPrograms": 73
+      },
+      {
+        "region": "jungle",
+        "epoch": 6,
+        "retired": [],
+        "compile": {
+          "created": 11,
+          "ms": 109.4
+        },
+        "createdPrograms": 146,
+        "deletedPrograms": 99
+      },
+      {
+        "region": "sea",
+        "epoch": 7,
+        "retired": [],
+        "compile": {
+          "created": 0,
+          "ms": 10.7
+        },
+        "createdPrograms": 172,
+        "deletedPrograms": 110
+      }
+    ]
+  }
+}

@@ -1,0 +1,181 @@
+{
+  "source": "Node geometry / no WebGL, already generated shared soil. CPU wall time on shared machine under load. Geometry storage excludes driver/textures; triangles include everything submitted before frustum culling.",
+  "approaches": [
+    {
+      "distance": 1381,
+      "maxSampleSpacing": 24,
+      "maxGrade": 0.45,
+      "points": [
+        {
+          "id": "inland-farmyard",
+          "x": 4950,
+          "z": 4810,
+          "height": 0
+        },
+        {
+          "id": "inland-lift-grove",
+          "x": 4910,
+          "z": 4390,
+          "height": 92
+        },
+        {
+          "id": "inland-lift-torii",
+          "x": 5030,
+          "z": 4130,
+          "height": 66.7
+        },
+        {
+          "id": "inland-lift-pass",
+          "x": 5340,
+          "z": 4010,
+          "height": 145.8
+        },
+        {
+          "id": "inland-lift-platform",
+          "x": 5480,
+          "z": 3700,
+          "height": 146
+        }
+      ]
+    },
+    {
+      "distance": 1147,
+      "maxSampleSpacing": 24,
+      "maxGrade": 0.56,
+      "points": [
+        {
+          "id": "inland-hill",
+          "x": 4600,
+          "z": 3930,
+          "height": 21.2
+        },
+        {
+          "id": "inland-lift-torii",
+          "x": 5030,
+          "z": 4130,
+          "height": 66.7
+        },
+        {
+          "id": "inland-lift-pass",
+          "x": 5340,
+          "z": 4010,
+          "height": 145.8
+        },
+        {
+          "id": "inland-lift-platform",
+          "x": 5480,
+          "z": 3700,
+          "height": 146
+        }
+      ]
+    }
+  ],
+  "trees": 32,
+  "cloudTriangles": 6336,
+  "snapshots": [
+    {
+      "tag": "outside",
+      "geometryCount": 0,
+      "geometryBytes": 0,
+      "sharedForestBytes": 0,
+      "exclusiveGeometryBytes": 0,
+      "visibleBatchesBeforeFrustumCulling": 0,
+      "trianglesBeforeFrustumCulling": 0,
+      "near": 0,
+      "far": 0,
+      "frames": 1,
+      "maxUpdateWallMs": 0.18
+    },
+    {
+      "tag": "farm",
+      "geometryCount": 9,
+      "geometryBytes": 783912,
+      "sharedForestBytes": 73800,
+      "exclusiveGeometryBytes": 710112,
+      "visibleBatchesBeforeFrustumCulling": 9,
+      "trianglesBeforeFrustumCulling": 19528,
+      "near": 4,
+      "far": 28,
+      "frames": 19,
+      "maxUpdateWallMs": 88.36
+    },
+    {
+      "tag": "torii",
+      "geometryCount": 9,
+      "geometryBytes": 783912,
+      "sharedForestBytes": 73800,
+      "exclusiveGeometryBytes": 710112,
+      "visibleBatchesBeforeFrustumCulling": 9,
+      "trianglesBeforeFrustumCulling": 24512,
+      "near": 11,
+      "far": 21,
+      "frames": 1,
+      "maxUpdateWallMs": 0.23
+    },
+    {
+      "tag": "platform",
+      "geometryCount": 9,
+      "geometryBytes": 783912,
+      "sharedForestBytes": 73800,
+      "exclusiveGeometryBytes": 710112,
+      "visibleBatchesBeforeFrustumCulling": 8,
+      "trianglesBeforeFrustumCulling": 16680,
+      "near": 0,
+      "far": 32,
+      "frames": 1,
+      "maxUpdateWallMs": 0.09
+    },
+    {
+      "tag": "first-pylon",
+      "geometryCount": 9,
+      "geometryBytes": 783912,
+      "sharedForestBytes": 73800,
+      "exclusiveGeometryBytes": 710112,
+      "visibleBatchesBeforeFrustumCulling": 9,
+      "trianglesBeforeFrustumCulling": 20240,
+      "near": 5,
+      "far": 27,
+      "frames": 1,
+      "maxUpdateWallMs": 0.3
+    },
+    {
+      "tag": "upper-valley",
+      "geometryCount": 9,
+      "geometryBytes": 783912,
+      "sharedForestBytes": 73800,
+      "exclusiveGeometryBytes": 710112,
+      "visibleBatchesBeforeFrustumCulling": 8,
+      "trianglesBeforeFrustumCulling": 15048,
+      "near": 0,
+      "far": 20,
+      "frames": 1,
+      "maxUpdateWallMs": 0.05
+    },
+    {
+      "tag": "upper",
+      "geometryCount": 9,
+      "geometryBytes": 783912,
+      "sharedForestBytes": 73800,
+      "exclusiveGeometryBytes": 710112,
+      "visibleBatchesBeforeFrustumCulling": 5,
+      "trianglesBeforeFrustumCulling": 11202,
+      "near": 0,
+      "far": 0,
+      "frames": 1,
+      "maxUpdateWallMs": 0.02
+    },
+    {
+      "tag": "returned",
+      "geometryCount": 9,
+      "geometryBytes": 783912,
+      "sharedForestBytes": 73800,
+      "exclusiveGeometryBytes": 710112,
+      "visibleBatchesBeforeFrustumCulling": 8,
+      "trianglesBeforeFrustumCulling": 16680,
+      "near": 0,
+      "far": 32,
+      "frames": 1,
+      "maxUpdateWallMs": 0.09
+    }
+  ]
+}

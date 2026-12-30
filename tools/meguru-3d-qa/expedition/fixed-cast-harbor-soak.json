@@ -1,0 +1,1143 @@
+{
+  "revision": "f449f3a397b491022412112e803f90bfddfe6019",
+  "watershed": true,
+  "towns": true,
+  "crossings": [
+    {
+      "to": "jungle",
+      "boardUntilLandingInputSeconds": 9.51,
+      "landingToWorldSeconds": 0.04,
+      "worldToArtSeconds": 0.0
+    },
+    {
+      "to": "sea",
+      "boardUntilLandingInputSeconds": 24.1,
+      "landingToWorldSeconds": 28.63,
+      "worldToArtSeconds": 0.67
+    },
+    {
+      "to": "jungle",
+      "boardUntilLandingInputSeconds": 8.53,
+      "landingToWorldSeconds": 3.15,
+      "worldToArtSeconds": 0.0
+    },
+    {
+      "to": "sea",
+      "boardUntilLandingInputSeconds": 12.75,
+      "landingToWorldSeconds": 0.07,
+      "worldToArtSeconds": 0.95
+    },
+    {
+      "to": "jungle",
+      "boardUntilLandingInputSeconds": 13.69,
+      "landingToWorldSeconds": 4.62,
+      "worldToArtSeconds": 0.0
+    },
+    {
+      "to": "sea",
+      "boardUntilLandingInputSeconds": 8.27,
+      "landingToWorldSeconds": 0.82,
+      "worldToArtSeconds": 42.78
+    },
+    {
+      "to": "jungle",
+      "boardUntilLandingInputSeconds": 5.85,
+      "landingToWorldSeconds": 0.97,
+      "worldToArtSeconds": 0.0
+    },
+    {
+      "to": "sea",
+      "boardUntilLandingInputSeconds": 15.54,
+      "landingToWorldSeconds": 64.16,
+      "worldToArtSeconds": 0.55
+    },
+    {
+      "to": "jungle",
+      "boardUntilLandingInputSeconds": 15.12,
+      "landingToWorldSeconds": 0.38,
+      "worldToArtSeconds": 0.0
+    },
+    {
+      "to": "sea",
+      "boardUntilLandingInputSeconds": 14.55,
+      "landingToWorldSeconds": 2.5,
+      "worldToArtSeconds": 22.45
+    },
+    {
+      "to": "jungle",
+      "boardUntilLandingInputSeconds": 6.17,
+      "landingToWorldSeconds": 0.69,
+      "worldToArtSeconds": 0.0
+    },
+    {
+      "to": "sea",
+      "boardUntilLandingInputSeconds": 6.21,
+      "landingToWorldSeconds": 0.2,
+      "worldToArtSeconds": 6.1
+    },
+    {
+      "to": "jungle",
+      "boardUntilLandingInputSeconds": 9.4,
+      "landingToWorldSeconds": 2.41,
+      "worldToArtSeconds": 0.0
+    },
+    {
+      "to": "sea",
+      "boardUntilLandingInputSeconds": 3.82,
+      "landingToWorldSeconds": 0.09,
+      "worldToArtSeconds": 1.97
+    },
+    {
+      "to": "jungle",
+      "boardUntilLandingInputSeconds": 13.87,
+      "landingToWorldSeconds": 3.6,
+      "worldToArtSeconds": 0.0
+    },
+    {
+      "to": "sea",
+      "boardUntilLandingInputSeconds": 16.32,
+      "landingToWorldSeconds": 0.08,
+      "worldToArtSeconds": 2.49
+    },
+    {
+      "to": "jungle",
+      "boardUntilLandingInputSeconds": 14.68,
+      "landingToWorldSeconds": 2.03,
+      "worldToArtSeconds": 0.0
+    },
+    {
+      "to": "sea",
+      "boardUntilLandingInputSeconds": 4.21,
+      "landingToWorldSeconds": 8.91,
+      "worldToArtSeconds": 0.36
+    },
+    {
+      "to": "jungle",
+      "boardUntilLandingInputSeconds": 14.87,
+      "landingToWorldSeconds": 3.69,
+      "worldToArtSeconds": 0.0
+    },
+    {
+      "to": "sea",
+      "boardUntilLandingInputSeconds": 5.54,
+      "landingToWorldSeconds": 0.12,
+      "worldToArtSeconds": 1.78
+    },
+    {
+      "to": "jungle",
+      "boardUntilLandingInputSeconds": 12.11,
+      "landingToWorldSeconds": 5.54,
+      "worldToArtSeconds": 0.0
+    },
+    {
+      "to": "sea",
+      "boardUntilLandingInputSeconds": 4.01,
+      "landingToWorldSeconds": 2.0,
+      "worldToArtSeconds": 0.28
+    }
+  ],
+  "cycles": [
+    {
+      "cycle": 1,
+      "seconds": 78.4,
+      "marketWalkUnits": 28.7,
+      "islandWalkUnits": 24.7,
+      "island": {
+        "region": "jungle",
+        "pos": [
+          -1200,
+          702
+        ],
+        "geometries": 89,
+        "textures": 16,
+        "programs": 62,
+        "frames": 45,
+        "calls": 102,
+        "triangles": 171672,
+        "counts": {
+          "createTexture": 90,
+          "deleteTexture": 70,
+          "createBuffer": 1827,
+          "deleteBuffer": 1351,
+          "createProgram": 157,
+          "deleteProgram": 95
+        },
+        "contextLost": 0,
+        "dpr": 1,
+        "drawingBuffer": [
+          338,
+          506
+        ],
+        "heapUsedBytes": 74513256,
+        "heapTotalBytes": 97910784
+      },
+      "market": {
+        "region": "sea",
+        "pos": [
+          900,
+          5290
+        ],
+        "geometries": 137,
+        "textures": 34,
+        "programs": 84,
+        "frames": 57,
+        "calls": 105,
+        "triangles": 139150,
+        "counts": {
+          "createTexture": 122,
+          "deleteTexture": 84,
+          "createBuffer": 2394,
+          "deleteBuffer": 1763,
+          "createProgram": 201,
+          "deleteProgram": 117
+        },
+        "contextLost": 0,
+        "dpr": 1,
+        "drawingBuffer": [
+          338,
+          506
+        ],
+        "heapUsedBytes": 64039960,
+        "heapTotalBytes": 118718464
+      }
+    },
+    {
+      "cycle": 2,
+      "seconds": 246.0,
+      "marketWalkUnits": 20.0,
+      "islandWalkUnits": 33.0,
+      "island": {
+        "region": "jungle",
+        "pos": [
+          -1200,
+          702
+        ],
+        "geometries": 90,
+        "textures": 17,
+        "programs": 63,
+        "frames": 74,
+        "calls": 103,
+        "triangles": 172024,
+        "counts": {
+          "createTexture": 134,
+          "deleteTexture": 113,
+          "createBuffer": 2799,
+          "deleteBuffer": 2317,
+          "createProgram": 223,
+          "deleteProgram": 160
+        },
+        "contextLost": 0,
+        "dpr": 1,
+        "drawingBuffer": [
+          338,
+          477
+        ],
+        "heapUsedBytes": 45250360,
+        "heapTotalBytes": 89792512
+      },
+      "market": {
+        "region": "sea",
+        "pos": [
+          900,
+          5290
+        ],
+        "geometries": 124,
+        "textures": 33,
+        "programs": 82,
+        "frames": 84,
+        "calls": 120,
+        "triangles": 172759,
+        "counts": {
+          "createTexture": 161,
+          "deleteTexture": 124,
+          "createBuffer": 3262,
+          "deleteBuffer": 2673,
+          "createProgram": 264,
+          "deleteProgram": 182
+        },
+        "contextLost": 0,
+        "dpr": 1,
+        "drawingBuffer": [
+          338,
+          477
+        ],
+        "heapUsedBytes": 51616252,
+        "heapTotalBytes": 67600384
+      }
+    },
+    {
+      "cycle": 3,
+      "seconds": 439.5,
+      "marketWalkUnits": 20.0,
+      "islandWalkUnits": 34.1,
+      "island": {
+        "region": "jungle",
+        "pos": [
+          -1200,
+          702
+        ],
+        "geometries": 65,
+        "textures": 13,
+        "programs": 53,
+        "frames": 97,
+        "calls": 62,
+        "triangles": 93530,
+        "counts": {
+          "createTexture": 171,
+          "deleteTexture": 154,
+          "createBuffer": 3635,
+          "deleteBuffer": 3304,
+          "createProgram": 281,
+          "deleteProgram": 228
+        },
+        "contextLost": 0,
+        "dpr": 1,
+        "drawingBuffer": [
+          338,
+          477
+        ],
+        "heapUsedBytes": 68093952,
+        "heapTotalBytes": 102281216
+      },
+      "market": {
+        "region": "sea",
+        "pos": [
+          900,
+          5290
+        ],
+        "geometries": 157,
+        "textures": 35,
+        "programs": 86,
+        "frames": 110,
+        "calls": 105,
+        "triangles": 139150,
+        "counts": {
+          "createTexture": 207,
+          "deleteTexture": 168,
+          "createBuffer": 4445,
+          "deleteBuffer": 3716,
+          "createProgram": 336,
+          "deleteProgram": 250
+        },
+        "contextLost": 0,
+        "dpr": 1,
+        "drawingBuffer": [
+          338,
+          477
+        ],
+        "heapUsedBytes": 58170660,
+        "heapTotalBytes": 123174912
+      }
+    },
+    {
+      "cycle": 4,
+      "seconds": 571.2,
+      "marketWalkUnits": 20.0,
+      "islandWalkUnits": 13.0,
+      "island": {
+        "region": "jungle",
+        "pos": [
+          -1200,
+          702
+        ],
+        "geometries": 90,
+        "textures": 17,
+        "programs": 63,
+        "frames": 126,
+        "calls": 103,
+        "triangles": 171964,
+        "counts": {
+          "createTexture": 219,
+          "deleteTexture": 198,
+          "createBuffer": 4832,
+          "deleteBuffer": 4350,
+          "createProgram": 358,
+          "deleteProgram": 295
+        },
+        "contextLost": 0,
+        "dpr": 1,
+        "drawingBuffer": [
+          338,
+          477
+        ],
+        "heapUsedBytes": 75619616,
+        "heapTotalBytes": 101974016
+      },
+      "market": {
+        "region": "sea",
+        "pos": [
+          900,
+          5290
+        ],
+        "geometries": 124,
+        "textures": 33,
+        "programs": 82,
+        "frames": 136,
+        "calls": 120,
+        "triangles": 172759,
+        "counts": {
+          "createTexture": 246,
+          "deleteTexture": 209,
+          "createBuffer": 5295,
+          "deleteBuffer": 4706,
+          "createProgram": 399,
+          "deleteProgram": 317
+        },
+        "contextLost": 0,
+        "dpr": 1,
+        "drawingBuffer": [
+          338,
+          477
+        ],
+        "heapUsedBytes": 79087612,
+        "heapTotalBytes": 144842752
+      }
+    },
+    {
+      "cycle": 5,
+      "seconds": 644.9,
+      "marketWalkUnits": 7.0,
+      "islandWalkUnits": 24.7,
+      "island": {
+        "region": "jungle",
+        "pos": [
+          -1200,
+          702
+        ],
+        "geometries": 90,
+        "textures": 17,
+        "programs": 63,
+        "frames": 153,
+        "calls": 103,
+        "triangles": 172024,
+        "counts": {
+          "createTexture": 261,
+          "deleteTexture": 240,
+          "createBuffer": 5825,
+          "deleteBuffer": 5343,
+          "createProgram": 426,
+          "deleteProgram": 363
+        },
+        "contextLost": 0,
+        "dpr": 1,
+        "drawingBuffer": [
+          338,
+          477
+        ],
+        "heapUsedBytes": 63321548,
+        "heapTotalBytes": 101859328
+      },
+      "market": {
+        "region": "sea",
+        "pos": [
+          900,
+          5290
+        ],
+        "geometries": 141,
+        "textures": 33,
+        "programs": 84,
+        "frames": 163,
+        "calls": 137,
+        "triangles": 183362,
+        "counts": {
+          "createTexture": 291,
+          "deleteTexture": 254,
+          "createBuffer": 6403,
+          "deleteBuffer": 5755,
+          "createProgram": 469,
+          "deleteProgram": 385
+        },
+        "contextLost": 0,
+        "dpr": 1,
+        "drawingBuffer": [
+          338,
+          477
+        ],
+        "heapUsedBytes": 63086628,
+        "heapTotalBytes": 127008768
+      }
+    },
+    {
+      "cycle": 6,
+      "seconds": 719.3,
+      "marketWalkUnits": 20.0,
+      "islandWalkUnits": 33.0,
+      "island": {
+        "region": "jungle",
+        "pos": [
+          -1200,
+          702
+        ],
+        "geometries": 89,
+        "textures": 16,
+        "programs": 63,
+        "frames": 179,
+        "calls": 102,
+        "triangles": 171712,
+        "counts": {
+          "createTexture": 304,
+          "deleteTexture": 284,
+          "createBuffer": 6865,
+          "deleteBuffer": 6389,
+          "createProgram": 493,
+          "deleteProgram": 430
+        },
+        "contextLost": 0,
+        "dpr": 1,
+        "drawingBuffer": [
+          338,
+          477
+        ],
+        "heapUsedBytes": 46502912,
+        "heapTotalBytes": 85336064
+      },
+      "market": {
+        "region": "sea",
+        "pos": [
+          900,
+          5290
+        ],
+        "geometries": 157,
+        "textures": 35,
+        "programs": 86,
+        "frames": 189,
+        "calls": 105,
+        "triangles": 139150,
+        "counts": {
+          "createTexture": 334,
+          "deleteTexture": 295,
+          "createBuffer": 7474,
+          "deleteBuffer": 6745,
+          "createProgram": 538,
+          "deleteProgram": 452
+        },
+        "contextLost": 0,
+        "dpr": 1,
+        "drawingBuffer": [
+          338,
+          495
+        ],
+        "heapUsedBytes": 77695172,
+        "heapTotalBytes": 127651840
+      }
+    },
+    {
+      "cycle": 7,
+      "seconds": 849.2,
+      "marketWalkUnits": 20.0,
+      "islandWalkUnits": 33.0,
+      "island": {
+        "region": "jungle",
+        "pos": [
+          -1200,
+          702
+        ],
+        "geometries": 90,
+        "textures": 17,
+        "programs": 63,
+        "frames": 206,
+        "calls": 103,
+        "triangles": 172104,
+        "counts": {
+          "createTexture": 347,
+          "deleteTexture": 326,
+          "createBuffer": 7864,
+          "deleteBuffer": 7382,
+          "createProgram": 561,
+          "deleteProgram": 498
+        },
+        "contextLost": 0,
+        "dpr": 1,
+        "drawingBuffer": [
+          338,
+          495
+        ],
+        "heapUsedBytes": 67326936,
+        "heapTotalBytes": 91619328
+      },
+      "market": {
+        "region": "sea",
+        "pos": [
+          900,
+          5290
+        ],
+        "geometries": 157,
+        "textures": 35,
+        "programs": 86,
+        "frames": 214,
+        "calls": 105,
+        "triangles": 139150,
+        "counts": {
+          "createTexture": 379,
+          "deleteTexture": 340,
+          "createBuffer": 8519,
+          "deleteBuffer": 7790,
+          "createProgram": 606,
+          "deleteProgram": 520
+        },
+        "contextLost": 0,
+        "dpr": 1,
+        "drawingBuffer": [
+          338,
+          495
+        ],
+        "heapUsedBytes": 64224280,
+        "heapTotalBytes": 112951296
+      }
+    },
+    {
+      "cycle": 8,
+      "seconds": 993.4,
+      "marketWalkUnits": 24.3,
+      "islandWalkUnits": 26.0,
+      "island": {
+        "region": "jungle",
+        "pos": [
+          -1200,
+          702
+        ],
+        "geometries": 65,
+        "textures": 13,
+        "programs": 53,
+        "frames": 229,
+        "calls": 62,
+        "triangles": 93470,
+        "counts": {
+          "createTexture": 387,
+          "deleteTexture": 370,
+          "createBuffer": 8755,
+          "deleteBuffer": 8424,
+          "createProgram": 618,
+          "deleteProgram": 565
+        },
+        "contextLost": 0,
+        "dpr": 1,
+        "drawingBuffer": [
+          338,
+          495
+        ],
+        "heapUsedBytes": 46769844,
+        "heapTotalBytes": 89792512
+      },
+      "market": {
+        "region": "sea",
+        "pos": [
+          900,
+          5290
+        ],
+        "geometries": 157,
+        "textures": 35,
+        "programs": 87,
+        "frames": 241,
+        "calls": 105,
+        "triangles": 139150,
+        "counts": {
+          "createTexture": 420,
+          "deleteTexture": 381,
+          "createBuffer": 9509,
+          "deleteBuffer": 8780,
+          "createProgram": 674,
+          "deleteProgram": 587
+        },
+        "contextLost": 0,
+        "dpr": 1,
+        "drawingBuffer": [
+          338,
+          495
+        ],
+        "heapUsedBytes": 59266088,
+        "heapTotalBytes": 132612096
+      }
+    },
+    {
+      "cycle": 9,
+      "seconds": 1082.6,
+      "marketWalkUnits": 20.0,
+      "islandWalkUnits": 51.1,
+      "island": {
+        "region": "jungle",
+        "pos": [
+          -1200,
+          702
+        ],
+        "geometries": 90,
+        "textures": 17,
+        "programs": 63,
+        "frames": 260,
+        "calls": 103,
+        "triangles": 171984,
+        "counts": {
+          "createTexture": 433,
+          "deleteTexture": 412,
+          "createBuffer": 9899,
+          "deleteBuffer": 9417,
+          "createProgram": 697,
+          "deleteProgram": 634
+        },
+        "contextLost": 0,
+        "dpr": 1,
+        "drawingBuffer": [
+          338,
+          495
+        ],
+        "heapUsedBytes": 64550432,
+        "heapTotalBytes": 96731136
+      },
+      "market": {
+        "region": "sea",
+        "pos": [
+          900,
+          5290
+        ],
+        "geometries": 157,
+        "textures": 35,
+        "programs": 86,
+        "frames": 271,
+        "calls": 105,
+        "triangles": 139150,
+        "counts": {
+          "createTexture": 465,
+          "deleteTexture": 426,
+          "createBuffer": 10558,
+          "deleteBuffer": 9829,
+          "createProgram": 742,
+          "deleteProgram": 656
+        },
+        "contextLost": 0,
+        "dpr": 1,
+        "drawingBuffer": [
+          338,
+          495
+        ],
+        "heapUsedBytes": 65866684,
+        "heapTotalBytes": 120553472
+      }
+    },
+    {
+      "cycle": 10,
+      "seconds": 1193.0,
+      "marketWalkUnits": 20.0,
+      "islandWalkUnits": 33.0,
+      "island": {
+        "region": "jungle",
+        "pos": [
+          -1200,
+          702
+        ],
+        "geometries": 89,
+        "textures": 16,
+        "programs": 63,
+        "frames": 292,
+        "calls": 102,
+        "triangles": 171652,
+        "counts": {
+          "createTexture": 476,
+          "deleteTexture": 456,
+          "createBuffer": 10939,
+          "deleteBuffer": 10463,
+          "createProgram": 764,
+          "deleteProgram": 701
+        },
+        "contextLost": 0,
+        "dpr": 1,
+        "drawingBuffer": [
+          338,
+          477
+        ],
+        "heapUsedBytes": 47793612,
+        "heapTotalBytes": 91365376
+      },
+      "market": {
+        "region": "sea",
+        "pos": [
+          900,
+          5290
+        ],
+        "geometries": 157,
+        "textures": 35,
+        "programs": 86,
+        "frames": 304,
+        "calls": 105,
+        "triangles": 139150,
+        "counts": {
+          "createTexture": 506,
+          "deleteTexture": 467,
+          "createBuffer": 11548,
+          "deleteBuffer": 10819,
+          "createProgram": 809,
+          "deleteProgram": 723
+        },
+        "contextLost": 0,
+        "dpr": 1,
+        "drawingBuffer": [
+          338,
+          495
+        ],
+        "heapUsedBytes": 66207460,
+        "heapTotalBytes": 117669888
+      }
+    }
+  ],
+  "minutes": [
+    {
+      "seconds": 68.8165,
+      "interval": 68.8165,
+      "rendered": 30,
+      "fps": 0.43594196159351317,
+      "p95Ms": 5249.8000000000175,
+      "region": "sea",
+      "textures": 13,
+      "geometries": 53,
+      "programs": 46,
+      "heapBytes": 93654434
+    },
+    {
+      "seconds": 137.19709999999998,
+      "interval": 68.38059999999997,
+      "rendered": 13,
+      "fps": 0.19011240030067014,
+      "p95Ms": 17616,
+      "region": "sea",
+      "textures": 35,
+      "geometries": 142,
+      "programs": 84,
+      "heapBytes": 93847279
+    },
+    {
+      "seconds": 198.94459999999998,
+      "interval": 61.7475,
+      "rendered": 13,
+      "fps": 0.2105348394671849,
+      "p95Ms": 10949.5,
+      "region": "sea",
+      "textures": 19,
+      "geometries": 79,
+      "programs": 47,
+      "heapBytes": 93585800
+    },
+    {
+      "seconds": 259.4922,
+      "interval": 60.54760000000004,
+      "rendered": 7,
+      "fps": 0.115611518871103,
+      "p95Ms": 23799.099999999977,
+      "region": "sea",
+      "textures": 35,
+      "geometries": 157,
+      "programs": 86,
+      "heapBytes": 95923424
+    },
+    {
+      "seconds": 327.7061,
+      "interval": 68.21389999999997,
+      "rendered": 11,
+      "fps": 0.161257456324884,
+      "p95Ms": 10683,
+      "region": "jungle",
+      "textures": 17,
+      "geometries": 91,
+      "programs": 63,
+      "heapBytes": 123845845
+    },
+    {
+      "seconds": 410.5861,
+      "interval": 82.88,
+      "rendered": 9,
+      "fps": 0.1085907335907336,
+      "p95Ms": 39831.69999999995,
+      "region": "sea",
+      "textures": 33,
+      "geometries": 118,
+      "programs": 81,
+      "heapBytes": 121062380
+    },
+    {
+      "seconds": 474.0169,
+      "interval": 63.43080000000005,
+      "rendered": 15,
+      "fps": 0.23647817779375302,
+      "p95Ms": 20849.20000000007,
+      "region": "sea",
+      "textures": 36,
+      "geometries": 165,
+      "programs": 87,
+      "heapBytes": 95054203
+    },
+    {
+      "seconds": 542.9975,
+      "interval": 68.98059999999998,
+      "rendered": 10,
+      "fps": 0.14496829543378867,
+      "p95Ms": 14366.099999999977,
+      "region": "sea",
+      "textures": 19,
+      "geometries": 79,
+      "programs": 47,
+      "heapBytes": 88652371
+    },
+    {
+      "seconds": 604.645,
+      "interval": 61.6475,
+      "rendered": 15,
+      "fps": 0.24331886937832028,
+      "p95Ms": 13249.5,
+      "region": "sea",
+      "textures": 37,
+      "geometries": 165,
+      "programs": 88,
+      "heapBytes": 95469873
+    },
+    {
+      "seconds": 665.2093000000001,
+      "interval": 60.564300000000046,
+      "rendered": 23,
+      "fps": 0.37976167478200823,
+      "p95Ms": 5399.800000000047,
+      "region": "sea",
+      "textures": 35,
+      "geometries": 158,
+      "programs": 86,
+      "heapBytes": 111381935
+    },
+    {
+      "seconds": 727.6901,
+      "interval": 62.48079999999993,
+      "rendered": 21,
+      "fps": 0.3361032509186826,
+      "p95Ms": 7083,
+      "region": "sea",
+      "textures": 35,
+      "geometries": 157,
+      "programs": 86,
+      "heapBytes": 121327962
+    },
+    {
+      "seconds": 788.1377,
+      "interval": 60.44759999999998,
+      "rendered": 16,
+      "fps": 0.2646920638701951,
+      "p95Ms": 11199.599999999977,
+      "region": "jungle",
+      "textures": 17,
+      "geometries": 91,
+      "programs": 63,
+      "heapBytes": 114243564
+    },
+    {
+      "seconds": 884.4171000000001,
+      "interval": 96.27940000000014,
+      "rendered": 8,
+      "fps": 0.08309150243977412,
+      "p95Ms": 37415.10000000009,
+      "region": "sea",
+      "textures": 35,
+      "geometries": 157,
+      "programs": 86,
+      "heapBytes": 108013955
+    },
+    {
+      "seconds": 946.9146000000001,
+      "interval": 62.4975,
+      "rendered": 14,
+      "fps": 0.22400896035841433,
+      "p95Ms": 15999.5,
+      "region": "jungle",
+      "textures": 13,
+      "geometries": 65,
+      "programs": 53,
+      "heapBytes": 113616016
+    },
+    {
+      "seconds": 1010.9288,
+      "interval": 64.01419999999996,
+      "rendered": 18,
+      "fps": 0.2811876114986989,
+      "p95Ms": 7399.799999999814,
+      "region": "sea",
+      "textures": 36,
+      "geometries": 158,
+      "programs": 88,
+      "heapBytes": 105867032
+    },
+    {
+      "seconds": 1080.3926999999999,
+      "interval": 69.46389999999991,
+      "rendered": 24,
+      "fps": 0.34550320382241756,
+      "p95Ms": 9566.300000000047,
+      "region": "sea",
+      "textures": 35,
+      "geometries": 157,
+      "programs": 86,
+      "heapBytes": 108903417
+    },
+    {
+      "seconds": 1141.8736000000001,
+      "interval": 61.48090000000014,
+      "rendered": 17,
+      "fps": 0.2765086392684551,
+      "p95Ms": 15116,
+      "region": "sea",
+      "textures": 36,
+      "geometries": 165,
+      "programs": 87,
+      "heapBytes": 115696077
+    }
+  ],
+  "pageErrors": 0,
+  "fishing": [
+    {
+      "castInPageMs": 119129,
+      "reelInPageMs": 126627.60000000149,
+      "castToReelSeconds": 7.499
+    },
+    {
+      "castInPageMs": 224146.8999999985,
+      "reelInPageMs": 229430.30000000075,
+      "castToReelSeconds": 5.283
+    },
+    {
+      "castInPageMs": 344373.30000000075,
+      "reelInPageMs": 361965.19999999925,
+      "castToReelSeconds": 17.592
+    },
+    {
+      "castInPageMs": 504004.6000000015,
+      "reelInPageMs": 511138.69999999925,
+      "castToReelSeconds": 7.134
+    },
+    {
+      "castInPageMs": 667854.8000000007,
+      "reelInPageMs": 686946.5,
+      "castToReelSeconds": 19.092
+    },
+    {
+      "castInPageMs": 801854.6999999993,
+      "reelInPageMs": 808758.5,
+      "castToReelSeconds": 6.904
+    },
+    {
+      "castInPageMs": 874419.6999999993,
+      "reelInPageMs": 882965.3000000007,
+      "castToReelSeconds": 8.546
+    },
+    {
+      "castInPageMs": 957015.6000000015,
+      "reelInPageMs": 965317.5,
+      "castToReelSeconds": 8.302
+    },
+    {
+      "castInPageMs": 1114355.6000000015,
+      "reelInPageMs": 1139123,
+      "castToReelSeconds": 24.767
+    },
+    {
+      "castInPageMs": 1222324.8000000007,
+      "reelInPageMs": 1231452.3000000007,
+      "castToReelSeconds": 9.127
+    },
+    {
+      "castInPageMs": 1332571.8999999985,
+      "reelInPageMs": 1341775.5,
+      "castToReelSeconds": 9.204
+    }
+  ],
+  "checkedSources": [
+    "meguru.js",
+    "meguru-3d.mjs",
+    "shore-life.mjs",
+    "pier-visitor.mjs"
+  ],
+  "renderer": {
+    "browser": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+  },
+  "baseline": {
+    "region": "sea",
+    "pos": [
+      900,
+      5290
+    ],
+    "geometries": 157,
+    "textures": 35,
+    "programs": 86,
+    "frames": 24,
+    "calls": 105,
+    "triangles": 139150,
+    "counts": {
+      "createTexture": 78,
+      "deleteTexture": 39,
+      "createBuffer": 1443,
+      "deleteBuffer": 714,
+      "createProgram": 134,
+      "deleteProgram": 48
+    },
+    "contextLost": 0,
+    "dpr": 1,
+    "drawingBuffer": [
+      338,
+      506
+    ],
+    "heapUsedBytes": 49702320,
+    "heapTotalBytes": 51290112
+  },
+  "seconds": 1195.9,
+  "finalBeforeGC": {
+    "region": "sea",
+    "pos": [
+      900,
+      5290
+    ],
+    "geometries": 157,
+    "textures": 35,
+    "programs": 86,
+    "frames": 305,
+    "calls": 105,
+    "triangles": 139150,
+    "counts": {
+      "createTexture": 506,
+      "deleteTexture": 467,
+      "createBuffer": 11548,
+      "deleteBuffer": 10819,
+      "createProgram": 809,
+      "deleteProgram": 723
+    },
+    "contextLost": 0,
+    "dpr": 1,
+    "drawingBuffer": [
+      338,
+      495
+    ],
+    "heapUsedBytes": 66412856,
+    "heapTotalBytes": 117669888
+  },
+  "finalRetained": {
+    "region": "sea",
+    "pos": [
+      900,
+      5290
+    ],
+    "geometries": 157,
+    "textures": 35,
+    "programs": 86,
+    "frames": 305,
+    "calls": 105,
+    "triangles": 139150,
+    "counts": {
+      "createTexture": 506,
+      "deleteTexture": 467,
+      "createBuffer": 11548,
+      "deleteBuffer": 10819,
+      "createProgram": 809,
+      "deleteProgram": 723
+    },
+    "contextLost": 0,
+    "dpr": 1,
+    "drawingBuffer": [
+      338,
+      495
+    ],
+    "heapUsedBytes": 53397040,
+    "heapTotalBytes": 55279616
+  }
+}

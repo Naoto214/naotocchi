@@ -1,0 +1,137 @@
+{
+  "environment": "Playwright Linux WebKit, iPhone 13 viewport, software WebGL, DPR 1",
+  "method": "Set the two camera positions through the QA control. All weather and interactions use the player controls.",
+  "states": {
+    "cook-at-hatch": {
+      "player": [
+        1026,
+        4843
+      ],
+      "crabPosition": [
+        751.2845195872775,
+        2.0303125198344434,
+        -4590.696621266013
+      ],
+      "crabVisible": true,
+      "nearest": "cook",
+      "wind": 0.75,
+      "weather": "sunny",
+      "notes": [],
+      "halfMorphs": true,
+      "cookYaw": 3.0396393282959813,
+      "cookAction": "浜の食卓の話をする",
+      "frames": 27
+    },
+    "feeding": {
+      "player": [
+        815,
+        4592
+      ],
+      "crabPosition": [
+        751.2845195872775,
+        2.0303125198344434,
+        -4590.696621266013
+      ],
+      "crabVisible": true,
+      "nearest": "crab",
+      "wind": 0.75,
+      "weather": "sunny",
+      "notes": [],
+      "halfMorphs": true,
+      "cookYaw": 3.7021393282959814,
+      "cookAction": "荷受け口で魚籠を確かめる",
+      "frames": 39
+    },
+    "rain-shelter": {
+      "player": [
+        786,
+        4583
+      ],
+      "crabPosition": [
+        685.3754896285787,
+        7.110536353976996,
+        -4596.7793648824545
+      ],
+      "crabVisible": false,
+      "nearest": "crevice",
+      "wind": 1.8125,
+      "weather": "rain",
+      "notes": [],
+      "halfMorphs": true,
+      "cookYaw": 6.098791605000123,
+      "cookAction": "荷受け口で魚籠を確かめる",
+      "frames": 64
+    },
+    "returns": {
+      "player": [
+        815,
+        4592
+      ],
+      "crabPosition": [
+        751.2845195872775,
+        2.0303125198344434,
+        -4590.696621266013
+      ],
+      "crabVisible": true,
+      "nearest": "crab",
+      "wind": 0.75,
+      "weather": "sunny",
+      "notes": [],
+      "halfMorphs": true,
+      "cookYaw": 5.956713775357609,
+      "cookAction": "荷受け口で魚籠を確かめる",
+      "frames": 98
+    },
+    "observation": {
+      "player": [
+        815,
+        4592
+      ],
+      "crabPosition": [
+        751.2845195872775,
+        2.0303125198344434,
+        -4590.696621266013
+      ],
+      "crabVisible": true,
+      "nearest": "crab",
+      "wind": 0.75,
+      "weather": "sunny",
+      "notes": [
+        [
+          "イソガニ",
+          1
+        ]
+      ],
+      "halfMorphs": true,
+      "cookYaw": 6.043201901728313,
+      "cookAction": "荷受け口で魚籠を確かめる",
+      "frames": 120
+    },
+    "return-to-cook": {
+      "player": [
+        1026,
+        4843
+      ],
+      "crabPosition": [
+        751.2845195872775,
+        2.0303125198344434,
+        -4590.696621266013
+      ],
+      "crabVisible": true,
+      "nearest": "cook",
+      "wind": 0.75,
+      "weather": "sunny",
+      "notes": [
+        [
+          "イソガニ",
+          1
+        ]
+      ],
+      "halfMorphs": true,
+      "cookYaw": 3.0396393282959813,
+      "cookAction": "浜の食卓の話をする",
+      "frames": 134
+    }
+  },
+  "errors": []
+}

@@ -1,0 +1,141 @@
+{
+  "candidate": "81d8d5bc",
+  "baseline": "c7baf162",
+  "environment": "Linux WebKit, iPhone 13 viewport DPR 1; one initial QA position, simulator movement with normal collisions and in-game action buttons",
+  "startingPosition": [
+    900,
+    5290
+  ],
+  "marketView": {
+    "day-tray": {
+      "activity": "氷台の魚を整える",
+      "sellerShedMeshes": [
+        9,
+        10
+      ],
+      "oldDrawCalls": 120,
+      "drawCalls": 121,
+      "oldTriangles": 120105,
+      "triangles": 120501,
+      "bream": [
+        -13,
+        73.3,
+        62
+      ]
+    },
+    "sorting": {
+      "activity": "タイをかごに戻す",
+      "sellerShedMeshes": [
+        9,
+        10
+      ],
+      "oldDrawCalls": 120,
+      "drawCalls": 121,
+      "oldTriangles": 120105,
+      "triangles": 120501,
+      "bream": [
+        -6.6053240740740735,
+        90.483771852869,
+        53.34837962962963
+      ]
+    },
+    "evening-basket": {
+      "activity": "入荷かごを整える",
+      "sellerShedMeshes": [
+        9,
+        10
+      ],
+      "oldDrawCalls": 120,
+      "drawCalls": 121,
+      "oldTriangles": 120105,
+      "triangles": 120501,
+      "bream": [
+        4,
+        85.6,
+        39
+      ]
+    },
+    "customer": {
+      "activity": "お客に応じる",
+      "sellerShedMeshes": [
+        9,
+        10
+      ],
+      "oldDrawCalls": 104,
+      "drawCalls": 105,
+      "oldTriangles": 145306,
+      "triangles": 145690,
+      "bream": [
+        4,
+        85.6,
+        39
+      ]
+    }
+  },
+  "legs": [
+    26,
+    11
+  ],
+  "counterLegs": [
+    8,
+    12,
+    10
+  ],
+  "heardSeller": true,
+  "purchased": "焼き魚を買う（浜券1枚）",
+  "pageErrors": [],
+  "movingFish": {
+    "frames": 14,
+    "maxWristError": 1.1195513642129242e-12,
+    "samples": [
+      {
+        "fish": [
+          2.0938946759259256,
+          92.13477531322448,
+          41.57884837962963
+        ],
+        "wrist": [
+          2.0938946759260944,
+          95.78477531322449,
+          41.57884837963002
+        ]
+      },
+      {
+        "fish": [
+          -7.62109375,
+          89.20223079764672,
+          54.72265625
+        ],
+        "wrist": [
+          -7.62109375,
+          92.85223079764673,
+          54.722656250000455
+        ]
+      },
+      {
+        "fish": [
+          -9.05712890625,
+          86.96188816305809,
+          56.66552734375
+        ],
+        "wrist": [
+          -9.057128906250455,
+          90.6118881630581,
+          56.66552734375091
+        ]
+      },
+      {
+        "fish": [
+          0.9345522280092613,
+          93.15597587396282,
+          43.14737051504629
+        ],
+        "wrist": [
+          0.9345522280095793,
+          96.80597587396282,
+          43.14737051504608
+        ]
+      }
+    ]
+  }
+}

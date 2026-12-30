@@ -1,0 +1,38 @@
+{
+  "source": "Local final private-room bundle, standard measurement entry, actual touch buttons and one full reload",
+  "platform": "Linux WebKit 26.5, iPhone 13 viewport at default emulated device scale, CPU software WebGL",
+  "status": "displayed before and after reload",
+  "visibleHistory": [
+    "1描画平均　112 呼出／166,371 三角形　倍率 1.16　3D準備 5.6 ms　render呼出 384.96 ms　GPU 未対応",
+    "実際の描画間隔　34 ms以内 0%　17 ms以内 0%　100 msを超えた回数 47回"
+  ],
+  "saved": {
+    "date": "12:29",
+    "mode": "標準",
+    "fps": 1.6,
+    "p95": 976,
+    "frame": {
+      "frames": 48,
+      "prepareMs": 5.6,
+      "renderMs": 384.96,
+      "calls": 112,
+      "triangles": 166371,
+      "pacing": {
+        "intervals": 47,
+        "within34ms": 0,
+        "within17ms": 0,
+        "over100ms": 47,
+        "p95Ms": 976
+      },
+      "minDpr": 1.16,
+      "maxDpr": 1.16,
+      "gpuSupported": false,
+      "gpuSamples": 0,
+      "gpuMs": null,
+      "disjoints": 0
+    },
+    "dpr": 1.16,
+    "viewport": "390×664"
+  },
+  "errors": []
+}

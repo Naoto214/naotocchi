@@ -1,0 +1,708 @@
+{
+  "baselineRevision": "1f5975fd",
+  "forestRevision": "a8ab874b",
+  "scene": "Eight full in-game views on a 390×844 CSS touch viewport, captured at 338×406 pixels with Linux Chromium and SwiftShader. The actual eased game-camera lens from each v47 scene was replayed exactly on the v48 woodland, then on the same woodland plus the surveyed dry-deck fix. Other art and rendering modules were held at v47 for isolation. The middle column in the prototype gallery is the earlier independently eased development screenshot, captured from the same player pose, heading and season. Its GPU counts are recorded separately.",
+  "rootCause": "Near meshes outlined a few solid lance-shaped polygons. Reducing polygon count with distance changed the negative spaces; the cached sun pass did not carry this cutout. The laurel limbs came out of two levels in the bole. These features were visible in the open winter silhouette even where the bark and individual leaf surface were detailed.",
+  "stages": {
+    "v47": "Individual geometric blades; simple distant folds.",
+    "bakedPrototype": "Original branch atlas on folded surfaces for palm and laurel. Original scaffold; distant crowns initially too costly.",
+    "rebuiltPrototype": "Six main laurel forks from different heights, two thinning lateral branches apiece; same tips in both LODs; 512x256 development bake.",
+    "selected": "Same primary and secondary attachment points, fewer far surface subdivisions, 384x192 bake. Physical root fluting, shared colour/depth holes, shared sun shadows on bark and ground. Existing sea-only art and state switches retained."
+  },
+  "cameras": {
+    "sunlit-path": {
+      "environment": {
+        "time": "morning",
+        "weather": "sunny",
+        "weatherSource": "manual",
+        "season": "spring",
+        "region": "sea"
+      },
+      "actualLens": {
+        "at": [
+          483.3703062064595,
+          259.6910094750301,
+          -2677.9128176145364
+        ],
+        "orientation": [
+          -0.004635899956527779,
+          -0.3746019108432498,
+          -0.0018730251627852865,
+          0.9271722647927507
+        ],
+        "near": 352.84829927180914,
+        "far": 12000,
+        "fov": 78.4126387276221,
+        "aspect": 0.5950704225352113,
+        "zoom": 1
+      },
+      "direction": [
+        0.6946236378299145,
+        -0.009999833334166666,
+        -0.7193038336483579
+      ],
+      "drawsAndTriangles": {
+        "v47": [
+          119,
+          188812
+        ],
+        "selectedForest": [
+          119,
+          185177
+        ],
+        "selectedForestAndDryDeckFix": [
+          119,
+          185081
+        ]
+      }
+    },
+    "shade-under": {
+      "environment": {
+        "time": "day",
+        "weather": "sunny",
+        "weatherSource": "manual",
+        "season": "summer",
+        "region": "sea"
+      },
+      "actualLens": {
+        "at": [
+          762.8436258827533,
+          264.74718786207825,
+          -2410.638974131029
+        ],
+        "orientation": [
+          0.04997726621705724,
+          0.008715629601346786,
+          -0.00043614499481980923,
+          0.9987122310453923
+        ],
+        "near": 40.22572261098833,
+        "far": 12000,
+        "fov": 87.6249851537884,
+        "aspect": 0.5059880239520959,
+        "zoom": 1
+      },
+      "direction": [
+        -0.01736521709922193,
+        0.09983341664682815,
+        -0.994852621324243
+      ],
+      "drawsAndTriangles": {
+        "v47": [
+          148,
+          276860
+        ],
+        "selectedForest": [
+          148,
+          273060
+        ],
+        "selectedForestAndDryDeckFix": [
+          147,
+          271762
+        ]
+      }
+    },
+    "wet-woods": {
+      "environment": {
+        "time": "day",
+        "weather": "rain",
+        "weatherSource": "manual",
+        "season": "autumn",
+        "region": "sea"
+      },
+      "actualLens": {
+        "at": [
+          422.5436099456692,
+          306.35549968752593,
+          -3536.1033807793165
+        ],
+        "orientation": [
+          0.006839946848776059,
+          0.9395046885262851,
+          -0.018792599517282016,
+          0.34195174157710756
+        ],
+        "near": 353.7950916380295,
+        "far": 12000,
+        "fov": 87.6249851537884,
+        "aspect": 0.5059880239520959,
+        "zoom": 1
+      },
+      "direction": [
+        -0.6422734481591452,
+        0.039989334186634154,
+        0.7654316892715323
+      ],
+      "drawsAndTriangles": {
+        "v47": [
+          64,
+          141292
+        ],
+        "selectedForest": [
+          64,
+          139210
+        ],
+        "selectedForestAndDryDeckFix": [
+          63,
+          139102
+        ]
+      }
+    },
+    "snow-crown": {
+      "environment": {
+        "time": "morning",
+        "weather": "snow",
+        "weatherSource": "manual",
+        "season": "winter",
+        "region": "sea"
+      },
+      "actualLens": {
+        "at": [
+          468.9683415048447,
+          293.0622266494626,
+          -5669.120743392718
+        ],
+        "orientation": [
+          0.03523021484298939,
+          -0.34177968859266333,
+          0.012822749549651489,
+          0.9390319768365749
+        ],
+        "near": 134.27812083392482,
+        "far": 12000,
+        "fov": 87.6249851537884,
+        "aspect": 0.5059880239520959,
+        "zoom": 1
+      },
+      "direction": [
+        0.6409806168004911,
+        0.07492970727274234,
+        -0.7638909528552378
+      ],
+      "drawsAndTriangles": {
+        "v47": [
+          65,
+          141031
+        ],
+        "selectedForest": [
+          65,
+          139115
+        ],
+        "selectedForestAndDryDeckFix": [
+          64,
+          139007
+        ]
+      }
+    },
+    "port-portrait": {
+      "environment": {
+        "time": "evening",
+        "weather": "sunny",
+        "weatherSource": "manual",
+        "season": "summer",
+        "region": "sea"
+      },
+      "actualLens": {
+        "at": [
+          1014.0423565568385,
+          263.7266983384987,
+          -5666.554776145184
+        ],
+        "orientation": [
+          0.011263297921137666,
+          0.9671675562981604,
+          -0.04355194156340873,
+          0.2501265370772199
+        ],
+        "near": 26.614764368462158,
+        "far": 12000,
+        "fov": 87.6249851537884,
+        "aspect": 0.5059880239520959,
+        "zoom": 1
+      },
+      "direction": [
+        -0.48284746627484665,
+        0.08987854919801105,
+        0.8710798876716312
+      ],
+      "drawsAndTriangles": {
+        "v47": [
+          129,
+          220641
+        ],
+        "selectedForest": [
+          127,
+          216543
+        ],
+        "selectedForestAndDryDeckFix": [
+          127,
+          217501
+        ]
+      }
+    },
+    "canopy-ceiling": {
+      "environment": {
+        "time": "evening",
+        "weather": "sunny",
+        "weatherSource": "manual",
+        "season": "spring",
+        "region": "sea"
+      },
+      "actualLens": {
+        "at": [
+          587.6198757568162,
+          174.25403662741252,
+          -2631.9071663815475
+        ],
+        "orientation": [
+          0.1364937627881823,
+          -0.20587748204736142,
+          0.029012644907659653,
+          0.9685774009036261
+        ],
+        "near": 354.5718648101562,
+        "far": 12000,
+        "fov": 87.6249851537884,
+        "aspect": 0.5059880239520959,
+        "zoom": 1
+      },
+      "direction": [
+        0.39089646278826484,
+        0.27635564856411365,
+        -0.8779678302115236
+      ],
+      "drawsAndTriangles": {
+        "v47": [
+          150,
+          224031
+        ],
+        "selectedForest": [
+          150,
+          219470
+        ],
+        "selectedForestAndDryDeckFix": [
+          149,
+          219362
+        ]
+      }
+    },
+    "bark-in-salt": {
+      "environment": {
+        "time": "day",
+        "weather": "rain",
+        "weatherSource": "manual",
+        "season": "autumn",
+        "region": "sea"
+      },
+      "actualLens": {
+        "at": [
+          405.2224141743547,
+          351.9464638064824,
+          -3515.4607834908247
+        ],
+        "orientation": [
+          -0.013677157810010684,
+          0.9389409669178135,
+          0.03757768224532177,
+          0.34174656369121126
+        ],
+        "near": 350.97560275259946,
+        "far": 12000,
+        "fov": 87.6249851537884,
+        "aspect": 0.5059880239520959,
+        "zoom": 1
+      },
+      "direction": [
+        -0.6407317861257248,
+        -0.0799146939691727,
+        0.7635944080046371
+      ],
+      "drawsAndTriangles": {
+        "v47": [
+          64,
+          142497
+        ],
+        "selectedForest": [
+          64,
+          139198
+        ],
+        "selectedForestAndDryDeckFix": [
+          63,
+          139090
+        ]
+      }
+    },
+    "headland-limbs": {
+      "environment": {
+        "time": "morning",
+        "weather": "sunny",
+        "weatherSource": "manual",
+        "season": "spring",
+        "region": "sea"
+      },
+      "actualLens": {
+        "at": [
+          468.9683415048447,
+          290.21761353094433,
+          -5669.120743392718
+        ],
+        "orientation": [
+          0.03523021484298939,
+          -0.34177968859266333,
+          0.012822749549651489,
+          0.9390319768365749
+        ],
+        "near": 134.69134461746825,
+        "far": 12000,
+        "fov": 87.6249851537884,
+        "aspect": 0.5059880239520959,
+        "zoom": 1
+      },
+      "direction": [
+        0.6409806168004911,
+        0.07492970727274234,
+        -0.7638909528552378
+      ],
+      "drawsAndTriangles": {
+        "v47": [
+          64,
+          145141
+        ],
+        "selectedForest": [
+          64,
+          144089
+        ],
+        "selectedForestAndDryDeckFix": [
+          63,
+          143981
+        ]
+      }
+    }
+  },
+  "touchWalk": {
+    "start": [
+      781.571162955593,
+      2986.4392281628056
+    ],
+    "end": [
+      852.3648719686091,
+      2832.0260172461526
+    ],
+    "trustedTouches": 1,
+    "distance": 169.86815163947122,
+    "scope": "One physical touch-pad gesture between trunks in the rebuilt trial, normal collision and camera; no position reset during the walk."
+  },
+  "prototypeMemory": {
+    "method": "One sea grove instantiation containing all six palm LOD models and both near/far pairs of laurel prototypes. Indexed geometry attributes and index byte lengths summed; excludes renderer and driver overhead. GPU storage for the new additional atlas is an RGBA8+mips estimate, not an allocation probe.",
+    "oldGeometryBytes": 908312,
+    "newGeometryBytes": 426456,
+    "newTextureEncodedBytes": 17604,
+    "estimatedAtlasRGBA8WithMips": 393208,
+    "combinedEstimatedDelta": -88648,
+    "specimens": [
+      {
+        "name": "groves:palm",
+        "oldTriangles": 1271,
+        "newTriangles": 1167
+      },
+      {
+        "name": "groves:palm:far",
+        "oldTriangles": 258,
+        "newTriangles": 204
+      },
+      {
+        "name": "groves:palm",
+        "oldTriangles": 1271,
+        "newTriangles": 1167
+      },
+      {
+        "name": "groves:palm:far",
+        "oldTriangles": 258,
+        "newTriangles": 204
+      },
+      {
+        "name": "groves:palm",
+        "oldTriangles": 1271,
+        "newTriangles": 1167
+      },
+      {
+        "name": "groves:palm:far",
+        "oldTriangles": 258,
+        "newTriangles": 204
+      },
+      {
+        "name": "groves:laurel",
+        "oldTriangles": 3408,
+        "newTriangles": 3396
+      },
+      {
+        "name": "groves:laurel:far",
+        "oldTriangles": 584,
+        "newTriangles": 572
+      },
+      {
+        "name": "groves:laurel",
+        "oldTriangles": 5302,
+        "newTriangles": 4588
+      },
+      {
+        "name": "groves:laurel:far",
+        "oldTriangles": 988,
+        "newTriangles": 988
+      }
+    ]
+  },
+  "limits": "Fine distant leaves resolve as grouped sprays on a phone-sized image. Shadows use the existing cached map and wind is interpolated; there is no per-leaf per-frame update to the shadow map. No physical phone, temperature, power or handset frame times measured.",
+  "dryDeckRevision": "2de13375",
+  "freeCameraPrototypeComparison": {
+    "sunlit-path": {
+      "environment": {
+        "time": "morning",
+        "weather": "sunny",
+        "weatherSource": "manual",
+        "season": "spring",
+        "region": "sea"
+      },
+      "eye": [
+        483.3703062064595,
+        258.21400691149694,
+        -2677.9128176145364
+      ],
+      "direction": [
+        0.6946236378299145,
+        -0.009999833334166666,
+        -0.7193038336483579
+      ],
+      "drawsAndTriangles": {
+        "v47": [
+          119,
+          188812
+        ],
+        "bakedPrototype": [
+          119,
+          193069
+        ],
+        "rebuiltPrototype": [
+          119,
+          190784
+        ],
+        "selected": [
+          119,
+          186140
+        ]
+      },
+      "eyeDelta": 36.25724440740214
+    },
+    "shade-under": {
+      "environment": {
+        "time": "day",
+        "weather": "sunny",
+        "weatherSource": "manual",
+        "season": "summer",
+        "region": "sea"
+      },
+      "eye": [
+        762.8436258827533,
+        263.9761832926479,
+        -2410.638974131029
+      ],
+      "direction": [
+        -0.01736521709922193,
+        0.09983341664682815,
+        -0.994852621324243
+      ],
+      "drawsAndTriangles": {
+        "v47": [
+          148,
+          276860
+        ],
+        "bakedPrototype": [
+          148,
+          284480
+        ],
+        "rebuiltPrototype": [
+          148,
+          277402
+        ],
+        "selected": [
+          148,
+          273060
+        ]
+      },
+      "eyeDelta": 2.323334600590556
+    },
+    "wet-woods": {
+      "environment": {
+        "time": "day",
+        "weather": "rain",
+        "weatherSource": "manual",
+        "season": "autumn",
+        "region": "sea"
+      },
+      "eye": [
+        422.5436099456692,
+        305.95303048350473,
+        -3536.1033807793165
+      ],
+      "direction": [
+        -0.6422734481591452,
+        0.039989334186634154,
+        0.7654316892715323
+      ],
+      "drawsAndTriangles": {
+        "v47": [
+          64,
+          141292
+        ],
+        "bakedPrototype": [
+          64,
+          139798
+        ],
+        "rebuiltPrototype": [
+          64,
+          139210
+        ],
+        "selected": [
+          64,
+          139210
+        ]
+      },
+      "eyeDelta": 0.3217573316964035
+    },
+    "snow-crown": {
+      "environment": {
+        "time": "morning",
+        "weather": "snow",
+        "weatherSource": "manual",
+        "season": "winter",
+        "region": "sea"
+      },
+      "eye": [
+        468.9683415048447,
+        294.44047456221557,
+        -5669.120743392718
+      ],
+      "direction": [
+        0.6409806168004911,
+        0.07492970727274234,
+        -0.7638909528552378
+      ],
+      "drawsAndTriangles": {
+        "v47": [
+          65,
+          139419
+        ],
+        "bakedPrototype": [
+          65,
+          142879
+        ],
+        "rebuiltPrototype": [
+          65,
+          140783
+        ],
+        "selected": [
+          65,
+          139679
+        ]
+      },
+      "eyeDelta": 1.4203800145556897
+    },
+    "port-portrait": {
+      "environment": {
+        "time": "evening",
+        "weather": "sunny",
+        "weatherSource": "manual",
+        "season": "summer",
+        "region": "sea"
+      },
+      "eye": [
+        1014.0423565568385,
+        264.5479130420774,
+        -5666.554776145184
+      ],
+      "direction": [
+        -0.48284746627484665,
+        0.08987854919801105,
+        0.8710798876716312
+      ],
+      "drawsAndTriangles": {
+        "v47": [
+          127,
+          219291
+        ],
+        "bakedPrototype": [
+          125,
+          223536
+        ],
+        "rebuiltPrototype": [
+          124,
+          219400
+        ],
+        "selected": [
+          126,
+          216334
+        ]
+      },
+      "eyeDelta": 0.7414472449731306
+    },
+    "canopy-ceiling": {
+      "environment": {
+        "time": "evening",
+        "weather": "sunny",
+        "weatherSource": "manual",
+        "season": "spring",
+        "region": "sea"
+      },
+      "eye": [
+        587.6198757568162,
+        174.68271583527252,
+        -2631.9071663815475
+      ],
+      "direction": [
+        0.39089646278826484,
+        0.27635564856411365,
+        -0.8779678302115236
+      ],
+      "drawsAndTriangles": {
+        "v47": [
+          150,
+          224031
+        ],
+        "bakedPrototype": [
+          150,
+          230174
+        ],
+        "rebuiltPrototype": [
+          150,
+          225002
+        ],
+        "selected": [
+          150,
+          219470
+        ]
+      },
+      "eyeDelta": 0.4598890049375086
+    }
+  },
+  "dryDeckIsolation": {
+    "representativeProp": "sea:164",
+    "centre": [
+      576.632,
+      6083.847
+    ],
+    "shorelineX": -637.725,
+    "worldDimensions": [
+      334.768,
+      8,
+      81.832
+    ],
+    "landwardDistance": 1214.357,
+    "diagnosis": "Legacy 3D scenery prop pier, generated with one plain plank and two posts. All three decorative piers in this scene were dry and had no supporting walk surface. In the pictured winter frame only the matrix of the identified slab was zeroed and restored; all other geometry used the same original v47 frame. The repair omits the whole dry prop and keeps the surveyed ferry and angling piers.",
+    "photos": "sea-v48-dry-deck.webp",
+    "surveyedPierZ": [
+      3550,
+      4700
+    ],
+    "independentWalkTests": 16
+  }
+}
