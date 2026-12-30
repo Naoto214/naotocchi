@@ -185,6 +185,15 @@ export function mountFieldCollecting(T,scene,terr,keep,world,trial,pantry,signal
     s.wx=x;s.wz=z;s.obj.position.set(x,y,-z);
   }
   const visibleArea=(p,s)=>Math.abs(s.x-p.x)<670 && Math.abs(s.z-p.z)<670;
+  function hasReach(p,s){
+    const dx=s.wx-p.x,dz=s.wz-p.z,d=Math.hypot(dx,dz);
+    // Avoid reaching through house walls, rail posts or the neighbouring
+    // boulder. Stop before bark so a cicada resting on its surface is reachable.
+    for(let n=8;n<d-(s.id==='aburazemi'?12:4);n+=12){
+      if(M.collidesAt(world,p.x+dx*n/d,p.z+dz*n/d,2))return false;
+    }
+    return true;
+  }
   function close(p,tool=null){
     const now=Date.now();let best=null,rank=Infinity;
     for(const s of sites){
@@ -194,7 +203,7 @@ export function mountFieldCollecting(T,scene,terr,keep,world,trial,pantry,signal
       if(s.id==='aburazemi' && (dx*s.landing.dx+dz*s.landing.dz)>4)continue; // solid tree between player and insect
       const forward=d>1?(dx*Math.sin(p.heading??0)+dz*Math.cos(p.heading??0))/d:1;
       const score=d+Math.max(0,-forward)*25;
-      if(score<rank){best=s;rank=score;}
+      if(score<rank&&hasReach(p,s)){best=s;rank=score;}
     }
     return best;
   }
@@ -227,7 +236,7 @@ export function mountFieldCollecting(T,scene,terr,keep,world,trial,pantry,signal
   async function strike(a,p){
     a.landed=true;
     const site=a.target;
-    if(!site||!ripe(site)||Math.hypot(site.wx-a.contact.x,site.wz+a.contact.z)>30||gap(p,a.from)>29){
+    if(!site||!ripe(site)||!hasReach(p,site)||Math.hypot(site.wx-a.contact.x,site.wz+a.contact.z)>30||gap(p,a.from)>29){
       announce(a.tool==='net'?'すかっ。虫のほうを向いて、もう一度。':'さらさらの砂だった。小石と白いすじを探そう。');return;
     }
     a.pending=true;
